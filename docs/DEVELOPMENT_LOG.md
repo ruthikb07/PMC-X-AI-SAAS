@@ -1,0 +1,9 @@
+# Development log
+
+## 2026-12-06 · Local Firebase and Android environment
+
+Recovered the working 03390fa checkpoint. Preserved the v0.2.2 planning documents. Added a reusable Functions entry point for the same API, a private Storage adapter, access rules, maintained legacy object resolution, an emulator test and a local launcher. The web preview now uses the Functions emulator. The owner explicitly chose Firebase local-only. The original accounts and PostgreSQL data remain accessible.
+
+Installed the verified project-local Windows toolchain; ADB and the dedicated API 36 AVD are operational. Gradle is building the app with the native modules enabled. A successful SDK install and an OS boot are distinct from application installation and native workflow acceptance.
+
+The controller now recovers the live Git revision, records actionable/blocked work and renders the 203-requirement master index and per-area status. See [test evidence](TEST_EVIDENCE.md) and [next action](NEXT_ACTION.md).

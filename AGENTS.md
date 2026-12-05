@@ -1,11 +1,17 @@
 # AGENTS.md — Construction OS | Living AI project memory
 
-**Version:** 0.2.2, local pilot checkpoint  
+**Version:** 0.3.0, autonomous local development  
 **Initialized:** 2026-12-06  
 **Status:** Independent foundation and field workflow implemented. Web/API and local recovery verified. Android and iOS native acceptance remains open. [Acceptance evidence](docs/ACCEPTANCE.md).  
 **Working name:** Construction OS (not an approved brand).
 
 This file is the persistent operating memory for all coding assistants and developers working on this independent product. Put it at the root of the new repository. Read it, `PDR.md` (the canonical PRD), and relevant research/decision files at the beginning of each work session. Treat the actual code, migrations, runtime evidence and approved decisions as authoritative for implementation status. This file is not automatically synchronized by an AI product: update and commit it as part of the work described below.
+
+## Current operating directive · 2026-12-06
+
+D-013 supersedes D-012's restriction on starting unrelated modules. Continue the fifteen-phase master scope in independently verifiable slices. D-014 selects local Firebase Functions and Cloud Storage for Firebase. Preserve the PostgreSQL source of truth and existing authenticated accounts. The owner explicitly chose local-only Firebase and personally accepted the Android SDK License Agreement. No paid/public deployment, signing credentials or release authorization was given.
+
+Recover actual HEAD and the actionable queue with `node scripts/controller.mjs`. Read [development state](docs/DEVELOPMENT_STATE.json), [next action](docs/NEXT_ACTION.md), [test evidence](docs/TEST_EVIDENCE.md) and [blockers](docs/BLOCKER_REGISTER.md). The older phase gate text and the v0.2.2 acceptance record document their historical checkpoints. Current evidence and release decisions are maintained in [release readiness](docs/RELEASE_READINESS.md).
 
 ## 1. Permanent product mission
 

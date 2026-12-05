@@ -2,6 +2,12 @@
 
 Use the root lockfile, Node 24 and pnpm 9.7.0. Work from `apps/mobile` after root installation. Expo SDK 58.1.1 and React Native 0.88.1 are pinned. SecureStore, SQLCipher-enabled SQLite, camera and NetInfo require a compiled native build. EAS profiles are in `eas.json`. Native IDs are provisional until the owner reserves them.
 
+## Local Android toolchain checkpoint · 2026-12-06
+
+Temurin JDK 21.0.13.1, Google command-line tools 17093898, ADB 37.0.3, SDK platform 37.0, build-tools 37.0.0, CMake 3.22.1, NDK 27.1.12297006, the stable emulator and AOSP API 36 x86_64 system image were installed in .local/toolchains. WHPX reported usable. The dedicated ConstructionOS_API36 AVD reached sys.boot_completed=1. Actual APK and workflow results are recorded in [test evidence](TEST_EVIDENCE.md).
+
+On this checkout dot-source `. ./scripts/android-env.ps1` in PowerShell. For a fresh Windows host, after personally accepting the Google SDK license, run `python scripts/bootstrap-android.py --android-license-accepted`. This verifies the JDK SHA-256 and Google archive checksum. Then install the stable packages for this repo with `android.exe --no-metrics sdk install PACKAGE` for platform-tools, platforms;android-37.0, build-tools;37.0.0, ndk;27.1.12297006, cmake;3.22.1, emulator and system-images;android-36;default;x86_64. Quote names that contain semicolons. Use the package manager's official license flow for any additional terms. AVDs, Gradle caches and environment variables are project-local.
+
 ## Android development
 
 Install the Android SDK and the JDK supported by the generated Gradle/Android plugin. Start an emulator with a camera or connect a developer-enabled device. On Windows:

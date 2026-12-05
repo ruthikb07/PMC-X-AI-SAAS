@@ -15,16 +15,23 @@
     "test:web": "node tests/web.mjs",
     "sbom": "node scripts/sbom.mjs",
     "recovery:drill": "node --env-file=.env scripts/recovery-drill.mjs",
-    "lint": "prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests"
+    "lint": "prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests",
+    "firebase:build": "node scripts/build-functions.mjs",
+    "firebase:local": "node --env-file=.env scripts/firebase-local.mjs",
+    "local": "node scripts/start-local.mjs",
+    "state": "node scripts/controller.mjs",
+    "test:firebase": "tsx --test tests/firebase.test.ts"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "@types/pg": "8.23.1",
+    "esbuild": "0.28.2",
+    "firebase-tools": "15.38.1",
+    "js-yaml": "4.3.2",
     "playwright-core": "1.65.2",
-    "typescript": "5.9.3",
-    "tsx": "4.23.15",
     "prettier": "3.10.2",
-    "js-yaml": "4.3.2"
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
   },
   "optionalDependencies": {
     "@embedded-postgres/windows-x64": "18.7.0-beta.19"

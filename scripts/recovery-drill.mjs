@@ -13,14 +13,20 @@ assert.equal(url.port, "55438");
 assert.equal(url.pathname, "/postgres");
 if (process.env.S3_BUCKET || process.env.EVIDENCE_DIR)
   throw Error("This drill covers the default local evidence directory.");
-try {
-  await fetch(
-    "http://127.0.0.1:" + (process.env.API_PORT ?? 4210) + "/v1/health",
-    { signal: AbortSignal.timeout(1500) },
-  );
-  throw Error("Stop the Construction OS API before taking a cold backup.");
-} catch (e) {
-  if (e.message.startsWith("Stop the")) throw e;
+for (const port of [process.env.API_PORT ?? 4210, 5001]) {
+  let listening = false;
+  try {
+    await fetch("http://127.0.0.1:" + port + "/", {
+      signal: AbortSignal.timeout(1500),
+    });
+    listening = true;
+  } catch (e) {
+    if (e.cause?.code !== "ECONNREFUSED") throw e;
+  }
+  if (listening)
+    throw Error(
+      "Stop the standalone API and Firebase Functions before taking a cold backup.",
+    );
 }
 const ctl = resolve(
   "node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe",

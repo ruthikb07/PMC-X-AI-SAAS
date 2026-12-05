@@ -1,0 +1,53 @@
+import "reflect-metadata";
+import { Module, Catch, ArgumentsHost, ExceptionFilter } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { ZodError } from "zod";
+import { toNodeHandler } from "better-auth/node";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { auth, webOrigin } from "./config.ts";
+import { PilotController } from "./controller.ts";
+import { TransferController } from "./transfer.ts";
+import { DocumentsController } from "./documents.ts";
+@Catch(ZodError)
+class InvalidInput implements ExceptionFilter {
+  catch(e: ZodError, host: ArgumentsHost) {
+    host
+      .switchToHttp()
+      .getResponse()
+      .status(400)
+      .json({
+        message: e.issues
+          .map((i) => i.path.join(".") + " " + i.message)
+          .join("; "),
+      });
+  }
+}
+@Module({
+  controllers: [PilotController, DocumentsController, TransferController],
+})
+class PilotModule {}
+export async function createApplication() {
+  const app = await NestFactory.create<NestExpressApplication>(PilotModule, {
+    bodyParser: false,
+  });
+  app.disable("x-powered-by");
+  app.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (
+      req.method !== "GET" &&
+      req.headers.origin &&
+      req.headers.origin !== webOrigin
+    ) {
+      res.writeHead(403);
+      return res.end();
+    }
+    if (req.url?.startsWith("/api/auth/")) return toNodeHandler(auth)(req, res);
+    next();
+  });
+  app.useBodyParser("json", { limit: "6mb" });
+  app.useGlobalFilters(new InvalidInput());
+  await app.init();
+  return app;
+}

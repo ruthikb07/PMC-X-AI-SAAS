@@ -4,16 +4,16 @@ A standalone construction management pilot for office managers and site engineer
 
 ## Run on Windows x64
 
-Use Node 24 and pnpm 9.7.0. From the repository root run:
+The current local backend is Firebase Functions with Cloud Storage for Firebase, PostgreSQL and the existing Better Auth accounts. Use Node 24, pnpm 9.7.0 and Java 21. The root `.local` directory holds protected runtime data and downloaded host tools. From the repository root:
 
 ```powershell
 pnpm install --frozen-lockfile --ignore-scripts
-pnpm db:local
-pnpm migrate
-pnpm api
+pnpm local
 ```
 
-In a second terminal run `pnpm web`. Open [Construction OS](http://127.0.0.1:3210). The API listens on 127.0.0.1:4210 and the private PostgreSQL 18.7 cluster on 127.0.0.1:55438. The launcher generates random local database and authentication secrets in the ignored `.env`. For another operating system, supply PostgreSQL, create an empty database, and use [.env.example](.env.example) with a random secret and dedicated database login. For an optimized local build use `pnpm --filter @cos/web build` then `pnpm --filter @cos/web start`.
+Open [Construction OS](http://127.0.0.1:3210). The development launcher starts the dedicated PostgreSQL cluster, applies migrations, and starts or reuses the Firebase Functions/Storage and web listeners. The emulator uses demo-construction-os. The API remains available as a standalone test adapter with `pnpm api`. For standalone web mode set API_INTERNAL_ORIGIN=http://127.0.0.1:4210 when building or starting Next. [Runtime and ports](docs/architecture/LOCAL_RUNTIME.md) · [Current development state](docs/DEVELOPMENT_STATE.json).
+
+On a new host install Java first. For the pinned project-local Windows JDK and SDK tools see [native setup](docs/NATIVE.md). Use the PostgreSQL connection template on non-Windows hosts.
 
 ## Try the workflow
 

@@ -10,3 +10,6 @@ apps/mobile/ios/
 *.jks
 *.p12
 
+
+*-debug.log
+.firebase/

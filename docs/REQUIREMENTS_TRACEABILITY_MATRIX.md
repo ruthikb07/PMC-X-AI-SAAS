@@ -1,0 +1,209 @@
+# Requirements traceability
+
+PDR is canonical. Row scope follows the master directive. The acceptance report separately maps MVP-01 through MVP-12 and their limits.
+
+| ID | Area | Requirement | Phase | Status | Evidence |
+|---|---|---|---|---|---|
+| A01 | Core SaaS | Multi-organization architecture | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A02 | Core SaaS | Multiple projects and portfolios | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A03 | Core SaaS | Secure authentication | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A04 | Core SaaS | User invitations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A05 | Core SaaS | Role permissions | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A06 | Core SaaS | Project authorization | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A07 | Core SaaS | Tenant isolation | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A08 | Core SaaS | Organization settings | 1 | Not started | Pending implementation |
+| A09 | Core SaaS | Notifications | 1 | Not started | Pending implementation |
+| A10 | Core SaaS | Audit history | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A11 | Core SaaS | Entitlements | 1 | Not started | Pending implementation |
+| A12 | Core SaaS | Backup and restore | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A13 | Core SaaS | Configurable master data | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B01 | Unified database | Projects | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B02 | Unified database | Locations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B03 | Unified database | Work packages | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B04 | Unified database | Activities | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B05 | Unified database | Dependencies | 1 | Not started | Pending implementation |
+| B06 | Unified database | Contractors | 1 | Not started | Pending implementation |
+| B07 | Unified database | Suppliers | 1 | Not started | Pending implementation |
+| B08 | Unified database | Materials | 1 | Not started | Pending implementation |
+| B09 | Unified database | Documents | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B10 | Unified database | Budgets | 1 | Not started | Pending implementation |
+| B11 | Unified database | Transactions | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B12 | Unified database | Evidence | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B13 | Unified database | Approvals | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B14 | Unified database | Historical revisions | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B15 | Unified database | Relationship graph | 1 | Not started | Pending implementation |
+| B16 | Unified database | Synchronization events | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| C01 | Project management | WBS | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| C02 | Project management | Tasks and subtasks | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| C03 | Project management | Milestones | 3 | Not started | Pending implementation |
+| C04 | Project management | Project calendars | 3 | Not started | Pending implementation |
+| C05 | Project management | Kanban boards | 3 | Not started | Pending implementation |
+| C06 | Project management | Responsibilities | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| C07 | Project management | Dependencies | 3 | Not started | Pending implementation |
+| C08 | Project management | Issues | 3 | Not started | Pending implementation |
+| C09 | Project management | Collaboration | 3 | Not started | Pending implementation |
+| C10 | Project management | Project reporting | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| D01 | Planning | Interactive Gantt | 6 | Not started | Pending implementation |
+| D02 | Planning | Critical path | 6 | Not started | Pending implementation |
+| D03 | Planning | Activity dependencies | 6 | Not started | Pending implementation |
+| D04 | Planning | Schedule baselines | 6 | Not started | Pending implementation |
+| D05 | Planning | Progress monitoring | 6 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| D06 | Planning | Resource allocation | 6 | Not started | Pending implementation |
+| D07 | Planning | Delay tracking | 6 | Not started | Pending implementation |
+| D08 | Planning | Recovery planning | 6 | Not started | Pending implementation |
+| D09 | Planning | Schedule exchange | 6 | Not started | Pending implementation |
+| D10 | Planning | What-if schedule simulation | 6 | Not started | Pending implementation |
+| E01 | Commercial | BOQ | 4 | Not started | Pending implementation |
+| E02 | Commercial | Rate analysis | 4 | Not started | Pending implementation |
+| E03 | Commercial | Cost codes | 4 | Not started | Pending implementation |
+| E04 | Commercial | Estimates | 4 | Not started | Pending implementation |
+| E05 | Commercial | Budgets | 4 | Not started | Pending implementation |
+| E06 | Commercial | Committed costs | 4 | Not started | Pending implementation |
+| E07 | Commercial | Actual expenditure | 4 | Not started | Pending implementation |
+| E08 | Commercial | Forecast costs | 4 | Not started | Pending implementation |
+| E09 | Commercial | Variation orders | 4 | Not started | Pending implementation |
+| E10 | Commercial | Measurement books | 4 | Not started | Pending implementation |
+| E11 | Commercial | Contractor RA bills | 4 | Not started | Pending implementation |
+| E12 | Commercial | Payment certification | 4 | Not started | Pending implementation |
+| E13 | Commercial | Retention and deductions | 4 | Not started | Pending implementation |
+| E14 | Commercial | Cash flow | 4 | Not started | Pending implementation |
+| E15 | Commercial | Profitability | 4 | Not started | Pending implementation |
+| E16 | Commercial | Financial reconciliation | 4 | Not started | Pending implementation |
+| F01 | Procurement | Material requisitions | 5 | Not started | Pending implementation |
+| F02 | Procurement | RFQs | 5 | Not started | Pending implementation |
+| F03 | Procurement | Supplier comparisons | 5 | Not started | Pending implementation |
+| F04 | Procurement | Purchase orders | 5 | Not started | Pending implementation |
+| F05 | Procurement | Approvals | 5 | Not started | Pending implementation |
+| F06 | Procurement | Delivery schedules | 5 | Not started | Pending implementation |
+| F07 | Procurement | Goods receipts | 5 | Not started | Pending implementation |
+| F08 | Procurement | Supplier invoices | 5 | Not started | Pending implementation |
+| F09 | Procurement | Purchase reconciliation | 5 | Not started | Pending implementation |
+| G01 | Inventory | Material master | 5 | Not started | Pending implementation |
+| G02 | Inventory | Warehouses | 5 | Not started | Pending implementation |
+| G03 | Inventory | Stock balances | 5 | Not started | Pending implementation |
+| G04 | Inventory | Material receipts | 5 | Not started | Pending implementation |
+| G05 | Inventory | Material issues | 5 | Not started | Pending implementation |
+| G06 | Inventory | Stock transfers | 5 | Not started | Pending implementation |
+| G07 | Inventory | Material consumption | 5 | Not started | Pending implementation |
+| G08 | Inventory | Wastage | 5 | Not started | Pending implementation |
+| G09 | Inventory | Stock reconciliation | 5 | Not started | Pending implementation |
+| G10 | Inventory | Batch traceability | 5 | Not started | Pending implementation |
+| G11 | Inventory | Reorder alerts | 5 | Not started | Pending implementation |
+| H01 | Contractors | Contractor profiles | 4 | Not started | Pending implementation |
+| H02 | Contractors | Contracts | 4 | Not started | Pending implementation |
+| H03 | Contractors | Work orders | 4 | Not started | Pending implementation |
+| H04 | Contractors | Contract work packages | 4 | Not started | Pending implementation |
+| H05 | Contractors | Measurements | 4 | Not started | Pending implementation |
+| H06 | Contractors | Billing | 4 | Not started | Pending implementation |
+| H07 | Contractors | Payment tracking | 4 | Not started | Pending implementation |
+| H08 | Contractors | Performance | 4 | Not started | Pending implementation |
+| I01 | Workforce and equipment | Labour attendance | 7 | Not started | Pending implementation |
+| I02 | Workforce and equipment | Workforce allocation | 7 | Not started | Pending implementation |
+| I03 | Workforce and equipment | Productivity tracking | 7 | Not started | Pending implementation |
+| I04 | Workforce and equipment | Equipment allocation | 7 | Not started | Pending implementation |
+| I05 | Workforce and equipment | Equipment utilization | 7 | Not started | Pending implementation |
+| I06 | Workforce and equipment | Rental records | 7 | Not started | Pending implementation |
+| I07 | Workforce and equipment | Maintenance records | 7 | Not started | Pending implementation |
+| I08 | Workforce and equipment | Downtime | 7 | Not started | Pending implementation |
+| J01 | Site operations | Daily progress reports | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J02 | Site operations | Site photography | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J03 | Site operations | Work logs | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J04 | Site operations | Location-specific updates | 3 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J05 | Site operations | Planned versus actual progress | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J06 | Site operations | Site instructions | 3 | Not started | Pending implementation |
+| J07 | Site operations | Issues | 3 | Not started | Pending implementation |
+| J08 | Site operations | Evidence-based reporting | 3 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J09 | Site operations | Offline field operations | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| K01 | Quality and safety | Inspections | 8 | Not started | Pending implementation |
+| K02 | Quality and safety | Material testing | 8 | Not started | Pending implementation |
+| K03 | Quality and safety | Non-conformance | 8 | Not started | Pending implementation |
+| K04 | Quality and safety | Defects | 8 | Not started | Pending implementation |
+| K05 | Quality and safety | Corrective actions | 8 | Not started | Pending implementation |
+| K06 | Quality and safety | Snag lists | 8 | Not started | Pending implementation |
+| K07 | Quality and safety | Safety observations | 8 | Not started | Pending implementation |
+| K08 | Quality and safety | Incident reports | 8 | Not started | Pending implementation |
+| K09 | Quality and safety | Work permits | 8 | Not started | Pending implementation |
+| K10 | Quality and safety | Authorized approvals | 8 | Not started | Pending implementation |
+| L01 | Documents | Document repository | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| L02 | Documents | Drawings | 9 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| L03 | Documents | Revision control | 9 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| L04 | Documents | Document approvals | 9 | Not started | Pending implementation |
+| L05 | Documents | RFIs | 9 | Not started | Pending implementation |
+| L06 | Documents | Submittals | 9 | Not started | Pending implementation |
+| L07 | Documents | Transmittals | 9 | Not started | Pending implementation |
+| L08 | Documents | Meeting minutes | 9 | Not started | Pending implementation |
+| L09 | Documents | Search | 9 | Not started | Pending implementation |
+| L10 | Documents | PDF viewing | 9 | Not started | Pending implementation |
+| L11 | Documents | Controlled distribution | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| L12 | Documents | Superseded document protection | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| M01 | Workflow engine | Custom approval chains | 9 | Not started | Pending implementation |
+| M02 | Workflow engine | Role-based approvals | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| M03 | Workflow engine | Financial limits | 9 | Not started | Pending implementation |
+| M04 | Workflow engine | Conditional transitions | 9 | Not started | Pending implementation |
+| M05 | Workflow engine | Escalations | 9 | Not started | Pending implementation |
+| M06 | Workflow engine | Mandatory evidence | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| M07 | Workflow engine | Notifications | 9 | Not started | Pending implementation |
+| M08 | Workflow engine | Visual workflow configuration | 9 | Not started | Pending implementation |
+| N01 | Handover | Completion checks | 12 | Not started | Pending implementation |
+| N02 | Handover | Final inspections | 12 | Not started | Pending implementation |
+| N03 | Handover | Snag rectification | 12 | Not started | Pending implementation |
+| N04 | Handover | Warranties | 12 | Not started | Pending implementation |
+| N05 | Handover | Certificates | 12 | Not started | Pending implementation |
+| N06 | Handover | Handover documentation | 12 | Not started | Pending implementation |
+| N07 | Handover | Archival | 12 | Not started | Pending implementation |
+| O01 | Business intelligence | Executive dashboards | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| O02 | Business intelligence | Multi-project control tower | 10 | Not started | Pending implementation |
+| O03 | Business intelligence | Health indicators | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| O04 | Business intelligence | Budget variance | 10 | Not started | Pending implementation |
+| O05 | Business intelligence | Schedule variance | 10 | Not started | Pending implementation |
+| O06 | Business intelligence | Procurement analytics | 10 | Not started | Pending implementation |
+| O07 | Business intelligence | Contractor performance | 10 | Not started | Pending implementation |
+| O08 | Business intelligence | Financial forecasts | 10 | Not started | Pending implementation |
+| O09 | Business intelligence | Operational reports | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| O10 | Business intelligence | Excel and PDF exports | 10 | Not started | Pending implementation |
+| P01 | Advanced intelligence | AI project manager | 11 | Not started | Pending implementation |
+| P02 | Advanced intelligence | AI planning assistant | 11 | Not started | Pending implementation |
+| P03 | Advanced intelligence | AI commercial assistant | 11 | Not started | Pending implementation |
+| P04 | Advanced intelligence | AI procurement assistant | 11 | Not started | Pending implementation |
+| P05 | Advanced intelligence | AI site assistant | 11 | Not started | Pending implementation |
+| P06 | Advanced intelligence | AI document assistant | 11 | Not started | Pending implementation |
+| P07 | Advanced intelligence | AI risk analyst | 11 | Not started | Pending implementation |
+| P08 | Advanced intelligence | AI executive assistant | 11 | Not started | Pending implementation |
+| P09 | Advanced intelligence | Project memory | 11 | Not started | Pending implementation |
+| P10 | Advanced intelligence | Project Time Machine | 11 | Not started | Pending implementation |
+| P11 | Advanced intelligence | Dependency intelligence | 11 | Not started | Pending implementation |
+| P12 | Advanced intelligence | Readiness intelligence | 11 | Not started | Pending implementation |
+| P13 | Advanced intelligence | Financial discrepancies | 11 | Not started | Pending implementation |
+| P14 | Advanced intelligence | Predictive risk | 11 | Not started | Pending implementation |
+| P15 | Advanced intelligence | What-if simulation | 11 | Not started | Pending implementation |
+| P16 | Advanced intelligence | Historical comparisons | 11 | Not started | Pending implementation |
+| P17 | Advanced intelligence | Natural-language search | 11 | Not started | Pending implementation |
+| P18 | Advanced intelligence | Multilingual voice reporting | 11 | Not started | Pending implementation |
+| P19 | Advanced intelligence | Evidence-assisted progress analysis | 11 | Not started | Pending implementation |
+| Q01 | Platform and release | Responsive web | 14 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q02 | Platform and release | Android SDK | 14 | In progress | [docs/NATIVE.md](../docs/NATIVE.md) |
+| Q03 | Platform and release | Installable Android APK | 14 | In progress | [docs/NATIVE.md](../docs/NATIVE.md) |
+| Q04 | Platform and release | Signed Android AAB | 14 | Not started | Pending implementation |
+| Q05 | Platform and release | iPhone and iPad native acceptance | 14 | Externally blocked | [docs/NATIVE.md](../docs/NATIVE.md) |
+| Q06 | Platform and release | Mobile secure login | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q07 | Platform and release | Native navigation and switching | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q08 | Platform and release | Camera uploads | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q09 | Platform and release | Encrypted offline drafts and retries | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q10 | Platform and release | Background sync | 14 | Not started | Pending implementation |
+| Q11 | Platform and release | Mobile notifications | 14 | Not started | Pending implementation |
+| Q12 | Platform and release | Native tasks, safety, inspection and approval forms | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q13 | Platform and release | Original accessible design system and field theme | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q14 | Platform and release | Firebase HTTP backend locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
+| Q15 | Platform and release | Firebase private Storage locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
+| Q16 | Platform and release | Versioned integrations and webhooks | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q17 | Platform and release | Production security hardening and deployment | 14 | Not started | Pending implementation |
+| Q18 | Platform and release | Final independent audit | 14 | Not started | Pending implementation |
+| Q19 | Platform and release | Domain and user validation | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q20 | Platform and release | Operational monitoring and load tests | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q21 | Platform and release | Supply-chain and distribution clearance | 14 | In progress | [docs/research/PILOT_EVALUATION.md](../docs/research/PILOT_EVALUATION.md) |
+| Q22 | Platform and release | Local launcher | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q23 | Platform and release | Shared contracts and business logic | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q24 | Platform and release | Retention, deletion and export governance | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q25 | Platform and release | Identity recovery and MFA | 14 | Not started | Pending implementation |
+| Q26 | Platform and release | AI citations and human approvals | 14 | Not started | Pending implementation |
+| Q27 | Platform and release | App icons, splash and release signing | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

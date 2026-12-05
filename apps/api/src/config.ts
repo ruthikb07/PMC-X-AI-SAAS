@@ -9,7 +9,8 @@ if (!secret || secret.length < 32 || secret.startsWith("GENERATE_"))
 if (!process.env.DATABASE_URL) throw Error("DATABASE_URL is required.");
 if (
   process.env.NODE_ENV === "production" &&
-  (!webOrigin.startsWith("https://") || !process.env.S3_BUCKET)
+  (!webOrigin.startsWith("https://") ||
+    !(process.env.COS_FIREBASE_BUCKET || process.env.S3_BUCKET))
 )
   throw Error("Production requires HTTPS and private object storage.");
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });

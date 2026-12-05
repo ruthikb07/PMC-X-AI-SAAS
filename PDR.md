@@ -1,13 +1,19 @@
 # PDR — Product Definition & Requirements
 ## Construction OS | Independent construction lifecycle management platform
 
-**Version:** 0.2.2 — Local pilot authorization and native acceptance sequence  
+**Version:** 0.3.0 — Local pilot authorization and native acceptance sequence  
 **Date:** 2026-12-06  
 **Owner:** Product owner (approval pending)  
 **Companion:** `AGENTS.md` — living project memory; `PRD.md` points to this canonical document; `docs/research/OPEN_SOURCE_RESEARCH.md` records upstream research.  
 **Working title:** Construction OS (brand TBD)
 
 This is a product definition and requirements document (commonly called a PRD). It defines proposed scope and acceptance, not a claim that any software exists. Confirmed product boundaries are marked below; other features, technology choices and sequencing are proposals for review. Do not interpret the roadmap as a promised release schedule.
+
+## Confirmed autonomous production scope
+
+D-013 authorizes the full A–P product scope plus platform and release requirements in [the product scope register](docs/product-scope.tsv). [The master plan](docs/MASTER_EXECUTION_PLAN.md) defines the fifteen-phase delivery sequence. Each feature needs functional evidence; unrelated modules may advance while a platform or external service is blocked. Original MVP gates remain release evidence.
+
+D-014 selects Firebase for backend execution and file storage. Use local emulators, retain PostgreSQL and existing project identities, and preserve data through transitions. Hosted configuration and store distribution remain external decisions. [Architecture decision](docs/decisions/002-firebase-and-execution.md).
 
 ## 1. Product goal
 

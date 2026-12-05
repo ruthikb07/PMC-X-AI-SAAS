@@ -1,0 +1,3 @@
+# Dependency register
+
+The machine-readable [register](licenses/register.json), [CycloneDX SBOM](licenses/sbom.cdx.json) and [notices](licenses/THIRD_PARTY_NOTICES.txt) track exact package versions, licenses and integrity. New packages include firebase-admin 14.5.1 (Apache-2.0), firebase-functions 7.4.0 (MIT), firebase-tools 15.38.1 (MIT, development), and esbuild 0.28.2 (MIT, build). Functions and object storage were tested on the official emulators. Retain the [upstream evaluation](research/PILOT_EVALUATION.md) and its target-specific distribution holds. JDK/SDK/Gradle run as host tools. SDK installation uses the Google package manager and the owner's personal standard SDK license acceptance.

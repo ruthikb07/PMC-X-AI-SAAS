@@ -1,0 +1,7 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Evidence is streamed through the API after a current project-membership check.
+    match /{path=**} { allow read, write: if false; }
+  }
+}
