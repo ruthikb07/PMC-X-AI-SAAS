@@ -176,3 +176,7 @@ Migration 008 connects a contractor profile revision, work package and approved 
 ### 2026-12-06 · Owner-managed reviewers
 
 Migration 009 adds owner-controlled appointments and revocation of project managers. The commercial concurrency suite uses real invitation redemption for both managers. The open web client discards protected project data after confirmed access loss. Evidence and native verification are tracked in [test evidence](docs/TEST_EVIDENCE.md). Contractor billing can now use a separate authorized human reviewer through the normal application.
+
+### 2026-12-06 · Contractor running-account bills
+
+Migration 010 records explicit allocations from approved measurements to issued work orders. The office prepares a gross valuation at the agreed rate, inspects the calculated preview, and submits it for a different project manager to review. The web test recovered the accepted bill, its site evidence and both named people after reload. Returning a bill preserves the submitted record. Superseded evidence places affected valuations on hold. Retention, deductions, release of holds, payment certificates and actual disbursements are still open. See [test evidence](docs/TEST_EVIDENCE.md).

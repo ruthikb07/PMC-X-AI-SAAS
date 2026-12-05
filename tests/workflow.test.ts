@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "9",
+          "10",
         );
       },
     );
@@ -836,6 +836,201 @@ test(
         );
       },
     );
+    let pendingBill: string;
+    await t.test(
+      "RA bills value approved allocations at issued rates and require independent review",
+      async () => {
+        const path = base + "/contractor-bills",
+          orders = base + "/work-orders";
+        const contract = await call(base + "/contractors", a.token, {
+          operation: randomUUID(),
+          expectedRevision: 0,
+          code: "ENV",
+          name: "Envelope Works",
+          trade: "Cladding",
+          active: true,
+        });
+        const draft = {
+          operation: randomUUID(),
+          reference: "WO-ENV",
+          contractor: contract.id,
+          contractorRevision: 1,
+          package: package_id,
+          revision: 4,
+          scope: "Envelope installation",
+          lines: [{ code: "ENV", quantity: "1.250", rate: "100.0050" }],
+        };
+        const order = await call(orders, a.token, draft);
+        const records = (await call(base + "/measurements", a.token)).records;
+        const measurement = records.find(
+          (m: { status: string }) => m.status === "approved",
+        ).id;
+        const returned = records.find(
+          (m: { status: string }) => m.status === "returned",
+        ).id;
+        const submit = {
+          operation: randomUUID(),
+          order: order.id,
+          reference: "RA-01",
+          note: "Allocated to the envelope contractor from a site-verified measurement",
+          allocations: [{ measurement, quantity: "0.500" }],
+        };
+        await call(path, a.token, submit, 409);
+        await call(orders + "/" + order.id + "/decision", a.token, {
+          decision: "issued",
+        });
+        await call(path, b.token, submit, 403);
+        await call(path, c.token, undefined, 404);
+        await call(
+          path,
+          a.token,
+          {
+            ...submit,
+            allocations: [{ measurement: returned, quantity: "0.5" }],
+          },
+          409,
+        );
+        await call(
+          path,
+          a.token,
+          { ...submit, allocations: [{ measurement, quantity: "1.251" }] },
+          409,
+        );
+        const wrongPackage = await call(
+          base + "/dimensions/packages",
+          a.token,
+          { name: "Finishes" },
+        );
+        const wrong = await call(orders, a.token, {
+          ...draft,
+          operation: randomUUID(),
+          reference: "WO-FIN",
+          package: wrongPackage.id,
+          lines: [{ ...draft.lines[0], quantity: "0.350" }],
+        });
+        await call(orders + "/" + wrong.id + "/decision", a.token, {
+          decision: "issued",
+        });
+        await call(path, a.token, { ...submit, order: wrong.id }, 409);
+        const preview = await call(path + "/preview", a.token, submit);
+        assert.equal(preview.current, "50.00");
+        assert.equal(preview.previous, "0.00");
+        assert.equal((await call(path, a.token)).bills.length, 0);
+        const [one, replay] = await Promise.all([
+          call(path, a.token, { ...submit, preview: preview.token }),
+          call(path, a.token, submit),
+        ]);
+        assert.deepEqual(one, replay);
+        await call(path, a.token, { ...submit, note: "Changed" }, 409);
+        const stale = await call(path, a.token, {
+          ...submit,
+          reference: "RA-02",
+          operation: randomUUID(),
+        });
+        await call(
+          path + "/" + one.id + "/review",
+          a.token,
+          { decision: "accepted" },
+          403,
+        );
+        const inv = await call(base + "/invitations", a.token, {
+          role: "manager",
+          email: c.email,
+        });
+        await call("/v1/join", c.token, { code: inv.code });
+        await call(path + "/" + one.id + "/review", c.token, {
+          decision: "accepted",
+        });
+        await call(path + "/" + one.id + "/review", c.token, {
+          decision: "accepted",
+        });
+        await call(
+          path + "/" + stale.id + "/review",
+          c.token,
+          { decision: "accepted" },
+          409,
+        );
+        await call(path + "/" + stale.id + "/review", c.token, {
+          decision: "returned",
+          reason: "Refresh the prior valuation",
+        });
+        await call(
+          path,
+          a.token,
+          {
+            ...submit,
+            reference: "RA-03",
+            operation: randomUUID(),
+            preview: preview.token,
+          },
+          409,
+        );
+        await assert.rejects(
+          db.query(
+            "INSERT INTO contractor_bill_reviews(project_id,bill_id,decision,reason,reviewer) VALUES($1,$2,'accepted','',$3)",
+            [p, one.id, a.id],
+          ),
+          { code: "23514" },
+        );
+        const two = await call(path, a.token, {
+          ...submit,
+          reference: "RA-03",
+          operation: randomUUID(),
+        });
+        await call(path + "/" + two.id + "/review", c.token, {
+          decision: "accepted",
+        });
+        const ledger = await call(path, a.token);
+        const latest = ledger.bills.find(
+          (bill: { id: string }) => bill.id === two.id,
+        );
+        assert.deepEqual(
+          [
+            latest.previous_gross,
+            latest.current_gross,
+            latest.cumulative_gross,
+          ],
+          ["50.00", "50.01", "100.01"],
+        );
+        assert.equal(latest.allocations[0].measurement, measurement);
+        assert.equal(
+          ledger.evidence.find(
+            (row: { order_id: string }) => row.order_id === order.id,
+          ).evidence_remaining,
+          "0.250",
+        );
+        await call(
+          path,
+          a.token,
+          {
+            ...submit,
+            operation: randomUUID(),
+            reference: "RA-04",
+            allocations: [{ measurement, quantity: "0.251" }],
+          },
+          409,
+        );
+        pendingBill = (
+          await call(path, c.token, {
+            ...submit,
+            operation: randomUUID(),
+            reference: "RA-04",
+            allocations: [{ measurement, quantity: "0.250" }],
+          })
+        ).id;
+        await assert.rejects(
+          db.query(
+            "UPDATE contractor_bill_allocations SET quantity=1 WHERE bill_id=$1",
+            [one.id],
+          ),
+        );
+        assert.equal(
+          (await call(base + "/export", a.token)).contractor_bills.length,
+          4,
+        );
+        await call(base + "/members/" + c.id + "/revoke", a.token, {});
+      },
+    );
     await t.test(
       "correction replaces approved quantity once and keeps the previous report",
       async () => {
@@ -855,6 +1050,17 @@ test(
         const view = await call(base, a.token);
         assert.equal(view.tasks[0].approved, "1.375");
         const measured = (await call(base + "/measurements", a.token)).records;
+        await call(
+          base + "/contractor-bills/" + pendingBill + "/review",
+          a.token,
+          { decision: "accepted" },
+          409,
+        );
+        const bills = (await call(base + "/contractor-bills", a.token)).bills;
+        assert.ok(
+          bills.find((bill: { id: string }) => bill.id === pendingBill)
+            .allocations[0].superseded,
+        );
         assert.ok(
           measured.every(
             (r: { evidence_superseded: boolean }) => r.evidence_superseded,

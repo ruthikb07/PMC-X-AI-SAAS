@@ -1,0 +1,364 @@
+"use client";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+type Request = <T>(url: string, body?: unknown) => Promise<T>;
+type Source = {
+  measurement: string;
+  order_id: string;
+  code: string;
+  work_date: string;
+  unit: string;
+  task: string;
+  particulars: string;
+  rate: string;
+  evidence_remaining: string;
+  line_remaining: string;
+  report_id: string;
+};
+type Bill = {
+  id: string;
+  reference: string;
+  order_id: string;
+  allocation_note: string;
+  own: boolean;
+  status: string;
+  preparer: string;
+  reviewer: string | null;
+  reason: string | null;
+  previous_gross: string;
+  current_gross: string;
+  cumulative_gross: string;
+  allocations: {
+    measurement: string;
+    report: string;
+    code: string;
+    quantity: string;
+    unit: string;
+    rate: string;
+    amount: string;
+    particulars: string;
+    superseded: boolean;
+  }[];
+};
+type Register = {
+  orders: {
+    id: string;
+    reference: string;
+    contractor: string;
+    currency: string;
+  }[];
+  evidence: Source[];
+  bills: Bill[];
+};
+type Preview = { previous: string; current: string; token: string };
+
+export default function ContractorBills({
+  project,
+  request,
+}: {
+  project: string;
+  request: Request;
+}) {
+  const base = "/v1/projects/" + project,
+    url = base + "/contractor-bills";
+  const [data, setData] = useState<Register | null>(null),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [busy, setBusy] = useState(false);
+  const [order, setOrder] = useState(""),
+    [preview, setPreview] = useState<Preview | null>(null);
+  const pending = useRef<{ signature: string; operation: string } | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    request<Register>(url)
+      .then((v) => {
+        if (mounted) setData(v);
+      })
+      .catch((e) => {
+        if (mounted) setError(e.message);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [url, request]);
+  async function run(fn: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await fn();
+    } catch (e) {
+      if ([401, 403, 404].includes((e as { status?: number }).status ?? 0)) {
+        setData(null);
+        setOrder("");
+      }
+      setPreview(null);
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function reload() {
+    setData(await request<Register>(url));
+    setOrder("");
+    setPreview(null);
+    pending.current = null;
+  }
+  const sources = data?.evidence.filter((e) => e.order_id === order) ?? [];
+  const selected = data?.orders.find((o) => o.id === order);
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const allocations = sources
+      .map((s) => ({
+        measurement: s.measurement,
+        quantity: String(fields.get(s.measurement) ?? "").trim(),
+      }))
+      .filter((a) => a.quantity);
+    if (!allocations.length) {
+      setError("Enter a quantity against at least one approved measurement.");
+      return;
+    }
+    const terms = {
+      order,
+      reference: fields.get("reference"),
+      note: fields.get("note"),
+      allocations,
+    };
+    const signature = JSON.stringify(terms);
+    if (pending.current?.signature !== signature)
+      pending.current = { signature, operation: crypto.randomUUID() };
+    const payload = { ...terms, operation: pending.current.operation };
+    void run(async () => {
+      if (!preview) {
+        setPreview(await request<Preview>(url + "/preview", payload));
+        return;
+      }
+      await request(url, { ...payload, preview: preview.token });
+      await reload();
+      setNotice("Bill submitted for independent review.");
+    });
+  }
+  return (
+    <section className="panel boq">
+      <h2>Running-account bills</h2>
+      {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
+      <button disabled={busy} onClick={() => void run(reload)}>
+        Refresh bills
+      </button>
+      {!data && !error && <p role="status">Loading contractor bills…</p>}
+      {data && (
+        <>
+          {data.orders.length ? (
+            <label>
+              Issued work order
+              <select
+                aria-label="Issued work order"
+                disabled={busy}
+                value={order}
+                onChange={(e) => {
+                  setOrder(e.target.value);
+                  setPreview(null);
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                <option value="">Choose work order</option>
+                {data.orders.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.reference} · {o.contractor}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <p>Issue a contractor work order to prepare a bill.</p>
+          )}
+          {selected &&
+            (sources.length ? (
+              <form
+                key={order}
+                onSubmit={submit}
+                onChange={() => setPreview(null)}
+              >
+                <fieldset disabled={busy}>
+                  <legend>Prepare bill for {selected.contractor}</legend>
+                  <label>
+                    Bill reference
+                    <input required name="reference" maxLength={64} />
+                  </label>
+                  <label>
+                    Allocation basis
+                    <textarea required name="note" maxLength={2000} />
+                  </label>
+                  {sources.map((s) => (
+                    <fieldset key={s.measurement}>
+                      <legend>
+                        {s.code} · {s.task} · {s.work_date}
+                      </legend>
+                      <p>{s.particulars}</p>
+                      <p>
+                        {s.evidence_remaining} {s.unit} available from the
+                        measurement · {s.line_remaining} {s.unit} available on
+                        the order
+                      </p>
+                      <a
+                        href={base + "/reports/" + s.report_id + "/photo"}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        View site photograph
+                      </a>
+                      <label>
+                        Quantity to bill
+                        <input
+                          name={s.measurement}
+                          inputMode="decimal"
+                          pattern="[0-9]{1,12}(\.[0-9]{1,3})?"
+                        />
+                      </label>
+                    </fieldset>
+                  ))}
+                  {preview && (
+                    <p role="status">
+                      Previously accepted · {selected.currency}{" "}
+                      {preview.previous}
+                      <br />
+                      Current gross · {selected.currency} {preview.current}
+                    </p>
+                  )}
+                  <button>
+                    {preview
+                      ? "Submit bill for review"
+                      : "Preview bill valuation"}
+                  </button>
+                </fieldset>
+              </form>
+            ) : (
+              <p>
+                No approved measurement quantities remain available for this
+                work order.
+              </p>
+            ))}
+          <h3>Bill register</h3>
+          {!data.bills.length && <p>No bills submitted.</p>}
+          {data.bills.map((b) => {
+            const contract = data.orders.find((o) => o.id === b.order_id);
+            return (
+              <article key={b.id}>
+                <h3>
+                  {b.reference} · {b.status}
+                </h3>
+                <p>
+                  {contract?.reference} · {contract?.contractor}
+                </p>
+                <p>{b.allocation_note}</p>
+                <div className="boq-ledger">
+                  <table aria-label={b.reference + " allocations"}>
+                    <thead>
+                      <tr>
+                        {[
+                          "Measurement",
+                          "Quantity",
+                          "Contract rate",
+                          "Amount",
+                        ].map((h) => (
+                          <th key={h}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {b.allocations.map((a) => (
+                        <tr key={a.measurement}>
+                          <td>
+                            {a.code} · {a.particulars}
+                            <br />
+                            <a
+                              href={base + "/reports/" + a.report + "/photo"}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Site photograph
+                            </a>
+                            {a.superseded && (
+                              <strong> · Source superseded</strong>
+                            )}
+                          </td>
+                          <td>
+                            {a.quantity} {a.unit}
+                          </td>
+                          <td>{a.rate}</td>
+                          <td>{a.amount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p>
+                  Previously accepted · {contract?.currency} {b.previous_gross}
+                  <br />
+                  Current gross · {contract?.currency} {b.current_gross}
+                  <br />
+                  Cumulative gross at submission · {contract?.currency}{" "}
+                  {b.cumulative_gross}
+                </p>
+                <p>
+                  Prepared by {b.preparer}
+                  {b.reviewer && " · Reviewed by " + b.reviewer}
+                  {b.reason && " · " + b.reason}
+                </p>
+                {b.status === "submitted" &&
+                  (b.own ? (
+                    <p>Awaiting a different project manager.</p>
+                  ) : (
+                    <details>
+                      <summary>Review {b.reference}</summary>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const body = Object.fromEntries(
+                            new FormData(e.currentTarget),
+                          );
+                          void run(async () => {
+                            await request(url + "/" + b.id + "/review", body);
+                            await reload();
+                            setNotice("Bill decision recorded.");
+                          });
+                        }}
+                      >
+                        <label>
+                          Bill decision
+                          <select
+                            aria-label="Bill decision"
+                            name="decision"
+                            required
+                            defaultValue=""
+                          >
+                            <option disabled value="">
+                              Choose decision
+                            </option>
+                            <option
+                              value="accepted"
+                              disabled={b.allocations.some((a) => a.superseded)}
+                            >
+                              Accept gross valuation
+                            </option>
+                            <option value="returned">Return bill</option>
+                          </select>
+                        </label>
+                        <label>
+                          Review reason (required for return)
+                          <input name="reason" maxLength={1000} />
+                        </label>
+                        <button disabled={busy}>Record bill decision</button>
+                      </form>
+                    </details>
+                  ))}
+              </article>
+            );
+          })}
+        </>
+      )}
+    </section>
+  );
+}

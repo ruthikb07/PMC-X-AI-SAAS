@@ -35,3 +35,7 @@ Implemented a manager work-order register, multi-line drafts, negotiated rates, 
 ## 2026-12-06 · Manager appointments for independent reviews
 
 Company owners can invite a second project manager, inspect outstanding invitations, cancel codes and remove access. The web and API tests exercised independent accounts. Commercial concurrency tests now appoint the second manager through the same user-facing flow. Updated the web client to discard the selected project after confirmed access loss. The mobile workspace reconciles reduced roles when back online.
+
+## 2026-12-06 · Gross running-account valuation
+
+Added immutable contractor bills, explicit measurement allocations, deterministic cumulative rounding, return and independent acceptance, source photograph access and manager-only project export. Updates reuse the same project lock as field corrections and commercial issuance. A previously accepted quantity with superseded evidence blocks further valuation on its order pending reconciliation. The web UI and PostgreSQL tests passed.

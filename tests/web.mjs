@@ -322,6 +322,20 @@ try {
     path: "docs/design/web-work-order.png",
     fullPage: true,
   });
+  await button("Contractor bills").click();
+  await choose("Issued work order", "WO-001 · North Civil");
+  await fill("Bill reference", "RA-001");
+  await fill(
+    "Allocation basis",
+    "North Civil performed the north pier footing excavation measured by Ravi.",
+  );
+  await fill("Quantity to bill", "1.125");
+  await button("Preview bill valuation").click();
+  await button("Submit bill for review").click();
+  await page.getByText("RA-001 · submitted", { exact: true }).waitFor();
+  await page
+    .getByText("Awaiting a different project manager.", { exact: true })
+    .waitFor();
   await button("Project setup").click();
   await fill("Invitee email", engineer);
   await choose("Project role", "Project manager");
@@ -350,6 +364,29 @@ try {
       .getByRole("button", { name: "Work orders", exact: true })
       .click();
     await reviewer.getByText("INR 107.02 committed", { exact: true }).waitFor();
+    await reviewer
+      .getByRole("button", { name: "Contractor bills", exact: true })
+      .click();
+    await reviewer.getByText("Review RA-001", { exact: true }).click();
+    await reviewer
+      .getByLabel("Bill decision", { exact: true })
+      .selectOption("accepted");
+    await reviewer
+      .getByRole("button", { name: "Record bill decision", exact: true })
+      .click();
+    await reviewer.getByText("RA-001 · accepted", { exact: true }).waitFor();
+    await reviewer.reload();
+    await reviewer
+      .getByRole("button", { name: "Contractor bills", exact: true })
+      .click();
+    await reviewer
+      .getByRole("table", { name: "RA-001 allocations" })
+      .getByText("107.02", { exact: true })
+      .waitFor();
+    await reviewer.screenshot({
+      path: "docs/design/web-contractor-bill.png",
+      fullPage: true,
+    });
     await button("Refresh members").click();
     await page.getByText("Ravi Kumar · manager", { exact: true }).waitFor();
     const access = page.locator("details").filter({
@@ -369,6 +406,10 @@ try {
       .waitFor();
     assert.equal(
       await reviewer.getByText("INR 107.02 committed", { exact: true }).count(),
+      0,
+    );
+    assert.equal(
+      await reviewer.getByRole("table", { name: "RA-001 allocations" }).count(),
       0,
     );
   } finally {

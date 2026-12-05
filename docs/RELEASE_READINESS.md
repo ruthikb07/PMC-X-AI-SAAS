@@ -9,3 +9,5 @@ The Android emulator passed offline measurement and independent review. The web 
 Local web/API acceptance covers work-order drafting, issuance and withdrawal. Commitment totals currently cover issued contractor work orders. Procurement commitments, variations, RA bills, payment certification and actual disbursements remain open.
 
 Owner-controlled manager appointment and revocation passed through the API, Edge and Android emulator. A revoked Android user returned to sign-in on synchronization and remained signed out after relaunch.
+
+Gross running-account valuation is verified on the local web and API. Net payable, retention release, post-acceptance reconciliation, payment authority and payment tracking remain open.

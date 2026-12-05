@@ -131,6 +131,9 @@ export class TransferController {
         "work_orders",
         "work_order_lines",
         "work_order_decisions",
+        "contractor_bills",
+        "contractor_bill_allocations",
+        "contractor_bill_reviews",
         "audit",
       ]) {
         out[table] = (

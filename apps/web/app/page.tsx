@@ -10,6 +10,7 @@ import Drawings from "./drawings";
 import Boq from "./boq";
 import Contractors from "./contractors";
 import WorkOrders from "./work-orders";
+import ContractorBills from "./contractor-bills";
 import Measurements from "./measurements";
 import type {
   Workspace,
@@ -122,10 +123,16 @@ const tabs = [
   "Commercial",
   "Contractors",
   "Work orders",
+  "Contractor bills",
   "Measurements",
 ] as const;
 type Tab = (typeof tabs)[number];
-const managerTabs = new Set<Tab>(["Commercial", "Contractors", "Work orders"]);
+const managerTabs = new Set<Tab>([
+  "Commercial",
+  "Contractors",
+  "Work orders",
+  "Contractor bills",
+]);
 export default function Home() {
   const [ws, setWs] = useState<Workspace | null>(null),
     [project, setProject] = useState(""),
@@ -509,6 +516,13 @@ export default function Home() {
               key={project}
               project={project}
               overview={data}
+              request={request}
+            />
+          )}
+          {data && manager && tab === "Contractor bills" && (
+            <ContractorBills
+              key={project}
+              project={project}
               request={request}
             />
           )}

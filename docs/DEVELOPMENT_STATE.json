@@ -1,12 +1,12 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review.",
+  "currentTask": "Reconcile accepted contractor valuations after evidence correction with independently reviewed reversals, preserving original bills and preventing duplicate release of measured quantities.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "16 PostgreSQL/sync tests passed. Two Edge accounts verified a manager invitation, live work-order access, revocation and removal of the commercial view on focus.",
+  "lastSuccessfulTestExecution": "17 PostgreSQL and sync tests passed. Two-account Edge workflow accepted and reloaded RA-001 for INR 107.02 on local Firebase.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–009 applied locally and twice to a fresh test database. Latest recovery drill used 007.",
+  "migrationStatus": "001–010 applied locally and twice on a fresh test database. Last verified cold restore used 007.",
   "web": "Production web build and two-account Edge review passed against local Firebase.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
@@ -37,7 +37,9 @@
       "B06",
       "H01",
       "H03",
-      "H04"
+      "H04",
+      "H05",
+      "E11"
     ],
     "In progress": [
       "A02",
@@ -83,7 +85,8 @@
       "Q27",
       "E04",
       "E06",
-      "H02"
+      "H02",
+      "H06"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -109,7 +112,10 @@
     "H04": "docs/TEST_EVIDENCE.md",
     "E06": "docs/TEST_EVIDENCE.md",
     "H02": "docs/TEST_EVIDENCE.md",
-    "A05": "docs/TEST_EVIDENCE.md"
+    "A05": "docs/TEST_EVIDENCE.md",
+    "H05": "docs/TEST_EVIDENCE.md",
+    "E11": "docs/TEST_EVIDENCE.md",
+    "H06": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -154,13 +160,18 @@
     },
     {
       "id": "contractor-billing",
-      "status": "actionable",
+      "status": "verified",
       "action": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review."
     },
     {
       "id": "manager-appointments",
       "status": "verified",
       "action": "Allow the company owner to appoint and revoke other project managers for independent reviews."
+    },
+    {
+      "id": "bill-reconciliation",
+      "status": "actionable",
+      "action": "Reconcile accepted contractor valuations after evidence correction with independently reviewed reversals, preserving original bills and preventing duplicate release of measured quantities."
     }
   ],
   "completedRequirements": [
@@ -175,9 +186,11 @@
     "B12",
     "E01",
     "E10",
+    "E11",
     "H01",
     "H03",
     "H04",
+    "H05",
     "J04",
     "J08",
     "L02",
@@ -240,7 +253,6 @@
     "E07",
     "E08",
     "E09",
-    "E11",
     "E12",
     "E13",
     "E14",
@@ -267,7 +279,6 @@
     "G10",
     "G11",
     "H02",
-    "H05",
     "H06",
     "H07",
     "H08",
@@ -375,7 +386,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "5875c88b7fdec12b11cccfb101d03b82b342bce7"
+    "parentAtRender": "bc9fa350e296dd5d3f48a093e469afeac3557e65"
   },
-  "nextExecutableAction": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review."
+  "nextExecutableAction": "Reconcile accepted contractor valuations after evidence correction with independently reviewed reversals, preserving original bills and preventing duplicate release of measured quantities."
 }
