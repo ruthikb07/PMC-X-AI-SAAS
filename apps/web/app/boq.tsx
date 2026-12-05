@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import BoqImport from "./boq-import";
 type Line = {
   code: string;
   description: string;
@@ -46,6 +47,8 @@ export default function Boq({
   const [currency, setCurrency] = useState("INR");
   const [detail, setDetail] = useState<Schedule | null>(null);
   const [shown, setShown] = useState(0);
+  const [page, setPage] = useState(0);
+  const pageSize = 40;
   const [busy, setBusy] = useState(true),
     [error, setError] = useState("");
   const generation = useRef(0);
@@ -63,6 +66,7 @@ export default function Boq({
       if (generation.current !== run) return;
       setHistory(versions);
       setShown(selected);
+      setPage(0);
       setDetail(data);
       setCurrency(data?.currency ?? "INR");
       setLines(
@@ -101,6 +105,8 @@ export default function Boq({
     }),
   );
   const dirty = !original || JSON.stringify(lines) !== JSON.stringify(original);
+  const visiblePage = Math.min(page, Math.floor((lines.length - 1) / pageSize));
+  const offset = visiblePage * pageSize;
   async function save(approve: boolean) {
     setBusy(true);
     setError("");
@@ -158,6 +164,43 @@ export default function Boq({
           </button>
         </p>
       )}
+      {current &&
+        !busy &&
+        (!dirty ||
+          (!detail &&
+            lines.length === 1 &&
+            Object.values(lines[0]).every((v) => !v))) && (
+          <BoqImport
+            key={shown + ":" + currency}
+            url={url}
+            revision={shown}
+            currency={currency}
+            request={request}
+            onImported={load}
+          />
+        )}
+      {lines.length > pageSize && (
+        <nav aria-label="BOQ item pages">
+          <button
+            type="button"
+            disabled={!visiblePage}
+            onClick={() => setPage(visiblePage - 1)}
+          >
+            Previous items
+          </button>
+          <span>
+            Items {offset + 1}–{Math.min(lines.length, offset + pageSize)} of{" "}
+            {lines.length}
+          </span>
+          <button
+            type="button"
+            disabled={offset + pageSize >= lines.length}
+            onClick={() => setPage(visiblePage + 1)}
+          >
+            Next items
+          </button>
+        </nav>
+      )}
       {!current && detail ? (
         <div className="boq-ledger">
           <table aria-label="Saved BOQ items">
@@ -178,7 +221,7 @@ export default function Boq({
               </tr>
             </thead>
             <tbody>
-              {detail.items.map((line) => (
+              {detail.items.slice(offset, offset + pageSize).map((line) => (
                 <tr key={line.code}>
                   {[
                     line.code,
@@ -216,52 +259,58 @@ export default function Boq({
                 ))}
               </select>
             </label>
-            {lines.map((line, i) => (
-              <fieldset key={i}>
-                <legend>Item {i + 1}</legend>
-                {(Object.keys(labels) as (keyof Line)[]).map((k) => (
-                  <label key={k}>
-                    {labels[k]}
-                    <input
-                      required
-                      value={line[k]}
-                      inputMode={
-                        k === "quantity" || k === "rate" ? "decimal" : "text"
+            {lines.slice(offset, offset + pageSize).map((line, ix) => {
+              const i = offset + ix;
+              return (
+                <fieldset key={i}>
+                  <legend>Item {i + 1}</legend>
+                  {(Object.keys(labels) as (keyof Line)[]).map((k) => (
+                    <label key={k}>
+                      {labels[k]}
+                      <input
+                        required
+                        value={line[k]}
+                        inputMode={
+                          k === "quantity" || k === "rate" ? "decimal" : "text"
+                        }
+                        onChange={(e) =>
+                          setLines((old) =>
+                            old.map((entry, index) =>
+                              index === i
+                                ? { ...entry, [k]: e.target.value }
+                                : entry,
+                            ),
+                          )
+                        }
+                      />
+                    </label>
+                  ))}
+                  {!dirty && detail && (
+                    <p>
+                      Line amount · {currency} {detail.items[i].amount}
+                    </p>
+                  )}
+                  {lines.length > 1 && (
+                    <button
+                      type="button"
+                      className="quiet"
+                      onClick={() =>
+                        setLines((old) => old.filter((_, ix) => ix !== i))
                       }
-                      onChange={(e) =>
-                        setLines((old) =>
-                          old.map((entry, index) =>
-                            index === i
-                              ? { ...entry, [k]: e.target.value }
-                              : entry,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                ))}
-                {!dirty && detail && (
-                  <p>
-                    Line amount · {currency} {detail.items[i].amount}
-                  </p>
-                )}
-                {lines.length > 1 && (
-                  <button
-                    type="button"
-                    className="quiet"
-                    onClick={() =>
-                      setLines((old) => old.filter((_, ix) => ix !== i))
-                    }
-                  >
-                    Remove item {i + 1}
-                  </button>
-                )}
-              </fieldset>
-            ))}
+                    >
+                      Remove item {i + 1}
+                    </button>
+                  )}
+                </fieldset>
+              );
+            })}
             <button
               type="button"
               className="quiet"
-              onClick={() => setLines((old) => [...old, emptyLine()])}
+              onClick={() => {
+                setPage(Math.floor(lines.length / pageSize));
+                setLines((old) => [...old, emptyLine()]);
+              }}
             >
               Add BOQ item
             </button>

@@ -13,3 +13,6 @@ Reproduced a missing libcrypto.so in the first installed APK and a field navigat
 
 ## 2026-12-06 · BOQ baseline
 Implemented authorized immutable revisions, conflict handling, financial arithmetic and a manager approval workflow. Ran the commercial browser workflow and regression suite, verified tenant boundaries, and preserved the earlier approved total across a revised estimate. Added the new tables to the recovery verification manifest. The captured baseline uses isolated synthetic QA records. Local Firebase remains the selected environment.
+
+## 2026-12-06 · Bulk BOQ import
+Implemented manager-only CSV preview and all-or-nothing import using the existing versioning transaction. The same PostgreSQL expression prices preview and saved lines. The web client handles encoding errors, previews costs and pages long schedules. Tests confirm replay handling and preservation of approved baselines. No schema migration was required.

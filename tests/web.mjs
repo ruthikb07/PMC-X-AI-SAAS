@@ -164,9 +164,50 @@ try {
   assert.equal(await button("Save BOQ revision").count(), 0);
   await page.setViewportSize({ width: 1440, height: 920 });
   await page.screenshot({ path: "docs/design/web-boq.png", fullPage: true });
+  await page.getByLabel("BOQ revision", { exact: true }).selectOption("2");
+  await page.getByText("Import BOQ from CSV", { exact: true }).click();
+  const upload = page.getByLabel("BOQ CSV file", { exact: true });
+  const csvHead = "code,description,unit,quantity,rate\r\n";
+  await upload.setInputFiles({
+    name: "invalid.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csvHead + "A,Fence,m,0,2"),
+  });
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "CSV line 2: check quantity" })
+    .waitFor();
+  await upload.setInputFiles({
+    name: "takeoff.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      csvHead + 'EW,"Excavate, south",m³,2.125,100.50\r\nSF,Formwork,m²,2,50',
+    ),
+  });
+  await page.getByText("2 items · INR 313.56", { exact: true }).waitFor();
+  await page
+    .getByRole("table", { name: "CSV preview" })
+    .scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: "docs/design/web-boq-import.png",
+    fullPage: true,
+  });
+  await button("Import as revision 3").click();
+  await page
+    .getByText("Recorded total · INR 313.56", { exact: true })
+    .waitFor();
+  await page.reload();
+  await button("Commercial").click();
+  await page
+    .getByText("Approved baseline · Revision 1 · INR 137.56", { exact: true })
+    .waitFor();
+  assert.equal(
+    await page.getByLabel("Description", { exact: true }).first().inputValue(),
+    "Excavate, south",
+  );
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: web company, project, invitation, assignment, field API submission, browser approval, persisted dashboard, activity, narrow layout and versioned BOQ baseline.",
+    "PASS: company through field report approval, dashboard, audit, narrow layout, immutable BOQ baseline and CSV file import with invalid-row recovery.",
   );
 } catch (e) {
   console.log(

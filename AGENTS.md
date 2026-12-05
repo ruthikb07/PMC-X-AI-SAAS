@@ -150,3 +150,6 @@ Android API 36 x86_64 now passes native sign-in, assigned work, camera, encrypte
 
 ### 2026-12-06 · BOQ revisions and baselines
 PostgreSQL migration 005 added append-only BOQ revisions and approval history. The Commercial section supports manager editing, approval, exact decimal line totals and historical readback. Source of truth is still the original PostgreSQL database behind local Firebase Functions. Browser, transactional and isolation evidence is in docs/TEST_EVIDENCE.md. Next commercial work is a validated bulk BOQ import, measurements against approved quantities and reviewed contractor bills. No payment certification or construction approval is delegated to AI.
+
+### 2026-12-06 · Bulk BOQ import
+The manager's Commercial screen now previews and imports UTF-8 CSV into an immutable draft, records the source digest and rejects invalid rows before writing. The database, API and Edge tests passed against local services. The next commercial milestone is an evidence-linked measurement book against approved BOQ revisions.

@@ -61,6 +61,9 @@ importers:
       better-auth:
         specifier: 1.7.29
         version: 1.7.29(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@electric-sql/pglite@0.3.16)(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(expo-sqlite@58.0.18(expo@58.1.1(@babel/core@7.29.17)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(kysely@0.29.9)(pg@8.23.1))(next@16.5.0(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      csv-parse:
+        specifier: 7.0.3
+        version: 7.0.3
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@electric-sql/pglite@0.3.16)(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(expo-sqlite@58.0.18(expo@58.1.1(@babel/core@7.29.17)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(kysely@0.29.9)(pg@8.23.1)

@@ -12,3 +12,5 @@ The desktop overview leads with project-specific assignments, pending reviews an
 Review on site should cover daylight contrast, large system text, gloves, rotation, keyboard visibility, recognizable project/unit labels and recovery after a denied camera permission. Desktop keyboard and screen-reader acceptance remain open.
 
 The [commercial ledger](web-boq.png) is a running web capture of an immutable BOQ baseline with its recorded quantity, rate and amount.
+
+[BOQ import preview](web-boq-import.png) shows the parsed item quantities, rates and total before a manager records a revision.

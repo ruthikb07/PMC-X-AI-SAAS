@@ -226,6 +226,87 @@ test(
         );
       },
     );
+    await t.test(
+      "BOQ CSV preview, atomic imports, source audit and safe retries",
+      async () => {
+        const path = base + "/boq";
+        const header = "description,rate,code,quantity,unit\r\n";
+        const file = {
+          filename: "foundation.csv",
+          csv:
+            "\uFEFF" +
+            header +
+            '"Pads, north",10.0400,F-01,1.375,m³\r\n"Fix ""A""\r\nbars",2.50,S-02,2,kg\r\n',
+        };
+        const revision = {
+          ...file,
+          operation: randomUUID(),
+          expectedRevision: 2,
+          currency: "INR",
+        };
+        await call(path + "/import-preview", b.token, file, 403);
+        await call(path + "/imports", c.token, revision, 404);
+        const preview = await call(path + "/import-preview", a.token, file);
+        assert.equal(preview.total, "18.81");
+        assert.equal(preview.count, 2);
+        assert.equal(preview.sample[1].description, 'Fix "A"\r\nbars');
+        for (const [csv, message] of [
+          [header + "One,1,abc,1,m\r\nTwo,2,ABC,2,m", "line 3: duplicate"],
+          [header + "One,1,A,1,m\r\nTwo,1,B,0,m", "line 3: check quantity"],
+          [header + 'Unclosed,"1,A,1,m', "CSV line"],
+          ["code,code,rate,unit,quantity\n", "CSV header"],
+          [header, "at least one"],
+        ]) {
+          const error = await call(
+            path + "/imports",
+            a.token,
+            { ...revision, csv },
+            400,
+          );
+          assert.ok(error.message.includes(message), error.message);
+        }
+        assert.equal((await call(path, a.token)).length, 2);
+        const imported = await Promise.all([
+          call(path + "/imports", a.token, revision),
+          call(path + "/imports", a.token, revision),
+        ]);
+        assert.deepEqual(imported[0], imported[1]);
+        const saved = await call(path + "/3", a.token);
+        assert.equal(saved.total, preview.total);
+        assert.deepEqual(
+          saved.items.map((l: { code: string }) => l.code),
+          ["F-01", "S-02"],
+        );
+        const events = (
+          await db.query(
+            "SELECT details FROM audit WHERE project_id=$1 AND action='boq.imported'",
+            [p],
+          )
+        ).rows;
+        assert.deepEqual(events, [
+          {
+            details: {
+              filename: file.filename,
+              sha256: createHash("sha256").update(file.csv).digest("hex"),
+              rows: "2",
+            },
+          },
+        ]);
+        await call(
+          path + "/imports",
+          a.token,
+          { ...revision, filename: "changed.csv" },
+          409,
+        );
+        await call(
+          path + "/imports",
+          a.token,
+          { ...revision, operation: randomUUID() },
+          409,
+        );
+        assert.equal((await call(path + "/1", a.token)).total, "137.56");
+      },
+    );
     const location_id = (
       await call(base + "/dimensions/locations", a.token, {
         name: "East block",

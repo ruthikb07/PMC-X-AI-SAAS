@@ -13,26 +13,13 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
 
-const item = z.strictObject({
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9][A-Z0-9./_-]{0,39}$/),
-  description: z.string().trim().min(1).max(300),
-  unit: z.string().trim().min(1).max(20),
-  quantity: z
-    .string()
-    .regex(/^\d{1,12}(\.\d{1,3})?$/)
-    .refine((n) => /[1-9]/.test(n)),
-  rate: z.string().regex(/^\d{1,12}(\.\d{1,4})?$/),
-});
+import { boqItem, csvFile, parseBoqCsv } from "./boq-import.ts";
 const version = z.strictObject({
   operation: z.uuid(),
   expectedRevision: z.number().int().nonnegative().max(2147483646),
   currency: z.enum(["AED", "EUR", "GBP", "INR", "USD"]),
   items: z
-    .array(item)
+    .array(boqItem)
     .min(1)
     .max(5000)
     .refine(
@@ -40,6 +27,11 @@ const version = z.strictObject({
       "Each BOQ item needs a unique code.",
     ),
 });
+const importInput = version.omit({ items: true }).extend(csvFile.shape);
+const pricedLines = `WITH lines AS (
+  SELECT entry, ord, round((entry->>'quantity')::numeric * (entry->>'rate')::numeric,2) AS amount
+  FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS line(entry,ord)
+)`;
 const history = `SELECT v.id, v.revision, v.currency, v.total, v.author, v.recorded_at,
   a.approved_by, a.approved_at FROM boq_versions v LEFT JOIN boq_approvals a USING (project_id, revision)`;
 
@@ -81,13 +73,65 @@ export class BoqController {
     @Param("p") project: string,
     @Body() body: unknown,
   ) {
-    const actor = await identity(req),
-      input = version.parse(body);
-    const hash = createHash("sha256")
-      .update(JSON.stringify(input))
-      .digest("hex");
+    return this.record(req, project, body, false);
+  }
+  @Post("import-preview") async preview(
+    @Req() req: IncomingMessage,
+    @Param("p") project: string,
+    @Body() body: unknown,
+  ) {
+    const actor = await identity(req);
+    return transaction(async (db) => {
+      await projectAccess(db, project, actor.id, true);
+      const { csv } = csvFile.parse(body);
+      const items = parseBoqCsv(csv);
+      const priced = await db.query(
+        pricedLines +
+          " SELECT sum(amount)::numeric(32,2)::text AS total FROM lines",
+        [JSON.stringify(items)],
+      );
+      return {
+        count: items.length,
+        total: priced.rows[0].total,
+        sample: items.slice(0, 5),
+      };
+    });
+  }
+  @Post("imports") async importCsv(
+    @Req() req: IncomingMessage,
+    @Param("p") project: string,
+    @Body() body: unknown,
+  ) {
+    return this.record(req, project, body, true);
+  }
+  private async record(
+    req: IncomingMessage,
+    project: string,
+    body: unknown,
+    fromCsv: boolean,
+  ) {
+    const actor = await identity(req);
     return transaction(async (db) => {
       const access = await projectAccess(db, project, actor.id, true);
+      const imported = fromCsv ? importInput.parse(body) : null;
+      const input = imported
+        ? version.parse({
+            operation: imported.operation,
+            expectedRevision: imported.expectedRevision,
+            currency: imported.currency,
+            items: parseBoqCsv(imported.csv),
+          })
+        : version.parse(body);
+      const source = imported
+        ? {
+            filename: imported.filename,
+            sha256: createHash("sha256").update(imported.csv).digest("hex"),
+            rows: String(input.items.length),
+          }
+        : undefined;
+      const hash = createHash("sha256")
+        .update(JSON.stringify(source ? { input, source } : input))
+        .digest("hex");
       await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
         project,
       ]);
@@ -118,10 +162,8 @@ export class BoqController {
       // JSON money and quantities are strings so clients retain full precision.
       const saved = (
         await db.query(
-          `WITH lines AS (
-        SELECT entry, ord, round((entry->>'quantity')::numeric * (entry->>'rate')::numeric,2) AS amount
-        FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS line(entry,ord)
-      ) INSERT INTO boq_versions(project_id,revision,currency,items,total,operation,fingerprint,author)
+          pricedLines +
+            ` INSERT INTO boq_versions(project_id,revision,currency,items,total,operation,fingerprint,author)
         SELECT $2,$3,$4,jsonb_agg(entry || jsonb_build_object('amount',amount::text) ORDER BY ord),
           sum(amount),$5,$6,$7 FROM lines RETURNING id,revision`,
           [
@@ -140,9 +182,10 @@ export class BoqController {
         access.company_id,
         project,
         actor.id,
-        "boq.revised",
+        source ? "boq.imported" : "boq.revised",
         saved.id,
         saved.revision,
+        source,
       );
       return saved;
     });

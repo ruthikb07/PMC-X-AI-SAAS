@@ -8,6 +8,7 @@
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-express": "12.6.3",
     "better-auth": "1.7.29",
+    "csv-parse": "7.0.3",
     "drizzle-orm": "0.45.4",
     "firebase-admin": "14.5.1",
     "firebase-functions": "7.4.0",

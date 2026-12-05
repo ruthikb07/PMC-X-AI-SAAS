@@ -1,13 +1,13 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Deliver validated bulk BOQ import into a new immutable revision.",
+  "currentTask": "Record and review measured quantities against approved BOQ items and approved field evidence, with concurrency and audit tests.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "API 36 camera-to-web approval passed; 11 database and sync tests passed; Firebase Storage integration passed; Edge commercial and field workflows passed.",
+  "lastSuccessfulTestExecution": "12 counted database/sync tests and the local Edge CSV import workflow passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001–005 applied locally; repeat migration tested on a fresh database.",
-  "web": "Optimized Next production preview verified in Edge against local Firebase, including BOQ historical readback.",
+  "web": "Production preview verified through Edge, including CSV import and review of immutable BOQ history.",
   "android": "Native emulator acceptance passed on API 36 x86_64; physical devices, ARM and signed release pending.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -31,7 +31,8 @@
       "Q03",
       "Q06",
       "Q08",
-      "Q09"
+      "Q09",
+      "E01"
     ],
     "In progress": [
       "A02",
@@ -75,7 +76,6 @@
       "Q23",
       "Q24",
       "Q27",
-      "E01",
       "E04"
     ],
     "Implemented": [],
@@ -109,8 +109,13 @@
     },
     {
       "id": "boq-import",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement and test bulk BOQ import, including validation, repeat delivery and rejected rows, before measuring against approved items."
+    },
+    {
+      "id": "measurements",
+      "status": "actionable",
+      "action": "Record and review measured quantities against approved BOQ items and approved field evidence, with concurrency and audit tests."
     },
     {
       "id": "ios",
@@ -127,6 +132,7 @@
     "B02",
     "B03",
     "B12",
+    "E01",
     "J04",
     "J08",
     "L02",
@@ -182,7 +188,6 @@
     "D08",
     "D09",
     "D10",
-    "E01",
     "E02",
     "E03",
     "E04",
@@ -330,7 +335,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "cd081205492a1a4fe33dca57f5f3b17ef3193edd"
+    "parentAtRender": "a60f4b56a7e1eabd3963f86ff9822161980807fe"
   },
-  "nextExecutableAction": "Implement and test bulk BOQ import, including validation, repeat delivery and rejected rows, before measuring against approved items."
+  "nextExecutableAction": "Record and review measured quantities against approved BOQ items and approved field evidence, with concurrency and audit tests."
 }
