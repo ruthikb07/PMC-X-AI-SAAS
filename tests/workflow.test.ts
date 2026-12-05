@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "14",
+          "15",
         );
       },
     );
@@ -258,6 +258,165 @@ test(
           ]),
           /Immutable/,
         );
+      },
+    );
+    await t.test(
+      "field requisitions freeze multiple material revisions and require independent live review",
+      async () => {
+        const root = base + "/requisitions",
+          materials = base + "/materials";
+        const make = (code: string) => ({
+          code,
+          name: code,
+          unit: "each",
+          category: "Fixings",
+          specification: "Type A",
+          expectedRevision: 0,
+          operation: randomUUID(),
+          active: true,
+        });
+        const bolt = make("BOLT"),
+          nut = make("NUT"),
+          first = await call(materials, a.token, bolt),
+          second = await call(materials, a.token, nut);
+        const pack = await call(base + "/dimensions/packages", a.token, {
+          name: "Request package",
+        });
+        const body = {
+          operation: randomUUID(),
+          package: pack.id,
+          requiredBy: "2027-02-12",
+          purpose: "Anchor installation",
+          lines: [
+            { material: first.id, revision: 1, quantity: "5.125" },
+            { material: second.id, revision: 1, quantity: "7" },
+          ],
+        };
+        await call(root, c.token, undefined, 404);
+        await call(root, b.token, { ...body, package: randomUUID() }, 400);
+        await call(
+          root,
+          b.token,
+          { ...body, lines: [body.lines[0], body.lines[0]] },
+          400,
+        );
+        await call(
+          root,
+          b.token,
+          {
+            ...body,
+            lines: [
+              body.lines[0],
+              { ...body.lines[1], material: randomUUID() },
+            ],
+          },
+          409,
+        );
+        await call(
+          root,
+          b.token,
+          { ...body, lines: [{ ...body.lines[0], quantity: "0.000" }] },
+          400,
+        );
+        assert.equal((await call(root, b.token)).records.length, 0);
+        const [one, retry] = await Promise.all([
+          call(root, b.token, body),
+          call(root, b.token, body),
+        ]);
+        assert.deepEqual(one, retry);
+        await call(root, b.token, { ...body, purpose: "Changed" }, 409);
+        const managerOwn = await call(root, a.token, {
+          ...body,
+          operation: randomUUID(),
+        });
+        const approve = {
+          decision: "approved",
+          reason: "Checked package requirements",
+        };
+        const review = (id: string) => root + "/" + id + "/review";
+        await call(review(managerOwn.id), a.token, approve, 403);
+        await call(review(one.id), b.token, approve, 403);
+        assert.equal((await call(root, b.token)).records.length, 1);
+        await call(materials, a.token, {
+          ...bolt,
+          material: first.id,
+          expectedRevision: 1,
+          operation: randomUUID(),
+          specification: "Type B",
+        });
+        await call(review(one.id), a.token, approve, 409);
+        await call(root, b.token, { ...body, operation: randomUUID() }, 409);
+        await call(
+          review(one.id),
+          a.token,
+          { decision: "returned", reason: "" },
+          400,
+        );
+        await call(review(one.id), a.token, {
+          decision: "returned",
+          reason: "Check updated bolt specification",
+        });
+        const revised = {
+          ...body,
+          replaces: one.id,
+          operation: randomUUID(),
+          lines: [{ ...body.lines[0], revision: 2 }, body.lines[1]],
+        };
+        await call(root, a.token, { ...revised, operation: randomUUID() }, 404);
+        const result = await call(root, b.token, revised);
+        assert.equal(result.number, one.number);
+        assert.equal(result.revision, 2);
+        await call(root, b.token, { ...revised, operation: randomUUID() }, 409);
+        await Promise.all([
+          call(review(result.id), a.token, approve),
+          call(review(result.id), a.token, approve),
+        ]);
+        await call(
+          review(result.id),
+          a.token,
+          { decision: "returned", reason: "Change" },
+          409,
+        );
+        await call(materials, a.token, {
+          ...bolt,
+          material: first.id,
+          expectedRevision: 2,
+          operation: randomUUID(),
+          active: false,
+        });
+        const history = (await call(root, b.token)).records;
+        assert.equal(history.length, 2);
+        assert.equal(history[0].status, "approved");
+        assert.equal(history[1].replaced, true);
+        assert.deepEqual(
+          history.map(
+            (r: { lines: { specification: string; quantity: string }[] }) => [
+              r.lines[0].specification,
+              r.lines[0].quantity,
+            ],
+          ),
+          [
+            ["Type B", "5.125"],
+            ["Type A", "5.125"],
+          ],
+        );
+        await assert.rejects(
+          db.query(
+            "UPDATE requisition_lines SET quantity=10 WHERE requisition_id=$1",
+            [result.id],
+          ),
+          /Immutable/,
+        );
+        await assert.rejects(
+          db.query(
+            "INSERT INTO requisition_lines(project_id,requisition_id,material_id,material_revision,quantity) VALUES($1,$2,$3,1,2)",
+            [p, result.id, first.id],
+          ),
+          /immutable/i,
+        );
+        const exported = await call(base + "/export", a.token);
+        assert.equal(exported.requisition_lines.length, 6);
+        assert.equal(exported.requisition_reviews.length, 2);
       },
     );
     await t.test(

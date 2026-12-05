@@ -13,7 +13,8 @@ function Confirm-ExitCode([string]$step) {
     if ($LASTEXITCODE -ne 0) { throw "$step failed (exit $LASTEXITCODE)." }
 }
 
-$null = Invoke-RestMethod "$env:EXPO_PUBLIC_API_URL/v1/health" -TimeoutSec 10
+$apiHealth = Invoke-RestMethod "$env:EXPO_PUBLIC_API_URL/v1/health" -TimeoutSec 60
+if ($apiHealth.status -ne 'ready') { throw 'The local application is not ready.' }
 if (-not ((adb devices) -match "^$serial\s+device$")) {
     if ((emulator -list-avds) -notcontains $avd) {
         throw "Create the $avd virtual device as described in docs/NATIVE.md."

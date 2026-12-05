@@ -34,3 +34,7 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Project materials](web-material-register.png) shows an inactive item, its fixed stock unit and both saved revisions after reloading the register.
 
 [Android active materials](android-materials.png) shows the field engineer's material code, unit, current revision and specification on the API 36 emulator.
+
+### Material requisitions
+
+[Web revision history](web-requisition.png) shows the original returned request and its approved replacement. [Android review readback](android-requisition.png) shows a field request after offline recovery, synchronization and approval.

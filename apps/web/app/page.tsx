@@ -13,6 +13,7 @@ import WorkOrders from "./work-orders";
 import ContractorBills from "./contractor-bills";
 import Retention from "./retention";
 import Materials from "./materials";
+import Requisitions from "./requisitions";
 import Measurements from "./measurements";
 import type {
   Workspace,
@@ -129,6 +130,7 @@ const tabs = [
   "Retention",
   "Measurements",
   "Materials",
+  "Requisitions",
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
@@ -536,6 +538,14 @@ export default function Home() {
           )}
           {data && tab === "Materials" && (
             <Materials
+              key={project}
+              project={project}
+              manager={manager}
+              request={request}
+            />
+          )}
+          {data && tab === "Requisitions" && (
+            <Requisitions
               key={project}
               project={project}
               manager={manager}

@@ -196,3 +196,7 @@ Migration 013 records independently reviewed release and restoration of retained
 ### 2026-12-06 · Material register on web and Android
 
 Migration 014 adds stable project material identities, fixed stock units and immutable revisions. Managers can register, revise or retire an item on web. A field engineer on Android API 36 read the same record and saw it disappear from the active register after retirement and refresh. The iOS Hermes export passed. Native iPhone/iPad verification remains open. The next action is a field material requisition against an active revision and work package.
+
+### 2026-12-06 · Material requisitions
+
+Migration 015 preserves requested quantities, material specifications, work package, due date and each review. Edge verified return, amended quantity and independent approval. Android API 36 recovered an offline draft after force-stop, delivered it once and displayed the manager’s browser decision. The next procurement task is the supplier register. Firebase Functions and private Storage remain local under D-014.

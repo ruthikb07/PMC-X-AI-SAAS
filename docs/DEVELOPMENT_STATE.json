@@ -1,14 +1,14 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Implement material requisitions linked to active material revisions and project work packages, with required-by dates, requested quantities, independent approval or return, and an audit trail.",
+  "currentTask": "Register project suppliers with controlled access and immutable contact revisions before issuing requests for quotation against approved material requisitions.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "21 PostgreSQL and sync tests passed. Edge verified material entry, retirement, search, immutable stock unit and revision history after reload. Android material acceptance and both platform bundle exports passed.",
+  "lastSuccessfulTestExecution": "22 PostgreSQL and synchronization tests passed. Independent Edge review, Android offline requisition recovery and retry, optimized web build, formatting, and both Hermes exports passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–014 applied locally and twice on a fresh test database. Latest cold restore used 011.",
-  "web": "Production web build and two-account Edge review passed against local Firebase.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36.",
+  "migrationStatus": "001–015 applied locally and twice on a fresh integration database. Latest cold restore used 011.",
+  "web": "Optimized build and full Edge workflow passed, including requisition return, revision, approval and history after reload.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
     "Verified": [
@@ -41,7 +41,8 @@
       "H05",
       "E11",
       "B08",
-      "G01"
+      "G01",
+      "F01"
     ],
     "In progress": [
       "A02",
@@ -123,7 +124,8 @@
     "E16": "docs/TEST_EVIDENCE.md",
     "E13": "docs/TEST_EVIDENCE.md",
     "B08": "docs/TEST_EVIDENCE.md",
-    "G01": "docs/TEST_EVIDENCE.md"
+    "G01": "docs/TEST_EVIDENCE.md",
+    "F01": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -198,8 +200,13 @@
     },
     {
       "id": "material-requisitions",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement material requisitions linked to active material revisions and project work packages, with required-by dates, requested quantities, independent approval or return, and an audit trail."
+    },
+    {
+      "id": "supplier-register",
+      "status": "actionable",
+      "action": "Register project suppliers with controlled access and immutable contact revisions before issuing requests for quotation against approved material requisitions."
     }
   ],
   "completedRequirements": [
@@ -216,6 +223,7 @@
     "E01",
     "E10",
     "E11",
+    "F01",
     "G01",
     "H01",
     "H03",
@@ -287,7 +295,6 @@
     "E14",
     "E15",
     "E16",
-    "F01",
     "F02",
     "F03",
     "F04",
@@ -414,7 +421,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "8108491dcef864e2931444989e780ea68d35118e"
+    "parentAtRender": "5935b0faa1068dc24a3463b0df5422b2f3e78cb0"
   },
-  "nextExecutableAction": "Implement material requisitions linked to active material revisions and project work packages, with required-by dates, requested quantities, independent approval or return, and an audit trail."
+  "nextExecutableAction": "Register project suppliers with controlled access and immutable contact revisions before issuing requests for quotation against approved material requisitions."
 }

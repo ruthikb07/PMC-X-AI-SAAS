@@ -2,6 +2,7 @@ import * as sql from "../../packages/sync/outbox";
 import * as SQLite from "expo-sqlite";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
+import type { RequisitionDraft } from "../../packages/contracts/views";
 
 export type Draft = {
   operation: string;
@@ -61,6 +62,8 @@ export async function save(owner: string, project: string, v: Draft) {
   return saveOutbox(owner, project, v.task_id, v);
 }
 export const measurementKey = "measurement";
+export const requisitionKey = "requisition";
+export type WorkflowDraft = MeasurementDraft | RequisitionDraft;
 export type MeasurementDraft = {
   operation: string;
   report: string;
@@ -73,7 +76,7 @@ export async function saveOutbox(
   owner: string,
   project: string,
   key: string,
-  payload: Draft | MeasurementDraft,
+  payload: Draft | WorkflowDraft,
 ) {
   await (
     await db()
@@ -112,10 +115,11 @@ export async function purge(owner: string, project?: string) {
     await c.withTransactionAsync(async () => {
       if (project) {
         await c.runAsync(
-          "DELETE FROM snapshots WHERE owner=? AND key IN (?,?)",
+          "DELETE FROM snapshots WHERE owner=? AND key IN (?,?,?)",
           owner,
           project,
           project + ":measurements",
+          project + ":requisitions",
         );
         await c.runAsync(
           "DELETE FROM drafts WHERE owner=? AND project=?",

@@ -89,3 +89,10 @@ GET `/v1/projects/{p}/retention` lists effective bill and order balances, curren
 ## Project material register
 
 GET /v1/projects/{p}/materials lists the latest revision of each project material in code order. Add ?active=true to select only current active materials. All authorized project members can read the register and /{id}/history. Managers post a code, stock unit, name, category, specification, active flag, operation UUID and expectedRevision. For a new item use expectedRevision 0. For a revision supply the existing material UUID and expected revision. Codes are normalized to uppercase and stay unique within a project. The UUID, code and stock unit stay fixed for the lifetime of the item. Changes to the specification and active state append signed-in actor and time to history. Project export includes original material identities and all revisions.
+## Material requisitions
+
+Use `/v1/projects/{project}/requisitions` for the register and submission. The register supplies work packages, active materials and the caller's requests. Project managers see every request for their project. Each submitted line preserves its material revision, specification, stock unit and decimal quantity.
+
+POST an operation UUID, package UUID, requiredBy date, purpose, and one or more distinct lines containing material UUID, revision and positive quantity. Both web and mobile submit through this endpoint. Repeating the same operation returns the original number and revision.
+
+A different manager posts a decision of approved or returned and a reason to `/{id}/review` beneath the register. A return requires a reason. Changed or retired materials prevent approval. After return, the original requester can submit a replacement with `replaces` set to the returned request ID. The project request number stays fixed, the revision increases and prior records remain available. An approval authorizes the recorded demand. Orders, stock receipts and payments require separate transactions.

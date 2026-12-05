@@ -329,6 +329,20 @@ try {
     path: "docs/design/web-material-register.png",
     fullPage: true,
   });
+  await button("Revise material").click();
+  await page.getByLabel("Material status").selectOption("true");
+  await button("Save material").click();
+  await page.getByText("Material revision 3 saved.", { exact: true }).waitFor();
+  await button("Requisitions").click();
+  await button("New requisition").click();
+  await choose("Work package", "Substructure");
+  await fill("Required by", "2027-02-12");
+  await fill("Reason for request", "North pier pour");
+  await fill("Quantity for CEM-53", "18.5");
+  await button("Submit requisition").click();
+  await page
+    .getByText("MR-1 · Revision 1 · submitted", { exact: true })
+    .waitFor();
   await button("Work orders").click();
   await button("Draft work order").click();
   await fill("Order reference", "WO-001");
@@ -407,6 +421,52 @@ try {
       .getByRole("button", { name: "Work orders", exact: true })
       .click();
     await reviewer.getByText("INR 107.02 committed", { exact: true }).waitFor();
+    await reviewer
+      .getByRole("button", { name: "Requisitions", exact: true })
+      .click();
+    await reviewer.getByLabel("Requisition decision").selectOption("returned");
+    await reviewer
+      .getByLabel("Review note (required for return)")
+      .fill("Allow for the revised pour quantity");
+    await reviewer
+      .getByRole("button", { name: "Record requisition decision" })
+      .click();
+    await reviewer
+      .getByRole("heading", { name: "MR-1 · Revision 1 · returned" })
+      .waitFor();
+    await button("Requisitions").click();
+    await button("Revise MR-1").click();
+    await fill("Quantity for CEM-53", "20");
+    await button("Submit requisition").click();
+    await page
+      .getByRole("heading", { name: "MR-1 · Revision 2 · submitted" })
+      .waitFor();
+    await reviewer
+      .getByRole("button", { name: "Refresh requisitions" })
+      .click();
+    await reviewer.getByLabel("Requisition decision").selectOption("approved");
+    await reviewer
+      .getByRole("button", { name: "Record requisition decision" })
+      .click();
+    await reviewer
+      .getByRole("heading", { name: "MR-1 · Revision 2 · approved" })
+      .waitFor();
+    await reviewer.reload();
+    await reviewer
+      .getByRole("button", { name: "Requisitions", exact: true })
+      .click();
+    await reviewer
+      .getByRole("table", { name: "MR-1 revision 2 items" })
+      .getByText("20.000 bag", { exact: true })
+      .waitFor();
+    await reviewer
+      .getByRole("table", { name: "MR-1 revision 1 items" })
+      .getByText("18.500 bag", { exact: true })
+      .waitFor();
+    await reviewer.screenshot({
+      path: "docs/design/web-requisition.png",
+      fullPage: true,
+    });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();
@@ -582,7 +642,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: field reporting, BOQ import, measurement review, contractor history, issued commitments, independent bill acceptance and reversal, retention release and restoration with pinned evidence, and live manager invitation and revocation.",
+    "PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.",
   );
 } catch (e) {
   console.log(

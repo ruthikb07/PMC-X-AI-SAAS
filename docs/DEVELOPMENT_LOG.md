@@ -55,3 +55,9 @@ Added work-order and bill balances, partial releases and restorations, independe
 ## 2026-12-06 · Project material register
 
 Migration 014 adds project-specific codes and stock units, immutable revisions, active-item selection, manager edits, field read access and export. Requisitions can reference an exact material revision. The web screen shows current specifications and revision history. The native field screen reads active materials from the same API.
+
+## 2026-12-06 · Material requisitions
+
+Migration 015 records immutable requests containing a work package, delivery need date and material revision for each requested quantity. Returned submissions can be revised under the same project request number. Mobile entry shares the encrypted SQLite queue with existing field workflows.
+
+The complete Edge regression and the Android force-stop and reconnect scenario passed against the local Functions API. Requisition revisions and human decisions persisted through reload. Next is a versioned supplier register for project procurement.

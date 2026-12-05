@@ -69,7 +69,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | E14 | Commercial | Cash flow | 4 | Not started | Pending implementation |
 | E15 | Commercial | Profitability | 4 | Not started | Pending implementation |
 | E16 | Commercial | Financial reconciliation | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| F01 | Procurement | Material requisitions | 5 | Not started | Pending implementation |
+| F01 | Procurement | Material requisitions | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F02 | Procurement | RFQs | 5 | Not started | Pending implementation |
 | F03 | Procurement | Supplier comparisons | 5 | Not started | Pending implementation |
 | F04 | Procurement | Purchase orders | 5 | Not started | Pending implementation |

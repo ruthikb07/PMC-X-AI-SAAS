@@ -25,6 +25,7 @@ import { origin, api, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
 import Materials from "./Materials";
+import Requisitions from "./Requisitions";
 type Page =
   | "Today"
   | "Tasks"
@@ -32,7 +33,8 @@ type Page =
   | "Documents"
   | "Account"
   | "Measurements"
-  | "Materials";
+  | "Materials"
+  | "Requisitions";
 const today = () => {
   const d = new Date();
   return [
@@ -217,7 +219,9 @@ function FieldApp() {
               row.project +
               (row.task === store.measurementKey
                 ? "/measurements"
-                : "/reports"),
+                : row.task === store.requisitionKey
+                  ? "/requisitions"
+                  : "/reports"),
             ss,
             JSON.parse(row.body),
           );
@@ -226,7 +230,9 @@ function FieldApp() {
             setMessage(
               row.task === store.measurementKey
                 ? "Measurement synchronized."
-                : "Report synchronized.",
+                : row.task === store.requisitionKey
+                  ? "Requisition synchronized."
+                  : "Report synchronized.",
             );
         } catch (e) {
           const status = (e as { status: number }).status;
@@ -296,6 +302,29 @@ function FieldApp() {
       sub.remove();
     };
   }, [online, session, ws]);
+  function saveWorkflowDraft(
+    ss: Session,
+    project: string,
+    key: string,
+    draft: store.WorkflowDraft,
+    queue: boolean,
+  ) {
+    const write = writes.current
+      .catch(() => {})
+      .then(async () => {
+        if (!valid(ss)) throw Error("Session changed. Sign in again.");
+        await store.saveOutbox(ss.owner, project, key, draft);
+        if (queue)
+          await store.transition(ss.owner, project, key, "draft", "queued");
+      });
+    writes.current = write;
+    return write;
+  }
+  async function finishQueued(ss: Session) {
+    setPage("Today");
+    await reloadQueue(ss);
+    if (online) await sync(ss);
+  }
   async function auth() {
     setWorking(true);
     try {
@@ -494,6 +523,11 @@ function FieldApp() {
                   <Btn onPress={() => setPage("Materials")}>Open materials</Btn>
                 )}
                 <Text style={s.sub}>Synchronization</Text>
+                {overview && (
+                  <Btn onPress={() => setPage("Requisitions")}>
+                    Open requisitions
+                  </Btn>
+                )}
                 {saved.length === 0 && (
                   <Text style={s.text}>No entries waiting on this device.</Text>
                 )}
@@ -502,8 +536,10 @@ function FieldApp() {
                     <Text style={s.text}>
                       {r.task === store.measurementKey
                         ? "Measurement"
-                        : (overview?.tasks.find((t) => t.id === r.task)?.name ??
-                          r.task)}{" "}
+                        : r.task === store.requisitionKey
+                          ? "Requisition"
+                          : (overview?.tasks.find((t) => t.id === r.task)
+                              ?.name ?? r.task)}{" "}
                       · {r.state}
                     </Text>
                     <Text style={s.label}>{r.message}</Text>
@@ -568,42 +604,41 @@ function FieldApp() {
                 project={project.id}
               />
             )}
+            {page === "Requisitions" && project && overview && (
+              <Requisitions
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                manager={overview.role === "manager"}
+                save={(draft, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.requisitionKey,
+                    draft,
+                    queue,
+                  )
+                }
+                onQueued={safely(() => finishQueued(session))}
+                onDenied={() => clear(session)}
+              />
+            )}
             {page === "Measurements" && project && overview && (
               <Measurements
                 key={session.owner + project.id}
                 project={project.id}
                 session={session}
                 overview={overview}
-                save={(draft, queue) => {
-                  const ss = session,
-                    p = project.id;
-                  const save = writes.current
-                    .catch(() => {})
-                    .then(async () => {
-                      if (!valid(ss)) return;
-                      await store.saveOutbox(
-                        ss.owner,
-                        p,
-                        store.measurementKey,
-                        draft,
-                      );
-                      if (queue)
-                        await store.transition(
-                          ss.owner,
-                          p,
-                          store.measurementKey,
-                          "draft",
-                          "queued",
-                        );
-                    });
-                  writes.current = save;
-                  return save;
-                }}
-                onQueued={safely(async () => {
-                  setPage("Today");
-                  await reloadQueue(session);
-                  if (online) await sync(session);
-                })}
+                save={(draft, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.measurementKey,
+                    draft,
+                    queue,
+                  )
+                }
+                onQueued={safely(() => finishQueued(session))}
                 onDenied={() => clear(session)}
               />
             )}

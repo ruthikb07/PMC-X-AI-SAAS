@@ -19,3 +19,5 @@ Migration 012 adds verified gross-to-net calculations for contracts using percen
 Migration 013 verifies local contractual retention release and restoration with independent review and issued image evidence. Payment certification authority, disbursement and native commercial acceptance remain open.
 
 Web and Android emulator acceptance cover the project material register. The iOS source bundles successfully. Native iPhone and iPad, warehouse transactions, purchase approvals and settlement remain open.
+
+Migration 015 verified material requisition submission, independent return and approval, immutable history and Android offline recovery. Supplier enquiries, purchase orders, goods receipt, invoice matching and physical iOS verification remain open.

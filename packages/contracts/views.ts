@@ -98,3 +98,41 @@ export type Material = {
   recorded_at: string;
   author?: string;
 };
+export type RequisitionDraft = {
+  operation: string;
+  replaces?: string;
+  package: string;
+  requiredBy: string;
+  purpose: string;
+  lines: { material: string; revision: number; quantity: string }[];
+};
+export type RequisitionRegister = {
+  packages: Named[];
+  materials: Material[];
+  records: {
+    id: string;
+    number: number;
+    revision: number;
+    package_id: string;
+    package: string;
+    required_by: string;
+    purpose: string;
+    requester: string;
+    submitted_at: string;
+    own: boolean;
+    status: "submitted" | "approved" | "returned";
+    reviewer: string | null;
+    reason: string | null;
+    replaced: boolean;
+    lines: {
+      material: string;
+      code: string;
+      name: string;
+      unit: string;
+      specification: string;
+      revision: number;
+      quantity: string;
+      current: boolean;
+    }[];
+  }[];
+};

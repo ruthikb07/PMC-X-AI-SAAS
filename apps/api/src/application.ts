@@ -17,6 +17,7 @@ import { ContractorBillsController } from "./contractor-bills.ts";
 import { BillReconciliationController } from "./bill-reconciliation.ts";
 import { RetentionController } from "./retention.ts";
 import { MaterialsController } from "./materials.ts";
+import { RequisitionsController } from "./requisitions.ts";
 @Catch(ZodError)
 class InvalidInput implements ExceptionFilter {
   catch(e: ZodError, host: ArgumentsHost) {
@@ -44,6 +45,7 @@ class InvalidInput implements ExceptionFilter {
     BillReconciliationController,
     RetentionController,
     MaterialsController,
+    RequisitionsController,
   ],
 })
 class PilotModule {}
