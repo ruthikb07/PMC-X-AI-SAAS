@@ -1,0 +1,137 @@
+import { spawnSync } from "node:child_process";
+import { Pool } from "pg";
+import { createHash, randomUUID } from "node:crypto";
+import { cp, mkdir, readFile, access } from "node:fs/promises";
+import { resolve, join } from "node:path";
+import assert from "node:assert/strict";
+// Dedicated Windows development cluster only. Stop this project's API first.
+const source = resolve(".local/postgres"),
+  evidence = resolve(".local/evidence");
+const url = new URL(process.env.DATABASE_URL);
+assert.equal(url.hostname, "127.0.0.1");
+assert.equal(url.port, "55438");
+assert.equal(url.pathname, "/postgres");
+if (process.env.S3_BUCKET || process.env.EVIDENCE_DIR)
+  throw Error("This drill covers the default local evidence directory.");
+try {
+  await fetch(
+    "http://127.0.0.1:" + (process.env.API_PORT ?? 4210) + "/v1/health",
+    { signal: AbortSignal.timeout(1500) },
+  );
+  throw Error("Stop the Construction OS API before taking a cold backup.");
+} catch (e) {
+  if (e.message.startsWith("Stop the")) throw e;
+}
+const ctl = resolve(
+  "node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe",
+);
+function run(dir, ...args) {
+  const r = spawnSync(ctl, ["-D", dir, "-w", ...args], {
+    windowsHide: true,
+    stdio: "inherit",
+  });
+  if (r.error || r.status !== 0)
+    throw Error("pg_ctl failed. See PostgreSQL log.");
+}
+const start = (dir, port) =>
+  run(
+    dir,
+    "-l",
+    join(dir, "recovery-run.log"),
+    "-o",
+    "-h 127.0.0.1 -p " + port,
+    "start",
+  );
+async function snapshot(connection, files) {
+  const pool = new Pool({ connectionString: connection.href });
+  try {
+    const dir = (await pool.query("SHOW data_directory")).rows[0]
+      .data_directory;
+    const tables = [
+      "companies",
+      "projects",
+      "members",
+      "tasks",
+      "reports",
+      "reviews",
+      "replacements",
+      "documents",
+      "document_revisions",
+      "audit",
+      "schema_migrations",
+    ];
+    const digests = {};
+    for (const table of tables) {
+      const records = (
+        await pool.query(
+          "SELECT to_jsonb(t)::text AS value FROM " +
+            table +
+            " t ORDER BY to_jsonb(t)::text",
+        )
+      ).rows;
+      digests[table] = {
+        count: records.length,
+        sha256: createHash("sha256")
+          .update(records.map((r) => r.value).join("\n"))
+          .digest("hex"),
+      };
+    }
+    const refs = (
+      await pool.query(
+        "SELECT photo_key AS key,photo_hash AS hash FROM reports UNION SELECT object_key,digest FROM document_revisions",
+      )
+    ).rows;
+    for (const r of refs) {
+      assert.equal(
+        createHash("sha256")
+          .update(await readFile(join(files, r.key)))
+          .digest("hex"),
+        r.hash,
+      );
+    }
+    return { dir, digests, objects: refs.length };
+  } finally {
+    await pool.end();
+  }
+}
+const before = await snapshot(url, evidence);
+assert.equal(resolve(before.dir).toLowerCase(), source.toLowerCase());
+const destination = resolve(".local/backups", randomUUID()),
+  copy = join(destination, "cluster"),
+  objects = join(destination, "evidence");
+await mkdir(destination, { recursive: true });
+run(source, "stop", "-m", "fast");
+try {
+  await cp(source, copy, { recursive: true, errorOnExist: true, force: false });
+  try {
+    await access(evidence);
+    await cp(evidence, objects, { recursive: true });
+  } catch (e) {
+    if (e.code !== "ENOENT" || before.objects) throw e;
+    await mkdir(objects);
+  }
+} finally {
+  start(source, "55438");
+}
+const restored = join(destination, "restore-drill");
+await cp(copy, restored, { recursive: true });
+start(restored, "55439");
+try {
+  const testUrl = new URL(url);
+  testUrl.port = "55439";
+  const after = await snapshot(testUrl, objects);
+  assert.deepEqual(after.digests, before.digests);
+  assert.equal(after.objects, before.objects);
+  console.log(
+    JSON.stringify({
+      backup: destination,
+      verifiedTables: Object.keys(after.digests).length,
+      verifiedObjects: after.objects,
+      reports: after.digests.reports.count,
+      decisions: after.digests.reviews.count,
+      events: after.digests.audit.count,
+    }),
+  );
+} finally {
+  run(restored, "stop", "-m", "fast");
+}

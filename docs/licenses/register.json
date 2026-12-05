@@ -1,0 +1,6167 @@
+[
+  {
+    "id": "2g@1.0.1",
+    "license": "MIT",
+    "repo": "https://github.com/kitten/2g",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/checksums@3.1002.8",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/client-s3@3.1185.0",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/core@3.981.3",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-env@3.972.87",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-http@3.972.90",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-ini@3.973.34",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-login@3.972.95",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-node@3.972.101",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-process@3.972.87",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-sso@3.973.31",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/credential-provider-web-identity@3.972.93",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/middleware-sdk-s3@3.972.93",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/nested-clients@3.998.6",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/signature-v4-multi-region@3.996.53",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/token-providers@3.1185.0",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/types@3.975.2",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws-sdk/xml-builder@3.972.44",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/aws/aws-sdk-js-v3.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@aws/lambda-invoke-store@0.3.0",
+    "license": "Apache-2.0",
+    "repo": "git+https://github.com/awslabs/aws-lambda-invoke-store.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/code-frame@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/compat-data@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/core@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/generator@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-annotate-as-pure@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-compilation-targets@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-create-class-features-plugin@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-create-regexp-features-plugin@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-define-polyfill-provider@0.6.8",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel-polyfills.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-globals@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-member-expression-to-functions@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-module-imports@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-module-transforms@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-optimise-call-expression@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-plugin-utils@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-remap-async-to-generator@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-replace-supers@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-skip-transparent-expression-wrappers@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-string-parser@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-validator-identifier@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-validator-option@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helper-wrap-function@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/helpers@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/parser@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-proposal-decorators@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-proposal-export-default-from@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-decorators@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-dynamic-import@7.8.3",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel/tree/master/packages/babel-plugin-syntax-dynamic-import",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-export-default-from@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-flow@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-jsx@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-nullish-coalescing-operator@7.8.3",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel/tree/master/packages/babel-plugin-syntax-nullish-coalescing-operator",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-optional-chaining@7.8.3",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel/tree/master/packages/babel-plugin-syntax-optional-chaining",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-syntax-typescript@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-async-generator-functions@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-async-to-generator@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-block-scoping@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-class-properties@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-class-static-block@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-classes@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-destructuring@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-export-namespace-from@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-flow-strip-types@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-for-of@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-logical-assignment-operators@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-modules-commonjs@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-named-capturing-groups-regex@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-nullish-coalescing-operator@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-object-rest-spread@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-optional-catch-binding@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-optional-chaining@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-parameters@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-private-methods@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-private-property-in-object@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-react-display-name@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-react-jsx-development@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-react-jsx@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-react-pure-annotations@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-runtime@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-typescript@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/plugin-transform-unicode-regex@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/preset-typescript@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/runtime@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/template@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/traverse@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@babel/types@7.29.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/core@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/drizzle-adapter@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/kysely-adapter@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/memory-adapter@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/mongo-adapter@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/prisma-adapter@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/telemetry@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-auth/utils@0.5.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/utils.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@better-fetch/fetch@1.3.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-fetch.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@borewit/text-codec@0.2.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/Borewit/text-codec.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@embedded-postgres/windows-x64@18.7.0-beta.19",
+    "license": "MIT",
+    "repo": "https://github.com/leinelissen/embedded-postgres",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [
+      "postinstall"
+    ],
+    "installedHere": true
+  },
+  {
+    "id": "@esbuild/aix-ppc64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/android-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/android-arm@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/android-x64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/darwin-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/darwin-x64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/freebsd-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/freebsd-x64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-arm@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-ia32@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-loong64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-mips64el@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-ppc64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-riscv64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-s390x@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/linux-x64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/netbsd-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/netbsd-x64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/openbsd-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/openbsd-x64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/openharmony-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/sunos-x64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/win32-arm64@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/win32-ia32@0.28.2",
+    "installedHere": false
+  },
+  {
+    "id": "@esbuild/win32-x64@0.28.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/evanw/esbuild.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/cli@58.1.23",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE",
+      "LICENSE-third-party"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/code-signing-certificates@0.0.7",
+    "license": "MIT",
+    "repo": "https://github.com/expo/code-signing-certificates.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/config-plugins@58.0.14",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/config-types@58.0.3",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/config@58.0.13",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/devcert@1.2.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/devcert.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/devtools@58.0.2",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/dom-webview@58.0.2",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/env@2.6.0",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/fingerprint@0.22.0",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/image-utils@0.12.7",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/inline-modules@0.2.11",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/json-file@11.2.1",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/local-build-cache-provider@58.0.13",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/log-box-utils@58.0.2",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/log-box@58.0.15",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/metro-config@58.0.25",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/metro-file-map@58.0.8",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/metro@58.1.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/expo-metro.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/modules-macros-linux-arm64@0.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "@expo/modules-macros-linux-x64@0.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "@expo/modules-macros-win32-arm64@0.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "@expo/modules-macros-win32-x64@0.33.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/expo-modules-macros.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/osascript@2.8.1",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/package-manager@1.14.2",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/platforms@58.0.1",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/plist@0.10.2",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/prebuild-config@58.0.21",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/require-utils@58.0.6",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/router-server@58.0.25",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/schema-utils@58.0.3",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/sdk-runtime-versions@1.0.1",
+    "license": "MIT",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/spawn-async@1.8.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/spawn-async.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/sudo-prompt@9.3.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/sudo-prompt.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/ws-tunnel@2.1.1",
+    "license": "MIT",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@expo/xcpretty@4.4.7",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@isaacs/nonrecursive-glob-match@1.1.0",
+    "license": "BlueOak-1.0.0",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@isaacs/ttlcache@1.4.1",
+    "license": "ISC",
+    "repo": "git+https://github.com/isaacs/ttlcache",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jest/schemas@29.6.3",
+    "license": "MIT",
+    "repo": "https://github.com/jestjs/jest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jest/types@29.6.3",
+    "license": "MIT",
+    "repo": "https://github.com/jestjs/jest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jridgewell/gen-mapping@0.3.13",
+    "license": "MIT",
+    "repo": "git+https://github.com/jridgewell/sourcemaps.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jridgewell/remapping@2.3.5",
+    "license": "MIT",
+    "repo": "git+https://github.com/jridgewell/sourcemaps.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jridgewell/resolve-uri@3.1.3",
+    "license": "MIT",
+    "repo": "https://github.com/jridgewell/resolve-uri",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jridgewell/source-map@0.3.11",
+    "license": "MIT",
+    "repo": "git+https://github.com/jridgewell/sourcemaps.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jridgewell/sourcemap-codec@1.6.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/jridgewell/sourcemaps.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@jridgewell/trace-mapping@0.3.31",
+    "license": "MIT",
+    "repo": "git+https://github.com/jridgewell/sourcemaps.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@lukeed/csprng@1.1.0",
+    "license": "MIT",
+    "repo": "lukeed/csprng",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@nestjs/common@12.6.3",
+    "license": "MIT",
+    "repo": "https://github.com/nestjs/nest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@nestjs/core@12.6.3",
+    "license": "MIT",
+    "repo": "https://github.com/nestjs/nest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@nestjs/platform-express@12.6.3",
+    "license": "MIT",
+    "repo": "https://github.com/nestjs/nest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@next/env@16.5.0",
+    "license": "MIT",
+    "repo": "https://github.com/vercel/next.js",
+    "notices": [
+      "license.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@next/safe-image-optimization-darwin-arm64@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-darwin-x64@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-freebsd-wasm@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-linux-arm64-gnu@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-linux-arm64-musl@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-linux-riscv64-gnu@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-linux-x64-gnu@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-linux-x64-musl@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-webcontainers-wasm@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-win32-arm64-msvc@0.0.5",
+    "installedHere": false
+  },
+  {
+    "id": "@next/safe-image-optimization-win32-x64-msvc@0.0.5",
+    "license": "MIT",
+    "repo": "git+https://github.com/vercel-labs/next-safe-image-optimization.git",
+    "notices": [
+      "license.md",
+      "THIRD-PARTY-NOTICES.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@next/safe-image-optimization@0.0.5",
+    "license": "MIT",
+    "repo": "git+https://github.com/vercel-labs/next-safe-image-optimization.git",
+    "notices": [
+      "license.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@next/swc-darwin-arm64@16.5.0",
+    "installedHere": false
+  },
+  {
+    "id": "@next/swc-darwin-x64@16.5.0",
+    "installedHere": false
+  },
+  {
+    "id": "@next/swc-linux-arm64-gnu@16.5.0",
+    "installedHere": false
+  },
+  {
+    "id": "@next/swc-linux-arm64-musl@16.5.0",
+    "installedHere": false
+  },
+  {
+    "id": "@next/swc-linux-x64-gnu@16.5.0",
+    "installedHere": false
+  },
+  {
+    "id": "@next/swc-linux-x64-musl@16.5.0",
+    "installedHere": false
+  },
+  {
+    "id": "@next/swc-win32-arm64-msvc@16.5.0",
+    "installedHere": false
+  },
+  {
+    "id": "@next/swc-win32-x64-msvc@16.5.0",
+    "license": "MIT",
+    "repo": "https://github.com/vercel/next.js",
+    "notices": [
+      "license.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@noble/ciphers@2.4.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/paulmillr/noble-ciphers.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@noble/hashes@2.4.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/paulmillr/noble-hashes.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-darwin-arm64@0.2.2",
+    "installedHere": false
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-darwin-x64@0.2.2",
+    "installedHere": false
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-linux-arm64-gnu@0.2.2",
+    "installedHere": false
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-linux-arm64-musl@0.2.2",
+    "installedHere": false
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-linux-x64-gnu@0.2.2",
+    "installedHere": false
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-linux-x64-musl@0.2.2",
+    "installedHere": false
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-win32-arm64-msvc@0.2.2",
+    "installedHere": false
+  },
+  {
+    "id": "@noxcturnal/noxcturnal-win32-x64-msvc@0.2.2",
+    "license": "MIT",
+    "repo": "https://github.com/expo/noxcturnal.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@oxc-project/types@0.154.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/oxc-project/oxc.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native-community/netinfo@12.0.1",
+    "license": "MIT",
+    "repo": "https://github.com/react-native-netinfo/react-native-netinfo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/asset-utils@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/babel-plugin-codegen@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/codegen@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/community-cli-plugin@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/debugger-frontend@0.88.1",
+    "license": "BSD-3-Clause",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/debugger-shell@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/dev-middleware@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/gradle-plugin@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/js-polyfills@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/normalize-colors@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@react-native/virtualized-lists@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@sinclair/typebox@0.27.12",
+    "license": "MIT",
+    "repo": "https://github.com/sinclairzx81/sinclair-typebox",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@smithy/core@3.42.0",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/smithy-lang/smithy-typescript.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@smithy/credential-provider-imds@4.6.0",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/smithy-lang/smithy-typescript.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@smithy/fetch-http-handler@5.8.1",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/smithy-lang/smithy-typescript.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@smithy/node-http-handler@4.14.2",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/smithy-lang/smithy-typescript.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@smithy/signature-v4@5.7.6",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/smithy-lang/smithy-typescript.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@smithy/types@4.21.0",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/smithy-lang/smithy-typescript.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@standard-schema/spec@1.1.0",
+    "license": "MIT",
+    "repo": "https://github.com/standard-schema/standard-schema",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@swc/helpers@0.5.24",
+    "license": "Apache-2.0",
+    "repo": "git+https://github.com/swc-project/swc.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@tokenizer/inflate@0.6.1",
+    "license": "MIT",
+    "repo": "https://github.com/Borewit/tokenizer-inflate.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@tokenizer/token@0.3.0",
+    "license": "MIT",
+    "repo": "https://github.com/Borewit/tokenizer-token.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/babel__core@7.20.5",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/babel__generator@7.27.0",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/babel__template@7.4.4",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/babel__traverse@7.28.0",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/connect@3.4.38",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/istanbul-lib-coverage@2.0.6",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/istanbul-lib-report@3.0.3",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/istanbul-reports@3.0.4",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/node@24.10.1",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/pg@8.23.1",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/pngjs@6.0.5",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/react-dom@19.3.0",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/react@19.3.3",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/source-map@0.5.2",
+    "license": "MIT",
+    "repo": "https://www.github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/ws@7.4.7",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/yargs-parser@21.0.3",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@types/yargs@17.0.35",
+    "license": "MIT",
+    "repo": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@ungap/structured-clone@1.4.0",
+    "license": "ISC",
+    "repo": "git+https://github.com/ungap/structured-clone.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@xmldom/xmldom@0.8.15",
+    "license": "MIT",
+    "repo": "git://github.com/xmldom/xmldom.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "@xmldom/xmldom@0.9.12",
+    "license": "MIT",
+    "repo": "git://github.com/xmldom/xmldom.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "accepts@1.3.8",
+    "license": "MIT",
+    "repo": "jshttp/accepts",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "accepts@2.0.0",
+    "license": "MIT",
+    "repo": "jshttp/accepts",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "acorn@8.19.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/acornjs/acorn.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "agent-base@7.1.4",
+    "license": "MIT",
+    "repo": "https://github.com/TooTallNate/proxy-agents.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "agent-cli-detector@0.1.8",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/agent-cli-detector.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "anser@1.4.10",
+    "license": "MIT",
+    "repo": "git://github.com/IonicaBizau/anser.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ansi-escapes@4.3.2",
+    "license": "MIT",
+    "repo": "sindresorhus/ansi-escapes",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ansi-regex@4.1.1",
+    "license": "MIT",
+    "repo": "chalk/ansi-regex",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ansi-regex@5.0.1",
+    "license": "MIT",
+    "repo": "chalk/ansi-regex",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ansi-styles@3.2.1",
+    "license": "MIT",
+    "repo": "chalk/ansi-styles",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ansi-styles@4.3.0",
+    "license": "MIT",
+    "repo": "chalk/ansi-styles",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ansi-styles@5.2.0",
+    "license": "MIT",
+    "repo": "chalk/ansi-styles",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "append-field@1.0.0",
+    "license": "MIT",
+    "repo": "http://github.com/LinusU/node-append-field.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "arg@5.0.2",
+    "license": "MIT",
+    "repo": "vercel/arg",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "argparse@2.0.1",
+    "license": "Python-2.0",
+    "repo": "nodeca/argparse",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "asap@2.0.6",
+    "license": "MIT",
+    "repo": "https://github.com/kriskowal/asap.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "await-lock@2.2.2",
+    "license": "MIT",
+    "repo": "https://github.com/ide/await-lock.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-plugin-polyfill-corejs2@0.4.17",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel-polyfills.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-plugin-polyfill-corejs3@0.13.0",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel-polyfills.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-plugin-polyfill-regenerator@0.6.8",
+    "license": "MIT",
+    "repo": "https://github.com/babel/babel-polyfills.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-plugin-react-compiler@1.0.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/facebook/react.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-plugin-react-native-web@0.21.4",
+    "license": "MIT",
+    "repo": "git+https://github.com/necolas/react-native-web.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-plugin-syntax-hermes-parser@0.36.1",
+    "license": "MIT",
+    "repo": "git@github.com:facebook/hermes.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-plugin-transform-flow-enums@0.0.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/facebook/flow.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "babel-preset-expo@58.0.28",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "balanced-match@4.0.4",
+    "license": "MIT",
+    "repo": "git://github.com/juliangruber/balanced-match.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "base64-js@1.5.1",
+    "license": "MIT",
+    "repo": "git://github.com/beatgammit/base64-js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "baseline-browser-mapping@2.11.42",
+    "license": "Apache-2.0",
+    "repo": "git+https://github.com/web-platform-dx/baseline-browser-mapping.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "better-auth@1.7.29",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-auth.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "better-call@1.4.6",
+    "license": "MIT",
+    "repo": "git+https://github.com/better-auth/better-call.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "big-integer@1.6.52",
+    "license": "Unlicense",
+    "repo": "git@github.com:peterolson/BigInteger.js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "body-parser@2.4.0",
+    "license": "MIT",
+    "repo": "expressjs/body-parser",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "bowser@2.15.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/bowser-js/bowser.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "bplist-creator@0.1.0",
+    "license": "MIT",
+    "repo": "https://github.com/nearinfinity/node-bplist-creator.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "bplist-parser@0.3.1",
+    "license": "MIT",
+    "repo": "https://github.com/nearinfinity/node-bplist-parser.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "bplist-parser@0.3.2",
+    "license": "MIT",
+    "repo": "https://github.com/nearinfinity/node-bplist-parser.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "brace-expansion@5.1.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/juliangruber/brace-expansion.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "browserslist@4.29.6",
+    "license": "MIT",
+    "repo": "browserslist/browserslist",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "bser@2.1.2",
+    "license": "MIT",
+    "repo": "https://github.com/facebook/watchman",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "buffer-from@1.1.2",
+    "license": "MIT",
+    "repo": "LinusU/buffer-from",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "busboy@1.6.0",
+    "repo": "http://github.com/mscdex/busboy.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "bytes@3.1.2",
+    "license": "MIT",
+    "repo": "visionmedia/bytes.js",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "call-bind-apply-helpers@1.0.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/call-bind-apply-helpers.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "call-bound@1.0.4",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/call-bound.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "camelcase@6.3.0",
+    "license": "MIT",
+    "repo": "sindresorhus/camelcase",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "caniuse-lite@1.0.30001830",
+    "license": "CC-BY-4.0",
+    "repo": "browserslist/caniuse-lite",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "chalk@2.4.2",
+    "license": "MIT",
+    "repo": "chalk/chalk",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "chalk@4.1.2",
+    "license": "MIT",
+    "repo": "chalk/chalk",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ci-info@3.9.0",
+    "license": "MIT",
+    "repo": "https://github.com/watson/ci-info.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "cli-cursor@2.1.0",
+    "license": "MIT",
+    "repo": "sindresorhus/cli-cursor",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "cli-spinners@2.9.2",
+    "license": "MIT",
+    "repo": "sindresorhus/cli-spinners",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "client-only@0.0.1",
+    "license": "MIT",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "cliui@8.0.1",
+    "license": "ISC",
+    "repo": "yargs/cliui",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "clone@1.0.4",
+    "license": "MIT",
+    "repo": "git://github.com/pvorb/node-clone.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "color-convert@1.9.3",
+    "license": "MIT",
+    "repo": "Qix-/color-convert",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "color-convert@2.0.1",
+    "license": "MIT",
+    "repo": "Qix-/color-convert",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "color-name@1.1.3",
+    "license": "MIT",
+    "repo": "git@github.com:dfcreative/color-name.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "color-name@1.1.4",
+    "license": "MIT",
+    "repo": "git@github.com:colorjs/color-name.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "commander@12.1.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/tj/commander.js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "commander@2.20.3",
+    "license": "MIT",
+    "repo": "https://github.com/tj/commander.js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "commander@7.2.0",
+    "license": "MIT",
+    "repo": "https://github.com/tj/commander.js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "compressible@2.0.18",
+    "license": "MIT",
+    "repo": "jshttp/compressible",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "compression@1.8.2",
+    "license": "MIT",
+    "repo": "expressjs/compression",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "connect@3.7.0",
+    "license": "MIT",
+    "repo": "senchalabs/connect",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "content-disposition@2.0.1",
+    "license": "MIT",
+    "repo": "jshttp/content-disposition",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "content-type@2.1.0",
+    "license": "MIT",
+    "repo": "jshttp/content-type",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "convert-source-map@2.0.0",
+    "license": "MIT",
+    "repo": "git://github.com/thlorenz/convert-source-map.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "cookie-signature@1.2.2",
+    "license": "MIT",
+    "repo": "https://github.com/visionmedia/node-cookie-signature.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "cookie@0.7.2",
+    "license": "MIT",
+    "repo": "jshttp/cookie",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "core-js-compat@3.51.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/zloirock/core-js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "cors@2.8.6",
+    "license": "MIT",
+    "repo": "expressjs/cors",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "cross-spawn@7.1.2",
+    "license": "MIT",
+    "repo": "git@github.com:moxystudio/node-cross-spawn.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "csstype@3.2.4",
+    "license": "MIT",
+    "repo": "https://github.com/frenic/csstype",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "debug@2.6.9",
+    "license": "MIT",
+    "repo": "git://github.com/visionmedia/debug.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "debug@3.2.7",
+    "license": "MIT",
+    "repo": "git://github.com/visionmedia/debug.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "debug@4.4.3",
+    "license": "MIT",
+    "repo": "git://github.com/debug-js/debug.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "defaults@1.0.4",
+    "license": "MIT",
+    "repo": "git://github.com/sindresorhus/node-defaults.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "define-lazy-prop@2.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/define-lazy-prop",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "defu@6.1.7",
+    "license": "MIT",
+    "repo": "unjs/defu",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "depd@2.0.0",
+    "license": "MIT",
+    "repo": "dougwilson/nodejs-depd",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "destroy@1.2.0",
+    "license": "MIT",
+    "repo": "stream-utils/destroy",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "detect-libc@2.1.2",
+    "license": "Apache-2.0",
+    "repo": "git://github.com/lovell/detect-libc.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "dnssd-advertise@1.1.6",
+    "license": "MIT",
+    "repo": "https://github.com/kitten/dnssd-advertise",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "drizzle-orm@0.45.4",
+    "license": "Apache-2.0",
+    "repo": "git+https://github.com/drizzle-team/drizzle-orm.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "dunder-proto@1.0.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/es-shims/dunder-proto.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ee-first@1.1.1",
+    "license": "MIT",
+    "repo": "jonathanong/ee-first",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "electron-to-chromium@1.5.501",
+    "license": "ISC",
+    "repo": "git+https://github.com/Kilian/electron-to-chromium.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "emoji-regex@8.0.0",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/emoji-regex.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "encodeurl@1.0.4",
+    "license": "MIT",
+    "repo": "pillarjs/encodeurl",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "encodeurl@2.0.3",
+    "license": "MIT",
+    "repo": "pillarjs/encodeurl",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "error-stack-parser@2.1.4",
+    "license": "MIT",
+    "repo": "git://github.com/stacktracejs/error-stack-parser.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "es-define-property@1.0.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/es-define-property.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "es-errors@1.3.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/es-errors.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "es-object-atoms@1.1.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/es-object-atoms.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "esbuild@0.28.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/evanw/esbuild.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [
+      "postinstall"
+    ],
+    "installedHere": true
+  },
+  {
+    "id": "escalade@3.2.0",
+    "license": "MIT",
+    "repo": "lukeed/escalade",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "escape-html@1.0.3",
+    "license": "MIT",
+    "repo": "component/escape-html",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "escape-string-regexp@1.0.5",
+    "license": "MIT",
+    "repo": "sindresorhus/escape-string-regexp",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "etag@1.8.1",
+    "license": "MIT",
+    "repo": "jshttp/etag",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-asset@58.0.21",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-constants@58.0.16",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-crypto@58.0.9",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-file-system@58.0.16",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-font@58.0.12",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-image-loader@58.0.3",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-image-picker@58.0.10",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-keep-awake@58.0.4",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-modules-autolinking@58.1.0",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-modules-cli@0.5.0",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-modules-core@58.2.1",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-modules-jsi@58.0.24",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-modules-macros@0.33.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/expo/expo-modules-macros.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-secure-store@58.0.3",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-server@58.1.1",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo-sqlite@58.0.18",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "expo@58.1.1",
+    "license": "MIT",
+    "repo": "https://github.com/expo/expo.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "exponential-backoff@3.1.3",
+    "license": "Apache-2.0",
+    "repo": "git+https://github.com/coveooss/exponential-backoff.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "express@5.3.0",
+    "license": "MIT",
+    "repo": "expressjs/express",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fast-safe-stringify@2.1.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/davidmarkclements/fast-safe-stringify.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fb-dotslash@0.5.8",
+    "license": "(MIT OR Apache-2.0)",
+    "repo": "git+https://github.com/facebook/dotslash.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fb-watchman@2.0.4",
+    "license": "MIT",
+    "repo": "git@github.com:facebook/watchman.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fdir@6.5.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/thecodrr/fdir.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fetch-nodeshim@0.4.11",
+    "license": "MIT",
+    "repo": "https://github.com/kitten/fetch-nodeshim",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "file-type@22.3.0",
+    "license": "MIT",
+    "repo": "sindresorhus/file-type",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "finalhandler@1.1.2",
+    "license": "MIT",
+    "repo": "pillarjs/finalhandler",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "finalhandler@2.1.1",
+    "license": "MIT",
+    "repo": "pillarjs/finalhandler",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "flow-enums-runtime@0.0.6",
+    "license": "MIT",
+    "repo": "git+https://github.com/facebook/flow.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "flow-estree@0.327.0",
+    "license": "MIT",
+    "repo": "https://github.com/facebook/flow.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "flow-estree@0.336.0",
+    "license": "MIT",
+    "repo": "https://github.com/facebook/flow.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "flow-estree@0.340.0",
+    "license": "MIT",
+    "repo": "https://github.com/meta/flow.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "flow-parser@0.327.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/facebook/flow.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "flow-parser@0.336.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/facebook/flow.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "flow-parser@0.340.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/meta/flow.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "forwarded@0.2.0",
+    "license": "MIT",
+    "repo": "jshttp/forwarded",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fresh@0.5.2",
+    "license": "MIT",
+    "repo": "jshttp/fresh",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fresh@2.0.0",
+    "license": "MIT",
+    "repo": "jshttp/fresh",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "fsevents@2.3.3",
+    "installedHere": false
+  },
+  {
+    "id": "function-bind@1.1.2",
+    "license": "MIT",
+    "repo": "https://github.com/Raynos/function-bind.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "gensync@1.0.0-beta.2",
+    "license": "MIT",
+    "repo": "https://github.com/loganfsmyth/gensync.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "get-caller-file@2.0.5",
+    "license": "ISC",
+    "repo": "git+https://github.com/stefanpenner/get-caller-file.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "get-intrinsic@1.3.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/get-intrinsic.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "get-proto@1.0.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/get-proto.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "gopd@1.2.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/gopd.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "graceful-fs@4.2.12",
+    "license": "BlueOak-1.0.0",
+    "repo": "https://github.com/isaacs/node-graceful-fs",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "has-flag@3.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/has-flag",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "has-flag@4.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/has-flag",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "has-symbols@1.1.0",
+    "license": "MIT",
+    "repo": "git://github.com/inspect-js/has-symbols.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "hasown@2.0.4",
+    "license": "MIT",
+    "repo": "git+https://github.com/inspect-js/hasOwn.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "hermes-compiler@260318099.0.5",
+    "license": "MIT",
+    "repo": "git+ssh://git@github.com/facebook/hermes.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "hermes-estree@0.36.1",
+    "license": "MIT",
+    "repo": "git@github.com:facebook/hermes.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "hermes-parser@0.36.1",
+    "license": "MIT",
+    "repo": "git@github.com:facebook/hermes.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "hosted-git-info@7.0.2",
+    "license": "ISC",
+    "repo": "git+https://github.com/npm/hosted-git-info.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "http-errors@2.0.1",
+    "license": "MIT",
+    "repo": "jshttp/http-errors",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "https-proxy-agent@7.0.6",
+    "license": "MIT",
+    "repo": "https://github.com/TooTallNate/proxy-agents.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "iconv-lite@0.7.3",
+    "license": "MIT",
+    "repo": "https://github.com/pillarjs/iconv-lite.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ieee754@1.2.1",
+    "license": "BSD-3-Clause",
+    "repo": "git://github.com/feross/ieee754.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ignore@5.3.2",
+    "license": "MIT",
+    "repo": "git@github.com:kaelzhang/node-ignore.git",
+    "notices": [
+      "LICENSE-MIT"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "inherits@2.0.4",
+    "license": "ISC",
+    "repo": "git://github.com/isaacs/inherits",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "invariant@2.2.4",
+    "license": "MIT",
+    "repo": "https://github.com/zertosh/invariant",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ipaddr.js@1.9.1",
+    "license": "MIT",
+    "repo": "git://github.com/whitequark/ipaddr.js",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "is-core-module@2.18.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/inspect-js/is-core-module.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "is-docker@2.2.1",
+    "license": "MIT",
+    "repo": "sindresorhus/is-docker",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "is-fullwidth-code-point@3.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/is-fullwidth-code-point",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "is-promise@4.0.0",
+    "license": "MIT",
+    "repo": "https://github.com/then/is-promise.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "is-wsl@2.2.0",
+    "license": "MIT",
+    "repo": "sindresorhus/is-wsl",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "isexe@2.0.0",
+    "license": "ISC",
+    "repo": "git+https://github.com/isaacs/isexe.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "iterare@1.2.1",
+    "license": "ISC",
+    "repo": "https://github.com/felixfbecker/iterare",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jest-get-type@29.6.3",
+    "license": "MIT",
+    "repo": "https://github.com/jestjs/jest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jest-util@29.7.0",
+    "license": "MIT",
+    "repo": "https://github.com/jestjs/jest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jest-validate@29.7.0",
+    "license": "MIT",
+    "repo": "https://github.com/jestjs/jest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jest-worker@29.7.0",
+    "license": "MIT",
+    "repo": "https://github.com/jestjs/jest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jimp-compact@0.16.1",
+    "license": "MIT",
+    "repo": "nuxt-community/jimp-compact",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jose@6.3.0",
+    "license": "MIT",
+    "repo": "panva/jose",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jpeg-js@0.4.4",
+    "license": "BSD-3-Clause",
+    "repo": "https://github.com/eugeneware/jpeg-js",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "js-tokens@4.0.0",
+    "license": "MIT",
+    "repo": "lydell/js-tokens",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "js-yaml@4.3.2",
+    "license": "MIT",
+    "repo": "nodeca/js-yaml",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jsc-safe-url@0.2.4",
+    "license": "0BSD",
+    "repo": "git+https://github.com/robhogan/jsc-safe-url.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "jsesc@3.1.0",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/jsesc.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "json5@2.2.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/json5/json5.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "kleur@3.0.3",
+    "license": "MIT",
+    "repo": "lukeed/kleur",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "kysely@0.29.9",
+    "license": "MIT",
+    "repo": "git+https://github.com/kysely-org/kysely.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "lan-network@0.2.1",
+    "license": "MIT",
+    "repo": "https://github.com/kitten/lan-network",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "leven@3.1.0",
+    "license": "MIT",
+    "repo": "sindresorhus/leven",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "lightningcss-android-arm64@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-darwin-arm64@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-darwin-x64@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-freebsd-x64@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-linux-arm-gnueabihf@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-linux-arm64-gnu@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-linux-arm64-musl@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-linux-x64-gnu@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-linux-x64-musl@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-win32-arm64-msvc@1.33.0",
+    "installedHere": false
+  },
+  {
+    "id": "lightningcss-win32-x64-msvc@1.33.0",
+    "license": "MPL-2.0",
+    "repo": "https://github.com/parcel-bundler/lightningcss.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "lightningcss@1.33.0",
+    "license": "MPL-2.0",
+    "repo": "https://github.com/parcel-bundler/lightningcss.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "load-esm@1.0.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/Borewit/load-esm.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "lodash.debounce@4.0.8",
+    "license": "MIT",
+    "repo": "lodash/lodash",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "lodash.throttle@4.1.1",
+    "license": "MIT",
+    "repo": "lodash/lodash",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "log-symbols@2.2.0",
+    "license": "MIT",
+    "repo": "sindresorhus/log-symbols",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "loose-envify@1.4.0",
+    "license": "MIT",
+    "repo": "git://github.com/zertosh/loose-envify.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "lru-cache@10.4.3",
+    "license": "ISC",
+    "repo": "git://github.com/isaacs/node-lru-cache.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "lru-cache@5.1.1",
+    "license": "ISC",
+    "repo": "git://github.com/isaacs/node-lru-cache.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "math-intrinsics@1.1.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/es-shims/math-intrinsics.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "media-typer@0.3.0",
+    "license": "MIT",
+    "repo": "jshttp/media-typer",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "media-typer@1.1.1",
+    "license": "MIT",
+    "repo": "jshttp/media-typer",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "memoize-one@5.2.1",
+    "license": "MIT",
+    "repo": "https://github.com/alexreardon/memoize-one.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "merge-descriptors@2.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/merge-descriptors",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "merge-stream@2.0.0",
+    "license": "MIT",
+    "repo": "grncdr/merge-stream",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-babel-transformer@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-babel-transformer@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-cache-key@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-cache-key@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-cache@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-cache@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-config@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-config@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-core@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-core@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-file-map@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-file-map@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-minify-terser@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-minify-terser@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-resolver@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-resolver@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-runtime@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-runtime@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-source-map@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-source-map@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-symbolicate@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-symbolicate@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-transform-plugins@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-transform-plugins@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-transform-worker@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro-transform-worker@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "metro@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "mime-db@1.52.0",
+    "license": "MIT",
+    "repo": "jshttp/mime-db",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "mime-db@1.54.0",
+    "license": "MIT",
+    "repo": "jshttp/mime-db",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "mime-types@2.1.35",
+    "license": "MIT",
+    "repo": "jshttp/mime-types",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "mime-types@3.0.2",
+    "license": "MIT",
+    "repo": "jshttp/mime-types",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "mime@1.6.0",
+    "license": "MIT",
+    "repo": "https://github.com/broofa/node-mime",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "mimic-fn@1.2.0",
+    "license": "MIT",
+    "repo": "sindresorhus/mimic-fn",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "minimatch@11.0.10",
+    "license": "BlueOak-1.0.0",
+    "repo": "git+ssh://git@github.com/isaacs/minimatch.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ms@2.0.0",
+    "license": "MIT",
+    "repo": "zeit/ms",
+    "notices": [
+      "license.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ms@2.1.3",
+    "license": "MIT",
+    "repo": "vercel/ms",
+    "notices": [
+      "license.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "multer@2.5.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/expressjs/multer.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "multitars@1.0.3",
+    "license": "MIT",
+    "repo": "https://github.com/expo/multitars",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "nanoid@3.3.20",
+    "license": "MIT",
+    "repo": "ai/nanoid",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "nanostores@1.5.5",
+    "license": "MIT",
+    "repo": "nanostores/nanostores",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "negotiator@0.6.3",
+    "license": "MIT",
+    "repo": "jshttp/negotiator",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "negotiator@0.6.4",
+    "license": "MIT",
+    "repo": "jshttp/negotiator",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "negotiator@1.1.0",
+    "license": "MIT",
+    "repo": "jshttp/negotiator",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "next@16.5.0",
+    "license": "MIT",
+    "repo": "vercel/next.js",
+    "notices": [
+      "license.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "node-forge@1.4.4",
+    "license": "(BSD-3-Clause OR GPL-2.0)",
+    "repo": "https://github.com/digitalbazaar/forge",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "node-int64@0.4.0",
+    "license": "MIT",
+    "repo": "https://github.com/broofa/node-int64",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "node-releases@2.0.67",
+    "license": "MIT",
+    "repo": "https://github.com/chicoxyzzy/node-releases.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "noxcturnal@0.2.2",
+    "license": "MIT",
+    "repo": "https://github.com/expo/noxcturnal.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "npm-package-arg@11.0.3",
+    "license": "ISC",
+    "repo": "git+https://github.com/npm/npm-package-arg.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "nullthrows@1.1.1",
+    "license": "MIT",
+    "repo": "https://github.com/zertosh/nullthrows",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ob1@0.87.3",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ob1@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/metro.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "object-assign@4.1.1",
+    "license": "MIT",
+    "repo": "sindresorhus/object-assign",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "object-inspect@1.14.0",
+    "license": "MIT",
+    "repo": "ssh://github.com/inspect-js/object-inspect.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "on-finished@2.3.0",
+    "license": "MIT",
+    "repo": "jshttp/on-finished",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "on-finished@2.4.2",
+    "license": "MIT",
+    "repo": "jshttp/on-finished",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "on-headers@1.1.0",
+    "license": "MIT",
+    "repo": "jshttp/on-headers",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "once@1.4.0",
+    "license": "ISC",
+    "repo": "git://github.com/isaacs/once",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "onetime@2.0.1",
+    "license": "MIT",
+    "repo": "sindresorhus/onetime",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "open@8.4.2",
+    "license": "MIT",
+    "repo": "sindresorhus/open",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ora@3.4.0",
+    "license": "MIT",
+    "repo": "sindresorhus/ora",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "parse-png@2.1.0",
+    "license": "MIT",
+    "repo": "kevva/parse-png",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "parseurl@1.3.3",
+    "license": "MIT",
+    "repo": "pillarjs/parseurl",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "path-key@3.1.1",
+    "license": "MIT",
+    "repo": "sindresorhus/path-key",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "path-parse@1.0.7",
+    "license": "MIT",
+    "repo": "https://github.com/jbgutierrez/path-parse.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "path-to-regexp@8.4.2",
+    "license": "MIT",
+    "repo": "https://github.com/pillarjs/path-to-regexp.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pg-cloudflare@1.4.1",
+    "license": "MIT",
+    "repo": "git://github.com/brianc/node-postgres.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pg-connection-string@2.14.1",
+    "license": "MIT",
+    "repo": "git://github.com/brianc/node-postgres.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pg-int8@1.0.1",
+    "license": "ISC",
+    "repo": "https://github.com/charmander/pg-int8",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pg-pool@3.14.0",
+    "license": "MIT",
+    "repo": "git://github.com/brianc/node-postgres.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pg-protocol@1.16.1",
+    "license": "MIT",
+    "repo": "git://github.com/brianc/node-postgres.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pg-types@2.2.0",
+    "license": "MIT",
+    "repo": "git://github.com/brianc/node-pg-types.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pg@8.23.1",
+    "license": "MIT",
+    "repo": "git://github.com/brianc/node-postgres.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pgpass@1.0.5",
+    "license": "MIT",
+    "repo": "https://github.com/hoegaarden/pgpass.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "picocolors@1.1.1",
+    "license": "ISC",
+    "repo": "alexeyraspopov/picocolors",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "picomatch@2.3.2",
+    "license": "MIT",
+    "repo": "micromatch/picomatch",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "picomatch@4.0.7",
+    "license": "MIT",
+    "repo": "micromatch/picomatch",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "playwright-core@1.65.2",
+    "license": "Apache-2.0",
+    "repo": "git+https://github.com/microsoft/playwright.git",
+    "notices": [
+      "LICENSE",
+      "NOTICE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "plist@3.1.1",
+    "license": "MIT",
+    "repo": "git://github.com/TooTallNate/node-plist.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pngjs@3.4.0",
+    "license": "MIT",
+    "repo": "git://github.com/lukeapage/pngjs2.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pngjs@7.0.0",
+    "license": "MIT",
+    "repo": "git://github.com/pngjs/pngjs.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "postcss@8.5.23",
+    "license": "MIT",
+    "repo": "postcss/postcss",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "postcss@8.5.34",
+    "license": "MIT",
+    "repo": "postcss/postcss",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "postgres-array@2.0.0",
+    "license": "MIT",
+    "repo": "bendrucker/postgres-array",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "postgres-bytea@1.0.1",
+    "license": "MIT",
+    "repo": "bendrucker/postgres-bytea",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "postgres-date@1.0.7",
+    "license": "MIT",
+    "repo": "bendrucker/postgres-date",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "postgres-interval@1.2.0",
+    "license": "MIT",
+    "repo": "bendrucker/postgres-interval",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "prettier@3.10.2",
+    "license": "MIT",
+    "repo": "prettier/prettier",
+    "notices": [
+      "LICENSE",
+      "THIRD-PARTY-NOTICES.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "pretty-format@29.7.0",
+    "license": "MIT",
+    "repo": "https://github.com/jestjs/jest.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "proc-log@4.2.0",
+    "license": "ISC",
+    "repo": "https://github.com/npm/proc-log.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "progress@2.0.3",
+    "license": "MIT",
+    "repo": "git://github.com/visionmedia/node-progress",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "promise@8.3.0",
+    "license": "MIT",
+    "repo": "https://github.com/then/promise.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "prompts@2.4.2",
+    "license": "MIT",
+    "repo": "terkelg/prompts",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "proxy-addr@2.0.8",
+    "license": "MIT",
+    "repo": "jshttp/proxy-addr",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "qs@6.17.1",
+    "license": "BSD-3-Clause",
+    "repo": "https://github.com/ljharb/qs.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "range-parser@1.2.1",
+    "license": "MIT",
+    "repo": "jshttp/range-parser",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "range-parser@1.3.0",
+    "license": "MIT",
+    "repo": "jshttp/range-parser",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "raw-body@3.0.2",
+    "license": "MIT",
+    "repo": "stream-utils/raw-body",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "react-devtools-core@6.1.5",
+    "license": "MIT",
+    "repo": "https://github.com/facebook/react.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "react-dom@19.3.0",
+    "license": "MIT",
+    "repo": "https://github.com/react/react.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "react-is@18.3.1",
+    "license": "MIT",
+    "repo": "https://github.com/facebook/react.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "react-native@0.88.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/react/react-native.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "react-refresh@0.14.2",
+    "license": "MIT",
+    "repo": "https://github.com/facebook/react.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "react@19.3.0",
+    "license": "MIT",
+    "repo": "https://github.com/react/react.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "reflect-metadata@0.2.2",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/rbuckton/reflect-metadata.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "regenerate-unicode-properties@10.3.0",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/regenerate-unicode-properties.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "regenerate@1.5.0",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/regenerate.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "regenerator-runtime@0.13.11",
+    "license": "MIT",
+    "repo": "https://github.com/facebook/regenerator/tree/main/packages/runtime",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "regexpu-core@6.5.5",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/regexpu-core.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "regjsgen@0.8.0",
+    "license": "MIT",
+    "repo": "https://github.com/bnjmnt4n/regjsgen.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "regjsparser@1.0.1",
+    "license": "BSD-2-Clause",
+    "repo": "git+ssh://git@github.com/jviereck/regjsparser.git",
+    "notices": [
+      "LICENSE.BSD"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "require-directory@2.1.1",
+    "license": "MIT",
+    "repo": "git://github.com/troygoode/node-require-directory.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "resolve-from@5.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/resolve-from",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "resolve-workspace-root@2.0.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/byCedric/resolve-workspace-root.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "resolve@1.22.14",
+    "license": "MIT",
+    "repo": "ssh://github.com/browserify/resolve.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "restore-cursor@2.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/restore-cursor",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "rou3@0.9.2",
+    "license": "MIT",
+    "repo": "h3js/rou3",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "router@2.3.0",
+    "license": "MIT",
+    "repo": "pillarjs/router",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "rxjs@7.8.2",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/reactivex/rxjs.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "safe-buffer@5.2.1",
+    "license": "MIT",
+    "repo": "git://github.com/feross/safe-buffer.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "safer-buffer@2.1.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/ChALkeR/safer-buffer.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "sandbox-cli-detector@0.2.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/davidmokos/sandbox-cli-detector.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "sax@1.6.1",
+    "license": "BlueOak-1.0.0",
+    "repo": "git+ssh://git@github.com/isaacs/sax-js.git",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "scheduler@0.28.0",
+    "license": "MIT",
+    "repo": "https://github.com/react/react.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "semver@6.3.2",
+    "license": "ISC",
+    "repo": "git+https://github.com/npm/node-semver.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "semver@7.8.6",
+    "license": "ISC",
+    "repo": "git+https://github.com/npm/node-semver.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "send@0.19.2",
+    "license": "MIT",
+    "repo": "pillarjs/send",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "send@1.2.1",
+    "license": "MIT",
+    "repo": "pillarjs/send",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "serialize-error@2.1.0",
+    "license": "MIT",
+    "repo": "sindresorhus/serialize-error",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "serve-static@1.16.3",
+    "license": "MIT",
+    "repo": "expressjs/serve-static",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "serve-static@2.2.1",
+    "license": "MIT",
+    "repo": "expressjs/serve-static",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "set-cookie-parser@3.2.3",
+    "license": "MIT",
+    "repo": "nfriedly/set-cookie-parser",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "setprototypeof@1.2.0",
+    "license": "ISC",
+    "repo": "https://github.com/wesleytodd/setprototypeof.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "shebang-command@2.0.0",
+    "license": "MIT",
+    "repo": "kevva/shebang-command",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "shebang-regex@3.0.0",
+    "license": "MIT",
+    "repo": "sindresorhus/shebang-regex",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "shell-quote@1.12.0",
+    "license": "MIT",
+    "repo": "http://github.com/ljharb/shell-quote.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "side-channel-list@1.0.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/side-channel-list.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "side-channel-map@1.0.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/side-channel-map.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "side-channel-weakmap@1.0.2",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/side-channel-weakmap.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "side-channel@1.1.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/ljharb/side-channel.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "signal-exit@3.0.7",
+    "license": "ISC",
+    "repo": "https://github.com/tapjs/signal-exit.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "simple-plist@1.3.1",
+    "license": "MIT",
+    "repo": "https://github.com/wollardj/simple-plist.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "sisteransi@1.0.5",
+    "license": "MIT",
+    "repo": "https://github.com/terkelg/sisteransi",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "slugify@1.6.9",
+    "license": "MIT",
+    "repo": "git+https://github.com/simov/slugify.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "source-map-js@1.3.0",
+    "license": "BSD-3-Clause",
+    "repo": "7rulnik/source-map-js",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "source-map-support@0.5.21",
+    "license": "MIT",
+    "repo": "https://github.com/evanw/node-source-map-support",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "source-map@0.5.7",
+    "license": "BSD-3-Clause",
+    "repo": "http://github.com/mozilla/source-map.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "source-map@0.6.1",
+    "license": "BSD-3-Clause",
+    "repo": "http://github.com/mozilla/source-map.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "split2@4.2.0",
+    "license": "ISC",
+    "repo": "https://github.com/mcollina/split2.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "stackframe@1.3.4",
+    "license": "MIT",
+    "repo": "git://github.com/stacktracejs/stackframe.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "stacktrace-parser@0.1.11",
+    "license": "MIT",
+    "repo": "git+https://github.com/errwischt/stacktrace-parser.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "statuses@1.5.0",
+    "license": "MIT",
+    "repo": "jshttp/statuses",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "statuses@2.0.2",
+    "license": "MIT",
+    "repo": "jshttp/statuses",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "stream-buffers@2.2.0",
+    "license": "Unlicense",
+    "repo": "https://github.com/samcday/node-stream-buffer.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "streamsearch@1.1.0",
+    "repo": "http://github.com/mscdex/streamsearch.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "string-width@4.2.3",
+    "license": "MIT",
+    "repo": "sindresorhus/string-width",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "strip-ansi@5.2.0",
+    "license": "MIT",
+    "repo": "chalk/strip-ansi",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "strip-ansi@6.0.1",
+    "license": "MIT",
+    "repo": "chalk/strip-ansi",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "strtok3@10.8.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/Borewit/strtok3.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "structured-headers@0.4.1",
+    "license": "MIT",
+    "repo": "git+ssh://git@github.com/evert/structured-header.git",
+    "notices": [],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "styled-jsx@5.1.6",
+    "license": "MIT",
+    "repo": "vercel/styled-jsx",
+    "notices": [
+      "license.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "supports-color@5.5.0",
+    "license": "MIT",
+    "repo": "chalk/supports-color",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "supports-color@7.2.0",
+    "license": "MIT",
+    "repo": "chalk/supports-color",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "supports-color@8.1.1",
+    "license": "MIT",
+    "repo": "chalk/supports-color",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "supports-hyperlinks@2.3.0",
+    "license": "MIT",
+    "repo": "jamestalmage/supports-hyperlinks",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "supports-preserve-symlinks-flag@1.0.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/inspect-js/node-supports-preserve-symlinks-flag.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "terminal-link@2.1.1",
+    "license": "MIT",
+    "repo": "sindresorhus/terminal-link",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "terser@5.51.4",
+    "license": "BSD-2-Clause",
+    "repo": "https://github.com/terser/terser",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "throat@5.0.0",
+    "license": "MIT",
+    "repo": "https://github.com/ForbesLindesay/throat.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "tinyglobby@0.2.17",
+    "license": "MIT",
+    "repo": "git+https://github.com/SuperchupuDev/tinyglobby.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "toidentifier@1.0.1",
+    "license": "MIT",
+    "repo": "component/toidentifier",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "token-types@6.2.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/Borewit/token-types.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "toqr@0.1.1",
+    "license": "MIT",
+    "repo": "https://github.com/kitten/toqr",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "tslib@2.9.1",
+    "license": "0BSD",
+    "repo": "https://github.com/Microsoft/tslib.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "tsx@4.23.15",
+    "license": "MIT",
+    "repo": "privatenumber/tsx",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "type-fest@0.21.3",
+    "license": "(MIT OR CC0-1.0)",
+    "repo": "sindresorhus/type-fest",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "type-fest@0.7.1",
+    "license": "(MIT OR CC0-1.0)",
+    "repo": "sindresorhus/type-fest",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "type-is@1.6.18",
+    "license": "MIT",
+    "repo": "jshttp/type-is",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "type-is@2.1.0",
+    "license": "MIT",
+    "repo": "jshttp/type-is",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "typescript@5.9.3",
+    "license": "Apache-2.0",
+    "repo": "https://github.com/microsoft/TypeScript.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "uid@2.0.2",
+    "license": "MIT",
+    "repo": "lukeed/uid",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "uint8array-extras@1.6.0",
+    "license": "MIT",
+    "repo": "sindresorhus/uint8array-extras",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "undici-types@7.16.0",
+    "license": "MIT",
+    "repo": "git+https://github.com/nodejs/undici.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "unicode-canonical-property-names-ecmascript@2.0.1",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/unicode-canonical-property-names-ecmascript.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "unicode-match-property-ecmascript@2.0.0",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/unicode-match-property-ecmascript.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "unicode-match-property-value-ecmascript@2.2.1",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/unicode-match-property-value-ecmascript.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "unicode-property-aliases-ecmascript@2.2.0",
+    "license": "MIT",
+    "repo": "https://github.com/mathiasbynens/unicode-property-aliases-ecmascript.git",
+    "notices": [
+      "LICENSE-MIT.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "unpipe@1.0.0",
+    "license": "MIT",
+    "repo": "stream-utils/unpipe",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "update-browserslist-db@1.4.0",
+    "license": "MIT",
+    "repo": "browserslist/update-db",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "utils-merge@1.0.1",
+    "license": "MIT",
+    "repo": "git://github.com/jaredhanson/utils-merge.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "validate-npm-package-name@5.0.1",
+    "license": "ISC",
+    "repo": "git+https://github.com/npm/validate-npm-package-name.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "vary@1.1.2",
+    "license": "MIT",
+    "repo": "jshttp/vary",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "vlq@1.0.1",
+    "license": "MIT",
+    "repo": "https://github.com/Rich-Harris/vlq",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "wcwidth@1.0.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/timoxley/wcwidth.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "whatwg-fetch@3.6.20",
+    "license": "MIT",
+    "repo": "github/fetch",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "whatwg-url-minimum@0.2.0",
+    "license": "MIT",
+    "repo": "https://github.com/expo/whatwg-url-minimum",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "which@2.0.2",
+    "license": "ISC",
+    "repo": "git://github.com/isaacs/node-which.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "wrap-ansi@7.0.0",
+    "license": "MIT",
+    "repo": "chalk/wrap-ansi",
+    "notices": [
+      "license"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "wrappy@1.0.2",
+    "license": "ISC",
+    "repo": "https://github.com/npm/wrappy",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ws@7.5.14",
+    "license": "MIT",
+    "repo": "websockets/ws",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "ws@8.23.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/websockets/ws.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "xcode@4.0.0",
+    "license": "Apache-2.0",
+    "repo": "github:apache/cordova-node-xcode",
+    "notices": [
+      "LICENSE",
+      "NOTICE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "xml2js@0.6.0",
+    "license": "MIT",
+    "repo": "https://github.com/Leonidas-from-XIV/node-xml2js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "xmlbuilder@11.0.1",
+    "license": "MIT",
+    "repo": "git://github.com/oozcitak/xmlbuilder-js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "xmlbuilder@15.1.1",
+    "license": "MIT",
+    "repo": "git://github.com/oozcitak/xmlbuilder-js.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "xtend@4.0.2",
+    "license": "MIT",
+    "repo": "git://github.com/Raynos/xtend.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "y18n@5.0.8",
+    "license": "ISC",
+    "repo": "yargs/y18n",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "yallist@3.1.1",
+    "license": "ISC",
+    "repo": "git+https://github.com/isaacs/yallist.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "yargs-parser@21.1.1",
+    "license": "ISC",
+    "repo": "https://github.com/yargs/yargs-parser.git",
+    "notices": [
+      "LICENSE.txt"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "yargs@17.7.3",
+    "license": "MIT",
+    "repo": "https://github.com/yargs/yargs.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
+    "id": "zod@4.6.7",
+    "license": "MIT",
+    "repo": "git+https://github.com/colinhacks/zod.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  }
+]

@@ -1,0 +1,375 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Param,
+  Req,
+  StreamableFile,
+  Header,
+  ConflictException,
+  NotFoundException,
+  ForbiddenException,
+} from "@nestjs/common";
+import type { IncomingMessage } from "node:http";
+import { createHash, randomBytes } from "node:crypto";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { sql } from "drizzle-orm";
+import { insertTask } from "./transfer.ts";
+import { pool } from "./config.ts";
+import { identity, projectAccess, audit, transaction } from "./access.ts";
+import * as input from "../../../packages/contracts/input.ts";
+import { readPhoto, saveDrawing } from "./storage.ts";
+const digest = (s: string) => createHash("sha256").update(s).digest("hex");
+
+@Controller("v1")
+export class PilotController {
+  @Get("health") async health() {
+    await pool.query("SELECT 1");
+    return { status: "ready" };
+  }
+  @Get("workspace") async workspace(@Req() req: IncomingMessage) {
+    const u = await identity(req);
+    const db = drizzle(pool);
+    const companies = await db.execute(
+      sql`SELECT id,name FROM companies WHERE owner_id=${u.id} ORDER BY name,id`,
+    );
+    const projects = await db.execute(
+      sql`SELECT p.id,p.name,m.role,c.name AS company FROM projects p JOIN companies c ON c.id=p.company_id JOIN members m ON m.project_id=p.id WHERE m.user_id=${u.id} AND m.revoked_at IS NULL ORDER BY p.name,p.id`,
+    );
+    return {
+      user: { id: u.id, name: u.name, email: u.email },
+      companies: companies.rows,
+      projects: projects.rows,
+    };
+  }
+  @Post("companies") async company(
+    @Req() req: IncomingMessage,
+    @Body() body: unknown,
+  ) {
+    const u = await identity(req),
+      { name } = input.named.parse(body);
+    return transaction(async (db) => {
+      const row = (
+        await db.query(
+          "INSERT INTO companies(name,owner_id) VALUES($1,$2) RETURNING id,name",
+          [name, u.id],
+        )
+      ).rows[0];
+      await audit(db, row.id, null, u.id, "company.created", row.id);
+      return row;
+    });
+  }
+  @Post("companies/:c/projects") async project(
+    @Req() req: IncomingMessage,
+    @Param("c") company: string,
+    @Body() body: unknown,
+  ) {
+    const u = await identity(req),
+      { name } = input.named.parse(body);
+    input.id.parse(company);
+    return transaction(async (db) => {
+      if (
+        !(
+          await db.query(
+            "SELECT 1 FROM companies WHERE id=$1 AND owner_id=$2",
+            [company, u.id],
+          )
+        ).rowCount
+      )
+        throw new NotFoundException();
+      const row = (
+        await db.query(
+          "INSERT INTO projects(company_id,name) VALUES($1,$2) RETURNING id,name",
+          [company, name],
+        )
+      ).rows[0];
+      await db.query("INSERT INTO members VALUES($1,$2,'manager')", [
+        row.id,
+        u.id,
+      ]);
+      await audit(db, company, row.id, u.id, "project.created", row.id);
+      return row;
+    });
+  }
+  @Post("projects/:p/invitations") async invitation(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      { email } = input.invite.parse(b);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id, true),
+        code = randomBytes(32).toString("base64url");
+      await db.query(
+        "INSERT INTO invitations(digest,project_id,email) VALUES($1,$2,$3)",
+        [digest(code), p, email],
+      );
+      await audit(db, ac.company_id, p, u.id, "engineer.invited", p);
+      return { code };
+    });
+  }
+  @Post("join") async join(@Req() req: IncomingMessage, @Body() b: unknown) {
+    const u = await identity(req),
+      { code } = input.redeem.parse(b);
+    return transaction(async (db) => {
+      const i = (
+        await db.query(
+          "UPDATE invitations SET redeemed_at=now() WHERE digest=$1 AND email=$2 AND redeemed_at IS NULL AND expires_at>now() RETURNING project_id",
+          [digest(code), u.email.toLowerCase()],
+        )
+      ).rows[0];
+      if (!i) throw new NotFoundException("Invitation unavailable.");
+      await db.query(
+        "INSERT INTO members VALUES($1,$2,'engineer') ON CONFLICT(project_id,user_id) DO UPDATE SET revoked_at=NULL",
+        [i.project_id, u.id],
+      );
+      const ac = await projectAccess(db, i.project_id, u.id);
+      await audit(
+        db,
+        ac.company_id,
+        i.project_id,
+        u.id,
+        "invitation.accepted",
+        i.project_id,
+      );
+      return { id: i.project_id };
+    });
+  }
+  @Post("projects/:p/dimensions/:kind") async dimension(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("kind") kind: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      { name } = input.named.parse(b);
+    if (kind !== "locations" && kind !== "packages")
+      throw new NotFoundException();
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id, true);
+      const row = (
+        await db.query(
+          "INSERT INTO " +
+            kind +
+            "(project_id,name) VALUES($1,$2) RETURNING id,name",
+          [p, name],
+        )
+      ).rows[0];
+      await audit(db, ac.company_id, p, u.id, kind + ".created", row.id);
+      return row;
+    });
+  }
+  @Post("projects/:p/tasks") async task(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = input.task.parse(b);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id, true);
+      return insertTask(db, p, u.id, ac.company_id, v);
+    });
+  }
+  @Post("projects/:p/reports") async submit(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = input.report.parse(b),
+      fingerprint = digest(JSON.stringify(v));
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id);
+      if (
+        !(
+          await db.query(
+            "SELECT 1 FROM tasks WHERE id=$1 AND project_id=$2 AND assignee=$3",
+            [v.task_id, p, u.id],
+          )
+        ).rowCount
+      )
+        throw new ForbiddenException("Assigned engineer required.");
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        u.id + v.operation,
+      ]);
+      const old = (
+        await db.query(
+          "SELECT id,fingerprint FROM reports WHERE actor=$1 AND operation=$2",
+          [u.id, v.operation],
+        )
+      ).rows[0];
+      if (old) {
+        if (old.fingerprint !== fingerprint)
+          throw new ConflictException(
+            "This submission ID already has different content.",
+          );
+        return { id: old.id };
+      }
+      if (v.corrects) {
+        const previous = await db.query(
+          "SELECT r.id FROM reports r JOIN reviews v ON v.report_id=r.id LEFT JOIN replacements x ON x.previous_id=r.id WHERE r.id=$1 AND r.project_id=$2 AND r.task_id=$3 AND r.actor=$4 AND x.previous_id IS NULL",
+          [v.corrects, p, v.task_id, u.id],
+        );
+        if (!previous.rowCount)
+          throw new ConflictException(
+            "Select a reviewed, current report for this task.",
+          );
+      }
+      const photo = await saveDrawing(p, v.photo);
+      const row = (
+        await db.query(
+          "INSERT INTO reports(project_id,task_id,actor,work_date,quantity,notes,photo_key,photo_hash,operation,fingerprint,corrects) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",
+          [
+            p,
+            v.task_id,
+            u.id,
+            v.work_date,
+            v.quantity,
+            v.notes,
+            photo.key,
+            photo.hash,
+            v.operation,
+            fingerprint,
+            v.corrects ?? null,
+          ],
+        )
+      ).rows[0];
+      await audit(db, ac.company_id, p, u.id, "report.submitted", row.id);
+      return row;
+    });
+  }
+  @Post("projects/:p/reports/:r/review") async review(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("r") r: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = input.review.parse(b);
+    input.id.parse(r);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id, true);
+      if (
+        !(
+          await db.query(
+            "SELECT id FROM reports WHERE id=$1 AND project_id=$2 FOR UPDATE",
+            [r, p],
+          )
+        ).rowCount
+      )
+        throw new NotFoundException();
+      const old = (
+        await db.query(
+          "SELECT actor,decision,reason FROM reviews WHERE report_id=$1",
+          [r],
+        )
+      ).rows[0];
+      if (old) {
+        if (
+          old.actor === u.id &&
+          old.decision === v.decision &&
+          old.reason === v.reason
+        )
+          return { id: r };
+        throw new ConflictException(
+          "Another review has already been recorded.",
+        );
+      }
+      if (v.decision === "approved") {
+        const { corrects } = (
+          await db.query("SELECT corrects FROM reports WHERE id=$1", [r])
+        ).rows[0];
+        if (corrects) {
+          const link = await db.query(
+            "INSERT INTO replacements(project_id,previous_id,next_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+            [p, corrects, r],
+          );
+          if (!link.rowCount)
+            throw new ConflictException(
+              "A newer correction already replaced the original.",
+            );
+        }
+      }
+      await db.query(
+        "INSERT INTO reviews(report_id,project_id,actor,decision,reason) VALUES($1,$2,$3,$4,$5)",
+        [r, p, u.id, v.decision, v.reason],
+      );
+      await audit(db, ac.company_id, p, u.id, "report." + v.decision, r, 2);
+      return { id: r };
+    });
+  }
+  @Get("projects/:p/reports/:r/photo")
+  @Header("Cache-Control", "private, no-store")
+  async photo(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("r") r: string,
+  ) {
+    const u = await identity(req);
+    input.id.parse(r);
+    const key = await transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id);
+      const row = (
+        await db.query(
+          "SELECT photo_key FROM reports WHERE project_id=$1 AND id=$2 AND (actor=$3 OR $4='manager')",
+          [p, r, u.id, ac.role],
+        )
+      ).rows[0];
+      if (!row) throw new NotFoundException();
+      return row.photo_key;
+    });
+    return new StreamableFile(await readPhoto(key), {
+      type: key.endsWith(".png") ? "image/png" : "image/jpeg",
+    });
+  }
+  @Get("projects/:p") async overview(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+  ) {
+    const u = await identity(req);
+    return transaction(async (db) => {
+      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      const ac = await projectAccess(db, p, u.id),
+        manager = ac.role === "manager";
+      const rows = async (q: string, params: unknown[] = [p]) =>
+        (await db.query(q, params)).rows;
+      const tasks = await rows(
+        `SELECT t.id,t.name,t.assignee,t.unit,t.planned,t.due::text,l.name location,k.name package,
+    coalesce(a.approved,0)::text approved, (t.due<CURRENT_DATE AND coalesce(a.approved,0)<t.planned) overdue
+    FROM tasks t JOIN locations l ON t.location_id=l.id JOIN packages k ON t.package_id=k.id
+    LEFT JOIN (SELECT r.task_id,sum(r.quantity) approved FROM reports r JOIN reviews v ON v.report_id=r.id WHERE v.decision='approved' AND NOT EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id) AND r.project_id=$1 GROUP BY r.task_id) a ON a.task_id=t.id
+    WHERE t.project_id=$1 AND ($2 OR t.assignee=$3) ORDER BY t.due,t.id`,
+        [p, manager, u.id],
+      );
+      const reports = await rows(
+        `SELECT r.id,r.task_id,t.name task,t.unit,r.quantity,r.work_date::text,r.notes,r.photo_hash,
+    CASE WHEN EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id) THEN 'superseded' ELSE coalesce(v.decision,'submitted') END status,r.corrects,v.reason FROM reports r JOIN tasks t ON t.id=r.task_id LEFT JOIN reviews v ON v.report_id=r.id
+    WHERE r.project_id=$1 AND ($2 OR r.actor=$3) ORDER BY r.created_at DESC,r.id`,
+        [p, manager, u.id],
+      );
+      return {
+        role: ac.role,
+        tasks,
+        reports,
+        members: manager
+          ? await rows(
+              'SELECT u.id,u.name,m.role FROM members m JOIN "user" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.revoked_at IS NULL ORDER BY u.name',
+            )
+          : [],
+        locations: await rows(
+          "SELECT id,name FROM locations WHERE project_id=$1 ORDER BY name",
+        ),
+        packages: await rows(
+          "SELECT id,name FROM packages WHERE project_id=$1 ORDER BY name",
+        ),
+        audit: await rows(
+          'SELECT a.seq,a.action,a.entity,a.revision,a.at,u.name actor FROM audit a JOIN "user" u ON a.actor=u.id WHERE a.project_id=$1 AND ($2 OR a.actor=$3) ORDER BY a.seq DESC LIMIT 100',
+          [p, manager, u.id],
+        ),
+      };
+    });
+  }
+}

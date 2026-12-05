@@ -1,0 +1,167 @@
+import {
+  Controller,
+  Body,
+  Get,
+  Post,
+  Param,
+  Req,
+  ConflictException,
+  NotFoundException,
+} from "@nestjs/common";
+import type { IncomingMessage } from "node:http";
+import type { PoolClient } from "pg";
+import { z } from "zod";
+import { createHash } from "node:crypto";
+import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { task, id } from "../../../packages/contracts/input.ts";
+
+export async function insertTask(
+  db: PoolClient,
+  p: string,
+  actor: string,
+  company: string,
+  v: z.infer<typeof task>,
+) {
+  if (
+    !(
+      await db.query(
+        "SELECT 1 FROM members WHERE project_id=$1 AND user_id=$2 AND role='engineer' AND revoked_at IS NULL FOR SHARE",
+        [p, v.assignee],
+      )
+    ).rowCount
+  )
+    throw new ConflictException("Select an active project engineer.");
+  const row = (
+    await db.query(
+      "INSERT INTO tasks(project_id,name,assignee,location_id,package_id,unit,planned,due) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id",
+      [
+        p,
+        v.name,
+        v.assignee,
+        v.location_id,
+        v.package_id,
+        v.unit,
+        v.planned,
+        v.due,
+      ],
+    )
+  ).rows[0];
+  await audit(db, company, p, actor, "task.assigned", row.id);
+  return row;
+}
+const batch = z.strictObject({
+  operation: id,
+  tasks: z.array(task).min(1).max(200),
+});
+@Controller("v1/projects/:p")
+export class TransferController {
+  @Post("task-imports") async import(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() body: unknown,
+  ) {
+    const user = await identity(req),
+      v = batch.parse(body);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, user.id, true);
+      const hash = createHash("sha256")
+        .update(JSON.stringify(v.tasks))
+        .digest("hex");
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,2))", [
+        p + v.operation,
+      ]);
+      const existing = (
+        await db.query(
+          "SELECT fingerprint,task_ids FROM task_imports WHERE project_id=$1 AND operation=$2",
+          [p, v.operation],
+        )
+      ).rows[0];
+      if (existing) {
+        if (existing.fingerprint !== hash)
+          throw new ConflictException(
+            "Import ID already used for different rows.",
+          );
+        return { ids: existing.task_ids };
+      }
+      const ids = [];
+      for (const row of v.tasks)
+        ids.push((await insertTask(db, p, user.id, ac.company_id, row)).id);
+      await db.query("INSERT INTO task_imports VALUES($1,$2,$3,$4,$5)", [
+        v.operation,
+        p,
+        user.id,
+        hash,
+        ids,
+      ]);
+      return { ids };
+    });
+  }
+  @Get("export") async export(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+  ) {
+    const u = await identity(req);
+    return transaction(async (db) => {
+      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      await projectAccess(db, p, u.id, true);
+      const out: Record<string, unknown> = {
+        version: 1,
+        project: p,
+        exported_at: new Date().toISOString(),
+      };
+      for (const table of [
+        "locations",
+        "packages",
+        "tasks",
+        "reviews",
+        "replacements",
+        "documents",
+        "audit",
+      ]) {
+        out[table] = (
+          await db.query(
+            "SELECT * FROM " + table + " WHERE project_id=$1 ORDER BY 1",
+            [p],
+          )
+        ).rows;
+      }
+      out.reports = (
+        await db.query(
+          "SELECT id,task_id,actor,work_date::text,quantity,notes,photo_hash,created_at,corrects FROM reports WHERE project_id=$1 ORDER BY created_at",
+          [p],
+        )
+      ).rows;
+      out.document_revisions = (
+        await db.query(
+          "SELECT document_id,revision,digest,actor,issued_at,media_type FROM document_revisions WHERE project_id=$1 ORDER BY document_id,revision",
+          [p],
+        )
+      ).rows;
+      return out;
+    });
+  }
+  @Post("members/:member/revoke") async revoke(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("member") member: string,
+  ) {
+    const u = await identity(req);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id, true);
+      const changed = await db.query(
+        "UPDATE members SET revoked_at=now() WHERE project_id=$1 AND user_id=$2 AND role='engineer' AND revoked_at IS NULL RETURNING user_id",
+        [p, member],
+      );
+      if (!changed.rowCount)
+        throw new NotFoundException("Active engineer unavailable.");
+      await db.query(
+        'UPDATE invitations SET redeemed_at=now() WHERE project_id=$1 AND email=(SELECT email FROM "user" WHERE id=$2) AND redeemed_at IS NULL',
+        [p, member],
+      );
+      await audit(db, ac.company_id, p, u.id, "membership.revoked", p, 1, {
+        member,
+      });
+      return { id: member };
+    });
+  }
+}

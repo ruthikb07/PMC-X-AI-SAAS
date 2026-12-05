@@ -1,0 +1,629 @@
+"use client";
+import {
+  useState,
+  useEffect,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import Drawings from "./drawings";
+import type {
+  Workspace,
+  Overview,
+  Named,
+  Report,
+} from "../../../packages/contracts/views";
+type Fields = Record<string, string>;
+async function request<T>(url: string, body?: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: body === undefined ? "GET" : "POST",
+    headers: body === undefined ? {} : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  });
+  const data = await res.json();
+  if (!res.ok)
+    throw Object.assign(Error(data.message ?? "Request failed."), {
+      status: res.status,
+    });
+  return data;
+}
+function Entry({
+  title,
+  children,
+  submit,
+  label,
+}: {
+  title?: string;
+  children: ReactNode;
+  submit: (v: Fields) => Promise<void>;
+  label: string;
+}) {
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  async function run(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setBusy(true);
+    setError("");
+    try {
+      await submit(Object.fromEntries(new FormData(form)) as Fields);
+      form.reset();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form onSubmit={run}>
+      {title && <h3>{title}</h3>}
+      {children}
+      {error && <p role="alert">{error}</p>}
+      <button disabled={busy}>{busy ? "Saving…" : label}</button>
+    </form>
+  );
+}
+function Field({
+  name,
+  label,
+  type = "text",
+  ...rest
+}: {
+  name: string;
+  label: string;
+  type?: string;
+  minLength?: number;
+  step?: string;
+  min?: string;
+}) {
+  return (
+    <label>
+      {label}
+      <input required name={name} type={type} {...rest} />
+    </label>
+  );
+}
+function Choice({
+  name,
+  label,
+  items,
+}: {
+  name: string;
+  label: string;
+  items: Named[];
+}) {
+  return (
+    <label>
+      {label}
+      <select aria-label={label} required name={name} defaultValue="">
+        <option value="" disabled>
+          Select {label.toLowerCase()}
+        </option>
+        {items.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+const tabs = [
+  "Overview",
+  "Reports",
+  "Drawings",
+  "Project setup",
+  "Activity",
+] as const;
+type Tab = (typeof tabs)[number];
+export default function Home() {
+  const [ws, setWs] = useState<Workspace | null>(null),
+    [project, setProject] = useState(""),
+    [data, setData] = useState<Overview | null>(null);
+  const [tab, setTab] = useState<Tab>("Overview"),
+    [register, setRegister] = useState(false),
+    [busy, setBusy] = useState(true),
+    [error, setError] = useState(""),
+    [code, setCode] = useState("");
+  const generation = useRef(0),
+    selected = useRef("");
+  async function select(id: string) {
+    const gen = ++generation.current;
+    selected.current = id;
+    setProject(id);
+    setData(null);
+    setCode("");
+    setError("");
+    if (!id) return;
+    try {
+      const d = await request<Overview>("/v1/projects/" + id);
+      if (gen === generation.current) setData(d);
+    } catch (e) {
+      if (gen === generation.current) setError((e as Error).message);
+    }
+  }
+  async function load(preferred?: string) {
+    const w = await request<Workspace>("/v1/workspace");
+    setWs(w);
+    await select(
+      preferred ??
+        (w.projects.some((p) => p.id === selected.current)
+          ? selected.current
+          : w.projects[0]?.id) ??
+        "",
+    );
+  }
+  useEffect(() => {
+    load()
+      .catch((e) => {
+        if (e.status !== 401) setError(e.message);
+      })
+      .finally(() => setBusy(false));
+  }, []);
+  const base = "/v1/projects/" + project;
+  async function refresh() {
+    const id = project;
+    const d = await request<Overview>(base);
+    if (selected.current === id) setData(d);
+  }
+  async function post(path: string, body: unknown) {
+    await request(base + path, body);
+    await refresh();
+  }
+  useEffect(() => {
+    if (!project) return;
+    let active = true;
+    const update = async () => {
+      try {
+        const d = await request<Overview>("/v1/projects/" + project);
+        if (active && selected.current === project) setData(d);
+      } catch (e) {
+        if (active) setError((e as Error).message);
+      }
+    };
+    const timer = setInterval(update, 30000);
+    window.addEventListener("focus", update);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
+  }, [project]);
+  const active = ws?.projects.find((p) => p.id === project);
+  const manager = data?.role === "manager";
+  const badge = (
+    <div className="brand">
+      <b aria-hidden="true">▰</b>Construction <strong>OS</strong>
+    </div>
+  );
+  if (busy) return <main aria-live="polite">Opening workspace…</main>;
+  if (!ws)
+    return (
+      <main className="entry">
+        <section className="access">
+          {badge}
+          <p className="kicker">Field operations</p>
+          <h1>{register ? "Create your account" : "Open your workspace"}</h1>
+          <Entry
+            key={String(register)}
+            label={register ? "Create account" : "Sign in"}
+            submit={async (v) => {
+              await request(
+                "/api/auth/" + (register ? "sign-up/email" : "sign-in/email"),
+                v,
+              );
+              await load();
+            }}
+          >
+            {register && <Field label="Full name" name="name" />}
+            <Field label="Email" name="email" type="email" />
+            <Field
+              label="Password"
+              name="password"
+              type="password"
+              minLength={register ? 12 : 1}
+            />
+          </Entry>
+          <button className="quiet" onClick={() => setRegister(!register)}>
+            {register ? "Already registered? Sign in" : "Create an account"}
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </section>
+      </main>
+    );
+  const pending = data?.reports.filter((r) => r.status === "submitted") ?? [];
+  function reportCard(r: Report) {
+    return (
+      <article className="report" key={r.id}>
+        <div>
+          <span className={"pill " + r.status}>{r.status}</span>
+          <span className="date">{r.work_date}</span>
+        </div>
+        <h3>{r.task}</h3>
+        <p>
+          <strong>
+            {Number(r.quantity)} {r.unit}
+          </strong>{" "}
+          · {r.notes}
+        </p>
+        <a
+          href={base + "/reports/" + r.id + "/photo"}
+          target="_blank"
+          rel="noreferrer"
+        >
+          View photograph ↗
+        </a>
+        {r.reason && <p>Review note · {r.reason}</p>}
+        {manager && r.status === "submitted" && (
+          <Entry
+            label="Record decision"
+            submit={(v) =>
+              post("/reports/" + r.id + "/review", { ...v, version: 1 })
+            }
+          >
+            <label>
+              Decision
+              <select aria-label="Decision" name="decision">
+                <option value="approved">Approve</option>
+                <option value="returned">Return for correction</option>
+              </select>
+            </label>
+            <label>
+              Review note
+              <input name="reason" placeholder="Required when returning" />
+            </label>
+          </Entry>
+        )}
+      </article>
+    );
+  }
+  return (
+    <div className="shell">
+      <aside>
+        {badge}
+        <div className="rail-label">Workspace</div>
+        <nav>
+          {tabs.map((t, i) => (
+            <button
+              key={t}
+              aria-current={tab === t ? "page" : undefined}
+              onClick={() => setTab(t)}
+            >
+              <i aria-hidden="true">{["◫", "▤", "▧", "⚙", "◷"][i]}</i>
+              {t}
+            </button>
+          ))}
+        </nav>
+        <div className="profile">
+          <strong>{ws.user.name}</strong>
+          <small>{ws.user.email}</small>
+          <button
+            className="quiet"
+            onClick={async () => {
+              try {
+                await request("/api/auth/sign-out", {});
+                ++generation.current;
+                selected.current = "";
+                setData(null);
+                setWs(null);
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      </aside>
+      <div className="stage">
+        <header>
+          <span>
+            Workspace <em>/</em> {active?.company ?? "Administration"}
+          </span>
+          {ws.projects.length > 0 && (
+            <label className="switch">
+              Project
+              <select
+                aria-label="Project"
+                value={project}
+                onChange={(e) => void select(e.target.value)}
+              >
+                {ws.projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </header>
+        <main>
+          <div className="heading">
+            <p className="kicker">{active?.name ?? "Company administration"}</p>
+            <h1>{tab === "Overview" ? "Project overview" : tab}</h1>
+          </div>
+          {error && <p role="alert">{error}</p>}
+          {!project && (
+            <p>
+              Create a company and project, or join a project with an
+              invitation.
+            </p>
+          )}
+          {data && tab === "Overview" && (
+            <>
+              <div className="metrics">
+                {[
+                  ["Assigned tasks", data.tasks.length],
+                  ["Awaiting review", pending.length],
+                  ["Overdue tasks", data.tasks.filter((t) => t.overdue).length],
+                  [
+                    "Approved reports",
+                    data.reports.filter((r) => r.status === "approved").length,
+                  ],
+                ].map(([label, n]) => (
+                  <div key={label} className="metric">
+                    <span>{label}</span>
+                    <b>{String(n).padStart(2, "0")}</b>
+                  </div>
+                ))}
+              </div>
+              <div className="columns">
+                <section>
+                  <div className="section-head">
+                    <h2>Work packages</h2>
+                    <small>Approved / planned</small>
+                  </div>
+                  {data.tasks.length === 0 ? (
+                    <p>No tasks assigned yet.</p>
+                  ) : (
+                    data.tasks.map((t) => (
+                      <div className="task" key={t.id}>
+                        <small>
+                          {t.package} · {t.location}
+                        </small>
+                        <h3>{t.name}</h3>
+                        <div className="bar">
+                          <span
+                            style={{
+                              width:
+                                Math.min(
+                                  100,
+                                  (100 * Number(t.approved)) /
+                                    Number(t.planned),
+                                ) + "%",
+                            }}
+                          />
+                        </div>
+                        <div className="split">
+                          <span>
+                            {Number(t.approved)} / {Number(t.planned)} {t.unit}
+                          </span>
+                          <span>Due {t.due}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </section>
+                <section>
+                  <div className="section-head">
+                    <h2>Review inbox</h2>
+                    <small>{pending.length} pending</small>
+                  </div>
+                  {pending.length ? (
+                    pending.slice(0, 3).map((r) => (
+                      <div className="task" key={r.id}>
+                        <small>{r.work_date}</small>
+                        <h3>{r.task}</h3>
+                        <p>
+                          {Number(r.quantity)} {r.unit} submitted
+                        </p>
+                        <button
+                          className="quiet"
+                          onClick={() => setTab("Reports")}
+                        >
+                          Open report →
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <p>All caught up. Submitted reports appear here.</p>
+                  )}
+                </section>
+              </div>
+            </>
+          )}
+          {data && tab === "Reports" && (
+            <section>
+              <h2>Field reports</h2>
+              {data.reports.length ? (
+                data.reports.map(reportCard)
+              ) : (
+                <p>No daily reports yet.</p>
+              )}
+            </section>
+          )}
+          {data && tab === "Drawings" && (
+            <Drawings key={project} project={project} manager={manager} />
+          )}
+          {data && tab === "Activity" && (
+            <section>
+              <h2>Project history</h2>
+              {data.audit.map((a) => (
+                <div className="event" key={a.seq}>
+                  <time>{new Date(a.at).toLocaleString()}</time>
+                  <strong>{a.action.replace(".", " ")}</strong>
+                  <span>
+                    {a.actor} · revision {a.revision}
+                  </span>
+                </div>
+              ))}
+            </section>
+          )}
+          {(tab === "Project setup" || !project) && (
+            <div className="setup">
+              <section>
+                <Entry
+                  title="Create company"
+                  label="Create company"
+                  submit={async (v) => {
+                    await request("/v1/companies", v);
+                    await load();
+                  }}
+                >
+                  <Field name="name" label="Company name" />
+                </Entry>
+              </section>
+              {!!ws.companies.length && (
+                <section>
+                  <Entry
+                    title="Create project"
+                    label="Create project"
+                    submit={async (v) => {
+                      const p = await request<Named>(
+                        "/v1/companies/" + v.company + "/projects",
+                        { name: v.name },
+                      );
+                      await load(p.id);
+                      setTab("Project setup");
+                    }}
+                  >
+                    <Choice
+                      name="company"
+                      label="Company"
+                      items={ws.companies}
+                    />
+                    <Field name="name" label="Project name" />
+                  </Entry>
+                </section>
+              )}
+              <section>
+                <Entry
+                  title="Join project"
+                  label="Accept invitation"
+                  submit={async (v) => {
+                    const p = await request<Named>("/v1/join", v);
+                    await load(p.id);
+                  }}
+                >
+                  <Field name="code" label="Invitation code" />
+                </Entry>
+              </section>
+              {manager && data && (
+                <>
+                  <section>
+                    <Entry
+                      title="Invite site engineer"
+                      label="Create invitation"
+                      submit={async (v) => {
+                        setCode(
+                          (
+                            await request<{ code: string }>(
+                              base + "/invitations",
+                              v,
+                            )
+                          ).code,
+                        );
+                      }}
+                    >
+                      <Field name="email" label="Engineer email" type="email" />
+                    </Entry>
+                    {code && (
+                      <p>
+                        Share privately with the engineer. Expires in 48 hours.
+                        <br />
+                        <code>{code}</code>
+                      </p>
+                    )}
+                  </section>
+                  <section>
+                    <h3>Project records</h3>
+                    <p>
+                      Download quantities, report history, drawing checksums and
+                      audit events.
+                    </p>
+                    <a href={base + "/export"} download="project-records.json">
+                      Export project JSON
+                    </a>
+                  </section>
+                  {["locations", "packages"].map((k) => (
+                    <section key={k}>
+                      <Entry
+                        title={
+                          k === "locations" ? "Site location" : "Work package"
+                        }
+                        label={
+                          k === "locations" ? "Add location" : "Add package"
+                        }
+                        submit={(v) => post("/dimensions/" + k, v)}
+                      >
+                        <Field
+                          name="name"
+                          label={
+                            k === "locations" ? "Location name" : "Package name"
+                          }
+                        />
+                      </Entry>
+                    </section>
+                  ))}
+                  <section>
+                    <Entry
+                      title="Assign task"
+                      label="Assign task"
+                      submit={(v) => post("/tasks", v)}
+                    >
+                      <Field name="name" label="Task name" />
+                      <Choice
+                        name="assignee"
+                        label="Engineer"
+                        items={data.members.filter(
+                          (x) => x.role === "engineer",
+                        )}
+                      />
+                      <Choice
+                        name="location_id"
+                        label="Location"
+                        items={data.locations}
+                      />
+                      <Choice
+                        name="package_id"
+                        label="Package"
+                        items={data.packages}
+                      />
+                      <Field
+                        name="planned"
+                        label="Planned quantity"
+                        type="number"
+                        min="0.001"
+                        step="0.001"
+                      />
+                      <Choice
+                        name="unit"
+                        label="Unit"
+                        items={["m", "m²", "m³", "kg", "t", "each"].map(
+                          (id) => ({ id, name: id }),
+                        )}
+                      />
+                      <Field name="due" label="Due date" type="date" />
+                    </Entry>
+                    <button
+                      className="quiet"
+                      onClick={() =>
+                        refresh().catch((e) => setError(e.message))
+                      }
+                    >
+                      Refresh members
+                    </button>
+                  </section>
+                </>
+              )}
+            </div>
+          )}
+          {project && !data && !error && (
+            <p aria-live="polite">Loading project…</p>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

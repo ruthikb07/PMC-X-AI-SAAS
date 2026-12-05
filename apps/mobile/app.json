@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Construction OS",
+    "slug": "construction-os",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.constructionos.field"
+    },
+    "android": {
+      "package": "com.constructionos.field"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Attach site photographs to your daily progress report.",
+          "photosPermission": "Select evidence for your daily progress report.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,746 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  ScrollView,
+  Pressable,
+  Image,
+  StyleSheet,
+  StatusBar,
+  Platform,
+  AppState,
+} from "react-native";
+import * as SecureStore from "expo-secure-store";
+import * as Crypto from "expo-crypto";
+import * as Camera from "expo-image-picker";
+import NetInfo from "@react-native-community/netinfo";
+import type {
+  Workspace,
+  Overview,
+  Project,
+  Task,
+} from "../../packages/contracts/views";
+import * as store from "./store";
+import Drawings from "./Drawings";
+const origin = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+type Session = { owner: string; token: string; until: number };
+type Page = "Today" | "Tasks" | "Capture" | "Documents" | "Account";
+async function api<T>(path: string, session: Session | null, body?: unknown) {
+  if (
+    !origin ||
+    (!origin.startsWith("https://") &&
+      !(
+        __DEV__ &&
+        /^http:\/\/(127\.0\.0\.1|localhost|10\.0\.2\.2)(:\d+)?$/.test(origin)
+      ))
+  )
+    throw Error("Configure a secure API address for this build.");
+  const res = await fetch(origin + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      Origin: process.env.EXPO_PUBLIC_WEB_ORIGIN ?? origin,
+      "Content-Type": "application/json",
+      ...(session ? { Authorization: "Bearer " + session.token } : {}),
+    },
+    credentials: "omit",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok)
+    throw Object.assign(Error(data.message ?? "Request failed."), {
+      status: res.status,
+    });
+  return { data: data as T, token: res.headers.get("set-auth-token") };
+}
+function Btn({
+  children,
+  onPress,
+  disabled = false,
+}: {
+  children: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      style={[s.btn, disabled && { opacity: 0.5 }]}
+      onPress={onPress}
+    >
+      <Text style={s.btnText}>{children}</Text>
+    </Pressable>
+  );
+}
+function Input({
+  label,
+  value,
+  change,
+  secret = false,
+  multiline = false,
+}: {
+  label: string;
+  value: string;
+  change: (v: string) => void;
+  secret?: boolean;
+  multiline?: boolean;
+}) {
+  return (
+    <View>
+      <Text style={s.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        style={s.input}
+        value={value}
+        secureTextEntry={secret}
+        autoCapitalize="none"
+        multiline={multiline}
+        onChangeText={change}
+      />
+    </View>
+  );
+}
+const today = () => {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0"),
+  ].join("-");
+};
+export default function App() {
+  const [session, setSession] = useState<Session | null>(null),
+    current = useRef<Session | null>(null);
+  const [ws, setWs] = useState<Workspace | null>(null),
+    [project, setProject] = useState<Project | null>(null),
+    [overview, setOverview] = useState<Overview | null>(null);
+  const selected = useRef(""),
+    [page, setPage] = useState<Page>("Today"),
+    [message, setMessage] = useState(""),
+    [online, setOnline] = useState(false);
+  const [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
+    [name, setName] = useState(""),
+    [register, setRegister] = useState(false),
+    [code, setCode] = useState("");
+  const [draft, setDraft] = useState<store.Draft | null>(null),
+    [saved, setSaved] = useState<store.Saved[]>([]),
+    [working, setWorking] = useState(false);
+  const writes = useRef(Promise.resolve()),
+    syncing = useRef(false);
+  const valid = (ss: Session) => ss.token === current.current?.token;
+  async function reloadQueue(ss: Session) {
+    const rows = await store.drafts(ss.owner);
+    if (valid(ss)) setSaved(rows);
+  }
+  async function clear(ss: Session) {
+    if (!valid(ss)) return;
+    current.current = null;
+    setSession(null);
+    setWs(null);
+    setProject(null);
+    setOverview(null);
+    setDraft(null);
+    setSaved([]);
+    selected.current = "";
+    setPage("Today");
+    await SecureStore.deleteItemAsync("field-session");
+    await writes.current.catch(() => {});
+    await store.purge(ss.owner);
+  }
+  async function select(ss: Session, p: Project) {
+    if (!valid(ss)) return;
+    selected.current = p.id;
+    setProject(p);
+    setOverview(null);
+    setDraft(null);
+    const show = (v: Overview | null) => {
+      if (valid(ss) && selected.current === p.id) setOverview(v);
+    };
+    show(await store.cached(ss.owner, p.id));
+    try {
+      const { data } = await api<Overview>("/v1/projects/" + p.id, ss);
+      if (valid(ss)) {
+        await store.cache(ss.owner, p.id, data);
+        show(data);
+      }
+    } catch (e) {
+      if ([401, 403, 404].includes((e as { status: number }).status)) {
+        await clear(ss);
+        throw Error("Project access changed. Sign in again.");
+      }
+      setMessage("Showing saved project data.");
+    }
+  }
+  async function load(ss: Session) {
+    if (ss.until <= Date.now()) {
+      await clear(ss);
+      throw Error("Session expired. Sign in again.");
+    }
+    let w = await store.cached<Workspace>(ss.owner, "workspace");
+    try {
+      const result = await api<Workspace>("/v1/workspace", ss);
+      const revoked =
+        w?.projects.filter(
+          (previous) =>
+            !result.data.projects.some((active) => active.id === previous.id),
+        ) ?? [];
+      for (const previous of revoked)
+        await store.purgeProject(ss.owner, previous.id);
+      w = result.data;
+      if (valid(ss)) await store.cache(ss.owner, "workspace", w);
+    } catch (e) {
+      if ((e as { status: number }).status === 401) {
+        await clear(ss);
+        throw Error("Sign in again.");
+      }
+      if (!w) throw e;
+    }
+    if (!valid(ss) || !w) return;
+    setWs(w);
+    await reloadQueue(ss);
+    const p =
+      w.projects.find((x) => x.id === selected.current) ?? w.projects[0];
+    if (p) await select(ss, p);
+    else {
+      selected.current = "";
+      setProject(null);
+      setOverview(null);
+      setDraft(null);
+    }
+  }
+  function safely(fn: () => Promise<void>) {
+    return () => {
+      setMessage("");
+      fn().catch((e) => setMessage(e.message));
+    };
+  }
+  useEffect(() => {
+    SecureStore.getItemAsync("field-session")
+      .then(async (raw) => {
+        if (raw) {
+          const ss = JSON.parse(raw) as Session;
+          current.current = ss;
+          setSession(ss);
+          await load(ss);
+        }
+      })
+      .catch((e) => setMessage(e.message));
+    return NetInfo.addEventListener((state) =>
+      setOnline(
+        state.isConnected === true && state.isInternetReachable !== false,
+      ),
+    );
+  }, []);
+  async function sync(ss: Session) {
+    if (syncing.current || !valid(ss)) return;
+    syncing.current = true;
+    try {
+      await writes.current;
+      for (const row of await store.drafts(ss.owner)) {
+        if (row.state !== "queued" || !valid(ss)) continue;
+        try {
+          await api(
+            "/v1/projects/" + row.project + "/reports",
+            ss,
+            JSON.parse(row.body),
+          );
+          await store.delivered(ss.owner, row.project, row.task);
+          if (valid(ss)) setMessage("Report synchronized.");
+        } catch (e) {
+          const status = (e as { status: number }).status;
+          if (status === 401) {
+            await clear(ss);
+            throw Error("Session expired. Sign in again.");
+          }
+          if ([403, 404].includes(status)) {
+            await clear(ss);
+            throw Error("Project access changed. Sign in again.");
+          }
+          if (status === 400 || status === 409)
+            await store.transition(
+              ss.owner,
+              row.project,
+              row.task,
+              "queued",
+              "conflict",
+              (e as Error).message,
+            );
+          else {
+            setMessage("Waiting to retry synchronization.");
+            break;
+          }
+        }
+      }
+      if (valid(ss)) {
+        await reloadQueue(ss);
+        if (selected.current) {
+          const p = ws?.projects.find((x) => x.id === selected.current);
+          if (p) {
+            const result = await api<Overview>("/v1/projects/" + p.id, ss);
+            if (valid(ss) && selected.current === p.id) {
+              await store.cache(ss.owner, p.id, result.data);
+              setOverview(result.data);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      if ([401, 403, 404].includes((e as { status: number }).status)) {
+        await clear(ss);
+        throw Error("Access changed. Sign in again.");
+      }
+      throw e;
+    } finally {
+      syncing.current = false;
+    }
+  }
+  useEffect(() => {
+    if (!session) return;
+    const tick = () => {
+      if (!valid(session)) return;
+      if (Date.now() >= session.until) {
+        void clear(session).catch((e) => setMessage(e.message));
+        return;
+      }
+      if (online) void sync(session).catch((e) => setMessage(e.message));
+    };
+    tick();
+    const interval = setInterval(tick, 30000);
+    const sub = AppState.addEventListener("change", (v) => {
+      if (v === "active") tick();
+    });
+    return () => {
+      clearInterval(interval);
+      sub.remove();
+    };
+  }, [online, session, ws]);
+  async function auth() {
+    setWorking(true);
+    try {
+      const result = await api<{ user: { id: string } }>(
+        "/api/auth/" + (register ? "sign-up/email" : "sign-in/email"),
+        null,
+        register ? { email, password, name } : { email, password },
+      );
+      if (!result.token) throw Error("No native session returned.");
+      const ss = {
+        owner: result.data.user.id,
+        token: result.token,
+        until: Date.now() + 86400000,
+      };
+      await SecureStore.setItemAsync("field-session", JSON.stringify(ss));
+      current.current = ss;
+      setSession(ss);
+      setPassword("");
+      await load(ss);
+    } finally {
+      setWorking(false);
+    }
+  }
+  async function edit(t: Task, corrects?: string) {
+    if (!session || !project) return;
+    await writes.current;
+    const row = (await store.drafts(session.owner)).find(
+      (x) => x.project === project.id && x.task === t.id,
+    );
+    if (row && row.state !== "draft") {
+      setMessage(
+        "This report is " + row.state + ". See synchronization status.",
+      );
+      return;
+    }
+    if (row && corrects) {
+      setMessage(
+        "Finish the existing draft for this task before starting a correction.",
+      );
+      return;
+    }
+    setDraft(
+      row
+        ? JSON.parse(row.body)
+        : {
+            corrects,
+            operation: Crypto.randomUUID(),
+            task_id: t.id,
+            work_date: today(),
+            quantity: "",
+            notes: "",
+            photo: "",
+          },
+    );
+    setPage("Capture");
+  }
+  function update(patch: Partial<store.Draft>) {
+    if (!session || !project || !draft) return;
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    writes.current = writes.current
+      .catch(() => {})
+      .then(() => store.save(session.owner, project.id, next));
+    void writes.current.catch((e) =>
+      setMessage("Draft could not be saved: " + e.message),
+    );
+  }
+  async function photo() {
+    const permission = await Camera.requestCameraPermissionsAsync();
+    if (!permission.granted)
+      throw Error("Camera access is required to capture evidence.");
+    const image = await Camera.launchCameraAsync({
+      mediaTypes: ["images"],
+      base64: true,
+      quality: 0.5,
+    });
+    if (!image.canceled) {
+      const value = image.assets[0]?.base64;
+      if (!value || value.length > 6000000)
+        throw Error("Photograph is too large. Use a lower camera resolution.");
+      update({ photo: value });
+    }
+  }
+  async function queue() {
+    if (!session || !draft || !project) return;
+    if (
+      !draft.photo ||
+      !draft.notes.trim() ||
+      !Number(draft.quantity) ||
+      Number(draft.quantity) <= 0
+    )
+      throw Error("Enter a positive quantity, notes and a photograph.");
+    await writes.current;
+    await store.save(session.owner, project.id, draft);
+    await store.transition(
+      session.owner,
+      project.id,
+      draft.task_id,
+      "draft",
+      "queued",
+    );
+    setDraft(null);
+    setPage("Today");
+    setMessage("Saved to synchronization queue.");
+    await reloadQueue(session);
+    if (online) await sync(session);
+  }
+  return (
+    <View style={s.outer}>
+      <StatusBar barStyle="light-content" />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={s.body}
+      >
+        <Text style={s.brand}>▰ Construction OS</Text>
+        <Text style={s.title}>
+          {session ? page : register ? "Create account" : "Field sign in"}
+        </Text>
+        {!!message && (
+          <Text accessibilityLiveRegion="polite" style={s.notice}>
+            {message}
+          </Text>
+        )}
+        {!session ? (
+          <>
+            {register && (
+              <Input label="Full name" value={name} change={setName} />
+            )}
+            <Input label="Email" value={email} change={setEmail} />
+            <Input
+              label="Password"
+              value={password}
+              change={setPassword}
+              secret
+            />
+            <Btn disabled={working} onPress={safely(auth)}>
+              {register ? "Create account" : "Sign in"}
+            </Btn>
+            <Btn onPress={() => setRegister(!register)}>
+              {register ? "Use existing account" : "Register account"}
+            </Btn>
+          </>
+        ) : (
+          <>
+            <Text style={s.label}>
+              {project?.name ?? "Select a project"} ·{" "}
+              {online ? "Connected" : "Offline"}
+            </Text>
+            {page === "Account" && (
+              <>
+                <Text style={s.text}>{ws?.user.email}</Text>
+                {ws?.projects.map((p) => (
+                  <Btn
+                    key={p.id}
+                    onPress={safely(async () => {
+                      await select(session, p);
+                      setPage("Today");
+                    })}
+                  >
+                    {p.company + " / " + p.name}
+                  </Btn>
+                ))}
+                <Input label="Invitation code" value={code} change={setCode} />
+                <Btn
+                  onPress={safely(async () => {
+                    await api("/v1/join", session, { code });
+                    setCode("");
+                    await load(session);
+                  })}
+                >
+                  Join project
+                </Btn>
+                <Btn
+                  onPress={safely(async () => {
+                    await api("/api/auth/sign-out", session, {});
+                    await clear(session);
+                  })}
+                >
+                  Sign out and clear device data
+                </Btn>
+              </>
+            )}
+            {page === "Today" && (
+              <>
+                <Text style={s.sub}>Assigned work</Text>
+                <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
+                <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
+                <Text style={s.sub}>Synchronization</Text>
+                {saved.length === 0 && (
+                  <Text style={s.text}>No reports waiting on this device.</Text>
+                )}
+                {saved.map((r) => (
+                  <View key={r.project + r.task} style={s.card}>
+                    <Text style={s.text}>
+                      {overview?.tasks.find((t) => t.id === r.task)?.name ??
+                        r.task}{" "}
+                      · {r.state}
+                    </Text>
+                    <Text style={s.label}>{r.message}</Text>
+                    {r.state === "conflict" && (
+                      <Btn
+                        onPress={safely(async () => {
+                          const d = JSON.parse(r.body) as store.Draft;
+                          await store.transition(
+                            session.owner,
+                            r.project,
+                            r.task,
+                            "conflict",
+                            "draft",
+                          );
+                          await store.save(session.owner, r.project, {
+                            ...d,
+                            operation: Crypto.randomUUID(),
+                          });
+                          await reloadQueue(session);
+                        })}
+                      >
+                        Reopen as draft
+                      </Btn>
+                    )}
+                  </View>
+                ))}
+                <Btn onPress={safely(() => sync(session))}>
+                  Retry synchronization
+                </Btn>
+                <Text style={s.sub}>Report updates</Text>
+                {overview?.reports.map((r) => (
+                  <View key={r.id}>
+                    <Text style={s.text}>
+                      {r.task} · {r.status} {r.reason}
+                    </Text>
+                    {overview.role === "engineer" &&
+                      ["approved", "returned"].includes(r.status) && (
+                        <Btn
+                          onPress={safely(async () => {
+                            const t = overview.tasks.find(
+                              (x) => x.id === r.task_id,
+                            );
+                            if (t) await edit(t, r.id);
+                          })}
+                        >
+                          Draft correction
+                        </Btn>
+                      )}
+                  </View>
+                ))}
+              </>
+            )}
+            {(page === "Tasks" || (page === "Capture" && !draft)) && (
+              <>
+                {!overview?.tasks.length && (
+                  <Text style={s.text}>
+                    No assigned tasks. Join a project in Account.
+                  </Text>
+                )}
+                {overview?.tasks.map((t) => (
+                  <View key={t.id} style={s.card}>
+                    <Text style={s.label}>
+                      {t.location} · {t.package}
+                    </Text>
+                    <Text style={s.sub}>{t.name}</Text>
+                    <Text style={s.text}>
+                      {Number(t.approved)} / {Number(t.planned)} {t.unit}{" "}
+                      approved
+                    </Text>
+                    {overview.role === "engineer" && (
+                      <Btn onPress={safely(() => edit(t))}>Record progress</Btn>
+                    )}
+                  </View>
+                ))}
+              </>
+            )}
+            {page === "Capture" && draft && (
+              <>
+                {draft.corrects && (
+                  <Text style={s.notice}>
+                    Correction · Enter the full revised quantity for this
+                    report.
+                  </Text>
+                )}
+                <Text style={s.sub}>
+                  {overview?.tasks.find((t) => t.id === draft.task_id)?.name}
+                </Text>
+                <Input
+                  label="Work date (YYYY-MM-DD)"
+                  value={draft.work_date}
+                  change={(work_date) => update({ work_date })}
+                />
+                <Input
+                  label={
+                    "Quantity (" +
+                    (overview?.tasks.find((t) => t.id === draft.task_id)
+                      ?.unit ?? "") +
+                    ")"
+                  }
+                  value={draft.quantity}
+                  change={(quantity) => update({ quantity })}
+                />
+                <Input
+                  multiline
+                  label="Site notes"
+                  value={draft.notes}
+                  change={(notes) => update({ notes })}
+                />
+                <Btn onPress={safely(photo)}>
+                  {draft.photo ? "Retake photograph" : "Capture photograph"}
+                </Btn>
+                {!!draft.photo && (
+                  <Image
+                    accessibilityLabel="Draft site photograph"
+                    style={s.photo}
+                    source={{ uri: "data:image/jpeg;base64," + draft.photo }}
+                  />
+                )}
+                <Btn onPress={safely(queue)}>Submit daily report</Btn>
+              </>
+            )}
+            {page === "Documents" && (
+              <>
+                {project && (
+                  <Drawings
+                    key={project.id}
+                    origin={origin}
+                    project={project.id}
+                    token={session.token}
+                  />
+                )}
+                <Text style={s.sub}>Report photographs</Text>
+                {!overview?.reports.length && (
+                  <Text style={s.text}>No submitted photographs.</Text>
+                )}
+                {overview?.reports.map((r) => (
+                  <View style={s.card} key={r.id}>
+                    <Text style={s.sub}>{r.task}</Text>
+                    <Text style={s.label}>
+                      {r.work_date} · {r.status}
+                    </Text>
+                    <Image
+                      accessibilityLabel={r.notes}
+                      style={s.photo}
+                      source={{
+                        uri:
+                          origin +
+                          "/v1/projects/" +
+                          project?.id +
+                          "/reports/" +
+                          r.id +
+                          "/photo",
+                        headers: { Authorization: "Bearer " + session.token },
+                        cache: "reload",
+                      }}
+                    />
+                  </View>
+                ))}
+              </>
+            )}
+          </>
+        )}
+      </ScrollView>
+      {session && (
+        <View style={s.nav}>
+          {(
+            ["Today", "Tasks", "Capture", "Documents", "Account"] as Page[]
+          ).map((x) => (
+            <Pressable
+              key={x}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: x === page }}
+              onPress={() => setPage(x)}
+              style={s.tab}
+            >
+              <Text
+                style={{
+                  color: x === page ? "#89e1c2" : "#c0ccd0",
+                  fontWeight: "600",
+                }}
+              >
+                {x}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+const s = StyleSheet.create({
+  outer: {
+    flex: 1,
+    backgroundColor: "#0b1116",
+    paddingTop: Platform.OS === "ios" ? 54 : (StatusBar.currentHeight ?? 28),
+    paddingBottom: Platform.OS === "ios" ? 27 : 12,
+  },
+  body: { padding: 21, gap: 15 },
+  brand: { color: "#89e1c2", fontWeight: "700", fontSize: 18 },
+  title: { color: "#f1f6f5", fontWeight: "700", fontSize: 34 },
+  sub: { color: "#edf4f2", fontSize: 19, fontWeight: "600" },
+  big: { color: "#89e1c2", fontSize: 48 },
+  label: { color: "#b3c5c9", fontSize: 14, marginBottom: 4 },
+  text: { color: "#eef6f3", fontSize: 16 },
+  btn: {
+    minHeight: 48,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    backgroundColor: "#89e1c2",
+  },
+  btnText: { color: "#12261f", fontWeight: "700" },
+  input: {
+    borderWidth: 1,
+    borderColor: "#49606b",
+    borderRadius: 7,
+    color: "#eff6f4",
+    minHeight: 48,
+    padding: 11,
+  },
+  card: { padding: 15, gap: 10, backgroundColor: "#17232b", borderRadius: 10 },
+  notice: { color: "#ffd8a1" },
+  nav: { flexDirection: "row", borderTopWidth: 1, borderColor: "#384852" },
+  tab: {
+    flex: 1,
+    minHeight: 49,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  photo: { height: 180, width: "100%", borderRadius: 8 },
+});

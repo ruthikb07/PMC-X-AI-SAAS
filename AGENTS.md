@@ -1,8 +1,8 @@
 # AGENTS.md — Construction OS | Living AI project memory
 
-**Version:** 0.2.1  
+**Version:** 0.2.2, local pilot checkpoint  
 **Initialized:** 2026-12-06  
-**Status:** Phase 0 — Option D confirmed; web, native Android and native iOS are mandatory delivery targets. Owner requests coding-agent kickoff. Implementation has not started; design and dependency validation remain pending.  
+**Status:** Independent foundation and field workflow implemented. Web/API and local recovery verified. Android and iOS native acceptance remains open. [Acceptance evidence](docs/ACCEPTANCE.md).  
 **Working name:** Construction OS (not an approved brand).
 
 This file is the persistent operating memory for all coding assistants and developers working on this independent product. Put it at the root of the new repository. Read it, `PDR.md` (the canonical PRD), and relevant research/decision files at the beginning of each work session. Treat the actual code, migrations, runtime evidence and approved decisions as authoritative for implementation status. This file is not automatically synchronized by an AI product: update and commit it as part of the work described below.
@@ -28,6 +28,7 @@ The product must be useful for builders, developers, contractors, PMCs and const
 | D-009 | Refresh the living memory and product requirements after each substantive confirmed discussion change and implementation milestone; keep PDR as the single canonical PRD. | Confirmed |
 | D-010 | Deliver three first-class targets: responsive web, installable Android app and installable iOS app, with one shared backend and authorized project data. A responsive website/PWA alone does not satisfy the mobile requirement. | Confirmed |
 | D-011 | Begin the independent product through a coding-agent implementation handoff. Validate the shortlisted stack, build in gated vertical slices, and maintain living documentation. Final design/production approval remains subject to evidence and owner review. | Confirmed direction |
+| D-012 | Owner authorized safe local implementation in the dedicated workspace and confirmed the company-to-approved-photo-report workflow as the gate for expansion. The owner will set up Android SDK access here. | Confirmed for local development |
 
 When uncertain, do not convert a proposal into an approved requirement. Record alternatives and seek owner approval for major scope, design, security or data changes. Never modify a different repository merely because it has a similar name.
 
@@ -45,7 +46,9 @@ When uncertain, do not convert a proposal into an approved requirement. Record a
 - Deterministic rules govern arithmetic, permissions, workflow transitions, validation and approvals. AI can summarize, extract, suggest and draft with provenance; never autonomously certify work, issue safety permits, approve payments or fabricate evidence.
 - Build vertical slices with real persistence and meaningful UI states (loading, empty, error, denied, offline/conflict). No mock-only feature may be reported as complete.
 
-## 4. Proposed architecture (requires approval before implementation)
+## 4. Original proposed architecture and current pilot selection
+
+Current selection and evidence are in [ADR 001](docs/decisions/001-pilot-architecture.md). The following paragraph preserves the kickoff proposal.
 
 Independent multi-tenant modular monolith; web app for office and management; mobile app for field teams; shared versioned API; PostgreSQL for authoritative records; object storage for files; optional queue, search and offline database as required. Proposed stack: TypeScript, Next.js or React, NestJS or equivalent, PostgreSQL, React Native or equivalent. Final tooling is TBD. Research shortlist (not approved): Next.js/shadcn, Expo/React Native Reusables, NestJS, PostgreSQL/Drizzle, Better Auth after a security/native session spike, TanStack Query/Table, Zod and ECharts. OpenBuild, BuildSuite Core and OpenDailyReports are priority reference sandboxes, not approved production forks. Prefer simple validated modules over premature microservices. Maintain public integration contracts without linking to any existing product.
 
@@ -55,9 +58,9 @@ Independent multi-tenant modular monolith; web app for office and management; mo
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | Product definition, UI references, design selection and requirements review | In progress |
-| 1 | Independent repository, reproducible setup, tenant/project database, identity, permissions, audit and CI | Not started |
-| 2 | Usable web + mobile project, task, field reporting, documents and review workflow | Not started |
+| 0 | Product definition, UI references, design selection and requirements review | Direction confirmed, design review open |
+| 1 | Independent repository, reproducible setup, tenant/project database, identity, permissions, audit and CI | Local foundation tested, hosted acceptance open |
+| 2 | Usable web + mobile project, task, field reporting, documents and review workflow | Web and API verified, native runtime gate open |
 | 3 | BOQ/budgets, measurements, contracts, change orders and contractor billing | Not started |
 | 4 | Procurement, inventory and resource/planning workflows | Not started |
 | 5 | Quality, safety, offline sync, handover and control tower expansion | Not started |
@@ -82,7 +85,7 @@ Keep this file concise enough to read at every session. Move long historical ent
 
 **Kickoff (D-011):** `CODING_AGENT_PROMPT.md` is the owner-facing implementation brief. When supplied by the owner, it authorizes safe local implementation and evaluation of the candidate stack, reversible prototype design choices and phased work. Keep final UI approval, paid services, external deployment and production release as explicit gates. Do not let pending final visual polish prevent independent foundation work.
 
-**Current milestone:** Phase 0 — design direction selected; review open-source research, approve original UI mockups/tokens and technology spike before foundation implementation.
+**Current milestone:** Phase 2 local pilot, with Phase 0 design and Phase 1 production controls still open. Use the [phase-by-phase record](docs/ACCEPTANCE.md).
 
 **UI direction locked (D-007):** futuristic AI control tower. Proposed dark-first desktop with action inbox, project risks and explainable KPIs; mobile shares visual identity but uses field-first Today, Tasks, Capture, Documents and More. High-contrast field controls and a possible light/high-contrast mode are proposed. Exact palette, typography, screen layouts, density and interaction behavior require approval of original mockups before production UI development.
 
@@ -92,13 +95,19 @@ Keep this file concise enough to read at every session. Move long historical ent
 
 ## 8. Current verified state
 
-- Product direction agreed in conversation; source inspiration: four-page Inncircles brochure, especially lifecycle model on p. 2 and mobile/integrations on p. 3.
-- This memory, `PDR.md`, `PRD.md` and the open-source research report are planning artifacts, not evidence of running software.
-- Owner selected Option D. Public upstream repository documentation and license indicators have been inspected; no dependency has been installed, security-cleared or adopted. No reference repository has been cloned or tested.
-- No independent repository, database, deployment, design system or application code has been verified or created in this session.
-- No tests have been run. No production claims are justified.
+- Dedicated repository at D:\PMC software XAI, branch main, no remote configured. Planning baseline a6116c2. The current Git head identifies the implementation checkpoint. The project has its own identity, database and file storage.
+- Four database migrations in packages/database/migrations and the Better Auth identity schema. Workspaces in apps/api, apps/web, apps/mobile. See [ADR 001](docs/decisions/001-pilot-architecture.md), [API](docs/API.md) and [operations](docs/OPERATIONS.md).
+- Local production web build and browser acceptance passed. Native source and per-target Hermes bundles are available. The Android project prebuilt with SQLCipher. No native installation or camera/force-close test has passed yet.
+- Local tests, recovery, dependency evidence and limitations are documented in [acceptance](docs/ACCEPTANCE.md). Original [design previews](docs/design/README.md) await owner review.
+- Original planning status and open proposals are preserved under history/. Later commercial, HSE and AI capabilities are queued behind the pilot gate.
 
 ## 9. Work log (newest first)
+
+### 2026-12-06 — v0.2.2: Independent local pilot
+- D-012. Imported the supplied package after confirming an empty independent workspace. Evaluated five pinned upstream references in external temporary checkouts. Recorded licenses, dependency changes, SBOM, notices and remaining distribution holds.
+- Built tenant/project membership, invitations, revocation, tasks/locations/packages, photo reports, reviews/corrections, immutable audit, revisioned raster drawings, import/export and a persisted dashboard. Native field implementation includes encrypted SQLite configuration, credential storage, camera, offline draft/queue/retry/conflict UI.
+- Fresh PostgreSQL migrations, 10 counted tests, type checks, formatting, optimized web build and Edge workflow passed. Recovery drill matched eleven table digests and one stored evidence object. Android/iOS Hermes exports passed. Exact commands, failures, native blockers and scope are in docs/ACCEPTANCE.md.
+- Next: execute the Android device workflow as soon as the owner's SDK setup is available. Then verify iPhone and iPad on macOS. Keep Phase 3 gated until pilot acceptance.
 
 ### 2026-12-06 — v0.2.1: Coding-agent kickoff and mandatory platform targets
 - Recorded D-010 and D-011. Responsive web plus installable Android and iOS apps are mandatory; platform verification and store-release gates are distinct.
@@ -123,9 +132,9 @@ Keep this file concise enough to read at every session. Move long historical ent
 | Item | Status / next action |
 |---|---|
 | Brand and UI | Option D selected; brand, original mockups and design tokens remain open. |
-| Open-source adoption | Review research, pin commits/releases, verify licenses and run targeted sandbox tests before approval. |
+| Open-source adoption | Five reference commits pinned, two focused upstream suites run. Complete target-specific distribution license reviews. |
 | Pilot market and roles | Confirm customer segment and representative field/office workflows. |
 | Stack and hosting | Decide after validating deployment, offline, security and budget constraints. |
-| Repository | Create a new repository only after its identity/location is agreed. |
+| Repository | Established locally in the owner-provided workspace. No remote configured. |
 | MVP boundary | Review PDR and acceptance criteria; do not build all modules simultaneously. |
 | Integrations | Define optional external contracts later; no existing product dependency. |

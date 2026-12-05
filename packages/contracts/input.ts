@@ -1,0 +1,46 @@
+import { z } from "zod";
+export const id = z.uuid();
+const name = z.string().trim().min(1).max(140);
+const amount = z
+  .string()
+  .regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,3})?$/)
+  .refine((v) => Number(v) > 0);
+export const named = z.strictObject({ name });
+export const invite = z.strictObject({
+  email: z
+    .email()
+    .max(254)
+    .transform((v) => v.toLowerCase()),
+});
+export const redeem = z.strictObject({
+  code: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+});
+export const task = z.strictObject({
+  name,
+  assignee: z.string().min(1).max(128),
+  location_id: id,
+  package_id: id,
+  unit: z.enum(["m", "m²", "m³", "kg", "t", "each"]),
+  planned: amount,
+  due: z.iso.date(),
+});
+export const report = z.strictObject({
+  operation: id,
+  task_id: id,
+  corrects: id.optional(),
+  work_date: z.iso.date(),
+  quantity: amount,
+  notes: z.string().trim().min(1).max(2000),
+  photo: z
+    .string()
+    .min(12)
+    .max(6000000)
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+});
+export const review = z
+  .strictObject({
+    decision: z.enum(["approved", "returned"]),
+    reason: z.string().trim().max(1000).default(""),
+    version: z.literal(1),
+  })
+  .refine((v) => v.decision === "approved" || v.reason.length > 0);

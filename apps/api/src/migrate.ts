@@ -1,0 +1,60 @@
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { getMigrations } from "better-auth/db/migration";
+import { auth, pool } from "./config.ts";
+
+const client = await pool.connect();
+try {
+  await client.query("SELECT pg_advisory_lock(661230927)");
+  const identity = await getMigrations(auth.options);
+  await identity.runMigrations();
+  await client.query("BEGIN");
+  await client.query(
+    "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, digest text NOT NULL, applied_at timestamptz DEFAULT now())",
+  );
+  for (const name of [
+    "001_pilot.sql",
+    "002_documents.sql",
+    "003_corrections.sql",
+    "004_members_and_imports.sql",
+  ]) {
+    const source = await readFile(
+      new URL("../../../packages/database/migrations/" + name, import.meta.url),
+      "utf8",
+    );
+    const canonical = source.replace(/\r\n/g, "\n");
+    const digest = createHash("sha256").update(canonical).digest("hex");
+    const legacyWindowsDigest = createHash("sha256")
+      .update(canonical.replace(/\n/g, "\r\n"))
+      .digest("hex");
+    const existing = await client.query(
+      "SELECT digest FROM schema_migrations WHERE name=$1",
+      [name],
+    );
+    if (!existing.rowCount) {
+      await client.query(source);
+      await client.query(
+        "INSERT INTO schema_migrations(name,digest) VALUES ($1,$2)",
+        [name, digest],
+      );
+    } else if (
+      existing.rows[0].digest === legacyWindowsDigest &&
+      legacyWindowsDigest !== digest
+    ) {
+      await client.query(
+        "UPDATE schema_migrations SET digest=$2 WHERE name=$1",
+        [name, digest],
+      );
+    } else if (existing.rows[0].digest !== digest)
+      throw Error("Previously applied migration changed.");
+  }
+  await client.query("COMMIT");
+  console.log("Identity and project migrations are current.");
+} catch (error) {
+  await client.query("ROLLBACK");
+  throw error;
+} finally {
+  await client.query("SELECT pg_advisory_unlock(661230927)");
+  client.release();
+  await pool.end();
+}

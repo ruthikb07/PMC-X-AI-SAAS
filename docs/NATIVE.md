@@ -1,0 +1,40 @@
+# Android, iPhone and iPad
+
+Use the root lockfile, Node 24 and pnpm 9.7.0. Work from `apps/mobile` after root installation. Expo SDK 58.1.1 and React Native 0.88.1 are pinned. SecureStore, SQLCipher-enabled SQLite, camera and NetInfo require a compiled native build. EAS profiles are in `eas.json`. Native IDs are provisional until the owner reserves them.
+
+## Android development
+
+Install the Android SDK and the JDK supported by the generated Gradle/Android plugin. Start an emulator with a camera or connect a developer-enabled device. On Windows:
+
+```powershell
+adb devices
+adb reverse tcp:3210 tcp:3210
+$env:EXPO_PUBLIC_API_URL='http://127.0.0.1:3210'
+pnpm exec expo prebuild --platform android --no-install
+pnpm exec expo run:android --device
+```
+
+Run the local web and API beforehand. Port 3210 serves both API routes and authentication through the web proxy. For separate private hosts set EXPO_PUBLIC_WEB_ORIGIN to the exact server WEB_ORIGIN. Test that the generated debug manifest permits the loopback connection. For release builds use an authorized HTTPS endpoint. JS export uses the endpoint present at build time.
+
+The generated Android project can produce a debug APK with `android/gradlew.bat -p android assembleDebug` on Windows. For an internal installable APK, the EAS preview profile uses internal distribution. The production profile requests an AAB. Configure owner-controlled release signing before generating distribution artifacts. An Android debug signing key is for local development. Do not use the Expo template’s development key for distribution.
+
+## iOS on a Mac
+
+Install Xcode, the selected simulator runtimes and CocoaPods compatible with the Expo SDK. Check out the same source and install the root lockfile. From `apps/mobile`:
+
+```sh
+export EXPO_PUBLIC_API_URL=https://YOUR-AUTHORIZED-PILOT-HOST
+pnpm exec expo prebuild --platform ios
+pnpm exec expo run:ios --device
+```
+
+Select an iPhone, then an iPad simulator or device. A simulator on the API host may use http://127.0.0.1:3210 in a development build. Use physical devices to validate camera permission, capture and re-entry after denial. Open the generated Xcode workspace, set the approved team and provisioning, choose a generic iOS device and use Product → Archive. Validate the archive in Organizer. Distribution to TestFlight requires separate owner authorization and App Store Connect credentials. The `production` EAS build profile and submit settings are provided for authorized release engineering. No cloud build or upload was run. Windows Expo CLI explicitly skipped iOS native project generation.
+
+## Acceptance run on each target
+
+1. Record OS version, device model, app version, build hash, backend revision and endpoint. Use an independent engineer invitation and assignment per run.
+2. Sign in, accept invitation, switch projects and verify only assigned tasks and authorized drawings appear. Denied camera permission must preserve inputs. Capture evidence on a real camera.
+3. Disconnect, enter the quantity/date/notes, capture the photograph, force-close and reopen. Verify each field and photograph. Queue once offline. Reconnect and repeat after deliberately disconnecting the response. Verify a single stored report/operation, correct sync status and audit record.
+4. Manager approves from web. Compare unit-specific quantity on both clients. Return a second report with a reason. Submit a correction and verify the original record and replacement history.
+5. Read current and earlier drawing revisions. Revoke membership, reconnect, check denial and cached-data handling. Sign out, switch identity and verify isolation. Record screen reader, rotation, tablet layout and field contrast findings.
+6. Save screenshots from the native runtime with platform/build metadata. Attach sign-off to the acceptance report. Signed packages, native screenshots and device pass results are pending.

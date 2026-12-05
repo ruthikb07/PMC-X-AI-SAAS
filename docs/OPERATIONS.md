@@ -1,0 +1,32 @@
+# Local operation and deployment preparation
+
+## Configuration
+
+| Variable | Purpose |
+|---|---|
+| DATABASE_URL | Private PostgreSQL connection. Use separate migration and restricted runtime credentials for deployment |
+| BETTER_AUTH_SECRET | High-entropy secret from a secret manager. Keep a protected copy for recovery |
+| WEB_ORIGIN | Exact origin used for cookies and origin checks. Default http://127.0.0.1:3210 |
+| API_PORT / API_LISTEN | API port and bind address. Defaults 4210 and loopback |
+| API_INTERNAL_ORIGIN | Next’s private API rewrite destination. Set at web build time when using a different host |
+| S3_BUCKET / S3_REGION / S3_ENDPOINT | Private evidence bucket, region and optional S3-compatible endpoint. Uses AWS credential provider chain. Never include credentials in client configuration |
+| EVIDENCE_DIR | Local development evidence directory. Defaults to .local/evidence relative to API working directory |
+| EXPO_PUBLIC_API_URL / EXPO_PUBLIC_WEB_ORIGIN | Public API base for the device and optional canonical web origin. Values are visible in mobile bundles |
+
+## Local backup and restore
+
+The bundled Windows PostgreSQL package contains the server, initdb and pg_ctl. The local recovery drill performs a cold physical backup with the exact same PostgreSQL binary. Stop the pilot API first so uploads cannot race the copy. The web client may stay open. Run `pnpm recovery:drill` from the root, then restart `pnpm api`. Allow room for two full copies. The script verifies the live cluster identity, uses a new destination under .local/backups, pauses the source cluster, copies the database and evidence, restarts the source and boots a **copy** of the backup on port 55439. It compares deterministic row digests for eleven tables and verifies the bytes of every referenced photograph and issued drawing. The restored copy shuts down after verification. The untouched backup remains in the new directory. This is a local functional drill, with no off-host retention or disaster independence.
+
+To recover after loss, provision a clean host with the same PostgreSQL major version and compatible OS/architecture. Copy the selected cold cluster and evidence to **new, empty** destinations. Restore the service account’s filesystem permissions, the matching database credentials and Better Auth secret from separate protected storage. Start this copy with pg_ctl, point DATABASE_URL and EVIDENCE_DIR to the restored paths, verify migrations and evidence hashes, then run the workflow under an authorized pilot account. Preserve the failed deployment until cutover is approved. Secrets are deliberately excluded from this repo and backup script. Protect physical backups as sensitive databases and never share .local.
+
+## Deployment sequence for a future authorized environment
+
+1. Provision private PostgreSQL and S3-compatible storage. Require TLS and private bucket policy. Define retention, key rotation, data region, monitoring and restore objectives with the owner.
+2. Install the frozen workspace with scripts disabled. Review the SBOM and target-specific build artifacts. Provide environment settings via a secret manager. Run `pnpm migrate` with a migration identity. Give the runtime account only required schema privileges. No runtime role should own tables or have permission to disable immutable-record triggers.
+3. Build the web with API_INTERNAL_ORIGIN set to the private API address. Start the Nest process from the repo root using the installed tsx runtime and injected environment (`node --import tsx apps/api/src/main.ts`). Run Next with `next start` in apps/web on the private listener used by the ingress. Configure WEB_ORIGIN to the single external HTTPS origin. Forward only through the approved ingress; route /v1 and /api/auth to the same backend.
+4. Smoke-test sign-in and revocation, separate company/project access, actual S3 put/get, backup/restore, browser and native acceptance, deployment-specific rate limits, file policy, credentials and logs. Stage signing separately. Current evidence covers the local filesystem adapter.
+5. For hosted PostgreSQL use managed point-in-time recovery plus restricted versioned object backups. Test a point-in-time restore of both stores, including auth tables, audit and referenced object versions, before accepting production traffic. Schedule drills and monitor outcomes after the owner approves hosting.
+
+## Open operational work
+
+Production deployment still needs least-privilege provisioning, verified S3 integration, independent identity recovery/email verification, MFA policy, rate/load testing, image malware policy, centralized operational alerts, managed key recovery and a tested retention/deletion procedure. Failed database transactions after a successful file write can leave unreferenced content-addressed objects. Size/quota monitoring and safe orphan cleanup remain open. Bulk import, field submit, decision replay and document issues have retry semantics. Generic company/project creation currently creates a new record on a second POST.

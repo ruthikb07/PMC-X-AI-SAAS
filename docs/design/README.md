@@ -1,0 +1,12 @@
+# Option D review
+
+The desktop overview leads with project-specific assignments, pending reviews and approved totals. Graphite surfaces separate the navigation rail from the active project. Mint marks actions and progress; text identifies state and units. Every progress bar retains its approved and planned quantities. The native layout uses platform inputs and camera permissions, a bottom tab row, 48-point primary controls, and a persistent device queue. Palette, density, typography and final branding remain provisional.
+
+| Artifact | Provenance |
+|---|---|
+| [Desktop overview](web-overview.png) | Edge screenshot of the running Next.js product. The acceptance test populated a synthetic company using real authenticated requests |
+| [Narrow web](web-narrow.png) | Same application and persisted project at 390 CSS pixels |
+| [Field capture preview](mobile-design-preview.png) | Original design study for field capture. Rendered from [the review layout](mobile-capture.html), with illustrative inputs |
+| Native runtime captures | Pending Android device setup and macOS/iPhone/iPad access |
+
+Review on site should cover daylight contrast, large system text, gloves, rotation, keyboard visibility, recognizable project/unit labels and recovery after a denied camera permission. Desktop keyboard and screen-reader acceptance remain open.

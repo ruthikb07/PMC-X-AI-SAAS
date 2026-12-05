@@ -1,0 +1,129 @@
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import yaml from "js-yaml";
+const lock = yaml.load(fs.readFileSync("pnpm-lock.yaml", "utf8"));
+const metadata = new Map(),
+  noticeTexts = new Map();
+function walk(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (
+      item.name.startsWith(".") ||
+      item.isSymbolicLink() ||
+      !item.isDirectory()
+    )
+      continue;
+    const d = path.join(dir, item.name);
+    if (item.name.startsWith("@")) {
+      walk(d);
+      continue;
+    }
+    const manifest = path.join(d, "package.json");
+    if (!fs.existsSync(manifest)) continue;
+    const p = JSON.parse(fs.readFileSync(manifest, "utf8")),
+      id = p.name + "@" + p.version;
+    const notices = fs
+      .readdirSync(d, { withFileTypes: true })
+      .filter(
+        (x) =>
+          x.isFile() &&
+          /^(license|licence|copying|notice|third.party.notices)([. _-]|$)/i.test(
+            x.name,
+          ),
+      );
+    for (const n of notices) {
+      const txt = fs.readFileSync(path.join(d, n.name), "utf8").trim();
+      const hash = createHash("sha256").update(txt).digest("hex");
+      if (!noticeTexts.has(hash))
+        noticeTexts.set(hash, { txt, files: new Set() });
+      noticeTexts.get(hash).files.add(id + "/" + n.name);
+    }
+    metadata.set(id, {
+      license: typeof p.license === "string" ? p.license : p.license?.type,
+      repo: typeof p.repository === "string" ? p.repository : p.repository?.url,
+      notices: notices.map((x) => x.name),
+      hooks: Object.keys(p.scripts ?? {}).filter((s) =>
+        ["preinstall", "install", "postinstall"].includes(s),
+      ),
+    });
+    walk(path.join(d, "node_modules"));
+  }
+}
+for (const d of [
+  "node_modules",
+  "apps/api/node_modules",
+  "apps/mobile/node_modules",
+  "apps/web/node_modules",
+])
+  walk(d);
+const register = [],
+  components = [];
+for (const [id, r] of Object.entries(lock.packages)) {
+  const split = id.lastIndexOf("@"),
+    name = id.slice(0, split),
+    version = id.slice(split + 1),
+    meta = metadata.get(id);
+  const purl = "pkg:npm/" + name.replace("@", "%40") + "@" + version;
+  const component = { type: "library", name, version, purl, "bom-ref": purl };
+  if (meta?.license) component.licenses = [{ expression: meta.license }];
+  const integrity = r.resolution?.integrity;
+  if (integrity?.startsWith("sha512-"))
+    component.hashes = [
+      {
+        alg: "SHA-512",
+        content: Buffer.from(integrity.slice(7), "base64").toString("hex"),
+      },
+    ];
+  components.push(component);
+  register.push({ id, ...meta, installedHere: !!meta });
+}
+fs.mkdirSync("docs/licenses", { recursive: true });
+fs.writeFileSync(
+  "docs/licenses/sbom.cdx.json",
+  JSON.stringify(
+    {
+      bomFormat: "CycloneDX",
+      specVersion: "1.5",
+      version: 1,
+      metadata: {
+        component: {
+          type: "application",
+          name: "Construction OS",
+          version: "0.1.0",
+        },
+      },
+      components,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+fs.writeFileSync(
+  "docs/licenses/register.json",
+  JSON.stringify(register, null, 2) + "\n",
+);
+fs.writeFileSync(
+  "docs/licenses/THIRD_PARTY_NOTICES.txt",
+  [...noticeTexts.values()]
+    .map((v) => [...v.files].sort().join("\n") + "\n\n" + v.txt)
+    .join("\n\n========================================\n\n") + "\n",
+);
+console.log(
+  components.length +
+    " locked components; " +
+    register.filter((x) => x.installedHere).length +
+    " inspected package manifests; " +
+    noticeTexts.size +
+    " distinct notice texts.",
+);
+console.log(
+  "Review list:",
+  register
+    .filter(
+      (x) =>
+        x.license && /GPL|MPL|SEE LICENSE|BUSL|UNLICENSED/i.test(x.license),
+    )
+    .map((x) => x.id + " " + x.license)
+    .join(", "),
+);

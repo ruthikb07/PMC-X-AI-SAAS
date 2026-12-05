@@ -1,0 +1,30 @@
+# Pilot API v1
+
+Web uses same-origin HTTP-only session cookies via the Next.js proxy. Native sends a signed Better Auth token in the Authorization bearer header, saved in SecureStore. Sign up or sign in with POST `/api/auth/sign-up/email` (name, email, password) or `/api/auth/sign-in/email` (email, password). Extract the native token from the response header `set-auth-token`. Sign out with POST `/api/auth/sign-out` and an empty JSON object. Native requests set Origin to the configured public web origin. Use TLS outside loopback development. Passwords have a 12-character minimum.
+
+| Method and route | Authorization and body |
+|---|---|
+| GET /v1/health | Database reachability |
+| GET /v1/workspace | Current identity, owned companies and active project memberships |
+| POST /v1/companies | Signed-in user. Supply name. Creates a separate company with the caller as owner |
+| POST /v1/companies/{c}/projects | Company owner. Supply name. Creates project and manager membership atomically |
+| POST /v1/projects/{p}/invitations | Project manager. Supply email. Response contains a private one-time code, valid for 48 hours |
+| POST /v1/join | Signed-in invitee with matching email and code |
+| POST /v1/projects/{p}/members/{member}/revoke | Manager. Revokes engineer access and outstanding invitations for that address. Retains historical records |
+| POST /v1/projects/{p}/dimensions/locations or /dimensions/packages | Manager. Supply name |
+| POST /v1/projects/{p}/tasks | Manager. Supply name, assignee (user ID), location_id, package_id, planned (decimal string), unit, due (YYYY-MM-DD) |
+| POST /v1/projects/{p}/task-imports | Manager. Supply operation (UUID) and tasks (1–200 task bodies). All rows commit together. Replay with changed input returns 409 |
+| GET /v1/projects/{p} | Active member. Tasks, reports, locations, packages, audit events. Engineer sees own assignments and submissions. Manager sees review queue and team |
+| POST /v1/projects/{p}/reports | Assigned engineer. Supply operation (stable UUID), task_id, quantity (positive decimal string), work_date, notes, photo (base64 JPEG/PNG). Optional corrects references a reviewed report for the same assignment |
+| GET /v1/projects/{p}/reports/{r}/photo | Manager or submitter. Checks active membership on every request, streams image bytes |
+| POST /v1/projects/{p}/reports/{r}/review | Manager. Supply decision (approved/returned), reason, version (1). Returns require a reason. A different second decision returns 409 |
+| GET /v1/projects/{p}/documents | Active member. Register with current and previous numbered revisions |
+| POST /v1/projects/{p}/documents | Manager. Supply name, expectedRevision (0 for a new drawing), image (base64). Matching retry returns the recorded revision. Stale base returns 409 |
+| GET /v1/projects/{p}/documents/{d}/{revision} | Active member. Streams the original issued bytes |
+| GET /v1/projects/{p}/export | Manager. JSON snapshot of core project records with evidence digests and audit history |
+
+Units are m, m², m³, kg, t and each. Amounts use PostgreSQL numeric(15,3). A report records an incremental quantity. An approved correction replaces its named report with a full replacement quantity. Submitted, returned and superseded reports contribute zero to the dashboard. Overdue counts compare a task’s due date with the database current date when its approved quantity is below its plan. The task bar caps visual fill at 100% and keeps the numerical total visible.
+
+Image ingress accepts at most 6,000,000 base64 characters and 20 megapixels. PNG must be non-interlaced. The decoder runs in bounded workers. Original image metadata and byte hashes are retained in restricted storage. Photo location metadata may be present. HTTP 400 indicates input validation, 401 expired/absent identity, 403 unauthorized action, 404 unavailable resource, 409 conflict, and 503 temporary decoding capacity. Stable submission IDs allow a client to repeat a timed-out POST. Each response must be checked before removing a queued entry.
+
+See the executable workflow tests for complete requests. Schema and application authorization jointly enforce project associations. The pilot exposes two project roles. Actions, exports and file reads are scoped on the server. Project lists and history still need production pagination and data-retention controls.

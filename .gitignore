@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.expo/
+dist/
+.local/
+.env
+*.tsbuildinfo
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.p12
+

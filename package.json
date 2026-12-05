@@ -1,0 +1,38 @@
+{
+  "name": "construction-os",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.7.0",
+  "type": "module",
+  "scripts": {
+    "api": "tsx --env-file=.env apps/api/src/main.ts",
+    "web": "pnpm --filter @cos/web dev",
+    "mobile": "pnpm --filter @cos/mobile start",
+    "db:local": "node scripts/postgres.mjs",
+    "migrate": "tsx --env-file=.env apps/api/src/migrate.ts",
+    "test": "tsx --env-file=.env --test tests/workflow.test.ts tests/outbox.test.ts",
+    "typecheck": "tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck",
+    "test:web": "node tests/web.mjs",
+    "sbom": "node scripts/sbom.mjs",
+    "recovery:drill": "node --env-file=.env scripts/recovery-drill.mjs",
+    "lint": "prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/pg": "8.23.1",
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15",
+    "prettier": "3.10.2",
+    "js-yaml": "4.3.2"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "18.7.0-beta.19"
+  },
+  "pnpm": {
+    "overrides": {
+      "minimatch@10.2.6": "11.0.10",
+      "next>sharp": "-"
+    }
+  }
+}

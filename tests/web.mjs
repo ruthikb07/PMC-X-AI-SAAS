@@ -1,0 +1,147 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { imageFixture } from "./image.mjs";
+const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
+if (!["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
+  throw Error("Use a disposable local workspace.");
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL ?? "msedge",
+  headless: true,
+});
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 920 },
+  deviceScaleFactor: 1,
+});
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.setDefaultTimeout(10000);
+const unique = randomBytes(7).toString("hex"),
+  owner = "manager-" + unique + "@example.test",
+  engineer = "field-" + unique + "@example.test";
+const password = randomBytes(24).toString("hex"),
+  button = (label) => page.getByRole("button", { name: label, exact: true });
+const fill = (label, value) =>
+  page.getByLabel(label, { exact: true }).fill(value);
+const choose = (label, value) =>
+  page.getByLabel(label, { exact: true }).selectOption({ label: value });
+try {
+  await page.goto(origin);
+  await button("Create an account").click();
+  await fill("Full name", "Asha Shah");
+  await fill("Email", owner);
+  await fill("Password", password);
+  await button("Create account").click();
+  await fill("Company name", "Field Trial Construction");
+  await button("Create company").click();
+  await choose("Company", "Field Trial Construction");
+  await fill("Project name", "Harbour Works");
+  await button("Create project").click();
+  await fill("Engineer email", engineer);
+  await button("Create invitation").click();
+  const code = await page.locator("code").textContent();
+  async function field(path, body, token) {
+    const res = await fetch(origin + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!res.ok)
+      throw Error(
+        path + " failed " + res.status + " " + (await res.text()).slice(0, 180),
+      );
+    return { data: await res.json(), token: res.headers.get("set-auth-token") };
+  }
+  const f = await field("/api/auth/sign-up/email", {
+    name: "Ravi Kumar",
+    email: engineer,
+    password: randomBytes(24).toString("hex"),
+  });
+  const token = f.token;
+  const { data: project } = await field("/v1/join", { code }, token);
+  await button("Refresh members").click();
+  await fill("Location name", "North pier");
+  await button("Add location").click();
+  await fill("Package name", "Substructure");
+  await button("Add package").click();
+  async function assign(name, planned, unit) {
+    await fill("Task name", name);
+    await choose("Engineer", "Ravi Kumar");
+    await choose("Location", "North pier");
+    await choose("Package", "Substructure");
+    await fill("Planned quantity", planned);
+    await choose("Unit", unit);
+    await fill("Due date", "2026-12-15");
+    await button("Assign task").click();
+    await page.waitForFunction(
+      () => document.querySelector('input[name="planned"]')?.value === "",
+    );
+  }
+  await assign("Place pile cap concrete", "120", "m³");
+  await assign("Install starter bars", "1850", "kg");
+  await assign("Survey anchor positions", "24", "each");
+  const path = "/v1/projects/" + project.id,
+    view = (await field(path, null, token)).data;
+  const photo = imageFixture();
+  async function submit(name, quantity, notes) {
+    return field(
+      path + "/reports",
+      {
+        operation: randomUUID(),
+        task_id: view.tasks.find((t) => t.name === name).id,
+        work_date: "2026-12-06",
+        quantity,
+        notes,
+        photo,
+      },
+      token,
+    );
+  }
+  await submit(
+    "Place pile cap concrete",
+    "42.500",
+    "North pier · pour record 01",
+  );
+  await page.reload();
+  await button("Reports").click();
+  await button("Record decision").click();
+  await page.getByText("approved", { exact: true }).waitFor();
+  await submit("Install starter bars", "280", "Grid B · first delivery fixed");
+  await button("Overview").click();
+  await page.reload();
+  await page.getByText("42.5 / 120 m³", { exact: true }).waitFor();
+  await mkdir("docs/design", { recursive: true });
+  await page.screenshot({
+    path: "docs/design/web-overview.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "docs/design/web-narrow.png", fullPage: true });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+    "Horizontal overflow",
+  );
+  await button("Activity").click();
+  await page.getByText("report approved", { exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS: web company, project, invitation, assignment, field API submission, browser approval, persisted dashboard, activity and narrow layout.",
+  );
+} catch (e) {
+  console.log(
+    (await page.locator("body").innerText())
+      .replace(/[A-Za-z0-9_-]{40,}/g, "[redacted]")
+      .slice(0, 2800),
+  );
+  throw e;
+} finally {
+  await browser.close();
+}

@@ -1,7 +1,7 @@
 # PDR — Product Definition & Requirements
 ## Construction OS | Independent construction lifecycle management platform
 
-**Version:** 0.2.1 — Implementation kickoff and mandatory web/Android/iOS delivery  
+**Version:** 0.2.2 — Local pilot authorization and native acceptance sequence  
 **Date:** 2026-12-06  
 **Owner:** Product owner (approval pending)  
 **Companion:** `AGENTS.md` — living project memory; `PRD.md` points to this canonical document; `docs/research/OPEN_SOURCE_RESEARCH.md` records upstream research.  
@@ -197,6 +197,8 @@ Proposed tiers: Starter (core project/site/documents), Professional (commercial/
 Open decisions: brand/name, original Option D mockups, palette and design tokens, target pilot company and roles, MVP scope acceptance, repository identity, implementation stack, hosting and security requirements, integration priorities, and budget/release expectations.
 
 ## 12. Reference and change history
+
+- 2026-12-06: v0.2.2 records D-012. The owner authorized safe local implementation and confirmed the first cross-platform gate: company → project → assigned task → engineer’s daily report with photographic evidence → web manager review → dashboard and audit. The owner will set up the Android SDK on the Windows host. iPhone/iPad verification requires an available authorized native environment. Continue expansion after that pilot gate passes. This update leaves the functional roadmap and acceptance thresholds in force. [Measured implementation status](docs/ACCEPTANCE.md).
 
 - 2026-12-06: v0.2.1 records D-010 (responsive web plus installable Android and iOS apps are mandatory) and D-011 (coding-agent implementation kickoff). Adds per-platform validation and release gates and a handoff prompt; no implementation or runtime verification has occurred in this documentation revision.
 

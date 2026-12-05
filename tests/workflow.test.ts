@@ -1,0 +1,391 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
+import { spawn, execFileSync } from "node:child_process";
+import { once } from "node:events";
+import { mkdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { Pool } from "pg";
+import { imageFixture } from "./image.mjs";
+
+test(
+  "field submission, project authorization, immutable review and isolation",
+  { timeout: 120000 },
+  async (t) => {
+    const root = new URL(process.env.DATABASE_URL!);
+    if (!["localhost", "127.0.0.1"].includes(root.hostname))
+      throw Error(
+        "Integration tests require a disposable local database server.",
+      );
+    const admin = new Pool({ connectionString: root.href });
+    const name = "cos_test_" + randomBytes(8).toString("hex");
+    await admin.query("CREATE DATABASE " + name);
+    root.pathname = "/" + name;
+    const evidence = resolve(".local/test-evidence", name);
+    await mkdir(evidence, { recursive: true });
+    const env = {
+      ...process.env,
+      DATABASE_URL: root.href,
+      WEB_ORIGIN: "http://127.0.0.1:43219",
+      API_PORT: "43219",
+      API_LISTEN: "127.0.0.1",
+      S3_BUCKET: "",
+      EVIDENCE_DIR: evidence,
+      BETTER_AUTH_SECRET: randomBytes(48).toString("hex"),
+    };
+    const db = new Pool({ connectionString: root.href });
+    let child: ReturnType<typeof spawn> | undefined;
+    t.after(async () => {
+      if (child && child.exitCode === null) {
+        const ended = once(child, "exit");
+        child.kill();
+        await ended;
+      }
+      await db.end();
+      await admin.query("DROP DATABASE " + name + " WITH (FORCE)");
+      await admin.end();
+    });
+    await t.test(
+      "apply migrations twice to a fresh PostgreSQL database",
+      async () => {
+        for (let i = 0; i < 2; i++)
+          execFileSync(
+            process.execPath,
+            ["--import", "tsx", "apps/api/src/migrate.ts"],
+            { env },
+          );
+        assert.equal(
+          (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
+            .count,
+          "4",
+        );
+      },
+    );
+    child = spawn(
+      process.execPath,
+      ["--import", "tsx", "apps/api/src/main.ts"],
+      { env, stdio: "pipe", windowsHide: true },
+    );
+    let log = "";
+    child.stderr!.on("data", (x) => {
+      log += x;
+    });
+    child.stdout!.resume();
+    for (let i = 0; i < 100; i++) {
+      if (child.exitCode !== null) throw Error(log);
+      try {
+        if ((await fetch(env.WEB_ORIGIN + "/v1/health")).ok) break;
+      } catch {}
+      await delay(100);
+    }
+    async function call(
+      path: string,
+      token = "",
+      body?: unknown,
+      expected = body === undefined ? 200 : 201,
+    ) {
+      const res = await fetch(env.WEB_ORIGIN + path, {
+        method: body === undefined ? "GET" : "POST",
+        headers: {
+          Origin: env.WEB_ORIGIN,
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const text = await res.text();
+      assert.equal(res.status, expected, path + " " + text.slice(0, 280));
+      return text ? JSON.parse(text) : {};
+    }
+    async function account(label: string) {
+      const email = label + "@example.test";
+      const res = await fetch(env.WEB_ORIGIN + "/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { Origin: env.WEB_ORIGIN, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: label,
+          email,
+          password: randomBytes(24).toString("hex"),
+        }),
+      });
+      assert.equal(res.status, 200, await res.clone().text());
+      const token = res.headers.get("set-auth-token")!;
+      assert.ok(token);
+      return { token, email, id: (await res.json()).user.id };
+    }
+    const a = await account("manager"),
+      b = await account("engineer"),
+      c = await account("other-manager");
+    const company = (
+      await call("/v1/companies", a.token, { name: "Test construction" })
+    ).id;
+    const p = (
+      await call("/v1/companies/" + company + "/projects", a.token, {
+        name: "Site A",
+      })
+    ).id;
+    const base = "/v1/projects/" + p;
+    await t.test(
+      "tenant and project isolation, invitations and replay",
+      async () => {
+        await call("/v1/workspace", "", undefined, 401);
+        const foreign = (
+          await call("/v1/companies", c.token, { name: "Other tenant" })
+        ).id;
+        await call(
+          "/v1/companies/" + foreign + "/projects",
+          a.token,
+          { name: "Denied" },
+          404,
+        );
+        await call(base, c.token, undefined, 404);
+        assert.equal((await call("/v1/workspace", c.token)).projects.length, 0);
+        const { code } = await call(base + "/invitations", a.token, {
+          email: b.email,
+        });
+        await call("/v1/join", c.token, { code }, 404);
+        await call("/v1/join", b.token, { code });
+        await call("/v1/join", b.token, { code }, 404);
+        await call(base + "/invitations", b.token, { email: c.email }, 403);
+      },
+    );
+    const location_id = (
+      await call(base + "/dimensions/locations", a.token, {
+        name: "East block",
+      })
+    ).id;
+    const package_id = (
+      await call(base + "/dimensions/packages", a.token, { name: "Envelope" })
+    ).id;
+    const task = {
+      name: "Install panels",
+      assignee: b.id,
+      location_id,
+      package_id,
+      unit: "m²",
+      planned: "12.325",
+      due: "2026-12-12",
+    };
+    const task_id = (await call(base + "/tasks", a.token, task)).id;
+    const photo = imageFixture();
+    const body = {
+      operation: randomUUID(),
+      work_date: "2026-12-06",
+      task_id,
+      quantity: "2.125",
+      notes: "East elevation, first bay.",
+      photo,
+    };
+    let reportId = "";
+    await t.test(
+      "validation, rollback, assignment checks and concurrent idempotent photo submission",
+      async () => {
+        const before = (await call(base, a.token)).audit.length;
+        await call(
+          base + "/tasks",
+          a.token,
+          { ...task, location_id: randomUUID() },
+          400,
+        );
+        await call(base + "/reports", a.token, body, 403);
+        await call(base + "/reports", b.token, { ...body, quantity: "0" }, 400);
+        await call(
+          base + "/reports",
+          b.token,
+          {
+            ...body,
+            photo: Buffer.from("invalid source image").toString("base64"),
+          },
+          400,
+        );
+        assert.equal((await call(base, a.token)).audit.length, before);
+        const [r1, r2] = await Promise.all([
+          call(base + "/reports", b.token, body),
+          call(base + "/reports", b.token, body),
+        ]);
+        reportId = r1.id;
+        assert.equal(r1.id, r2.id);
+        await call(
+          base + "/reports",
+          b.token,
+          { ...body, quantity: "2.126" },
+          409,
+        );
+        const view = await call(base, a.token);
+        assert.equal(view.reports.length, 1);
+        assert.equal(Number(view.tasks[0].approved), 0);
+        const photoPath = base + "/reports/" + reportId + "/photo";
+        await call(photoPath, c.token, undefined, 404);
+        const downloaded = await fetch(env.WEB_ORIGIN + photoPath, {
+          headers: { Authorization: "Bearer " + a.token },
+        });
+        assert.equal(
+          createHash("sha256")
+            .update(Buffer.from(await downloaded.arrayBuffer()))
+            .digest("hex"),
+          view.reports[0].photo_hash,
+        );
+      },
+    );
+    await t.test(
+      "review permissions, decimal totals, stale decision and immutable history",
+      async () => {
+        const route = base + "/reports/" + reportId + "/review",
+          approve = { decision: "approved", version: 1 };
+        await call(route, b.token, approve, 403);
+        await Promise.all([
+          call(route, a.token, approve),
+          call(route, a.token, approve),
+        ]);
+        await call(
+          route,
+          a.token,
+          { decision: "returned", reason: "Late review", version: 1 },
+          409,
+        );
+        const second = (
+          await call(base + "/reports", b.token, {
+            ...body,
+            operation: randomUUID(),
+          })
+        ).id;
+        await call(
+          base + "/reports/" + second + "/review",
+          a.token,
+          { decision: "returned", reason: "", version: 1 },
+          400,
+        );
+        await call(base + "/reports/" + second + "/review", a.token, {
+          decision: "returned",
+          reason: "Confirm bay",
+          version: 1,
+        });
+        const view = await call(base, a.token);
+        assert.equal(view.tasks[0].approved, "2.125");
+        assert.equal(
+          view.audit.filter(
+            (x: { action: string }) => x.action === "report.approved",
+          ).length,
+          1,
+        );
+        await assert.rejects(
+          db.query("UPDATE reports SET notes='modified' WHERE id=$1", [
+            reportId,
+          ]),
+          /Immutable/,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM reviews WHERE report_id=$1", [reportId]),
+          /Immutable/,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM audit WHERE entity=$1", [reportId]),
+          /Immutable/,
+        );
+      },
+    );
+    await t.test(
+      "correction replaces approved quantity once and keeps the previous report",
+      async () => {
+        const corrected = (
+          await call(base + "/reports", b.token, {
+            ...body,
+            corrects: reportId,
+            operation: randomUUID(),
+            quantity: "1.375",
+          })
+        ).id;
+        assert.equal((await call(base, a.token)).tasks[0].approved, "2.125");
+        await call(base + "/reports/" + corrected + "/review", a.token, {
+          decision: "approved",
+          version: 1,
+        });
+        const view = await call(base, a.token);
+        assert.equal(view.tasks[0].approved, "1.375");
+        assert.equal(
+          view.reports.find((r: { id: string }) => r.id === reportId).status,
+          "superseded",
+        );
+        await call(
+          base + "/reports",
+          b.token,
+          { ...body, corrects: reportId, operation: randomUUID() },
+          409,
+        );
+      },
+    );
+    await t.test(
+      "drawing issue, exact original, retry, prior revision and access",
+      async () => {
+        const original = {
+          name: "Grid setting out",
+          expectedRevision: 0,
+          image: photo,
+        };
+        const route = base + "/documents";
+        await call(route, b.token, original, 403);
+        const d = await call(route, a.token, original);
+        await call(route, a.token, original);
+        const second = imageFixture("png", 72);
+        await call(route, a.token, { ...original, image: second }, 409);
+        await call(route, a.token, {
+          ...original,
+          image: second,
+          expectedRevision: 1,
+        });
+        assert.deepEqual(
+          (await call(route, b.token)).map(
+            (x: { revision: number }) => x.revision,
+          ),
+          [2, 1],
+        );
+        const url = route + "/" + d.id + "/1";
+        await call(url, c.token, undefined, 404);
+        const image = await fetch(env.WEB_ORIGIN + url, {
+          headers: { Authorization: "Bearer " + b.token },
+        });
+        assert.equal(
+          Buffer.from(await image.arrayBuffer()).toString("base64"),
+          photo,
+        );
+      },
+    );
+    await t.test(
+      "atomic import, retry, export and membership revocation",
+      async () => {
+        const operation = randomUUID(),
+          batch = { operation, tasks: [task, { ...task, name: "Second bay" }] };
+        await call(
+          base + "/task-imports",
+          a.token,
+          { operation, tasks: [task, { ...task, location_id: randomUUID() }] },
+          400,
+        );
+        assert.equal((await call(base, a.token)).tasks.length, 1);
+        const result = await call(base + "/task-imports", a.token, batch);
+        assert.equal(result.ids.length, 2);
+        assert.deepEqual(
+          await call(base + "/task-imports", a.token, batch),
+          result,
+        );
+        const records = await call(base + "/export", a.token);
+        assert.equal(records.tasks.length, 3);
+        await call(base + "/export", b.token, undefined, 403);
+        await call(base + "/members/" + b.id + "/revoke", a.token, {});
+        await call(base, b.token, undefined, 404);
+        await call(
+          base + "/reports/" + reportId + "/photo",
+          b.token,
+          undefined,
+          404,
+        );
+        assert.equal((await call("/v1/workspace", b.token)).projects.length, 0);
+      },
+    );
+    await t.test("session revocation denies subsequent requests", async () => {
+      await call("/api/auth/sign-out", b.token, {}, 200);
+      await call(base, b.token, undefined, 401);
+    });
+  },
+);
