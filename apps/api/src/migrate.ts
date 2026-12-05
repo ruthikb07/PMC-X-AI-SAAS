@@ -17,6 +17,7 @@ try {
     "002_documents.sql",
     "003_corrections.sql",
     "004_members_and_imports.sql",
+    "005_boq.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

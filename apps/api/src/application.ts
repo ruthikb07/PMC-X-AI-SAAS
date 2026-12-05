@@ -9,6 +9,7 @@ import { auth, webOrigin } from "./config.ts";
 import { PilotController } from "./controller.ts";
 import { TransferController } from "./transfer.ts";
 import { DocumentsController } from "./documents.ts";
+import { BoqController } from "./boq.ts";
 @Catch(ZodError)
 class InvalidInput implements ExceptionFilter {
   catch(e: ZodError, host: ArgumentsHost) {
@@ -24,7 +25,12 @@ class InvalidInput implements ExceptionFilter {
   }
 }
 @Module({
-  controllers: [PilotController, DocumentsController, TransferController],
+  controllers: [
+    PilotController,
+    DocumentsController,
+    TransferController,
+    BoqController,
+  ],
 })
 class PilotModule {}
 export async function createApplication() {

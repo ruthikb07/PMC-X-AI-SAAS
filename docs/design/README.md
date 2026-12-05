@@ -10,3 +10,5 @@ The desktop overview leads with project-specific assignments, pending reviews an
 | [Android draft](android-draft.png) and [Android approval](android-approved.png) | Native API 36 emulator screenshots, virtual camera image, synthetic project in the local Firebase workflow |
 
 Review on site should cover daylight contrast, large system text, gloves, rotation, keyboard visibility, recognizable project/unit labels and recovery after a denied camera permission. Desktop keyboard and screen-reader acceptance remain open.
+
+The [commercial ledger](web-boq.png) is a running web capture of an immutable BOQ baseline with its recorded quantity, rate and amount.

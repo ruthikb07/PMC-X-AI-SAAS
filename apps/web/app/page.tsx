@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import Drawings from "./drawings";
+import Boq from "./boq";
 import type {
   Workspace,
   Overview,
@@ -115,6 +116,7 @@ const tabs = [
   "Drawings",
   "Project setup",
   "Activity",
+  "Commercial",
 ] as const;
 type Tab = (typeof tabs)[number];
 export default function Home() {
@@ -138,7 +140,11 @@ export default function Home() {
     if (!id) return;
     try {
       const d = await request<Overview>("/v1/projects/" + id);
-      if (gen === generation.current) setData(d);
+      if (gen === generation.current) {
+        setData(d);
+        if (d.role !== "manager")
+          setTab((t) => (t === "Commercial" ? "Overview" : t));
+      }
     } catch (e) {
       if (gen === generation.current) setError((e as Error).message);
     }
@@ -284,16 +290,18 @@ export default function Home() {
         {badge}
         <div className="rail-label">Workspace</div>
         <nav>
-          {tabs.map((t, i) => (
-            <button
-              key={t}
-              aria-current={tab === t ? "page" : undefined}
-              onClick={() => setTab(t)}
-            >
-              <i aria-hidden="true">{["◫", "▤", "▧", "⚙", "◷"][i]}</i>
-              {t}
-            </button>
-          ))}
+          {tabs
+            .filter((t) => t !== "Commercial" || manager)
+            .map((t, i) => (
+              <button
+                key={t}
+                aria-current={tab === t ? "page" : undefined}
+                onClick={() => setTab(t)}
+              >
+                <i aria-hidden="true">{["◫", "▤", "▧", "⚙", "◷", "≣"][i]}</i>
+                {t}
+              </button>
+            ))}
         </nav>
         <div className="profile">
           <strong>{ws.user.name}</strong>
@@ -445,6 +453,9 @@ export default function Home() {
           )}
           {data && tab === "Drawings" && (
             <Drawings key={project} project={project} manager={manager} />
+          )}
+          {data && manager && tab === "Commercial" && (
+            <Boq key={project} project={project} request={request} />
           )}
           {data && tab === "Activity" && (
             <section>

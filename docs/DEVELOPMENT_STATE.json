@@ -1,13 +1,13 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Verify BOQ revision and approval baselines through the local web and Firebase API.",
+  "currentTask": "Deliver validated bulk BOQ import into a new immutable revision.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "Android-to-Edge approval workflow and authorized Firebase Storage retrieval passed.",
+  "lastSuccessfulTestExecution": "API 36 camera-to-web approval passed; 11 database and sync tests passed; Firebase Storage integration passed; Edge commercial and field workflows passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–004; existing PostgreSQL cluster retained",
-  "web": "Verified with Firebase Functions through local web",
+  "migrationStatus": "001–005 applied locally; repeat migration tested on a fresh database.",
+  "web": "Optimized Next production preview verified in Edge against local Firebase, including BOQ historical readback.",
   "android": "Native emulator acceptance passed on API 36 x86_64; physical devices, ARM and signed release pending.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -74,7 +74,9 @@
       "Q22",
       "Q23",
       "Q24",
-      "Q27"
+      "Q27",
+      "E01",
+      "E04"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -90,7 +92,9 @@
     "Q21": "docs/research/PILOT_EVALUATION.md",
     "Q06": "docs/TEST_EVIDENCE.md",
     "Q08": "docs/TEST_EVIDENCE.md",
-    "Q09": "docs/TEST_EVIDENCE.md"
+    "Q09": "docs/TEST_EVIDENCE.md",
+    "E01": "docs/TEST_EVIDENCE.md",
+    "E04": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -100,8 +104,13 @@
     },
     {
       "id": "boq",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement versioned BOQ item quantities, rates and frozen baseline with PostgreSQL and browser tests."
+    },
+    {
+      "id": "boq-import",
+      "status": "actionable",
+      "action": "Implement and test bulk BOQ import, including validation, repeat delivery and rejected rows, before measuring against approved items."
     },
     {
       "id": "ios",
@@ -321,7 +330,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "326191b8ee5b5fec4543fd5d068a93d91582ed1c"
+    "parentAtRender": "cd081205492a1a4fe33dca57f5f3b17ef3193edd"
   },
-  "nextExecutableAction": "Implement versioned BOQ item quantities, rates and frozen baseline with PostgreSQL and browser tests."
+  "nextExecutableAction": "Implement and test bulk BOQ import, including validation, repeat delivery and rejected rows, before measuring against approved items."
 }

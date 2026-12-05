@@ -53,10 +53,10 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | D08 | Planning | Recovery planning | 6 | Not started | Pending implementation |
 | D09 | Planning | Schedule exchange | 6 | Not started | Pending implementation |
 | D10 | Planning | What-if schedule simulation | 6 | Not started | Pending implementation |
-| E01 | Commercial | BOQ | 4 | Not started | Pending implementation |
+| E01 | Commercial | BOQ | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E02 | Commercial | Rate analysis | 4 | Not started | Pending implementation |
 | E03 | Commercial | Cost codes | 4 | Not started | Pending implementation |
-| E04 | Commercial | Estimates | 4 | Not started | Pending implementation |
+| E04 | Commercial | Estimates | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E05 | Commercial | Budgets | 4 | Not started | Pending implementation |
 | E06 | Commercial | Committed costs | 4 | Not started | Pending implementation |
 | E07 | Commercial | Actual expenditure | 4 | Not started | Pending implementation |

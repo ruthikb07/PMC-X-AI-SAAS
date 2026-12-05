@@ -131,9 +131,42 @@ try {
   );
   await button("Activity").click();
   await page.getByText("report approved", { exact: true }).waitFor();
+  await button("Commercial").click();
+  await choose("BOQ currency", "INR");
+  await fill("Item code", "F-01");
+  await fill("Description", "Footing excavation");
+  await fill("Unit", "m³");
+  await fill("Quantity", "1.375");
+  await fill("Unit rate", "100.0400");
+  await button("Save BOQ revision").click();
+  await page
+    .getByText("Recorded total · INR 137.56", { exact: true })
+    .waitFor();
+  await button("Approve baseline").click();
+  await page
+    .getByText("Approved baseline · Revision 1 · INR 137.56", { exact: true })
+    .waitFor();
+  await fill("Quantity", "2");
+  await button("Save BOQ revision").click();
+  await page
+    .getByText("Recorded total · INR 200.08", { exact: true })
+    .waitFor();
+  await page.reload();
+  await button("Commercial").click();
+  await page.getByLabel("BOQ revision", { exact: true }).selectOption("1");
+  await page
+    .getByText("Recorded total · INR 137.56", { exact: true })
+    .waitFor();
+  await page
+    .getByRole("table", { name: "Saved BOQ items" })
+    .getByRole("cell", { name: "137.56", exact: true })
+    .waitFor();
+  assert.equal(await button("Save BOQ revision").count(), 0);
+  await page.setViewportSize({ width: 1440, height: 920 });
+  await page.screenshot({ path: "docs/design/web-boq.png", fullPage: true });
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: web company, project, invitation, assignment, field API submission, browser approval, persisted dashboard, activity and narrow layout.",
+    "PASS: web company, project, invitation, assignment, field API submission, browser approval, persisted dashboard, activity, narrow layout and versioned BOQ baseline.",
   );
 } catch (e) {
   console.log(

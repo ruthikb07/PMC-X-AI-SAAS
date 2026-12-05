@@ -147,3 +147,6 @@ Keep this file concise enough to read at every session. Move long historical ent
 
 ### 2026-12-06 · Android runtime milestone
 Android API 36 x86_64 now passes native sign-in, assigned work, camera, encrypted draft recovery, interrupted submission, explicit retry and approval readback from the manager's browser. Use scripts/start-android.ps1 with the local backend running. The native app needs Metro for the development APK. Gradle release signing now defaults to unsigned and uses only owner-provided release credentials. iOS JS export succeeded; native iPhone/iPad acceptance remains open. See docs/TEST_EVIDENCE.md and the live development state.
+
+### 2026-12-06 · BOQ revisions and baselines
+PostgreSQL migration 005 added append-only BOQ revisions and approval history. The Commercial section supports manager editing, approval, exact decimal line totals and historical readback. Source of truth is still the original PostgreSQL database behind local Firebase Functions. Browser, transactional and isolation evidence is in docs/TEST_EVIDENCE.md. Next commercial work is a validated bulk BOQ import, measurements against approved quantities and reviewed contractor bills. No payment certification or construction approval is delegated to AI.

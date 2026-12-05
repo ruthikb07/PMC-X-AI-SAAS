@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "4",
+          "5",
         );
       },
     );
@@ -72,13 +72,19 @@ test(
       log += x;
     });
     child.stdout!.resume();
-    for (let i = 0; i < 100; i++) {
+    const startupDeadline = Date.now() + 45000;
+    let ready = false;
+    while (Date.now() < startupDeadline) {
       if (child.exitCode !== null) throw Error(log);
       try {
-        if ((await fetch(env.WEB_ORIGIN + "/v1/health")).ok) break;
+        if ((await fetch(env.WEB_ORIGIN + "/v1/health")).ok) {
+          ready = true;
+          break;
+        }
       } catch {}
       await delay(100);
     }
+    assert.ok(ready, "Test API did not reach its database health check.");
     async function call(
       path: string,
       token = "",
@@ -148,6 +154,76 @@ test(
         await call("/v1/join", b.token, { code });
         await call("/v1/join", b.token, { code }, 404);
         await call(base + "/invitations", b.token, { email: c.email }, 403);
+      },
+    );
+    await t.test(
+      "BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope",
+      async () => {
+        const path = base + "/boq";
+        const line = {
+          code: "F-01",
+          description: "Foundation excavation",
+          unit: "m³",
+          quantity: "1.375",
+          rate: "100.0400",
+        };
+        const draft = {
+          operation: randomUUID(),
+          expectedRevision: 0,
+          currency: "INR",
+          items: [line],
+        };
+        await call(path, b.token, undefined, 403);
+        await call(path, c.token, draft, 404);
+        await call(path, a.token, { ...draft, items: [line, line] }, 400);
+        const [first, replay] = await Promise.all([
+          call(path, a.token, draft),
+          call(path, a.token, draft),
+        ]);
+        assert.deepEqual(first, replay);
+        assert.equal(
+          (await call(path + "/1", a.token)).items[0].amount,
+          "137.56",
+        );
+        await call(
+          path,
+          a.token,
+          { ...draft, items: [{ ...line, rate: "0" }] },
+          409,
+        );
+        await call(path + "/1/approve", b.token, {}, 403);
+        await call(path + "/1/approve", a.token, {});
+        await call(path + "/1/approve", a.token, {});
+        const next = {
+          ...draft,
+          expectedRevision: 1,
+          operation: randomUUID(),
+          items: [{ ...line, quantity: "2.000" }],
+        };
+        await call(path, a.token, { ...next, currency: "USD" }, 409);
+        await call(path, a.token, next);
+        await call(path, a.token, { ...next, operation: randomUUID() }, 409);
+        const [current, baseline] = await call(path, a.token);
+        assert.equal(current.total, "200.08");
+        assert.equal(current.approved_by, null);
+        assert.equal(baseline.total, "137.56");
+        assert.equal(baseline.approved_by, a.id);
+        assert.equal(
+          (await call(path + "/1", a.token)).items[0].quantity,
+          "1.375",
+        );
+        await assert.rejects(
+          db.query("UPDATE boq_versions SET total=0 WHERE id=$1", [first.id]),
+        );
+        await assert.rejects(
+          db.query("DELETE FROM boq_approvals WHERE project_id=$1", [p]),
+        );
+        assert.equal(
+          (await call(base, a.token)).audit.filter(
+            (e: { action: string }) => e.action === "boq.approved",
+          ).length,
+          1,
+        );
       },
     );
     const location_id = (

@@ -10,3 +10,6 @@ The controller now recovers the live Git revision, records actionable/blocked wo
 
 ## 2026-12-06 · Native Android field acceptance
 Reproduced a missing libcrypto.so in the first installed APK and a field navigation tab obscured by the Android system bar. Added deterministic native packaging, dynamic safe-area insets and a local launcher. CMake object path limit 230 allowed the Windows build in this repository. Ran the complete camera, draft recovery, interrupted delivery, web review and audit scenario on the local Firebase service. The Android emulator and iOS JS evidence are in TEST_EVIDENCE.md.
+
+## 2026-12-06 · BOQ baseline
+Implemented authorized immutable revisions, conflict handling, financial arithmetic and a manager approval workflow. Ran the commercial browser workflow and regression suite, verified tenant boundaries, and preserved the earlier approved total across a revised estimate. Added the new tables to the recovery verification manifest. The captured baseline uses isolated synthetic QA records. Local Firebase remains the selected environment.

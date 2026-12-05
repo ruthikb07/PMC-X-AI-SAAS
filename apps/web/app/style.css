@@ -410,3 +410,55 @@ code {
     flex-wrap: wrap;
   }
 }
+
+.boq {
+  display: grid;
+  gap: 1.1rem;
+}
+.boq p {
+  margin: 0;
+}
+.boq fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.boq form > fieldset {
+  display: grid;
+  gap: 1rem;
+}
+.boq fieldset fieldset {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  padding: 1rem;
+  border: 1px solid #384852;
+  border-radius: 0.5rem;
+}
+.boq legend {
+  padding: 0 0.4rem;
+  color: #b5c7ca;
+}
+.boq-ledger {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.boq-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.boq-ledger th,
+.boq-ledger td {
+  padding: 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid #384852;
+}
+.boq-ledger th {
+  color: #b5c7ca;
+  font-size: 0.85rem;
+}
+.boq-ledger :is(th, td):nth-child(n + 4) {
+  text-align: right;
+}
