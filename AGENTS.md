@@ -172,3 +172,7 @@ Manager-only revisioned contractor profiles are verified through Edge and Postgr
 ### 2026-12-06 · Issued work orders
 
 Migration 008 connects a contractor profile revision, work package and approved BOQ to frozen order lines. Managers review a recorded draft before issuing a commitment. Two real manager sessions competing for an insufficient BOQ balance produced one issue and one conflict. Negotiated prices and contractor identity survived later revisions. The web workflow passed against local Firebase and PostgreSQL. Next implement contractor running-account bills against issued quantities and approved measurement evidence. [Acceptance evidence](docs/TEST_EVIDENCE.md).
+
+### 2026-12-06 · Owner-managed reviewers
+
+Migration 009 adds owner-controlled appointments and revocation of project managers. The commercial concurrency suite uses real invitation redemption for both managers. The open web client discards protected project data after confirmed access loss. Evidence and native verification are tracked in [test evidence](docs/TEST_EVIDENCE.md). Contractor billing can now use a separate authorized human reviewer through the normal application.

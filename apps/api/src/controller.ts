@@ -17,7 +17,13 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { sql } from "drizzle-orm";
 import { insertTask } from "./transfer.ts";
 import { pool } from "./config.ts";
-import { identity, projectAccess, audit, transaction } from "./access.ts";
+import {
+  identity,
+  projectAccess,
+  audit,
+  transaction,
+  lockMembership,
+} from "./access.ts";
 import * as input from "../../../packages/contracts/input.ts";
 import { readPhoto, saveDrawing } from "./storage.ts";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -98,32 +104,68 @@ export class PilotController {
     @Body() b: unknown,
   ) {
     const u = await identity(req),
-      { email } = input.invite.parse(b);
+      { email, role } = input.invite.parse(b);
     return transaction(async (db) => {
+      await lockMembership(db, p);
       const ac = await projectAccess(db, p, u.id, true),
         code = randomBytes(32).toString("base64url");
-      await db.query(
-        "INSERT INTO invitations(digest,project_id,email) VALUES($1,$2,$3)",
-        [digest(code), p, email],
+      if (role === "manager" && ac.owner_id !== u.id)
+        throw new ForbiddenException(
+          "Only the company owner may appoint project managers.",
+        );
+      const { id } = (
+        await db.query(
+          "INSERT INTO invitations(digest,project_id,email,role,issuer) VALUES($1,$2,$3,$4,$5) RETURNING id",
+          [digest(code), p, email, role, u.id],
+        )
+      ).rows[0];
+      await audit(db, ac.company_id, p, u.id, role + ".invited", id);
+      return { code, id };
+    });
+  }
+  @Post("projects/:p/invitations/:id/cancel") async cancelInvitation(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("id") value: string,
+  ) {
+    const u = await identity(req),
+      id = input.id.parse(value);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, u.id, true);
+      const invitation = await db.query(
+        "UPDATE invitations SET cancelled_at=now() WHERE project_id=$1 AND id=$2 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() AND (role='engineer' OR $3) RETURNING id",
+        [p, id, ac.owner_id === u.id],
       );
-      await audit(db, ac.company_id, p, u.id, "engineer.invited", p);
-      return { code };
+      if (!invitation.rowCount)
+        throw new NotFoundException("Pending invitation unavailable.");
+      await audit(db, ac.company_id, p, u.id, "invitation.cancelled", id);
+      return { id };
     });
   }
   @Post("join") async join(@Req() req: IncomingMessage, @Body() b: unknown) {
     const u = await identity(req),
       { code } = input.redeem.parse(b);
     return transaction(async (db) => {
+      const key = digest(code);
+      const pending = (
+        await db.query(
+          "SELECT project_id FROM invitations WHERE digest=$1 AND email=$2",
+          [key, u.email.toLowerCase()],
+        )
+      ).rows[0];
+      if (!pending) throw new NotFoundException("Invitation unavailable.");
+      await lockMembership(db, pending.project_id);
       const i = (
         await db.query(
-          "UPDATE invitations SET redeemed_at=now() WHERE digest=$1 AND email=$2 AND redeemed_at IS NULL AND expires_at>now() RETURNING project_id",
-          [digest(code), u.email.toLowerCase()],
+          "UPDATE invitations SET redeemed_at=now() WHERE digest=$1 AND email=$2 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() RETURNING project_id,role,id",
+          [key, u.email.toLowerCase()],
         )
       ).rows[0];
       if (!i) throw new NotFoundException("Invitation unavailable.");
       await db.query(
-        "INSERT INTO members VALUES($1,$2,'engineer') ON CONFLICT(project_id,user_id) DO UPDATE SET revoked_at=NULL",
-        [i.project_id, u.id],
+        "INSERT INTO members(project_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(project_id,user_id) DO UPDATE SET revoked_at=NULL,role=CASE WHEN members.revoked_at IS NULL AND members.role='manager' THEN 'manager' ELSE excluded.role END",
+        [i.project_id, u.id, i.role],
       );
       const ac = await projectAccess(db, i.project_id, u.id);
       await audit(
@@ -132,7 +174,9 @@ export class PilotController {
         i.project_id,
         u.id,
         "invitation.accepted",
-        i.project_id,
+        i.id,
+        1,
+        { role: ac.role },
       );
       return { id: i.project_id };
     });
@@ -356,11 +400,19 @@ export class PilotController {
       );
       return {
         role: ac.role,
+        companyOwner: ac.owner_id === u.id,
+        pendingInvitations: manager
+          ? await rows(
+              "SELECT id,email,role FROM invitations WHERE project_id=$1 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() AND (role='engineer' OR $2) ORDER BY expires_at,id",
+              [p, ac.owner_id === u.id],
+            )
+          : [],
         tasks,
         reports,
         members: manager
           ? await rows(
-              'SELECT u.id,u.name,m.role FROM members m JOIN "user" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.revoked_at IS NULL ORDER BY u.name',
+              'SELECT u.id,u.name,m.role,u.id=$2 AS owner FROM members m JOIN "user" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.revoked_at IS NULL ORDER BY u.name',
+              [p, ac.owner_id],
             )
           : [],
         locations: await rows(

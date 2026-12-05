@@ -46,7 +46,7 @@ try {
   await choose("Company", "Field Trial Construction");
   await fill("Project name", "Harbour Works");
   await button("Create project").click();
-  await fill("Engineer email", engineer);
+  await fill("Invitee email", engineer);
   await button("Create invitation").click();
   const code = await page.locator("code").textContent();
   async function field(path, body, token) {
@@ -322,9 +322,61 @@ try {
     path: "docs/design/web-work-order.png",
     fullPage: true,
   });
+  await button("Project setup").click();
+  await fill("Invitee email", engineer);
+  await choose("Project role", "Project manager");
+  await button("Create invitation").click();
+  const managerCode = await page.locator("code").textContent();
+  const reviewer = await browser.newPage();
+  try {
+    await reviewer.goto(origin);
+    await reviewer.getByLabel("Email", { exact: true }).fill(engineer);
+    await reviewer
+      .getByLabel("Password", { exact: true })
+      .fill(engineerPassword);
+    await reviewer
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
+    await reviewer
+      .getByRole("button", { name: "Project setup", exact: true })
+      .click();
+    await reviewer
+      .getByLabel("Invitation code", { exact: true })
+      .fill(managerCode);
+    await reviewer
+      .getByRole("button", { name: "Accept invitation", exact: true })
+      .click();
+    await reviewer
+      .getByRole("button", { name: "Work orders", exact: true })
+      .click();
+    await reviewer.getByText("INR 107.02 committed", { exact: true }).waitFor();
+    await button("Refresh members").click();
+    await page.getByText("Ravi Kumar · manager", { exact: true }).waitFor();
+    const access = page.locator("details").filter({
+      has: page.getByText("Manage access for Ravi Kumar", { exact: true }),
+    });
+    await access.locator("summary").click();
+    await access
+      .getByRole("button", { name: "Revoke project access", exact: true })
+      .click();
+    await page
+      .getByText("Ravi Kumar · manager", { exact: true })
+      .waitFor({ state: "detached" });
+    await reviewer.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await reviewer
+      .getByRole("alert")
+      .filter({ hasText: "Project unavailable" })
+      .waitFor();
+    assert.equal(
+      await reviewer.getByText("INR 107.02 committed", { exact: true }).count(),
+      0,
+    );
+  } finally {
+    await reviewer.close();
+  }
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: field reporting, BOQ import, measurement review, contractor history and issued work order with persistent committed cost.",
+    "PASS: field reporting, BOQ import, measurement review, contractor history, issued commitments and live project manager invitation and revocation.",
   );
 } catch (e) {
   console.log(

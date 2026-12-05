@@ -7,3 +7,5 @@ Android signed-in field reporting is verified on the API 36 x86_64 emulator; phy
 The Android emulator passed offline measurement and independent review. The web contractor directory passed creation, inactivation and historical readback. The local recovery drill verified 25 tables and 17 evidence objects on a restored database.
 
 Local web/API acceptance covers work-order drafting, issuance and withdrawal. Commitment totals currently cover issued contractor work orders. Procurement commitments, variations, RA bills, payment certification and actual disbursements remain open.
+
+Owner-controlled manager appointment and revocation passed through the API, Edge and Android emulator. A revoked Android user returned to sign-in on synchronization and remained signed out after relaunch.

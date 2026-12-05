@@ -31,3 +31,7 @@ Migration 007 records a permanent project contractor code and append-only profil
 ## 2026-12-06 · Contractor work orders
 
 Implemented a manager work-order register, multi-line drafts, negotiated rates, explicit issue and withdrawal. Only issue reserves approved quantities and records a commitment. The historical ledger keeps the original BOQ revision, contractor profile, price and quantity. Drafts and decisions are retry-safe. The transactional competition test and the browser walkthrough passed. Project export and automatic recovery-table discovery cover the new tables.
+
+## 2026-12-06 · Manager appointments for independent reviews
+
+Company owners can invite a second project manager, inspect outstanding invitations, cancel codes and remove access. The web and API tests exercised independent accounts. Commercial concurrency tests now appoint the second manager through the same user-facing flow. Updated the web client to discard the selected project after confirmed access loss. The mobile workspace reconciles reduced roles when back online.

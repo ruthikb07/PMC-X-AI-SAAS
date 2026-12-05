@@ -7,6 +7,7 @@ const amount = z
   .refine((v) => Number(v) > 0);
 export const named = z.strictObject({ name });
 export const invite = z.strictObject({
+  role: z.enum(["engineer", "manager"]).default("engineer"),
   email: z
     .email()
     .max(254)

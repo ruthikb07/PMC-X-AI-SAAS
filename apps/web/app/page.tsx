@@ -175,10 +175,37 @@ export default function Home() {
       .finally(() => setBusy(false));
   }, []);
   const base = "/v1/projects/" + project;
+  function accessError(id: string, e: unknown) {
+    if (selected.current !== id) return;
+    const status = (e as { status?: number }).status;
+    if (status === 401 || status === 403 || status === 404) {
+      ++generation.current;
+      selected.current = "";
+      setProject("");
+      setData(null);
+      setCode("");
+      setTab("Overview");
+      if (status === 401) setWs(null);
+      else
+        setWs(
+          (previous) =>
+            previous && {
+              ...previous,
+              projects: previous.projects.filter((p) => p.id !== id),
+            },
+        );
+    }
+    setError((e as Error).message);
+  }
   async function refresh() {
     const id = project;
-    const d = await request<Overview>(base);
-    if (selected.current === id) setData(d);
+    try {
+      const d = await request<Overview>(base);
+      if (selected.current === id) setData(d);
+    } catch (e) {
+      accessError(id, e);
+      throw e;
+    }
   }
   async function post(path: string, body: unknown) {
     await request(base + path, body);
@@ -192,7 +219,7 @@ export default function Home() {
         const d = await request<Overview>("/v1/projects/" + project);
         if (active && selected.current === project) setData(d);
       } catch (e) {
-        if (active) setError((e as Error).message);
+        if (active) accessError(project, e);
       }
     };
     const timer = setInterval(update, 30000);
@@ -552,7 +579,7 @@ export default function Home() {
                 <>
                   <section>
                     <Entry
-                      title="Invite site engineer"
+                      title="Invite project member"
                       label="Create invitation"
                       submit={async (v) => {
                         setCode(
@@ -563,17 +590,87 @@ export default function Home() {
                             )
                           ).code,
                         );
+                        await refresh();
                       }}
                     >
-                      <Field name="email" label="Engineer email" type="email" />
+                      <Field name="email" label="Invitee email" type="email" />
+                      {data.companyOwner && (
+                        <label>
+                          Project role
+                          <select
+                            name="role"
+                            aria-label="Project role"
+                            defaultValue="engineer"
+                          >
+                            <option value="engineer">Site engineer</option>
+                            <option value="manager">Project manager</option>
+                          </select>
+                        </label>
+                      )}
                     </Entry>
                     {code && (
                       <p>
-                        Share privately with the engineer. Expires in 48 hours.
+                        Share privately with the invitee. Expires in 48 hours.
                         <br />
                         <code>{code}</code>
                       </p>
                     )}
+                    {!!data.pendingInvitations?.length && (
+                      <>
+                        <h3>Pending invitations</h3>
+                        {data.pendingInvitations.map((i) => (
+                          <details key={i.id}>
+                            <summary>
+                              {i.email} · {i.role}
+                            </summary>
+                            <Entry
+                              label="Cancel invitation"
+                              submit={async () => {
+                                await post(
+                                  "/invitations/" + i.id + "/cancel",
+                                  {},
+                                );
+                                setCode("");
+                              }}
+                            >
+                              <p>Cancel the invitation for {i.email}.</p>
+                            </Entry>
+                          </details>
+                        ))}
+                      </>
+                    )}
+                    <h3>Project members</h3>
+                    {data.members.map((member) => (
+                      <div key={member.id}>
+                        <p>
+                          {member.name} ·{" "}
+                          {member.owner ? "Company owner" : member.role}
+                        </p>
+                        {!member.owner &&
+                          (data.companyOwner || member.role === "engineer") && (
+                            <details>
+                              <summary>Manage access for {member.name}</summary>
+                              <Entry
+                                label="Revoke project access"
+                                submit={async () => {
+                                  await post(
+                                    "/members/" +
+                                      encodeURIComponent(member.id) +
+                                      "/revoke",
+                                    {},
+                                  );
+                                  setCode("");
+                                }}
+                              >
+                                <p>
+                                  Remove {member.name} from this project and
+                                  cancel their outstanding invitations.
+                                </p>
+                              </Entry>
+                            </details>
+                          )}
+                      </div>
+                    ))}
                   </section>
                   <section>
                     <h3>Project records</h3>

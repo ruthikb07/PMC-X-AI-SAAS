@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "8",
+          "9",
         );
       },
     );
@@ -411,10 +411,12 @@ test(
         const root = "/v1/projects/" + pid,
           path = root + "/work-orders";
         const manager2 = c; // A second authenticated manager assigned only to this test project.
-        await db.query(
-          "INSERT INTO members(project_id,user_id,role) VALUES($1,$2,'manager')",
-          [pid, manager2.id],
-        );
+        const invitation = await call(root + "/invitations", a.token, {
+          role: "manager",
+          email: manager2.email,
+        });
+        await call("/v1/join", manager2.token, { code: invitation.code });
+        assert.equal((await call(root, manager2.token)).role, "manager");
         const pkg = (
           await call(root + "/dimensions/packages", a.token, {
             name: "Substructure",
@@ -952,6 +954,48 @@ test(
           404,
         );
         assert.equal((await call("/v1/workspace", b.token)).projects.length, 0);
+      },
+    );
+    await t.test(
+      "owner controls privileged invitations, cancellation and revocation on live sessions",
+      async () => {
+        const invite = base + "/invitations";
+        const privileged = { email: b.email, role: "manager" };
+        const cancelled = await call(invite, a.token, privileged);
+        await call("/v1/join", c.token, { code: cancelled.code }, 404);
+        const pending = (await call(base, a.token)).pendingInvitations.find(
+          (i: { id: string }) => i.id === cancelled.id,
+        );
+        assert.equal(pending.role, "manager");
+        assert.deepEqual(Object.keys(pending).sort(), ["email", "id", "role"]);
+        await call(invite + "/" + cancelled.id + "/cancel", a.token, {});
+        await call("/v1/join", b.token, { code: cancelled.code }, 404);
+        const granted = await call(invite, a.token, privileged);
+        await call("/v1/join", b.token, { code: granted.code });
+        const elevated = await call(base, b.token);
+        assert.equal(elevated.role, "manager");
+        assert.equal(elevated.companyOwner, false);
+        await call(base + "/boq", b.token);
+        await call(invite, b.token, { email: c.email, role: "manager" }, 403);
+        const future = await call(invite, a.token, privileged);
+        await call(invite + "/" + future.id + "/cancel", b.token, {}, 404);
+        assert.ok(
+          !(await call(base, b.token)).pendingInvitations.some(
+            (i: { id: string }) => i.id === future.id,
+          ),
+        );
+        const issued = await call(invite, b.token, { email: c.email });
+        await call(base + "/members/" + a.id + "/revoke", b.token, {}, 404);
+        await call(base + "/members/" + a.id + "/revoke", a.token, {}, 404);
+        await call(base + "/members/" + b.id + "/revoke", a.token, {});
+        await call(base + "/boq", b.token, undefined, 404);
+        await call("/v1/join", b.token, { code: future.code }, 404);
+        await call("/v1/join", c.token, { code: issued.code }, 404);
+        const restored = await call(invite, a.token, { email: b.email });
+        await call("/v1/join", b.token, { code: restored.code });
+        assert.equal((await call(base, b.token)).role, "engineer");
+        await call(base + "/boq", b.token, undefined, 403);
+        await call(base + "/members/" + b.id + "/revoke", a.token, {});
       },
     );
     await t.test("session revocation denies subsequent requests", async () => {

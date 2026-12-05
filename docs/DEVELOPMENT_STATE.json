@@ -2,13 +2,13 @@
   "currentPhase": "4 · Commercial management",
   "currentTask": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "15 PostgreSQL/sync tests passed. Edge reloaded an issued contractor commitment of INR 107.02 through local Firebase.",
+  "lastSuccessfulTestExecution": "16 PostgreSQL/sync tests passed. Two Edge accounts verified a manager invitation, live work-order access, revocation and removal of the commercial view on focus.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–008 applied locally. All eight migrations ran twice on a fresh test database. Latest recovery drill used 007.",
+  "migrationStatus": "001–009 applied locally and twice to a fresh test database. Latest recovery drill used 007.",
   "web": "Production web build and two-account Edge review passed against local Firebase.",
-  "android": "API 36 x86_64 emulator passed report capture, offline measurement draft recovery, retry, manager approval and encrypted cache cleanup. Physical devices, ARM and signing pending.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
     "Verified": [
@@ -108,7 +108,8 @@
     "H03": "docs/TEST_EVIDENCE.md",
     "H04": "docs/TEST_EVIDENCE.md",
     "E06": "docs/TEST_EVIDENCE.md",
-    "H02": "docs/TEST_EVIDENCE.md"
+    "H02": "docs/TEST_EVIDENCE.md",
+    "A05": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -155,6 +156,11 @@
       "id": "contractor-billing",
       "status": "actionable",
       "action": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review."
+    },
+    {
+      "id": "manager-appointments",
+      "status": "verified",
+      "action": "Allow the company owner to appoint and revoke other project managers for independent reviews."
     }
   ],
   "completedRequirements": [
@@ -369,7 +375,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "eff51c1f719ceeaa7c1703090cd227acc97a9c97"
+    "parentAtRender": "5875c88b7fdec12b11cccfb101d03b82b342bce7"
   },
   "nextExecutableAction": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review."
 }

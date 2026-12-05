@@ -182,5 +182,21 @@ def run():
     ledger,_=request(base+"/measurements",token=manager)
     assert len(ledger["records"])==1 and ledger["records"][0]["status"]=="approved"
     tap("Account");tap("Sign out and clear device data",allow_scroll=True);find("Device data cleared.");find("Field sign in")
-    print("PASS: Android report capture, process-death draft recovery, offline queue, web approval, persistent measurement draft, exactly-once retry and independent native manager approval.")
+    invite,_=request(base+"/invitations",{"email":email,"role":"manager"},manager)
+    enter("Email",email);enter("Password",password);tap("Sign in")
+    tap("Account");enter("Invitation code",invite["code"]);tap("Join project")
+    until=time.monotonic()+30
+    while time.monotonic()<until:
+        view,_=request(base,token=manager)
+        member=next(m for m in view["members"] if m["name"]=="Native QA engineer")
+        if member["role"]=="manager":break
+        time.sleep(.5)
+    assert member["role"]=="manager"
+    tap("Today");tap("Open measurements")
+    find("CON-01 · 1.125 m³ · approved",allow_scroll=True)
+    request(base+"/members/"+member["id"]+"/revoke",{},manager)
+    tap("Today");tap("Retry synchronization",allow_scroll=True)
+    find("Field sign in")
+    adb("shell","am","force-stop",APP);launch();find("Field sign in",timeout=50)
+    print("PASS: Android camera, offline encrypted report and measurement drafts, exactly-once retry, web and native approval, owner manager invitation, live revocation and signed-out relaunch.")
 if __name__=="__main__":run()

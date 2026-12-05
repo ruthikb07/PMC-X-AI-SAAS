@@ -49,3 +49,5 @@ Select an iPhone, then an iPad simulator or device. A simulator on the API host 
 5. Read current and earlier drawing revisions. Revoke membership, reconnect, check denial and cached-data handling. Sign out, switch identity and verify isolation. Record screen reader, rotation, tablet layout and field contrast findings.
 6. After approving a report and a matching BOQ line, record measured work on the engineer's device. Reopen the app offline, recover the draft and queue the entry. Check that the server still has no entry, then restore connectivity and retry. Sign in as a separate manager and review the recorded quantity. Sign out and verify the device confirms local data clearance.
 7. Save native screenshots with platform and build metadata. Android emulator results are in [test evidence](TEST_EVIDENCE.md). Physical-device acceptance, signed release packages, and native iPhone and iPad verification remain open.
+
+The Android acceptance scenario also redeems a manager invitation on-device, revokes that project membership externally, synchronizes and checks that restarting the app leads to sign-in.

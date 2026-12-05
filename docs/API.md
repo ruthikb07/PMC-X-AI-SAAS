@@ -10,13 +10,14 @@ Web uses same-origin HTTP-only session cookies via the Next.js proxy. Native sen
 
 | Method and route | Authorization and body |
 |---|---|
+| POST /v1/projects/{p}/invitations/{id}/cancel | Cancel a pending invitation. Cancelling a manager invitation requires the company owner |
 | GET /v1/health | Database reachability |
 | GET /v1/workspace | Current identity, owned companies and active project memberships |
 | POST /v1/companies | Signed-in user. Supply name. Creates a separate company with the caller as owner |
 | POST /v1/companies/{c}/projects | Company owner. Supply name. Creates project and manager membership atomically |
-| POST /v1/projects/{p}/invitations | Project manager. Supply email. Response contains a private one-time code, valid for 48 hours |
+| POST /v1/projects/{p}/invitations | Supply email and optional role (engineer by default). Project managers may invite engineers. Only the company owner may invite a manager. The response includes the invitation ID and a private one-time code valid for 48 hours |
 | POST /v1/join | Signed-in invitee with matching email and code |
-| POST /v1/projects/{p}/members/{member}/revoke | Manager. Revokes engineer access and outstanding invitations for that address. Retains historical records |
+| POST /v1/projects/{p}/members/{member}/revoke | Managers may revoke engineers. Only the company owner may revoke another manager. Revocation cancels pending invitations issued or received by that member and preserves historical records |
 | POST /v1/projects/{p}/dimensions/locations or /dimensions/packages | Manager. Supply name |
 | POST /v1/projects/{p}/tasks | Manager. Supply name, assignee (user ID), location_id, package_id, planned (decimal string), unit, due (YYYY-MM-DD) |
 | POST /v1/projects/{p}/task-imports | Manager. Supply operation (UUID) and tasks (1–200 task bodies). All rows commit together. Replay with changed input returns 409 |
@@ -54,3 +55,9 @@ A project manager reads `GET /v1/projects/{p}/work-orders` for the order registe
 Post a draft to the collection with operation (UUID), reference, contractor (ID), contractorRevision, package (ID), revision (approved BOQ revision), scope and lines. Each line contains a unique BOQ code, positive quantity (decimal string, up to three places) and negotiated rate (decimal string, up to four places). The API obtains descriptions and units from the approved BOQ and returns the order ID. A changed replay, duplicate reference, stale contractor revision or insufficient approved quantity fails atomically.
 
 Post `{"decision":"issued"}` or `{"decision":"withdrawn","reason":"..."}` to `/{id}/decision` under the collection. A manager reviews a frozen draft and explicitly issues the commitment or withdraws the draft with a reason. Issuance rechecks the current approved BOQ and active contractor under a transaction lock. Drafts do not reserve quantities. Remaining quantity is the current approved quantity less issued quantities for the same project, item code and unit across packages and BOQ revisions. Committed cost is the sum of issued quantities times negotiated rates, rounded to two decimals per line in PostgreSQL. An identical decision by the original actor is retryable. Issued variations, billed costs and payments have separate workflows.
+
+## Project manager appointments
+
+Company owners can choose Project manager when inviting a project member. The email-bound code expires after 48 hours and can be redeemed once. Existing invitations created before migration 009 retain the engineer role. A project manager can invite or remove engineers. The owner can remove a delegated manager. The owner's own membership is protected. Pending invitations are displayed to the roles authorized to cancel them, without the private codes. Revoking a membership also cancels that member's outstanding issued and received invitations. Accepting a later engineer invitation restores only engineer access.
+
+The server serializes membership changes per project and checks membership on each commercial request. The web client rechecks project access on focus and every 30 seconds. On confirmed denial it clears the project data. On native workspace reconciliation the encrypted project cache is cleared for revoked memberships or reduced roles. Offline clients discover server-side changes when connectivity returns.

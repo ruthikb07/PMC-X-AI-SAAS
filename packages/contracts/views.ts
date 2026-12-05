@@ -30,11 +30,17 @@ export type Report = {
 };
 export type Overview = {
   role: "manager" | "engineer";
+  companyOwner: boolean;
+  pendingInvitations: {
+    id: string;
+    email: string;
+    role: "manager" | "engineer";
+  }[];
   tasks: Task[];
   reports: Report[];
   locations: Named[];
   packages: Named[];
-  members: (Named & { role: string })[];
+  members: (Named & { role: string; owner: boolean })[];
   audit: {
     seq: string;
     actor: string;

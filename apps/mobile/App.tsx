@@ -141,9 +141,14 @@ function FieldApp() {
       if (!w) throw e;
     }
     if (fresh && valid(ss)) {
-      const authorized = new Set(fresh.projects.map((p) => p.id));
+      const authorized = new Map(fresh.projects.map((p) => [p.id, p.role]));
       const revoked =
-        w?.projects.filter((previous) => !authorized.has(previous.id)) ?? [];
+        w?.projects.filter(
+          (previous) =>
+            !authorized.has(previous.id) ||
+            (previous.role === "manager" &&
+              authorized.get(previous.id) === "engineer"),
+        ) ?? [];
       try {
         for (const previous of revoked)
           await store.purge(ss.owner, previous.id);

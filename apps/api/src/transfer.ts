@@ -12,7 +12,13 @@ import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import {
+  audit,
+  identity,
+  projectAccess,
+  transaction,
+  lockMembership,
+} from "./access.ts";
 import { task, id } from "../../../packages/contracts/input.ts";
 
 export async function insertTask(
@@ -156,15 +162,18 @@ export class TransferController {
   ) {
     const u = await identity(req);
     return transaction(async (db) => {
+      await lockMembership(db, p);
       const ac = await projectAccess(db, p, u.id, true);
       const changed = await db.query(
-        "UPDATE members SET revoked_at=now() WHERE project_id=$1 AND user_id=$2 AND role='engineer' AND revoked_at IS NULL RETURNING user_id",
-        [p, member],
+        "UPDATE members SET revoked_at=now() WHERE project_id=$1 AND user_id=$2 AND user_id<>$3 AND (role='engineer' OR $4) AND revoked_at IS NULL RETURNING user_id",
+        [p, member, ac.owner_id, ac.owner_id === u.id],
       );
       if (!changed.rowCount)
-        throw new NotFoundException("Active engineer unavailable.");
+        throw new NotFoundException(
+          "Revocable project membership unavailable.",
+        );
       await db.query(
-        'UPDATE invitations SET redeemed_at=now() WHERE project_id=$1 AND email=(SELECT email FROM "user" WHERE id=$2) AND redeemed_at IS NULL',
+        'UPDATE invitations SET cancelled_at=now() WHERE project_id=$1 AND (issuer=$2 OR email=(SELECT email FROM "user" WHERE id=$2)) AND redeemed_at IS NULL AND cancelled_at IS NULL',
         [p, member],
       );
       await audit(db, ac.company_id, p, u.id, "membership.revoked", p, 1, {

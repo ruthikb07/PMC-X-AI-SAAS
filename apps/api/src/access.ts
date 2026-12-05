@@ -45,14 +45,19 @@ export async function projectAccess(
   id.parse(project);
   const row = (
     await db.query(
-      "SELECT p.company_id,m.role FROM projects p JOIN members m ON m.project_id=p.id WHERE p.id=$1 AND m.user_id=$2 AND m.revoked_at IS NULL FOR SHARE OF m",
+      "SELECT p.company_id,m.role,c.owner_id FROM projects p JOIN companies c ON c.id=p.company_id JOIN members m ON m.project_id=p.id WHERE p.id=$1 AND m.user_id=$2 AND m.revoked_at IS NULL FOR SHARE OF m",
       [project, user],
     )
   ).rows[0];
   if (!row) throw new NotFoundException("Project unavailable.");
   if (manager && row.role !== "manager")
     throw new ForbiddenException("Project manager access required.");
-  return row as { company_id: string; role: string };
+  return row as { company_id: string; role: string; owner_id: string };
+}
+export async function lockMembership(db: PoolClient, project: string) {
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,9))", [
+    id.parse(project),
+  ]);
 }
 export async function audit(
   db: PoolClient,

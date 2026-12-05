@@ -8,7 +8,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | A02 | Core SaaS | Multiple projects and portfolios | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A03 | Core SaaS | Secure authentication | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A04 | Core SaaS | User invitations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A05 | Core SaaS | Role permissions | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A05 | Core SaaS | Role permissions | 1 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A06 | Core SaaS | Project authorization | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A07 | Core SaaS | Tenant isolation | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A08 | Core SaaS | Organization settings | 1 | Not started | Pending implementation |
