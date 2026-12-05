@@ -15,6 +15,10 @@ import { z } from "zod";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 
+const percent = z
+  .string()
+  .regex(/^\d{1,3}(\.\d{1,3})?$/)
+  .refine((s) => Number(s) <= 100);
 const terms = z.strictObject({
   operation: z.uuid(),
   reference: z.string().trim().toUpperCase().min(1).max(64),
@@ -23,6 +27,17 @@ const terms = z.strictObject({
   package: z.uuid(),
   revision: z.number().int().positive(),
   scope: z.string().trim().min(1).max(2000),
+  withholding: z
+    .strictObject({
+      retentionPercent: percent,
+      retentionCap: z
+        .string()
+        .regex(/^\d{1,18}(\.\d{1,2})?$/)
+        .optional(),
+      deductionPercent: percent,
+      basis: z.string().trim().min(1).max(1000),
+    })
+    .optional(),
   lines: z
     .array(boqItem.pick({ code: true, quantity: true, rate: true }))
     .min(1)
@@ -103,6 +118,7 @@ export class WorkOrdersController {
       const orders = (
         await db.query(
           `SELECT o.id,o.reference,o.scope,o.boq_revision,b.currency,c.name contractor,o.contractor_revision,
+        o.retention_percent,o.retention_cap,o.deduction_percent,o.deduction_basis,
         pkg.name package,coalesce(d.decision,'draft') status,d.reason,o.recorded_at,d.decided_at,
         sum(l.amount)::text total,jsonb_agg(jsonb_build_object('code',l.code,'description',l.description,'unit',l.unit,
         'quantity',l.quantity::text,'rate',l.rate::text,'amount',l.amount::text) ORDER BY l.code) lines
@@ -156,8 +172,9 @@ export class WorkOrdersController {
       await checkTerms(db, p, v.contractor, v.contractorRevision, v.revision);
       const { id } = (
         await db.query(
-          `INSERT INTO work_orders(project_id,reference,contractor_id,contractor_revision,package_id,boq_revision,scope,actor,operation,fingerprint,line_count)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+          `INSERT INTO work_orders(project_id,reference,contractor_id,contractor_revision,package_id,boq_revision,scope,actor,operation,fingerprint,line_count,
+        retention_percent,retention_cap,deduction_percent,deduction_basis)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
           [
             p,
             v.reference,
@@ -170,6 +187,10 @@ export class WorkOrdersController {
             operation,
             fingerprint,
             v.lines.length,
+            v.withholding?.retentionPercent,
+            v.withholding?.retentionCap,
+            v.withholding?.deductionPercent,
+            v.withholding?.basis,
           ],
         )
       ).rows[0];

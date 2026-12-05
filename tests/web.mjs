@@ -304,6 +304,14 @@ try {
   await page.getByLabel("BOQ item", { exact: true }).selectOption("F-01");
   await fill("Order quantity", "1.125");
   await fill("Contract unit rate (INR)", "95.125");
+  await page.getByLabel("Record contract withholding terms").check();
+  await fill("Retention on gross (%)", "10");
+  await fill("Maximum retained (INR, optional)", "8.00");
+  await fill("Agreed deduction after retention (%)", "2");
+  await fill(
+    "Contract clause and deduction purpose",
+    "Clause 7 · agreed site facilities",
+  );
   await button("Save work order draft").click();
   await page.getByText("WO-001 · draft", { exact: true }).waitFor();
   await page.getByText("No commitments issued.", { exact: true }).waitFor();
@@ -331,6 +339,7 @@ try {
   );
   await fill("Quantity to bill", "1.125");
   await button("Preview bill valuation").click();
+  await page.getByText("Net valuation · INR 97.04", { exact: true }).waitFor();
   await button("Submit bill for review").click();
   await page.getByText("RA-001 · submitted", { exact: true }).waitFor();
   await page
@@ -375,6 +384,10 @@ try {
       .getByRole("button", { name: "Record bill decision", exact: true })
       .click();
     await reviewer.getByText("RA-001 · accepted", { exact: true }).waitFor();
+    await reviewer.getByText("Retention · INR 8.00", { exact: true }).waitFor();
+    await reviewer
+      .getByText("Agreed deduction · INR 1.98", { exact: true })
+      .waitFor();
     await reviewer.reload();
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
@@ -408,6 +421,9 @@ try {
       .getByRole("button", { name: "Record reversal decision", exact: true })
       .click();
     await reviewer.getByText("RA-001 · reversed", { exact: true }).waitFor();
+    await reviewer
+      .getByText("Net reversal · INR -97.04", { exact: true })
+      .waitFor();
     await reviewer.reload();
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })

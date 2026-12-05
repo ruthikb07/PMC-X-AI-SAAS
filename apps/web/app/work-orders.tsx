@@ -19,6 +19,10 @@ type Order = {
   contractor_revision: number;
   package: string;
   scope: string;
+  retention_percent: string | null;
+  retention_cap: string | null;
+  deduction_percent: string | null;
+  deduction_basis: string | null;
   status: "issued" | "draft" | "withdrawn";
   reason: string | null;
   boq_revision: number;
@@ -56,6 +60,7 @@ export default function WorkOrders({
     [notice, setNotice] = useState("");
   const [lines, setLines] = useState([emptyLine()]),
     [editor, setEditor] = useState(false);
+  const [withholding, setWithholding] = useState(false);
   const pending = useRef<{ signature: string; operation: string } | null>(null);
   useEffect(() => {
     let live = true;
@@ -78,6 +83,7 @@ export default function WorkOrders({
       const message = await action();
       setLedger(await request<Ledger>(url));
       setEditor(false);
+      setWithholding(false);
       setLines([emptyLine()]);
       pending.current = null;
       setNotice(message);
@@ -94,7 +100,9 @@ export default function WorkOrders({
   function record(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ledger?.items.length) return;
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const { retention, cap, deduction, basis, ...fields } = Object.fromEntries(
+      new FormData(event.currentTarget),
+    );
     const contractor = ledger.contractors.find(
       (c) => c.id === fields.contractor,
     );
@@ -104,6 +112,14 @@ export default function WorkOrders({
       contractorRevision: contractor.revision,
       revision: ledger.items[0].revision,
       lines,
+      ...(withholding && {
+        withholding: {
+          retentionPercent: retention,
+          ...(cap && { retentionCap: cap }),
+          deductionPercent: deduction,
+          basis,
+        },
+      }),
     };
     const signature = JSON.stringify(data);
     if (pending.current?.signature !== signature)
@@ -214,6 +230,49 @@ export default function WorkOrders({
                   Scope of work
                   <textarea name="scope" required maxLength={2000} />
                 </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={withholding}
+                    onChange={(e) => setWithholding(e.target.checked)}
+                  />
+                  Record contract withholding terms
+                </label>
+                {withholding && (
+                  <fieldset>
+                    <legend>Contract withholding terms</legend>
+                    <label>
+                      Retention on gross (%)
+                      <input
+                        type="number"
+                        name="retention"
+                        min="0"
+                        max="100"
+                        step="0.001"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Maximum retained ({ledger.items[0].currency}, optional)
+                      <input type="number" name="cap" min="0" step="0.01" />
+                    </label>
+                    <label>
+                      Agreed deduction after retention (%)
+                      <input
+                        type="number"
+                        name="deduction"
+                        min="0"
+                        max="100"
+                        step="0.001"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Contract clause and deduction purpose
+                      <input name="basis" maxLength={1000} required />
+                    </label>
+                  </fieldset>
+                )}
                 {lines.map((line, i) => (
                   <fieldset key={i}>
                     <legend>Item {i + 1}</legend>
@@ -298,6 +357,7 @@ export default function WorkOrders({
                   type="button"
                   onClick={() => {
                     setEditor(false);
+                    setWithholding(false);
                     setLines([emptyLine()]);
                   }}
                 >
@@ -317,6 +377,15 @@ export default function WorkOrders({
                 {o.contractor} · {o.package}
               </p>
               <p>{o.scope}</p>
+              {o.retention_percent !== null && (
+                <p>
+                  Retention {o.retention_percent}% of gross
+                  {o.retention_cap !== null &&
+                    " up to " + o.currency + " " + o.retention_cap}
+                  . Agreed deduction {o.deduction_percent}% after retention.{" "}
+                  {o.deduction_basis}
+                </p>
+              )}
               <p>
                 BOQ revision {o.boq_revision} · Contractor revision{" "}
                 {o.contractor_revision}

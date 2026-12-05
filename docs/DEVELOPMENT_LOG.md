@@ -43,3 +43,7 @@ Added immutable contractor bills, explicit measurement allocations, deterministi
 ## 2026-12-06 · Reviewed contractor bill reversals
 
 Managers can request, decline and independently approve a reversal. Corrected evidence can be revalued against the released work-order balance. The original bill, reasons and reviews remain accessible. The recovery drill now compares effective order valuations as well as immutable records and file digests.
+
+## 2026-12-06 · Contract withholding on measured bills
+
+Implemented optional work-order percentage schedules, a currency cap on retention, a clause reference and cumulative net valuation. Independent reviewers see the terms and all amounts. Full reversal releases the associated withholding and net valuation. Existing orders keep their original gross-only interpretation.

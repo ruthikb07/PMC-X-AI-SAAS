@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "11",
+          "12",
         );
       },
     );
@@ -836,6 +836,58 @@ test(
         );
       },
     );
+    await t.test(
+      "contract schedules distinguish missing terms, retain precise cumulative cents and respect caps",
+      async () => {
+        const quote = async (
+          rates: Record<string, string>,
+          before: string,
+          current: string,
+        ) =>
+          (
+            await db.query(
+              "SELECT * FROM contract_withholdings_v1(jsonb_populate_record(NULL::work_orders,$1),$2,$3)",
+              [JSON.stringify(rates), before, current],
+            )
+          ).rows[0];
+        assert.deepEqual(await quote({}, "0", "100.00"), {
+          retained: null,
+          deducted: null,
+          net: null,
+        });
+        assert.deepEqual(
+          await quote(
+            { retention_percent: "0", deduction_percent: "0" },
+            "0",
+            "100.00",
+          ),
+          { retained: "0.00", deducted: "0.00", net: "100.00" },
+        );
+        const terms = { retention_percent: "50", deduction_percent: "50" };
+        assert.deepEqual(await quote(terms, "0.00", "0.01"), {
+          retained: "0.01",
+          deducted: "0.00",
+          net: "0.00",
+        });
+        assert.deepEqual(await quote(terms, "0.01", "0.01"), {
+          retained: "0.00",
+          deducted: "0.01",
+          net: "0.00",
+        });
+        assert.deepEqual(
+          await quote({ ...terms, retention_cap: "0.00" }, "0.00", "0.02"),
+          { retained: "0.00", deducted: "0.01", net: "0.01" },
+        );
+        assert.deepEqual(
+          await quote(
+            { retention_percent: "100", deduction_percent: "100" },
+            "0",
+            "9007199254740993.49",
+          ),
+          { retained: "9007199254740993.49", deducted: "0.00", net: "0.00" },
+        );
+      },
+    );
     let pendingBill: string;
     await t.test(
       "RA bills value approved allocations at issued rates and require independent review",
@@ -858,8 +910,23 @@ test(
           package: package_id,
           revision: 4,
           scope: "Envelope installation",
+          withholding: {
+            retentionPercent: "10",
+            retentionCap: "7.50",
+            deductionPercent: "5",
+            basis: "Clause 4 · shared facilities",
+          },
           lines: [{ code: "ENV", quantity: "1.250", rate: "100.0050" }],
         };
+        await call(
+          orders,
+          a.token,
+          {
+            ...draft,
+            withholding: { ...draft.withholding, retentionPercent: "100.001" },
+          },
+          400,
+        );
         const order = await call(orders, a.token, draft);
         const records = (await call(base + "/measurements", a.token)).records;
         const measurement = records.find(
@@ -993,6 +1060,17 @@ test(
           ["50.00", "50.01", "100.01"],
         );
         assert.equal(latest.allocations[0].measurement, measurement);
+        assert.deepEqual(
+          [latest.retained, latest.deducted, latest.net],
+          ["2.50", "2.38", "45.13"],
+        );
+        const firstBill = ledger.bills.find(
+          (b: { id: string }) => b.id === one.id,
+        );
+        assert.deepEqual(
+          [firstBill.retained, firstBill.deducted, firstBill.net],
+          ["5.00", "2.25", "42.75"],
+        );
         assert.equal(
           ledger.evidence.find(
             (row: { order_id: string }) => row.order_id === order.id,
@@ -1201,6 +1279,13 @@ test(
         );
         const available = after.evidence.find(
           (r: { order_id: string }) => r.order_id === latest.order_id,
+        );
+        const effective = after.balances.find(
+          (r: { order_id: string }) => r.order_id === latest.order_id,
+        );
+        assert.deepEqual(
+          [effective.retained, effective.deducted, effective.net],
+          ["0.00", "0.00", "0.00"],
         );
         assert.equal(available.line_remaining, "1.250");
         assert.equal(available.evidence_remaining, "0.125");

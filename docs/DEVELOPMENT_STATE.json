@@ -1,12 +1,12 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Record contract-specific retention and agreed deductions with cumulative rounding and independent review. Preserve gross valuations and distinguish the net amount from disbursement.",
+  "currentTask": "Implement independently reviewed retention releases linked to issued work orders, with contractual evidence, outstanding-balance limits and reconciliation before bill reversals.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "18 PostgreSQL and sync tests passed. Edge verified the original 107.02 bill, its independently approved reversal and zero effective balance after reload. Cold recovery matched 33 tables and 26 evidence objects.",
+  "lastSuccessfulTestExecution": "19 PostgreSQL and sync tests passed. Edge verified independently reviewed 107.02 gross, 8.00 retained, 1.98 deducted and 97.04 net, then reversed both valuations. Firebase drawing recovery passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–011 applied locally and twice on a fresh test database. Cold restore verified with migration 011.",
+  "migrationStatus": "001–012 applied locally and twice on a fresh test database. Latest cold restore matched 33 tables and 26 evidence objects at migration 011.",
   "web": "Production web build and two-account Edge review passed against local Firebase.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
@@ -87,7 +87,8 @@
       "E06",
       "H02",
       "H06",
-      "E16"
+      "E16",
+      "E13"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -117,7 +118,8 @@
     "H05": "docs/TEST_EVIDENCE.md",
     "E11": "docs/TEST_EVIDENCE.md",
     "H06": "docs/TEST_EVIDENCE.md",
-    "E16": "docs/TEST_EVIDENCE.md"
+    "E16": "docs/TEST_EVIDENCE.md",
+    "E13": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -177,8 +179,13 @@
     },
     {
       "id": "retention-deductions",
-      "status": "actionable",
+      "status": "verified",
       "action": "Record contract-specific retention and agreed deductions with cumulative rounding and independent review. Preserve gross valuations and distinguish the net amount from disbursement."
+    },
+    {
+      "id": "retention-release",
+      "status": "actionable",
+      "action": "Implement independently reviewed retention releases linked to issued work orders, with contractual evidence, outstanding-balance limits and reconciliation before bill reversals."
     }
   ],
   "completedRequirements": [
@@ -393,7 +400,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "6da0e019cd953841ba410614992974439f0194e8"
+    "parentAtRender": "df2c86d7525a8ef632698cc79bcc0b6b89efad50"
   },
-  "nextExecutableAction": "Record contract-specific retention and agreed deductions with cumulative rounding and independent review. Preserve gross valuations and distinguish the net amount from disbursement."
+  "nextExecutableAction": "Implement independently reviewed retention releases linked to issued work orders, with contractual evidence, outstanding-balance limits and reconciliation before bill reversals."
 }

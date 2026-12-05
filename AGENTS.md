@@ -184,3 +184,7 @@ Migration 010 records explicit allocations from approved measurements to issued 
 ### 2026-12-06 · Reviewed contractor bill reversals and recovery
 
 Migration 011 supports independent, reasoned reversal of the latest effective bill on an issued order. The browser retained the original bill and both decisions after reload. A cold restore matched 33 tables, 26 evidence files and the effective order balances. Continue with contract-specific retention and agreed deductions. See docs/TEST_EVIDENCE.md.
+
+### 2026-12-06 · Contract retention and agreed deductions
+
+Migration 012 freezes optional withholding terms on a work order. Managers can preview the retention, agreed deduction and net valuation, submit for independent review, and reconcile reversed amounts. Old orders retain gross-only treatment. The Edge and PostgreSQL evidence is in docs/TEST_EVIDENCE.md. The next commercial task is independently reviewed retention release against the outstanding balance.

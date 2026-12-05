@@ -14,7 +14,37 @@ type Source = {
   line_remaining: string;
   report_id: string;
 };
-type Bill = {
+type NetAmounts = {
+  retained: string | null;
+  deducted: string | null;
+  net: string | null;
+};
+function BillWithholding({
+  value,
+  currency,
+}: {
+  value: NetAmounts;
+  currency: string;
+}) {
+  if (value.net === null)
+    return (
+      <p>Gross valuation only. This order has no recorded withholding terms.</p>
+    );
+  return (
+    <div>
+      <p>
+        Retention · {currency} {value.retained}
+      </p>
+      <p>
+        Agreed deduction · {currency} {value.deducted}
+      </p>
+      <p>
+        Net valuation · {currency} {value.net}
+      </p>
+    </div>
+  );
+}
+type Bill = NetAmounts & {
   id: string;
   reference: string;
   order_id: string;
@@ -40,7 +70,11 @@ type Bill = {
   }[];
 };
 type Register = {
-  balances: { order_id: string; gross: string; latest: string | null }[];
+  balances: (NetAmounts & {
+    order_id: string;
+    gross: string;
+    latest: string | null;
+  })[];
   reversals: {
     id: string;
     bill_id: string;
@@ -57,11 +91,19 @@ type Register = {
     reference: string;
     contractor: string;
     currency: string;
+    deduction_basis: string | null;
+    retention_percent: string | null;
+    retention_cap: string | null;
+    deduction_percent: string | null;
   }[];
   evidence: Source[];
   bills: Bill[];
 };
-type Preview = { previous: string; current: string; token: string };
+type Preview = NetAmounts & {
+  previous: string;
+  current: string;
+  token: string;
+};
 
 export default function ContractorBills({
   project,
@@ -242,6 +284,12 @@ export default function ContractorBills({
                       Current gross · {selected.currency} {preview.current}
                     </p>
                   )}
+                  {preview && (
+                    <BillWithholding
+                      value={preview}
+                      currency={selected.currency}
+                    />
+                  )}
                   <button>
                     {preview
                       ? "Submit bill for review"
@@ -323,6 +371,31 @@ export default function ContractorBills({
                   {b.cumulative_gross}
                 </p>
                 <p>
+                  {contract?.deduction_basis && (
+                    <>
+                      Contract terms · {contract.deduction_basis}. Retention{" "}
+                      {contract.retention_percent}% of gross
+                      {contract.retention_cap !== null &&
+                        " capped at " +
+                          contract.currency +
+                          " " +
+                          contract.retention_cap}
+                      . Agreed deduction {contract.deduction_percent}% after
+                      retention.
+                    </>
+                  )}
+                </p>
+                <BillWithholding
+                  value={b}
+                  currency={contract?.currency ?? ""}
+                />
+                {reversed && b.net !== null && (
+                  <p>
+                    Net reversal · {contract?.currency}{" "}
+                    {b.net === "0.00" ? b.net : "-" + b.net}
+                  </p>
+                )}
+                <p>
                   Prepared by {b.preparer}
                   {b.reviewer && " · Reviewed by " + b.reviewer}
                   {b.reason && " · " + b.reason}
@@ -361,7 +434,9 @@ export default function ContractorBills({
                               value="accepted"
                               disabled={b.allocations.some((a) => a.superseded)}
                             >
-                              Accept gross valuation
+                              {b.net === null
+                                ? "Accept gross valuation"
+                                : "Accept gross and net valuation"}
                             </option>
                             <option value="returned">Return bill</option>
                           </select>
@@ -380,6 +455,12 @@ export default function ContractorBills({
                       Effective billed gross on {contract?.reference} ·{" "}
                       {contract?.currency} {balance?.gross}
                     </p>
+                    {balance && balance.net !== null && (
+                      <p>
+                        Effective net valuation on {contract?.reference} ·{" "}
+                        {contract?.currency} {balance.net}
+                      </p>
+                    )}
                     {reversals.map((r) => (
                       <section key={r.id}>
                         <h4>Reversal · {r.status}</h4>

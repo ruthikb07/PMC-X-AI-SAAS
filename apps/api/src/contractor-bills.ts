@@ -130,7 +130,14 @@ export class ContractorBillsController {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       await projectAccess(db, p, user.id, true);
       const value = await valueClaim(db, p, input.order, input.allocations);
+      const amounts = (
+        await db.query(
+          "SELECT w.* FROM work_orders o CROSS JOIN LATERAL contract_withholdings_v1(o,$3,$4) w WHERE o.project_id=$1 AND o.id=$2",
+          [p, input.order, value.history.previous, value.gross],
+        )
+      ).rows[0];
       return {
+        ...amounts,
         previous: value.history.previous,
         current: value.gross,
         token: value.token,
@@ -144,7 +151,7 @@ export class ContractorBillsController {
       await projectAccess(db, p, user.id, true);
       const orders = (
         await db.query(
-          `SELECT o.id,o.reference,c.name contractor,b.currency FROM work_orders o
+          `SELECT o.id,o.reference,c.name contractor,b.currency,o.retention_percent,o.retention_cap,o.deduction_percent,o.deduction_basis FROM work_orders o
         JOIN contractor_revisions c ON (c.project_id,c.contractor_id,c.revision)=(o.project_id,o.contractor_id,o.contractor_revision)
         JOIN boq_versions b ON (b.project_id,b.revision)=(o.project_id,o.boq_revision)
         JOIN work_order_decisions d ON (d.project_id,d.order_id)=(o.project_id,o.id)
@@ -162,16 +169,17 @@ export class ContractorBillsController {
       ).rows;
       const bills = (
         await db.query(
-          `SELECT b.id,b.reference,b.allocation_note,b.order_id,b.previous_gross,b.current_gross,b.cumulative_gross,
+          `SELECT b.id,b.reference,b.allocation_note,b.order_id,b.previous_gross,b.current_gross,b.cumulative_gross,w.retained,w.deducted,w.net,
         b.actor=$2 own,author.name preparer,reviewer.name reviewer,v.reason,coalesce(v.decision,'submitted') status,b.recorded_at,
         jsonb_agg(jsonb_build_object('measurement',m.id,'report',m.report_id,'code',a.code,'quantity',a.quantity::text,
         'unit',m.unit,'rate',a.rate::text,'amount',a.amount::text,'particulars',m.particulars,
         'superseded',EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=m.report_id)) ORDER BY a.code,m.id) allocations
         FROM contractor_bills b JOIN contractor_bill_allocations a ON (a.project_id,a.bill_id)=(b.project_id,b.id)
+        JOIN contractor_bill_withholdings w ON (w.project_id,w.bill_id)=(b.project_id,b.id)
         JOIN measurements m ON (m.project_id,m.id)=(a.project_id,a.measurement_id)
         JOIN "user" author ON author.id=b.actor LEFT JOIN contractor_bill_reviews v ON (v.project_id,v.bill_id)=(b.project_id,b.id)
         LEFT JOIN "user" reviewer ON reviewer.id=v.reviewer WHERE b.project_id=$1
-        GROUP BY b.id,author.name,reviewer.name,v.decision,v.reason ORDER BY b.recorded_at DESC,b.id`,
+        GROUP BY b.id,author.name,reviewer.name,v.decision,v.reason,w.retained,w.deducted,w.net ORDER BY b.recorded_at DESC,b.id`,
           [p, user.id],
         )
       ).rows;
@@ -188,11 +196,13 @@ export class ContractorBillsController {
       ).rows;
       const balances = (
         await db.query(
-          `SELECT o.id order_id,coalesce(sum(b.current_gross) FILTER(WHERE v.bill_id IS NOT NULL),0)::numeric(32,2)::text gross,
+          `WITH effective AS (SELECT o.id order_id,coalesce(sum(b.current_gross) FILTER(WHERE v.bill_id IS NOT NULL),0)::numeric(32,2) gross,
         (array_agg(b.id ORDER BY b.prior_bill_count DESC) FILTER(WHERE v.bill_id IS NOT NULL))[1] latest
         FROM work_orders o JOIN work_order_decisions d ON d.order_id=o.id LEFT JOIN contractor_bills b ON b.order_id=o.id
         LEFT JOIN effective_contractor_bill_reviews v ON v.bill_id=b.id
-        WHERE o.project_id=$1 AND d.decision='issued' GROUP BY o.id`,
+        WHERE o.project_id=$1 AND d.decision='issued' GROUP BY o.id)
+        SELECT e.*,w.* FROM effective e JOIN work_orders o ON o.id=e.order_id
+        CROSS JOIN LATERAL contract_withholdings_v1(o,0,e.gross) w`,
           [p],
         )
       ).rows;

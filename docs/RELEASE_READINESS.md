@@ -13,3 +13,5 @@ Owner-controlled manager appointment and revocation passed through the API, Edge
 Gross running-account valuation is verified on the local web and API. Net payable, retention release, post-acceptance reconciliation, payment authority and payment tracking remain open.
 
 The migration 011 checkpoint verifies independent bill reversals and corrected gross valuations on local PostgreSQL and Edge. The cold restore matched all 33 tables, 26 evidence files and effective billed balances. Contract retention, net amounts, payment authority and disbursement remain open.
+
+Migration 012 adds verified gross-to-net calculations for contracts using percentage retention on gross and an agreed percentage deduction after retention. A local manager can review those figures independently and reverse an accepted valuation. Outstanding retention release, broader contract deduction methods, payment certification and settlement remain open.
