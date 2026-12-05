@@ -25,3 +25,5 @@ Migration 015 verified material requisition submission, independent return and a
 Migration 016 supplier registration, retirement and reactivation passed on web and API. Cold restoration matched 42 tables and 38 local evidence objects, followed by a private Firebase Storage acceptance test. Issued enquiries, supplier quotation comparison and purchase transactions remain pending.
 
 Migration 017 verifies manager-issued enquiries from approved demand, recipient-specific downloads, immutable contact and material revisions, and exact quantities. The next procurement gate covers received quotations and commercial comparison. No order or payment is authorized by RFQ issuance.
+
+Migration 018 verifies local quotation intake, private supporting JPEG/PNG revisions, per-item and total comparison, and historical offers. All prices remain in their quoted currencies and coverage is explicit. Purchase approval, order issue, invoice matching and disbursement remain open.

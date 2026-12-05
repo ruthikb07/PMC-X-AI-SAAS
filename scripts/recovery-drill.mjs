@@ -97,7 +97,16 @@ async function snapshot(connection, files) {
       ON (v.project_id,v.bill_id)=(b.project_id,b.id) GROUP BY b.project_id,b.order_id ORDER BY b.project_id,b.order_id`)
         ).rows
       : [];
-    return { dir, digests, objects: refs.length, valuations };
+    const offers = digests.supplier_offers
+      ? (
+          await pool.query(`SELECT o.id,o.currency,
+      (sum(l.amount)+o.tax+o.freight)::text total,r.digest evidence_digest
+      FROM supplier_offers o JOIN supplier_offer_lines l ON (l.project_id,l.offer_id)=(o.project_id,o.id)
+      JOIN document_revisions r ON (r.project_id,r.document_id,r.revision)=(o.project_id,o.document_id,o.document_revision)
+      GROUP BY o.id,r.digest ORDER BY o.id`)
+        ).rows
+      : [];
+    return { dir, digests, objects: refs.length, valuations, offers };
   } finally {
     await pool.end();
   }
@@ -132,11 +141,13 @@ try {
   assert.deepEqual(after.digests, before.digests);
   assert.equal(after.objects, before.objects);
   assert.deepEqual(after.valuations, before.valuations);
+  assert.deepEqual(after.offers, before.offers);
   console.log(
     JSON.stringify({
       backup: destination,
       verifiedTables: Object.keys(after.digests).length,
       verifiedObjects: after.objects,
+      verifiedSupplierOfferRevisions: after.offers.length,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,
       events: after.digests.audit.count,

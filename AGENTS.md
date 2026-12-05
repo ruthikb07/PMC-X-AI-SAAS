@@ -208,3 +208,7 @@ Migration 016 adds immutable, project-scoped supplier contact revisions. Manager
 ### 2026-12-06 · Requests for quotation
 
 Migration 017 supports issuing a numbered enquiry to selected suppliers from approved material demand. Quotes can be sought using separately addressed downloads. The API preserved original contact and material revisions after changes. Edge issued and downloaded the enquiry with its exact quantity. The next task is receiving and comparing supplier offers. Firebase remains local.
+
+### 2026-12-06 · Supplier offers and comparison
+
+Migration 018 records immutable supplier offer revisions and private procurement evidence against issued RFQs. Edge verified a full INR offer, a partial USD offer and the original supporting attachment. The database suite passed 25 tests. The next task is a purchase order drafted from a specific offer revision and independently approved before it becomes a commitment.

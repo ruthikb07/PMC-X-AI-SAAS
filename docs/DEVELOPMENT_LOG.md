@@ -69,3 +69,7 @@ Added independent supplier identities and immutable contact revisions. Project m
 ### Migration 017 and procurement enquiries
 
 Added numbered project requests for quotation referencing an approved requisition and immutable supplier revisions. Enquiries preserve requested quantities and delivery need, and have their own response date and instructions. Managers can download an addressed copy for each supplier.
+
+### Migration 018 and supplier quotation comparison
+
+Managers can record and revise a received quotation against an issued enquiry, attach manager-only evidence, and compare the quoted quantities, unit rates, freight, tax and total in each supplier's original currency. Each revision pins its source document. Existing project drawings retain their prior audience. Purchasing approval and order issuance are the next procurement workflow.

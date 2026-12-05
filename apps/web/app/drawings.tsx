@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { readImage } from "./read-image";
 import type { Drawing } from "../../../packages/contracts/views";
 export default function Drawings({
   project,
@@ -29,14 +30,7 @@ export default function Drawings({
       const fields = new FormData(form),
         file = fields.get("file") as File,
         name = String(fields.get("name")).trim();
-      if (!file.size || file.size > 4500000)
-        throw Error("Choose a JPEG or PNG up to 4.5 MB.");
-      const image = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1]);
-        reader.onerror = () => reject(Error("Cannot read file."));
-        reader.readAsDataURL(file);
-      });
+      const image = await readImage(file);
       const expectedRevision = rows.find((r) => r.name === name)?.revision ?? 0;
       const res = await fetch(base, {
         method: "POST",

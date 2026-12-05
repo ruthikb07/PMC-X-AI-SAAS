@@ -16,6 +16,7 @@ import { saveDrawing, readPhoto } from "./storage.ts";
 import { id } from "../../../packages/contracts/input.ts";
 const issue = z.strictObject({
   name: z.string().trim().min(1).max(140),
+  audience: z.enum(["project", "procurement"]).default("project"),
   expectedRevision: z.number().int().nonnegative(),
   image: z
     .string()
@@ -31,7 +32,7 @@ export class DocumentsController {
       await projectAccess(db, p, u.id);
       return (
         await db.query(
-          "SELECT d.id,d.name,r.revision,r.digest,r.issued_at FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 ORDER BY d.name,r.revision DESC",
+          "SELECT d.id,d.name,r.revision,r.digest,r.issued_at FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' ORDER BY d.name,r.revision DESC",
           [p],
         )
       ).rows;
@@ -51,8 +52,8 @@ export class DocumentsController {
       ]);
       const d = (
         await db.query(
-          "INSERT INTO documents(project_id,name) VALUES($1,$2) ON CONFLICT(project_id,name) DO UPDATE SET name=excluded.name RETURNING id",
-          [p, v.name],
+          "INSERT INTO documents(project_id,name,audience) VALUES($1,$2,$3) ON CONFLICT(project_id,name,audience) DO UPDATE SET name=excluded.name RETURNING id",
+          [p, v.name, v.audience],
         )
       ).rows[0];
       const latest = (
@@ -100,11 +101,11 @@ export class DocumentsController {
       .max(2147483647)
       .parse(r);
     const file = await transaction(async (db) => {
-      await projectAccess(db, p, u.id);
+      const ac = await projectAccess(db, p, u.id);
       const row = (
         await db.query(
-          "SELECT object_key,media_type FROM document_revisions WHERE project_id=$1 AND document_id=$2 AND revision=$3",
-          [p, d, revision],
+          "SELECT object_key,media_type FROM document_revisions r JOIN documents d ON d.id=r.document_id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND (d.audience='project' OR $4)",
+          [p, d, revision, ac.role === "manager"],
         )
       ).rows[0];
       if (!row) throw new NotFoundException();

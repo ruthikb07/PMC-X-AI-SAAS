@@ -19,6 +19,7 @@ import { RetentionController } from "./retention.ts";
 import { MaterialsController } from "./materials.ts";
 import { RequisitionsController } from "./requisitions.ts";
 import { QuotationRequestsController } from "./rfqs.ts";
+import { SupplierOffersController } from "./supplier-offers.ts";
 @Catch(ZodError)
 class InvalidInput implements ExceptionFilter {
   catch(e: ZodError, host: ArgumentsHost) {
@@ -49,6 +50,7 @@ class InvalidInput implements ExceptionFilter {
     MaterialsController,
     RequisitionsController,
     QuotationRequestsController,
+    SupplierOffersController,
   ],
 })
 class PilotModule {}

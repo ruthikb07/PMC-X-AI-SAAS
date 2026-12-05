@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState, useRef, type FormEvent } from "react";
+import SupplierOffers from "./supplier-offers";
 type Supplier = { id: string; code: string; name: string; revision: number };
 type Recipient = Supplier & { contact: string };
-type Enquiry = {
+export type Enquiry = {
   id: string;
   number: number;
   request_number: number;
@@ -16,6 +17,7 @@ type Enquiry = {
   issued_at: string;
   recipients: Recipient[];
   lines: {
+    id: string;
     code: string;
     name: string;
     specification: string;
@@ -35,7 +37,7 @@ type Register = {
   }[];
   issued: Enquiry[];
 };
-type Request = <T>(url: string, body?: unknown) => Promise<T>;
+export type Request = <T>(url: string, body?: unknown) => Promise<T>;
 function download(e: Enquiry, r: Recipient, projectName: string) {
   const content = [
     projectName,
@@ -257,6 +259,11 @@ export default function QuotationRequests({
                   </button>
                 </div>
               ))}
+              <SupplierOffers
+                base={"/v1/projects/" + project}
+                enquiry={e}
+                request={request}
+              />
             </article>
           ))}
         </>

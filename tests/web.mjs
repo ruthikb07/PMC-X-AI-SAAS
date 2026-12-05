@@ -321,6 +321,12 @@ try {
   await page.getByLabel("Supplier status").selectOption("active");
   await button("Save supplier profile").click();
   await page.getByText("Recorded revision 3.", { exact: true }).waitFor();
+  await button("New supplier").click();
+  await fill("Supplier code", "SUP-02");
+  await fill("Supplier name", "Union Cement");
+  await fill("Supply category", "Cement");
+  await button("Save supplier profile").click();
+  await page.getByText("Recorded revision 1.", { exact: true }).waitFor();
   await button("Work orders").click();
   await button("Materials").click();
   await button("Register material").click();
@@ -504,6 +510,7 @@ try {
       "State freight and delivery lead time.",
     );
     await page.getByLabel("SUP-01 · Coastal Supply").check();
+    await page.getByLabel(/SUP-02.*Union Cement/).check();
     await button("Issue request for quotation").click();
     await page.getByText("Issued RFQ-1.", { exact: true }).waitFor();
     await page.reload();
@@ -523,12 +530,122 @@ try {
       terms.includes("Harbour Works") &&
         terms.includes("50 kg sealed bag") &&
         terms.includes("20.000 bag") &&
-        terms.includes("Coastal Supply"),
+        terms.includes("Coastal Supply") &&
+        !terms.includes("Union Cement"),
     );
     await page.screenshot({
       path: "docs/design/web-quotation-request.png",
       fullPage: true,
     });
+    await button("Open quotation comparison").click();
+    await page
+      .getByRole("row")
+      .filter({ hasText: "Union Cement" })
+      .getByText("Awaiting quotation")
+      .waitFor();
+    await page
+      .getByText("Attach a supplier quotation", { exact: true })
+      .click();
+    await fill("Quotation document name", "Coastal RFQ response");
+    await page.getByLabel("Quotation image (JPEG or PNG)").setInputFiles({
+      name: "supplier.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(imageFixture("png", 90), "base64"),
+    });
+    await button("Save quotation evidence").click();
+    await page
+      .getByText("Private quotation evidence saved.", { exact: true })
+      .waitFor();
+    await button("Record offer for SUP-01").click();
+    await fill("Supplier quotation reference", "CS-12");
+    await choose("Quote currency", "INR");
+    await fill("Offer valid until", quotationDate);
+    await page
+      .getByLabel("Quoted evidence")
+      .selectOption({ label: "Coastal RFQ response \u00b7 Revision 1" });
+    await fill("Offered quantity for CEM-53", "15.5");
+    await fill("Unit rate for CEM-53", "299.125");
+    await fill("Quoted freight", "50");
+    await fill("Quoted tax amount", "15.25");
+    await fill(
+      "Delivery and payment terms",
+      "Delivery in two days. Payment in thirty days.",
+    );
+    await button("Save supplier quotation").click();
+    await page
+      .getByText("Recorded quotation revision 1.", { exact: true })
+      .waitFor();
+    const comparison = page.getByRole("table", { name: "Supplier comparison" });
+    await comparison.getByText("Partial demand", { exact: true }).waitFor();
+    await button("Revise offer for SUP-01").click();
+    await fill("Offered quantity for CEM-53", "20");
+    await page
+      .getByLabel("Quoted evidence")
+      .selectOption({ label: "Coastal RFQ response \u00b7 Revision 1" });
+    await button("Save supplier quotation").click();
+    await page
+      .getByText("Recorded quotation revision 2.", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Enquiries").click();
+    await button("Open quotation comparison").click();
+    await comparison.getByText("Full demand", { exact: true }).waitFor();
+    await comparison.getByText("INR 6047.75", { exact: true }).waitFor();
+    await page
+      .getByText("Coastal Supply \u00b7 CS-12 \u00b7 Revision 1", {
+        exact: true,
+      })
+      .click();
+    const attachment = await page
+      .getByRole("link", { name: "Coastal RFQ response \u00b7 Revision 1" })
+      .getAttribute("href");
+    const sourceCopy = await page.request.get(new URL(attachment, origin).href);
+    assert.equal(sourceCopy.status(), 200);
+    assert.equal(
+      (await sourceCopy.body()).toString("base64"),
+      imageFixture("png", 90),
+    );
+    await page
+      .getByText("Attach a supplier quotation", { exact: true })
+      .click();
+    await fill("Quotation document name", "Union supplier response");
+    await page.getByLabel("Quotation image (JPEG or PNG)").setInputFiles({
+      name: "union.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(imageFixture("png", 91), "base64"),
+    });
+    await button("Save quotation evidence").click();
+    await page
+      .getByText("Private quotation evidence saved.", { exact: true })
+      .waitFor();
+    await button("Record offer for SUP-02").click();
+    await fill("Supplier quotation reference", "UN-3");
+    await choose("Quote currency", "USD");
+    await fill("Offer valid until", quotationDate);
+    await page
+      .getByLabel("Quoted evidence")
+      .selectOption({ label: "Union supplier response \u00b7 Revision 1" });
+    await fill("Offered quantity for CEM-53", "8");
+    await fill("Unit rate for CEM-53", "4.50");
+    await fill("Delivery and payment terms", "Ex stock; payment on delivery.");
+    await button("Save supplier quotation").click();
+    await page
+      .getByText("Recorded quotation revision 1.", { exact: true })
+      .waitFor();
+    await comparison
+      .getByRole("row")
+      .filter({ hasText: "Union Cement" })
+      .getByText("Partial demand")
+      .waitFor();
+    const itemComparison = page.getByRole("table", {
+      name: "Quoted items by supplier",
+    });
+    await itemComparison.getByText("8.000 bag at USD 4.5000").waitFor();
+    await itemComparison.getByText("20.000 bag at INR 299.1250").waitFor();
+    await page
+      .getByRole("table", { name: "Supplier comparison" })
+      .scrollIntoViewIfNeeded();
+    await page.screenshot({ path: "docs/design/web-supplier-offers.png" });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

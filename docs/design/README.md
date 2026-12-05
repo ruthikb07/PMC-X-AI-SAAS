@@ -42,3 +42,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Project supplier directory](web-suppliers.png) shows an inactive supplier and both dated revisions after reload.
 
 [Issued procurement enquiry](web-quotation-request.png) shows the approved material and a supplier-addressed download.
+
+[Supplier comparison](web-supplier-offers.png) shows a full INR offer, a partial USD offer and the previous offer revision with its evidence link.

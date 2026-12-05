@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "17",
+          "18",
         );
       },
     );
@@ -504,7 +504,7 @@ test(
       );
     await t.test(
       "issued quotation freezes approved demand and the selected recipient revisions",
-      async () => {
+      async (enquiryTests) => {
         const root = base + "/rfqs",
           suppliers = base + "/suppliers",
           materialPath = base + "/materials";
@@ -654,6 +654,162 @@ test(
         const exportData = await call(base + "/export", a.token);
         assert.equal(exportData.quotation_requests.length, 1);
         assert.equal(exportData.quotation_recipients.length, 2);
+        await enquiryTests.test(
+          "supplier offers protect evidence, compute comparable quantities and retain response history",
+          async () => {
+            const path = root + "/" + issued.id + "/offers",
+              docs = base + "/documents";
+            const stamp = new Date().toISOString().slice(0, 10);
+            const publicDoc = await call(docs, a.token, {
+              name: "Supplier evidence",
+              image: imageFixture("png", 85),
+              expectedRevision: 0,
+            });
+            const source = await call(docs, a.token, {
+              name: "Supplier evidence",
+              audience: "procurement",
+              image: imageFixture("png", 86),
+              expectedRevision: 0,
+            });
+            assert.notEqual(source.id, publicDoc.id);
+            const fieldDocs = await call(docs, b.token);
+            assert.ok(
+              fieldDocs.some((d: { id: string }) => d.id === publicDoc.id),
+            );
+            assert.ok(
+              !fieldDocs.some((d: { id: string }) => d.id === source.id),
+            );
+            await call(docs + "/" + source.id + "/1", b.token, undefined, 404);
+            await call(path, c.token, undefined, 404);
+            await call(path, b.token, undefined, 403);
+            const payload = {
+              supplier: one.id,
+              operation: randomUUID(),
+              expectedRevision: 0,
+              reference: "BARS/15",
+              currency: "INR",
+              receivedOn: stamp,
+              validUntil: "2099-02-01",
+              terms: "Delivery in seven days; thirty days credit",
+              document: source.id,
+              documentRevision: 1,
+              freight: "1.11",
+              tax: "0.25",
+              lines: [{ material: m.id, quantity: "4.125", rate: "2.1250" }],
+            };
+            await call(path, b.token, payload, 403);
+            await call(
+              path,
+              a.token,
+              { ...payload, supplier: randomUUID() },
+              409,
+            );
+            await call(
+              path,
+              a.token,
+              { ...payload, document: publicDoc.id },
+              400,
+            );
+            await call(path, a.token, { ...payload, documentRevision: 7 }, 400);
+            await call(
+              path,
+              a.token,
+              { ...payload, validUntil: "2000-01-01" },
+              400,
+            );
+            await call(
+              path,
+              a.token,
+              {
+                ...payload,
+                lines: [{ ...payload.lines[0], quantity: "12.346" }],
+              },
+              400,
+            );
+            assert.equal((await call(path, a.token)).offers.length, 0);
+            const [created, again] = await Promise.all([
+              call(path, a.token, payload),
+              call(path, a.token, payload),
+            ]);
+            assert.deepEqual(created, again);
+            await call(path, a.token, { ...payload, freight: "1.12" }, 409);
+            await call(
+              path,
+              a.token,
+              { ...payload, operation: randomUUID() },
+              409,
+            );
+            await call(path, a.token, {
+              ...payload,
+              supplier: two.id,
+              operation: randomUUID(),
+              reference: "EU/2",
+              currency: "EUR",
+            });
+            const revised = await call(path, a.token, {
+              ...payload,
+              expectedRevision: 1,
+              operation: randomUUID(),
+              lines: [{ material: m.id, quantity: "12.345", rate: "2.3200" }],
+            });
+            assert.equal(revised.revision, 2);
+            await call(docs, a.token, {
+              name: "Supplier evidence",
+              audience: "procurement",
+              image: imageFixture("png", 87),
+              expectedRevision: 1,
+            });
+            const list = (await call(path, a.token)).offers,
+              history = list.filter(
+                (o: { supplier_id: string }) => o.supplier_id === one.id,
+              );
+            assert.equal(list.length, 3);
+            assert.equal(history[0].reference, "BARS/15");
+            assert.equal(history[0].subtotal, "28.64");
+            assert.equal(history[0].total, "30.00");
+            assert.equal(history[0].complete, true);
+            assert.equal(history[0].document_revision, 1);
+            assert.equal(history[1].subtotal, "8.77");
+            assert.equal(history[1].total, "10.13");
+            assert.equal(history[1].complete, false);
+            assert.equal(
+              list.find(
+                (o: { supplier_id: string }) => o.supplier_id === two.id,
+              ).currency,
+              "EUR",
+            );
+            const bytes = await fetch(
+              env.WEB_ORIGIN + docs + "/" + source.id + "/1",
+              { headers: { Authorization: "Bearer " + a.token } },
+            );
+            assert.equal(
+              Buffer.from(await bytes.arrayBuffer()).toString("base64"),
+              imageFixture("png", 86),
+            );
+            await assert.rejects(
+              db.query("UPDATE supplier_offers SET tax=0 WHERE id=$1", [
+                revised.id,
+              ]),
+            );
+            await assert.rejects(
+              db.query(
+                "INSERT INTO supplier_offer_lines(project_id,offer_id,material_id,quantity,rate) VALUES($1,$2,$3,1,0)",
+                [p, revised.id, m.id],
+              ),
+              /immutable/,
+            );
+            const snapshot = await call(base + "/export", a.token);
+            assert.equal(snapshot.supplier_offers.length, 3);
+            assert.equal(snapshot.supplier_offer_lines.length, 3);
+            assert.equal(
+              snapshot.audit.filter(
+                (v: { action: string }) =>
+                  v.action === "supplier.offer.recorded",
+              ).length,
+              3,
+            );
+          },
+        );
         assert.equal(
           exportData.audit.filter(
             (v: { action: string }) => v.action === "rfq.issued",
@@ -1908,6 +2064,7 @@ test(
             ["Completion record", 1],
             [original.name, 2],
             [original.name, 1],
+            ["Supplier evidence", 1],
           ],
         );
         const url = route + "/" + d.id + "/1";

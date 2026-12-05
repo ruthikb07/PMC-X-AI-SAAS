@@ -1,5 +1,5 @@
 # Next executable action
 
-Record supplier quotation revisions against the issued RFQ, compare all invited responses with quantities, currency, freight, taxes and validity visible, and preserve the evidence for a human purchase decision.
+Draft a purchase order against a specific supplier offer revision. Verify independent approval, current terms, remaining demand, exact committed amounts, idempotent issue and audit before goods receipt.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

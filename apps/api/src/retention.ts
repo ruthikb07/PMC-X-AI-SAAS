@@ -41,7 +41,7 @@ const balances = `SELECT b.id bill,b.reference,o.reference work_order,bo.currenc
 async function eligible(db: PoolClient, p: string, v: Terms) {
   // Issuance locks the document row before adding a revision.
   const doc = await db.query(
-    "SELECT id FROM documents WHERE project_id=$1 AND id=$2 FOR UPDATE",
+    "SELECT id FROM documents WHERE project_id=$1 AND id=$2 AND audience='project' FOR UPDATE",
     [p, v.document],
   );
   if (!doc.rowCount)
@@ -97,7 +97,7 @@ export class RetentionController {
       ).rows;
       const documents = (
         await db.query(
-          "SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 GROUP BY d.id ORDER BY d.name",
+          "SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' GROUP BY d.id ORDER BY d.name",
           [p],
         )
       ).rows;

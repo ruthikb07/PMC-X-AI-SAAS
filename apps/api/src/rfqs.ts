@@ -67,7 +67,7 @@ export class QuotationRequestsController {
         (SELECT jsonb_agg(jsonb_build_object('id',s.id,'code',s.code,'name',r.name,'contact',r.contact_email,'revision',r.revision) ORDER BY s.code)
           FROM quotation_recipients c JOIN suppliers s ON s.id=c.supplier_id JOIN supplier_revisions r
             ON (r.project_id,r.supplier_id,r.revision)=(c.project_id,c.supplier_id,c.supplier_revision) WHERE c.enquiry_id=e.id) recipients,
-        (SELECT jsonb_agg(jsonb_build_object('code',m.code,'name',r.name,'specification',r.specification,'unit',m.unit,
+        (SELECT jsonb_agg(jsonb_build_object('id',m.id,'code',m.code,'name',r.name,'specification',r.specification,'unit',m.unit,
           'revision',r.revision,'quantity',l.quantity::text) ORDER BY m.code) FROM requisition_lines l JOIN materials m ON m.id=l.material_id
           JOIN material_revisions r ON (r.project_id,r.material_id,r.revision)=(l.project_id,l.material_id,l.material_revision)
           WHERE l.requisition_id=e.requisition_id) lines

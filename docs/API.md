@@ -106,3 +106,12 @@ Managers can read and update `/v1/projects/{p}/suppliers` and read `/{id}/histor
 Project managers read and issue enquiries at `/v1/projects/{p}/rfqs`. GET returns eligible approved requisitions, active suppliers and issued enquiries. POST accepts an operation UUID, requisition UUID, closingDate (ISO date), instructions and recipients with supplier UUID and expected revision. Issuance covers every line of the approved requisition. A changed material specification or supplier revision requires refreshing before issue. The closing date must be today or later in UTC. Replaying the same operation, including with a different recipient order, returns the original enquiry number.
 
 The issued record preserves its source requisition, material quantities and specifications, issuer and each recipient's name and contact revision. Managers can download separate text copies addressed to each supplier for controlled distribution. Issuing the internal record sends no messages and creates no commitment.
+
+
+## Supplier offers
+
+Managers can read and POST `/v1/projects/{p}/rfqs/{e}/offers`. Each entry references an invited supplier and a private procurement document revision. POST fields include operation UUID, expectedRevision, supplier UUID, reference, currency, receivedOn (UTC date), validUntil, delivery/payment terms, document UUID and documentRevision, freight and tax amounts, and one or more lines with material UUID, quantity and unit rate. Enter quoted quantities in the issued stock units. A partial offer may omit a line or cover less than the requested quantity.
+
+PostgreSQL rounds each quantity multiplied by its unit rate to two decimal places, then adds the rounded line amounts, quoted freight and quoted tax. The register shows each invited supplier, the latest revision, missing responses, full or partial coverage, expired validity and late receipt. The comparison retains each currency. Offer history keeps the original source document and terms. Procurement decisions, statutory tax calculation, exchange-rate conversion and order issuance are separate operations.
+
+Managers can attach a JPEG or PNG source using the quotation comparison form. The underlying documents POST accepts audience `procurement`. Existing drawings default to `project`. Project drawing lists exclude procurement documents. The API rechecks the project role on each private download.
