@@ -8,9 +8,9 @@ import {
   Image,
   StyleSheet,
   StatusBar,
-  Platform,
   AppState,
 } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import * as Camera from "expo-image-picker";
@@ -110,6 +110,13 @@ const today = () => {
   ].join("-");
 };
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <FieldApp />
+    </SafeAreaProvider>
+  );
+}
+function FieldApp() {
   const [session, setSession] = useState<Session | null>(null),
     current = useRef<Session | null>(null);
   const [ws, setWs] = useState<Workspace | null>(null),
@@ -424,7 +431,7 @@ export default function App() {
     if (online) await sync(session);
   }
   return (
-    <View style={s.outer}>
+    <SafeAreaView style={s.outer}>
       <StatusBar barStyle="light-content" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -699,15 +706,13 @@ export default function App() {
           ))}
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 const s = StyleSheet.create({
   outer: {
     flex: 1,
     backgroundColor: "#0b1116",
-    paddingTop: Platform.OS === "ios" ? 54 : (StatusBar.currentHeight ?? 28),
-    paddingBottom: Platform.OS === "ios" ? 27 : 12,
   },
   body: { padding: 21, gap: 15 },
   brand: { color: "#89e1c2", fontWeight: "700", fontSize: 18 },

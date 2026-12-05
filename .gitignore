@@ -13,3 +13,4 @@ apps/mobile/ios/
 
 *-debug.log
 .firebase/
+__pycache__/

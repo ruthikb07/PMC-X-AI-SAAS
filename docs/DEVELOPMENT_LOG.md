@@ -7,3 +7,6 @@ Recovered the working 03390fa checkpoint. Preserved the v0.2.2 planning document
 Installed the verified project-local Windows toolchain; ADB and the dedicated API 36 AVD are operational. Gradle is building the app with the native modules enabled. A successful SDK install and an OS boot are distinct from application installation and native workflow acceptance.
 
 The controller now recovers the live Git revision, records actionable/blocked work and renders the 203-requirement master index and per-area status. See [test evidence](TEST_EVIDENCE.md) and [next action](NEXT_ACTION.md).
+
+## 2026-12-06 · Native Android field acceptance
+Reproduced a missing libcrypto.so in the first installed APK and a field navigation tab obscured by the Android system bar. Added deterministic native packaging, dynamic safe-area insets and a local launcher. CMake object path limit 230 allowed the Windows build in this repository. Ran the complete camera, draft recovery, interrupted delivery, web review and audit scenario on the local Firebase service. The Android emulator and iOS JS evidence are in TEST_EVIDENCE.md.

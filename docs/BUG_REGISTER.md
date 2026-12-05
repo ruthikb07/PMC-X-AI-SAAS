@@ -4,5 +4,9 @@
 |---|---|---|
 | B01 | Historical pilot sign-in required a trusted Origin on native requests | Fixed at 03390fa; authenticated API regression passed |
 | B02 | Historical web choices had ambiguous accessible names | Fixed at 03390fa; Edge workflow passed |
-| B03 | Expo Android release template uses the debug key without release signing configuration | Open release blocker until signing configuration is hardened and the artifact verified |
+| B03 | Expo Android release template uses the debug key without release signing configuration | Template corrected. Gradle signingReport shows unsigned release. Owner-signed artifacts remain pending. |
 | B04 | Firebase CLI transitive tools have 19 high and 7 moderate advisory entries | Development-only, tracked for patch verification; production-only npm graph returned zero |
+
+| B05 | Android SQLCipher failed to load absent libcrypto.so | Fixed and verified with on-emulator encrypted draft recovery |
+| B06 | Android system navigation overlapped bottom tab hit targets | Fixed with runtime safe-area insets and verified by center taps on the emulator |
+| B07 | Expo SQLCipher native OpenSSL distribution uses the 3.3 line | Local development only. Replace with maintained distribution and verify supported ABIs before release |

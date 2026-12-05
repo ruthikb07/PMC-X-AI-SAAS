@@ -1,15 +1,15 @@
 {
-  "currentPhase": "1/2 · Firebase and Android environment",
-  "currentTask": "Build and exercise a native Android development APK against the local Firebase backend.",
-  "lastSuccessfulBuild": "Next.js production build on 2026-12-06",
-  "lastSuccessfulTestExecution": "Edge field-to-office workflow against Firebase Functions and private storage readback",
+  "currentPhase": "4 · Commercial management",
+  "currentTask": "Verify BOQ revision and approval baselines through the local web and Firebase API.",
+  "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
+  "lastSuccessfulTestExecution": "Android-to-Edge approval workflow and authorized Firebase Storage retrieval passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001–004; existing PostgreSQL cluster retained",
   "web": "Verified with Firebase Functions through local web",
-  "android": "SDK installed; build and emulator acceptance in progress",
-  "ios": "Source and bundles at prior checkpoint; native verification externally blocked",
+  "android": "Native emulator acceptance passed on API 36 x86_64; physical devices, ARM and signed release pending.",
+  "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
     "Verified": [
       "A01",
@@ -26,7 +26,12 @@
       "L03",
       "Q01",
       "Q14",
-      "Q15"
+      "Q15",
+      "Q02",
+      "Q03",
+      "Q06",
+      "Q08",
+      "Q09"
     ],
     "In progress": [
       "A02",
@@ -59,12 +64,7 @@
       "O01",
       "O03",
       "O09",
-      "Q02",
-      "Q03",
-      "Q06",
       "Q07",
-      "Q08",
-      "Q09",
       "Q12",
       "Q13",
       "Q16",
@@ -82,18 +82,21 @@
     ]
   },
   "evidence": {
-    "Q02": "docs/NATIVE.md",
-    "Q03": "docs/NATIVE.md",
+    "Q02": "docs/TEST_EVIDENCE.md",
+    "Q03": "docs/TEST_EVIDENCE.md",
     "Q05": "docs/NATIVE.md",
     "Q14": "tests/firebase.test.ts",
     "Q15": "tests/firebase.test.ts",
-    "Q21": "docs/research/PILOT_EVALUATION.md"
+    "Q21": "docs/research/PILOT_EVALUATION.md",
+    "Q06": "docs/TEST_EVIDENCE.md",
+    "Q08": "docs/TEST_EVIDENCE.md",
+    "Q09": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
       "id": "android",
-      "status": "actionable",
-      "action": "Complete Android APK build, install on the local AVD, and run a native field submission against Firebase."
+      "status": "verified",
+      "action": "Complete the installed Android emulator camera-to-web approval and offline recovery regression."
     },
     {
       "id": "boq",
@@ -120,6 +123,11 @@
     "L02",
     "L03",
     "Q01",
+    "Q02",
+    "Q03",
+    "Q06",
+    "Q08",
+    "Q09",
     "Q14",
     "Q15"
   ],
@@ -288,13 +296,8 @@
     "P17",
     "P18",
     "P19",
-    "Q02",
-    "Q03",
     "Q04",
-    "Q06",
     "Q07",
-    "Q08",
-    "Q09",
     "Q10",
     "Q11",
     "Q12",
@@ -318,7 +321,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "03390fa6afbd7303daaae0372b6d063a03399507"
+    "parentAtRender": "326191b8ee5b5fec4543fd5d068a93d91582ed1c"
   },
-  "nextExecutableAction": "Complete Android APK build, install on the local AVD, and run a native field submission against Firebase."
+  "nextExecutableAction": "Implement versioned BOQ item quantities, rates and frozen baseline with PostgreSQL and browser tests."
 }

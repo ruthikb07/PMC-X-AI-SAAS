@@ -78,6 +78,22 @@ for (const [id, r] of Object.entries(lock.packages)) {
   components.push(component);
   register.push({ id, ...meta, installedHere: !!meta });
 }
+const nativeCrypto = {
+  type: "library",
+  group: "io.github.ronickg",
+  name: "openssl",
+  version: "3.3.2-1",
+  purl: "pkg:maven/io.github.ronickg/openssl@3.3.2-1?type=aar",
+  licenses: [{ expression: "Apache-2.0" }],
+  hashes: [
+    {
+      alg: "SHA-256",
+      content:
+        "bdd7fdc6d5534b0c3d1d1b233de4c7a688086aa8b13dcee70699a178a89ee298",
+    },
+  ],
+};
+components.push({ ...nativeCrypto, "bom-ref": nativeCrypto.purl });
 fs.mkdirSync("docs/licenses", { recursive: true });
 fs.writeFileSync(
   "docs/licenses/sbom.cdx.json",

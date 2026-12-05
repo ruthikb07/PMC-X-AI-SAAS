@@ -13,6 +13,9 @@
       "package": "com.constructionos.field"
     },
     "plugins": [
+      "./plugins/with-release-signing.cjs",
+      "./plugins/with-windows-cmake.cjs",
+      "./plugins/with-sqlcipher-runtime.cjs",
       "expo-secure-store",
       [
         "expo-sqlite",

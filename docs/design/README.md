@@ -7,6 +7,6 @@ The desktop overview leads with project-specific assignments, pending reviews an
 | [Desktop overview](web-overview.png) | Edge screenshot of the running Next.js product. The acceptance test populated a synthetic company using real authenticated requests |
 | [Narrow web](web-narrow.png) | Same application and persisted project at 390 CSS pixels |
 | [Field capture preview](mobile-design-preview.png) | Original design study for field capture. Rendered from [the review layout](mobile-capture.html), with illustrative inputs |
-| Native runtime captures | Pending Android device setup and macOS/iPhone/iPad access |
+| [Android draft](android-draft.png) and [Android approval](android-approved.png) | Native API 36 emulator screenshots, virtual camera image, synthetic project in the local Firebase workflow |
 
 Review on site should cover daylight contrast, large system text, gloves, rotation, keyboard visibility, recognizable project/unit labels and recovery after a denied camera permission. Desktop keyboard and screen-reader acceptance remain open.

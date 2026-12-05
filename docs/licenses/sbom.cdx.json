@@ -16476,6 +16476,24 @@
     },
     {
       "type": "library",
+      "name": "react-native-safe-area-context",
+      "version": "5.11.1",
+      "purl": "pkg:npm/react-native-safe-area-context@5.11.1",
+      "bom-ref": "pkg:npm/react-native-safe-area-context@5.11.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c8296d5d7c21c29e36bcca9f840b07e415a0032b1b2cd8307e7dcf0f03693a7fc28307ccf9e31681271921b1db33325834b8b96ca2443885041b847028d88408"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "react-native",
       "version": "0.88.1",
       "purl": "pkg:npm/react-native@0.88.1",
@@ -19973,6 +19991,25 @@
           "content": "83c5b60f6914e9af2e9ed734e777d7d6e5412b333bcaa0315bfdf3c24f37fba472176f9228eb95f9cd30043854c335753da19aa66647fab99c5333dffb7086c2"
         }
       ]
+    },
+    {
+      "type": "library",
+      "group": "io.github.ronickg",
+      "name": "openssl",
+      "version": "3.3.2-1",
+      "purl": "pkg:maven/io.github.ronickg/openssl@3.3.2-1?type=aar",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bdd7fdc6d5534b0c3d1d1b233de4c7a688086aa8b13dcee70699a178a89ee298"
+        }
+      ],
+      "bom-ref": "pkg:maven/io.github.ronickg/openssl@3.3.2-1?type=aar"
     }
   ]
 }

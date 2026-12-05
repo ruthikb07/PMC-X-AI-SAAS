@@ -8787,6 +8787,16 @@
     "installedHere": true
   },
   {
+    "id": "react-native-safe-area-context@5.11.1",
+    "license": "MIT",
+    "repo": "git+https://github.com/appandflow/react-native-safe-area-context.git",
+    "notices": [
+      "LICENSE"
+    ],
+    "hooks": [],
+    "installedHere": true
+  },
+  {
     "id": "react-native@0.88.1",
     "license": "MIT",
     "repo": "git+https://github.com/react/react-native.git",

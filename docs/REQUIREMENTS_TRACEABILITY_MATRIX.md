@@ -181,14 +181,14 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | P18 | Advanced intelligence | Multilingual voice reporting | 11 | Not started | Pending implementation |
 | P19 | Advanced intelligence | Evidence-assisted progress analysis | 11 | Not started | Pending implementation |
 | Q01 | Platform and release | Responsive web | 14 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q02 | Platform and release | Android SDK | 14 | In progress | [docs/NATIVE.md](../docs/NATIVE.md) |
-| Q03 | Platform and release | Installable Android APK | 14 | In progress | [docs/NATIVE.md](../docs/NATIVE.md) |
+| Q02 | Platform and release | Android SDK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| Q03 | Platform and release | Installable Android APK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q04 | Platform and release | Signed Android AAB | 14 | Not started | Pending implementation |
 | Q05 | Platform and release | iPhone and iPad native acceptance | 14 | Externally blocked | [docs/NATIVE.md](../docs/NATIVE.md) |
-| Q06 | Platform and release | Mobile secure login | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q06 | Platform and release | Mobile secure login | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q07 | Platform and release | Native navigation and switching | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q08 | Platform and release | Camera uploads | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q09 | Platform and release | Encrypted offline drafts and retries | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q08 | Platform and release | Camera uploads | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| Q09 | Platform and release | Encrypted offline drafts and retries | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q10 | Platform and release | Background sync | 14 | Not started | Pending implementation |
 | Q11 | Platform and release | Mobile notifications | 14 | Not started | Pending implementation |
 | Q12 | Platform and release | Native tasks, safety, inspection and approval forms | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

@@ -144,3 +144,6 @@ Keep this file concise enough to read at every session. Move long historical ent
 | Repository | Established locally in the owner-provided workspace. No remote configured. |
 | MVP boundary | Review PDR and acceptance criteria; do not build all modules simultaneously. |
 | Integrations | Define optional external contracts later; no existing product dependency. |
+
+### 2026-12-06 · Android runtime milestone
+Android API 36 x86_64 now passes native sign-in, assigned work, camera, encrypted draft recovery, interrupted submission, explicit retry and approval readback from the manager's browser. Use scripts/start-android.ps1 with the local backend running. The native app needs Metro for the development APK. Gradle release signing now defaults to unsigned and uses only owner-provided release credentials. iOS JS export succeeded; native iPhone/iPad acceptance remains open. See docs/TEST_EVIDENCE.md and the live development state.

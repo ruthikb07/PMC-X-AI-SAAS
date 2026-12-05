@@ -10,6 +10,8 @@ On this checkout dot-source `. ./scripts/android-env.ps1` in PowerShell. For a f
 
 ## Android development
 
+With the local backend and web running, launch the dedicated x86_64 emulator app from the repository root with `. ./scripts/start-android.ps1`. Use `-Rebuild` after a native dependency or Expo configuration change. The script checks the API, connects the emulator to Metro and the local Firebase-backed API, installs the APK and opens the field app. Run the native workflow with `python tests/android_field.py`. The workflow creates isolated QA accounts in the local service.
+
 Install the Android SDK and the JDK supported by the generated Gradle/Android plugin. Start an emulator with a camera or connect a developer-enabled device. On Windows:
 
 ```powershell
@@ -23,6 +25,8 @@ pnpm exec expo run:android --device
 Run the local web and API beforehand. Port 3210 serves both API routes and authentication through the web proxy. For separate private hosts set EXPO_PUBLIC_WEB_ORIGIN to the exact server WEB_ORIGIN. Test that the generated debug manifest permits the loopback connection. For release builds use an authorized HTTPS endpoint. JS export uses the endpoint present at build time.
 
 The generated Android project can produce a debug APK with `android/gradlew.bat -p android assembleDebug` on Windows. For an internal installable APK, the EAS preview profile uses internal distribution. The production profile requests an AAB. Configure owner-controlled release signing before generating distribution artifacts. An Android debug signing key is for local development. Do not use the Expo template’s development key for distribution.
+
+For local Android release signing, the generated Gradle configuration reads `CONSTRUCTION_ANDROID_KEYSTORE` (absolute path), `CONSTRUCTION_ANDROID_STORE_PASSWORD`, `CONSTRUCTION_ANDROID_KEY_ALIAS` and `CONSTRUCTION_ANDROID_KEY_PASSWORD` from the owner-controlled build environment. An incomplete set fails configuration. With all four absent the release configuration is unsigned. Development builds use the Android debug identity. Keep signing material outside the repository.
 
 ## iOS on a Mac
 

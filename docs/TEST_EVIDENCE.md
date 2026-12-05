@@ -14,3 +14,10 @@
 Historical recovery and pre-Firebase checks are in [ACCEPTANCE.md](ACCEPTANCE.md). Native app observations and any subsequent build corrections are appended below.
 
 The full dependency audit reported 19 high and 7 moderate development-tool advisories. Production-only audit reported zero. The Firebase CLI paths involve tar, glob, minimatch, uuid and OpenTelemetry. Track resolution separately from the application runtime.
+
+### Android field-to-office acceptance on API 36
+Gradle 9.4.1 `:app:assembleDebug -PreactNativeArchitectures=x86_64` succeeded. The emulator APK is 55,650,951 bytes. SHA-256 is `1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57`. ADB installed it on ConstructionOS_API36. The development build requires Metro. Gradle `:app:signingReport` reported release config null with no owner credentials.
+
+`python -u tests/android_field.py` passed. API-created company, project and assignment were read by the signed-in Android engineer. Captured a real image from the emulator's virtual-scene camera. Quantity, notes and photo survived process death. Removed the emulator's backend port forwarding while Metro remained available, observed the queued report, restored the route, retried and verified one report and the original evidence SHA-256. In Edge, a manager reviewed that same report, approved it, and saw 1.375 / 12 m³ and an audit event after reload. Android displayed the approval and signed out. See the [field draft](design/android-draft.png) and [approved report](design/android-approved.png). This scenario tests an interrupted backend connection on an emulator. Physical-device, large-text and background delivery acceptance remain open.
+
+Mobile type checking passed. Expo iOS export passed with the new safe-area library. Native iOS linking and device tests remain externally blocked.
