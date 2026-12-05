@@ -646,6 +646,74 @@ try {
       .getByRole("table", { name: "Supplier comparison" })
       .scrollIntoViewIfNeeded();
     await page.screenshot({ path: "docs/design/web-supplier-offers.png" });
+    await button("Purchase orders").click();
+    await page.getByText("Purchasing authority", { exact: true }).click();
+    await choose("Approval currency", "INR");
+    await fill("Per-order approval ceiling", "6100.00");
+    await fill("Authority change reason", "Site procurement delegation");
+    await button("Save purchasing limit").click();
+    await page.getByText("Purchasing limit saved.", { exact: true }).waitFor();
+    await page.getByLabel("Supplier offer", { exact: true }).selectOption({
+      label: "SUP-01 \u00b7 CS-12 \u00b7 Rev 2 \u00b7 INR 6047.75",
+    });
+    await fill("Delivery destination", "North gate store");
+    await fill(
+      "Purchase basis",
+      "Full quantity available; quoted delivery meets programme.",
+    );
+    await button("Submit purchase order").click();
+    await page
+      .getByText("Submitted PO-1 for review.", { exact: true })
+      .waitFor();
+    await page
+      .getByText("No issued purchase commitments.", { exact: true })
+      .waitFor();
+    await reviewer
+      .getByRole("button", { name: "Purchase orders", exact: true })
+      .click();
+    await reviewer
+      .getByLabel("Purchase decision for PO-1")
+      .selectOption("issued");
+    await reviewer
+      .getByLabel("Review reason for PO-1")
+      .fill("Reviewed quotation and receiving location.");
+    await reviewer
+      .getByRole("button", { name: "Record decision for PO-1" })
+      .click();
+    await reviewer
+      .getByText("INR 6047.75 committed", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Purchase orders").click();
+    await page.getByRole("heading", { name: /PO-1.*issued/ }).waitFor();
+    const purchaseSource = await page
+      .getByRole("link", { name: /PO-1 quotation evidence/ })
+      .getAttribute("href");
+    const purchaseBytes = await page.request.get(
+      new URL(purchaseSource, origin).href,
+    );
+    assert.equal(purchaseBytes.status(), 200);
+    assert.equal(
+      (await purchaseBytes.body()).toString("base64"),
+      imageFixture("png", 90),
+    );
+    const poEvent = page.waitForEvent("download");
+    await button("Download PO-1").click();
+    const po = await poEvent;
+    assert.equal(po.suggestedFilename(), "PO-1-SUP-01.txt");
+    const poParts = [];
+    for await (const part of await po.createReadStream()) poParts.push(part);
+    const poText = Buffer.concat(poParts).toString("utf8");
+    assert.ok(
+      poText.includes("North gate store") &&
+        poText.includes("20.000 bag") &&
+        poText.includes("6047.75") &&
+        poText.includes("CS-12 rev 2"),
+    );
+    await page.screenshot({
+      path: "docs/design/web-purchase-order.png",
+      fullPage: true,
+    });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

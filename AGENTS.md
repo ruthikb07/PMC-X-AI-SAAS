@@ -212,3 +212,7 @@ Migration 017 supports issuing a numbered enquiry to selected suppliers from app
 ### 2026-12-06 · Supplier offers and comparison
 
 Migration 018 records immutable supplier offer revisions and private procurement evidence against issued RFQs. Edge verified a full INR offer, a partial USD offer and the original supporting attachment. The database suite passed 25 tests. The next task is a purchase order drafted from a specific offer revision and independently approved before it becomes a commitment.
+
+### 2026-12-06 · Purchase orders and independent issue
+
+Migration 019 turns an identified offer into an order with a delivery date and destination. A different manager must approve within a current owner-defined currency ceiling. Web and database tests verified zero commitment at submission, exact commitment on issue and prevention of double ordering across competing enquiries. Phase 5 continues with warehouses, goods receipts and inventory movements.

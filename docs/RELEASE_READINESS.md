@@ -27,3 +27,5 @@ Migration 016 supplier registration, retirement and reactivation passed on web a
 Migration 017 verifies manager-issued enquiries from approved demand, recipient-specific downloads, immutable contact and material revisions, and exact quantities. The next procurement gate covers received quotations and commercial comparison. No order or payment is authorized by RFQ issuance.
 
 Migration 018 verifies local quotation intake, private supporting JPEG/PNG revisions, per-item and total comparison, and historical offers. All prices remain in their quoted currencies and coverage is explicit. Purchase approval, order issue, invoice matching and disbursement remain open.
+
+Migration 019 verifies local purchase order submission, independent issue or return, per-order currency ceilings, exact commitments and recipient downloads. The current policy delegates authority to active project managers within owner-set limits. Multi-step approval chains, financial policy certification, split delivery schedules, receipts and settlement remain open.

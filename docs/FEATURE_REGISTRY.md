@@ -9,14 +9,14 @@
 | Project management | 10 | 0 | 0 | 4 | 0 | 6 |
 | Planning | 10 | 0 | 0 | 1 | 0 | 9 |
 | Commercial | 16 | 3 | 0 | 4 | 0 | 9 |
-| Procurement | 9 | 3 | 0 | 0 | 0 | 6 |
+| Procurement | 9 | 4 | 0 | 2 | 0 | 3 |
 | Inventory | 11 | 1 | 0 | 0 | 0 | 10 |
 | Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
 | Workforce and equipment | 8 | 0 | 0 | 0 | 0 | 8 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
 | Quality and safety | 10 | 0 | 0 | 0 | 0 | 10 |
 | Documents | 12 | 2 | 0 | 3 | 0 | 7 |
-| Workflow engine | 8 | 0 | 0 | 2 | 0 | 6 |
+| Workflow engine | 8 | 0 | 0 | 3 | 0 | 5 |
 | Handover | 7 | 0 | 0 | 0 | 0 | 7 |
 | Business intelligence | 10 | 0 | 0 | 3 | 0 | 7 |
 | Advanced intelligence | 19 | 0 | 0 | 0 | 0 | 19 |

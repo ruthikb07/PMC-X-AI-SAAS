@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "18",
+          "19",
         );
       },
     );
@@ -816,6 +816,219 @@ test(
           ).length,
           1,
         );
+      },
+    );
+    await t.test(
+      "purchase authority, immutable terms and remaining demand survive concurrent order review",
+      async () => {
+        const project = (
+          await call("/v1/companies/" + company + "/projects", a.token, {
+            name: "Purchasing controls",
+          })
+        ).id;
+        const site = "/v1/projects/" + project,
+          orders = site + "/purchase-orders";
+        const invite = async (role: string) => {
+          const i = await call(site + "/invitations", a.token, {
+            email: b.email,
+            role,
+          });
+          await call("/v1/join", b.token, { code: i.code });
+        };
+        await invite("engineer");
+        const material = await call(site + "/materials", a.token, {
+          operation: randomUUID(),
+          expectedRevision: 0,
+          code: "CLAY",
+          name: "Facing brick",
+          unit: "each",
+          category: "Masonry",
+          specification: "Red",
+          active: true,
+        });
+        const pack = await call(site + "/dimensions/packages", a.token, {
+          name: "Boundary",
+        });
+        const demand = await call(site + "/requisitions", b.token, {
+          operation: randomUUID(),
+          package: pack.id,
+          requiredBy: "2099-05-12",
+          purpose: "Boundary wall",
+          lines: [{ material: material.id, revision: 1, quantity: "10" }],
+        });
+        await call(site + "/requisitions/" + demand.id + "/review", a.token, {
+          decision: "approved",
+          reason: "Checked boundary wall",
+        });
+        const supplier = await call(site + "/suppliers", a.token, {
+          operation: randomUUID(),
+          expectedRevision: 0,
+          code: "S1",
+          name: "Brick supplier",
+          trade: "Masonry",
+          active: true,
+        });
+        const doc = await call(site + "/documents", a.token, {
+          audience: "procurement",
+          name: "Quotation 1",
+          expectedRevision: 0,
+          image: imageFixture("png", 80),
+        });
+        const makeQuote = async (ref: string, qty: string) => {
+          const rfq = await call(site + "/rfqs", a.token, {
+            operation: randomUUID(),
+            requisition: demand.id,
+            closingDate: "2099-01-01",
+            instructions: "Quote brick supply",
+            recipients: [{ supplier: supplier.id, revision: 1 }],
+          });
+          const path = site + "/rfqs/" + rfq.id + "/offers",
+            body = {
+              operation: randomUUID(),
+              expectedRevision: 0,
+              supplier: supplier.id,
+              reference: ref,
+              currency: "INR",
+              receivedOn: new Date().toISOString().slice(0, 10),
+              validUntil: "2099-01-30",
+              freight: "3.10",
+              tax: "2.25",
+              terms: "Deliver at gate",
+              document: doc.id,
+              documentRevision: 1,
+              lines: [{ material: material.id, quantity: qty, rate: "2.1250" }],
+            };
+          return { offer: (await call(path, a.token, body)).id, path, body };
+        };
+        const quote = await makeQuote("A", "7"),
+          competing = await makeQuote("B", "8"),
+          remaining = await makeQuote("C", "2"),
+          stale = await makeQuote("D", "1");
+        const draft = (offer: string) => ({
+          operation: randomUUID(),
+          offer,
+          deliveryOn: "2099-02-01",
+          destination: "North gate",
+          basis: "Price and delivery reviewed",
+        });
+        const issue = {
+            decision: "issued",
+            reason: "Confirmed delivery and quoted terms",
+          },
+          approve = (id: string) => orders + "/" + id + "/review";
+        const first = draft(quote.offer);
+        await call(orders, c.token, undefined, 404);
+        await call(orders, b.token, first, 403);
+        const [one, again] = await Promise.all([
+          call(orders, a.token, first),
+          call(orders, a.token, first),
+        ]);
+        assert.deepEqual(one, again);
+        await call(orders, a.token, { ...first, destination: "Changed" }, 409);
+        const two = await call(orders, a.token, draft(competing.offer));
+        const old = await call(orders, a.token, draft(stale.offer));
+        await call(stale.path, a.token, {
+          ...stale.body,
+          operation: randomUUID(),
+          expectedRevision: 1,
+        });
+        assert.equal((await call(orders, a.token)).commitments.length, 0);
+        await call(approve(one.id), a.token, issue, 403);
+        await invite("manager");
+        await call(approve(one.id), b.token, issue, 403);
+        const policy = {
+          operation: randomUUID(),
+          expectedRevision: 0,
+          currency: "INR",
+          ceiling: "5.00",
+          reason: "Initial authority",
+        };
+        await call(orders + "/limits", b.token, policy, 403);
+        const lim = await call(orders + "/limits", a.token, policy);
+        assert.deepEqual(await call(orders + "/limits", a.token, policy), lim);
+        await call(approve(one.id), b.token, issue, 403);
+        await call(orders + "/limits", a.token, {
+          ...policy,
+          operation: randomUUID(),
+          expectedRevision: 1,
+          ceiling: "30.00",
+          reason: "Reviewed per order cap",
+        });
+        await call(approve(old.id), b.token, issue, 409);
+        await call(approve(old.id), b.token, {
+          decision: "returned",
+          reason: "Supplier revised terms",
+        });
+        const result = await Promise.all(
+          [one, two].map((o) =>
+            fetch(env.WEB_ORIGIN + approve(o.id), {
+              method: "POST",
+              headers: {
+                Origin: env.WEB_ORIGIN,
+                Authorization: "Bearer " + b.token,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(issue),
+            }),
+          ),
+        );
+        assert.deepEqual(result.map((r) => r.status).sort(), [201, 409]);
+        const winner = result[0].status === 201 ? one : two,
+          loser = winner === one ? two : one;
+        await call(approve(winner.id), b.token, issue);
+        await call(
+          approve(winner.id),
+          b.token,
+          { ...issue, reason: "Changed" },
+          409,
+        );
+        await call(approve(loser.id), b.token, {
+          decision: "returned",
+          reason: "Remaining demand is too low",
+        });
+        const last = await call(orders, a.token, draft(remaining.offer));
+        await call(approve(last.id), b.token, issue);
+        const snapshot = await call(orders, a.token);
+        assert.equal(snapshot.commitments.length, 1);
+        assert.equal(snapshot.commitments[0].currency, "INR");
+        assert.equal(
+          snapshot.commitments[0].amount,
+          winner === one ? "29.83" : "31.95",
+        );
+        const record = snapshot.orders.find(
+          (o: { id: string }) => o.id === winner.id,
+        );
+        assert.equal(record.approval_ceiling, "30.00");
+        assert.equal(record.status, "issued");
+        assert.equal(record.limit_revision, 2);
+        assert.equal(record.lines[0].rate, "2.1250");
+        assert.deepEqual(
+          snapshot.offers
+            .map((o: { offer: string }) => o.offer)
+            .includes(quote.offer),
+          false,
+        );
+        await call(orders, a.token, draft(quote.offer), 409);
+        await call(orders, a.token, first);
+        await assert.rejects(
+          db.query(
+            "UPDATE purchase_orders SET destination='Revised' WHERE id=$1",
+            [winner.id],
+          ),
+        );
+        const x = await call(site + "/export", a.token);
+        assert.equal(x.purchase_orders.length, 4);
+        assert.equal(x.purchase_order_decisions.length, 4);
+        assert.equal(x.purchase_approval_limits.length, 2);
+        assert.equal(
+          x.audit.filter(
+            (r: { action: string }) => r.action === "purchase.issued",
+          ).length,
+          2,
+        );
+        await call(site + "/members/" + b.id + "/revoke", a.token, {});
+        await call(orders, b.token, undefined, 404);
+        await call(approve(winner.id), b.token, issue, 404);
       },
     );
     await t.test(

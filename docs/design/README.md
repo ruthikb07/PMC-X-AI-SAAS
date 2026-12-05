@@ -44,3 +44,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Issued procurement enquiry](web-quotation-request.png) shows the approved material and a supplier-addressed download.
 
 [Supplier comparison](web-supplier-offers.png) shows a full INR offer, a partial USD offer and the previous offer revision with its evidence link.
+
+[Issued purchase order](web-purchase-order.png) shows the material, delivery destination, originating quotation, reviewer and approval ceiling behind an INR commitment.

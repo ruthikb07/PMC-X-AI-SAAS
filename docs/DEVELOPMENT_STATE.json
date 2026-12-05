@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Draft a purchase order against a specific supplier offer revision. Verify independent approval, current terms, remaining demand, exact committed amounts, idempotent issue and audit before goods receipt.",
+  "currentTask": "Register project warehouses, receive issued purchase-order lines in partial deliveries, and verify quantity ceilings, delivery references, accepted/rejected quantities and the resulting warehouse stock movements.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "25 integration and synchronization tests passed. Edge recorded and compared two offers, and five historical quotation valuations and their source digests matched on cold restoration.",
+  "lastSuccessfulTestExecution": "26 integration and synchronization tests passed. Full Edge regression verified independent PO approval, exact commitments and downloaded order and source evidence.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-018 applied locally and twice on a fresh test database. Migration 018 cold restore matched 46 tables, 54 evidence objects and all five stored offer revisions.",
-  "web": "Optimized web build and full Edge regression passed, including supplier quotations, private source download, historical revisions and line-by-line comparison in original currencies.",
+  "migrationStatus": "001-019 applied locally and twice in a fresh integration database. Last cold restore at 018 matched 46 tables, 54 evidence objects and five supplier offer revisions.",
+  "web": "Optimized Next build and two-account Edge regression passed, including purchase approval ceiling, issue, original quotation evidence and downloaded order.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -45,7 +45,8 @@
       "F01",
       "B07",
       "F02",
-      "F03"
+      "F03",
+      "F04"
     ],
     "In progress": [
       "A02",
@@ -94,7 +95,10 @@
       "H02",
       "H06",
       "E16",
-      "E13"
+      "E13",
+      "F05",
+      "F06",
+      "M03"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -131,7 +135,11 @@
     "F01": "docs/TEST_EVIDENCE.md",
     "B07": "docs/TEST_EVIDENCE.md",
     "F02": "docs/TEST_EVIDENCE.md",
-    "F03": "docs/TEST_EVIDENCE.md"
+    "F03": "docs/TEST_EVIDENCE.md",
+    "F04": "docs/TEST_EVIDENCE.md",
+    "F05": "docs/TEST_EVIDENCE.md",
+    "F06": "docs/TEST_EVIDENCE.md",
+    "M03": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -226,8 +234,13 @@
     },
     {
       "id": "purchase-orders",
-      "status": "actionable",
+      "status": "verified",
       "action": "Draft a purchase order against a specific supplier offer revision. Verify independent approval, current terms, remaining demand, exact committed amounts, idempotent issue and audit before goods receipt."
+    },
+    {
+      "id": "warehouse-receipts",
+      "status": "actionable",
+      "action": "Register project warehouses, receive issued purchase-order lines in partial deliveries, and verify quantity ceilings, delivery references, accepted/rejected quantities and the resulting warehouse stock movements."
     }
   ],
   "completedRequirements": [
@@ -248,6 +261,7 @@
     "F01",
     "F02",
     "F03",
+    "F04",
     "G01",
     "H01",
     "H03",
@@ -318,7 +332,6 @@
     "E14",
     "E15",
     "E16",
-    "F04",
     "F05",
     "F06",
     "F07",
@@ -442,7 +455,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "5e1943b0f13db97c4576b4f83d06edf7bfcf1182"
+    "parentAtRender": "cab8c6a8bdec71bf6f39f1ef3da4251a0c6c135c"
   },
-  "nextExecutableAction": "Draft a purchase order against a specific supplier offer revision. Verify independent approval, current terms, remaining demand, exact committed amounts, idempotent issue and audit before goods receipt."
+  "nextExecutableAction": "Register project warehouses, receive issued purchase-order lines in partial deliveries, and verify quantity ceilings, delivery references, accepted/rejected quantities and the resulting warehouse stock movements."
 }

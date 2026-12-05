@@ -72,9 +72,9 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | F01 | Procurement | Material requisitions | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F02 | Procurement | RFQs | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F03 | Procurement | Supplier comparisons | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| F04 | Procurement | Purchase orders | 5 | Not started | Pending implementation |
-| F05 | Procurement | Approvals | 5 | Not started | Pending implementation |
-| F06 | Procurement | Delivery schedules | 5 | Not started | Pending implementation |
+| F04 | Procurement | Purchase orders | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| F05 | Procurement | Approvals | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| F06 | Procurement | Delivery schedules | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F07 | Procurement | Goods receipts | 5 | Not started | Pending implementation |
 | F08 | Procurement | Supplier invoices | 5 | Not started | Pending implementation |
 | F09 | Procurement | Purchase reconciliation | 5 | Not started | Pending implementation |
@@ -138,7 +138,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | L12 | Documents | Superseded document protection | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | M01 | Workflow engine | Custom approval chains | 9 | Not started | Pending implementation |
 | M02 | Workflow engine | Role-based approvals | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| M03 | Workflow engine | Financial limits | 9 | Not started | Pending implementation |
+| M03 | Workflow engine | Financial limits | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M04 | Workflow engine | Conditional transitions | 9 | Not started | Pending implementation |
 | M05 | Workflow engine | Escalations | 9 | Not started | Pending implementation |
 | M06 | Workflow engine | Mandatory evidence | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

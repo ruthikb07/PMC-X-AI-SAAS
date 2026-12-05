@@ -73,3 +73,7 @@ Added numbered project requests for quotation referencing an approved requisitio
 ### Migration 018 and supplier quotation comparison
 
 Managers can record and revise a received quotation against an issued enquiry, attach manager-only evidence, and compare the quoted quantities, unit rates, freight, tax and total in each supplier's original currency. Each revision pins its source document. Existing project drawings retain their prior audience. Purchasing approval and order issuance are the next procurement workflow.
+
+### Migration 019 and controlled purchasing
+
+Project owners can set and revise per-order approval ceilings by currency. Project managers draft orders covering an identified supplier offer and a different manager makes the issue or return decision. Issued commitments are reported per currency. A transaction checks the shared remaining demand across all enquiries, and a database trigger validates the current purchasing authority.
