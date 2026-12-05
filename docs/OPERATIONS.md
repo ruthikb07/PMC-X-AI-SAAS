@@ -31,3 +31,7 @@ To recover after loss, provision a clean host with the same PostgreSQL major ver
 ## Open operational work
 
 Production deployment still needs least-privilege provisioning, verified S3 integration, independent identity recovery/email verification, MFA policy, rate/load testing, image malware policy, centralized operational alerts, managed key recovery and a tested retention/deletion procedure. Failed database transactions after a successful file write can leave unreferenced content-addressed objects. Size/quota monitoring and safe orphan cleanup remain open. Bulk import, field submit, decision replay and document issues have retry semantics. Generic company/project creation currently creates a new record on a second POST.
+
+## Effective valuations in recovery
+
+For migration 011 onward the drill compares effective contractor work-order valuations on the source and restored database. It also reports how many bills and reversal decisions were included. The working local storage target is the Firebase Storage emulator. The optional S3 adapter requires separate environment acceptance if selected for a future deployment.

@@ -40,6 +40,18 @@ type Bill = {
   }[];
 };
 type Register = {
+  balances: { order_id: string; gross: string; latest: string | null }[];
+  reversals: {
+    id: string;
+    bill_id: string;
+    reason: string;
+    requester: string;
+    own: boolean;
+    status: string;
+    review_reason: string | null;
+    reviewer: string | null;
+    adjustment: string | null;
+  }[];
   orders: {
     id: string;
     reference: string;
@@ -67,6 +79,9 @@ export default function ContractorBills({
   const [order, setOrder] = useState(""),
     [preview, setPreview] = useState<Preview | null>(null);
   const pending = useRef<{ signature: string; operation: string } | null>(null);
+  const reversalKey = useRef<{ signature: string; operation: string } | null>(
+    null,
+  );
   useEffect(() => {
     let mounted = true;
     request<Register>(url)
@@ -244,10 +259,15 @@ export default function ContractorBills({
           {!data.bills.length && <p>No bills submitted.</p>}
           {data.bills.map((b) => {
             const contract = data.orders.find((o) => o.id === b.order_id);
+            const reversals = data.reversals.filter((r) => r.bill_id === b.id);
+            const reversed = reversals.some((r) => r.status === "reversed");
+            const balance = data.balances.find(
+              (r) => r.order_id === b.order_id,
+            );
             return (
               <article key={b.id}>
                 <h3>
-                  {b.reference} · {b.status}
+                  {b.reference} · {reversed ? "reversed" : b.status}
                 </h3>
                 <p>
                   {contract?.reference} · {contract?.contractor}
@@ -354,6 +374,142 @@ export default function ContractorBills({
                       </form>
                     </details>
                   ))}
+                {b.status === "accepted" && (
+                  <>
+                    <p>
+                      Effective billed gross on {contract?.reference} ·{" "}
+                      {contract?.currency} {balance?.gross}
+                    </p>
+                    {reversals.map((r) => (
+                      <section key={r.id}>
+                        <h4>Reversal · {r.status}</h4>
+                        <p>
+                          {r.requester} · {r.reason}
+                        </p>
+                        {r.reviewer && (
+                          <p>
+                            {r.reviewer} · {r.review_reason}
+                          </p>
+                        )}
+                        {r.adjustment !== null && (
+                          <p>
+                            Gross adjustment · {contract?.currency}{" "}
+                            {r.adjustment}
+                          </p>
+                        )}
+                        {r.status === "pending" &&
+                          (r.own ? (
+                            <p>
+                              Another project manager must review this reversal.
+                            </p>
+                          ) : (
+                            <details>
+                              <summary>
+                                Review reversal of {b.reference}
+                              </summary>
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  const body = Object.fromEntries(
+                                    new FormData(e.currentTarget),
+                                  );
+                                  void run(async () => {
+                                    await request(
+                                      url +
+                                        "/" +
+                                        b.id +
+                                        "/reversals/" +
+                                        r.id +
+                                        "/review",
+                                      body,
+                                    );
+                                    await reload();
+                                    setNotice("Reversal decision recorded.");
+                                  });
+                                }}
+                              >
+                                <label>
+                                  Reversal decision
+                                  <select
+                                    name="decision"
+                                    aria-label="Reversal decision"
+                                    required
+                                    defaultValue=""
+                                  >
+                                    <option disabled value="">
+                                      Choose decision
+                                    </option>
+                                    <option value="reversed">
+                                      Reverse gross valuation
+                                    </option>
+                                    <option value="declined">
+                                      Decline request
+                                    </option>
+                                  </select>
+                                </label>
+                                <label>
+                                  Decision reason
+                                  <input
+                                    required
+                                    maxLength={1000}
+                                    name="reason"
+                                  />
+                                </label>
+                                <button disabled={busy}>
+                                  Record reversal decision
+                                </button>
+                              </form>
+                            </details>
+                          ))}
+                      </section>
+                    ))}
+                    {!reversed && balance?.latest !== b.id && (
+                      <p>
+                        Reverse later accepted bills on this order before
+                        reversing this valuation.
+                      </p>
+                    )}
+                    {balance?.latest === b.id &&
+                      !reversals.some((r) => r.status === "pending") && (
+                        <details>
+                          <summary>Request reversal of {b.reference}</summary>
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const reason = String(
+                                  new FormData(e.currentTarget).get("reason") ??
+                                    "",
+                                ).trim(),
+                                signature = JSON.stringify([b.id, reason]);
+                              if (reversalKey.current?.signature !== signature)
+                                reversalKey.current = {
+                                  signature,
+                                  operation: crypto.randomUUID(),
+                                };
+                              const operation = reversalKey.current.operation;
+                              void run(async () => {
+                                await request(url + "/" + b.id + "/reversals", {
+                                  reason,
+                                  operation,
+                                });
+                                await reload();
+                                reversalKey.current = null;
+                                setNotice("Reversal requested.");
+                              });
+                            }}
+                          >
+                            <label>
+                              Reversal reason
+                              <input name="reason" required maxLength={1000} />
+                            </label>
+                            <button disabled={busy}>
+                              Submit reversal request
+                            </button>
+                          </form>
+                        </details>
+                      )}
+                  </>
+                )}
               </article>
             );
           })}

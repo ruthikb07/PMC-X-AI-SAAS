@@ -387,6 +387,42 @@ try {
       path: "docs/design/web-contractor-bill.png",
       fullPage: true,
     });
+    await button("Contractor bills").click();
+    await page.getByText("Request reversal of RA-001", { exact: true }).click();
+    await fill("Reversal reason", "Contractor allocation needs correction.");
+    await button("Submit reversal request").click();
+    await page.getByText("Reversal · pending", { exact: true }).waitFor();
+    await reviewer
+      .getByRole("button", { name: "Refresh bills", exact: true })
+      .click();
+    await reviewer
+      .getByText("Review reversal of RA-001", { exact: true })
+      .click();
+    await reviewer
+      .getByLabel("Reversal decision", { exact: true })
+      .selectOption("reversed");
+    await reviewer
+      .getByLabel("Decision reason", { exact: true })
+      .fill("Verified correction against the order.");
+    await reviewer
+      .getByRole("button", { name: "Record reversal decision", exact: true })
+      .click();
+    await reviewer.getByText("RA-001 · reversed", { exact: true }).waitFor();
+    await reviewer.reload();
+    await reviewer
+      .getByRole("button", { name: "Contractor bills", exact: true })
+      .click();
+    await reviewer
+      .getByText("Gross adjustment · INR -107.02", { exact: true })
+      .waitFor();
+    await reviewer
+      .getByText("Effective billed gross on WO-001 · INR 0.00", { exact: true })
+      .waitFor();
+    await reviewer.screenshot({
+      path: "docs/design/web-bill-reversal.png",
+      fullPage: true,
+    });
+    await button("Project setup").click();
     await button("Refresh members").click();
     await page.getByText("Ravi Kumar · manager", { exact: true }).waitFor();
     const access = page.locator("details").filter({
@@ -417,7 +453,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: field reporting, BOQ import, measurement review, contractor history, issued commitments and live project manager invitation and revocation.",
+    "PASS: field reporting, BOQ import, measurement review, contractor history, issued commitments, independent bill acceptance and reversal, and live manager invitation and revocation.",
   );
 } catch (e) {
   console.log(

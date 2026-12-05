@@ -144,6 +144,7 @@ export async function readPhoto(key: string) {
         metadata: {
           contentType: key.endsWith(".png") ? "image/png" : "image/jpeg",
           cacheControl: "private, no-store",
+          metadata: { sha256: hash },
         },
       });
       return data;

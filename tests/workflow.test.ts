@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "10",
+          "11",
         );
       },
     );
@@ -1092,6 +1092,148 @@ test(
           { ...body, corrects: reportId, operation: randomUUID() },
           409,
         );
+      },
+    );
+    await t.test(
+      "two-person reconciliation preserves original valuations and releases only effective billed quantities",
+      async () => {
+        const path = base + "/contractor-bills";
+        const ledger = await call(path, a.token);
+        const first = ledger.bills.find(
+          (x: { reference: string }) => x.reference === "RA-01",
+        );
+        const latest = ledger.bills.find(
+          (x: { reference: string }) => x.reference === "RA-03",
+        );
+        const endpoint = (id: string) => path + "/" + id + "/reversals";
+        const request = {
+          reason: "Approved field evidence was subsequently corrected.",
+          operation: randomUUID(),
+        };
+        const accept = {
+          decision: "reversed",
+          reason:
+            "Compared the original measurement with its approved correction.",
+        };
+        const invite = await call(base + "/invitations", a.token, {
+          email: c.email,
+          role: "manager",
+        });
+        await call("/v1/join", c.token, { code: invite.code });
+        await call(endpoint(first.id), a.token, request, 409);
+        await call(endpoint(latest.id), b.token, request, 403);
+        const proposal = await call(endpoint(latest.id), a.token, request);
+        await call(
+          endpoint(latest.id),
+          a.token,
+          { ...request, reason: "Different" },
+          409,
+        );
+        await call(
+          endpoint(latest.id),
+          a.token,
+          { ...request, operation: randomUUID() },
+          409,
+        );
+        const decide = endpoint(latest.id) + "/" + proposal.id + "/review";
+        await call(decide, a.token, accept, 403);
+        await call(decide, c.token, {
+          decision: "declined",
+          reason: "Source reconciliation needs confirmation.",
+        });
+        assert.equal(
+          (await call(path, a.token)).balances.find(
+            (x: { order_id: string }) => x.order_id === latest.order_id,
+          ).gross,
+          "100.01",
+        );
+        const retried = { ...request, operation: randomUUID() };
+        const [newRequest, replay] = await Promise.all([
+          call(endpoint(latest.id), a.token, retried),
+          call(endpoint(latest.id), a.token, retried),
+        ]);
+        assert.deepEqual(newRequest, replay);
+        const second = endpoint(latest.id) + "/" + newRequest.id + "/review";
+        await Promise.all([
+          call(second, c.token, accept),
+          call(second, c.token, accept),
+        ]);
+        await call(second, c.token, { ...accept, decision: "declined" }, 409);
+        await call(
+          endpoint(latest.id),
+          a.token,
+          { ...request, operation: randomUUID() },
+          409,
+        );
+        const intermediate = await call(path, a.token);
+        assert.equal(
+          intermediate.reversals.find(
+            (r: { id: string }) => r.id === newRequest.id,
+          ).adjustment,
+          "-50.01",
+        );
+        assert.equal(
+          intermediate.balances.find(
+            (r: { order_id: string }) => r.order_id === latest.order_id,
+          ).gross,
+          "50.00",
+        );
+        const original = await call(endpoint(first.id), c.token, {
+          ...request,
+          operation: randomUUID(),
+        });
+        await call(
+          endpoint(first.id) + "/" + original.id + "/review",
+          a.token,
+          accept,
+        );
+        const after = await call(path, a.token);
+        assert.equal(
+          after.balances.find(
+            (r: { order_id: string }) => r.order_id === latest.order_id,
+          ).gross,
+          "0.00",
+        );
+        assert.equal(
+          after.bills.find((r: { id: string }) => r.id === latest.id)
+            .cumulative_gross,
+          "100.01",
+        );
+        const available = after.evidence.find(
+          (r: { order_id: string }) => r.order_id === latest.order_id,
+        );
+        assert.equal(available.line_remaining, "1.250");
+        assert.equal(available.evidence_remaining, "0.125");
+        const corrected = await call(path, a.token, {
+          operation: randomUUID(),
+          reference: "RA-05",
+          order: latest.order_id,
+          note: "Replace reversed valuation using the approved remeasurement.",
+          allocations: [
+            { measurement: available.measurement, quantity: "0.125" },
+          ],
+        });
+        await call(path + "/" + corrected.id + "/review", c.token, {
+          decision: "accepted",
+        });
+        assert.equal(
+          (await call(path, a.token)).balances.find(
+            (r: { order_id: string }) => r.order_id === latest.order_id,
+          ).gross,
+          "12.50",
+        );
+        assert.equal(
+          (await call(base + "/export", a.token)).contractor_reversal_reviews
+            .length,
+          3,
+        );
+        await assert.rejects(
+          db.query(
+            "DELETE FROM contractor_reversal_reviews WHERE reversal_id=$1",
+            [newRequest.id],
+          ),
+        );
+        await call(base + "/members/" + c.id + "/revoke", a.token, {});
       },
     );
     await t.test(

@@ -180,3 +180,7 @@ Migration 009 adds owner-controlled appointments and revocation of project manag
 ### 2026-12-06 · Contractor running-account bills
 
 Migration 010 records explicit allocations from approved measurements to issued work orders. The office prepares a gross valuation at the agreed rate, inspects the calculated preview, and submits it for a different project manager to review. The web test recovered the accepted bill, its site evidence and both named people after reload. Returning a bill preserves the submitted record. Superseded evidence places affected valuations on hold. Retention, deductions, release of holds, payment certificates and actual disbursements are still open. See [test evidence](docs/TEST_EVIDENCE.md).
+
+### 2026-12-06 · Reviewed contractor bill reversals and recovery
+
+Migration 011 supports independent, reasoned reversal of the latest effective bill on an issued order. The browser retained the original bill and both decisions after reload. A cold restore matched 33 tables, 26 evidence files and the effective order balances. Continue with contract-specific retention and agreed deductions. See docs/TEST_EVIDENCE.md.

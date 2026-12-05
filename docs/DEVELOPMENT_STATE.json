@@ -1,12 +1,12 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Reconcile accepted contractor valuations after evidence correction with independently reviewed reversals, preserving original bills and preventing duplicate release of measured quantities.",
+  "currentTask": "Record contract-specific retention and agreed deductions with cumulative rounding and independent review. Preserve gross valuations and distinguish the net amount from disbursement.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "17 PostgreSQL and sync tests passed. Two-account Edge workflow accepted and reloaded RA-001 for INR 107.02 on local Firebase.",
+  "lastSuccessfulTestExecution": "18 PostgreSQL and sync tests passed. Edge verified the original 107.02 bill, its independently approved reversal and zero effective balance after reload. Cold recovery matched 33 tables and 26 evidence objects.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–010 applied locally and twice on a fresh test database. Last verified cold restore used 007.",
+  "migrationStatus": "001–011 applied locally and twice on a fresh test database. Cold restore verified with migration 011.",
   "web": "Production web build and two-account Edge review passed against local Firebase.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
@@ -86,7 +86,8 @@
       "E04",
       "E06",
       "H02",
-      "H06"
+      "H06",
+      "E16"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -115,7 +116,8 @@
     "A05": "docs/TEST_EVIDENCE.md",
     "H05": "docs/TEST_EVIDENCE.md",
     "E11": "docs/TEST_EVIDENCE.md",
-    "H06": "docs/TEST_EVIDENCE.md"
+    "H06": "docs/TEST_EVIDENCE.md",
+    "E16": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -170,8 +172,13 @@
     },
     {
       "id": "bill-reconciliation",
-      "status": "actionable",
+      "status": "verified",
       "action": "Reconcile accepted contractor valuations after evidence correction with independently reviewed reversals, preserving original bills and preventing duplicate release of measured quantities."
+    },
+    {
+      "id": "retention-deductions",
+      "status": "actionable",
+      "action": "Record contract-specific retention and agreed deductions with cumulative rounding and independent review. Preserve gross valuations and distinguish the net amount from disbursement."
     }
   ],
   "completedRequirements": [
@@ -386,7 +393,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "bc9fa350e296dd5d3f48a093e469afeac3557e65"
+    "parentAtRender": "6da0e019cd953841ba410614992974439f0194e8"
   },
-  "nextExecutableAction": "Reconcile accepted contractor valuations after evidence correction with independently reviewed reversals, preserving original bills and preventing duplicate release of measured quantities."
+  "nextExecutableAction": "Record contract-specific retention and agreed deductions with cumulative rounding and independent review. Preserve gross valuations and distinguish the net amount from disbursement."
 }

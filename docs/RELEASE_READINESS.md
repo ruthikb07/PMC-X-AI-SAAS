@@ -11,3 +11,5 @@ Local web/API acceptance covers work-order drafting, issuance and withdrawal. Co
 Owner-controlled manager appointment and revocation passed through the API, Edge and Android emulator. A revoked Android user returned to sign-in on synchronization and remained signed out after relaunch.
 
 Gross running-account valuation is verified on the local web and API. Net payable, retention release, post-acceptance reconciliation, payment authority and payment tracking remain open.
+
+The migration 011 checkpoint verifies independent bill reversals and corrected gross valuations on local PostgreSQL and Edge. The cold restore matched all 33 tables, 26 evidence files and effective billed balances. Contract retention, net amounts, payment authority and disbursement remain open.

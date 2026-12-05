@@ -39,3 +39,7 @@ Company owners can invite a second project manager, inspect outstanding invitati
 ## 2026-12-06 · Gross running-account valuation
 
 Added immutable contractor bills, explicit measurement allocations, deterministic cumulative rounding, return and independent acceptance, source photograph access and manager-only project export. Updates reuse the same project lock as field corrections and commercial issuance. A previously accepted quantity with superseded evidence blocks further valuation on its order pending reconciliation. The web UI and PostgreSQL tests passed.
+
+## 2026-12-06 · Reviewed contractor bill reversals
+
+Managers can request, decline and independently approve a reversal. Corrected evidence can be revalued against the released work-order balance. The original bill, reasons and reviews remain accessible. The recovery drill now compares effective order valuations as well as immutable records and file digests.

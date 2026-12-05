@@ -87,6 +87,22 @@ test("Firebase HTTP function persists a revision and serves its exact bytes only
   const metadata = await meta.json();
   assert.equal(metadata.name, object);
   assert.equal(metadata.metadata.sha256, digest);
+  // Remove only the object created by this test from the loopback emulator.
+  const emulatorOwner = { Authorization: "Bearer owner" };
+  assert.ok(
+    (await fetch(direct, { method: "DELETE", headers: emulatorOwner })).ok,
+  );
+  assert.equal((await fetch(direct, { headers: emulatorOwner })).status, 404);
+  const recovered = await json(route, undefined, manager);
+  assert.equal(
+    Buffer.from(await recovered.arrayBuffer()).toString("base64"),
+    input,
+  );
+  const recoveredMetadata = await (
+    await fetch(direct, { headers: emulatorOwner })
+  ).json();
+  assert.equal(recoveredMetadata.metadata?.sha256, digest);
+  assert.equal((await fetch(direct + "?alt=media")).status, 403);
   assert.equal(
     (
       await (

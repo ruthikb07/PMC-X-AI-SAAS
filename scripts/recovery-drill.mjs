@@ -90,7 +90,14 @@ async function snapshot(connection, files) {
         r.hash,
       );
     }
-    return { dir, digests, objects: refs.length };
+    const valuations = digests.contractor_reversal_reviews
+      ? (
+          await pool.query(`SELECT b.project_id,b.order_id,
+      sum(b.current_gross)::text gross FROM contractor_bills b JOIN effective_contractor_bill_reviews v
+      ON (v.project_id,v.bill_id)=(b.project_id,b.id) GROUP BY b.project_id,b.order_id ORDER BY b.project_id,b.order_id`)
+        ).rows
+      : [];
+    return { dir, digests, objects: refs.length, valuations };
   } finally {
     await pool.end();
   }
@@ -124,6 +131,7 @@ try {
   assert.equal(resolve(after.dir).toLowerCase(), restored.toLowerCase());
   assert.deepEqual(after.digests, before.digests);
   assert.equal(after.objects, before.objects);
+  assert.deepEqual(after.valuations, before.valuations);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -132,6 +140,9 @@ try {
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,
       events: after.digests.audit.count,
+      contractorBills: after.digests.contractor_bills?.count ?? 0,
+      reversalDecisions: after.digests.contractor_reversal_reviews?.count ?? 0,
+      ordersWithEffectiveValuations: after.valuations.length,
     }),
   );
 } finally {

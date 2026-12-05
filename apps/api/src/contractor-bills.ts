@@ -48,7 +48,7 @@ const lock = (db: PoolClient, p: string) =>
 // An accepted allocation consumes both its source measurement (across all
 // orders) and its contracted line (across all bills on this order).
 const candidates = `WITH accepted AS (
-  SELECT a.* FROM contractor_bill_allocations a JOIN contractor_bill_reviews v USING(project_id,bill_id)
+  SELECT a.* FROM contractor_bill_allocations a JOIN effective_contractor_bill_reviews v USING(project_id,bill_id)
   WHERE a.project_id=$1 AND v.decision='accepted'
 ), source_totals AS (
   SELECT measurement_id,sum(quantity) booked FROM accepted GROUP BY measurement_id
@@ -75,7 +75,7 @@ async function valueClaim(
 ) {
   const disputed = await db.query(
     `SELECT 1 FROM contractor_bill_allocations a
-    JOIN contractor_bill_reviews v USING(project_id,bill_id) JOIN measurements m ON (m.project_id,m.id)=(a.project_id,a.measurement_id)
+    JOIN effective_contractor_bill_reviews v USING(project_id,bill_id) JOIN measurements m ON (m.project_id,m.id)=(a.project_id,a.measurement_id)
     JOIN replacements x ON x.previous_id=m.report_id
     WHERE a.project_id=$1 AND a.order_id=$2 AND v.decision='accepted' LIMIT 1`,
     [p, order],
@@ -86,8 +86,9 @@ async function valueClaim(
     );
   const history = (
     await db.query(
-      `SELECT count(*)::integer count,coalesce(sum(b.current_gross),0)::numeric(32,2)::text previous
-    FROM contractor_bills b JOIN contractor_bill_reviews v ON (v.project_id,v.bill_id)=(b.project_id,b.id)
+      `SELECT count(*)::integer count,coalesce(sum(b.current_gross),0)::numeric(32,2)::text previous,
+    encode(sha256(convert_to(coalesce(string_agg(b.id::text,',' ORDER BY b.id),''),'UTF8')),'hex') history_token
+    FROM contractor_bills b JOIN effective_contractor_bill_reviews v ON (v.project_id,v.bill_id)=(b.project_id,b.id)
     WHERE b.project_id=$1 AND b.order_id=$2 AND v.decision='accepted'`,
       [p, order],
     )
@@ -174,7 +175,28 @@ export class ContractorBillsController {
           [p, user.id],
         )
       ).rows;
-      return { orders, evidence, bills };
+      const reversals = (
+        await db.query(
+          `SELECT r.id,r.bill_id,r.reason,r.requested_at,u.name requester,r.requester=$2 own,
+        coalesce(v.decision,'pending') status,v.reason review_reason,reviewer.name reviewer,v.reviewed_at,
+        CASE WHEN v.decision='reversed' THEN (-b.current_gross)::text END adjustment
+        FROM contractor_bill_reversals r JOIN contractor_bills b ON b.id=r.bill_id JOIN "user" u ON u.id=r.requester
+        LEFT JOIN contractor_reversal_reviews v ON v.reversal_id=r.id LEFT JOIN "user" reviewer ON reviewer.id=v.reviewer
+        WHERE r.project_id=$1 ORDER BY r.requested_at DESC,r.id`,
+          [p, user.id],
+        )
+      ).rows;
+      const balances = (
+        await db.query(
+          `SELECT o.id order_id,coalesce(sum(b.current_gross) FILTER(WHERE v.bill_id IS NOT NULL),0)::numeric(32,2)::text gross,
+        (array_agg(b.id ORDER BY b.prior_bill_count DESC) FILTER(WHERE v.bill_id IS NOT NULL))[1] latest
+        FROM work_orders o JOIN work_order_decisions d ON d.order_id=o.id LEFT JOIN contractor_bills b ON b.order_id=o.id
+        LEFT JOIN effective_contractor_bill_reviews v ON v.bill_id=b.id
+        WHERE o.project_id=$1 AND d.decision='issued' GROUP BY o.id`,
+          [p],
+        )
+      ).rows;
+      return { orders, evidence, bills, reversals, balances };
     });
   }
   @Post() async submit(
@@ -228,8 +250,8 @@ export class ContractorBillsController {
         [p, input.order, id, JSON.stringify(rows)],
       );
       await db.query(
-        `INSERT INTO contractor_bills(id,project_id,order_id,reference,allocation_note,prior_bill_count,previous_gross,current_gross,actor,operation,fingerprint)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        `INSERT INTO contractor_bills(id,project_id,order_id,reference,allocation_note,prior_bill_count,previous_gross,current_gross,actor,operation,fingerprint,history_token)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
         [
           id,
           p,
@@ -242,6 +264,7 @@ export class ContractorBillsController {
           user.id,
           operation,
           fingerprint,
+          history.history_token,
         ],
       );
       await audit(
@@ -296,6 +319,16 @@ export class ContractorBillsController {
         return { id, status: prior.decision };
       }
       if (v.decision === "accepted") {
+        const unsettled = await db.query(
+          `SELECT 1 FROM contractor_bill_reversals r JOIN contractor_bills b ON b.id=r.bill_id
+          LEFT JOIN contractor_reversal_reviews v ON v.reversal_id=r.id WHERE r.project_id=$1 AND b.order_id=$2
+          AND (v.reversal_id IS NULL OR ($3 AND v.decision='reversed')) LIMIT 1`,
+          [p, bill.order_id, bill.history_token === null],
+        );
+        if (unsettled.rowCount)
+          throw new ConflictException(
+            "Resolve the open reversal or resubmit a legacy bill against the reconciled order.",
+          );
         const allocations = (
           await db.query(
             "SELECT measurement_id measurement,quantity FROM contractor_bill_allocations WHERE project_id=$1 AND bill_id=$2",
@@ -310,6 +343,9 @@ export class ContractorBillsController {
         );
         if (
           priced.history.count !== bill.prior_bill_count ||
+          priced.history.previous !== bill.previous_gross ||
+          (bill.history_token !== null &&
+            bill.history_token !== priced.history.history_token) ||
           priced.gross !== bill.current_gross
         )
           throw new ConflictException(

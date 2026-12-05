@@ -24,3 +24,5 @@ The [commercial ledger](web-boq.png) is a running web capture of an immutable BO
 [Issued work order](web-work-order.png) shows the saved contract rate, package and total committed after a manager reviewed a draft.
 
 [Accepted running-account bill](web-contractor-bill.png) shows the measured quantity, negotiated rate, evidence link and independent reviewer.
+
+[Contractor bill reconciliation](web-bill-reversal.png) shows an original accepted valuation alongside its independently approved reversal and the resulting work-order balance.
