@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "5",
+          "6",
         );
       },
     );
@@ -443,6 +443,95 @@ test(
       },
     );
     await t.test(
+      "measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings",
+      async () => {
+        const path = base + "/measurements",
+          boq = base + "/boq";
+        const item = {
+          code: "ENV",
+          description: "Installed panels",
+          unit: "m²",
+          quantity: "1.600",
+          rate: "125.00",
+        };
+        await call(boq, a.token, {
+          operation: randomUUID(),
+          expectedRevision: 3,
+          currency: "INR",
+          items: [item],
+        });
+        const entry = {
+          report: reportId,
+          revision: 4,
+          code: "ENV",
+          quantity: "1.250",
+          particulars: "Bay E1, 2.5 m by 0.5 m",
+          operation: randomUUID(),
+        };
+        await call(path, b.token, entry, 409);
+        await call(boq + "/4/approve", a.token, {});
+        await call(path, c.token, undefined, 404);
+        await call(path, a.token, entry, 403);
+        await call(path, b.token, { ...entry, quantity: "1.601" }, 409);
+        const fieldBook = await call(path, b.token);
+        assert.equal(fieldBook.baseline.revision, 4);
+        assert.equal(fieldBook.baseline.items[0].rate, undefined);
+        const [first, replay] = await Promise.all([
+          call(path, b.token, entry),
+          call(path, b.token, entry),
+        ]);
+        assert.deepEqual(first, replay);
+        await call(path, b.token, { ...entry, quantity: "0.125" }, 409);
+        const second = await call(path, b.token, {
+          ...entry,
+          operation: randomUUID(),
+        });
+        const approve = { decision: "approved" };
+        await call(path + "/" + first.id + "/review", b.token, approve, 403);
+        const reviews = await Promise.all(
+          [first.id, second.id].map(async (id) => {
+            const res = await fetch(
+              env.WEB_ORIGIN + path + "/" + id + "/review",
+              {
+                method: "POST",
+                headers: {
+                  Authorization: "Bearer " + a.token,
+                  Origin: env.WEB_ORIGIN,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(approve),
+              },
+            );
+            return { id, status: res.status };
+          }),
+        );
+        assert.deepEqual(reviews.map((r) => r.status).sort(), [201, 409]);
+        const approved = reviews.find((r) => r.status === 201)!.id,
+          rejected = reviews.find((r) => r.status === 409)!.id;
+        await call(path + "/" + approved + "/review", a.token, approve);
+        await call(path + "/" + rejected + "/review", a.token, {
+          decision: "returned",
+          reason: "Use the remaining measured quantity.",
+        });
+        const records = (await call(path, a.token)).records;
+        assert.deepEqual(
+          records.map((x: { status: string }) => x.status).sort(),
+          ["approved", "returned"],
+        );
+        await assert.rejects(
+          db.query("DELETE FROM measurements WHERE id=$1", [approved]),
+          /Immutable/,
+        );
+        await assert.rejects(
+          db.query(
+            "UPDATE measurement_reviews SET reason='changed' WHERE measurement_id=$1",
+            [approved],
+          ),
+          /Immutable/,
+        );
+      },
+    );
+    await t.test(
       "correction replaces approved quantity once and keeps the previous report",
       async () => {
         const corrected = (
@@ -460,6 +549,28 @@ test(
         });
         const view = await call(base, a.token);
         assert.equal(view.tasks[0].approved, "1.375");
+        const measured = (await call(base + "/measurements", a.token)).records;
+        assert.ok(
+          measured.every(
+            (r: { evidence_superseded: boolean }) => r.evidence_superseded,
+          ),
+        );
+        const correction = {
+          report: corrected,
+          revision: 4,
+          code: "ENV",
+          quantity: "0.126",
+          particulars: "Remeasured balance",
+          operation: randomUUID(),
+        };
+        await call(base + "/measurements", b.token, correction, 409);
+        const balance = await call(base + "/measurements", b.token, {
+          ...correction,
+          quantity: "0.125",
+        });
+        await call(base + "/measurements/" + balance.id + "/review", a.token, {
+          decision: "approved",
+        });
         assert.equal(
           view.reports.find((r: { id: string }) => r.id === reportId).status,
           "superseded",

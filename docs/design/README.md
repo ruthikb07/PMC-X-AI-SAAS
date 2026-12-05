@@ -14,3 +14,5 @@ Review on site should cover daylight contrast, large system text, gloves, rotati
 The [commercial ledger](web-boq.png) is a running web capture of an immutable BOQ baseline with its recorded quantity, rate and amount.
 
 [BOQ import preview](web-boq-import.png) shows the parsed item quantities, rates and total before a manager records a revision.
+
+[Measurement review](web-measurement.png) shows a manager-reviewed quantity entered by a separately signed-in engineer against the approved baseline.

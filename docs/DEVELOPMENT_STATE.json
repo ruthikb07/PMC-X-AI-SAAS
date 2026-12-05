@@ -1,13 +1,13 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Record and review measured quantities against approved BOQ items and approved field evidence, with concurrency and audit tests.",
+  "currentTask": "Connect native measurement entry and review to the verified API and run the field workflow on the Android emulator.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "12 counted database/sync tests and the local Edge CSV import workflow passed.",
+  "lastSuccessfulTestExecution": "13 counted PostgreSQL and sync tests; two-account Edge measurement submission and approval; CSV import and field reporting regression.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–005 applied locally; repeat migration tested on a fresh database.",
-  "web": "Production preview verified through Edge, including CSV import and review of immutable BOQ history.",
+  "migrationStatus": "001–006 applied locally; all six tested twice on a fresh database.",
+  "web": "Production web build and two-account Edge review passed against local Firebase.",
   "android": "Native emulator acceptance passed on API 36 x86_64; physical devices, ARM and signed release pending.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -32,7 +32,8 @@
       "Q06",
       "Q08",
       "Q09",
-      "E01"
+      "E01",
+      "E10"
     ],
     "In progress": [
       "A02",
@@ -94,7 +95,8 @@
     "Q08": "docs/TEST_EVIDENCE.md",
     "Q09": "docs/TEST_EVIDENCE.md",
     "E01": "docs/TEST_EVIDENCE.md",
-    "E04": "docs/TEST_EVIDENCE.md"
+    "E04": "docs/TEST_EVIDENCE.md",
+    "E10": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -114,8 +116,13 @@
     },
     {
       "id": "measurements",
-      "status": "actionable",
+      "status": "verified",
       "action": "Record and review measured quantities against approved BOQ items and approved field evidence, with concurrency and audit tests."
+    },
+    {
+      "id": "field-measurements",
+      "status": "actionable",
+      "action": "Connect native measurement entry and review to the verified API and run the field workflow on the Android emulator."
     },
     {
       "id": "ios",
@@ -133,6 +140,7 @@
     "B03",
     "B12",
     "E01",
+    "E10",
     "J04",
     "J08",
     "L02",
@@ -196,7 +204,6 @@
     "E07",
     "E08",
     "E09",
-    "E10",
     "E11",
     "E12",
     "E13",
@@ -335,7 +342,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "a60f4b56a7e1eabd3963f86ff9822161980807fe"
+    "parentAtRender": "795c2917ab546482b1c3506d099f2380257483bc"
   },
-  "nextExecutableAction": "Record and review measured quantities against approved BOQ items and approved field evidence, with concurrency and audit tests."
+  "nextExecutableAction": "Connect native measurement entry and review to the verified API and run the field workflow on the Android emulator."
 }

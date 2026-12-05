@@ -252,6 +252,10 @@ export class PilotController {
     input.id.parse(r);
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
+      // Serialize field corrections with the commercial decisions that rely on them.
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
+        p,
+      ]);
       if (
         !(
           await db.query(

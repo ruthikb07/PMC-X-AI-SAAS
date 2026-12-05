@@ -27,6 +27,14 @@ const fill = (label, value) =>
 const choose = (label, value) =>
   page.getByLabel(label, { exact: true }).selectOption({ label: value });
 try {
+  const health = await fetch(origin + "/v1/health", {
+    signal: AbortSignal.timeout(45000),
+  });
+  assert.equal(
+    health.status,
+    200,
+    "Local web and database health before browser acceptance",
+  );
   await page.goto(origin);
   await button("Create an account").click();
   await fill("Full name", "Asha Shah");
@@ -57,18 +65,27 @@ try {
       );
     return { data: await res.json(), token: res.headers.get("set-auth-token") };
   }
+  const engineerPassword = randomBytes(24).toString("hex");
   const f = await field("/api/auth/sign-up/email", {
     name: "Ravi Kumar",
     email: engineer,
-    password: randomBytes(24).toString("hex"),
+    password: engineerPassword,
   });
   const token = f.token;
   const { data: project } = await field("/v1/join", { code }, token);
   await button("Refresh members").click();
   await fill("Location name", "North pier");
   await button("Add location").click();
+  await page
+    .getByLabel("Location", { exact: true })
+    .getByRole("option", { name: "North pier", exact: true })
+    .waitFor({ state: "attached", timeout: 45000 });
   await fill("Package name", "Substructure");
   await button("Add package").click();
+  await page
+    .getByLabel("Package", { exact: true })
+    .getByRole("option", { name: "Substructure", exact: true })
+    .waitFor({ state: "attached", timeout: 45000 });
   async function assign(name, planned, unit) {
     await fill("Task name", name);
     await choose("Engineer", "Ravi Kumar");
@@ -206,8 +223,55 @@ try {
     "Excavate, south",
   );
   assert.deepEqual(errors, []);
+  const engineerPage = await browser.newPage();
+  try {
+    await engineerPage.goto(origin);
+    await engineerPage.getByLabel("Email", { exact: true }).fill(engineer);
+    await engineerPage
+      .getByLabel("Password", { exact: true })
+      .fill(engineerPassword);
+    await engineerPage
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
+    await engineerPage
+      .getByRole("button", { name: "Measurements", exact: true })
+      .click();
+    await engineerPage
+      .getByLabel("Approved site report", { exact: true })
+      .selectOption({ index: 1 });
+    await engineerPage
+      .getByLabel("BOQ item", { exact: true })
+      .selectOption("F-01");
+    await engineerPage
+      .getByLabel("Measured quantity", { exact: true })
+      .fill("1.125");
+    await engineerPage
+      .getByLabel("Measurement particulars", { exact: true })
+      .fill("Pier N1 · 1.50 × 0.75 × 1.00 m");
+    await engineerPage
+      .getByRole("button", { name: "Submit measurement", exact: true })
+      .click();
+    await engineerPage.getByText("submitted", { exact: true }).waitFor();
+    await button("Measurements").click();
+    await page
+      .getByLabel("Measurement decision", { exact: true })
+      .selectOption("approved");
+    await button("Record measurement decision").click();
+    await page.getByText("approved", { exact: true }).waitFor();
+    await engineerPage.reload();
+    await engineerPage
+      .getByRole("button", { name: "Measurements", exact: true })
+      .click();
+    await engineerPage.getByText("approved", { exact: true }).waitFor();
+    await page.screenshot({
+      path: "docs/design/web-measurement.png",
+      fullPage: true,
+    });
+  } finally {
+    await engineerPage.close();
+  }
   console.log(
-    "PASS: company through field report approval, dashboard, audit, narrow layout, immutable BOQ baseline and CSV file import with invalid-row recovery.",
+    "PASS: field report approval, dashboard and audit, immutable BOQ, CSV import and independent engineer-to-manager measurement review.",
   );
 } catch (e) {
   console.log(

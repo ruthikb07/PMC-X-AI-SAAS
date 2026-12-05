@@ -8,6 +8,7 @@ import {
 } from "react";
 import Drawings from "./drawings";
 import Boq from "./boq";
+import Measurements from "./measurements";
 import type {
   Workspace,
   Overview,
@@ -117,6 +118,7 @@ const tabs = [
   "Project setup",
   "Activity",
   "Commercial",
+  "Measurements",
 ] as const;
 type Tab = (typeof tabs)[number];
 export default function Home() {
@@ -292,13 +294,15 @@ export default function Home() {
         <nav>
           {tabs
             .filter((t) => t !== "Commercial" || manager)
-            .map((t, i) => (
+            .map((t) => (
               <button
                 key={t}
                 aria-current={tab === t ? "page" : undefined}
                 onClick={() => setTab(t)}
               >
-                <i aria-hidden="true">{["◫", "▤", "▧", "⚙", "◷", "≣"][i]}</i>
+                <i aria-hidden="true">
+                  {["◫", "▤", "▧", "⚙", "◷", "≣", "⊢"][tabs.indexOf(t)]}
+                </i>
                 {t}
               </button>
             ))}
@@ -456,6 +460,14 @@ export default function Home() {
           )}
           {data && manager && tab === "Commercial" && (
             <Boq key={project} project={project} request={request} />
+          )}
+          {data && tab === "Measurements" && (
+            <Measurements
+              key={project}
+              project={project}
+              overview={data}
+              request={request}
+            />
           )}
           {data && tab === "Activity" && (
             <section>

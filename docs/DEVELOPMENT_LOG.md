@@ -16,3 +16,6 @@ Implemented authorized immutable revisions, conflict handling, financial arithme
 
 ## 2026-12-06 · Bulk BOQ import
 Implemented manager-only CSV preview and all-or-nothing import using the existing versioning transaction. The same PostgreSQL expression prices preview and saved lines. The web client handles encoding errors, previews costs and pages long schedules. Tests confirm replay handling and preservation of approved baselines. No schema migration was required.
+
+## 2026-12-06 · Measurement book
+Added migration 006, separate append-only measurement entries and reviews, links to approved field evidence and BOQ, project export and recovery coverage. Verified engineer entry, manager approval, duplicate prevention and correction accounting through API and browser tests. Source evidence is available from the record. Contractor allocation, billing and payment remain separate work.

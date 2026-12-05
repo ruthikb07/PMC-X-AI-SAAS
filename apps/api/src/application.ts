@@ -10,6 +10,7 @@ import { PilotController } from "./controller.ts";
 import { TransferController } from "./transfer.ts";
 import { DocumentsController } from "./documents.ts";
 import { BoqController } from "./boq.ts";
+import { MeasurementsController } from "./measurements.ts";
 @Catch(ZodError)
 class InvalidInput implements ExceptionFilter {
   catch(e: ZodError, host: ArgumentsHost) {
@@ -30,6 +31,7 @@ class InvalidInput implements ExceptionFilter {
     DocumentsController,
     TransferController,
     BoqController,
+    MeasurementsController,
   ],
 })
 class PilotModule {}

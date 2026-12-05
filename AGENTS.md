@@ -2,7 +2,7 @@
 
 **Version:** 0.3.0, autonomous local development  
 **Initialized:** 2026-12-06  
-**Status:** Independent foundation and field workflow implemented. Web/API and local recovery verified. Android and iOS native acceptance remains open. [Acceptance evidence](docs/ACCEPTANCE.md).  
+**Status:** Local web and Android emulator field reporting verified. BOQ imports, baselines and measurement reviews have local database and browser evidence. Native iPhone and iPad verification and commercial release remain open. [Current evidence](docs/TEST_EVIDENCE.md).  
 **Working name:** Construction OS (not an approved brand).
 
 This file is the persistent operating memory for all coding assistants and developers working on this independent product. Put it at the root of the new repository. Read it, `PDR.md` (the canonical PRD), and relevant research/decision files at the beginning of each work session. Treat the actual code, migrations, runtime evidence and approved decisions as authoritative for implementation status. This file is not automatically synchronized by an AI product: update and commit it as part of the work described below.
@@ -35,6 +35,8 @@ The product must be useful for builders, developers, contractors, PMCs and const
 | D-010 | Deliver three first-class targets: responsive web, installable Android app and installable iOS app, with one shared backend and authorized project data. A responsive website/PWA alone does not satisfy the mobile requirement. | Confirmed |
 | D-011 | Begin the independent product through a coding-agent implementation handoff. Validate the shortlisted stack, build in gated vertical slices, and maintain living documentation. Final design/production approval remains subject to evidence and owner review. | Confirmed direction |
 | D-012 | Owner authorized safe local implementation in the dedicated workspace and confirmed the company-to-approved-photo-report workflow as the gate for expansion. The owner will set up Android SDK access here. | Confirmed for local development |
+| D-013 | Continue independent product phases while retaining native and commercial release gates. | Confirmed |
+| D-014 | Run the shared backend on local Firebase Functions and use private Firebase Storage. PostgreSQL and existing identities remain authoritative. | Confirmed local scope |
 
 When uncertain, do not convert a proposal into an approved requirement. Record alternatives and seek owner approval for major scope, design, security or data changes. Never modify a different repository merely because it has a similar name.
 
@@ -66,8 +68,8 @@ Independent multi-tenant modular monolith; web app for office and management; mo
 |---|---|---|
 | 0 | Product definition, UI references, design selection and requirements review | Direction confirmed, design review open |
 | 1 | Independent repository, reproducible setup, tenant/project database, identity, permissions, audit and CI | Local foundation tested, hosted acceptance open |
-| 2 | Usable web + mobile project, task, field reporting, documents and review workflow | Web and API verified, native runtime gate open |
-| 3 | BOQ/budgets, measurements, contracts, change orders and contractor billing | Not started |
+| 2 | Usable web + mobile project, task, field reporting, documents and review workflow | Web, API and Android emulator field workflow verified; iPhone/iPad native runtime open |
+| 3 | BOQ/budgets, measurements, contracts, change orders and contractor billing | BOQ import, immutable baselines and measurement reviews verified locally; contracts and billing pending |
 | 4 | Procurement, inventory and resource/planning workflows | Not started |
 | 5 | Quality, safety, offline sync, handover and control tower expansion | Not started |
 | 6 | AI intelligence, configurable workflows, forecasting and integrations | Not started |
@@ -91,7 +93,7 @@ Keep this file concise enough to read at every session. Move long historical ent
 
 **Kickoff (D-011):** `CODING_AGENT_PROMPT.md` is the owner-facing implementation brief. When supplied by the owner, it authorizes safe local implementation and evaluation of the candidate stack, reversible prototype design choices and phased work. Keep final UI approval, paid services, external deployment and production release as explicit gates. Do not let pending final visual polish prevent independent foundation work.
 
-**Current milestone:** Phase 2 local pilot, with Phase 0 design and Phase 1 production controls still open. Use the [phase-by-phase record](docs/ACCEPTANCE.md).
+**Current milestone:** Phase 4 commercial workflows under D-013. See [the current action](docs/NEXT_ACTION.md) and [the original pilot record](docs/ACCEPTANCE.md).
 
 **UI direction locked (D-007):** futuristic AI control tower. Proposed dark-first desktop with action inbox, project risks and explainable KPIs; mobile shares visual identity but uses field-first Today, Tasks, Capture, Documents and More. High-contrast field controls and a possible light/high-contrast mode are proposed. Exact palette, typography, screen layouts, density and interaction behavior require approval of original mockups before production UI development.
 
@@ -99,7 +101,9 @@ Keep this file concise enough to read at every session. Move long historical ent
 
 **Definition of success:** users can operate the product without external design software; the same authorized project data is visible on web and mobile; permissions, revision history and audit evidence are demonstrable; workflows persist and survive reloads and retries.
 
-## 8. Current verified state
+## 8. Historical v0.2.2 verification
+
+The following records describe the pilot at 03390fa. Current platform and feature status are in [the execution state](docs/DEVELOPMENT_STATE.json).
 
 - Dedicated repository at D:\PMC software XAI, branch main, no remote configured. Planning baseline a6116c2. The current Git head identifies the implementation checkpoint. The project has its own identity, database and file storage.
 - Four database migrations in packages/database/migrations and the Better Auth identity schema. Workspaces in apps/api, apps/web, apps/mobile. See [ADR 001](docs/decisions/001-pilot-architecture.md), [API](docs/API.md) and [operations](docs/OPERATIONS.md).
@@ -153,3 +157,6 @@ PostgreSQL migration 005 added append-only BOQ revisions and approval history. T
 
 ### 2026-12-06 · Bulk BOQ import
 The manager's Commercial screen now previews and imports UTF-8 CSV into an immutable draft, records the source digest and rejects invalid rows before writing. The database, API and Edge tests passed against local services. The next commercial milestone is an evidence-linked measurement book against approved BOQ revisions.
+
+### 2026-12-06 · Measurement book
+Migration 006 and the Measurements page link site quantities to an immutable BOQ baseline and a reviewed field report. Independent engineer submission and manager review passed in Edge. PostgreSQL prevents double-counting approved work across corrected reports. The next task is native field entry and review using the same service. Contractor work orders and RA bills follow; the current book does not certify payment.

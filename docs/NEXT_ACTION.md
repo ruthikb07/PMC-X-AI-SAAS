@@ -1,5 +1,5 @@
 # Next executable action
 
-Record and review measured quantities against approved BOQ items and approved field evidence, with concurrency and audit tests.
+Connect native measurement entry and review to the verified API and run the field workflow on the Android emulator.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

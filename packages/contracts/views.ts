@@ -52,3 +52,31 @@ export type Drawing = {
   digest: string;
   issued_at: string;
 };
+
+export type MeasurementBook = {
+  baseline: {
+    revision: number;
+    items: {
+      code: string;
+      description: string;
+      unit: string;
+      quantity: string;
+    }[];
+  } | null;
+  records: {
+    id: string;
+    report_id: string;
+    boq_revision: number;
+    item_code: string;
+    unit: string;
+    quantity: string;
+    particulars: string;
+    task: string;
+    work_date: string;
+    engineer: string;
+    reviewer: string | null;
+    reason: string | null;
+    status: "submitted" | "approved" | "returned";
+    evidence_superseded: boolean;
+  }[];
+};

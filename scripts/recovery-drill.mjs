@@ -65,6 +65,8 @@ async function snapshot(connection, files) {
       "document_revisions",
       "boq_versions",
       "boq_approvals",
+      "measurements",
+      "measurement_reviews",
       "audit",
       "schema_migrations",
     ];
