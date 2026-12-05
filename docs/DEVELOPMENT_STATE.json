@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Register project suppliers with controlled access and immutable contact revisions before issuing requests for quotation against approved material requisitions.",
+  "currentTask": "Issue a numbered request for quotation against approved project material demand and selected active supplier revisions. Verify the frozen enquiry and its audit history before collecting offers.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "22 PostgreSQL and synchronization tests passed. Independent Edge review, Android offline requisition recovery and retry, optimized web build, formatting, and both Hermes exports passed.",
+  "lastSuccessfulTestExecution": "23 PostgreSQL and synchronization tests, independent Edge workflow, cold recovery and private Firebase Storage acceptance passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–015 applied locally and twice on a fresh integration database. Latest cold restore used 011.",
-  "web": "Optimized build and full Edge workflow passed, including requisition return, revision, approval and history after reload.",
+  "migrationStatus": "001-016 applied locally and twice on a fresh test database. Cold restore at 016 matched 42 tables and 38 evidence objects.",
+  "web": "Optimized web build and full Edge regression passed, including supplier registration, retirement, historical readback and reactivation.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -42,7 +42,8 @@
       "E11",
       "B08",
       "G01",
-      "F01"
+      "F01",
+      "B07"
     ],
     "In progress": [
       "A02",
@@ -125,7 +126,8 @@
     "E13": "docs/TEST_EVIDENCE.md",
     "B08": "docs/TEST_EVIDENCE.md",
     "G01": "docs/TEST_EVIDENCE.md",
-    "F01": "docs/TEST_EVIDENCE.md"
+    "F01": "docs/TEST_EVIDENCE.md",
+    "B07": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -205,8 +207,13 @@
     },
     {
       "id": "supplier-register",
-      "status": "actionable",
+      "status": "verified",
       "action": "Register project suppliers with controlled access and immutable contact revisions before issuing requests for quotation against approved material requisitions."
+    },
+    {
+      "id": "procurement-rfq",
+      "status": "actionable",
+      "action": "Issue a numbered request for quotation against approved project material demand and selected active supplier revisions. Verify the frozen enquiry and its audit history before collecting offers."
     }
   ],
   "completedRequirements": [
@@ -218,6 +225,7 @@
     "B02",
     "B03",
     "B06",
+    "B07",
     "B08",
     "B12",
     "E01",
@@ -254,7 +262,6 @@
     "A13",
     "B04",
     "B05",
-    "B07",
     "B09",
     "B10",
     "B11",
@@ -421,7 +428,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "5935b0faa1068dc24a3463b0df5422b2f3e78cb0"
+    "parentAtRender": "caee2eaa1b6a1ec3b011da6ca041cdc544149ca6"
   },
-  "nextExecutableAction": "Register project suppliers with controlled access and immutable contact revisions before issuing requests for quotation against approved material requisitions."
+  "nextExecutableAction": "Issue a numbered request for quotation against approved project material demand and selected active supplier revisions. Verify the frozen enquiry and its audit history before collecting offers."
 }

@@ -61,3 +61,7 @@ Migration 014 adds project-specific codes and stock units, immutable revisions, 
 Migration 015 records immutable requests containing a work package, delivery need date and material revision for each requested quantity. Returned submissions can be revised under the same project request number. Mobile entry shares the encrypted SQLite queue with existing field workflows.
 
 The complete Edge regression and the Android force-stop and reconnect scenario passed against the local Functions API. Requisition revisions and human decisions persisted through reload. Next is a versioned supplier register for project procurement.
+
+### Migration 016 and supplier profiles
+
+Added independent supplier identities and immutable contact revisions. Project managers can create, retire and reactivate a supplier. Contractors and suppliers share the same validated directory behavior while preserving their own records and audit actions. The cold recovery drill passed against the migrated development database.

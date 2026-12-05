@@ -5,7 +5,7 @@
 | Area | Requirements | Verified | Implemented | In progress | Blocked | Not started |
 |---|---:|---:|---:|---:|---:|---:|
 | Core SaaS | 13 | 4 | 0 | 6 | 0 | 3 |
-| Unified database | 16 | 6 | 0 | 6 | 0 | 4 |
+| Unified database | 16 | 7 | 0 | 6 | 0 | 3 |
 | Project management | 10 | 0 | 0 | 4 | 0 | 6 |
 | Planning | 10 | 0 | 0 | 1 | 0 | 9 |
 | Commercial | 16 | 3 | 0 | 4 | 0 | 9 |

@@ -296,6 +296,32 @@ try {
   await button("Save contractor profile").click();
   await page.getByText("Recorded revision 3.", { exact: true }).waitFor();
   await button("Work orders").click();
+  await button("Suppliers").click();
+  await page.getByLabel("Supplier code").fill("SUP-01");
+  await page.getByLabel("Supplier name").fill("Coastal Supply");
+  await page.getByLabel("Supply category", { exact: true }).fill("Earthworks");
+  await button("Save supplier profile").click();
+  await page.getByText("Recorded revision 1.", { exact: true }).waitFor();
+  await page.getByLabel("Supplier status").selectOption("inactive");
+  await button("Save supplier profile").click();
+  await page.getByText("Recorded revision 2.", { exact: true }).waitFor();
+  await page.reload();
+  await button("Suppliers").click();
+  await button("SUP-01 · Coastal Supply").click();
+  await page
+    .getByText(/Revision 2 · Coastal Supply · Earthworks · Inactive/)
+    .waitFor();
+  await page
+    .getByText(/Revision 1 · Coastal Supply · Earthworks · Active/)
+    .waitFor();
+  await page.screenshot({
+    path: "docs/design/web-suppliers.png",
+    fullPage: true,
+  });
+  await page.getByLabel("Supplier status").selectOption("active");
+  await button("Save supplier profile").click();
+  await page.getByText("Recorded revision 3.", { exact: true }).waitFor();
+  await button("Work orders").click();
   await button("Materials").click();
   await button("Register material").click();
   await fill("Material code", "cem-53");

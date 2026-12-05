@@ -21,3 +21,5 @@ Migration 013 verifies local contractual retention release and restoration with 
 Web and Android emulator acceptance cover the project material register. The iOS source bundles successfully. Native iPhone and iPad, warehouse transactions, purchase approvals and settlement remain open.
 
 Migration 015 verified material requisition submission, independent return and approval, immutable history and Android offline recovery. Supplier enquiries, purchase orders, goods receipt, invoice matching and physical iOS verification remain open.
+
+Migration 016 supplier registration, retirement and reactivation passed on web and API. Cold restoration matched 42 tables and 38 local evidence objects, followed by a private Firebase Storage acceptance test. Issued enquiries, supplier quotation comparison and purchase transactions remain pending.

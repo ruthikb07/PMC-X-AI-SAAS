@@ -96,3 +96,7 @@ Use `/v1/projects/{project}/requisitions` for the register and submission. The r
 POST an operation UUID, package UUID, requiredBy date, purpose, and one or more distinct lines containing material UUID, revision and positive quantity. Both web and mobile submit through this endpoint. Repeating the same operation returns the original number and revision.
 
 A different manager posts a decision of approved or returned and a reason to `/{id}/review` beneath the register. A return requires a reason. Changed or retired materials prevent approval. After return, the original requester can submit a replacement with `replaces` set to the returned request ID. The project request number stays fixed, the revision increases and prior records remain available. An approval authorizes the recorded demand. Orders, stock receipts and payments require separate transactions.
+
+## Project suppliers
+
+Managers can read and update `/v1/projects/{p}/suppliers` and read `/{id}/history` beneath that route. POST fields are `operation` (UUID), `expectedRevision` (zero on creation), project-unique `code`, `name`, `trade` (supply category), optional `contact_email`, and `active`. A retry with the same payload and operation returns its original revision. A stale update returns HTTP 409. Retirement preserves contacts referenced in earlier revisions. Project export includes both supplier tables.

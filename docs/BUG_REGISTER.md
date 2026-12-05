@@ -14,3 +14,5 @@
 | B09 | Restoring an evidence object from the local Firebase mirror omitted its SHA-256 metadata | Fixed and verified against the restarted emulator with exact byte and metadata checks. |
 
 | B10 | A reused local Metro process served an older Android bundle after source changes | Reproduced and verified the checkout-specific refresh option on API 36 before rerunning material acceptance. |
+
+| B11 | Parallel browser and storage acceptance runs on loopback can reach the shared authentication sign-up limit | Run these suites sequentially. Hosted authentication still requires validation of the production proxy trust boundary. |

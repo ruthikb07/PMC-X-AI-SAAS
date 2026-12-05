@@ -126,6 +126,8 @@ export class TransferController {
         "boq_approvals",
         "measurements",
         "measurement_reviews",
+        "suppliers",
+        "supplier_revisions",
         "contractors",
         "contractor_revisions",
         "work_orders",

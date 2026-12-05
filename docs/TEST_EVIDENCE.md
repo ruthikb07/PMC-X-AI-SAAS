@@ -112,3 +112,11 @@ All 17 counted tests passed with `node --env-file=.env --import tsx --test tests
 The optimized web build and full `node tests/web.mjs` regression passed. A second manager returned 18.500 bags, the requester revised the quantity to 20.000, and both decisions survived reload. An initial run exposed an ambiguous work-package selector. The form now explicitly labels its package and decision controls. [Web requisition revisions](design/web-requisition.png).
 
 `python tests/android_requisitions.py` passed on the API 36 x86_64 emulator. A 7.250-bag draft survived an offline force-stop. Reconnection and repeated retry produced a single server request. An independent manager approved it in Edge and the field engineer reopened the approval on Android. The Android launcher allows 60 seconds for the local Functions cold start. Both Android and iOS Hermes exports passed. Native iPhone and iPad acceptance requires an authorized macOS runner. [Android approval](design/android-requisition.png).
+
+### Project suppliers and recovery
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed 23/23. All 16 migrations applied twice on a new database. Supplier and contractor directories independently passed permission, input, stale revision, concurrent retry, audit, immutable history and export checks.
+
+`node --env-file=.env scripts/recovery-drill.mjs` compared a cold copy with the original local database after migration 016. It matched all 42 public tables, 38 evidence objects, and effective contractor valuations. The snapshot contained 53 reports, 29 field decisions, 662 audit events, seven contractor bills and six reversal decisions. The supplier tables were present before the first browser supplier fixture was recorded.
+
+The full `node tests/web.mjs` run passed with supplier registration, retirement, reload, revision history and reactivation. [Supplier directory](design/web-suppliers.png). The optimized Next.js production build, root and web TypeScript checks and formatting passed. `node --import tsx --test tests/firebase.test.ts` passed after restoration. A first concurrent run reached the local shared sign-up rate limit (429). Running the two suites sequentially preserved the limit and verified private Storage access.

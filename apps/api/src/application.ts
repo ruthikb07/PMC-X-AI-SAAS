@@ -11,7 +11,7 @@ import { TransferController } from "./transfer.ts";
 import { DocumentsController } from "./documents.ts";
 import { BoqController } from "./boq.ts";
 import { MeasurementsController } from "./measurements.ts";
-import { ContractorsController } from "./contractors.ts";
+import { ContractorsController, SuppliersController } from "./contractors.ts";
 import { WorkOrdersController } from "./work-orders.ts";
 import { ContractorBillsController } from "./contractor-bills.ts";
 import { BillReconciliationController } from "./bill-reconciliation.ts";
@@ -40,6 +40,7 @@ class InvalidInput implements ExceptionFilter {
     BoqController,
     MeasurementsController,
     ContractorsController,
+    SuppliersController,
     WorkOrdersController,
     ContractorBillsController,
     BillReconciliationController,

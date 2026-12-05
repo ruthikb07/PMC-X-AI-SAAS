@@ -28,11 +28,11 @@ const profile = z.strictObject({
 });
 const columns =
   "c.id,c.code,r.revision,r.name,r.trade,r.contact_email,r.active,r.recorded_at";
-const source =
-  " FROM contractors c JOIN contractor_revisions r ON (r.project_id,r.contractor_id)=(c.project_id,c.id)";
-
-@Controller("v1/projects/:p/contractors")
-export class ContractorsController {
+abstract class ProjectDirectory {
+  protected abstract readonly kind: "contractor" | "supplier";
+  private get source() {
+    return ` FROM ${this.kind}s c JOIN ${this.kind}_revisions r ON (r.project_id,r.${this.kind}_id)=(c.project_id,c.id)`;
+  }
   @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {
     const user = await identity(req);
     return transaction(async (db) => {
@@ -41,7 +41,7 @@ export class ContractorsController {
         await db.query(
           "SELECT DISTINCT ON (c.code) " +
             columns +
-            source +
+            this.source +
             " WHERE c.project_id=$1 ORDER BY c.code,r.revision DESC",
           [p],
         )
@@ -59,11 +59,11 @@ export class ContractorsController {
       const { rows } = await db.query(
         "SELECT " +
           columns +
-          source +
+          this.source +
           " WHERE c.project_id=$1 AND c.id=$2 ORDER BY r.revision DESC",
         [p, z.uuid().parse(id)],
       );
-      if (!rows.length) throw new NotFoundException("Contractor unavailable.");
+      if (!rows.length) throw new NotFoundException("Profile unavailable.");
       return rows;
     });
   }
@@ -79,45 +79,46 @@ export class ContractorsController {
       .digest("hex");
     return transaction(async (db) => {
       const access = await projectAccess(db, p, user.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,7))", [
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,$2))", [
         p,
+        this.kind === "supplier" ? 16 : 7,
       ]);
       const replay = (
         await db.query(
-          "SELECT contractor_id AS id,revision,fingerprint FROM contractor_revisions WHERE project_id=$1 AND actor=$2 AND operation=$3",
+          `SELECT ${this.kind}_id AS id,revision,fingerprint FROM ${this.kind}_revisions WHERE project_id=$1 AND actor=$2 AND operation=$3`,
           [p, user.id, operation],
         )
       ).rows[0];
       if (replay) {
         if (replay.fingerprint !== fingerprint)
           throw new ConflictException(
-            "This operation already recorded different contractor details.",
+            "This operation already recorded different profile details.",
           );
         return { id: replay.id, revision: replay.revision };
       }
       const prior = (
         await db.query(
           "SELECT c.id,max(r.revision) AS revision" +
-            source +
+            this.source +
             " WHERE c.project_id=$1 AND c.code=$2 GROUP BY c.id",
           [p, v.code],
         )
       ).rows[0];
       if ((prior?.revision ?? 0) !== v.expectedRevision)
         throw new ConflictException(
-          "Contractor revision changed. Reload the directory before saving.",
+          "Profile revision changed. Reload the directory before saving.",
         );
       const id =
         prior?.id ??
         (
           await db.query(
-            "INSERT INTO contractors(project_id,code) VALUES($1,$2) RETURNING id",
+            `INSERT INTO ${this.kind}s(project_id,code) VALUES($1,$2) RETURNING id`,
             [p, v.code],
           )
         ).rows[0].id;
       const revision = v.expectedRevision + 1;
       await db.query(
-        "INSERT INTO contractor_revisions(project_id,contractor_id,revision,name,trade,contact_email,active,actor,operation,fingerprint) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+        `INSERT INTO ${this.kind}_revisions(project_id,${this.kind}_id,revision,name,trade,contact_email,active,actor,operation,fingerprint) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
         [
           p,
           id,
@@ -136,7 +137,7 @@ export class ContractorsController {
         access.company_id,
         p,
         user.id,
-        "contractor.recorded",
+        this.kind + ".recorded",
         id,
         revision,
         { code: v.code },
@@ -144,4 +145,13 @@ export class ContractorsController {
       return { id, revision };
     });
   }
+}
+
+@Controller("v1/projects/:p/contractors")
+export class ContractorsController extends ProjectDirectory {
+  protected readonly kind = "contractor";
+}
+@Controller("v1/projects/:p/suppliers")
+export class SuppliersController extends ProjectDirectory {
+  protected readonly kind = "supplier";
 }

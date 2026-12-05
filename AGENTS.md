@@ -200,3 +200,7 @@ Migration 014 adds stable project material identities, fixed stock units and imm
 ### 2026-12-06 · Material requisitions
 
 Migration 015 preserves requested quantities, material specifications, work package, due date and each review. Edge verified return, amended quantity and independent approval. Android API 36 recovered an offline draft after force-stop, delivered it once and displayed the manager’s browser decision. The next procurement task is the supplier register. Firebase Functions and private Storage remain local under D-014.
+
+### 2026-12-06 · Project supplier register
+
+Migration 016 adds immutable, project-scoped supplier contact revisions. Managers registered, retired and reactivated a supplier in Edge. The database suite passed 23 tests, the cold restore matched 42 tables and 38 evidence objects, and private Firebase Storage access passed after restart. Next is issuing an enquiry to pinned supplier revisions against approved material requests.

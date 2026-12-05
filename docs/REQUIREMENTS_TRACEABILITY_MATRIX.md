@@ -23,7 +23,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | B04 | Unified database | Activities | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B05 | Unified database | Dependencies | 1 | Not started | Pending implementation |
 | B06 | Unified database | Contractors | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| B07 | Unified database | Suppliers | 1 | Not started | Pending implementation |
+| B07 | Unified database | Suppliers | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B08 | Unified database | Materials | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B09 | Unified database | Documents | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B10 | Unified database | Budgets | 1 | Not started | Pending implementation |

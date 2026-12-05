@@ -13,14 +13,17 @@ type Profile = {
 };
 type Request = <T>(url: string, body?: unknown) => Promise<T>;
 
-export default function Contractors({
+export default function ProjectDirectory({
+  kind = "contractor",
   project,
   request,
 }: {
+  kind?: "supplier" | "contractor";
   project: string;
   request: Request;
 }) {
-  const url = "/v1/projects/" + project + "/contractors";
+  const url = "/v1/projects/" + project + "/" + kind + "s";
+  const title = kind === "supplier" ? "Supplier" : "Contractor";
   const [directory, setDirectory] = useState<Profile[] | null>(null);
   const [history, setHistory] = useState<Profile[]>([]);
   const [busy, setBusy] = useState(false),
@@ -94,19 +97,17 @@ export default function Contractors({
   }
   return (
     <section className="panel boq">
-      <h2>Contractor directory</h2>
+      <h2>{title} directory</h2>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       <button disabled={busy} onClick={() => void act(() => load(prior?.id))}>
         Reload directory
       </button>
-      {directory === null && !error && (
-        <p role="status">Loading contractors…</p>
-      )}
+      {directory === null && !error && <p role="status">Loading {kind}s…</p>}
       {directory && (
         <>
           {directory.length === 0 ? (
-            <p>No contractors recorded for this project.</p>
+            <p>No {kind}s recorded for this project.</p>
           ) : (
             <ul>
               {directory.map((row) => (
@@ -132,13 +133,15 @@ export default function Contractors({
                 setFormKey((k) => k + 1);
               }}
             >
-              New contractor
+              New {kind}
             </button>
           )}
           <form key={formKey} onSubmit={submit}>
-            <h3>{prior ? "Edit contractor" : "Register contractor"}</h3>
+            <h3>
+              {prior ? "Edit" : "Register"} {kind}
+            </h3>
             <label>
-              Contractor code
+              {title} code
               <input
                 name="code"
                 defaultValue={prior?.code}
@@ -149,7 +152,7 @@ export default function Contractors({
               />
             </label>
             <label>
-              Contractor name
+              {title} name
               <input
                 name="name"
                 defaultValue={prior?.name}
@@ -158,7 +161,7 @@ export default function Contractors({
               />
             </label>
             <label>
-              Trade
+              {kind === "supplier" ? "Supply category" : "Trade"}
               <input
                 name="trade"
                 defaultValue={prior?.trade}
@@ -176,7 +179,7 @@ export default function Contractors({
               />
             </label>
             <label>
-              Contractor status
+              {title} status
               <select
                 name="status"
                 defaultValue={prior?.active === false ? "inactive" : "active"}
@@ -185,7 +188,7 @@ export default function Contractors({
                 <option value="inactive">Inactive</option>
               </select>
             </label>
-            <button disabled={busy}>Save contractor profile</button>
+            <button disabled={busy}>Save {kind} profile</button>
           </form>
           {prior && (
             <>

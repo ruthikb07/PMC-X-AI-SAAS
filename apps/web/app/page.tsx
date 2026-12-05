@@ -8,7 +8,7 @@ import {
 } from "react";
 import Drawings from "./drawings";
 import Boq from "./boq";
-import Contractors from "./contractors";
+import ProjectDirectory from "./contractors";
 import WorkOrders from "./work-orders";
 import ContractorBills from "./contractor-bills";
 import Retention from "./retention";
@@ -125,6 +125,7 @@ const tabs = [
   "Activity",
   "Commercial",
   "Contractors",
+  "Suppliers",
   "Work orders",
   "Contractor bills",
   "Retention",
@@ -136,6 +137,7 @@ type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
   "Commercial",
   "Contractors",
+  "Suppliers",
   "Work orders",
   "Contractor bills",
   "Retention",
@@ -507,8 +509,20 @@ export default function Home() {
           {data && manager && tab === "Commercial" && (
             <Boq key={project} project={project} request={request} />
           )}
+          {data && manager && tab === "Suppliers" && (
+            <ProjectDirectory
+              kind="supplier"
+              key={project}
+              project={project}
+              request={request}
+            />
+          )}
           {data && manager && tab === "Contractors" && (
-            <Contractors key={project} project={project} request={request} />
+            <ProjectDirectory
+              key={project}
+              project={project}
+              request={request}
+            />
           )}
           {data && manager && tab === "Work orders" && (
             <WorkOrders
