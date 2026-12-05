@@ -146,6 +146,8 @@ export class TransferController {
         "material_requisitions",
         "requisition_lines",
         "requisition_reviews",
+        "quotation_requests",
+        "quotation_recipients",
         "audit",
       ]) {
         out[table] = (

@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Issue a numbered request for quotation against approved project material demand and selected active supplier revisions. Verify the frozen enquiry and its audit history before collecting offers.",
+  "currentTask": "Record supplier quotation revisions against the issued RFQ, compare all invited responses with quantities, currency, freight, taxes and validity visible, and preserve the evidence for a human purchase decision.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "23 PostgreSQL and synchronization tests, independent Edge workflow, cold recovery and private Firebase Storage acceptance passed.",
+  "lastSuccessfulTestExecution": "24 database and field synchronization tests passed. Edge verified RFQ issue from approved demand and the contents of a recipient-specific download.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-016 applied locally and twice on a fresh test database. Cold restore at 016 matched 42 tables and 38 evidence objects.",
-  "web": "Optimized web build and full Edge regression passed, including supplier registration, retirement, historical readback and reactivation.",
+  "migrationStatus": "001-017 applied locally and twice on a fresh test database. Cold restore at 016 matched 42 tables and 38 evidence objects.",
+  "web": "Optimized web build and full Edge procurement, site and commercial regression passed. A downloaded RFQ preserved quantity, supplier and specification.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -43,7 +43,8 @@
       "B08",
       "G01",
       "F01",
-      "B07"
+      "B07",
+      "F02"
     ],
     "In progress": [
       "A02",
@@ -127,7 +128,8 @@
     "B08": "docs/TEST_EVIDENCE.md",
     "G01": "docs/TEST_EVIDENCE.md",
     "F01": "docs/TEST_EVIDENCE.md",
-    "B07": "docs/TEST_EVIDENCE.md"
+    "B07": "docs/TEST_EVIDENCE.md",
+    "F02": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -212,8 +214,13 @@
     },
     {
       "id": "procurement-rfq",
-      "status": "actionable",
+      "status": "verified",
       "action": "Issue a numbered request for quotation against approved project material demand and selected active supplier revisions. Verify the frozen enquiry and its audit history before collecting offers."
+    },
+    {
+      "id": "supplier-quotations",
+      "status": "actionable",
+      "action": "Record supplier quotation revisions against the issued RFQ, compare all invited responses with quantities, currency, freight, taxes and validity visible, and preserve the evidence for a human purchase decision."
     }
   ],
   "completedRequirements": [
@@ -232,6 +239,7 @@
     "E10",
     "E11",
     "F01",
+    "F02",
     "G01",
     "H01",
     "H03",
@@ -302,7 +310,6 @@
     "E14",
     "E15",
     "E16",
-    "F02",
     "F03",
     "F04",
     "F05",
@@ -428,7 +435,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "caee2eaa1b6a1ec3b011da6ca041cdc544149ca6"
+    "parentAtRender": "f9c8d014c55428061f33ccda91000cf87bb3a3da"
   },
-  "nextExecutableAction": "Issue a numbered request for quotation against approved project material demand and selected active supplier revisions. Verify the frozen enquiry and its audit history before collecting offers."
+  "nextExecutableAction": "Record supplier quotation revisions against the issued RFQ, compare all invited responses with quantities, currency, freight, taxes and validity visible, and preserve the evidence for a human purchase decision."
 }

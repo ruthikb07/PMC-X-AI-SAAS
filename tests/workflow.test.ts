@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "16",
+          "17",
         );
       },
     );
@@ -502,6 +502,166 @@ test(
           );
         },
       );
+    await t.test(
+      "issued quotation freezes approved demand and the selected recipient revisions",
+      async () => {
+        const root = base + "/rfqs",
+          suppliers = base + "/suppliers",
+          materialPath = base + "/materials";
+        const material = {
+          code: "RF-BAR",
+          name: "Starter bar",
+          category: "Steel",
+          specification: "T12 bar",
+          unit: "ea",
+          operation: randomUUID(),
+          expectedRevision: 0,
+          active: true,
+        };
+        const m = await call(materialPath, a.token, material);
+        const pack = await call(base + "/dimensions/packages", a.token, {
+          name: "RFQ base slab",
+        });
+        const mr = await call(base + "/requisitions", b.token, {
+          operation: randomUUID(),
+          package: pack.id,
+          requiredBy: "2099-01-31",
+          purpose: "Base slab bars",
+          lines: [{ material: m.id, revision: 1, quantity: "12.345" }],
+        });
+        const profile = {
+          code: "R-S1",
+          name: "Steel Supply",
+          trade: "Steel",
+          contact_email: "first@example.test",
+          active: true,
+          expectedRevision: 0,
+          operation: randomUUID(),
+        };
+        const one = await call(suppliers, a.token, profile),
+          two = await call(suppliers, a.token, {
+            ...profile,
+            code: "R-S2",
+            name: "Mill supply",
+            operation: randomUUID(),
+          });
+        const payload = {
+          operation: randomUUID(),
+          requisition: mr.id,
+          closingDate: "2099-01-01",
+          instructions: "Include delivery and bar certificates.",
+          recipients: [
+            { supplier: one.id, revision: 1 },
+            { supplier: two.id, revision: 1 },
+          ],
+        };
+        await call(root, c.token, undefined, 404);
+        await call(root, b.token, payload, 403);
+        await call(root, a.token, payload, 409);
+        await call(base + "/requisitions/" + mr.id + "/review", a.token, {
+          decision: "approved",
+          reason: "Checked schedule",
+        });
+        await call(
+          root,
+          a.token,
+          { ...payload, closingDate: "2000-01-01" },
+          409,
+        );
+        await call(
+          root,
+          a.token,
+          {
+            ...payload,
+            recipients: [payload.recipients[0], payload.recipients[0]],
+          },
+          400,
+        );
+        await call(
+          root,
+          a.token,
+          {
+            ...payload,
+            recipients: [
+              payload.recipients[0],
+              { supplier: randomUUID(), revision: 1 },
+            ],
+          },
+          409,
+        );
+        assert.equal((await call(root, a.token)).issued.length, 0);
+        const [issued, replay] = await Promise.all([
+          call(root, a.token, payload),
+          call(root, a.token, {
+            ...payload,
+            recipients: [...payload.recipients].reverse(),
+          }),
+        ]);
+        assert.deepEqual(issued, replay);
+        await call(
+          root,
+          a.token,
+          { ...payload, instructions: "Different" },
+          409,
+        );
+        await call(suppliers, a.token, {
+          ...profile,
+          operation: randomUUID(),
+          expectedRevision: 1,
+          active: false,
+          contact_email: "new@example.test",
+        });
+        await call(root, a.token, { ...payload, operation: randomUUID() }, 409);
+        await call(materialPath, a.token, {
+          ...material,
+          material: m.id,
+          operation: randomUUID(),
+          expectedRevision: 1,
+          specification: "T16 bar",
+        });
+        await call(
+          root,
+          a.token,
+          {
+            ...payload,
+            operation: randomUUID(),
+            recipients: [payload.recipients[1]],
+          },
+          409,
+        );
+        const register = await call(root, a.token);
+        assert.equal(
+          register.demand.some((v: { id: string }) => v.id === mr.id),
+          false,
+        );
+        const saved = register.issued[0];
+        assert.equal(saved.lines[0].specification, "T12 bar");
+        assert.equal(saved.lines[0].quantity, "12.345");
+        assert.equal(saved.recipients.length, 2);
+        assert.equal(saved.recipients[0].contact, "first@example.test");
+        assert.equal(saved.recipients[0].revision, 1);
+        assert.deepEqual(await call(root, a.token, payload), issued);
+        await assert.rejects(
+          db.query("DELETE FROM quotation_requests WHERE id=$1", [issued.id]),
+        );
+        await assert.rejects(
+          db.query(
+            "INSERT INTO quotation_recipients(project_id,enquiry_id,supplier_id,supplier_revision) VALUES($1,$2,$3,2)",
+            [p, issued.id, one.id],
+          ),
+          /sealed/,
+        );
+        const exportData = await call(base + "/export", a.token);
+        assert.equal(exportData.quotation_requests.length, 1);
+        assert.equal(exportData.quotation_recipients.length, 2);
+        assert.equal(
+          exportData.audit.filter(
+            (v: { action: string }) => v.action === "rfq.issued",
+          ).length,
+          1,
+        );
+      },
+    );
     await t.test(
       "BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope",
       async () => {

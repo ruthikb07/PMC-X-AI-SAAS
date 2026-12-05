@@ -40,3 +40,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Web revision history](web-requisition.png) shows the original returned request and its approved replacement. [Android review readback](android-requisition.png) shows a field request after offline recovery, synchronization and approval.
 
 [Project supplier directory](web-suppliers.png) shows an inactive supplier and both dated revisions after reload.
+
+[Issued procurement enquiry](web-quotation-request.png) shows the approved material and a supplier-addressed download.

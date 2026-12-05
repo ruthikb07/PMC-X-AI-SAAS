@@ -204,3 +204,7 @@ Migration 015 preserves requested quantities, material specifications, work pack
 ### 2026-12-06 · Project supplier register
 
 Migration 016 adds immutable, project-scoped supplier contact revisions. Managers registered, retired and reactivated a supplier in Edge. The database suite passed 23 tests, the cold restore matched 42 tables and 38 evidence objects, and private Firebase Storage access passed after restart. Next is issuing an enquiry to pinned supplier revisions against approved material requests.
+
+### 2026-12-06 · Requests for quotation
+
+Migration 017 supports issuing a numbered enquiry to selected suppliers from approved material demand. Quotes can be sought using separately addressed downloads. The API preserved original contact and material revisions after changes. Edge issued and downloaded the enquiry with its exact quantity. The next task is receiving and comparing supplier offers. Firebase remains local.

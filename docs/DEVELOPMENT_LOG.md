@@ -65,3 +65,7 @@ The complete Edge regression and the Android force-stop and reconnect scenario p
 ### Migration 016 and supplier profiles
 
 Added independent supplier identities and immutable contact revisions. Project managers can create, retire and reactivate a supplier. Contractors and suppliers share the same validated directory behavior while preserving their own records and audit actions. The cold recovery drill passed against the migrated development database.
+
+### Migration 017 and procurement enquiries
+
+Added numbered project requests for quotation referencing an approved requisition and immutable supplier revisions. Enquiries preserve requested quantities and delivery need, and have their own response date and instructions. Managers can download an addressed copy for each supplier.

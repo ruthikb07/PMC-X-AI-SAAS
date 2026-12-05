@@ -8,6 +8,7 @@ import {
 } from "react";
 import Drawings from "./drawings";
 import Boq from "./boq";
+import QuotationRequests from "./rfqs";
 import ProjectDirectory from "./contractors";
 import WorkOrders from "./work-orders";
 import ContractorBills from "./contractor-bills";
@@ -126,6 +127,7 @@ const tabs = [
   "Commercial",
   "Contractors",
   "Suppliers",
+  "Enquiries",
   "Work orders",
   "Contractor bills",
   "Retention",
@@ -138,6 +140,7 @@ const managerTabs = new Set<Tab>([
   "Commercial",
   "Contractors",
   "Suppliers",
+  "Enquiries",
   "Work orders",
   "Contractor bills",
   "Retention",
@@ -508,6 +511,14 @@ export default function Home() {
           )}
           {data && manager && tab === "Commercial" && (
             <Boq key={project} project={project} request={request} />
+          )}
+          {data && active && manager && tab === "Enquiries" && (
+            <QuotationRequests
+              key={project}
+              project={project}
+              projectName={active.name}
+              request={request}
+            />
           )}
           {data && manager && tab === "Suppliers" && (
             <ProjectDirectory

@@ -35,3 +35,5 @@ Production deployment still needs least-privilege provisioning, verified S3 inte
 ## Effective valuations in recovery
 
 For migration 011 onward the drill compares effective contractor work-order valuations on the source and restored database. It also reports how many bills and reversal decisions were included. The working local storage target is the Firebase Storage emulator. The optional S3 adapter requires separate environment acceptance if selected for a future deployment.
+
+The Functions build generates its discovery manifest from the bundled SDK exports inside the ignored local output directory. Confirm readiness through the application health endpoint at `http://127.0.0.1:3210/v1/health`. A running emulator hub alone does not establish database or function availability.

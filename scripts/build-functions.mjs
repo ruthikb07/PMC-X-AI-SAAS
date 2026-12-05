@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
 import { mkdir, copyFile, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -31,3 +32,24 @@ await writeFile(
     2,
   ) + "\n",
 );
+
+// The SDK derives the emulator manifest from the compiled exports. Producing it here
+// avoids a transient HTTP discovery listener during startup on Windows.
+execFileSync(
+  process.execPath,
+  [resolve("node_modules/firebase-functions/lib/bin/firebase-functions.js")],
+  {
+    cwd: dir,
+    windowsHide: true,
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      FUNCTIONS_MANIFEST_OUTPUT_PATH: resolve(dir, "functions.yaml"),
+    },
+  },
+);
+const discovered = JSON.parse(
+  await readFile(resolve(dir, "functions.yaml"), "utf8"),
+);
+if (!discovered.endpoints?.construction?.httpsTrigger)
+  throw Error("Missing Construction OS HTTP function in generated manifest.");

@@ -493,6 +493,42 @@ try {
       path: "docs/design/web-requisition.png",
       fullPage: true,
     });
+    await button("Enquiries").click();
+    await choose("Approved requisition", "MR-1 · Revision 2 · North pier pour");
+    const quotationDate = new Date(Date.now() + 3 * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    await fill("Quotation due", quotationDate);
+    await fill(
+      "Quotation instructions",
+      "State freight and delivery lead time.",
+    );
+    await page.getByLabel("SUP-01 · Coastal Supply").check();
+    await button("Issue request for quotation").click();
+    await page.getByText("Issued RFQ-1.", { exact: true }).waitFor();
+    await page.reload();
+    await button("Enquiries").click();
+    await page
+      .getByRole("table", { name: "RFQ-1 materials" })
+      .getByText("20.000 bag", { exact: true })
+      .waitFor();
+    const downloadEvent = page.waitForEvent("download");
+    await button("Download enquiry for SUP-01").click();
+    const file = await downloadEvent;
+    assert.equal(file.suggestedFilename(), "RFQ-1-SUP-01.txt");
+    const parts = [];
+    for await (const part of await file.createReadStream()) parts.push(part);
+    const terms = Buffer.concat(parts).toString("utf8");
+    assert.ok(
+      terms.includes("Harbour Works") &&
+        terms.includes("50 kg sealed bag") &&
+        terms.includes("20.000 bag") &&
+        terms.includes("Coastal Supply"),
+    );
+    await page.screenshot({
+      path: "docs/design/web-quotation-request.png",
+      fullPage: true,
+    });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

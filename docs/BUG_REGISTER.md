@@ -16,3 +16,5 @@
 | B10 | A reused local Metro process served an older Android bundle after source changes | Reproduced and verified the checkout-specific refresh option on API 36 before rerunning material acceptance. |
 
 | B11 | Parallel browser and storage acceptance runs on loopback can reach the shared authentication sign-up limit | Run these suites sequentially. Hosted authentication still requires validation of the production proxy trust boundary. |
+
+| B12 | Firebase emulators could advertise readiness after HTTP function discovery failed, leaving all API routes unavailable | The local build now uses the installed Firebase SDK to generate and validate its function manifest before startup. A fresh launch registered the function and the application health check reached PostgreSQL. |

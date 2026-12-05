@@ -100,3 +100,9 @@ A different manager posts a decision of approved or returned and a reason to `/{
 ## Project suppliers
 
 Managers can read and update `/v1/projects/{p}/suppliers` and read `/{id}/history` beneath that route. POST fields are `operation` (UUID), `expectedRevision` (zero on creation), project-unique `code`, `name`, `trade` (supply category), optional `contact_email`, and `active`. A retry with the same payload and operation returns its original revision. A stale update returns HTTP 409. Retirement preserves contacts referenced in earlier revisions. Project export includes both supplier tables.
+
+## Requests for quotation
+
+Project managers read and issue enquiries at `/v1/projects/{p}/rfqs`. GET returns eligible approved requisitions, active suppliers and issued enquiries. POST accepts an operation UUID, requisition UUID, closingDate (ISO date), instructions and recipients with supplier UUID and expected revision. Issuance covers every line of the approved requisition. A changed material specification or supplier revision requires refreshing before issue. The closing date must be today or later in UTC. Replaying the same operation, including with a different recipient order, returns the original enquiry number.
+
+The issued record preserves its source requisition, material quantities and specifications, issuer and each recipient's name and contact revision. Managers can download separate text copies addressed to each supplier for controlled distribution. Issuing the internal record sends no messages and creates no commitment.
