@@ -160,3 +160,11 @@ The manager's Commercial screen now previews and imports UTF-8 CSV into an immut
 
 ### 2026-12-06 · Measurement book
 Migration 006 and the Measurements page link site quantities to an immutable BOQ baseline and a reviewed field report. Independent engineer submission and manager review passed in Edge. PostgreSQL prevents double-counting approved work across corrected reports. The next task is native field entry and review using the same service. Contractor work orders and RA bills follow; the current book does not certify payment.
+
+### 2026-12-06 · Native measurement review
+
+Verified encrypted measurement draft recovery, offline queueing, server-side deduplication and independent manager approval on Android API 36. Fixed encrypted cache deletion on logout and verified both identities complete cleanup. The iOS export passed. Local Firebase remains the selected backend and evidence store. See [test evidence](docs/TEST_EVIDENCE.md).
+
+### 2026-12-06 · Contractor directory and local recovery
+
+Manager-only revisioned contractor profiles are verified through Edge and PostgreSQL. Migration 007 applied to the local database. The recovery drill matched 25 tables and 17 evidence objects from a separately booted copy. The next commercial workflow connects active contractor profiles and approved BOQ lines to work orders and committed costs. [Current queue](docs/NEXT_ACTION.md).

@@ -8,6 +8,7 @@ import {
 } from "react";
 import Drawings from "./drawings";
 import Boq from "./boq";
+import Contractors from "./contractors";
 import Measurements from "./measurements";
 import type {
   Workspace,
@@ -118,6 +119,7 @@ const tabs = [
   "Project setup",
   "Activity",
   "Commercial",
+  "Contractors",
   "Measurements",
 ] as const;
 type Tab = (typeof tabs)[number];
@@ -145,7 +147,9 @@ export default function Home() {
       if (gen === generation.current) {
         setData(d);
         if (d.role !== "manager")
-          setTab((t) => (t === "Commercial" ? "Overview" : t));
+          setTab((t) =>
+            t === "Commercial" || t === "Contractors" ? "Overview" : t,
+          );
       }
     } catch (e) {
       if (gen === generation.current) setError((e as Error).message);
@@ -293,7 +297,9 @@ export default function Home() {
         <div className="rail-label">Workspace</div>
         <nav>
           {tabs
-            .filter((t) => t !== "Commercial" || manager)
+            .filter(
+              (t) => manager || (t !== "Commercial" && t !== "Contractors"),
+            )
             .map((t) => (
               <button
                 key={t}
@@ -460,6 +466,9 @@ export default function Home() {
           )}
           {data && manager && tab === "Commercial" && (
             <Boq key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Contractors" && (
+            <Contractors key={project} project={project} request={request} />
           )}
           {data && tab === "Measurements" && (
             <Measurements

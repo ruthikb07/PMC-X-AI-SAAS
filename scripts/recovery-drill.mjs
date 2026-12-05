@@ -53,36 +53,27 @@ async function snapshot(connection, files) {
   try {
     const dir = (await pool.query("SHOW data_directory")).rows[0]
       .data_directory;
-    const tables = [
-      "companies",
-      "projects",
-      "members",
-      "tasks",
-      "reports",
-      "reviews",
-      "replacements",
-      "documents",
-      "document_revisions",
-      "boq_versions",
-      "boq_approvals",
-      "measurements",
-      "measurement_reviews",
-      "audit",
-      "schema_migrations",
-    ];
+    // Let PostgreSQL quote identifiers. This also includes identity tables,
+    // invitation state, relationships and future public-schema migrations.
+    const tables = (
+      await pool.query(
+        "SELECT tablename, format('%I.%I',schemaname,tablename) AS qualified FROM pg_catalog.pg_tables WHERE schemaname='public' ORDER BY tablename",
+      )
+    ).rows;
     const digests = {};
     for (const table of tables) {
+      // Reduce sensitive records to fixed-length hashes inside PostgreSQL.
       const records = (
         await pool.query(
-          "SELECT to_jsonb(t)::text AS value FROM " +
-            table +
-            " t ORDER BY to_jsonb(t)::text",
+          "SELECT encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')), 'hex') AS hash FROM " +
+            table.qualified +
+            " t ORDER BY 1",
         )
       ).rows;
-      digests[table] = {
+      digests[table.tablename] = {
         count: records.length,
         sha256: createHash("sha256")
-          .update(records.map((r) => r.value).join("\n"))
+          .update(records.map((r) => r.hash).join("\n"))
           .digest("hex"),
       };
     }
@@ -130,6 +121,7 @@ try {
   const testUrl = new URL(url);
   testUrl.port = "55439";
   const after = await snapshot(testUrl, objects);
+  assert.equal(resolve(after.dir).toLowerCase(), restored.toLowerCase());
   assert.deepEqual(after.digests, before.digests);
   assert.equal(after.objects, before.objects);
   console.log(

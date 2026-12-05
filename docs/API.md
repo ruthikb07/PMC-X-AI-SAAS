@@ -1,5 +1,11 @@
 # Pilot API v1
 
+## Project contractor directory
+
+Project managers list the current directory at `GET /v1/projects/{p}/contractors`. Read a contractor's earlier names, trade, contact email and active status at `GET /v1/projects/{p}/contractors/{id}/history`. The newest revision appears first.
+
+Post a profile to the collection with a stable operation UUID, expectedRevision (0 for a new contractor), code, name, trade, optional contact_email and active. Codes are normalized to uppercase and unique within a project. The response contains the permanent contractor ID and recorded revision. Use the latest revision number and the same code when changing a profile. A repeated operation with the same details returns the original result. Stale revisions and changed replays return HTTP 409. Inactivating a profile preserves its history. Project export includes contractor identities and revisions.
+
 Web uses same-origin HTTP-only session cookies via the Next.js proxy. Native sends a signed Better Auth token in the Authorization bearer header, saved in SecureStore. Sign up or sign in with POST `/api/auth/sign-up/email` (name, email, password) or `/api/auth/sign-in/email` (email, password). Extract the native token from the response header `set-auth-token`. Sign out with POST `/api/auth/sign-out` and an empty JSON object. Native requests set Origin to the configured public web origin. Use TLS outside loopback development. Passwords have a 12-character minimum.
 
 | Method and route | Authorization and body |

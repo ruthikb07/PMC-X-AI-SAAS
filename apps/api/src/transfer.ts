@@ -120,6 +120,8 @@ export class TransferController {
         "boq_approvals",
         "measurements",
         "measurement_reviews",
+        "contractors",
+        "contractor_revisions",
         "audit",
       ]) {
         out[table] = (

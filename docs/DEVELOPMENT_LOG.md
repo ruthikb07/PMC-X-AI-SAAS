@@ -19,3 +19,11 @@ Implemented manager-only CSV preview and all-or-nothing import using the existin
 
 ## 2026-12-06 · Measurement book
 Added migration 006, separate append-only measurement entries and reviews, links to approved field evidence and BOQ, project export and recovery coverage. Verified engineer entry, manager approval, duplicate prevention and correction accounting through API and browser tests. Source evidence is available from the record. Contractor allocation, billing and payment remain separate work.
+
+## 2026-12-06 · Native measurement book
+
+Released to local development on the Android emulator. The field form restores encrypted drafts after process death, queues offline and reuses the original operation on retry. A second account reviews the entry through the same server. A device regression covers successful sign-out cleanup on both accounts. No native schema or package dependency changed.
+
+## 2026-12-06 · Project contractor profiles
+
+Migration 007 records a permanent project contractor code and append-only profile revisions. Managers can create, edit or inactivate profiles and see earlier terms of contact. Duplicate network deliveries return the original revision, and concurrent edits use the expected revision. Project export includes both tables. The restored local database matches all public-schema tables and referenced evidence. [Test evidence](TEST_EVIDENCE.md).

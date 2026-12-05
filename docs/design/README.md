@@ -16,3 +16,7 @@ The [commercial ledger](web-boq.png) is a running web capture of an immutable BO
 [BOQ import preview](web-boq-import.png) shows the parsed item quantities, rates and total before a manager records a revision.
 
 [Measurement review](web-measurement.png) shows a manager-reviewed quantity entered by a separately signed-in engineer against the approved baseline.
+
+[Android measurement approval](android-measurement.png) shows the manager reviewing a quantity submitted from an offline draft on the API 36 emulator.
+
+[Contractor profile history](web-contractors.png) shows a manager reviewing active and inactive revisions after reloading the directory.

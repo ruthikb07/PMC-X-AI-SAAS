@@ -1,14 +1,14 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Connect native measurement entry and review to the verified API and run the field workflow on the Android emulator.",
+  "currentTask": "Implement project work orders linking active contractors, work packages and approved BOQ lines. Verify issued commitments and price history before contractor billing.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "13 counted PostgreSQL and sync tests; two-account Edge measurement submission and approval; CSV import and field reporting regression.",
+  "lastSuccessfulTestExecution": "14 database/sync tests, private Firebase evidence test, Edge contractor and measurement regression, Android offline measurement and verified cleanup, restored 25 tables and 17 objects.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–006 applied locally; all six tested twice on a fresh database.",
+  "migrationStatus": "001–007 applied locally and tested twice on a fresh PostgreSQL database.",
   "web": "Production web build and two-account Edge review passed against local Firebase.",
-  "android": "Native emulator acceptance passed on API 36 x86_64; physical devices, ARM and signed release pending.",
+  "android": "API 36 x86_64 emulator passed report capture, offline measurement draft recovery, retry, manager approval and encrypted cache cleanup. Physical devices, ARM and signing pending.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
     "Verified": [
@@ -33,7 +33,9 @@
       "Q08",
       "Q09",
       "E01",
-      "E10"
+      "E10",
+      "B06",
+      "H01"
     ],
     "In progress": [
       "A02",
@@ -96,7 +98,9 @@
     "Q09": "docs/TEST_EVIDENCE.md",
     "E01": "docs/TEST_EVIDENCE.md",
     "E04": "docs/TEST_EVIDENCE.md",
-    "E10": "docs/TEST_EVIDENCE.md"
+    "E10": "docs/TEST_EVIDENCE.md",
+    "B06": "docs/TEST_EVIDENCE.md",
+    "H01": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -121,13 +125,23 @@
     },
     {
       "id": "field-measurements",
-      "status": "actionable",
+      "status": "verified",
       "action": "Connect native measurement entry and review to the verified API and run the field workflow on the Android emulator."
     },
     {
       "id": "ios",
       "status": "blocked",
       "action": "Run iPhone/iPad acceptance on an authorized macOS/Xcode host."
+    },
+    {
+      "id": "contractor-profiles",
+      "status": "verified",
+      "action": "Create, revise and inactivate a project contractor through a manager account with immutable profile history."
+    },
+    {
+      "id": "work-orders",
+      "status": "actionable",
+      "action": "Implement project work orders linking active contractors, work packages and approved BOQ lines. Verify issued commitments and price history before contractor billing."
     }
   ],
   "completedRequirements": [
@@ -138,9 +152,11 @@
     "B01",
     "B02",
     "B03",
+    "B06",
     "B12",
     "E01",
     "E10",
+    "H01",
     "J04",
     "J08",
     "L02",
@@ -166,7 +182,6 @@
     "A13",
     "B04",
     "B05",
-    "B06",
     "B07",
     "B08",
     "B09",
@@ -230,7 +245,6 @@
     "G09",
     "G10",
     "G11",
-    "H01",
     "H02",
     "H03",
     "H04",
@@ -342,7 +356,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "795c2917ab546482b1c3506d099f2380257483bc"
+    "parentAtRender": "7c0b0c9a4d997d7ed5509ea6e4c83f77a28e472f"
   },
-  "nextExecutableAction": "Connect native measurement entry and review to the verified API and run the field workflow on the Android emulator."
+  "nextExecutableAction": "Implement project work orders linking active contractors, work packages and approved BOQ lines. Verify issued commitments and price history before contractor billing."
 }

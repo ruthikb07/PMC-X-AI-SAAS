@@ -106,7 +106,7 @@ def run():
     except AssertionError:
         tap("Account")
         nodes=screen().iter("node")
-        if not any(re.fullmatch(r"field[0-9a-f]{12}@example\.test",n.get("text","")) for n in nodes):
+        if not any(re.fullmatch(r"(field|manager)[0-9a-f]{12}@example\.test",n.get("text","")) for n in nodes):
             raise AssertionError("An unrelated account is open on the test emulator.")
         tap("Sign out and clear device data",allow_scroll=True)
         find("Field sign in")
@@ -148,6 +148,39 @@ def run():
     subprocess.run(["node",str(ROOT/"tests/android-review.mjs")],input=json.dumps(manager_credentials),text=True,check=True,timeout=90)
     tap("Retry synchronization",allow_scroll=True);find("Inspect footing pour · approved",allow_scroll=True)
     screenshot("android-approved.png")
-    tap("Account");tap("Sign out and clear device data",allow_scroll=True);find("Field sign in")
-    print("PASS: native sign-in, task, camera, process-death draft recovery, interrupted delivery, retry, one report, evidence hash and approved update.")
+    request(base+"/boq",{"operation":str(uuid.uuid4()),"expectedRevision":0,"currency":"INR","items":[{"code":"CON-01","description":"Measured footing concrete","unit":"m³","quantity":"12.000","rate":"100.00"}]},manager)
+    request(base+"/boq/1/approve",{},manager)
+    tap("Open measurements")
+    tap("Inspect footing pour · "+report["work_date"]+" · 1.375 m³ · North bay formwork checked")
+    tap("CON-01 · Measured footing concrete (m³)")
+    enter("Measured quantity","1.125");enter("Measurement particulars","Bay N1 measured against approved pour")
+    find("Queue measurement",allow_scroll=True)
+    # Close pooled HTTP sockets before disconnecting. Removing the ADB route
+    # prevents new connections but an existing keep-alive can still deliver work.
+    adb("shell","am","force-stop",APP)
+    adb("reverse","--remove","tcp:3210")
+    try:
+        launch();tap("Open measurements",timeout=60)
+        find("Bay N1 measured against approved pour",allow_scroll=True)
+        tap("Queue measurement",allow_scroll=True)
+        find("Measurement · queued",allow_scroll=True)
+        ledger,_=request(base+"/measurements",token=manager)
+        assert not ledger["records"]
+    finally:
+        adb("reverse","tcp:3210","tcp:3210")
+    tap("Retry synchronization",allow_scroll=True)
+    until=time.monotonic()+45
+    while time.monotonic()<until:
+        ledger,_=request(base+"/measurements",token=manager)
+        if ledger["records"]:break
+        time.sleep(1)
+    assert len(ledger["records"])==1 and ledger["records"][0]["quantity"]=="1.125"
+    tap("Account");tap("Sign out and clear device data",allow_scroll=True);find("Device data cleared.");find("Field sign in")
+    enter("Email",manager_credentials["email"]);enter("Password",manager_credentials["password"]);tap("Sign in")
+    tap("Open measurements");tap("Review measurement",allow_scroll=True);tap("Approve measured quantity",allow_scroll=True)
+    find("CON-01 · 1.125 m³ · approved",allow_scroll=True);screenshot("android-measurement.png")
+    ledger,_=request(base+"/measurements",token=manager)
+    assert len(ledger["records"])==1 and ledger["records"][0]["status"]=="approved"
+    tap("Account");tap("Sign out and clear device data",allow_scroll=True);find("Device data cleared.");find("Field sign in")
+    print("PASS: Android report capture, process-death draft recovery, offline queue, web approval, persistent measurement draft, exactly-once retry and independent native manager approval.")
 if __name__=="__main__":run()

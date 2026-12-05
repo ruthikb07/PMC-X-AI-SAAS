@@ -2,11 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   ScrollView,
   Pressable,
   Image,
-  StyleSheet,
   StatusBar,
   AppState,
 } from "react-native";
@@ -23,84 +21,11 @@ import type {
 } from "../../packages/contracts/views";
 import * as store from "./store";
 import Drawings from "./Drawings";
-const origin = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/$/, "");
-type Session = { owner: string; token: string; until: number };
-type Page = "Today" | "Tasks" | "Capture" | "Documents" | "Account";
-async function api<T>(path: string, session: Session | null, body?: unknown) {
-  if (
-    !origin ||
-    (!origin.startsWith("https://") &&
-      !(
-        __DEV__ &&
-        /^http:\/\/(127\.0\.0\.1|localhost|10\.0\.2\.2)(:\d+)?$/.test(origin)
-      ))
-  )
-    throw Error("Configure a secure API address for this build.");
-  const res = await fetch(origin + path, {
-    method: body === undefined ? "GET" : "POST",
-    headers: {
-      Origin: process.env.EXPO_PUBLIC_WEB_ORIGIN ?? origin,
-      "Content-Type": "application/json",
-      ...(session ? { Authorization: "Bearer " + session.token } : {}),
-    },
-    credentials: "omit",
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const data = await res.json();
-  if (!res.ok)
-    throw Object.assign(Error(data.message ?? "Request failed."), {
-      status: res.status,
-    });
-  return { data: data as T, token: res.headers.get("set-auth-token") };
-}
-function Btn({
-  children,
-  onPress,
-  disabled = false,
-}: {
-  children: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={disabled}
-      style={[s.btn, disabled && { opacity: 0.5 }]}
-      onPress={onPress}
-    >
-      <Text style={s.btnText}>{children}</Text>
-    </Pressable>
-  );
-}
-function Input({
-  label,
-  value,
-  change,
-  secret = false,
-  multiline = false,
-}: {
-  label: string;
-  value: string;
-  change: (v: string) => void;
-  secret?: boolean;
-  multiline?: boolean;
-}) {
-  return (
-    <View>
-      <Text style={s.label}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        style={s.input}
-        value={value}
-        secureTextEntry={secret}
-        autoCapitalize="none"
-        multiline={multiline}
-        onChangeText={change}
-      />
-    </View>
-  );
-}
+import { origin, api, type Session } from "./api";
+import { Btn, Input, s } from "./field-ui";
+import Measurements from "./Measurements";
+type Page =
+  "Today" | "Tasks" | "Capture" | "Documents" | "Account" | "Measurements";
 const today = () => {
   const d = new Date();
   return [
@@ -133,7 +58,7 @@ function FieldApp() {
     [code, setCode] = useState("");
   const [draft, setDraft] = useState<store.Draft | null>(null),
     [saved, setSaved] = useState<store.Saved[]>([]),
-    [working, setWorking] = useState(false);
+    [working, setWorking] = useState(true);
   const writes = useRef(Promise.resolve()),
     syncing = useRef(false);
   const valid = (ss: Session) => ss.token === current.current?.token;
@@ -144,17 +69,36 @@ function FieldApp() {
   async function clear(ss: Session) {
     if (!valid(ss)) return;
     current.current = null;
+    setWorking(true);
     setSession(null);
     setWs(null);
     setProject(null);
     setOverview(null);
     setDraft(null);
     setSaved([]);
+    setEmail("");
+    setPassword("");
+    setName("");
+    setCode("");
+    setMessage("");
+    setRegister(false);
     selected.current = "";
     setPage("Today");
+    try {
+      await SecureStore.setItemAsync("field-pending-cleanup", ss.owner);
+      await writes.current.catch(() => {});
+      await finishCleanup();
+      setMessage("Device data cleared.");
+    } finally {
+      setWorking(false);
+    }
+  }
+  async function finishCleanup() {
+    const owner = await SecureStore.getItemAsync("field-pending-cleanup");
+    if (!owner) return;
     await SecureStore.deleteItemAsync("field-session");
-    await writes.current.catch(() => {});
-    await store.purge(ss.owner);
+    await store.purge(owner);
+    await SecureStore.deleteItemAsync("field-pending-cleanup");
   }
   async function select(ss: Session, p: Project) {
     if (!valid(ss)) return;
@@ -186,23 +130,29 @@ function FieldApp() {
       throw Error("Session expired. Sign in again.");
     }
     let w = await store.cached<Workspace>(ss.owner, "workspace");
+    let fresh: Workspace | undefined;
     try {
-      const result = await api<Workspace>("/v1/workspace", ss);
-      const revoked =
-        w?.projects.filter(
-          (previous) =>
-            !result.data.projects.some((active) => active.id === previous.id),
-        ) ?? [];
-      for (const previous of revoked)
-        await store.purgeProject(ss.owner, previous.id);
-      w = result.data;
-      if (valid(ss)) await store.cache(ss.owner, "workspace", w);
+      fresh = (await api<Workspace>("/v1/workspace", ss)).data;
     } catch (e) {
       if ((e as { status: number }).status === 401) {
         await clear(ss);
         throw Error("Sign in again.");
       }
       if (!w) throw e;
+    }
+    if (fresh && valid(ss)) {
+      const authorized = new Set(fresh.projects.map((p) => p.id));
+      const revoked =
+        w?.projects.filter((previous) => !authorized.has(previous.id)) ?? [];
+      try {
+        for (const previous of revoked)
+          await store.purge(ss.owner, previous.id);
+      } catch {
+        await clear(ss);
+        throw Error("Project access changed. Sign in again.");
+      }
+      w = fresh;
+      if (valid(ss)) await store.cache(ss.owner, "workspace", fresh);
     }
     if (!valid(ss) || !w) return;
     setWs(w);
@@ -224,7 +174,8 @@ function FieldApp() {
     };
   }
   useEffect(() => {
-    SecureStore.getItemAsync("field-session")
+    finishCleanup()
+      .then(() => SecureStore.getItemAsync("field-session"))
       .then(async (raw) => {
         if (raw) {
           const ss = JSON.parse(raw) as Session;
@@ -233,7 +184,8 @@ function FieldApp() {
           await load(ss);
         }
       })
-      .catch((e) => setMessage(e.message));
+      .catch((e) => setMessage(e.message))
+      .finally(() => setWorking(false));
     return NetInfo.addEventListener((state) =>
       setOnline(
         state.isConnected === true && state.isInternetReachable !== false,
@@ -249,12 +201,21 @@ function FieldApp() {
         if (row.state !== "queued" || !valid(ss)) continue;
         try {
           await api(
-            "/v1/projects/" + row.project + "/reports",
+            "/v1/projects/" +
+              row.project +
+              (row.task === store.measurementKey
+                ? "/measurements"
+                : "/reports"),
             ss,
             JSON.parse(row.body),
           );
           await store.delivered(ss.owner, row.project, row.task);
-          if (valid(ss)) setMessage("Report synchronized.");
+          if (valid(ss))
+            setMessage(
+              row.task === store.measurementKey
+                ? "Measurement synchronized."
+                : "Report synchronized.",
+            );
         } catch (e) {
           const status = (e as { status: number }).status;
           if (status === 401) {
@@ -326,6 +287,7 @@ function FieldApp() {
   async function auth() {
     setWorking(true);
     try {
+      await finishCleanup();
       const result = await api<{ user: { id: string } }>(
         "/api/auth/" + (register ? "sign-up/email" : "sign-in/email"),
         null,
@@ -434,6 +396,7 @@ function FieldApp() {
     <SafeAreaView style={s.outer}>
       <StatusBar barStyle="light-content" />
       <ScrollView
+        key={page}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.body}
       >
@@ -510,15 +473,22 @@ function FieldApp() {
                 <Text style={s.sub}>Assigned work</Text>
                 <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
                 <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
+                {overview && (
+                  <Btn onPress={() => setPage("Measurements")}>
+                    Open measurements
+                  </Btn>
+                )}
                 <Text style={s.sub}>Synchronization</Text>
                 {saved.length === 0 && (
-                  <Text style={s.text}>No reports waiting on this device.</Text>
+                  <Text style={s.text}>No entries waiting on this device.</Text>
                 )}
                 {saved.map((r) => (
                   <View key={r.project + r.task} style={s.card}>
                     <Text style={s.text}>
-                      {overview?.tasks.find((t) => t.id === r.task)?.name ??
-                        r.task}{" "}
+                      {r.task === store.measurementKey
+                        ? "Measurement"
+                        : (overview?.tasks.find((t) => t.id === r.task)?.name ??
+                          r.task)}{" "}
                       · {r.state}
                     </Text>
                     <Text style={s.label}>{r.message}</Text>
@@ -533,10 +503,15 @@ function FieldApp() {
                             "conflict",
                             "draft",
                           );
-                          await store.save(session.owner, r.project, {
-                            ...d,
-                            operation: Crypto.randomUUID(),
-                          });
+                          await store.saveOutbox(
+                            session.owner,
+                            r.project,
+                            r.task,
+                            {
+                              ...d,
+                              operation: Crypto.randomUUID(),
+                            },
+                          );
                           await reloadQueue(session);
                         })}
                       >
@@ -570,6 +545,45 @@ function FieldApp() {
                   </View>
                 ))}
               </>
+            )}
+            {page === "Measurements" && project && overview && (
+              <Measurements
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                overview={overview}
+                save={(draft, queue) => {
+                  const ss = session,
+                    p = project.id;
+                  const save = writes.current
+                    .catch(() => {})
+                    .then(async () => {
+                      if (!valid(ss)) return;
+                      await store.saveOutbox(
+                        ss.owner,
+                        p,
+                        store.measurementKey,
+                        draft,
+                      );
+                      if (queue)
+                        await store.transition(
+                          ss.owner,
+                          p,
+                          store.measurementKey,
+                          "draft",
+                          "queued",
+                        );
+                    });
+                  writes.current = save;
+                  return save;
+                }}
+                onQueued={safely(async () => {
+                  setPage("Today");
+                  await reloadQueue(session);
+                  if (online) await sync(session);
+                })}
+                onDenied={() => clear(session)}
+              />
             )}
             {(page === "Tasks" || (page === "Capture" && !draft)) && (
               <>
@@ -709,43 +723,3 @@ function FieldApp() {
     </SafeAreaView>
   );
 }
-const s = StyleSheet.create({
-  outer: {
-    flex: 1,
-    backgroundColor: "#0b1116",
-  },
-  body: { padding: 21, gap: 15 },
-  brand: { color: "#89e1c2", fontWeight: "700", fontSize: 18 },
-  title: { color: "#f1f6f5", fontWeight: "700", fontSize: 34 },
-  sub: { color: "#edf4f2", fontSize: 19, fontWeight: "600" },
-  big: { color: "#89e1c2", fontSize: 48 },
-  label: { color: "#b3c5c9", fontSize: 14, marginBottom: 4 },
-  text: { color: "#eef6f3", fontSize: 16 },
-  btn: {
-    minHeight: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    backgroundColor: "#89e1c2",
-  },
-  btnText: { color: "#12261f", fontWeight: "700" },
-  input: {
-    borderWidth: 1,
-    borderColor: "#49606b",
-    borderRadius: 7,
-    color: "#eff6f4",
-    minHeight: 48,
-    padding: 11,
-  },
-  card: { padding: 15, gap: 10, backgroundColor: "#17232b", borderRadius: 10 },
-  notice: { color: "#ffd8a1" },
-  nav: { flexDirection: "row", borderTopWidth: 1, borderColor: "#384852" },
-  tab: {
-    flex: 1,
-    minHeight: 49,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  photo: { height: 180, width: "100%", borderRadius: 8 },
-});

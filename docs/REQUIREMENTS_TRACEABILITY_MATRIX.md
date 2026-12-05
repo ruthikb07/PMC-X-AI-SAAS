@@ -22,7 +22,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | B03 | Unified database | Work packages | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B04 | Unified database | Activities | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B05 | Unified database | Dependencies | 1 | Not started | Pending implementation |
-| B06 | Unified database | Contractors | 1 | Not started | Pending implementation |
+| B06 | Unified database | Contractors | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B07 | Unified database | Suppliers | 1 | Not started | Pending implementation |
 | B08 | Unified database | Materials | 1 | Not started | Pending implementation |
 | B09 | Unified database | Documents | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
@@ -89,7 +89,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | G09 | Inventory | Stock reconciliation | 5 | Not started | Pending implementation |
 | G10 | Inventory | Batch traceability | 5 | Not started | Pending implementation |
 | G11 | Inventory | Reorder alerts | 5 | Not started | Pending implementation |
-| H01 | Contractors | Contractor profiles | 4 | Not started | Pending implementation |
+| H01 | Contractors | Contractor profiles | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H02 | Contractors | Contracts | 4 | Not started | Pending implementation |
 | H03 | Contractors | Work orders | 4 | Not started | Pending implementation |
 | H04 | Contractors | Contract work packages | 4 | Not started | Pending implementation |

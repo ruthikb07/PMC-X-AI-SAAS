@@ -1,0 +1,36 @@
+export const origin = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(
+  /\/$/,
+  "",
+);
+export type Session = { owner: string; token: string; until: number };
+export async function api<T>(
+  path: string,
+  session: Session | null,
+  body?: unknown,
+) {
+  if (
+    !origin ||
+    (!origin.startsWith("https://") &&
+      !(
+        __DEV__ &&
+        /^http:\/\/(127\.0\.0\.1|localhost|10\.0\.2\.2)(:\d+)?$/.test(origin)
+      ))
+  )
+    throw Error("Configure a secure API address for this build.");
+  const res = await fetch(origin + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      Origin: process.env.EXPO_PUBLIC_WEB_ORIGIN ?? origin,
+      "Content-Type": "application/json",
+      ...(session ? { Authorization: "Bearer " + session.token } : {}),
+    },
+    credentials: "omit",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok)
+    throw Object.assign(Error(data.message ?? "Request failed."), {
+      status: res.status,
+    });
+  return { data: data as T, token: res.headers.get("set-auth-token") };
+}

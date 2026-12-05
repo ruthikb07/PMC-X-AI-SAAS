@@ -58,9 +58,26 @@ export async function cached<T>(owner: string, key: string) {
   return r ? (JSON.parse(r.body) as T) : null;
 }
 export async function save(owner: string, project: string, v: Draft) {
+  return saveOutbox(owner, project, v.task_id, v);
+}
+export const measurementKey = "measurement";
+export type MeasurementDraft = {
+  operation: string;
+  report: string;
+  revision: number;
+  code: string;
+  quantity: string;
+  particulars: string;
+};
+export async function saveOutbox(
+  owner: string,
+  project: string,
+  key: string,
+  payload: Draft | MeasurementDraft,
+) {
   await (
     await db()
-  ).runAsync(sql.saveDraft, owner, project, v.task_id, JSON.stringify(v));
+  ).runAsync(sql.saveDraft, owner, project, key, JSON.stringify(payload));
 }
 export async function drafts(owner: string) {
   return (await db()).getAllAsync<Saved>(sql.listDrafts, owner);
@@ -80,26 +97,37 @@ export async function transition(
 export async function delivered(owner: string, project: string, task: string) {
   await (await db()).runAsync(sql.acknowledge, owner, project, task);
 }
-export async function purge(owner: string) {
-  const c = await db();
-  await c.withExclusiveTransactionAsync(async (t) => {
-    await t.runAsync("DELETE FROM snapshots WHERE owner=?", owner);
-    await t.runAsync("DELETE FROM drafts WHERE owner=?", owner);
+export async function purge(owner: string, project?: string) {
+  await db();
+  const key = await SecureStore.getItemAsync("field-db-key");
+  if (!key || !/^[0-9a-f]{64}$/.test(key))
+    throw Error("Device key unavailable.");
+  // Expo's exclusive transaction opens a fresh native connection. SQLCipher
+  // needs the key on that connection before its first access to the schema.
+  const c = await SQLite.openDatabaseAsync("field.db", {
+    useNewConnection: true,
   });
-}
-
-export async function purgeProject(owner: string, project: string) {
-  const c = await db();
-  await c.withExclusiveTransactionAsync(async (t) => {
-    await t.runAsync(
-      "DELETE FROM snapshots WHERE owner=? AND key=?",
-      owner,
-      project,
-    );
-    await t.runAsync(
-      "DELETE FROM drafts WHERE owner=? AND project=?",
-      owner,
-      project,
-    );
-  });
+  try {
+    await c.execAsync("PRAGMA key = \"x'" + key + "'\";");
+    await c.withTransactionAsync(async () => {
+      if (project) {
+        await c.runAsync(
+          "DELETE FROM snapshots WHERE owner=? AND key IN (?,?)",
+          owner,
+          project,
+          project + ":measurements",
+        );
+        await c.runAsync(
+          "DELETE FROM drafts WHERE owner=? AND project=?",
+          owner,
+          project,
+        );
+      } else {
+        await c.runAsync("DELETE FROM snapshots WHERE owner=?", owner);
+        await c.runAsync("DELETE FROM drafts WHERE owner=?", owner);
+      }
+    });
+  } finally {
+    await c.closeAsync();
+  }
 }

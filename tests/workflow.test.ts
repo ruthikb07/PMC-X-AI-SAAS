@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "6",
+          "7",
         );
       },
     );
@@ -154,6 +154,81 @@ test(
         await call("/v1/join", b.token, { code });
         await call("/v1/join", b.token, { code }, 404);
         await call(base + "/invitations", b.token, { email: c.email }, 403);
+      },
+    );
+    await t.test(
+      "contractor directory revisions, project scope and concurrent retries",
+      async () => {
+        const path = base + "/contractors";
+        const first = {
+          operation: randomUUID(),
+          expectedRevision: 0,
+          code: "cw-01",
+          name: "North Civil",
+          trade: "Concrete",
+          contact_email: "dispatch@example.test",
+          active: true,
+        };
+        await call(path, b.token, first, 403);
+        await call(path, c.token, undefined, 404);
+        await call(path, a.token, { ...first, contact_email: "invalid" }, 400);
+        const [created, replay] = await Promise.all([
+          call(path, a.token, first),
+          call(path, a.token, first),
+        ]);
+        assert.deepEqual(created, replay);
+        await call(path, a.token, { ...first, name: "Changed" }, 409);
+        await call(path, a.token, { ...first, operation: randomUUID() }, 409);
+        const second = {
+          ...first,
+          operation: randomUUID(),
+          expectedRevision: 1,
+          name: "North Civil Works",
+          active: false,
+        };
+        await call(path, a.token, second);
+        const rows = await call(path, a.token);
+        assert.deepEqual(
+          rows.map((r: { code: string; name: string; active: boolean }) => [
+            r.code,
+            r.name,
+            r.active,
+          ]),
+          [["CW-01", "North Civil Works", false]],
+        );
+        const history = path + "/" + created.id + "/history";
+        const versions = await call(history, a.token);
+        assert.deepEqual(
+          versions.map((r: { revision: number; name: string }) => [
+            r.revision,
+            r.name,
+          ]),
+          [
+            [2, second.name],
+            [1, first.name],
+          ],
+        );
+        await call(history, b.token, undefined, 403);
+        await call(history, c.token, undefined, 404);
+        assert.equal(
+          (await call(base + "/export", a.token)).contractor_revisions.length,
+          2,
+        );
+        await assert.rejects(
+          db.query(
+            "UPDATE contractor_revisions SET trade='Other' WHERE contractor_id=$1",
+            [created.id],
+          ),
+        );
+        assert.equal(
+          (
+            await db.query(
+              "SELECT count(*) FROM audit WHERE project_id=$1 AND action='contractor.recorded'",
+              [p],
+            )
+          ).rows[0].count,
+          "2",
+        );
       },
     );
     await t.test(

@@ -270,6 +270,29 @@ try {
   } finally {
     await engineerPage.close();
   }
+  await button("Contractors").click();
+  await page.getByLabel("Contractor code").fill("CW-01");
+  await page.getByLabel("Contractor name").fill("North Civil");
+  await page.getByLabel("Trade", { exact: true }).fill("Earthworks");
+  await button("Save contractor profile").click();
+  await page.getByText("Recorded revision 1.", { exact: true }).waitFor();
+  await page.getByLabel("Contractor status").selectOption("inactive");
+  await button("Save contractor profile").click();
+  await page.getByText("Recorded revision 2.", { exact: true }).waitFor();
+  await page.reload();
+  await button("Contractors").click();
+  await button("CW-01 · North Civil").click();
+  await page
+    .getByText(/Revision 2 · North Civil · Earthworks · Inactive/)
+    .waitFor();
+  await page
+    .getByText(/Revision 1 · North Civil · Earthworks · Active/)
+    .waitFor();
+  await page.screenshot({
+    path: "docs/design/web-contractors.png",
+    fullPage: true,
+  });
+  assert.deepEqual(errors, []);
   console.log(
     "PASS: field report approval, dashboard and audit, immutable BOQ, CSV import and independent engineer-to-manager measurement review.",
   );

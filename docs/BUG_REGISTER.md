@@ -10,3 +10,4 @@
 | B05 | Android SQLCipher failed to load absent libcrypto.so | Fixed and verified with on-emulator encrypted draft recovery |
 | B06 | Android system navigation overlapped bottom tab hit targets | Fixed with runtime safe-area insets and verified by center taps on the emulator |
 | B07 | Expo SQLCipher native OpenSSL distribution uses the 3.3 line | Local development only. Replace with maintained distribution and verify supported ABIs before release |
+| B08 | Android sign-out used an unkeyed secondary SQLCipher connection during local data removal | Fixed. Both engineer and manager sign-outs confirmed completed cleanup on the emulator. |
