@@ -28,3 +28,5 @@ The [commercial ledger](web-boq.png) is a running web capture of an immutable BO
 [Contractor bill reconciliation](web-bill-reversal.png) shows an original accepted valuation alongside its independently approved reversal and the resulting work-order balance.
 
 The billing screenshots now include the work-order clause, retention cap, deduction basis, original gross and net, and effective balances after a reviewed reversal.
+
+[Retention register](web-retention-release.png) shows the retained and released amounts, remaining work-order balance, pinned evidence revision and independent reviewer after reload.

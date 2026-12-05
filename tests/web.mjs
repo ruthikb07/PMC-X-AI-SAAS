@@ -400,6 +400,85 @@ try {
       path: "docs/design/web-contractor-bill.png",
       fullPage: true,
     });
+    await button("Drawings").click();
+    await fill("Drawing name", "Retention milestone record");
+    await page.getByLabel("JPEG or PNG file").setInputFiles({
+      name: "milestone.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(imageFixture("png", 64), "base64"),
+    });
+    await button("Issue revision").click();
+    await page
+      .getByRole("heading", { name: "Retention milestone record" })
+      .waitFor();
+    await button("Retention").click();
+    await reviewer
+      .getByRole("button", { name: "Retention", exact: true })
+      .click();
+    async function retentionRequest(title, basis) {
+      const panel = page
+        .locator("details")
+        .filter({ has: page.locator("summary", { hasText: title }) });
+      await panel.locator("summary").click();
+      await panel.getByLabel("Amount", { exact: true }).fill("3.25");
+      await panel
+        .getByLabel("Supporting document")
+        .selectOption({ label: "Retention milestone record · Revision 1" });
+      await panel.getByLabel("Contractual basis").fill(basis);
+      await panel.getByRole("button", { name: "Submit request" }).click();
+      await page
+        .getByText("Retention request recorded.", { exact: true })
+        .waitFor();
+      await reviewer.getByRole("button", { name: "Refresh retention" }).click();
+      await reviewer.getByLabel("Retention decision").selectOption("approved");
+      await reviewer
+        .getByLabel("Review basis")
+        .fill("Reviewed the work order and issued record.");
+      await reviewer
+        .getByRole("button", { name: "Record retention decision" })
+        .click();
+      await reviewer
+        .getByText("Retention decision recorded.", { exact: true })
+        .waitFor();
+    }
+    await retentionRequest(
+      "Request retention release",
+      "Clause 7 milestone reached",
+    );
+    await reviewer
+      .getByText("Outstanding · INR 4.75", { exact: true })
+      .waitFor();
+    await reviewer.reload();
+    await reviewer
+      .getByRole("button", { name: "Retention", exact: true })
+      .click();
+    await reviewer.getByText("Released · INR 3.25", { exact: true }).waitFor();
+    const pinned = reviewer.getByRole("link", {
+      name: "Retention milestone record · Revision 1",
+    });
+    const evidence = await reviewer.request.get(
+      new URL(await pinned.getAttribute("href"), origin).href,
+    );
+    assert.equal(evidence.status(), 200);
+    assert.equal(
+      (await evidence.body()).toString("base64"),
+      imageFixture("png", 64),
+    );
+    await reviewer.screenshot({
+      path: "docs/design/web-retention-release.png",
+      fullPage: true,
+    });
+    await button("Refresh retention").click();
+    await retentionRequest(
+      "Request restoration",
+      "Restore the released amount for bill correction",
+    );
+    await reviewer
+      .getByText("Outstanding · INR 8.00", { exact: true })
+      .waitFor();
+    await reviewer
+      .getByRole("button", { name: "Contractor bills", exact: true })
+      .click();
     await button("Contractor bills").click();
     await page.getByText("Request reversal of RA-001", { exact: true }).click();
     await fill("Reversal reason", "Contractor allocation needs correction.");
@@ -469,7 +548,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: field reporting, BOQ import, measurement review, contractor history, issued commitments, independent bill acceptance and reversal, and live manager invitation and revocation.",
+    "PASS: field reporting, BOQ import, measurement review, contractor history, issued commitments, independent bill acceptance and reversal, retention release and restoration with pinned evidence, and live manager invitation and revocation.",
   );
 } catch (e) {
   console.log(

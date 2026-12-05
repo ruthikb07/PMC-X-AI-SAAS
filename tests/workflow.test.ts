@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "12",
+          "13",
         );
       },
     );
@@ -1174,7 +1174,7 @@ test(
     );
     await t.test(
       "two-person reconciliation preserves original valuations and releases only effective billed quantities",
-      async () => {
+      async (reconciliation) => {
         const path = base + "/contractor-bills";
         const ledger = await call(path, a.token);
         const first = ledger.bills.find(
@@ -1312,6 +1312,134 @@ test(
             .length,
           3,
         );
+        await reconciliation.test(
+          "retention releases and restorations use current evidence, independent review and available funds",
+          async () => {
+            const retention = base + "/retention",
+              reason = "Release milestone confirmed in the issued record";
+            const docBody = {
+              name: "Completion record",
+              expectedRevision: 0,
+              image: photo,
+            };
+            const doc = await call(base + "/documents", a.token, docBody);
+            const terms = {
+              bill: corrected.id,
+              document: doc.id,
+              revision: 1,
+              reason,
+              amount: "1.00",
+              operation: randomUUID(),
+            };
+            await call(retention, b.token, undefined, 403);
+            await call(retention, a.token, { ...terms, amount: "0.00" }, 400);
+            await call(retention, a.token, { ...terms, amount: "1.26" }, 409);
+            await call(
+              retention,
+              a.token,
+              { ...terms, document: randomUUID() },
+              404,
+            );
+            const obsolete = await call(retention, a.token, terms);
+            await call(base + "/documents", a.token, {
+              ...docBody,
+              expectedRevision: 1,
+            });
+            const review = (id: string) => retention + "/" + id + "/review";
+            const approve = {
+              decision: "approved",
+              reason: "Checked the clause against the signed record",
+            };
+            await call(review(obsolete.id), c.token, approve, 409);
+            await call(review(obsolete.id), c.token, {
+              decision: "declined",
+              reason: "Superseded evidence",
+            });
+            const current = { ...terms, revision: 2, operation: randomUUID() };
+            const first = await call(retention, a.token, current);
+            assert.deepEqual(await call(retention, a.token, current), first);
+            await call(retention, a.token, { ...current, amount: "0.50" }, 409);
+            await call(review(first.id), a.token, approve, 403);
+            const competing = await call(retention, a.token, {
+              ...current,
+              operation: randomUUID(),
+            });
+            const outcomes = await Promise.all(
+              [first.id, competing.id].map(async (id) => {
+                const res = await fetch(env.WEB_ORIGIN + review(id), {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: "Bearer " + c.token,
+                    Origin: env.WEB_ORIGIN,
+                  },
+                  body: JSON.stringify(approve),
+                });
+                return { id, status: res.status };
+              }),
+            );
+            assert.deepEqual(outcomes.map((o) => o.status).sort(), [201, 409]);
+            const released = outcomes.find((o) => o.status === 201)!.id;
+            await call(review(released), c.token, approve);
+            const getBalance = async () =>
+              (await call(retention, a.token)).bills.find(
+                (b: { bill: string }) => b.bill === corrected.id,
+              );
+            assert.equal((await getBalance()).outstanding, "0.25");
+            await call(
+              endpoint(corrected.id),
+              a.token,
+              { operation: randomUUID(), reason: "Correction" },
+              409,
+            );
+            const restore = {
+              ...current,
+              restores: released,
+              operation: randomUUID(),
+            };
+            await call(retention, a.token, { ...restore, amount: "1.01" }, 409);
+            const restoration = await call(retention, a.token, restore);
+            await call(review(restoration.id), c.token, approve);
+            assert.equal((await getBalance()).outstanding, "1.25");
+            await call(
+              retention,
+              a.token,
+              { ...restore, operation: randomUUID() },
+              409,
+            );
+            const reversal = await call(endpoint(corrected.id), a.token, {
+              operation: randomUUID(),
+              reason: "Contract reconciled",
+            });
+            await call(
+              retention,
+              a.token,
+              { ...current, operation: randomUUID() },
+              409,
+            );
+            await call(
+              endpoint(corrected.id) + "/" + reversal.id + "/review",
+              c.token,
+              accept,
+            );
+            const history = await call(retention, a.token);
+            assert.equal(
+              history.bills.some(
+                (b: { bill: string }) => b.bill === corrected.id,
+              ),
+              false,
+            );
+            assert.equal(
+              history.entries.find((r: { id: string }) => r.id === released)
+                .restorable,
+              "0.00",
+            );
+            assert.equal(
+              (await call(base + "/export", a.token)).retention_reviews.length,
+              3,
+            );
+          },
+        );
         await assert.rejects(
           db.query(
             "DELETE FROM contractor_reversal_reviews WHERE reversal_id=$1",
@@ -1342,9 +1470,14 @@ test(
         });
         assert.deepEqual(
           (await call(route, b.token)).map(
-            (x: { revision: number }) => x.revision,
+            (x: { name: string; revision: number }) => [x.name, x.revision],
           ),
-          [2, 1],
+          [
+            ["Completion record", 2],
+            ["Completion record", 1],
+            [original.name, 2],
+            [original.name, 1],
+          ],
         );
         const url = route + "/" + d.id + "/1";
         await call(url, c.token, undefined, 404);

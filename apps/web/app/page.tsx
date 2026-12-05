@@ -11,6 +11,7 @@ import Boq from "./boq";
 import Contractors from "./contractors";
 import WorkOrders from "./work-orders";
 import ContractorBills from "./contractor-bills";
+import Retention from "./retention";
 import Measurements from "./measurements";
 import type {
   Workspace,
@@ -124,6 +125,7 @@ const tabs = [
   "Contractors",
   "Work orders",
   "Contractor bills",
+  "Retention",
   "Measurements",
 ] as const;
 type Tab = (typeof tabs)[number];
@@ -132,6 +134,7 @@ const managerTabs = new Set<Tab>([
   "Contractors",
   "Work orders",
   "Contractor bills",
+  "Retention",
 ]);
 export default function Home() {
   const [ws, setWs] = useState<Workspace | null>(null),
@@ -525,6 +528,9 @@ export default function Home() {
               project={project}
               request={request}
             />
+          )}
+          {data && manager && tab === "Retention" && (
+            <Retention key={project} project={project} request={request} />
           )}
           {data && tab === "Activity" && (
             <section>

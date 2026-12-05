@@ -41,6 +41,14 @@ async function latestAccepted(db: PoolClient, p: string, bill: string) {
     throw new ConflictException(
       "Reverse the latest effective accepted valuation on this order first.",
     );
+  const released = await db.query(
+    "SELECT 1 FROM approved_retention_movements WHERE project_id=$1 AND bill_id=$2 HAVING sum(released)>0",
+    [p, bill],
+  );
+  if (released.rowCount)
+    throw new ConflictException(
+      "Restore the retention released on this bill before reversing its valuation.",
+    );
 }
 @Controller("v1/projects/:p/contractor-bills/:bill/reversals")
 export class BillReconciliationController {

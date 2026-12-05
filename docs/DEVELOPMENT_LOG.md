@@ -47,3 +47,7 @@ Managers can request, decline and independently approve a reversal. Corrected ev
 ## 2026-12-06 · Contract withholding on measured bills
 
 Implemented optional work-order percentage schedules, a currency cap on retention, a clause reference and cumulative net valuation. Independent reviewers see the terms and all amounts. Full reversal releases the associated withholding and net valuation. Existing orders keep their original gross-only interpretation.
+
+## 2026-12-06 · Evidence-backed retention release
+
+Added work-order and bill balances, partial releases and restorations, independent approval, audit and export. Bill reversals and retention decisions share a transaction lock. The review checks the document revision under a row lock.
