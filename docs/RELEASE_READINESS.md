@@ -5,3 +5,5 @@ Status is **in development**. Local web, PostgreSQL, Firebase Functions and Stor
 Android signed-in field reporting is verified on the API 36 x86_64 emulator; physical hardware, a signed release AAB and native iPhone/iPad runs remain open. BOQ revisions and baseline approval are verified locally. Contractor billing, certified payments and full budget reconciliation remain pending. The Android native OpenSSL distribution and Firebase CLI advisory register remain release review items.
 
 The Android emulator passed offline measurement and independent review. The web contractor directory passed creation, inactivation and historical readback. The local recovery drill verified 25 tables and 17 evidence objects on a restored database.
+
+Local web/API acceptance covers work-order drafting, issuance and withdrawal. Commitment totals currently cover issued contractor work orders. Procurement commitments, variations, RA bills, payment certification and actual disbursements remain open.

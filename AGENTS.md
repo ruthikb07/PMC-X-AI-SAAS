@@ -168,3 +168,7 @@ Verified encrypted measurement draft recovery, offline queueing, server-side ded
 ### 2026-12-06 · Contractor directory and local recovery
 
 Manager-only revisioned contractor profiles are verified through Edge and PostgreSQL. Migration 007 applied to the local database. The recovery drill matched 25 tables and 17 evidence objects from a separately booted copy. The next commercial workflow connects active contractor profiles and approved BOQ lines to work orders and committed costs. [Current queue](docs/NEXT_ACTION.md).
+
+### 2026-12-06 · Issued work orders
+
+Migration 008 connects a contractor profile revision, work package and approved BOQ to frozen order lines. Managers review a recorded draft before issuing a commitment. Two real manager sessions competing for an insufficient BOQ balance produced one issue and one conflict. Negotiated prices and contractor identity survived later revisions. The web workflow passed against local Firebase and PostgreSQL. Next implement contractor running-account bills against issued quantities and approved measurement evidence. [Acceptance evidence](docs/TEST_EVIDENCE.md).

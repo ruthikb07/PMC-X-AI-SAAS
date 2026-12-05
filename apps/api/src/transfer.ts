@@ -122,6 +122,9 @@ export class TransferController {
         "measurement_reviews",
         "contractors",
         "contractor_revisions",
+        "work_orders",
+        "work_order_lines",
+        "work_order_decisions",
         "audit",
       ]) {
         out[table] = (

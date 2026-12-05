@@ -20,3 +20,5 @@ The [commercial ledger](web-boq.png) is a running web capture of an immutable BO
 [Android measurement approval](android-measurement.png) shows the manager reviewing a quantity submitted from an offline draft on the API 36 emulator.
 
 [Contractor profile history](web-contractors.png) shows a manager reviewing active and inactive revisions after reloading the directory.
+
+[Issued work order](web-work-order.png) shows the saved contract rate, package and total committed after a manager reviewed a draft.

@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "7",
+          "8",
         );
       },
     );
@@ -400,6 +400,234 @@ test(
       due: "2026-12-12",
     };
     const task_id = (await call(base + "/tasks", a.token, task)).id;
+    await t.test(
+      "work orders commit exact costs once, within the current BOQ and active contractor authority",
+      async () => {
+        const pid = (
+          await call("/v1/companies/" + company + "/projects", a.token, {
+            name: "Contract allocation",
+          })
+        ).id;
+        const root = "/v1/projects/" + pid,
+          path = root + "/work-orders";
+        const manager2 = c; // A second authenticated manager assigned only to this test project.
+        await db.query(
+          "INSERT INTO members(project_id,user_id,role) VALUES($1,$2,'manager')",
+          [pid, manager2.id],
+        );
+        const pkg = (
+          await call(root + "/dimensions/packages", a.token, {
+            name: "Substructure",
+          })
+        ).id;
+        const profile = {
+          code: "NC",
+          name: "North Civil",
+          trade: "Earthworks",
+          active: true,
+          expectedRevision: 0,
+          operation: randomUUID(),
+        };
+        const contractor = (await call(root + "/contractors", a.token, profile))
+          .id;
+        const items = [
+          {
+            code: "EARTH",
+            description: "Excavate",
+            quantity: "2.000",
+            unit: "m³",
+            rate: "90.00",
+          },
+          {
+            code: "HAUL",
+            description: "Dispose",
+            quantity: "2.000",
+            unit: "t",
+            rate: "10.12",
+          },
+        ];
+        const baseline = {
+          expectedRevision: 0,
+          operation: randomUUID(),
+          currency: "INR",
+          items,
+        };
+        await call(root + "/boq", a.token, baseline);
+        const draft = {
+          operation: randomUUID(),
+          reference: "WO-A",
+          contractor,
+          contractorRevision: 1,
+          package: pkg,
+          revision: 1,
+          scope: "North bay",
+          lines: [
+            { code: "EARTH", quantity: "1.375", rate: "100.0400" },
+            { code: "HAUL", quantity: "1.000", rate: "10.1250" },
+          ],
+        };
+        await call(path, a.token, draft, 409);
+        await call(root + "/boq/1/approve", a.token, {});
+        await call(path, b.token, draft, 404);
+        await call(base + "/work-orders", b.token, undefined, 403);
+        await call(path, a.token, { ...draft, package: package_id }, 400);
+        await call(
+          path,
+          a.token,
+          { ...draft, lines: [draft.lines[0], draft.lines[0]] },
+          400,
+        );
+        await call(
+          path,
+          a.token,
+          {
+            ...draft,
+            lines: [draft.lines[0], { ...draft.lines[1], code: "MISSING" }],
+          },
+          409,
+        );
+        assert.equal((await call(path, a.token)).orders.length, 0);
+        const [one, replay] = await Promise.all([
+          call(path, a.token, draft),
+          call(path, a.token, draft),
+        ]);
+        assert.deepEqual(one, replay);
+        await call(path, a.token, { ...draft, scope: "Altered" }, 409);
+        const two = await call(path, manager2.token, {
+          ...draft,
+          reference: "WO-B",
+          operation: randomUUID(),
+        });
+        assert.deepEqual((await call(path, a.token)).totals, []);
+        async function issue(id: string, token: string) {
+          const res = await fetch(
+            env.WEB_ORIGIN + path + "/" + id + "/decision",
+            {
+              method: "POST",
+              headers: {
+                Origin: env.WEB_ORIGIN,
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+              },
+              body: JSON.stringify({ decision: "issued" }),
+            },
+          );
+          return res.status;
+        }
+        const outcomes = await Promise.all([
+          issue(one.id, a.token),
+          issue(two.id, manager2.token),
+        ]);
+        assert.deepEqual([...outcomes].sort(), [201, 409]);
+        const [winner, other, issuer] =
+          outcomes[0] === 201 ? [one, two, a] : [two, one, manager2];
+        await call(path + "/" + winner.id + "/decision", issuer.token, {
+          decision: "issued",
+        });
+        await call(
+          path + "/" + other.id + "/decision",
+          a.token,
+          { decision: "withdrawn" },
+          400,
+        );
+        await call(path + "/" + other.id + "/decision", a.token, {
+          decision: "withdrawn",
+          reason: "Remaining quantity allocated",
+        });
+        await call(
+          path + "/" + other.id + "/decision",
+          a.token,
+          { decision: "issued" },
+          409,
+        );
+        const ledger = await call(path, a.token);
+        assert.deepEqual(ledger.totals, [
+          { currency: "INR", amount: "147.69" },
+        ]);
+        assert.equal(
+          ledger.items.find((l: { code: string }) => l.code === "EARTH")
+            .remaining,
+          "0.625",
+        );
+        const residual = {
+          ...draft,
+          reference: "WO-C",
+          operation: randomUUID(),
+          lines: [{ ...draft.lines[0], quantity: "0.625" }],
+        };
+        const pending = await call(path, a.token, residual);
+        await call(root + "/contractors", a.token, {
+          ...profile,
+          operation: randomUUID(),
+          expectedRevision: 1,
+          active: false,
+        });
+        await call(
+          path + "/" + pending.id + "/decision",
+          a.token,
+          { decision: "issued" },
+          409,
+        );
+        await call(root + "/contractors", a.token, {
+          ...profile,
+          operation: randomUUID(),
+          expectedRevision: 2,
+          name: "North Civil Ltd",
+        });
+        const newer = await call(path, a.token, {
+          ...residual,
+          contractorRevision: 3,
+          reference: "WO-D",
+          operation: randomUUID(),
+        });
+        await call(root + "/boq", a.token, {
+          ...baseline,
+          expectedRevision: 1,
+          operation: randomUUID(),
+          items: items.map((l) => ({ ...l, rate: "200" })),
+        });
+        await call(root + "/boq/2/approve", a.token, {});
+        await call(
+          path + "/" + newer.id + "/decision",
+          a.token,
+          { decision: "issued" },
+          409,
+        );
+        const after = await call(path, a.token);
+        const issued = after.orders.find(
+          (x: { id: string }) => x.id === winner.id,
+        );
+        assert.equal(issued.contractor, "North Civil");
+        assert.equal(issued.lines[0].rate, "100.0400");
+        assert.equal(issued.total, "147.69");
+        assert.equal(after.items[0].remaining, "0.625");
+        assert.equal(
+          (await call(root + "/export", a.token)).work_order_decisions.length,
+          2,
+        );
+        await assert.rejects(
+          db.query("UPDATE work_order_lines SET rate=9 WHERE order_id=$1", [
+            winner.id,
+          ]),
+        );
+        await assert.rejects(
+          db.query(
+            "INSERT INTO work_order_lines(project_id,order_id,code,description,unit,quantity,rate) VALUES($1,$2,'EXTRA','Late addition','m',1,9)",
+            [pid, winner.id],
+          ),
+          { code: "23514" },
+        );
+        assert.equal(
+          (
+            await db.query(
+              "SELECT count(*) FROM audit WHERE project_id=$1 AND action='work-order.issued'",
+              [pid],
+            )
+          ).rows[0].count,
+          "1",
+        );
+      },
+    );
     const photo = imageFixture();
     const body = {
       operation: randomUUID(),

@@ -1,12 +1,12 @@
 {
   "currentPhase": "4 · Commercial management",
-  "currentTask": "Implement project work orders linking active contractors, work packages and approved BOQ lines. Verify issued commitments and price history before contractor billing.",
+  "currentTask": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "14 database/sync tests, private Firebase evidence test, Edge contractor and measurement regression, Android offline measurement and verified cleanup, restored 25 tables and 17 objects.",
+  "lastSuccessfulTestExecution": "15 PostgreSQL/sync tests passed. Edge reloaded an issued contractor commitment of INR 107.02 through local Firebase.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–007 applied locally and tested twice on a fresh PostgreSQL database.",
+  "migrationStatus": "001–008 applied locally. All eight migrations ran twice on a fresh test database. Latest recovery drill used 007.",
   "web": "Production web build and two-account Edge review passed against local Firebase.",
   "android": "API 36 x86_64 emulator passed report capture, offline measurement draft recovery, retry, manager approval and encrypted cache cleanup. Physical devices, ARM and signing pending.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
@@ -35,7 +35,9 @@
       "E01",
       "E10",
       "B06",
-      "H01"
+      "H01",
+      "H03",
+      "H04"
     ],
     "In progress": [
       "A02",
@@ -79,7 +81,9 @@
       "Q23",
       "Q24",
       "Q27",
-      "E04"
+      "E04",
+      "E06",
+      "H02"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -100,7 +104,11 @@
     "E04": "docs/TEST_EVIDENCE.md",
     "E10": "docs/TEST_EVIDENCE.md",
     "B06": "docs/TEST_EVIDENCE.md",
-    "H01": "docs/TEST_EVIDENCE.md"
+    "H01": "docs/TEST_EVIDENCE.md",
+    "H03": "docs/TEST_EVIDENCE.md",
+    "H04": "docs/TEST_EVIDENCE.md",
+    "E06": "docs/TEST_EVIDENCE.md",
+    "H02": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -140,8 +148,13 @@
     },
     {
       "id": "work-orders",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement project work orders linking active contractors, work packages and approved BOQ lines. Verify issued commitments and price history before contractor billing."
+    },
+    {
+      "id": "contractor-billing",
+      "status": "actionable",
+      "action": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review."
     }
   ],
   "completedRequirements": [
@@ -157,6 +170,8 @@
     "E01",
     "E10",
     "H01",
+    "H03",
+    "H04",
     "J04",
     "J08",
     "L02",
@@ -246,8 +261,6 @@
     "G10",
     "G11",
     "H02",
-    "H03",
-    "H04",
     "H05",
     "H06",
     "H07",
@@ -356,7 +369,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "7c0b0c9a4d997d7ed5509ea6e4c83f77a28e472f"
+    "parentAtRender": "eff51c1f719ceeaa7c1703090cd227acc97a9c97"
   },
-  "nextExecutableAction": "Implement project work orders linking active contractors, work packages and approved BOQ lines. Verify issued commitments and price history before contractor billing."
+  "nextExecutableAction": "Record contractor running-account bills against issued work-order lines and explicitly allocated approved measurements. Verify cumulative valuations, revision checks, duplicate prevention and a separate human review."
 }

@@ -27,3 +27,7 @@ Released to local development on the Android emulator. The field form restores e
 ## 2026-12-06 · Project contractor profiles
 
 Migration 007 records a permanent project contractor code and append-only profile revisions. Managers can create, edit or inactivate profiles and see earlier terms of contact. Duplicate network deliveries return the original revision, and concurrent edits use the expected revision. Project export includes both tables. The restored local database matches all public-schema tables and referenced evidence. [Test evidence](TEST_EVIDENCE.md).
+
+## 2026-12-06 · Contractor work orders
+
+Implemented a manager work-order register, multi-line drafts, negotiated rates, explicit issue and withdrawal. Only issue reserves approved quantities and records a commitment. The historical ledger keeps the original BOQ revision, contractor profile, price and quantity. Drafts and decisions are retry-safe. The transactional competition test and the browser walkthrough passed. Project export and automatic recovery-table discovery cover the new tables.

@@ -9,6 +9,7 @@ import {
 import Drawings from "./drawings";
 import Boq from "./boq";
 import Contractors from "./contractors";
+import WorkOrders from "./work-orders";
 import Measurements from "./measurements";
 import type {
   Workspace,
@@ -120,9 +121,11 @@ const tabs = [
   "Activity",
   "Commercial",
   "Contractors",
+  "Work orders",
   "Measurements",
 ] as const;
 type Tab = (typeof tabs)[number];
+const managerTabs = new Set<Tab>(["Commercial", "Contractors", "Work orders"]);
 export default function Home() {
   const [ws, setWs] = useState<Workspace | null>(null),
     [project, setProject] = useState(""),
@@ -147,9 +150,7 @@ export default function Home() {
       if (gen === generation.current) {
         setData(d);
         if (d.role !== "manager")
-          setTab((t) =>
-            t === "Commercial" || t === "Contractors" ? "Overview" : t,
-          );
+          setTab((t) => (managerTabs.has(t) ? "Overview" : t));
       }
     } catch (e) {
       if (gen === generation.current) setError((e as Error).message);
@@ -297,9 +298,7 @@ export default function Home() {
         <div className="rail-label">Workspace</div>
         <nav>
           {tabs
-            .filter(
-              (t) => manager || (t !== "Commercial" && t !== "Contractors"),
-            )
+            .filter((t) => manager || !managerTabs.has(t))
             .map((t) => (
               <button
                 key={t}
@@ -469,6 +468,14 @@ export default function Home() {
           )}
           {data && manager && tab === "Contractors" && (
             <Contractors key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Work orders" && (
+            <WorkOrders
+              key={project}
+              project={project}
+              packages={data.packages}
+              request={request}
+            />
           )}
           {data && tab === "Measurements" && (
             <Measurements

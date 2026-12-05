@@ -292,9 +292,39 @@ try {
     path: "docs/design/web-contractors.png",
     fullPage: true,
   });
+  await page.getByLabel("Contractor status").selectOption("active");
+  await button("Save contractor profile").click();
+  await page.getByText("Recorded revision 3.", { exact: true }).waitFor();
+  await button("Work orders").click();
+  await button("Draft work order").click();
+  await fill("Order reference", "WO-001");
+  await choose("Contractor", "North Civil");
+  await choose("Contract work package", "Substructure");
+  await fill("Scope of work", "North pier footing excavation");
+  await page.getByLabel("BOQ item", { exact: true }).selectOption("F-01");
+  await fill("Order quantity", "1.125");
+  await fill("Contract unit rate (INR)", "95.125");
+  await button("Save work order draft").click();
+  await page.getByText("WO-001 · draft", { exact: true }).waitFor();
+  await page.getByText("No commitments issued.", { exact: true }).waitFor();
+  await page.getByText("Review WO-001", { exact: true }).click();
+  await choose("Order decision", "Issue commitment");
+  await button("Record order decision").click();
+  await page.getByText("INR 107.02 committed", { exact: true }).waitFor();
+  await page.reload();
+  await button("Work orders").click();
+  await page.getByText("WO-001 · issued", { exact: true }).waitFor();
+  await page
+    .getByRole("table", { name: "WO-001 terms" })
+    .getByText("95.1250", { exact: true })
+    .waitFor();
+  await page.screenshot({
+    path: "docs/design/web-work-order.png",
+    fullPage: true,
+  });
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: field report approval, dashboard and audit, immutable BOQ, CSV import and independent engineer-to-manager measurement review.",
+    "PASS: field reporting, BOQ import, measurement review, contractor history and issued work order with persistent committed cost.",
   );
 } catch (e) {
   console.log(

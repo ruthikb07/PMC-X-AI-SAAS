@@ -58,7 +58,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | E03 | Commercial | Cost codes | 4 | Not started | Pending implementation |
 | E04 | Commercial | Estimates | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E05 | Commercial | Budgets | 4 | Not started | Pending implementation |
-| E06 | Commercial | Committed costs | 4 | Not started | Pending implementation |
+| E06 | Commercial | Committed costs | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E07 | Commercial | Actual expenditure | 4 | Not started | Pending implementation |
 | E08 | Commercial | Forecast costs | 4 | Not started | Pending implementation |
 | E09 | Commercial | Variation orders | 4 | Not started | Pending implementation |
@@ -90,9 +90,9 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | G10 | Inventory | Batch traceability | 5 | Not started | Pending implementation |
 | G11 | Inventory | Reorder alerts | 5 | Not started | Pending implementation |
 | H01 | Contractors | Contractor profiles | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| H02 | Contractors | Contracts | 4 | Not started | Pending implementation |
-| H03 | Contractors | Work orders | 4 | Not started | Pending implementation |
-| H04 | Contractors | Contract work packages | 4 | Not started | Pending implementation |
+| H02 | Contractors | Contracts | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| H03 | Contractors | Work orders | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| H04 | Contractors | Contract work packages | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H05 | Contractors | Measurements | 4 | Not started | Pending implementation |
 | H06 | Contractors | Billing | 4 | Not started | Pending implementation |
 | H07 | Contractors | Payment tracking | 4 | Not started | Pending implementation |
