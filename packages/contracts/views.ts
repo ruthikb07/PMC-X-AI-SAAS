@@ -86,3 +86,15 @@ export type MeasurementBook = {
     evidence_superseded: boolean;
   }[];
 };
+export type Material = {
+  id: string;
+  code: string;
+  unit: string;
+  name: string;
+  category: string;
+  specification: string;
+  active: boolean;
+  revision: number;
+  recorded_at: string;
+  author?: string;
+};

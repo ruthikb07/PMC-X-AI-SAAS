@@ -95,7 +95,7 @@ def fixture():
     task,_=request(base+"/tasks",{"name":"Inspect footing pour","assignee":engineer["user"]["id"],"location_id":loc["id"],"package_id":pkg["id"],"planned":"12.000","unit":"m³","due":"2027-01-01"},mt)
     return email,password,base,mt,manager_credentials
 
-def run():
+def ensure_test_sign_in():
     assert adb("emu","avd","name").splitlines()[0]=="ConstructionOS_API36"
     assert adb("shell","getprop","sys.boot_completed")=="1"
     assert adb("shell","pm","path",APP).startswith("package:")
@@ -110,6 +110,9 @@ def run():
             raise AssertionError("An unrelated account is open on the test emulator.")
         tap("Sign out and clear device data",allow_scroll=True)
         find("Field sign in")
+
+def run():
+    ensure_test_sign_in()
     email,password,base,manager,manager_credentials=fixture()
     enter("Email",email);enter("Password",password);tap("Sign in")
     tap("Open tasks");tap("Record progress")

@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "13",
+          "14",
         );
       },
     );
@@ -154,6 +154,110 @@ test(
         await call("/v1/join", b.token, { code });
         await call("/v1/join", b.token, { code }, 404);
         await call(base + "/invitations", b.token, { email: c.email }, 403);
+      },
+    );
+    await t.test(
+      "material register preserves stock units, project isolation and historical revisions",
+      async () => {
+        const path = base + "/materials";
+        const material = {
+          code: "cem-53",
+          unit: "bag",
+          name: "Cement",
+          category: "Binders",
+          specification: "50 kg bag",
+          active: true,
+          operation: randomUUID(),
+          expectedRevision: 0,
+        };
+        await call(path, b.token, material, 403);
+        await call(path, c.token, undefined, 404);
+        const [one, retry] = await Promise.all([
+          call(path, a.token, material),
+          call(path, a.token, material),
+        ]);
+        assert.deepEqual(one, retry);
+        await call(path, a.token, { ...material, unit: "kg" }, 409);
+        await call(
+          path,
+          a.token,
+          { ...material, operation: randomUUID() },
+          409,
+        );
+        const update = {
+          ...material,
+          material: one.id,
+          expectedRevision: 1,
+          operation: randomUUID(),
+          active: false,
+          name: "53-grade cement",
+        };
+        await call(path, a.token, { ...update, unit: "kg" }, 409);
+        await call(path, a.token, { ...update, code: "OTHER" }, 409);
+        await call(path, a.token, update);
+        await call(
+          path,
+          a.token,
+          { ...update, active: true, operation: randomUUID() },
+          409,
+        );
+        assert.deepEqual(await call(path + "?active=true", b.token), []);
+        const history = await call(path + "/" + one.id + "/history", b.token);
+        assert.deepEqual(
+          history.map(
+            (r: {
+              revision: number;
+              code: string;
+              unit: string;
+              active: boolean;
+            }) => [r.revision, r.code, r.unit, r.active],
+          ),
+          [
+            [2, "CEM-53", "bag", false],
+            [1, "CEM-53", "bag", true],
+          ],
+        );
+        const other = (
+          await call("/v1/companies/" + company + "/projects", a.token, {
+            name: "Separate material register",
+          })
+        ).id;
+        const foreign = "/v1/projects/" + other + "/materials";
+        await call(
+          foreign + "/" + one.id + "/history",
+          a.token,
+          undefined,
+          404,
+        );
+        const separate = await call(foreign, a.token, {
+          ...material,
+          unit: "kg",
+        });
+        assert.notEqual(separate.id, one.id);
+        await call(path, a.token, {
+          ...update,
+          expectedRevision: 2,
+          active: true,
+          operation: randomUUID(),
+        });
+        assert.equal(
+          (await call(path + "?active=true", b.token))[0].revision,
+          3,
+        );
+        assert.equal(
+          (await call(base + "/export", a.token)).material_revisions.length,
+          3,
+        );
+        await assert.rejects(
+          db.query("UPDATE materials SET unit='kg' WHERE id=$1", [one.id]),
+          /Immutable/,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM material_revisions WHERE material_id=$1", [
+            one.id,
+          ]),
+          /Immutable/,
+        );
       },
     );
     await t.test(

@@ -1,14 +1,14 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Implement the project material master with stable codes, units, audited revisions and inactive-item controls for procurement and inventory.",
+  "currentTask": "Implement material requisitions linked to active material revisions and project work packages, with required-by dates, requested quantities, independent approval or return, and an audit trail.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "20 PostgreSQL and sync checks passed. Edge verified independent retention release and restoration, reopened the original evidence and completed a bill reversal.",
+  "lastSuccessfulTestExecution": "21 PostgreSQL and sync tests passed. Edge verified material entry, retirement, search, immutable stock unit and revision history after reload. Android material acceptance and both platform bundle exports passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–013 applied locally and twice on a fresh test database. Latest cold restore used 011.",
+  "migrationStatus": "001–014 applied locally and twice on a fresh test database. Latest cold restore used 011.",
   "web": "Production web build and two-account Edge review passed against local Firebase.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
     "Verified": [
@@ -39,7 +39,9 @@
       "H03",
       "H04",
       "H05",
-      "E11"
+      "E11",
+      "B08",
+      "G01"
     ],
     "In progress": [
       "A02",
@@ -119,7 +121,9 @@
     "E11": "docs/TEST_EVIDENCE.md",
     "H06": "docs/TEST_EVIDENCE.md",
     "E16": "docs/TEST_EVIDENCE.md",
-    "E13": "docs/TEST_EVIDENCE.md"
+    "E13": "docs/TEST_EVIDENCE.md",
+    "B08": "docs/TEST_EVIDENCE.md",
+    "G01": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -189,8 +193,13 @@
     },
     {
       "id": "material-master",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement the project material master with stable codes, units, audited revisions and inactive-item controls for procurement and inventory."
+    },
+    {
+      "id": "material-requisitions",
+      "status": "actionable",
+      "action": "Implement material requisitions linked to active material revisions and project work packages, with required-by dates, requested quantities, independent approval or return, and an audit trail."
     }
   ],
   "completedRequirements": [
@@ -202,10 +211,12 @@
     "B02",
     "B03",
     "B06",
+    "B08",
     "B12",
     "E01",
     "E10",
     "E11",
+    "G01",
     "H01",
     "H03",
     "H04",
@@ -236,7 +247,6 @@
     "B04",
     "B05",
     "B07",
-    "B08",
     "B09",
     "B10",
     "B11",
@@ -286,7 +296,6 @@
     "F07",
     "F08",
     "F09",
-    "G01",
     "G02",
     "G03",
     "G04",
@@ -405,7 +414,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "8751731b6c17da9f5fc95612ec446b9e18a14dfd"
+    "parentAtRender": "8108491dcef864e2931444989e780ea68d35118e"
   },
-  "nextExecutableAction": "Implement the project material master with stable codes, units, audited revisions and inactive-item controls for procurement and inventory."
+  "nextExecutableAction": "Implement material requisitions linked to active material revisions and project work packages, with required-by dates, requested quantities, independent approval or return, and an audit trail."
 }

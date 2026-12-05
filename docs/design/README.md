@@ -30,3 +30,7 @@ The [commercial ledger](web-boq.png) is a running web capture of an immutable BO
 The billing screenshots now include the work-order clause, retention cap, deduction basis, original gross and net, and effective balances after a reviewed reversal.
 
 [Retention register](web-retention-release.png) shows the retained and released amounts, remaining work-order balance, pinned evidence revision and independent reviewer after reload.
+
+[Project materials](web-material-register.png) shows an inactive item, its fixed stock unit and both saved revisions after reloading the register.
+
+[Android active materials](android-materials.png) shows the field engineer's material code, unit, current revision and specification on the API 36 emulator.

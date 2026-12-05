@@ -51,3 +51,7 @@ Implemented optional work-order percentage schedules, a currency cap on retentio
 ## 2026-12-06 · Evidence-backed retention release
 
 Added work-order and bill balances, partial releases and restorations, independent approval, audit and export. Bill reversals and retention decisions share a transaction lock. The review checks the document revision under a row lock.
+
+## 2026-12-06 · Project material register
+
+Migration 014 adds project-specific codes and stock units, immutable revisions, active-item selection, manager edits, field read access and export. Requisitions can reference an exact material revision. The web screen shows current specifications and revision history. The native field screen reads active materials from the same API.

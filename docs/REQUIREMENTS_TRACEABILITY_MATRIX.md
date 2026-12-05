@@ -24,7 +24,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | B05 | Unified database | Dependencies | 1 | Not started | Pending implementation |
 | B06 | Unified database | Contractors | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B07 | Unified database | Suppliers | 1 | Not started | Pending implementation |
-| B08 | Unified database | Materials | 1 | Not started | Pending implementation |
+| B08 | Unified database | Materials | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B09 | Unified database | Documents | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B10 | Unified database | Budgets | 1 | Not started | Pending implementation |
 | B11 | Unified database | Transactions | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
@@ -78,7 +78,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | F07 | Procurement | Goods receipts | 5 | Not started | Pending implementation |
 | F08 | Procurement | Supplier invoices | 5 | Not started | Pending implementation |
 | F09 | Procurement | Purchase reconciliation | 5 | Not started | Pending implementation |
-| G01 | Inventory | Material master | 5 | Not started | Pending implementation |
+| G01 | Inventory | Material master | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G02 | Inventory | Warehouses | 5 | Not started | Pending implementation |
 | G03 | Inventory | Stock balances | 5 | Not started | Pending implementation |
 | G04 | Inventory | Material receipts | 5 | Not started | Pending implementation |

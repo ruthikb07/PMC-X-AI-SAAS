@@ -12,3 +12,5 @@
 | B07 | Expo SQLCipher native OpenSSL distribution uses the 3.3 line | Local development only. Replace with maintained distribution and verify supported ABIs before release |
 | B08 | Android sign-out used an unkeyed secondary SQLCipher connection during local data removal | Fixed. Both engineer and manager sign-outs confirmed completed cleanup on the emulator. |
 | B09 | Restoring an evidence object from the local Firebase mirror omitted its SHA-256 metadata | Fixed and verified against the restarted emulator with exact byte and metadata checks. |
+
+| B10 | A reused local Metro process served an older Android bundle after source changes | Reproduced and verified the checkout-specific refresh option on API 36 before rerunning material acceptance. |

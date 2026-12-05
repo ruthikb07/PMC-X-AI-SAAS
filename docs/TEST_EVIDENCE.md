@@ -96,3 +96,11 @@ All 17 counted tests passed with `node --env-file=.env --import tsx --test tests
 `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed 20/20. All 13 migrations applied twice in a fresh database. Tests rejected obsolete evidence, excessive amounts, self-review, changed retries, duplicate restoration and release during a pending bill reversal. Concurrent reviews competing for one balance produced one approval and one conflict. Restoring the effective release enabled bill reversal. Export retained the decisions.
 
 `node tests/web.mjs` passed against the optimized local web app. One manager issued a supporting image and requested INR 3.25 of INR 8.00 retained. A second approved it. After reload, INR 4.75 remained outstanding. The original revision reopened with identical bytes. Independent restoration reinstated INR 8.00 before bill reversal. [Retention register](design/web-retention-release.png).
+
+### Material register
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed all 21 tests. A fresh database applied 14 migrations twice. The suite checked concurrent idempotent registration, code uniqueness within each project, independent materials with the same code in different projects, fixed stock units, revision conflicts, engineer read access, manager-only edits, immutable history, retirement, reactivation and export.
+
+`node tests/web.mjs` passed after a manager registered CEM-53 with stock unit bag, retired it and recovered both revisions after reload. Both Android and iOS Hermes bundles exported successfully with `expo export --platform ios --platform android --max-workers 2`. [Web material register](design/web-material-register.png).
+
+`python tests/android_materials.py` passed on the ConstructionOS_API36 x86_64 emulator. The engineer signed in, read CEM-53 and its 50 kg specification, refreshed after manager retirement and signed out. The first attempt exposed an older bundle from the long-lived Metro process. `scripts/start-android.ps1 -RefreshMetro` verified its checkout and listener, refreshed the transform cache and loaded the current app. [Native field screenshot](design/android-materials.png).

@@ -296,6 +296,40 @@ try {
   await button("Save contractor profile").click();
   await page.getByText("Recorded revision 3.", { exact: true }).waitFor();
   await button("Work orders").click();
+  await button("Materials").click();
+  await button("Register material").click();
+  await fill("Material code", "cem-53");
+  await fill("Stock unit", "bag");
+  await fill("Material name", "53-grade cement");
+  await fill("Material category", "Binders");
+  await fill("Specification", "50 kg sealed bag");
+  await button("Save material").click();
+  await page.getByText("Material revision 1 saved.", { exact: true }).waitFor();
+  await button("Revise material").click();
+  assert.equal(
+    await page
+      .getByLabel("Stock unit", { exact: true })
+      .getAttribute("readonly"),
+    "",
+  );
+  await page.getByLabel("Material status").selectOption("false");
+  await button("Save material").click();
+  await page.getByText("Material revision 2 saved.", { exact: true }).waitFor();
+  await page.reload();
+  await button("Materials").click();
+  await fill("Find material", "cem-53");
+  await button("CEM-53 · 53-grade cement").click();
+  await page
+    .getByRole("heading", { name: "Revision 2 · 53-grade cement · Inactive" })
+    .waitFor();
+  await page
+    .getByRole("heading", { name: "Revision 1 · 53-grade cement · Active" })
+    .waitFor();
+  await page.screenshot({
+    path: "docs/design/web-material-register.png",
+    fullPage: true,
+  });
+  await button("Work orders").click();
   await button("Draft work order").click();
   await fill("Order reference", "WO-001");
   await choose("Contractor", "North Civil");

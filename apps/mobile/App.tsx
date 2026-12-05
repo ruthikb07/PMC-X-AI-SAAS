@@ -24,8 +24,15 @@ import Drawings from "./Drawings";
 import { origin, api, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
+import Materials from "./Materials";
 type Page =
-  "Today" | "Tasks" | "Capture" | "Documents" | "Account" | "Measurements";
+  | "Today"
+  | "Tasks"
+  | "Capture"
+  | "Documents"
+  | "Account"
+  | "Measurements"
+  | "Materials";
 const today = () => {
   const d = new Date();
   return [
@@ -483,6 +490,9 @@ function FieldApp() {
                     Open measurements
                   </Btn>
                 )}
+                {overview && (
+                  <Btn onPress={() => setPage("Materials")}>Open materials</Btn>
+                )}
                 <Text style={s.sub}>Synchronization</Text>
                 {saved.length === 0 && (
                   <Text style={s.text}>No entries waiting on this device.</Text>
@@ -550,6 +560,13 @@ function FieldApp() {
                   </View>
                 ))}
               </>
+            )}
+            {page === "Materials" && project && overview && (
+              <Materials
+                key={session.owner + project.id}
+                session={session}
+                project={project.id}
+              />
             )}
             {page === "Measurements" && project && overview && (
               <Measurements

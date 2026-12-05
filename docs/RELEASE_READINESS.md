@@ -17,3 +17,5 @@ The migration 011 checkpoint verifies independent bill reversals and corrected g
 Migration 012 adds verified gross-to-net calculations for contracts using percentage retention on gross and an agreed percentage deduction after retention. A local manager can review those figures independently and reverse an accepted valuation. Outstanding retention release, broader contract deduction methods, payment certification and settlement remain open.
 
 Migration 013 verifies local contractual retention release and restoration with independent review and issued image evidence. Payment certification authority, disbursement and native commercial acceptance remain open.
+
+Web and Android emulator acceptance cover the project material register. The iOS source bundles successfully. Native iPhone and iPad, warehouse transactions, purchase approvals and settlement remain open.

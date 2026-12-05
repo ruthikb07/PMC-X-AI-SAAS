@@ -1,4 +1,4 @@
-param([switch]$Rebuild, [int]$EmulatorPort = 5582)
+param([switch]$Rebuild, [switch]$RefreshMetro, [int]$EmulatorPort = 5582)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $repo
@@ -52,10 +52,27 @@ function Test-Metro {
         return $body -eq 'packager-status:running'
     } catch { return $false }
 }
+$mobile = Join-Path $repo 'apps/mobile'
+if ($RefreshMetro -and (Test-Metro)) {
+    $running = Invoke-RestMethod 'http://127.0.0.1:8081' -Headers @{'expo-platform'='android';Accept='application/expo+json'}
+    if ($running.extra.expoClient.slug -ne 'construction-os' -or
+        [IO.Path]::GetFullPath($running.extra.expoGo.developer.projectRoot) -ne [IO.Path]::GetFullPath($mobile)) {
+        throw 'The running Metro server belongs to a different checkout.'
+    }
+    $listeners = @(Get-NetTCPConnection -LocalPort 8081 -State Listen | Select-Object -ExpandProperty OwningProcess -Unique)
+    if ($listeners.Count -ne 1) { throw 'Cannot identify a single Metro listener.' }
+    $metroProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$($listeners[0])"
+    if ($metroProcess.Name -ne 'node.exe' -or $metroProcess.CommandLine -notmatch 'expo[/\\]bin[/\\]cli.+start.+--port 8081') {
+        throw 'Cannot confirm the Construction OS Metro process.'
+    }
+    Stop-Process -Id $metroProcess.ProcessId -ErrorAction Stop
+    Wait-Process -Id $metroProcess.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
+}
 if (-not (Test-Metro)) {
-    $mobile = Join-Path $repo 'apps/mobile'
     $env:CI = '1'
-    Start-Process -FilePath (Get-Command node).Source -WorkingDirectory $mobile -ArgumentList @('../../node_modules/expo/bin/cli','start','--localhost','--port','8081','--max-workers','2') -WindowStyle Hidden
+    $metroArgs = @('../../node_modules/expo/bin/cli','start','--localhost','--port','8081','--max-workers','2')
+    if ($RefreshMetro) { $metroArgs += '--clear' }
+    Start-Process -FilePath (Get-Command node).Source -WorkingDirectory $mobile -ArgumentList $metroArgs -WindowStyle Hidden
     $end = (Get-Date).AddMinutes(1)
     do {
         Start-Sleep -Seconds 1

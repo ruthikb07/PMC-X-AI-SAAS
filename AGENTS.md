@@ -192,3 +192,7 @@ Migration 012 freezes optional withholding terms on a work order. Managers can p
 ### 2026-12-06 · Retention release and restoration
 
 Migration 013 records independently reviewed release and restoration of retained amounts against accepted bills. Decisions require a pinned issued document revision. Web and database checks covered balances, self-review denial, concurrent requests and the bill-reversal guard. Continue with the project material master for procurement.
+
+### 2026-12-06 · Material register on web and Android
+
+Migration 014 adds stable project material identities, fixed stock units and immutable revisions. Managers can register, revise or retire an item on web. A field engineer on Android API 36 read the same record and saw it disappear from the active register after retirement and refresh. The iOS Hermes export passed. Native iPhone/iPad verification remains open. The next action is a field material requisition against an active revision and work package.

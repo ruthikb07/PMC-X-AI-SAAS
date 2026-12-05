@@ -51,3 +51,5 @@ Select an iPhone, then an iPad simulator or device. A simulator on the API host 
 7. Save native screenshots with platform and build metadata. Android emulator results are in [test evidence](TEST_EVIDENCE.md). Physical-device acceptance, signed release packages, and native iPhone and iPad verification remain open.
 
 The Android acceptance scenario also redeems a manager invitation on-device, revokes that project membership externally, synchronizes and checks that restarting the app leads to sign-in.
+
+For local Android development, use scripts/start-android.ps1 -RefreshMetro when the installed debug app keeps serving older JavaScript. The launcher verifies the Expo project root, app slug and the local listener before restarting this checkout's Metro instance with a fresh transform cache. Opening Today → Open materials should show active catalog entries for the selected project. Refresh after a manager retires an item.
