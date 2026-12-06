@@ -11,3 +11,9 @@ PostgreSQL serializes revisions per project, validates dependencies and keeps ea
 ## Internal planning baselines
 
 Migration 032 adds independent review of a named schedule snapshot. Submission and approval share the activity revision lock. A digest binds the submitted activity versions and computed dates to the manager's last read. An intervening revision requires a fresh submission. The reviewer can still return an outdated snapshot with a reason. Approved and returned versions retain both people's decisions and all calculated dates. Each subsequent comparison measures the signed difference between two civil dates in calendar days, even when calendars differ. It describes a change in the plan. Actual progress remains a separate field record.
+
+## Web timeline
+
+The chart uses the API's early dates and the selected approved snapshot. Ordinary bars cover inclusive civil dates. A milestone diamond marks the center of its calendar day. Approval, calendar exceptions and dependency calculation stay in the shared backend. The full-project, seven-day and 28-day windows draw one interval per visible activity with a fixed number of axis labels, including for schedules spanning many years.
+
+The research shortlist includes Frappe Gantt for task editing and visualization. This view needs two date ranges per activity, independent approval and keyboard access to the predecessor list. The implementation uses the existing React runtime and browser layout for those controls. No third-party chart code or assets were imported. [Frappe Gantt configuration](https://docs.frappe.io/gantt/config)

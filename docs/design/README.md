@@ -76,3 +76,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Activity schedule](web-activity-network.png) displays pinned calendar revisions, linked tasks, each activity's available float and a text label and accent for activities driving the calculated finish.
 
 [Schedule baseline comparison](web-schedule-baseline.png) shows the named reviewer and submitter, the two-day change in the project finish and both milestone dates.
+
+The [desktop Gantt](web-gantt.png) and [390-pixel view](web-gantt-narrow.png) compare the approved milestone on March 16 with the current forecast on March 18.

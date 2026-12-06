@@ -1336,6 +1336,70 @@ try {
       .getByText("Approved finish · 2027-03-16")
       .waitFor();
     await gate.getByText("2 days later", { exact: true }).waitFor();
+    const timeline = page.getByRole("region", { name: "Gantt timeline" });
+    await timeline.getByLabel("Approved overlay").selectOption("1");
+    const prepRow = timeline.getByRole("button", {
+      name: "PREP · Set out pier",
+    });
+    const gateRow = timeline.getByRole("button", {
+      name: "GATE · Ready for inspection",
+    });
+    await prepRow.focus();
+    await prepRow.press("End");
+    assert.equal(
+      await gateRow.evaluate((el) => el === document.activeElement),
+      true,
+    );
+    assert.equal(await gateRow.getAttribute("aria-pressed"), "true");
+    await timeline
+      .getByText("Predecessors · CHECK, POUR", { exact: true })
+      .waitFor();
+    await timeline
+      .getByText("Approved V1 · 2027-03-16 – 2027-03-16", { exact: true })
+      .waitFor();
+    const marker = gateRow.locator(".current.milestone"),
+      overlayMark = gateRow.locator(".approved.milestone");
+    assert.equal(await marker.getAttribute("data-start"), "2027-03-18");
+    const position = async (el) => {
+      const box = await el.boundingBox();
+      return box.x + box.width / 2;
+    };
+    const gap = (await position(marker)) - (await position(overlayMark));
+    assert.ok(gap > 0);
+    await timeline.getByLabel("Time scale").selectOption("28");
+    const monthGap = (await position(marker)) - (await position(overlayMark));
+    assert.ok(Math.abs(monthGap / gap - 0.25) < 0.01);
+    await timeline.getByLabel("Time scale").selectOption("0");
+    await timeline.screenshot({ path: "docs/design/web-gantt.png" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(
+      await timeline.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth + 1 &&
+          el.getBoundingClientRect().right <= innerWidth + 1,
+      ),
+    );
+    await timeline.screenshot({ path: "docs/design/web-gantt-narrow.png" });
+    await timeline.getByLabel("Approved overlay").selectOption("none");
+    assert.equal(await timeline.locator(".timeline-mark.approved").count(), 0);
+    await page.setViewportSize({ width: 1440, height: 920 });
+    await page.getByText("Manage activities", { exact: true }).click();
+    await schedule("CURE", "Allow curing", 14, ["POUR · Place concrete"]);
+    await prepRow.click();
+    await timeline.getByLabel("Time scale").selectOption("7");
+    assert.equal(
+      await timeline.getByRole("button", { name: "Earlier" }).isDisabled(),
+      true,
+    );
+    await timeline.getByRole("button", { name: "Later" }).click();
+    await timeline
+      .getByText("2027-03-19 – 2027-03-25", { exact: true })
+      .waitFor();
+    assert.equal(await prepRow.locator(".timeline-mark").count(), 0);
+    await timeline.getByRole("button", { name: "Earlier" }).click();
+    await prepRow.locator(".current").waitFor();
+    await prepRow.press("ArrowDown");
+    await timeline.getByText("CHECK · Survey faces", { exact: true }).waitFor();
     await button("Stock").click();
     await choose("Movement type", "Transfer to warehouse");
     await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");

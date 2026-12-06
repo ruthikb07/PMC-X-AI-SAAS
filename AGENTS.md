@@ -267,3 +267,7 @@ Managers can pin activities and end-of-day milestones to calendar revisions, lin
 ### Migration 032 · Schedule baselines
 
 Managers submit the current activity network for independent review. A revised plan requires fresh approval. The web app compares every approved version with the current plan in calendar days. The 43-test suite, Edge workflow and cold restore passed. The next task is an interactive Gantt view of current and approved dates. [Evidence](docs/TEST_EVIDENCE.md)
+
+### Interactive project timeline
+
+The Schedule screen now shows activities, milestones, driving work and approved baseline overlays. Edge verified selection, zoom, date placement, paging and the 390-pixel layout. No migration was required. Next implement isolated what-if schedules using the same calendar calculations. [Evidence](docs/TEST_EVIDENCE.md)

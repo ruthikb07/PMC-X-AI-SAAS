@@ -138,3 +138,7 @@ Added append-only project activities, task links, calendars pinned by revision, 
 ### Migration 032 · Schedule baselines
 
 Stored immutable plan snapshots and independent decisions with audit events and project export. Both approval and activity edits use the same project lock. A reviewer can return an outdated submission for revision. The schedule screen compares the selected version with the latest calculation.
+
+### Interactive Gantt
+
+Added project-wide and fixed-window views, calendar-day positioning, milestone selection, finish-driving activities and optional overlays for approved versions. Office and narrow-screen browser checks passed after correcting the containing grid.

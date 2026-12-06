@@ -1,13 +1,13 @@
 {
   "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Show an interactive Gantt view with zoom, activity selection, finish-driving work and approved baseline comparison. Verify keyboard navigation, dates, milestone placement and a narrow layout in Edge.",
+  "currentTask": "Simulate changes to activity durations and earliest starts against a specific current schedule revision. Show project finish, float and driving-path differences, preserve assumptions and prove that simulation leaves the live plan and approved baselines intact.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "43/43 PostgreSQL, API, scheduling and outbox tests passed. Edge verified independent approvals and a two-calendar-day shift. The cold restore matched both decisions and snapshots.",
+  "lastSuccessfulTestExecution": "43 database, API, schedule and outbox tests passed. The optimized Edge workflow verified Gantt zoom, navigation, two-day baseline variance, keyboard focus and the 390-pixel layout.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001–032 applied locally and twice on a clean database. Cold restore matched 68 tables, 143 objects, three networks, two baselines and both reviews.",
-  "web": "Optimized Next build and Edge workflow passed two-manager baseline approval, later duration changes, two approved versions and comparison after reload.",
+  "web": "Local Firebase-backed Gantt passed desktop and narrow Edge acceptance with persisted activity and baseline dates.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -67,7 +67,8 @@
       "B05",
       "C03",
       "D02",
-      "D04"
+      "D04",
+      "D01"
     ],
     "In progress": [
       "A02",
@@ -182,7 +183,8 @@
     "C07": "docs/TEST_EVIDENCE.md",
     "D02": "docs/TEST_EVIDENCE.md",
     "D03": "docs/TEST_EVIDENCE.md",
-    "D04": "docs/TEST_EVIDENCE.md"
+    "D04": "docs/TEST_EVIDENCE.md",
+    "D01": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -357,8 +359,13 @@
     },
     {
       "id": "interactive-gantt",
-      "status": "actionable",
+      "status": "verified",
       "action": "Show an interactive Gantt view with zoom, activity selection, finish-driving work and approved baseline comparison. Verify keyboard navigation, dates, milestone placement and a narrow layout in Edge."
+    },
+    {
+      "id": "schedule-what-if",
+      "status": "actionable",
+      "action": "Simulate changes to activity durations and earliest starts against a specific current schedule revision. Show project finish, float and driving-path differences, preserve assumptions and prove that simulation leaves the live plan and approved baselines intact."
     }
   ],
   "completedRequirements": [
@@ -377,6 +384,7 @@
     "B12",
     "C03",
     "C04",
+    "D01",
     "D02",
     "D04",
     "E01",
@@ -444,7 +452,6 @@
     "C08",
     "C09",
     "C10",
-    "D01",
     "D03",
     "D05",
     "D06",
@@ -574,7 +581,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "f4f8e5283c6f8b29dc9b302deb5b923148009773"
+    "parentAtRender": "2cc6e15bfd4b11f2be00870de8dfc69ba8933ace"
   },
-  "nextExecutableAction": "Show an interactive Gantt view with zoom, activity selection, finish-driving work and approved baseline comparison. Verify keyboard navigation, dates, milestone placement and a narrow layout in Edge."
+  "nextExecutableAction": "Simulate changes to activity durations and earliest starts against a specific current schedule revision. Show project finish, float and driving-path differences, preserve assumptions and prove that simulation leaves the live plan and approved baselines intact."
 }

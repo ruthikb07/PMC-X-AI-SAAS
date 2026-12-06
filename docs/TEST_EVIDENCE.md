@@ -256,3 +256,9 @@ Root and web TypeScript checks, Prettier and the optimized webpack build passed.
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 68 tables, 143 evidence objects, three recalculated networks, 13 activity revisions and both baseline records with their two decisions.
 After restart, the primary web health check returned ready and `node --import tsx --test tests/firebase.test.ts` passed 1/1.
+
+### Interactive Gantt
+
+The optimized Next build and `node tests/web.mjs` passed through local Firebase on port 3210. Edge selected the final milestone with End, checked keyboard focus and both predecessor codes, and measured the March 16 approved marker two days before the March 18 current marker. Their pixel separation fell to one quarter when the window changed from seven to 28 days. Choosing no overlay removed the approved marks. Adding a 14-working-day activity enabled paging, clipping and keyboard selection across windows. The timeline fit a 390-pixel viewport. See the [desktop](design/web-gantt.png) and [narrow](design/web-gantt-narrow.png) captures.
+
+One initial concurrent run timed out on supplier loading. A subsequent run reached the chart and caught horizontal overflow from the surrounding schedule grid. Constraining the shared column and rerunning the complete browser flow passed. `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 43/43. Root, web and mobile TypeScript checks and Prettier passed. This change used existing migration 032.

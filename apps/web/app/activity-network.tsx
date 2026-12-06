@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
+import ScheduleTimeline from "./schedule-timeline";
 import type {
   ActivityInput,
   ActivityDates,
@@ -13,7 +14,7 @@ type Activity = ActivityInput & {
   reason: string;
   author: string;
 };
-type Data = {
+export type ActivityNetworkData = {
   networkHash: string;
   baselines: {
     version: number;
@@ -41,6 +42,7 @@ type Data = {
     time_zone: string;
   }[];
 };
+type Data = ActivityNetworkData;
 function variance(planned: string, current: string) {
   const days = (Date.parse(current) - Date.parse(planned)) / 86400000;
   return days === 0
@@ -469,7 +471,7 @@ export default function ActivityNetwork({
   }, [url, request]);
   const byCode = new Map(data?.activities.map((a) => [a.code, a]));
   return (
-    <section className="panel boq">
+    <section className="panel boq schedule-panel">
       <h2>Activity schedule</h2>
       <button disabled={busy} onClick={() => void load()}>
         Refresh schedule
@@ -510,6 +512,7 @@ export default function ActivityNetwork({
           {data.finish ? (
             <>
               <h3>Calculated finish · {data.finish}</h3>
+              <ScheduleTimeline data={data} />
               <p>
                 Float is the number of working days an activity can move while
                 preserving the project finish. Driving predecessors set its
