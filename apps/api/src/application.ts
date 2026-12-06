@@ -25,6 +25,7 @@ import { ReceivingController } from "./receiving.ts";
 import { StockDispatchController } from "./stock-dispatches.ts";
 import { StockCountController } from "./stock-counts.ts";
 import { BatchHistoryController } from "./batch-history.ts";
+import { ReorderController } from "./reorder.ts";
 import { MaterialUseController } from "./material-use.ts";
 @Catch(ZodError)
 class InvalidInput implements ExceptionFilter {
@@ -62,6 +63,7 @@ class InvalidInput implements ExceptionFilter {
     StockDispatchController,
     StockCountController,
     BatchHistoryController,
+    ReorderController,
     MaterialUseController,
   ],
 })

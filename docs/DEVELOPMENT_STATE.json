@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Configure revisioned minimum and target quantities by warehouse and material. Surface reorder alerts on current on-hand stock, link to purchasing intake and verify alert clearance after stock replenishment.",
+  "currentTask": "Capture a supplier invoice against an issued purchase order and its accepted goods receipts, with private evidence and separate invoiced quantities, rates and amounts. Present variances for independent review and prevent duplicate reference and receipt allocation. Verify database, API and browser behavior.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "32 integration and outbox tests passed. Edge followed a batch from its original purchase delivery through two warehouse balances, consumption, reversal, return and stock review.",
+  "lastSuccessfulTestExecution": "33 integration and outbox tests passed. Full Edge regression verified threshold revision, dashboard alert, suggested quantity, requisition navigation and clearance on replenishment. Native Android batch lookup and revocation passed separately.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-025 applied locally and twice to a fresh database. Last cold recovery at migration 024 verified all public tables, referenced evidence and reviewed inventory balances.",
-  "web": "Optimized Next build and full two-account Edge regression passed including the complete batch timeline and warehouse and work-package balance readback.",
+  "migrationStatus": "001-026 applied locally and twice to a fresh database. Cold restoration matched 59 tables, 97 evidence files, 16 warehouse lots, six package issues, three stock count decisions and one computed reorder level.",
+  "web": "Optimized Next build and Edge regression passed, including current batch positions, source timeline, reorder alerts and clearance after replenishment.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch.",
   "ios": "Hermes export passed with field batch lookup. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -57,7 +57,8 @@
       "G08",
       "G12",
       "G09",
-      "G10"
+      "G10",
+      "G11"
     ],
     "In progress": [
       "A02",
@@ -161,7 +162,8 @@
     "G07": "docs/TEST_EVIDENCE.md",
     "G08": "docs/TEST_EVIDENCE.md",
     "G12": "docs/TEST_EVIDENCE.md",
-    "G09": "docs/TEST_EVIDENCE.md"
+    "G09": "docs/TEST_EVIDENCE.md",
+    "G11": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -296,8 +298,13 @@
     },
     {
       "id": "warehouse-reorder-alerts",
-      "status": "actionable",
+      "status": "verified",
       "action": "Configure revisioned minimum and target quantities by warehouse and material. Surface reorder alerts on current on-hand stock, link to purchasing intake and verify alert clearance after stock replenishment."
+    },
+    {
+      "status": "actionable",
+      "action": "Capture a supplier invoice against an issued purchase order and its accepted goods receipts, with private evidence and separate invoiced quantities, rates and amounts. Present variances for independent review and prevent duplicate reference and receipt allocation. Verify database, API and browser behavior.",
+      "id": "supplier-invoice-matching"
     }
   ],
   "completedRequirements": [
@@ -330,6 +337,7 @@
     "G08",
     "G09",
     "G10",
+    "G11",
     "G12",
     "H01",
     "H03",
@@ -404,7 +412,6 @@
     "F06",
     "F08",
     "F09",
-    "G11",
     "H02",
     "H06",
     "H07",
@@ -513,7 +520,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "a516120a34ee97c05193e9586026cf4821e7e00b"
+    "parentAtRender": "987b177227d5b2eaba6765c78d55892c8257867b"
   },
-  "nextExecutableAction": "Configure revisioned minimum and target quantities by warehouse and material. Surface reorder alerts on current on-hand stock, link to purchasing intake and verify alert clearance after stock replenishment."
+  "nextExecutableAction": "Capture a supplier invoice against an issued purchase order and its accepted goods receipts, with private evidence and separate invoiced quantities, rates and amounts. Present variances for independent review and prevent duplicate reference and receipt allocation. Verify database, API and browser behavior."
 }

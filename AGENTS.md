@@ -237,3 +237,6 @@ The Stock screen can trace a material and batch across receipt, transfer, issue,
 
 ### Native field batch lookup
 Android API 36 verified searchable material batches, stock balances, original receipt and supplier, and revocation followed by signed-out relaunch. Web and mobile use the same trace contract. Both Hermes exports passed. Warehouse reorder levels and alerts are next. [Native evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 026 · Warehouse reorder alerts
+Managers can revise reorder levels by warehouse and material. The dashboard and register show low stock and suggested replenishment quantities using current on-hand balances. Edge confirmed alert clearance after a transfer. The 33-test suite and cold restore passed. Next is supplier invoice intake and matching to issued orders and accepted receipts with independent review. [Acceptance evidence](docs/TEST_EVIDENCE.md)

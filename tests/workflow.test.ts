@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "25",
+          "26",
         );
       },
     );
@@ -1869,7 +1869,146 @@ test(
                 await call(lookup + "&after=broken", c.token, undefined, 400);
               },
             );
+            await receiptTests.test(
+              "warehouse reorder levels respond to pooled lot balances and preserve manager revisions",
+              async () => {
+                const path = site + "/reorder",
+                  warehouse = "RESERVE";
+                await call(wh, a.token, {
+                  code: warehouse,
+                  expectedRevision: 0,
+                  name: "Reserve store",
+                  location: "South",
+                  active: true,
+                  operation: randomUUID(),
+                });
+                const setting = {
+                  warehouse,
+                  warehouseRevision: 1,
+                  material: material.id,
+                  expectedRevision: 0,
+                  minimum: "1.000",
+                  target: "2.500",
+                  enabled: true,
+                  reason: "Maintain site buffer",
+                  operation: randomUUID(),
+                };
+                await call(path, c.token, setting, 403);
+                await call(path, a.token, { ...setting, target: "1.000" }, 400);
+                await call(base + "/reorder", a.token, setting, 409);
+                const [first, retry] = await Promise.all([
+                  call(path, a.token, setting),
+                  call(path, a.token, setting),
+                ]);
+                assert.deepEqual(first, retry);
+                await call(
+                  path,
+                  a.token,
+                  { ...setting, reason: "Changed retry" },
+                  409,
+                );
+                await call(
+                  path,
+                  a.token,
+                  { ...setting, operation: randomUUID() },
+                  409,
+                );
+                const level = async () =>
+                  (await call(path, c.token)).rules.find(
+                    (r: { warehouse_code: string }) =>
+                      r.warehouse_code === warehouse,
+                  );
+                assert.equal((await level()).suggested, "2.500");
+                assert.equal((await call(path, c.token)).history.length, 0);
+                assert.equal(
+                  (await call(site, c.token)).reorderAlerts.length,
+                  1,
+                );
+                const seed = async (batch: string, observed: string) => {
+                  const count = await call(site + "/stock-counts", c.token, {
+                    warehouse,
+                    warehouseRevision: 1,
+                    material: material.id,
+                    batch,
+                    expectedMovements: "0",
+                    observed,
+                    reference: "Opening " + batch,
+                    notes: "Verified sealed packs",
+                    operation: randomUUID(),
+                  });
+                  await call(
+                    site + "/stock-counts/" + count.id + "/review",
+                    a.token,
+                    { decision: "approved", reason: "Independently counted" },
+                  );
+                };
+                await seed("X", "0.400");
+                await seed("Y", "0.600");
+                let r = await level();
+                assert.deepEqual(
+                  [r.on_hand, r.alert, r.suggested],
+                  ["1.000", true, "1.500"],
+                );
+                await seed("Z", "0.001");
+                r = await level();
+                assert.deepEqual(
+                  [r.on_hand, r.alert, r.suggested],
+                  ["1.001", false, "0.000"],
+                );
+                assert.equal(
+                  (await call(site, c.token)).reorderAlerts.length,
+                  0,
+                );
+                await call(path, a.token, {
+                  ...setting,
+                  expectedRevision: 1,
+                  minimum: "1.001",
+                  operation: randomUUID(),
+                });
+                assert.equal((await level()).alert, true);
+                await call(wh, a.token, {
+                  code: warehouse,
+                  expectedRevision: 1,
+                  name: "Reserve store",
+                  location: "South",
+                  active: false,
+                  operation: randomUUID(),
+                });
+                assert.equal((await level()).alert, false);
+                await call(
+                  path,
+                  a.token,
+                  {
+                    ...setting,
+                    expectedRevision: 2,
+                    warehouseRevision: 2,
+                    operation: randomUUID(),
+                  },
+                  409,
+                );
+                await call(path, a.token, {
+                  ...setting,
+                  expectedRevision: 2,
+                  warehouseRevision: 2,
+                  enabled: false,
+                  reason: "Store closed",
+                  operation: randomUUID(),
+                });
+                assert.equal((await call(path, a.token)).history.length, 3);
+                assert.equal(
+                  (await call(site + "/export", a.token))
+                    .warehouse_reorder_levels.length,
+                  3,
+                );
+                await assert.rejects(
+                  db.query("DELETE FROM warehouse_reorder_levels WHERE id=$1", [
+                    first.id,
+                  ]),
+                );
+              },
+            );
             await call(site + "/members/" + c.id + "/revoke", a.token, {});
+            await call(site + "/reorder", c.token, undefined, 404);
             await call(site + "/batch-history", c.token, undefined, 404);
             await call(site + "/stock-counts", c.token, undefined, 404);
             await call(site + "/stock-dispatches", c.token, undefined, 404);

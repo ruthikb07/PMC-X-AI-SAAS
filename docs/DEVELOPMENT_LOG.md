@@ -106,3 +106,7 @@ The batch register lists material and batch pairs from receipts, dispatches and 
 
 ### Android batch lookup
 Added searchable live batch history to the field app with balances, custody, source references and paginated events. Returning the app to the foreground rechecks access. Revoking the test engineer while the trace was open removed access on refresh. No device database migration was required.
+
+### Migration 026 · Warehouse reorder alerts
+
+Added manager-controlled minimum and target quantities by warehouse and material with immutable revisions. The project overview and reorder register read the live inventory ledger across all batches. An alert opens at or below the minimum and clears when stock exceeds it. Users can open the existing requisition workflow from the alert. The server creates no requisition or order on their behalf.

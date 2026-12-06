@@ -31,6 +31,14 @@ export type Report = {
 export type Overview = {
   role: "manager" | "engineer";
   companyOwner: boolean;
+  reorderAlerts?: {
+    warehouse_code: string;
+    code: string;
+    on_hand: string;
+    minimum: string;
+    suggested: string;
+    unit: string;
+  }[];
   pendingInvitations: {
     id: string;
     email: string;

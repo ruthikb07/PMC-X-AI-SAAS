@@ -62,3 +62,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Material batch history](web-batch-history.png) shows source documents, the original supplier, transfers, field use, returned material and the reviewed count alongside current custody balances.
 
 [Field batch lookup on Android](android-batch-history.png) shows the signed-in engineer's warehouse balance, supplier, delivery note, purchase order and damaged quantity on the emulator.
+
+[Warehouse reorder alert](web-reorder-alerts.png) shows current on-hand quantity, minimum, target, suggested quantity and the reason recorded by the manager who configured the level.

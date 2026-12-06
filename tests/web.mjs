@@ -967,6 +967,49 @@ try {
     await traceSection.screenshot({
       path: "docs/design/web-batch-history.png",
     });
+    await button("Reorder levels").click();
+    await choose("Reorder warehouse", "GATE · North gate store");
+    await choose("Reorder material", "CEM-53 · 53-grade cement");
+    await fill("Reorder point", "4.125");
+    await fill("Restock target", "8.500");
+    await fill("Reason for level change", "Buffer for next podium pour");
+    await button("Save reorder level").click();
+    await page
+      .getByText("Reorder level revision 1 saved.", { exact: true })
+      .waitFor();
+    await page
+      .getByText("Quantity to reach target · 4.375 bag", { exact: true })
+      .waitFor();
+    await page.reload();
+    await page.getByRole("heading", { name: "Low warehouse stock" }).waitFor();
+    await button("Review reorder alerts").click();
+    await page
+      .getByText("4.125 bag on hand · Reorder point 4.125 · Target 8.500", {
+        exact: true,
+      })
+      .waitFor();
+    await page.getByText("Level revision history", { exact: true }).click();
+    await page.getByText(/Revision 1.*Buffer for next podium pour/).waitFor();
+    await page
+      .getByRole("heading", { name: "Warehouse reorder alerts", exact: true })
+      .locator("..")
+      .screenshot({ path: "docs/design/web-reorder-alerts.png" });
+    await button("Open material requisitions").click();
+    await button("New requisition").waitFor();
+    await button("Stock").click();
+    await choose("Movement type", "Transfer to warehouse");
+    await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");
+    await choose("Destination warehouse", "GATE · North gate store");
+    await fill("Dispatch quantity", "0.125");
+    await fill("Dispatch reference", "Restore warehouse buffer");
+    await button("Post movement").click();
+    await page.getByText("Stock movement 3 posted.", { exact: true }).waitFor();
+    await button("Reorder levels").click();
+    await page
+      .getByText("No warehouses are at or below a configured reorder point.", {
+        exact: true,
+      })
+      .waitFor();
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

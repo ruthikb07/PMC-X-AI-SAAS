@@ -10,6 +10,7 @@ import Drawings from "./drawings";
 import Boq from "./boq";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
+import Reorder from "./reorder";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
 import ProjectDirectory from "./contractors";
@@ -139,6 +140,7 @@ const tabs = [
   "Materials",
   "Receiving",
   "Stock",
+  "Reorder levels",
   "Requisitions",
 ] as const;
 type Tab = (typeof tabs)[number];
@@ -502,6 +504,29 @@ export default function Home() {
                 </section>
               </div>
             </>
+          )}
+          {data && tab === "Overview" && !!data.reorderAlerts?.length && (
+            <section className="panel">
+              <h2>Low warehouse stock</h2>
+              {data.reorderAlerts.map((a) => (
+                <p key={JSON.stringify([a.warehouse_code, a.code])}>
+                  {a.warehouse_code} · {a.code} · {a.on_hand} {a.unit} on hand ·
+                  Reorder point {a.minimum}
+                </p>
+              ))}
+              <button onClick={() => setTab("Reorder levels")}>
+                Review reorder alerts
+              </button>
+            </section>
+          )}
+          {data && tab === "Reorder levels" && (
+            <Reorder
+              key={project}
+              project={project}
+              request={request}
+              onRequisition={() => setTab("Requisitions")}
+              onChange={refresh}
+            />
           )}
           {data && tab === "Reports" && (
             <section>

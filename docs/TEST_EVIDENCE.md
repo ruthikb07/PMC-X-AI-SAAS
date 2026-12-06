@@ -196,3 +196,11 @@ The optimized build and `node tests/web.mjs` passed. Edge selected CEM-53, LOT-0
 ### Native field batch lookup
 
 After `scripts/start-android.ps1 -RefreshMetro`, `python tests/android_batch_history.py` passed on the API 36 x86_64 emulator. The field engineer searched NORTH, opened BRICK, verified 8.750 each at MAIN, the original purchase order, supplier, delivery note and 1.250 rejected. After the manager revoked project access, refreshing the batch cleared the field session. A force-stop and relaunch returned to sign-in. The lookup requires a live authorized backend. Mobile and web type checks passed after sharing the response contract. Expo exported separate Android and iOS Hermes bundles. Native iPhone/iPad execution remains open. [Android receipt trace](design/android-batch-history.png).
+
+### Warehouse reorder alerts
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed 33/33, including 26 migrations applied twice in a fresh database. A zero-stock warehouse generated an alert. Quantities from two distinct lots summed exactly to the reorder point of 1.000, producing a suggested 1.500 against a 2.500 target. An additional 0.001 cleared the alert in the register and project overview. Higher minimums reopened the alert. Warehouse retirement suppressed it. The suite checked project isolation, manager-only writes, duplicate and changed retries, stale revisions, invalid targets, inherited material units, immutable history and export.
+
+The optimized Next build and full Edge workflow passed. At GATE, 4.125 bags on hand equalled the reorder point. The dashboard alert linked to the configured level and displayed 4.375 bags needed to reach the 8.500 target. Its revision reason remained visible after reload. Opening material requisitions reached the requisition workflow. A 0.125-bag transfer into GATE then cleared the alert. [Warehouse reorder alert](design/web-reorder-alerts.png).
+001-026 applied locally and twice to a fresh database. Cold restoration matched 59 tables, 97 evidence files, 16 warehouse lots, six package issues, three stock count decisions and one computed reorder level.
+After restart the web API health check returned ready and the private Firebase Storage test passed 1/1, including exact file contents and project authorization.

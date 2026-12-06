@@ -401,6 +401,9 @@ export class PilotController {
       return {
         role: ac.role,
         companyOwner: ac.owner_id === u.id,
+        reorderAlerts: await rows(
+          "SELECT warehouse_code,code,on_hand::text,minimum::text,suggested::text,unit FROM warehouse_reorder_status WHERE project_id=$1 AND alert ORDER BY warehouse_code,code",
+        ),
         pendingInvitations: manager
           ? await rows(
               "SELECT id,email,role FROM invitations WHERE project_id=$1 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() AND (role='engineer' OR $2) ORDER BY expires_at,id",

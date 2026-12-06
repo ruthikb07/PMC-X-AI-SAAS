@@ -133,6 +133,12 @@ async function snapshot(connection, files) {
             FROM package_issue_balances ORDER BY project_id,issue_id`)
         ).rows
       : [];
+    const reorderLevels = digests.warehouse_reorder_levels
+      ? (
+          await pool.query(`SELECT project_id,warehouse_code,material_id,revision,on_hand::text,minimum::text,target::text,alert,suggested::text
+          FROM warehouse_reorder_status ORDER BY project_id,warehouse_code,material_id`)
+        ).rows
+      : [];
     return {
       dir,
       digests,
@@ -143,6 +149,7 @@ async function snapshot(connection, files) {
       deliveries,
       balances,
       issuedMaterial,
+      reorderLevels,
     };
   } finally {
     await pool.end();
@@ -183,6 +190,7 @@ try {
   assert.deepEqual(after.deliveries, before.deliveries);
   assert.deepEqual(after.balances, before.balances);
   assert.deepEqual(after.issuedMaterial, before.issuedMaterial);
+  assert.deepEqual(after.reorderLevels, before.reorderLevels);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -198,6 +206,7 @@ try {
       materialReturns: after.digests.package_material_returns?.count ?? 0,
       physicalCounts: after.digests.physical_stock_counts?.count ?? 0,
       countDecisions: after.digests.stock_count_reviews?.count ?? 0,
+      verifiedReorderLevels: after.reorderLevels.length,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,

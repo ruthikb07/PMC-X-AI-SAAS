@@ -88,7 +88,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | G08 | Inventory | Wastage | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G09 | Inventory | Stock reconciliation | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G10 | Inventory | Batch traceability | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| G11 | Inventory | Reorder alerts | 5 | Not started | Pending implementation |
+| G11 | Inventory | Reorder alerts | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G12 | Inventory | Unused material returns | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H01 | Contractors | Contractor profiles | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H02 | Contractors | Contracts | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

@@ -42,3 +42,5 @@ Migration 024 verifies local web and API stock counts, independent manager revie
 
 Migration 025 verifies project-scoped batch traceability on the web and API. History pages preserve event sequence and source identities. The register identifies untagged stock explicitly. Native batch lookup and warehouse reorder alerts are queued.
 Android emulator acceptance now covers live native batch lookup and revocation. Physical Android and native iPhone/iPad acceptance remain open.
+
+Migration 026 verifies reorder policy changes, dashboard alerts, procurement navigation and clearance after a transfer on the local web and API. Reorder calculations use physical on-hand quantities. External notification delivery and supplier invoice matching remain open.
