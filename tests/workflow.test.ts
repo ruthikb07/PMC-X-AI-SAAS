@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "40",
+          "41",
         );
       },
     );
@@ -5701,6 +5701,177 @@ test(
         );
         await assert.rejects(
           db.query("DELETE FROM equipment_shifts WHERE reference='SHIFT-A'"),
+        );
+      },
+    );
+    await t.test(
+      "machine maintenance preserves plans and original downtime through service correction and competing dispositions",
+      async () => {
+        const path = base + "/equipment/maintenance",
+          day = "2026-11-20",
+          read = () => call(path + "?asset=EX-01", b.token);
+        const plan = {
+          action: "schedule",
+          reference: "SERVICE-01",
+          asset: "EX-01",
+          kind: "corrective",
+          dueOn: day,
+          scope: "Repair hydraulic circuit",
+          reason: "Operator reported leak",
+          expectedRevision: 0,
+          operation: randomUUID(),
+        };
+        await call(path, c.token, undefined, 404);
+        await call(path, b.token, plan, 403);
+        await call(path, a.token, { ...plan, asset: "UNKNOWN" }, 400);
+        assert.deepEqual(
+          await call(path, a.token, plan),
+          await call(path, a.token, plan),
+        );
+        await call(path, a.token, { ...plan, scope: "New scope" }, 409);
+        await call(
+          path,
+          a.token,
+          {
+            ...plan,
+            asset: "NY-01",
+            expectedRevision: 1,
+            operation: randomUUID(),
+          },
+          400,
+        );
+        await call(path, a.token, {
+          ...plan,
+          dueOn: "2026-11-21",
+          expectedRevision: 1,
+          operation: randomUUID(),
+        });
+        const finish = {
+          reference: plan.reference,
+          expectedRevision: 2,
+          action: "complete",
+          performedOn: day,
+          workDone: "Replaced hose and tested circuit",
+          technician: "Site fitter",
+          shift: { reference: "SHIFT-A", revision: 3 },
+          reason: "Signed job sheet",
+          operation: randomUUID(),
+        };
+        await call(
+          path,
+          b.token,
+          { ...finish, shift: { reference: "FALL", revision: 1 } },
+          400,
+        );
+        await call(
+          path,
+          b.token,
+          { ...finish, shift: { reference: "SHIFT-A", revision: 1 } },
+          400,
+        );
+        await call(
+          path,
+          b.token,
+          { ...finish, performedOn: "2026-11-19" },
+          400,
+        );
+        await call(
+          path,
+          b.token,
+          { ...finish, performedOn: "9999-01-01" },
+          400,
+        );
+        assert.deepEqual(
+          await call(path, b.token, finish),
+          await call(path, b.token, finish),
+        );
+        const correction = {
+          ...finish,
+          expectedRevision: 3,
+          workDone: "Replaced hose and verified pressure",
+          reason: "Added pressure check",
+          operation: randomUUID(),
+        };
+        await call(path, a.token, correction);
+        await call(
+          path,
+          b.token,
+          { ...correction, expectedRevision: 4, operation: randomUUID() },
+          403,
+        );
+        await call(
+          path,
+          a.token,
+          { ...plan, expectedRevision: 4, operation: randomUUID() },
+          409,
+        );
+        await call(base + "/equipment/void", a.token, {
+          reference: "SHIFT-A",
+          expectedRevision: 3,
+          reason: "Superseded operator sheet",
+          operation: randomUUID(),
+        });
+        const record = (await read()).records[0];
+        assert.equal(record.superseded, true);
+        assert.equal(record.down, 40);
+        assert.equal(record.shift_revision, 3);
+        assert.equal(record.status, "completed");
+        assert.equal(record.machine_name, "Excavator 01");
+        assert.equal(record.can_complete, false);
+        await call(path, a.token, {
+          ...correction,
+          expectedRevision: 4,
+          operation: randomUUID(),
+        });
+        assert.equal((await read()).records.length, 5);
+        const other = {
+          ...plan,
+          reference: "PM-02",
+          kind: "preventive",
+          operation: randomUUID(),
+        };
+        await call(path, a.token, other);
+        const cancel = {
+          action: "cancel",
+          reference: other.reference,
+          expectedRevision: 1,
+          reason: "Replaced with annual service",
+          operation: randomUUID(),
+        };
+        await call(path, b.token, cancel, 403);
+        const results = await Promise.all(
+          [cancel, { ...cancel, operation: randomUUID() }].map(
+            async (body) =>
+              (
+                await fetch(env.WEB_ORIGIN + path, {
+                  method: "POST",
+                  headers: {
+                    Origin: env.WEB_ORIGIN,
+                    "Content-Type": "application/json",
+                    Authorization: "Bearer " + a.token,
+                  },
+                  body: JSON.stringify(body),
+                })
+              ).status,
+          ),
+        );
+        assert.deepEqual(results.sort(), [201, 409]);
+        await call(
+          path,
+          a.token,
+          { ...other, expectedRevision: 2, operation: randomUUID() },
+          409,
+        );
+        assert.equal(
+          (await read()).records.filter(
+            (r: { status: string }) => r.status === "cancelled",
+          ).length,
+          1,
+        );
+        await assert.rejects(
+          db.query(
+            "UPDATE equipment_maintenance SET scope='changed' WHERE reference='PM-02'",
+          ),
         );
       },
     );

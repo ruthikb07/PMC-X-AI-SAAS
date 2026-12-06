@@ -178,3 +178,7 @@ Added individual worker-day drafts and attendance routing to the encrypted mobil
 ### Migration 040 · Equipment register and machine shifts
 
 Added effective-dated machine identities within project equipment pools. Engineers can record shifts and link them to dated reservations. Each revision preserves operating, idle and downtime minutes, the downtime reason, the recorder, the asset revision and the booking revision. The database reconciles the categories against elapsed time in the machine's time zone and prevents overlapping time sheets. Office users can review and correct a sheet or void it with a reason.
+
+### Migration 041 · Machine maintenance records
+
+Added the office Maintenance page, API and immutable service register for machine-specific plans, field completion and corrections. The register pins the original downtime evidence and indicates when the shift has changed. Added the plant and equipment user guide and verified the two-account flow and recovery drill.

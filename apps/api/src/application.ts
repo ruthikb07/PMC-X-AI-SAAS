@@ -29,6 +29,7 @@ import { ScheduleExchangeController } from "./schedule-exchange.ts";
 import { PlanningResourcesController } from "./planning-resources.ts";
 import { AttendanceController } from "./attendance.ts";
 import { EquipmentController } from "./equipment.ts";
+import { MaintenanceController } from "./maintenance.ts";
 import { StockDispatchController } from "./stock-dispatches.ts";
 import { StockCountController } from "./stock-counts.ts";
 import { BatchHistoryController } from "./batch-history.ts";
@@ -75,6 +76,7 @@ class InvalidInput implements ExceptionFilter {
     PlanningResourcesController,
     AttendanceController,
     EquipmentController,
+    MaintenanceController,
     StockDispatchController,
     StockCountController,
     BatchHistoryController,

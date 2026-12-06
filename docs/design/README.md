@@ -96,3 +96,5 @@ The [crew attendance register](web-crew-attendance.png) shows the reserved headc
 The [Android attendance conflict screen](android-crew-attendance.png) shows the manager's 475-minute revision and the field engineer's unsent absence together so the engineer can review the difference.
 
 The [daily equipment table](web-machine-utilization.png) compares reserved and logged machines and reports the share of recorded time spent operating. Idle time and equipment downtime appear separately.
+
+The [completed pump repair](web-equipment-maintenance.png) shows the named fitter, original downtime, subsequent shift revision and both people who recorded the plan and completion.

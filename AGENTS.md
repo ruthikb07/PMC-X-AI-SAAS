@@ -307,3 +307,7 @@ Android API 36 passed offline attendance, draft recovery after force-stop, singl
 ### Migration 040 · Equipment shifts and downtime
 
 Local PostgreSQL, Firebase and Edge verified dated machine assignments to equipment pools, elapsed shift time, downtime reasons and correction history. Competing overlapping shifts for the same machine were rejected and the cold restore matched the recorded utilization. Continue with asset-specific maintenance and the link to recorded downtime. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 041 · Equipment service history
+
+The Maintenance page records preventive and corrective service for a specific machine. Web and PostgreSQL acceptance verified scheduling, completion and retained downtime evidence after a shift correction. Cancellation and completion corrections are append-only. The separate restore matched the original downtime and its newer revision. The next task is equipment rental terms and hire records. [Evidence](docs/TEST_EVIDENCE.md) · [Plant guide](docs/EQUIPMENT_GUIDE.md).

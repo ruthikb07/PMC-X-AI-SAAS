@@ -76,3 +76,5 @@ Migration 039 passed office web and API acceptance for the project roster, daily
 Offline attendance passed on the dedicated Android API 36 emulator against local Firebase Functions and PostgreSQL. The iOS Hermes bundle passed. Physical Android, native iPhone/iPad and signed distribution testing are still open.
 
 Machine utilization and downtime passed local office web and API acceptance for identified assets, recorded shift intervals, exact elapsed minutes, downtime reasons, current reservation comparison and recovery. Native equipment entry, maintenance and rental management remain open.
+
+Project equipment maintenance passed local API, office web and recovery acceptance, including completion and historical linkage to downtime. Native service entry and equipment rental records remain open.

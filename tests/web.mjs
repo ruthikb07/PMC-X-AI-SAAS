@@ -1989,6 +1989,66 @@ try {
     await machineTotals.screenshot({
       path: "docs/design/web-machine-utilization.png",
     });
+    await button("Maintenance").click();
+    await page.getByText("Schedule a service", { exact: true }).click();
+    await fill("Service reference", "SR-17");
+    await choose("Maintenance type", "Corrective");
+    await fill("Planned service date", pastDay);
+    await fill("Planned service work", "Repair pump delivery hose");
+    await fill("Scheduling reason", "Pump lost pressure");
+    await button("Save service plan").click();
+    const service = page.getByRole("article", { name: "SR-17 service" });
+    await service.getByRole("heading", { name: "SR-17 · scheduled" }).waitFor();
+    await reviewer
+      .getByRole("button", { name: "Maintenance", exact: true })
+      .click();
+    const fieldService = reviewer.getByRole("article", {
+      name: "SR-17 service",
+    });
+    await fieldService.getByText("Complete service", { exact: true }).click();
+    await fieldService.getByLabel("Date performed").fill(pastDay);
+    await fieldService
+      .getByLabel("Technician or service provider")
+      .fill("Harbour plant fitter");
+    await fieldService
+      .getByLabel("Work performed")
+      .fill("Replaced hose and verified pump pressure");
+    await fieldService.getByLabel("Downtime evidence").selectOption({
+      label:
+        "DAY-01 R2 · " + pastDay + " · 40 min · Hydraulic hose replacement",
+    });
+    await fieldService
+      .getByLabel("Service entry reason")
+      .fill("Fitter returned the job sheet");
+    await fieldService
+      .getByRole("button", { name: "Save service completion" })
+      .click();
+    await fieldService
+      .getByRole("heading", { name: "SR-17 · completed" })
+      .waitFor();
+    await button("Equipment").click();
+    await fill("Equipment work date", pastDay);
+    await machineShift.getByRole("button", { name: "Correct shift" }).click();
+    await fill("Operator log note", "Clarified reason after fitter review");
+    await button("Save machine shift").click();
+    await page.getByText("Saved DAY-01 R3.", { exact: true }).waitFor();
+    await page.reload();
+    await button("Maintenance").click();
+    await service
+      .getByText(/DAY-01 R2 · 40 min down.*Shift has a newer revision/)
+      .waitFor();
+    await service.getByText("Service history", { exact: true }).click();
+    await service
+      .getByText(/R1 · scheduled.*Pump lost pressure.*Asha Shah/)
+      .waitFor();
+    await service
+      .getByText(
+        /R2 · completed.*DAY-01 R2.*Fitter returned the job sheet.*Ravi Kumar/,
+      )
+      .waitFor();
+    await service.screenshot({
+      path: "docs/design/web-equipment-maintenance.png",
+    });
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })

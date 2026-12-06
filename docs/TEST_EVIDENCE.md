@@ -357,3 +357,12 @@ New York clock-change cases covered two elapsed hours from 01:00 to 02:00 during
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 79 tables, 226 evidence files, both equipment shift revisions and the current equipment pool-day in a separate local restore. The restored elapsed time equalled the sum of operating, idle and downtime minutes.
 The local health endpoint returned ready after restart and the private Firebase Functions and Storage acceptance test passed.
+
+### Migration 041 · Equipment maintenance
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 53/53. Migrations ran twice on a fresh database. The suite verified project access, manager-only scheduling and cancellation, field completion, expected-revision checks, concurrent cancellation, future-date rejection, immutable service history and correction authority. A service retained a valid link to an original 40-minute downtime shift after that shift was voided. A new link to the wrong machine or a superseded shift was rejected.
+
+`node tests/web.mjs` passed with the production web build against local Firebase Functions and PostgreSQL. One manager scheduled a pump hose repair and another recorded completion on behalf of the named fitter. After a shift correction and reload, the job showed 40 minutes from revision two, flagged the newer revision and identified both people who recorded the service. [Service history](design/web-equipment-maintenance.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 80 tables and 232 evidence objects. The restored service still referenced the original machine and downtime revision and identified the newer shift revision. Root and mobile TypeScript checks, the optimized web build's TypeScript check and the repository formatting check passed. A formatting difference in the browser test was corrected before checkpointing.
+After restoring, the workspace health check returned ready and the Firebase Functions/private Storage test passed.

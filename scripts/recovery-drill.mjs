@@ -248,6 +248,14 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      serviceRecords: digests.equipment_maintenance
+        ? (
+            await pool.query(`SELECT m.project_id,m.reference,m.revision,m.status,m.asset,m.asset_revision,
+        m.shift_ref,m.shift_revision,m.performed_on::text,s.down,cur.revision AS current_shift FROM current_equipment_maintenance m
+        LEFT JOIN equipment_shifts s ON (s.project_id,s.reference,s.revision)=(m.project_id,m.shift_ref,m.shift_revision)
+        LEFT JOIN current_equipment_shifts cur ON (cur.project_id,cur.reference)=(s.project_id,s.reference) ORDER BY m.project_id,m.reference`)
+          ).rows
+        : [],
       equipment: digests.equipment_shifts
         ? (
             await pool.query(`SELECT project_id,work_date::text,pool,
@@ -383,6 +391,7 @@ try {
   assert.deepEqual(after.capacityByDay, before.capacityByDay);
   assert.deepEqual(after.attendance, before.attendance);
   assert.deepEqual(after.equipment, before.equipment);
+  assert.deepEqual(after.serviceRecords, before.serviceRecords);
   for (const day of after.equipment)
     assert.equal(day.elapsed, day.operating + day.idle + day.down);
   assert.ok(after.capacityByDay.every((d) => d.available >= 0));
@@ -416,6 +425,7 @@ try {
       verifiedResourceDays: after.capacityByDay.length,
       verifiedAttendanceCrewDays: after.attendance.length,
       verifiedEquipmentDays: after.equipment.length,
+      verifiedServiceRecords: after.serviceRecords.length,
       verifiedMachineShiftRevisions: after.digests.equipment_shifts?.count ?? 0,
       verifiedAttendanceRevisions: after.digests.crew_attendance?.count ?? 0,
       verifiedResourceRevisions: after.digests.planning_resources?.count ?? 0,

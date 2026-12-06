@@ -1,6 +1,6 @@
 # Construction OS
 
-A standalone construction management pilot for office managers and site engineers. It runs a responsive Next.js workspace and an Expo/React Native field application against the same NestJS API, Better Auth identity store and PostgreSQL database. The first field-to-office milestone is open pending native acceptance. [Acceptance report](docs/ACCEPTANCE.md) · [API](docs/API.md) · [Native builds](docs/NATIVE.md) · [Operations](docs/OPERATIONS.md) · [Design previews](docs/design/README.md).
+Construction OS is an independent construction management platform in local development for office managers and site engineers. It runs a responsive Next.js workspace and an Expo/React Native field application against the same NestJS API, Better Auth identity store and PostgreSQL database. Web and Android emulator tests cover the field-to-office workflow. Native iPhone and iPad verification remains open. [Acceptance report](docs/ACCEPTANCE.md) · [API](docs/API.md) · [Native builds](docs/NATIVE.md) · [Operations](docs/OPERATIONS.md) · [Design previews](docs/design/README.md).
 
 ## Run on Windows x64
 
@@ -40,9 +40,13 @@ pnpm audit --prod
 
 Start the API and web first for `test:web`. Edge must be installed. Select another installed Chromium channel with `BROWSER_CHANNEL`. API tests create and drop a randomly named local test database and briefly bind port 43219. The test database user needs CREATEDB. SQLite restart tests run against an isolated file. See the acceptance report for the distinction between browser/API checks and native runtime acceptance.
 
+## User guides
+
+[Plant and equipment guide](docs/EQUIPMENT_GUIDE.md) covers machine registration, shift reporting, downtime, service scheduling and corrections.
+
 ## Repository
 
 - `apps/api`, `apps/web`, `apps/mobile` contain the independent applications.
 - `packages/database/migrations`, `packages/contracts`, `packages/sync` contain shared schema history, contracts and offline queue invariants.
 - `docs/licenses` contains the lockfile SBOM, installed-package license register and retained notices. [Evaluation](docs/research/PILOT_EVALUATION.md) records source pins and distribution holds.
-- [AGENTS.md](AGENTS.md) records the current handoff. [PDR.md](PDR.md) remains canonical. [Phase acceptance](docs/ACCEPTANCE.md) records which modules are open.
+- [AGENTS.md](AGENTS.md) records the current handoff. [PDR.md](PDR.md) remains canonical. [Current release readiness](docs/RELEASE_READINESS.md) tracks verified features and open platform gates.

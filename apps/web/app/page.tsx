@@ -16,6 +16,7 @@ import ProjectCalendars from "./project-calendars";
 import ActivityNetwork from "./activity-network";
 import Attendance from "./attendance";
 import Equipment from "./equipment";
+import Maintenance from "./maintenance";
 import SupplierInvoices from "./supplier-invoices";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
@@ -151,6 +152,7 @@ const tabs = [
   "Schedule",
   "Attendance",
   "Equipment",
+  "Maintenance",
   "Stock",
   "Reorder levels",
   "Requisitions",
@@ -655,6 +657,9 @@ export default function Home() {
           )}
           {data && tab === "Equipment" && (
             <Equipment key={project} project={project} request={request} />
+          )}
+          {data && tab === "Maintenance" && (
+            <Maintenance key={project} project={project} request={request} />
           )}
           {data && tab === "Stock" && (
             <StockDispatches
