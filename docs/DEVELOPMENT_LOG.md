@@ -202,3 +202,7 @@ The mobile application uses the shared inspection contract and retains the issue
 ### Migration 045 · Material testing
 
 Added sample custody from an existing goods receipt, original specification revision, project-defined limits and laboratory values at six-decimal precision. The manager can record an authentic out-of-limit finding or return a transcription for correction. Result revisions point to exact project-visible document revisions, with procurement-only reports excluded. Export and the restore drill include samples, results and decisions. No new third-party dependency. [Evidence](TEST_EVIDENCE.md).
+
+### Migration 046 · Non-conformance reports
+
+Added append-only cases and ordered assignment, submission, return and closure events. The database validates the original failed item, responsible person, supporting document and independent reviewer. State changes check the revision under a case lock, so a competing decision cannot overwrite the accepted event. Previous submissions keep their exact document revisions. Case history is included in project export and the cold restore drill.

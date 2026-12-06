@@ -108,3 +108,5 @@ The [quality inspection register](web-quality-inspections.png) shows the returne
 The [Android inspection review](android-quality-inspection.png) shows the engineer’s follow-up, original checklist revision, reviewer’s reason and the emulator camera photograph retrieved from local Firebase.
 
 The [material testing register](web-material-tests.png) shows a sample from delivered cement batch LOT-01, its original specification and a measured value below the project limit. The reviewer recorded the evidence, and the finding remains visible.
+
+The [closed non-conformance](web-nonconformance.png) retains a below-limit laboratory reading and shows both submissions, the reason the first submission was returned, and the independent closeout decision.

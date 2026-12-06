@@ -251,6 +251,16 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      nonconformances: digests.nonconformances
+        ? (
+            await pool.query(`SELECT n.id,n.reference,n.revision,n.status,n.responsible,n.current_due::text,f.label,f.finding,f.digest,
+        e.revision event_revision,e.action,e.actor,e.reason,d.digest disposition_digest
+        FROM nonconformance_register n JOIN nonconformance_sources f ON f.project_id=n.project_id AND
+        ((f.kind='inspection' AND f.source_id=n.inspection_id AND f.item=n.item) OR (f.kind='laboratory' AND f.source_id=n.lab_result_id))
+        LEFT JOIN nonconformance_events e ON e.case_id=n.id LEFT JOIN document_revisions d ON (d.document_id,d.revision)=(e.document_id,e.document_revision)
+        ORDER BY n.project_id,n.id,e.revision`)
+          ).rows
+        : [],
       labFindings: digests.material_lab_results
         ? (
             await pool.query(`SELECT r.project_id,r.sample_id,s.reference,s.receipt_id,s.material_id,s.material_revision,s.batch,s.method,s.unit,
@@ -430,6 +440,7 @@ try {
   assert.deepEqual(after.productivity, before.productivity);
   assert.deepEqual(after.inspections, before.inspections);
   assert.deepEqual(after.labFindings, before.labFindings);
+  assert.deepEqual(after.nonconformances, before.nonconformances);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -491,6 +502,7 @@ try {
       reports: after.digests.reports.count,
       inspectedRecords: after.digests.quality_inspections?.count ?? 0,
       labFindings: after.labFindings.length,
+      nonconformanceHistoryRows: after.nonconformances.length,
       inspectionDecisions: after.digests.inspection_reviews?.count ?? 0,
       decisions: after.digests.reviews.count,
       events: after.digests.audit.count,

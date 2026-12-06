@@ -1,5 +1,5 @@
 # Next executable action
 
-Open a project non-conformance from an original failed inspection item or out-of-limit laboratory result. Preserve its source, responsibility, due date and disposition history, require independent review, and verify project isolation, retries, browser readback and recovery.
+Implement site defect reporting with original photographs, work package, location, severity and observation date. Link a reported defect to its accountable disposition and preserve the field record through assignment, correction and independent closure. Verify project boundaries, evidence access, web readback and recovery. Follow with mobile offline capture.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

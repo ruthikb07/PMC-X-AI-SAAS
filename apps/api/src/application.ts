@@ -31,6 +31,7 @@ import { AttendanceController } from "./attendance.ts";
 import { ProductivityController } from "./productivity.ts";
 import { InspectionsController } from "./inspections.ts";
 import { MaterialTestsController } from "./material-tests.ts";
+import { NonconformancesController } from "./nonconformances.ts";
 import { EquipmentController } from "./equipment.ts";
 import { MaintenanceController } from "./maintenance.ts";
 import { RentalController } from "./rentals.ts";
@@ -82,6 +83,7 @@ class InvalidInput implements ExceptionFilter {
     ProductivityController,
     InspectionsController,
     MaterialTestsController,
+    NonconformancesController,
     EquipmentController,
     MaintenanceController,
     RentalController,

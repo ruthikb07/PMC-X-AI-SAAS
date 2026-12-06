@@ -66,3 +66,7 @@ A different project manager reviews the observations and the original photograph
 ### Material testing
 
 After posting a delivery in Receiving, open Material tests and choose Register sample. Select the delivered batch, enter the specimen reference and sample date, and record the test method, unit, project specification clause and applicable limits. A project manager issues the laboratory sheet in Drawings. Enter the result against that report revision and send it to a different manager for review. A returned result can be corrected. The original value, report and finding stay visible.
+
+### Non-conformances
+
+Open Non-conformances to follow up a failed inspection item or out-of-limit laboratory reading. A manager opens a case, assigns a project member and sets a target date. The responsible person records the proposed disposition and attaches an issued project document from Drawings. A different manager checks the evidence and either returns it with a reason or closes the case. Open Case history to read earlier assignments, submissions and decisions. The original finding stays visible after closure.

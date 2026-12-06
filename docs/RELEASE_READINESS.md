@@ -90,3 +90,7 @@ Offline field inspections and independent native manager review passed on the AP
 ### Material testing
 
 The laboratory record workflow was exercised in the local web app with a real delivery, original report and separate manager account. Report evidence currently uses issued JPEG or PNG project documents. PDF reports, mobile laboratory entry, non-conformance disposition and authority to release materials have separate acceptance gates.
+
+### Non-conformance reports
+
+The local register links cases to either an individual failed inspection item or an original out-of-limit laboratory result. Each new assignment and disposition is retained. Independent case closure records the disposition review. Engineering certification, materials release and safety permits require their own authorized workflows. Native non-conformance entry remains open.

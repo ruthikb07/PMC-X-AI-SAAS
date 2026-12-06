@@ -331,3 +331,7 @@ Android API 36 verified camera evidence, encrypted draft recovery while disconne
 ### Migration 045 · Material testing
 
 Members can register a sample from a specific delivery and batch, enter laboratory results and link an exact issued project report. Independent managers review the transcription. Each result retains the original limits, unit, measured value, evidence revision and decision. The browser and restore checks covered an out-of-limit result that stayed visible after review. Local Firebase remains the selected backend and private evidence store. The next quality requirement is a non-conformance record linked to the original failed inspection or laboratory finding. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 046 · Non-conformance reports
+
+Managers can open one case per failed checklist item or out-of-limit laboratory result, assign responsibility, revise the assignment and independently review the disposition. The original inspection revision or laboratory report remains linked. Field members see their assigned cases. A case assignment shares the finding text while preserving the source photograph's existing permissions. [Test evidence](docs/TEST_EVIDENCE.md).

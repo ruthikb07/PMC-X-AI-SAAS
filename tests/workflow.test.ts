@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "45",
+          "46",
         );
       },
     );
@@ -1418,6 +1418,26 @@ test(
                   reason: "Reviewed the corrected laboratory sheet.",
                 });
                 const history = await call(url, c.token);
+                const ncr = site + "/nonconformances";
+                const failure = {
+                  source: { kind: "laboratory", id: initial.id },
+                  reference: "NCR-LAB-42",
+                  description: "Investigate the first laboratory reading",
+                  due: date,
+                  assignee: c.id,
+                  operation: randomUUID(),
+                };
+                await call(
+                  ncr,
+                  a.token,
+                  { ...failure, source: { kind: "laboratory", id: next.id } },
+                  400,
+                );
+                await call(ncr, a.token, failure);
+                assert.equal(
+                  (await call(ncr, c.token)).records[0].source_path,
+                  "/documents/" + doc.id + "/1",
+                );
                 assert.equal(
                   history.samples[0].material_revision,
                   lot.revision,
@@ -6493,7 +6513,7 @@ test(
     );
     await t.test(
       "inspections retain issued items, failed observations, original private photos and independent follow-up reviews",
-      async () => {
+      async (inspectionTests) => {
         const url = base + "/inspections",
           templates = url + "/templates",
           read = (token: string) => call(url, token);
@@ -6686,6 +6706,165 @@ test(
           [2, corrected.id, initial.id, "returned"],
         );
         assert.equal(records[1].outcomes[0], "fail");
+        await inspectionTests.test(
+          "non-conformances retain failed items, reasoned reassignment and independently reviewed evidence",
+          async () => {
+            const ncr = base + "/nonconformances";
+            const reg = await call(ncr, a.token);
+            const failed = reg.sources.find(
+              (f: { source_id: string }) => f.source_id === initial.id,
+            );
+            assert.equal(failed.item, 1);
+            assert.match(failed.label, /Surface/);
+            const open = {
+              operation: randomUUID(),
+              reference: "NCR-P4",
+              description: "Examine damage to pier edge",
+              source: { kind: "inspection", id: initial.id, item: 1 },
+              assignee: b.id,
+              due: "2099-01-20",
+            };
+            await call(ncr, c.token, undefined, 404);
+            await call(ncr, b.token, open, 403);
+            await call(
+              ncr,
+              a.token,
+              { ...open, source: { ...open.source, item: 2 } },
+              400,
+            );
+            await call(ncr, a.token, { ...open, assignee: c.id }, 400);
+            const [caseA, again] = await Promise.all([
+              call(ncr, a.token, open),
+              call(ncr, a.token, open),
+            ]);
+            assert.deepEqual(caseA, again);
+            await call(
+              ncr,
+              a.token,
+              {
+                ...open,
+                operation: randomUUID(),
+                reference: "Duplicate finding",
+              },
+              409,
+            );
+            await call(
+              ncr,
+              a.token,
+              { ...open, description: "Changed retry" },
+              409,
+            );
+            assert.equal((await call(ncr, third.token)).records.length, 0);
+            const path = ncr + "/" + caseA.id + "/events",
+              change = {
+                action: "assigned",
+                operation: randomUUID(),
+                expectedRevision: 0,
+                assignee: third.id,
+                due: "2099-01-22",
+                reason: "Site supervisor handling the repair",
+              };
+            await call(path, a.token, change);
+            assert.equal((await call(ncr, b.token)).records.length, 0);
+            const field = await call(ncr, third.token);
+            assert.equal(field.records[0].source_path, null);
+            assert.equal(field.records[0].finding, observation.answers[0].note);
+            assert.equal(
+              field.events[0].responsible_name,
+              "inspection-observer",
+            );
+            const evidence = await call(base + "/documents", a.token, {
+              name: "Pier repair report",
+              expectedRevision: 0,
+              image: imageFixture("png", 122),
+            });
+            const submit = {
+              action: "submitted",
+              expectedRevision: 1,
+              reason: "Edge repaired and evidence issued",
+              operation: randomUUID(),
+              document: evidence.id,
+              documentRevision: 1,
+            };
+            await call(path, b.token, submit, 404);
+            await call(path, a.token, submit, 403);
+            await call(path, third.token, submit);
+            const returned = {
+              action: "returned",
+              reason: "Supply signed site record",
+              expectedRevision: 2,
+              operation: randomUUID(),
+            };
+            await call(path, third.token, returned, 403);
+            await call(path, a.token, returned);
+            await call(path, a.token, {
+              ...change,
+              assignee: a.id,
+              expectedRevision: 3,
+              operation: randomUUID(),
+            });
+            const resubmit = {
+              ...submit,
+              expectedRevision: 4,
+              operation: randomUUID(),
+              reason: "Signed record checked on site",
+            };
+            assert.deepEqual(
+              await call(path, a.token, resubmit),
+              await call(path, a.token, resubmit),
+            );
+            const close = {
+              action: "closed",
+              expectedRevision: 5,
+              reason: "Independent closeout review",
+              operation: randomUUID(),
+            };
+            await call(path, a.token, close, 403);
+            const responses = await Promise.all(
+              [
+                close,
+                {
+                  ...close,
+                  operation: randomUUID(),
+                  action: "returned",
+                  reason: "Additional investigation",
+                },
+              ].map(
+                async (payload) =>
+                  (
+                    await fetch(env.WEB_ORIGIN + path, {
+                      method: "POST",
+                      headers: {
+                        Origin: env.WEB_ORIGIN,
+                        "Content-Type": "application/json",
+                        Authorization: "Bearer " + coordinator.token,
+                      },
+                      body: JSON.stringify(payload),
+                    })
+                  ).status,
+              ),
+            );
+            assert.deepEqual(responses.sort(), [201, 409]);
+            const closed = await call(ncr, a.token);
+            assert.equal(closed.records[0].revision, 6);
+            assert.equal(closed.events.length, 6);
+            assert.equal(closed.events[1].document_revision, 1);
+            assert.equal(
+              (await call(base + "/export", a.token)).nonconformance_events
+                .length,
+              6,
+            );
+            await assert.rejects(
+              db.query("DELETE FROM nonconformances WHERE id=$1", [caseA.id]),
+            );
+            await assert.rejects(
+              db.query(
+                "UPDATE nonconformance_events SET reason='rewrite' WHERE case_id=$1",
+                [caseA.id],
+              ),
+            );
+          },
+        );
         const managerOwn = await call(url, a.token, {
           ...observation,
           operation: randomUUID(),

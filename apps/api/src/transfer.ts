@@ -169,6 +169,8 @@ export class TransferController {
         "material_samples",
         "material_lab_results",
         "material_lab_reviews",
+        "nonconformances",
+        "nonconformance_events",
         "inspection_reviews",
         "goods_receipts",
         "goods_receipt_lines",

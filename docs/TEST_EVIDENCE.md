@@ -421,3 +421,15 @@ An independent manager in Edge returned the failed check. The device retained a 
 `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 58/58. It covered exact threshold equality, concurrent sample retries, changed retry payloads, dates, cross-project access, procurement document isolation, self-review denial, returned results, immutable revision history and project export. An earlier test hit the authentication sign-up rate limit while creating a fourth disposable identity. The final fixture exercised denial before granting an existing user membership and also checked anonymous and cross-project submission. Authentication settings were preserved.
 
 The root, web and mobile TypeScript checks, repository formatting and optimized Next build passed. After restore, the web health endpoint returned 200, the anonymous material testing endpoint returned 401 and `node --import tsx --test tests/firebase.test.ts` passed 1/1.
+
+### Non-conformance reports
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 59/59. Migration 046 applied twice to a fresh database. The new scenarios opened cases on an original failed checklist item and an out-of-limit laboratory result, rejected passing sources, duplicate cases, unauthorized users and changed retries. Reassignment removed the former assignee's access. The new assignee could see the finding without acquiring access to another observer's private image. Two simultaneous review decisions on the same revision produced one success and one conflict. Both source and disposition history remained immutable. An initial run timed out when the new subtest was registered on its parent's parent. After registering it under the inspection fixture, the full suite passed with the existing timeout.
+
+Root and mobile TypeScript checks passed. The optimized Next build and its web TypeScript check passed. Repository formatting passed after formatting the new browser test and navigation entry.
+
+`node tests/web.mjs` passed on the optimized local build. The first run timed out during the existing inspection screen's loading state. The unchanged interaction passed after the database suite finished. Two separate signed-in accounts opened a case from the below-limit cement reading, returned the first disposition, resubmitted against the issued evidence and independently closed it. The page retained the initial finding, both submissions and both decisions after reload. Downloaded disposition evidence matched the original bytes. [Closed case screenshot](design/web-nonconformance.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` compared 89 tables and 275 evidence objects in a separately booted local copy. The restored case retained its original finding, evidence digests, assignee, target date, two disposition submissions and both manager decisions.
+
+After restore, the web health route returned 200 and anonymous access to the non-conformance register returned 401. The private Firebase Functions and Storage test passed 1/1.

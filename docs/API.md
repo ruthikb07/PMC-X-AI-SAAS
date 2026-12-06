@@ -312,3 +312,11 @@ All paths below are relative to `/v1/projects/:p/material-tests`. Project member
 | POST `/results/:result/review` | A different project manager supplies a decision of recorded or returned plus a reason. Recording authentic laboratory evidence preserves any outside-limits finding. |
 
 Decimal inputs support fourteen integer and six fractional digits. Results retain the original measurement unit and material revision. An evidence review changes neither warehouse stock nor authorization to use the material. The existing authenticated document download serves the pinned original revision.
+
+### Non-conformances
+
+`GET /v1/projects/:p/nonconformances` returns the case register and its ordered events. Project managers see the project register and can select an original finding. A field member sees cases currently assigned to them and their recorded history. The existing inspection photograph retains its original access rules.
+
+At `POST /v1/projects/:p/nonconformances`, send an operation UUID, a project-unique reference, description, active member ID as assignee, due date, and source. For an inspection, supply kind of inspection, the observation UUID and the one-based checklist item number. For laboratory evidence, use kind of laboratory and the result UUID. Each failed item or out-of-limit result can open one case. The target date must be on or after the finding.
+
+Post to `/:case/events` under that register with action, reason, operation UUID and expectedRevision. The opening revision is zero. A manager can change the assignee and due date using assigned. The responsible person uses submitted with document and documentRevision referencing an issued project-visible record. A different manager can return the disposition using returned or close the case using closed. Changed retries, outdated revisions and changes to a closed case are rejected. Responses contain the persisted record UUID. The project export includes the original cases and all events.
