@@ -75,19 +75,19 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | F04 | Procurement | Purchase orders | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F05 | Procurement | Approvals | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F06 | Procurement | Delivery schedules | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| F07 | Procurement | Goods receipts | 5 | Not started | Pending implementation |
+| F07 | Procurement | Goods receipts | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F08 | Procurement | Supplier invoices | 5 | Not started | Pending implementation |
 | F09 | Procurement | Purchase reconciliation | 5 | Not started | Pending implementation |
 | G01 | Inventory | Material master | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| G02 | Inventory | Warehouses | 5 | Not started | Pending implementation |
-| G03 | Inventory | Stock balances | 5 | Not started | Pending implementation |
-| G04 | Inventory | Material receipts | 5 | Not started | Pending implementation |
+| G02 | Inventory | Warehouses | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| G03 | Inventory | Stock balances | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| G04 | Inventory | Material receipts | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G05 | Inventory | Material issues | 5 | Not started | Pending implementation |
 | G06 | Inventory | Stock transfers | 5 | Not started | Pending implementation |
 | G07 | Inventory | Material consumption | 5 | Not started | Pending implementation |
 | G08 | Inventory | Wastage | 5 | Not started | Pending implementation |
 | G09 | Inventory | Stock reconciliation | 5 | Not started | Pending implementation |
-| G10 | Inventory | Batch traceability | 5 | Not started | Pending implementation |
+| G10 | Inventory | Batch traceability | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G11 | Inventory | Reorder alerts | 5 | Not started | Pending implementation |
 | H01 | Contractors | Contractor profiles | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H02 | Contractors | Contracts | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

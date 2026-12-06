@@ -123,3 +123,11 @@ Project managers use `/v1/projects/{p}/purchase-orders` to list available suppli
 POST an operation UUID, offer UUID, deliveryOn date, destination and commercial basis to submit a draft. A different active project manager POSTs an issued or returned decision with a reason to `/{orderId}/review`. Submission creates no commitment. Issue rechecks eligibility and the current approval ceiling in the quoted currency, then adds each line against its originating requisition. Multiple enquiries against the same requisition share one remaining balance. Returns remain in history.
 
 Only the company owner can POST an operation UUID, expectedRevision, currency, ceiling and reason to `/limits` beneath the purchase register. Limits apply per order to authorized project managers. An absent or zero limit prevents issue in its currency. Issued orders retain the exact limit revision used at decision. The order download is local. Supplier messaging, goods receipt and payment are separate operations.
+
+## Warehouse receiving
+
+Authenticated project members can GET `/v1/projects/{p}/receiving` for issued order quantities, warehouse revisions, posted receipts and balances by warehouse, material and batch. Order lines retain the issued specification. The field register excludes quotation prices and purchasing authority. Managers can POST to `/warehouses` under the receiving route with a stable code, name, physical location, active status, expectedRevision and operation UUID.
+
+POST a receipt to the register with an operation UUID, order UUID, warehouse code, warehouseRevision, delivery note reference, deliveryOn date and lines. Each line identifies the material UUID, batch (empty when unspecified), accepted and rejected quantities as decimal strings, and a reason for rejection. The sum delivered across batches must fit the order line's outstanding quantity. Accepted quantities enter warehouse stock. Rejected quantities stay in the delivery history and leave the order open for replacement.
+
+Delivery note references are unique per order after trimming and case folding. Receipt retries with the same operation and same contents return the original GRN, including after warehouse retirement. Every receipt pins the warehouse revision at posting.

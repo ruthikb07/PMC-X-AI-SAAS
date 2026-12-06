@@ -106,7 +106,36 @@ async function snapshot(connection, files) {
       GROUP BY o.id,r.digest ORDER BY o.id`)
         ).rows
       : [];
-    return { dir, digests, objects: refs.length, valuations, offers };
+    const commitments = digests.purchase_order_decisions
+      ? (
+          await pool.query(`SELECT p.project_id,t.currency,sum(t.total)::text total
+          FROM purchase_orders p JOIN purchase_order_decisions d ON d.order_id=p.id AND d.decision='issued'
+          JOIN purchase_offer_terms t ON (t.project_id,t.offer)=(p.project_id,p.offer_id)
+          GROUP BY p.project_id,t.currency ORDER BY p.project_id,t.currency`)
+        ).rows
+      : [];
+    const deliveries = digests.goods_receipts
+      ? (
+          await pool.query(`SELECT project_id,order_id,material_id,ordered::text,accepted::text,rejected::text,remaining::text
+          FROM purchase_delivery_lines ORDER BY project_id,order_id,material_id`)
+        ).rows
+      : [];
+    const balances = digests.goods_receipts
+      ? (
+          await pool.query(`SELECT project_id,warehouse_code,material_id,batch,balance::text
+          FROM warehouse_stock ORDER BY project_id,warehouse_code,material_id,batch`)
+        ).rows
+      : [];
+    return {
+      dir,
+      digests,
+      objects: refs.length,
+      valuations,
+      offers,
+      commitments,
+      deliveries,
+      balances,
+    };
   } finally {
     await pool.end();
   }
@@ -142,12 +171,19 @@ try {
   assert.equal(after.objects, before.objects);
   assert.deepEqual(after.valuations, before.valuations);
   assert.deepEqual(after.offers, before.offers);
+  assert.deepEqual(after.commitments, before.commitments);
+  assert.deepEqual(after.deliveries, before.deliveries);
+  assert.deepEqual(after.balances, before.balances);
   console.log(
     JSON.stringify({
       backup: destination,
       verifiedTables: Object.keys(after.digests).length,
       verifiedObjects: after.objects,
       verifiedSupplierOfferRevisions: after.offers.length,
+      projectCurrencyCommitments: after.commitments.length,
+      verifiedDeliveryLines: after.deliveries.length,
+      verifiedStockLots: after.balances.length,
+      goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,
       events: after.digests.audit.count,

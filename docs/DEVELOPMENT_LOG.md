@@ -77,3 +77,9 @@ Managers can record and revise a received quotation against an issued enquiry, a
 ### Migration 019 and controlled purchasing
 
 Project owners can set and revise per-order approval ceilings by currency. Project managers draft orders covering an identified supplier offer and a different manager makes the issue or return decision. Issued commitments are reported per currency. A transaction checks the shared remaining demand across all enquiries, and a database trigger validates the current purchasing authority.
+
+### Migration 020 and warehouse receiving
+
+Added versioned project warehouses, multi-batch goods receipts, outstanding purchase-order quantities and a positive stock movement for every accepted line. API, web and native entry use the same validation. Android and iOS share the encrypted draft queue. On the initial run the workspace approval service was out of credits, so the Edge and Android acceptance launches were deferred. The database regression, production web build and Hermes exports ran successfully.
+
+Edge and Android acceptance subsequently ran. Edge verified a persisted partial receipt and the remaining order quantity. Android initially recovered a truncated reason after an immediate force-stop. The form now confirms each latest durable save. The repeat passed offline recovery, single delivery after retry, batch stock readback and sign-out. The updated Android and iOS Hermes exports passed.

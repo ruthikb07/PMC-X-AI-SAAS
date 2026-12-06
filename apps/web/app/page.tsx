@@ -8,6 +8,7 @@ import {
 } from "react";
 import Drawings from "./drawings";
 import Boq from "./boq";
+import Receiving from "./receiving";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
 import ProjectDirectory from "./contractors";
@@ -135,6 +136,7 @@ const tabs = [
   "Retention",
   "Measurements",
   "Materials",
+  "Receiving",
   "Requisitions",
 ] as const;
 type Tab = (typeof tabs)[number];
@@ -571,6 +573,9 @@ export default function Home() {
           )}
           {data && manager && tab === "Retention" && (
             <Retention key={project} project={project} request={request} />
+          )}
+          {data && tab === "Receiving" && (
+            <Receiving key={project} project={project} request={request} />
           )}
           {data && tab === "Materials" && (
             <Materials

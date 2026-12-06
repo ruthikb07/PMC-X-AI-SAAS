@@ -25,6 +25,7 @@ import { origin, api, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
 import Materials from "./Materials";
+import Receiving from "./Receiving";
 import Requisitions from "./Requisitions";
 type Page =
   | "Today"
@@ -34,7 +35,8 @@ type Page =
   | "Account"
   | "Measurements"
   | "Materials"
-  | "Requisitions";
+  | "Requisitions"
+  | "Receiving";
 const today = () => {
   const d = new Date();
   return [
@@ -221,7 +223,9 @@ function FieldApp() {
                 ? "/measurements"
                 : row.task === store.requisitionKey
                   ? "/requisitions"
-                  : "/reports"),
+                  : row.task === store.receiptKey
+                    ? "/receiving"
+                    : "/reports"),
             ss,
             JSON.parse(row.body),
           );
@@ -232,7 +236,9 @@ function FieldApp() {
                 ? "Measurement synchronized."
                 : row.task === store.requisitionKey
                   ? "Requisition synchronized."
-                  : "Report synchronized.",
+                  : row.task === store.receiptKey
+                    ? "Goods receipt synchronized."
+                    : "Report synchronized.",
             );
         } catch (e) {
           const status = (e as { status: number }).status;
@@ -522,6 +528,9 @@ function FieldApp() {
                 {overview && (
                   <Btn onPress={() => setPage("Materials")}>Open materials</Btn>
                 )}
+                {overview && (
+                  <Btn onPress={() => setPage("Receiving")}>Open receiving</Btn>
+                )}
                 <Text style={s.sub}>Synchronization</Text>
                 {overview && (
                   <Btn onPress={() => setPage("Requisitions")}>
@@ -538,8 +547,10 @@ function FieldApp() {
                         ? "Measurement"
                         : r.task === store.requisitionKey
                           ? "Requisition"
-                          : (overview?.tasks.find((t) => t.id === r.task)
-                              ?.name ?? r.task)}{" "}
+                          : r.task === store.receiptKey
+                            ? "Goods receipt"
+                            : (overview?.tasks.find((t) => t.id === r.task)
+                                ?.name ?? r.task)}{" "}
                       · {r.state}
                     </Text>
                     <Text style={s.label}>{r.message}</Text>
@@ -602,6 +613,24 @@ function FieldApp() {
                 key={session.owner + project.id}
                 session={session}
                 project={project.id}
+              />
+            )}
+            {page === "Receiving" && project && overview && (
+              <Receiving
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                save={(draft, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.receiptKey,
+                    draft,
+                    queue,
+                  )
+                }
+                onQueued={safely(() => finishQueued(session))}
+                onDenied={() => clear(session)}
               />
             )}
             {page === "Requisitions" && project && overview && (

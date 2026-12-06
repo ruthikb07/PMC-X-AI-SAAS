@@ -368,7 +368,10 @@ try {
   await button("Requisitions").click();
   await button("New requisition").click();
   await choose("Work package", "Substructure");
-  await fill("Required by", "2027-02-12");
+  await fill(
+    "Required by",
+    new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
+  );
   await fill("Reason for request", "North pier pour");
   await fill("Quantity for CEM-53", "18.5");
   await button("Submit requisition").click();
@@ -712,6 +715,44 @@ try {
     );
     await page.screenshot({
       path: "docs/design/web-purchase-order.png",
+      fullPage: true,
+    });
+    await button("Receiving").click();
+    await page.getByText("Manage warehouses", { exact: true }).click();
+    await fill("Warehouse code", "GATE");
+    await fill("Warehouse name", "North gate store");
+    await fill("Physical location", "Entry gate");
+    await button("Save warehouse").click();
+    await page
+      .getByText("Warehouse GATE revision 1 saved.", { exact: true })
+      .waitFor();
+    await choose("Issued order", "PO-1 \u00b7 Coastal Supply");
+    await choose("Receiving warehouse", "GATE \u00b7 North gate store");
+    await fill("Delivery note reference", "DN-52");
+    await choose(
+      "Material for delivery line 1",
+      "CEM-53 \u00b7 53-grade cement \u00b7 20.000 bag outstanding",
+    );
+    await fill("Batch or lot", "LOT-01");
+    await fill("Accepted quantity", "6.75");
+    await fill("Rejected quantity", "1.25");
+    await fill("Rejection reason", "Torn bags");
+    await button("Post goods receipt").click();
+    await page.getByText("Posted GRN-1.", { exact: true }).waitFor();
+    await page.reload();
+    await button("Receiving").click();
+    await page
+      .getByRole("table", { name: "Warehouse stock" })
+      .getByText("6.750 bag", { exact: true })
+      .waitFor();
+    await page
+      .getByText(
+        /CEM-53.*6.750 bag accepted.*1.250 rejected.*13.250 outstanding/,
+      )
+      .waitFor();
+    await page.getByText(/LOT-01.*Torn bags/).waitFor();
+    await page.screenshot({
+      path: "docs/design/web-receiving.png",
       fullPage: true,
     });
     await reviewer

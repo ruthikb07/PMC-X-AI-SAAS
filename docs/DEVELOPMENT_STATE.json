@@ -1,14 +1,14 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Register project warehouses, receive issued purchase-order lines in partial deliveries, and verify quantity ceilings, delivery references, accepted/rejected quantities and the resulting warehouse stock movements.",
+  "currentTask": "Issue stock to a project work package and transfer a lot between warehouses. Verify available quantities, paired movements, project authorization, audit and safe concurrent retries.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "26 integration and synchronization tests passed. Full Edge regression verified independent PO approval, exact commitments and downloaded order and source evidence.",
+  "lastSuccessfulTestExecution": "27 integration and outbox tests passed. Edge and Android API 36 verified receiving and partial delivery balances. The emulator recovered a saved draft offline and synchronized once after retry.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-019 applied locally and twice in a fresh integration database. Last cold restore at 018 matched 46 tables, 54 evidence objects and five supplier offer revisions.",
-  "web": "Optimized Next build and two-account Edge regression passed, including purchase approval ceiling, issue, original quotation evidence and downloaded order.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval.",
+  "migrationStatus": "001-020 applied locally and twice in a fresh integration database. Cold restoration verified 52 tables, 65 evidence files, 13 quotation revisions, 4 currency commitments, 4 order lines and 2 stock lots.",
+  "web": "Optimized Next build and full Edge regression passed, including receiving, historical delivery quantities, stock and reload.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
     "Verified": [
@@ -46,7 +46,10 @@
       "B07",
       "F02",
       "F03",
-      "F04"
+      "F04",
+      "F07",
+      "G02",
+      "G04"
     ],
     "In progress": [
       "A02",
@@ -98,7 +101,9 @@
       "E13",
       "F05",
       "F06",
-      "M03"
+      "M03",
+      "G03",
+      "G10"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -139,7 +144,12 @@
     "F04": "docs/TEST_EVIDENCE.md",
     "F05": "docs/TEST_EVIDENCE.md",
     "F06": "docs/TEST_EVIDENCE.md",
-    "M03": "docs/TEST_EVIDENCE.md"
+    "M03": "docs/TEST_EVIDENCE.md",
+    "F07": "docs/TEST_EVIDENCE.md",
+    "G02": "docs/TEST_EVIDENCE.md",
+    "G03": "docs/TEST_EVIDENCE.md",
+    "G04": "docs/TEST_EVIDENCE.md",
+    "G10": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -239,8 +249,13 @@
     },
     {
       "id": "warehouse-receipts",
-      "status": "actionable",
+      "status": "verified",
       "action": "Register project warehouses, receive issued purchase-order lines in partial deliveries, and verify quantity ceilings, delivery references, accepted/rejected quantities and the resulting warehouse stock movements."
+    },
+    {
+      "id": "stock-dispatches",
+      "status": "actionable",
+      "action": "Issue stock to a project work package and transfer a lot between warehouses. Verify available quantities, paired movements, project authorization, audit and safe concurrent retries."
     }
   ],
   "completedRequirements": [
@@ -262,7 +277,10 @@
     "F02",
     "F03",
     "F04",
+    "F07",
     "G01",
+    "G02",
+    "G04",
     "H01",
     "H03",
     "H04",
@@ -334,12 +352,9 @@
     "E16",
     "F05",
     "F06",
-    "F07",
     "F08",
     "F09",
-    "G02",
     "G03",
-    "G04",
     "G05",
     "G06",
     "G07",
@@ -455,7 +470,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "cab8c6a8bdec71bf6f39f1ef3da4251a0c6c135c"
+    "parentAtRender": "f761fece1a0eb0d991f9055f4030cb15f5cf69f8"
   },
-  "nextExecutableAction": "Register project warehouses, receive issued purchase-order lines in partial deliveries, and verify quantity ceilings, delivery references, accepted/rejected quantities and the resulting warehouse stock movements."
+  "nextExecutableAction": "Issue stock to a project work package and transfer a lot between warehouses. Verify available quantities, paired movements, project authorization, audit and safe concurrent retries."
 }

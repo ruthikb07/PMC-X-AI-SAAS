@@ -136,3 +136,74 @@ export type RequisitionRegister = {
     }[];
   }[];
 };
+export type ReceiptLine = {
+  material: string;
+  batch: string;
+  accepted: string;
+  rejected: string;
+  reason: string;
+};
+export type ReceiptDraft = {
+  operation: string;
+  order: string;
+  warehouse: string;
+  warehouseRevision: number;
+  reference: string;
+  deliveryOn: string;
+  lines: ReceiptLine[];
+};
+export type ReceivingRegister = {
+  manager: boolean;
+  warehouses: {
+    code: string;
+    revision: number;
+    name: string;
+    location: string;
+    active: boolean;
+  }[];
+  orders: {
+    id: string;
+    number: number;
+    supplier: string;
+    destination: string;
+    delivery_on: string;
+    issued_on: string;
+    lines: {
+      material: string;
+      code: string;
+      name: string;
+      specification: string;
+      revision: number;
+      unit: string;
+      ordered: string;
+      accepted: string;
+      rejected: string;
+      remaining: string;
+    }[];
+  }[];
+  receipts: {
+    id: string;
+    number: number;
+    reference: string;
+    delivery_on: string;
+    order_number: number;
+    warehouse_code: string;
+    warehouse_name: string;
+    receiver: string;
+    lines: {
+      code: string;
+      unit: string;
+      batch: string;
+      accepted: string;
+      rejected: string;
+      reason: string;
+    }[];
+  }[];
+  stock: {
+    warehouse_code: string;
+    code: string;
+    unit: string;
+    batch: string;
+    balance: string;
+  }[];
+};

@@ -18,3 +18,5 @@
 | B11 | Parallel browser and storage acceptance runs on loopback can reach the shared authentication sign-up limit | Run these suites sequentially. Hosted authentication still requires validation of the production proxy trust boundary. |
 
 | B12 | Firebase emulators could advertise readiness after HTTP function discovery failed, leaving all API routes unavailable | The local build now uses the installed Firebase SDK to generate and validate its function manifest before startup. A fresh launch registered the function and the application health check reached PostgreSQL. |
+
+| B13 | Killing Android immediately after rapid typing could interrupt the still-pending encrypted draft write. The first receiving run restored only part of the rejection reason. | Added saving, saved and failed states tied to the latest edit. API 36 restored the full rejection text after the saved confirmation, queued it offline and posted it once after reconnect. |

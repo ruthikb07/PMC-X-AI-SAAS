@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "19",
+          "20",
         );
       },
     );
@@ -820,7 +820,7 @@ test(
     );
     await t.test(
       "purchase authority, immutable terms and remaining demand survive concurrent order review",
-      async () => {
+      async (orderTests) => {
         const project = (
           await call("/v1/companies/" + company + "/projects", a.token, {
             name: "Purchasing controls",
@@ -1025,6 +1025,211 @@ test(
             (r: { action: string }) => r.action === "purchase.issued",
           ).length,
           2,
+        );
+        await orderTests.test(
+          "warehouse receipts preserve lot balances, rejection history and outstanding deliveries",
+          async () => {
+            const path = site + "/receiving",
+              wh = path + "/warehouses",
+              date = new Date().toISOString().slice(0, 10);
+            await call(path, c.token, undefined, 404);
+            const invitation = await call(site + "/invitations", a.token, {
+              email: c.email,
+              role: "engineer",
+            });
+            await call("/v1/join", c.token, { code: invitation.code });
+            const warehouse = {
+              operation: randomUUID(),
+              code: "GATE",
+              expectedRevision: 0,
+              name: "Main store",
+              location: "North gate",
+              active: true,
+            };
+            await call(wh, c.token, warehouse, 403);
+            const [w, wRetry] = await Promise.all([
+              call(wh, a.token, warehouse),
+              call(wh, a.token, warehouse),
+            ]);
+            assert.deepEqual(w, wRetry);
+            const reg = await call(path, c.token);
+            assert.equal(reg.manager, false);
+            assert.equal(reg.orders.length, 2);
+            assert.ok(!JSON.stringify(reg).includes("ceiling"));
+            assert.ok(!JSON.stringify(reg).includes("2.1250"));
+            const body = {
+              operation: randomUUID(),
+              reference: "DN 10",
+              deliveryOn: date,
+              warehouse: "GATE",
+              warehouseRevision: 1,
+              order: last.id,
+              lines: [
+                {
+                  material: material.id,
+                  batch: "a",
+                  accepted: "0.500",
+                  rejected: "0.200",
+                  reason: "Broken",
+                },
+                {
+                  material: material.id,
+                  batch: "b",
+                  accepted: "0.250",
+                  rejected: "0",
+                  reason: "",
+                },
+              ],
+            };
+            await call(path, c.token, { ...body, order: loser.id }, 409);
+            await call(
+              path,
+              c.token,
+              { ...body, deliveryOn: "2000-01-01" },
+              409,
+            );
+            await call(
+              path,
+              c.token,
+              { ...body, lines: [{ ...body.lines[0], reason: "" }] },
+              400,
+            );
+            await call(
+              path,
+              c.token,
+              {
+                ...body,
+                lines: [body.lines[0], { ...body.lines[1], batch: "A" }],
+              },
+              400,
+            );
+            await call(
+              path,
+              c.token,
+              {
+                ...body,
+                lines: [{ ...body.lines[0], accepted: "1.700" }, body.lines[1]],
+              },
+              409,
+            );
+            const [first, retry] = await Promise.all([
+              call(path, c.token, body),
+              call(path, c.token, {
+                ...body,
+                lines: [...body.lines].reverse(),
+              }),
+            ]);
+            assert.deepEqual(first, retry);
+            await call(path, c.token, { ...body, reference: "different" }, 409);
+            await call(
+              path,
+              b.token,
+              { ...body, operation: randomUUID(), reference: "dn 10" },
+              409,
+            );
+            await call(wh, a.token, {
+              ...warehouse,
+              operation: randomUUID(),
+              expectedRevision: 1,
+              name: "Renamed store",
+              active: false,
+            });
+            await call(
+              path,
+              c.token,
+              { ...body, operation: randomUUID(), reference: "Replacement" },
+              409,
+            );
+            assert.deepEqual(await call(path, c.token, body), first);
+            const second = await call(wh, a.token, {
+              ...warehouse,
+              code: "EAST",
+              location: "East yard",
+              operation: randomUUID(),
+            });
+            assert.equal(second.revision, 1);
+            const replacement = {
+              ...body,
+              warehouse: "EAST",
+              reference: "DN repl",
+              lines: [
+                {
+                  ...body.lines[0],
+                  batch: "B",
+                  accepted: "1.250",
+                  rejected: "0",
+                  reason: "",
+                },
+              ],
+            };
+            const race = await Promise.all(
+              ["1", "2"].map((v) =>
+                fetch(env.WEB_ORIGIN + path, {
+                  method: "POST",
+                  headers: {
+                    Origin: env.WEB_ORIGIN,
+                    Authorization: "Bearer " + c.token,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    ...replacement,
+                    operation: randomUUID(),
+                    reference: "Replacement " + v,
+                  }),
+                }),
+              ),
+            );
+            assert.deepEqual(race.map((r) => r.status).sort(), [201, 409]);
+            const end = await call(path, c.token);
+            const line = end.orders.find(
+              (o: { id: string }) => o.id === last.id,
+            ).lines[0];
+            assert.equal(line.remaining, "0.000");
+            assert.equal(line.accepted, "2.000");
+            assert.equal(line.rejected, "0.200");
+            assert.deepEqual(
+              end.stock.map(
+                (s: {
+                  warehouse_code: string;
+                  batch: string;
+                  balance: string;
+                }) => [s.warehouse_code, s.batch, s.balance],
+              ),
+              [
+                ["EAST", "B", "1.250"],
+                ["GATE", "A", "0.500"],
+                ["GATE", "B", "0.250"],
+              ],
+            );
+            assert.equal(end.receipts[1].warehouse_name, "Main store");
+            await call(path, c.token, {
+              ...body,
+              order: winner.id,
+              warehouse: "EAST",
+              operation: randomUUID(),
+              lines: [{ ...body.lines[0], accepted: "0", rejected: "1" }],
+            });
+            assert.equal((await call(path, c.token)).stock.length, 3);
+            const exported = await call(site + "/export", a.token);
+            assert.equal(exported.goods_receipts.length, 3);
+            assert.equal(exported.goods_receipt_lines.length, 4);
+            assert.equal(exported.warehouse_revisions.length, 3);
+            await assert.rejects(
+              db.query(
+                "UPDATE goods_receipts SET reference='changed' WHERE id=$1",
+                [first.id],
+              ),
+            );
+            await assert.rejects(
+              db.query(
+                "INSERT INTO goods_receipt_lines(project_id,receipt_id,material_id,batch,accepted,rejected,reason) VALUES($1,$2,$3,'EXTRA',1,0,'')",
+                [project, first.id, material.id],
+              ),
+              /sealed/,
+            );
+            await call(site + "/members/" + c.id + "/revoke", a.token, {});
+            await call(path, c.token, undefined, 404);
+          },
         );
         await call(site + "/members/" + b.id + "/revoke", a.token, {});
         await call(orders, b.token, undefined, 404);

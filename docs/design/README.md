@@ -46,3 +46,7 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Supplier comparison](web-supplier-offers.png) shows a full INR offer, a partial USD offer and the previous offer revision with its evidence link.
 
 [Issued purchase order](web-purchase-order.png) shows the material, delivery destination, originating quotation, reviewer and approval ceiling behind an INR commitment.
+
+[Warehouse receiving](web-receiving.png) shows the recorded delivery note, accepted and rejected quantities, remaining order quantity and warehouse stock by batch.
+
+[Android receipt after synchronization](android-receiving.png) shows the posted goods receipt and on-hand quantity for its warehouse lot on the API 36 emulator.

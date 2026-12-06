@@ -9,8 +9,8 @@
 | Project management | 10 | 0 | 0 | 4 | 0 | 6 |
 | Planning | 10 | 0 | 0 | 1 | 0 | 9 |
 | Commercial | 16 | 3 | 0 | 4 | 0 | 9 |
-| Procurement | 9 | 4 | 0 | 2 | 0 | 3 |
-| Inventory | 11 | 1 | 0 | 0 | 0 | 10 |
+| Procurement | 9 | 5 | 0 | 2 | 0 | 2 |
+| Inventory | 11 | 3 | 0 | 2 | 0 | 6 |
 | Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
 | Workforce and equipment | 8 | 0 | 0 | 0 | 0 | 8 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |

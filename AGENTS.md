@@ -216,3 +216,6 @@ Migration 018 records immutable supplier offer revisions and private procurement
 ### 2026-12-06 · Purchase orders and independent issue
 
 Migration 019 turns an identified offer into an order with a delivery date and destination. A different manager must approve within a current owner-defined currency ceiling. Web and database tests verified zero commitment at submission, exact commitment on issue and prevention of double ordering across competing enquiries. Phase 5 continues with warehouses, goods receipts and inventory movements.
+
+### Migration 020 · Warehouse receiving
+Authorized staff can post partial deliveries against issued purchase orders and identify each warehouse, material, batch and rejection reason. Managers control warehouse revisions. The 27 PostgreSQL/API and outbox tests, full Edge receiving workflow and Android API 36 offline force-stop/retry scenario passed. Android now confirms when the most recent draft edit reaches encrypted storage. See [test evidence](docs/TEST_EVIDENCE.md). Next inventory work is issuing stock to work packages and transferring stock between warehouse lots.

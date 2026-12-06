@@ -53,3 +53,5 @@ Select an iPhone, then an iPad simulator or device. A simulator on the API host 
 The Android acceptance scenario also redeems a manager invitation on-device, revokes that project membership externally, synchronizes and checks that restarting the app leads to sign-in.
 
 For local Android development, use scripts/start-android.ps1 -RefreshMetro when the installed debug app keeps serving older JavaScript. The launcher verifies the Expo project root, app slug and the local listener before restarting this checkout's Metro instance with a fresh transform cache. Opening Today → Open materials should show active catalog entries for the selected project. Refresh after a manager retires an item.
+
+Run `python tests/android_receiving.py` after starting the local services and dedicated Android emulator. It creates an isolated issued order and warehouse, captures a delivery note and rejection reason, checks the on-device save confirmation, disconnects the API, force-closes the app and reopens the draft. It verifies the absence of server stock while offline, then reconciles the posted receipt after reconnect and retry.
