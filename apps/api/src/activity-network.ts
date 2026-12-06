@@ -77,6 +77,22 @@ const baselineDecision = z.strictObject({
   decision: z.enum(["approved", "returned"]),
   reason: z.string().trim().min(1).max(600),
 });
+const scenarioRequest = baselineRequest.extend({
+  changes: z
+    .array(
+      z.strictObject({
+        code,
+        earliestStart: update.shape.earliestStart,
+        duration: update.shape.duration,
+      }),
+    )
+    .min(1)
+    .max(200)
+    .refine(
+      (changes) => new Set(changes.map((c) => c.code)).size === changes.length,
+      "Use each activity once.",
+    ),
+});
 async function lockNetwork(db: PoolClient, p: string) {
   await db.query(
     "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,31))",
@@ -85,6 +101,134 @@ async function lockNetwork(db: PoolClient, p: string) {
 }
 @Controller("v1/projects/:p/activity-network")
 export class ActivityNetworkController {
+  @Post("scenarios")
+  async simulate(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req),
+      { operation, ...proposal } = scenarioRequest.parse(raw);
+    proposal.changes.sort((a, b) => a.code.localeCompare(b.code));
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify(proposal))
+      .digest("hex");
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, user.id, true);
+      await lockNetwork(db, p);
+      const old = (
+        await db.query(
+          "SELECT id,fingerprint FROM schedule_scenarios WHERE project_id=$1 AND actor=$2 AND operation=$3",
+          [p, user.id, operation],
+        )
+      ).rows[0];
+      if (old) {
+        if (old.fingerprint !== fingerprint)
+          throw new ConflictException(
+            "Scenario retry differs from the original request.",
+          );
+        return { id: old.id };
+      }
+      const graph = await snapshot(db, p);
+      if (graph.networkHash !== proposal.networkHash)
+        throw new ConflictException(
+          "Schedule changed. Refresh the inputs before running a scenario.",
+        );
+      const overrides = new Map(proposal.changes.map((c) => [c.code, c]));
+      const original = new Map(graph.activities.map((a) => [a.code, a]));
+      for (const c of proposal.changes) {
+        const row = original.get(c.code);
+        if (!row)
+          throw new BadRequestException(
+            "The scenario refers to an unavailable activity.",
+          );
+        if (
+          row.duration === c.duration &&
+          row.earliest_start === c.earliestStart
+        )
+          throw new BadRequestException(
+            "Each selected activity needs a changed date or duration.",
+          );
+      }
+      const inputs = graph.activities.map((a) => {
+        const change = overrides.get(a.code);
+        return change
+          ? {
+              ...a,
+              earliest_start: change.earliestStart,
+              duration: change.duration,
+            }
+          : a;
+      });
+      let model;
+      try {
+        model = calculateNetwork(inputs, graph.calendars);
+      } catch (e) {
+        if (
+          e instanceof Error &&
+          e.message === "Schedule dates fall outside years 0001 through 9999."
+        )
+          throw new BadRequestException(e.message);
+        throw e;
+      }
+      const simulated = new Map(model.dates.map((d) => [d.code, d]));
+      const results = graph.dates.map((before) => {
+        const a = original.get(before.code);
+        return {
+          code: a.code,
+          name: a.name,
+          revision: a.revision,
+          calendar: a.calendar_code,
+          calendarRevision: a.calendar_revision,
+          duration: a.duration,
+          earliestStart: a.earliest_start,
+          predecessors: a.predecessors,
+          before,
+          after: simulated.get(a.code),
+        };
+      });
+      const saved = await db.query(
+        `INSERT INTO schedule_scenarios(project_id,actor,operation,fingerprint,network_hash,name,reason,original_finish,simulated_finish,changes,results)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+        [
+          p,
+          user.id,
+          operation,
+          fingerprint,
+          graph.networkHash,
+          proposal.name,
+          proposal.reason,
+          graph.finish,
+          model.finish,
+          JSON.stringify(proposal.changes),
+          JSON.stringify(results),
+        ],
+      );
+      const { id } = saved.rows[0];
+      await audit(db, ac.company_id, p, user.id, "planning.scenario.saved", id);
+      return { id };
+    });
+  }
+  @Get("scenarios/:scenario")
+  async scenario(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("scenario") scenario: string,
+  ) {
+    const user = await identity(req);
+    z.uuid().parse(scenario);
+    return transaction(async (db) => {
+      await projectAccess(db, p, user.id, true);
+      const result = await db.query(
+        `SELECT s.id,s.name,s.reason,s.network_hash,s.original_finish::text,s.simulated_finish::text,s.changes,s.results,s.recorded_at,u.name author
+        FROM schedule_scenarios s JOIN "user" u ON u.id=s.actor WHERE s.project_id=$1 AND s.id=$2`,
+        [p, scenario],
+      );
+      if (!result.rowCount)
+        throw new NotFoundException("Scenario unavailable.");
+      return result.rows[0];
+    });
+  }
   @Post("baselines")
   async submitBaseline(
     @Req() req: IncomingMessage,
@@ -250,8 +394,18 @@ export class ActivityNetworkController {
           [p, ac.role === "manager", u.id],
         )
       ).rows;
+      const scenarios =
+        ac.role === "manager"
+          ? (
+              await db.query(
+                "SELECT id,name,original_finish::text,simulated_finish::text FROM schedule_scenarios WHERE project_id=$1 ORDER BY recorded_at DESC,id",
+                [p],
+              )
+            ).rows
+          : [];
       return {
         ...graph,
+        scenarios,
         tasks,
         history,
         baselines,

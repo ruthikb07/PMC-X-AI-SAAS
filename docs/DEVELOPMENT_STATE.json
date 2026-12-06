@@ -1,13 +1,13 @@
 {
   "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Simulate changes to activity durations and earliest starts against a specific current schedule revision. Show project finish, float and driving-path differences, preserve assumptions and prove that simulation leaves the live plan and approved baselines intact.",
+  "currentTask": "Connect approved field report quantities to their task-linked scheduled activities. Show the reporting date, planned and approved quantity, unit and baseline comparison without double counting corrections or inferring physical completion from a milestone date.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "43 database, API, schedule and outbox tests passed. The optimized Edge workflow verified Gantt zoom, navigation, two-day baseline variance, keyboard focus and the 390-pixel layout.",
+  "lastSuccessfulTestExecution": "44/44 database, API, schedule and outbox tests. Edge verified a saved what-if comparison after reload and a later live change. Backup verification recomputed both schedules.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–032 applied locally and twice on a clean database. Cold restore matched 68 tables, 143 objects, three networks, two baselines and both reviews.",
-  "web": "Local Firebase-backed Gantt passed desktop and narrow Edge acceptance with persisted activity and baseline dates.",
+  "migrationStatus": "001–033 applied locally and twice to a fresh database. Cold restore matched 69 tables, 159 evidence objects, eight baselines and their decisions, six activity networks and one saved scenario.",
+  "web": "The local web application passed Gantt, baseline and saved what-if workflows through Firebase. A saved scenario changed the driving activity while preserving the original plan.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -68,7 +68,8 @@
       "C03",
       "D02",
       "D04",
-      "D01"
+      "D01",
+      "D10"
     ],
     "In progress": [
       "A02",
@@ -120,7 +121,8 @@
       "F05",
       "M03",
       "C07",
-      "D03"
+      "D03",
+      "P15"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -184,7 +186,9 @@
     "D02": "docs/TEST_EVIDENCE.md",
     "D03": "docs/TEST_EVIDENCE.md",
     "D04": "docs/TEST_EVIDENCE.md",
-    "D01": "docs/TEST_EVIDENCE.md"
+    "D01": "docs/TEST_EVIDENCE.md",
+    "D10": "docs/TEST_EVIDENCE.md",
+    "P15": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -364,8 +368,13 @@
     },
     {
       "id": "schedule-what-if",
-      "status": "actionable",
+      "status": "verified",
       "action": "Simulate changes to activity durations and earliest starts against a specific current schedule revision. Show project finish, float and driving-path differences, preserve assumptions and prove that simulation leaves the live plan and approved baselines intact."
+    },
+    {
+      "id": "schedule-field-progress",
+      "status": "actionable",
+      "action": "Connect approved field report quantities to their task-linked scheduled activities. Show the reporting date, planned and approved quantity, unit and baseline comparison without double counting corrections or inferring physical completion from a milestone date."
     }
   ],
   "completedRequirements": [
@@ -387,6 +396,7 @@
     "D01",
     "D02",
     "D04",
+    "D10",
     "E01",
     "E10",
     "E11",
@@ -458,7 +468,6 @@
     "D07",
     "D08",
     "D09",
-    "D10",
     "E02",
     "E03",
     "E04",
@@ -581,7 +590,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "2cc6e15bfd4b11f2be00870de8dfc69ba8933ace"
+    "parentAtRender": "b4daf294a80c030acbe7b22720c2105661287490"
   },
-  "nextExecutableAction": "Simulate changes to activity durations and earliest starts against a specific current schedule revision. Show project finish, float and driving-path differences, preserve assumptions and prove that simulation leaves the live plan and approved baselines intact."
+  "nextExecutableAction": "Connect approved field report quantities to their task-linked scheduled activities. Show the reporting date, planned and approved quantity, unit and baseline comparison without double counting corrections or inferring physical completion from a milestone date."
 }

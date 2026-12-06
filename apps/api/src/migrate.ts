@@ -45,6 +45,7 @@ try {
     "030_project_calendars.sql",
     "031_activity_network.sql",
     "032_schedule_baselines.sql",
+    "033_schedule_scenarios.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

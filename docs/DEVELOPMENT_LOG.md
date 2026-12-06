@@ -142,3 +142,7 @@ Stored immutable plan snapshots and independent decisions with audit events and 
 ### Interactive Gantt
 
 Added project-wide and fixed-window views, calendar-day positioning, milestone selection, finish-driving activities and optional overlays for approved versions. Office and narrow-screen browser checks passed after correcting the containing grid.
+
+### Migration 033 · Saved scenarios
+
+Added deterministic working-day duration and earliest-start simulation with immutable assumptions, a project-manager register, historical comparison, isolated writes and recovery replay. Only the explicit activity editor changes the live network.

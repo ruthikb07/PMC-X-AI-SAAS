@@ -52,7 +52,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | D07 | Planning | Delay tracking | 6 | Not started | Pending implementation |
 | D08 | Planning | Recovery planning | 6 | Not started | Pending implementation |
 | D09 | Planning | Schedule exchange | 6 | Not started | Pending implementation |
-| D10 | Planning | What-if schedule simulation | 6 | Not started | Pending implementation |
+| D10 | Planning | What-if schedule simulation | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E01 | Commercial | BOQ | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E02 | Commercial | Rate analysis | 4 | Not started | Pending implementation |
 | E03 | Commercial | Cost codes | 4 | Not started | Pending implementation |
@@ -176,7 +176,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | P12 | Advanced intelligence | Readiness intelligence | 11 | Not started | Pending implementation |
 | P13 | Advanced intelligence | Financial discrepancies | 11 | Not started | Pending implementation |
 | P14 | Advanced intelligence | Predictive risk | 11 | Not started | Pending implementation |
-| P15 | Advanced intelligence | What-if simulation | 11 | Not started | Pending implementation |
+| P15 | Advanced intelligence | What-if simulation | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P16 | Advanced intelligence | Historical comparisons | 11 | Not started | Pending implementation |
 | P17 | Advanced intelligence | Natural-language search | 11 | Not started | Pending implementation |
 | P18 | Advanced intelligence | Multilingual voice reporting | 11 | Not started | Pending implementation |

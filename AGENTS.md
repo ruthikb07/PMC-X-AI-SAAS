@@ -271,3 +271,7 @@ Managers submit the current activity network for independent review. A revised p
 ### Interactive project timeline
 
 The Schedule screen now shows activities, milestones, driving work and approved baseline overlays. Edge verified selection, zoom, date placement, paging and the 390-pixel layout. No migration was required. Next implement isolated what-if schedules using the same calendar calculations. [Evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 033 · What-if schedules
+
+Project managers can model changes to the earliest start and duration of multiple activities against a pinned schedule. Each saved scenario preserves its source dates, assumptions, float and driving path. The 44-test suite and the local browser workflow passed. Next compare approved field quantities with activity dates and baseline milestones. [Evidence](docs/TEST_EVIDENCE.md)

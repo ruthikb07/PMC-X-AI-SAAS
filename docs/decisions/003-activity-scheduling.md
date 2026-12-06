@@ -17,3 +17,7 @@ Migration 032 adds independent review of a named schedule snapshot. Submission a
 The chart uses the API's early dates and the selected approved snapshot. Ordinary bars cover inclusive civil dates. A milestone diamond marks the center of its calendar day. Approval, calendar exceptions and dependency calculation stay in the shared backend. The full-project, seven-day and 28-day windows draw one interval per visible activity with a fixed number of axis labels, including for schedules spanning many years.
 
 The research shortlist includes Frappe Gantt for task editing and visualization. This view needs two date ranges per activity, independent approval and keyboard access to the predecessor list. The implementation uses the existing React runtime and browser layout for those controls. No third-party chart code or assets were imported. [Frappe Gantt configuration](https://docs.frappe.io/gantt/config)
+
+## What-if assumptions
+
+A manager can explore changes to working-day durations and earliest permitted starts. Capture and compute under the same project lock used by activity edits. Store the assumptions, all original activity and calendar revisions, both sets of dates and their driving relationships in a separate immutable scenario record. The live schedule and its approval history keep their own version sequence. The recovery drill recalculates both outcomes using each scenario's pinned inputs.

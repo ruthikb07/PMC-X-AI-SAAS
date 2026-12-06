@@ -194,6 +194,46 @@ async function snapshot(connection, files) {
         });
       }
     }
+    if (digests.schedule_scenarios) {
+      const saved = await pool.query(
+        "SELECT project_id,original_finish::text,simulated_finish::text,changes,results FROM schedule_scenarios",
+      );
+      for (const scenario of saved.rows) {
+        const calendars = (
+          await pool.query(
+            "SELECT code,revision,working_days,exceptions FROM project_calendars WHERE project_id=$1",
+            [scenario.project_id],
+          )
+        ).rows;
+        const inputs = scenario.results
+          .map((r) => ({
+            code: r.code,
+            calendar_code: r.calendar,
+            calendar_revision: r.calendarRevision,
+            earliest_start: r.earliestStart,
+            duration: r.duration,
+            predecessors: r.predecessors,
+          }))
+          .sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+        const changes = new Map(scenario.changes.map((c) => [c.code, c]));
+        const overlay = inputs.map((a) => {
+          const c = changes.get(a.code);
+          return c
+            ? { ...a, duration: c.duration, earliest_start: c.earliestStart }
+            : a;
+        });
+        for (const [list, key, finish] of [
+          [inputs, "before", scenario.original_finish],
+          [overlay, "after", scenario.simulated_finish],
+        ]) {
+          const model = calculateNetwork(list, calendars);
+          assert.equal(model.finish, finish);
+          const dates = new Map(model.dates.map((d) => [d.code, d]));
+          for (const r of scenario.results)
+            assert.deepEqual(dates.get(r.code), r[key]);
+        }
+      }
+    }
     return {
       dir,
       networks,
@@ -298,6 +338,7 @@ try {
       verifiedActivityNetworks: after.networks.length,
       verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
       verifiedBaselineSnapshots: after.digests.schedule_baselines?.count ?? 0,
+      verifiedScheduleScenarios: after.digests.schedule_scenarios?.count ?? 0,
       verifiedBaselineReviews:
         after.digests.schedule_baseline_reviews?.count ?? 0,
       verifiedCalendarRevisions: after.digests.project_calendars?.count ?? 0,

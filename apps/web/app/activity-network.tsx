@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import ScheduleTimeline from "./schedule-timeline";
+import ScheduleScenarios from "./schedule-scenarios";
 import type {
   ActivityInput,
   ActivityDates,
@@ -15,6 +16,12 @@ type Activity = ActivityInput & {
   author: string;
 };
 export type ActivityNetworkData = {
+  scenarios: {
+    id: string;
+    name: string;
+    original_finish: string;
+    simulated_finish: string;
+  }[];
   networkHash: string;
   baselines: {
     version: number;
@@ -513,6 +520,15 @@ export default function ActivityNetwork({
             <>
               <h3>Calculated finish · {data.finish}</h3>
               <ScheduleTimeline data={data} />
+              {data.manager && (
+                <ScheduleScenarios
+                  data={data}
+                  url={url + "/scenarios"}
+                  request={request}
+                  refresh={() => load()}
+                  onDenied={() => setData(null)}
+                />
+              )}
               <p>
                 Float is the number of working days an activity can move while
                 preserving the project finish. Driving predecessors set its

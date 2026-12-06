@@ -203,3 +203,9 @@ Managers POST to the same path with operation (UUID), expectedRevision (zero on 
 The network GET also returns networkHash and baselines. Managers see all versions. Other members see approved versions. Each version includes its fixed activities, computed dates, project finish, author, reviewer, reasons and status.
 
 Managers POST name, reason, operation UUID and the last read networkHash to `/v1/projects/:p/activity-network/baselines`. The server snapshots the current schedule and returns its version. A different manager posts version, decision (`approved` or `returned`), reason and operation UUID to `/v1/projects/:p/activity-network/baselines/reviews`. A changed schedule blocks approval with HTTP 409. The reviewer can return that version. A retry with the same operation and payload returns the original result.
+
+### Saved what-if schedules
+
+Managers POST to `/v1/projects/:p/activity-network/scenarios` with name, reason, operation UUID, the source networkHash and changes. Each change contains a unique activity code, its proposed earliestStart (ISO date) and duration (working days). Supply one to 200 changed activities. HTTP 409 indicates a stale source schedule or a changed retry. A successful response includes the immutable scenario ID, including on an exact retry.
+
+The project network response lists scenario summaries for managers. GET `/v1/projects/:p/activity-network/scenarios/:scenario` returns the author, reason, source digest, original and simulated finish, assumptions and every original/simulated activity calculation. The record pins each source activity revision, dependency list and calendar revision. Reopening a scenario reads its saved result after later changes to the project.

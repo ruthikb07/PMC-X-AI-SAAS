@@ -1336,6 +1336,36 @@ try {
       .getByText("Approved finish · 2027-03-16")
       .waitFor();
     await gate.getByText("2 days later", { exact: true }).waitFor();
+    const scenarios = page.getByRole("region", { name: "What-if schedules" });
+    await scenarios
+      .getByText("Model a schedule change", { exact: true })
+      .click();
+    await fill("Scenario name", "Delayed face survey");
+    await fill("Reason for scenario", "Survey access restriction");
+    await scenarios.getByLabel("Add scenario activity").selectOption("CHECK");
+    await fill("Scenario duration for CHECK", "7");
+    await button("Run and save scenario").click();
+    await scenarios
+      .getByText("Simulated finish · 2027-03-23", { exact: true })
+      .waitFor();
+    await page
+      .getByRole("heading", { name: "Calculated finish · 2027-03-18" })
+      .waitFor();
+    const impact = scenarios.getByRole("table", { name: "Scenario impact" });
+    assert.deepEqual(
+      await impact
+        .getByRole("row")
+        .filter({ hasText: "GATE · Ready for inspection" })
+        .locator("td")
+        .allTextContents(),
+      ["2027-03-18", "2027-03-23", "0 → 0", "Yes → Yes", "POUR → CHECK"],
+    );
+    await scenarios
+      .getByText("Model a schedule change", { exact: true })
+      .click();
+    await scenarios.screenshot({
+      path: "docs/design/web-schedule-scenario.png",
+    });
     const timeline = page.getByRole("region", { name: "Gantt timeline" });
     await timeline.getByLabel("Approved overlay").selectOption("1");
     const prepRow = timeline.getByRole("button", {
@@ -1400,6 +1430,21 @@ try {
     await prepRow.locator(".current").waitFor();
     await prepRow.press("ArrowDown");
     await timeline.getByText("CHECK · Survey faces", { exact: true }).waitFor();
+    await page.reload();
+    await button("Schedule").click();
+    await choose("Saved scenario", "Delayed face survey · 2027-03-23");
+    await scenarios
+      .getByText(
+        "The live schedule has changed since this scenario was saved.",
+        { exact: true },
+      )
+      .waitFor();
+    await scenarios
+      .getByText("Original finish · 2027-03-18", { exact: true })
+      .waitFor();
+    await scenarios
+      .getByText("Simulated finish · 2027-03-23", { exact: true })
+      .waitFor();
     await button("Stock").click();
     await choose("Movement type", "Transfer to warehouse");
     await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");

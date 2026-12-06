@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "32",
+          "33",
         );
       },
     );
@@ -3026,6 +3026,114 @@ test(
             r.action.startsWith("planning.baseline."),
           ).length,
           4,
+        );
+      },
+    );
+    await t.test(
+      "what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers",
+      async () => {
+        const graphUrl = base + "/activity-network",
+          url = graphUrl + "/scenarios";
+        const before = await call(graphUrl, a.token);
+        const side = before.activities.find(
+          (x: { code: string }) => x.code === "SIDE",
+        );
+        const row = {
+          name: "Parallel work delay",
+          reason: "Survey crew arrives later",
+          networkHash: before.networkHash,
+          operation: randomUUID(),
+          changes: [
+            { code: "SIDE", earliestStart: "2027-04-12", duration: 8 },
+            { code: "NEXT", earliestStart: "2027-03-14", duration: 1 },
+          ],
+        };
+        await call(url, b.token, row, 403);
+        await call(url, c.token, row, 404);
+        await call(
+          url,
+          a.token,
+          { ...row, changes: [row.changes[0], row.changes[0]] },
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          { ...row, changes: [{ ...row.changes[0], code: "UNKNOWN" }] },
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          {
+            ...row,
+            changes: [
+              {
+                code: side.code,
+                earliestStart: side.earliest_start,
+                duration: side.duration,
+              },
+            ],
+          },
+          400,
+        );
+        await call(url, a.token, { ...row, networkHash: "0".repeat(64) }, 409);
+        await call(
+          url,
+          a.token,
+          {
+            ...row,
+            changes: [{ ...row.changes[0], earliestStart: "9999-12-31" }],
+          },
+          400,
+        );
+        const [one, two] = await Promise.all([
+          call(url, a.token, row),
+          call(url, a.token, { ...row, changes: [...row.changes].reverse() }),
+        ]);
+        assert.deepEqual(one, two);
+        await call(url, a.token, { ...row, name: "Changed" }, 409);
+        const saved = await call(url + "/" + one.id, a.token);
+        assert.equal(saved.original_finish, before.finish);
+        assert.equal(saved.simulated_finish, "2027-04-21");
+        const affected = saved.results.find(
+          (x: { code: string }) => x.code === "SIDE",
+        );
+        assert.equal(affected.duration, side.duration);
+        assert.equal(affected.before.drivesFinish, false);
+        assert.equal(affected.after.drivesFinish, true);
+        assert.equal(affected.after.float, 0);
+        assert.ok(affected.before.float > 0);
+        assert.deepEqual(
+          saved.results.find((x: { code: string }) => x.code === "END").after
+            .drivers,
+          ["SIDE"],
+        );
+        const after = await call(graphUrl, a.token);
+        for (const k of [
+          "activities",
+          "dates",
+          "history",
+          "baselines",
+          "networkHash",
+          "finish",
+        ])
+          assert.deepEqual(after[k], before[k]);
+        assert.equal(after.scenarios.length, 1);
+        assert.deepEqual((await call(graphUrl, b.token)).scenarios, []);
+        await call(url + "/" + one.id, b.token, undefined, 403);
+        await call(url + "/" + one.id, c.token, undefined, 404);
+        await call(url + "/" + randomUUID(), a.token, undefined, 404);
+        await assert.rejects(
+          db.query("DELETE FROM schedule_scenarios WHERE id=$1", [one.id]),
+        );
+        const exported = await call(base + "/export", a.token);
+        assert.equal(exported.schedule_scenarios.length, 1);
+        assert.equal(
+          exported.audit.filter(
+            (r: { action: string }) => r.action === "planning.scenario.saved",
+          ).length,
+          1,
         );
       },
     );

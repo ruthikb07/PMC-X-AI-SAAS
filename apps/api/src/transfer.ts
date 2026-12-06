@@ -152,6 +152,7 @@ export class TransferController {
         "activity_revisions",
         "schedule_baselines",
         "schedule_baseline_reviews",
+        "schedule_scenarios",
         "goods_receipts",
         "goods_receipt_lines",
         "stock_dispatches",
