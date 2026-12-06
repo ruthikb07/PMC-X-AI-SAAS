@@ -31,3 +31,5 @@ Migration 018 verifies local quotation intake, private supporting JPEG/PNG revis
 Migration 019 verifies local purchase order submission, independent issue or return, per-order currency ceilings, exact commitments and recipient downloads. The current policy delegates authority to active project managers within owner-set limits. Multi-step approval chains, financial policy certification, split delivery schedules, receipts and settlement remain open.
 
 Migration 020 verifies warehouse registration and partial purchase-order receipt through the web and PostgreSQL API. Accepted quantities enter stock by batch. Rejected quantities retain their reason and stay outstanding for replacement. Supplier invoice matching, stock issues, transfers and physical-device acceptance remain open.
+
+Migration 021 verifies local API and web posting for warehouse issues and transfers, including immutable records, assigned package, source lot, authorization and concurrent balance limits. The Android receiving build reads the same warehouse balances. Native dispatch entry, installation and wastage accounting, inventory adjustments and supplier invoice reconciliation remain open.

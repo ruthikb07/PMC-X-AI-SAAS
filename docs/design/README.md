@@ -50,3 +50,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Warehouse receiving](web-receiving.png) shows the recorded delivery note, accepted and rejected quantities, remaining order quantity and warehouse stock by batch.
 
 [Android receipt after synchronization](android-receiving.png) shows the posted goods receipt and on-hand quantity for its warehouse lot on the API 36 emulator.
+
+[Warehouse dispatch history](web-stock-dispatches.png) shows balances after a warehouse transfer and a smaller issue to the Substructure work package.

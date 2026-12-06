@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "20",
+          "21",
         );
       },
     );
@@ -1028,7 +1028,7 @@ test(
         );
         await orderTests.test(
           "warehouse receipts preserve lot balances, rejection history and outstanding deliveries",
-          async () => {
+          async (receiptTests) => {
             const path = site + "/receiving",
               wh = path + "/warehouses",
               date = new Date().toISOString().slice(0, 10);
@@ -1227,7 +1227,113 @@ test(
               ),
               /sealed/,
             );
+            await receiptTests.test(
+              "lot transfers conserve stock and competing package issues cannot overdraw it",
+              async () => {
+                const moves = site + "/stock-dispatches";
+                const register = await call(moves, c.token);
+                const transfer = {
+                  operation: randomUUID(),
+                  kind: "transfer",
+                  material: material.id,
+                  batch: "b",
+                  quantity: "0.750",
+                  source: { code: "EAST", revision: 1 },
+                  destination: { code: "GATE", revision: 2 },
+                  reference: "Transfer slip 1",
+                };
+                await call(moves, c.token, transfer, 409);
+                await call(wh, a.token, {
+                  ...warehouse,
+                  expectedRevision: 2,
+                  operation: randomUUID(),
+                });
+                await call(moves, c.token, transfer, 409);
+                transfer.destination.revision = 3;
+                await call(
+                  moves,
+                  c.token,
+                  { ...transfer, destination: transfer.source },
+                  409,
+                );
+                const [m, r] = await Promise.all([
+                  call(moves, c.token, transfer),
+                  call(moves, c.token, transfer),
+                ]);
+                assert.deepEqual(m, r);
+                await call(
+                  moves,
+                  c.token,
+                  { ...transfer, quantity: "0.500" },
+                  409,
+                );
+                const issue = {
+                  operation: randomUUID(),
+                  kind: "issue",
+                  material: material.id,
+                  batch: "B",
+                  quantity: "0.750",
+                  source: transfer.destination,
+                  package: register.packages[0].id,
+                  reference: "Work package issue",
+                };
+                await call(moves, c.token, { ...issue, batch: "UNKNOWN" }, 409);
+                await call(
+                  moves,
+                  c.token,
+                  { ...issue, package: randomUUID() },
+                  400,
+                );
+                const race = await Promise.all(
+                  [1, 2].map((n) =>
+                    fetch(env.WEB_ORIGIN + moves, {
+                      method: "POST",
+                      headers: {
+                        Origin: env.WEB_ORIGIN,
+                        Authorization: "Bearer " + c.token,
+                        "Content-Type": "application/json",
+                      },
+                      body: JSON.stringify({
+                        ...issue,
+                        operation: randomUUID(),
+                        reference: "Issue " + n,
+                      }),
+                    }),
+                  ),
+                );
+                assert.deepEqual(race.map((r) => r.status).sort(), [201, 409]);
+                const history = await call(moves, c.token);
+                assert.equal(history.postings.length, 2);
+                assert.deepEqual(
+                  history.lots.map(
+                    (l: {
+                      warehouse_code: string;
+                      batch: string;
+                      balance: string;
+                    }) => [l.warehouse_code, l.batch, l.balance],
+                  ),
+                  [
+                    ["EAST", "B", "0.500"],
+                    ["GATE", "A", "0.500"],
+                    ["GATE", "B", "0.250"],
+                  ],
+                );
+                assert.equal(
+                  history.postings[0].package_name,
+                  register.packages[0].name,
+                );
+                assert.equal(
+                  (await call(site + "/export", a.token)).stock_dispatches
+                    .length,
+                  2,
+                );
+                await assert.rejects(
+                  db.query("DELETE FROM stock_dispatches WHERE id=$1", [m.id]),
+                );
+              },
+            );
             await call(site + "/members/" + c.id + "/revoke", a.token, {});
+            await call(site + "/stock-dispatches", c.token, undefined, 404);
             await call(path, c.token, undefined, 404);
           },
         );

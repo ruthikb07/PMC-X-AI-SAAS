@@ -219,3 +219,6 @@ Migration 019 turns an identified offer into an order with a delivery date and d
 
 ### Migration 020 · Warehouse receiving
 Authorized staff can post partial deliveries against issued purchase orders and identify each warehouse, material, batch and rejection reason. Managers control warehouse revisions. The 27 PostgreSQL/API and outbox tests, full Edge receiving workflow and Android API 36 offline force-stop/retry scenario passed. Android now confirms when the most recent draft edit reaches encrypted storage. See [test evidence](docs/TEST_EVIDENCE.md). Next inventory work is issuing stock to work packages and transferring stock between warehouse lots.
+
+### Migration 021 · Stock dispatches
+Authorized project members can issue a warehouse lot to a work package or transfer it to another active warehouse. Both transfer legs post together. Migration, authorization, concurrency and persisted Edge tests passed. The 28-test suite and browser evidence are recorded in [test evidence](docs/TEST_EVIDENCE.md). The next task is accounting for installation and wastage against the issued material.

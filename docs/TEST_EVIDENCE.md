@@ -155,3 +155,9 @@ The API 36 x86_64 emulator passed `python tests/android_receiving.py` with the r
 
 The migration 020 cold restore compared all 52 public tables and verified SHA-256 for 65 referenced evidence objects. It independently recomputed 13 quotation revisions, four project/currency commitments, four issued-order delivery lines and two warehouse lot balances across two posted receipts. The restored test database shut down and the source database restarted.
 After restarting the local Firebase emulators, the application health endpoint returned ready and `node --import tsx --test tests/firebase.test.ts` passed 1/1, including an authorized exact-byte download and denied project access.
+
+### Lot-level stock issues and transfers
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed 28/28 after fixing the debit column precision. Coverage includes exact transfer replay, changed replay, inactive or stale warehouses, same-store transfer denial, unavailable batches, invalid package, immutable postings and revoked access. Two simultaneous 0.750 withdrawals from a lot with 1.000 available produced one success and one conflict. Reconciled quantities per warehouse and batch matched the expected ledger and export.
+
+The first Edge run found ambiguous accessible labels on the movement selectors. After giving each control a stable accessible name, the optimized build and full `node tests/web.mjs` scenario passed. Edge transferred 2.500 bags from GATE to YARD, issued 0.625 to Substructure and verified 4.250 and 1.875 bags in the respective stores after reload. Both references remained visible. [Persisted lot balances and movements](design/web-stock-dispatches.png).

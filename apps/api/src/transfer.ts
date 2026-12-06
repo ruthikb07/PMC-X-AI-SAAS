@@ -149,6 +149,7 @@ export class TransferController {
         "warehouse_revisions",
         "goods_receipts",
         "goods_receipt_lines",
+        "stock_dispatches",
         "purchase_orders",
         "purchase_order_decisions",
         "purchase_approval_limits",

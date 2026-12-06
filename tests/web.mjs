@@ -755,6 +755,48 @@ try {
       path: "docs/design/web-receiving.png",
       fullPage: true,
     });
+    await page.getByText("Manage warehouses", { exact: true }).click();
+    await fill("Warehouse code", "YARD");
+    await fill("Warehouse name", "Site yard");
+    await fill("Physical location", "South gate");
+    await button("Save warehouse").click();
+    await page.getByText("Warehouse YARD revision 1 saved.").waitFor();
+    await button("Stock").click();
+    await choose("Movement type", "Transfer to warehouse");
+    await choose("Source lot", "GATE · CEM-53 · LOT-01 · 6.750 bag");
+    await choose("Destination warehouse", "YARD · Site yard");
+    await fill("Dispatch quantity", "2.5");
+    await fill("Dispatch reference", "Transfer slip T-14");
+    await button("Post movement").click();
+    await page.getByText("Stock movement 1 posted.").waitFor();
+    await choose("Movement type", "Issue to work package");
+    await choose("Source lot", "YARD · CEM-53 · LOT-01 · 2.500 bag");
+    await choose("Receiving work package", "Substructure");
+    await fill("Dispatch quantity", "0.625");
+    await fill("Dispatch reference", "Issue slip I-09");
+    await button("Post movement").click();
+    await page.getByText("Stock movement 2 posted.").waitFor();
+    await page.reload();
+    await button("Stock").click();
+    const lotBalances = page.getByRole("table", {
+      name: "Warehouse lot balances",
+    });
+    await lotBalances
+      .getByRole("row")
+      .filter({ hasText: "YARD" })
+      .getByText("1.875 bag")
+      .waitFor();
+    await lotBalances
+      .getByRole("row")
+      .filter({ hasText: "GATE" })
+      .getByText("4.250 bag")
+      .waitFor();
+    await page.getByText("Transfer slip T-14", { exact: true }).waitFor();
+    await page.getByText("Issue slip I-09", { exact: true }).waitFor();
+    await page.screenshot({
+      path: "docs/design/web-stock-dispatches.png",
+      fullPage: true,
+    });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

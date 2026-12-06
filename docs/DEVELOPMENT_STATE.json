@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Issue stock to a project work package and transfer a lot between warehouses. Verify available quantities, paired movements, project authorization, audit and safe concurrent retries.",
+  "currentTask": "Record installed and wasted quantities against a specific work-package issue. Preserve batch provenance and unaccounted quantities, with concurrency, authorization, audit and browser verification.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "27 integration and outbox tests passed. Edge and Android API 36 verified receiving and partial delivery balances. The emulator recovered a saved draft offline and synchronized once after retry.",
+  "lastSuccessfulTestExecution": "28 integration and outbox tests passed. Full Edge regression issued stock and transferred a lot, with exact resulting balances confirmed after reload. Android offline receiving and private Firebase Storage were verified in the preceding checkpoint.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-020 applied locally and twice in a fresh integration database. Cold restoration verified 52 tables, 65 evidence files, 13 quotation revisions, 4 currency commitments, 4 order lines and 2 stock lots.",
-  "web": "Optimized Next build and full Edge regression passed, including receiving, historical delivery quantities, stock and reload.",
+  "migrationStatus": "001-021 applied locally and twice in a fresh integration database. Last cold restoration at 020 verified 52 tables, 65 evidence files, four purchase-order lines and two lot balances.",
+  "web": "Optimized Next build and full Edge regression passed, including partial receipt, warehouse transfer, release to a work package, stock and reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -49,7 +49,10 @@
       "F04",
       "F07",
       "G02",
-      "G04"
+      "G04",
+      "G03",
+      "G05",
+      "G06"
     ],
     "In progress": [
       "A02",
@@ -102,7 +105,6 @@
       "F05",
       "F06",
       "M03",
-      "G03",
       "G10"
     ],
     "Implemented": [],
@@ -149,7 +151,9 @@
     "G02": "docs/TEST_EVIDENCE.md",
     "G03": "docs/TEST_EVIDENCE.md",
     "G04": "docs/TEST_EVIDENCE.md",
-    "G10": "docs/TEST_EVIDENCE.md"
+    "G10": "docs/TEST_EVIDENCE.md",
+    "G05": "docs/TEST_EVIDENCE.md",
+    "G06": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -254,8 +258,13 @@
     },
     {
       "id": "stock-dispatches",
-      "status": "actionable",
+      "status": "verified",
       "action": "Issue stock to a project work package and transfer a lot between warehouses. Verify available quantities, paired movements, project authorization, audit and safe concurrent retries."
+    },
+    {
+      "status": "actionable",
+      "action": "Record installed and wasted quantities against a specific work-package issue. Preserve batch provenance and unaccounted quantities, with concurrency, authorization, audit and browser verification.",
+      "id": "package-material-use"
     }
   ],
   "completedRequirements": [
@@ -280,7 +289,10 @@
     "F07",
     "G01",
     "G02",
+    "G03",
     "G04",
+    "G05",
+    "G06",
     "H01",
     "H03",
     "H04",
@@ -354,9 +366,6 @@
     "F06",
     "F08",
     "F09",
-    "G03",
-    "G05",
-    "G06",
     "G07",
     "G08",
     "G09",
@@ -470,7 +479,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "f761fece1a0eb0d991f9055f4030cb15f5cf69f8"
+    "parentAtRender": "50917b5c8feaff7f8b71cb9e1bdb29951eef9471"
   },
-  "nextExecutableAction": "Issue stock to a project work package and transfer a lot between warehouses. Verify available quantities, paired movements, project authorization, audit and safe concurrent retries."
+  "nextExecutableAction": "Record installed and wasted quantities against a specific work-package issue. Preserve batch provenance and unaccounted quantities, with concurrency, authorization, audit and browser verification."
 }

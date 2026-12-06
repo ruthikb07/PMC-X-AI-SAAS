@@ -9,6 +9,7 @@ import {
 import Drawings from "./drawings";
 import Boq from "./boq";
 import Receiving from "./receiving";
+import StockDispatches from "./stock-dispatches";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
 import ProjectDirectory from "./contractors";
@@ -137,6 +138,7 @@ const tabs = [
   "Measurements",
   "Materials",
   "Receiving",
+  "Stock",
   "Requisitions",
 ] as const;
 type Tab = (typeof tabs)[number];
@@ -576,6 +578,13 @@ export default function Home() {
           )}
           {data && tab === "Receiving" && (
             <Receiving key={project} project={project} request={request} />
+          )}
+          {data && tab === "Stock" && (
+            <StockDispatches
+              key={project}
+              project={project}
+              request={request}
+            />
           )}
           {data && tab === "Materials" && (
             <Materials

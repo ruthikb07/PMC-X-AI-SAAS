@@ -80,10 +80,10 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | F09 | Procurement | Purchase reconciliation | 5 | Not started | Pending implementation |
 | G01 | Inventory | Material master | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G02 | Inventory | Warehouses | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| G03 | Inventory | Stock balances | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| G03 | Inventory | Stock balances | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G04 | Inventory | Material receipts | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| G05 | Inventory | Material issues | 5 | Not started | Pending implementation |
-| G06 | Inventory | Stock transfers | 5 | Not started | Pending implementation |
+| G05 | Inventory | Material issues | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| G06 | Inventory | Stock transfers | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G07 | Inventory | Material consumption | 5 | Not started | Pending implementation |
 | G08 | Inventory | Wastage | 5 | Not started | Pending implementation |
 | G09 | Inventory | Stock reconciliation | 5 | Not started | Pending implementation |
