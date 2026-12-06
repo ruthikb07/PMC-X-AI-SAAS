@@ -66,3 +66,4 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Warehouse reorder alert](web-reorder-alerts.png) shows current on-hand quantity, minimum, target, suggested quantity and the reason recorded by the manager who configured the level.
 
 [Matched supplier invoice](web-supplier-invoice.png) shows the submitted and calculated totals, unit rates, lot allocation, original private document, author and independent reviewer.
+[Purchase reconciliation](web-purchase-reconciliation.png) shows the commitment, matched invoice, accepted quantities and remaining value against the issued order.

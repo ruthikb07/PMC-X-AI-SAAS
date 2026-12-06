@@ -153,8 +153,29 @@ async function snapshot(connection, files) {
           )
         ).rows
       : [];
+    const hasReconciliation = (
+      await pool.query(
+        "SELECT to_regclass('public.purchase_reconciliation') IS NOT NULL AS present",
+      )
+    ).rows[0].present;
+    const orderReconciliation = hasReconciliation
+      ? (
+          await pool.query(
+            "SELECT * FROM purchase_reconciliation ORDER BY project_id,order_id",
+          )
+        ).rows
+      : [];
+    const lineReconciliation = hasReconciliation
+      ? (
+          await pool.query(
+            "SELECT * FROM purchase_line_reconciliation ORDER BY project_id,order_id,material_id",
+          )
+        ).rows
+      : [];
     return {
       dir,
+      orderReconciliation,
+      lineReconciliation,
       invoiceChecks,
       receiptCapacity,
       digests,
@@ -209,6 +230,8 @@ try {
   assert.deepEqual(after.reorderLevels, before.reorderLevels);
   assert.deepEqual(after.invoiceChecks, before.invoiceChecks);
   assert.deepEqual(after.receiptCapacity, before.receiptCapacity);
+  assert.deepEqual(after.orderReconciliation, before.orderReconciliation);
+  assert.deepEqual(after.lineReconciliation, before.lineReconciliation);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -227,6 +250,8 @@ try {
       verifiedReorderLevels: after.reorderLevels.length,
       verifiedInvoices: after.invoiceChecks.length,
       verifiedInvoiceLotBalances: after.receiptCapacity.length,
+      verifiedReconciledOrders: after.orderReconciliation.length,
+      verifiedReconciledLines: after.lineReconciliation.length,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,

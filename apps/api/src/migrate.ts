@@ -40,6 +40,7 @@ try {
     "025_batch_history.sql",
     "026_warehouse_reorder_levels.sql",
     "027_supplier_invoices.sql",
+    "028_purchase_reconciliation.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

@@ -77,7 +77,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | F06 | Procurement | Delivery schedules | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F07 | Procurement | Goods receipts | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F08 | Procurement | Supplier invoices | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| F09 | Procurement | Purchase reconciliation | 5 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| F09 | Procurement | Purchase reconciliation | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G01 | Inventory | Material master | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G02 | Inventory | Warehouses | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | G03 | Inventory | Stock balances | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

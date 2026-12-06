@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Reconcile issued purchase orders by material and currency. Show committed, accepted, matched and still unbilled quantities and amounts, preserve invoice-level drilldown, and test cumulative rounding across partial invoices.",
+  "currentTask": "Schedule split deliveries against each issued purchase order line, retain dated revisions and reasons, and compare due quantities to accepted receipts in the receiving register.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "34 integration and offline-queue tests passed. Full Edge regression passed including private original invoice upload, exact byte readback, independent match and remaining lot capacity. After restore the Firebase Storage authorization and exact byte test passed 1/1 and the local web health check returned ready.",
+  "lastSuccessfulTestExecution": "35 database, API and outbox tests passed, including the one-cent cumulative ceiling. Edge verified the open commitment, accepted unbilled goods and original invoice link after an independent match.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–027 applied locally and tested against a fresh database with an idempotent migration rerun. Cold restoration matched all 63 tables, 106 evidence objects, one matched invoice and 12 receipt lot capacities.",
-  "web": "Optimized Next build and full Edge regression passed for supplier invoice capture and independent matching.",
+  "migrationStatus": "001–028 applied to the local project database and verified on a new database with an idempotent rerun. The cold restore matched 63 tables, 112 referenced evidence objects, 15 reconciled orders and 15 material lines.",
+  "web": "Optimized Next build and full Edge regression passed with per-order values, line quantities and original invoice drilldown.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch.",
   "ios": "Hermes export passed with field batch lookup. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -59,7 +59,8 @@
       "G09",
       "G10",
       "G11",
-      "F08"
+      "F08",
+      "F09"
     ],
     "In progress": [
       "A02",
@@ -111,8 +112,7 @@
       "E13",
       "F05",
       "F06",
-      "M03",
-      "F09"
+      "M03"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -313,7 +313,12 @@
     {
       "id": "purchase-reconciliation",
       "action": "Reconcile issued purchase orders by material and currency. Show committed, accepted, matched and still unbilled quantities and amounts, preserve invoice-level drilldown, and test cumulative rounding across partial invoices.",
-      "status": "actionable"
+      "status": "verified"
+    },
+    {
+      "status": "actionable",
+      "id": "purchase-delivery-schedules",
+      "action": "Schedule split deliveries against each issued purchase order line, retain dated revisions and reasons, and compare due quantities to accepted receipts in the receiving register."
     }
   ],
   "completedRequirements": [
@@ -337,6 +342,7 @@
     "F04",
     "F07",
     "F08",
+    "F09",
     "G01",
     "G02",
     "G03",
@@ -420,7 +426,6 @@
     "E16",
     "F05",
     "F06",
-    "F09",
     "H02",
     "H06",
     "H07",
@@ -529,7 +534,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "2dbd58dd1156250868266d0e78e4a02b27b3fb75"
+    "parentAtRender": "8945581956dec6259fdb5cd8863bc39399c54550"
   },
-  "nextExecutableAction": "Reconcile issued purchase orders by material and currency. Show committed, accepted, matched and still unbilled quantities and amounts, preserve invoice-level drilldown, and test cumulative rounding across partial invoices."
+  "nextExecutableAction": "Schedule split deliveries against each issued purchase order line, retain dated revisions and reasons, and compare due quantities to accepted receipts in the receiving register."
 }

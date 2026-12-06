@@ -1053,6 +1053,33 @@ try {
       .getByRole("heading", { name: "CS-INV-52 · Revision 1 · matched" })
       .locator("..")
       .screenshot({ path: "docs/design/web-supplier-invoice.png" });
+    await page
+      .getByText("Reconcile PO-1 · Coastal Supply · INR", { exact: true })
+      .click();
+    await page
+      .getByText(
+        "Committed 6047.75 · Matched invoices 747.81 · Open commitment 5299.94",
+        { exact: true },
+      )
+      .waitFor();
+    await page
+      .getByText(
+        "Accepted goods at order rates 2019.09 · Accepted and unbilled goods 1271.28",
+        { exact: true },
+      )
+      .waitFor();
+    const reconcile = page.getByRole("table", {
+      name: "PO-1 quantity reconciliation",
+    });
+    await reconcile.getByText("4.250", { exact: true }).waitFor();
+    await reconcile
+      .locator("../..")
+      .screenshot({ path: "docs/design/web-purchase-reconciliation.png" });
+    const invoiceLink = page.getByRole("link", {
+      name: "CS-INV-52 · Revision 1 · matched · INR 747.81",
+    });
+    await invoiceLink.click();
+    assert.ok(page.url().includes("#invoice-"));
     await button("Stock").click();
     await choose("Movement type", "Transfer to warehouse");
     await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");

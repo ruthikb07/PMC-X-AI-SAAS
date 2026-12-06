@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "27",
+          "28",
         );
       },
     );
@@ -1354,6 +1354,88 @@ test(
             assert.equal(line.remaining, "0.000");
             assert.equal(line.accepted, "2.000");
             assert.equal(line.rejected, "0.200");
+            await receiptTests.test(
+              "order reconciliation preserves signed rounding and prevents cumulative line overbilling",
+              async () => {
+                const url = site + "/supplier-invoices",
+                  register = await call(url, a.token),
+                  order = register.reconciliation.find(
+                    (o: { order_id: string }) => o.order_id === last.id,
+                  ),
+                  reconciled = register.reconciledLines.find(
+                    (l: { order_id: string }) => l.order_id === last.id,
+                  );
+                assert.equal(order.committed_total, "9.60");
+                assert.equal(order.matched_total, "2.48");
+                assert.equal(order.open_commitment, "7.12");
+                assert.equal(order.accepted_goods, "4.25");
+                assert.equal(order.unbilled_goods, "2.98");
+                assert.equal(reconciled.matched_quantity, "0.600");
+                assert.equal(reconciled.unbilled_quantity, "1.400");
+                assert.equal(reconciled.rejected, "0.200");
+                const lots = register.receipts.filter(
+                  (r: { order_id: string }) => r.order_id === last.id,
+                );
+                const entry = {
+                  operation: randomUUID(),
+                  expectedRevision: 0,
+                  order: last.id,
+                  reference: "INV-FINAL",
+                  issuedOn: date,
+                  currency: "INR",
+                  tax: "0",
+                  freight: "0",
+                  statedTotal: "2.98",
+                  document: doc.id,
+                  documentRevision: 1,
+                  lines: [
+                    {
+                      material: material.id,
+                      quantity: "1.400",
+                      rate: "2.1250",
+                      allocations: lots.map(
+                        (r: {
+                          receipt_id: string;
+                          batch: string;
+                          available: string;
+                        }) => ({
+                          receipt: r.receipt_id,
+                          batch: r.batch,
+                          quantity: r.available,
+                        }),
+                      ),
+                    },
+                  ],
+                };
+                const saved = await call(url, a.token, entry);
+                const snapshot = await call(url, b.token);
+                const captured = snapshot.invoices.find(
+                  (i: { id: string }) => i.id === saved.id,
+                );
+                assert.equal(captured.lines[0].excess_goods, "0.01");
+                assert.equal(captured.lines[0].unallocated, "0.000");
+                assert.equal(captured.receipt_shortage, false);
+                await call(
+                  url + "/" + saved.id + "/review",
+                  b.token,
+                  { decision: "matched", reason: "Check whole order ceiling" },
+                  409,
+                );
+                await assert.rejects(
+                  db.query(
+                    "INSERT INTO supplier_invoice_reviews(project_id,invoice_id,decision,reason,reviewer) VALUES($1,$2,'matched','Check direct guard',$3)",
+                    [project, saved.id, b.id],
+                  ),
+                  /exceed an issued purchase line/,
+                );
+                const unchanged = (
+                  await call(url, b.token)
+                ).reconciliation.find(
+                  (o: { order_id: string }) => o.order_id === last.id,
+                );
+                assert.deepEqual(unchanged, order);
+              },
+            );
             assert.deepEqual(
               end.stock.map(
                 (s: {

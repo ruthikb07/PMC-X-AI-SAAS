@@ -81,6 +81,7 @@ export class SupplierInvoicesController {
           `SELECT c.id,c.order_id,p.number,c.reference,c.revision,c.issued_on::text,c.currency,c.order_currency,c.tax,c.freight,c.stated_total,c.calculated_total,c.total_difference,c.excess_tax,c.excess_freight,c.line_variance,c.receipt_shortage,
     c.document_id,c.document_revision,d.name document_name,c.author=$2 own,author.name author,reviewer.name reviewer,r.reason,coalesce(r.decision,'submitted') status,
     (SELECT json_agg(json_build_object('code',m.code,'quantity',l.quantity::text,'rate',l.rate::text,'amount',l.amount::text,'order_rate',l.order_rate::text,'unallocated',l.unallocated::text,
+    'excess_goods',(SELECT excess::text FROM invoice_goods_overage WHERE invoice_id=c.id AND material_id=l.material_id),
     'allocations',(SELECT coalesce(json_agg(json_build_object('number',g.number,'batch',a.batch,'quantity',a.quantity::text) ORDER BY g.number,a.batch),'[]') FROM supplier_invoice_allocations a JOIN goods_receipts g ON g.id=a.receipt_id WHERE a.invoice_id=c.id AND a.material_id=l.material_id)) ORDER BY m.code)
     FROM invoice_line_comparison l JOIN materials m ON m.id=l.material_id WHERE l.invoice_id=c.id) lines
     FROM invoice_comparison c JOIN purchase_orders p ON p.id=c.order_id JOIN documents d ON d.id=c.document_id JOIN "user" author ON author.id=c.author
@@ -88,7 +89,19 @@ export class SupplierInvoicesController {
           [p, u.id],
         )
       ).rows;
-      return { orders, receipts, invoices };
+      const reconciliation = (
+        await db.query(
+          "SELECT * FROM purchase_reconciliation WHERE project_id=$1 ORDER BY number DESC",
+          [p],
+        )
+      ).rows;
+      const reconciledLines = (
+        await db.query(
+          "SELECT * FROM purchase_line_reconciliation WHERE project_id=$1 ORDER BY number DESC,code",
+          [p],
+        )
+      ).rows;
+      return { orders, receipts, invoices, reconciliation, reconciledLines };
     });
   }
   @Post() async capture(
@@ -187,7 +200,8 @@ export class SupplierInvoicesController {
       await db.query(lock, [p]);
       const invoice = (
         await db.query(
-          `SELECT c.revision,c.author,c.currency=c.order_currency AND c.total_difference=0 AND c.excess_tax=0 AND c.excess_freight=0 AND NOT c.line_variance AND NOT c.receipt_shortage eligible,
+          `SELECT c.revision,c.author,c.currency=c.order_currency AND c.total_difference=0 AND c.excess_tax=0 AND c.excess_freight=0 AND NOT c.line_variance AND NOT c.receipt_shortage
+          AND NOT EXISTS(SELECT 1 FROM invoice_goods_overage WHERE invoice_id=c.id AND excess>0) eligible,
     r.reviewer,r.decision,r.reason FROM invoice_comparison c LEFT JOIN supplier_invoice_reviews r ON r.invoice_id=c.id WHERE c.project_id=$1 AND c.id=$2`,
           [p, id],
         )

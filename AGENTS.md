@@ -243,3 +243,7 @@ Managers can revise reorder levels by warehouse and material. The dashboard and 
 
 ### 2026-12-06 · Supplier invoice matching
 Migration 027, web and API support independent three-way matching against issued purchase terms and accepted receipt batches. Invoice capture preserves the private original and quantities, rates and charges. Concurrent claims and returned revisions are covered in the [test evidence](docs/TEST_EVIDENCE.md). Next, reconcile the order-level commitment, accepted value, matched invoices and open balances.
+
+### Migration 028 · Purchase reconciliation
+
+The supplier invoice register now separates issued order values, accepted deliveries, independently matched invoices and unbilled quantities. The database and API passed 35 tests including a one-cent cumulative overbilling case. See [test evidence](docs/TEST_EVIDENCE.md) for the latest verification.

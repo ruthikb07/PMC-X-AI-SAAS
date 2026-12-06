@@ -55,10 +55,49 @@ type Invoice = {
     amount: string;
     order_rate: string;
     unallocated: string;
+    excess_goods: string;
     allocations: { number: number; batch: string; quantity: string }[];
   }[];
 };
-type Register = { orders: Order[]; receipts: Lot[]; invoices: Invoice[] };
+type Reconciliation = {
+  order_id: string;
+  number: number;
+  supplier: string;
+  currency: string;
+  committed_total: string;
+  committed_goods: string;
+  committed_freight: string;
+  committed_tax: string;
+  accepted_goods: string;
+  unbilled_goods: string;
+  matched_total: string;
+  matched_freight: string;
+  matched_tax: string;
+  open_commitment: string;
+  rounding_difference: string;
+};
+type ReconciledLine = {
+  order_id: string;
+  material_id: string;
+  code: string;
+  unit: string;
+  ordered: string;
+  accepted: string;
+  rejected: string;
+  remaining: string;
+  matched_quantity: string;
+  unbilled_quantity: string;
+  rate: string;
+  matched_goods: string;
+  rounding_difference: string;
+};
+type Register = {
+  orders: Order[];
+  receipts: Lot[];
+  invoices: Invoice[];
+  reconciliation: Reconciliation[];
+  reconciledLines: ReconciledLine[];
+};
 const lotKey = (r: Lot) => [r.receipt_id, r.material_id, r.batch].join("/");
 export default function SupplierInvoices({
   project,
@@ -308,10 +347,88 @@ export default function SupplierInvoices({
               </fieldset>
             </form>
           )}
+          <h3>Purchase reconciliation</h3>
+          {!data.reconciliation.length && <p>No issued orders to reconcile.</p>}
+          {data.reconciliation.map((r) => (
+            <details key={r.order_id}>
+              <summary>
+                Reconcile PO-{r.number} · {r.supplier} · {r.currency}
+              </summary>
+              <p>
+                Committed {r.committed_total} · Matched invoices{" "}
+                {r.matched_total} · Open commitment {r.open_commitment}
+              </p>
+              <p>
+                Accepted goods at order rates {r.accepted_goods} · Accepted and
+                unbilled goods {r.unbilled_goods}
+              </p>
+              <p>
+                Goods commitment {r.committed_goods} · Freight matched{" "}
+                {r.matched_freight} of {r.committed_freight} · Tax matched{" "}
+                {r.matched_tax} of {r.committed_tax}
+              </p>
+              <div className="boq-ledger">
+                <table
+                  aria-label={"PO-" + r.number + " quantity reconciliation"}
+                >
+                  <thead>
+                    <tr>
+                      {[
+                        "Material",
+                        "Ordered",
+                        "Accepted",
+                        "Rejected",
+                        "Awaiting delivery",
+                        "Invoice matched",
+                        "Accepted unbilled",
+                        "Matched goods value",
+                        "Rounding difference",
+                      ].map((label) => (
+                        <th key={label}>{label}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.reconciledLines
+                      .filter((l) => l.order_id === r.order_id)
+                      .map((l) => (
+                        <tr key={l.material_id}>
+                          <th scope="row">
+                            {l.code} · {l.unit}
+                          </th>
+                          {[
+                            l.ordered,
+                            l.accepted,
+                            l.rejected,
+                            l.remaining,
+                            l.matched_quantity,
+                            l.unbilled_quantity,
+                            l.matched_goods,
+                            l.rounding_difference,
+                          ].map((v, k) => (
+                            <td key={k}>{v}</td>
+                          ))}
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+              {data.invoices
+                .filter((i) => i.order_id === r.order_id)
+                .map((i) => (
+                  <p key={i.id}>
+                    <a href={"#invoice-" + i.id}>
+                      {i.reference} · Revision {i.revision} · {i.status} ·{" "}
+                      {i.currency} {i.stated_total}
+                    </a>
+                  </p>
+                ))}
+            </details>
+          ))}
           <h3>Invoice register</h3>
           {!data.invoices.length && <p>No supplier invoices recorded.</p>}
           {data.invoices.map((i) => (
-            <article key={i.id}>
+            <article key={i.id} id={"invoice-" + i.id}>
               <h4>
                 {i.reference} · Revision {i.revision} · {i.status}
               </h4>
@@ -333,6 +450,12 @@ export default function SupplierInvoices({
                     {l.quantity} × {l.rate} = {l.amount} · Order rate{" "}
                     {l.order_rate} · Unallocated {l.unallocated}
                   </p>
+                  {Number(l.excess_goods) > 0 && (
+                    <p>
+                      Above issued line value by {i.order_currency}{" "}
+                      {l.excess_goods}.
+                    </p>
+                  )}
                   {l.allocations.map((a) => (
                     <span key={a.number + "/" + a.batch}>
                       GRN-{a.number} · {a.batch} · {a.quantity} allocated{" "}

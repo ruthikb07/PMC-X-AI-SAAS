@@ -114,3 +114,7 @@ Added manager-controlled minimum and target quantities by warehouse and material
 ### Migration 027 · Supplier invoice matching
 
 Added manager intake of private invoice images, immutable supplier invoice revisions, per-material rates and receipt lot allocations. A second manager can return a discrepancy or match a submission. Concurrent matches share a project lock and recheck available receipt balances. Each submitted document revision, invoice and review is auditable.
+
+### Migration 028 · Purchase order reconciliation
+
+Implemented manager order and material comparisons with links to the source invoices. Per-line ceilings protect the commitment across partially invoiced deliveries. See the [test evidence](TEST_EVIDENCE.md) for the database and API checks.
