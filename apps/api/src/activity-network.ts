@@ -2,6 +2,8 @@ import {
   BadRequestException,
   Body,
   ConflictException,
+  ForbiddenException,
+  NotFoundException,
   Controller,
   Get,
   Param,
@@ -53,10 +55,171 @@ async function snapshot(db: PoolClient, p: string) {
     )
   ).rows;
   const network = calculateNetwork(activities, calendars);
-  return { activities, calendars, ...network };
+  const networkHash = createHash("sha256")
+    .update(
+      JSON.stringify({
+        revisions: activities.map((a) => [a.code, a.revision]),
+        dates: network.dates,
+      }),
+    )
+    .digest("hex");
+  return { activities, calendars, ...network, networkHash };
+}
+const baselineRequest = z.strictObject({
+  operation: z.uuid(),
+  name: z.string().trim().min(1).max(140),
+  reason: z.string().trim().min(1).max(600),
+  networkHash: z.string().regex(/^[a-f0-9]{64}$/),
+});
+const baselineDecision = z.strictObject({
+  operation: z.uuid(),
+  version: z.int().positive().max(2147483647),
+  decision: z.enum(["approved", "returned"]),
+  reason: z.string().trim().min(1).max(600),
+});
+async function lockNetwork(db: PoolClient, p: string) {
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,31))",
+    [p],
+  );
 }
 @Controller("v1/projects/:p/activity-network")
 export class ActivityNetworkController {
+  @Post("baselines")
+  async submitBaseline(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const u = await identity(req),
+      v = baselineRequest.parse(raw);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id, true);
+      await lockNetwork(db, p);
+      const previous = (
+        await db.query(
+          "SELECT version,name,reason,network_hash FROM schedule_baselines WHERE project_id=$1 AND actor=$2 AND operation=$3",
+          [p, u.id, v.operation],
+        )
+      ).rows[0];
+      if (previous) {
+        if (
+          previous.network_hash !== v.networkHash ||
+          previous.name !== v.name ||
+          previous.reason !== v.reason
+        )
+          throw new ConflictException(
+            "Baseline retry differs from the original submission.",
+          );
+        return { version: previous.version };
+      }
+      const graph = await snapshot(db, p);
+      if (!graph.finish)
+        throw new BadRequestException("Schedule an activity first.");
+      if (graph.networkHash !== v.networkHash)
+        throw new ConflictException(
+          "Schedule changed. Refresh before submitting a baseline.",
+        );
+      const duplicate = await db.query(
+        `SELECT 1 FROM schedule_baselines b LEFT JOIN schedule_baseline_reviews r USING(project_id,version)
+        WHERE b.project_id=$1 AND b.network_hash=$2 AND r.decision IS DISTINCT FROM 'returned'`,
+        [p, graph.networkHash],
+      );
+      if (duplicate.rowCount)
+        throw new ConflictException(
+          "This schedule already has a pending or approved baseline.",
+        );
+      const dates = new Map(graph.dates.map((d) => [d.code, d]));
+      const frozen = graph.activities.map((a) => ({
+        ...a,
+        ...dates.get(a.code),
+      }));
+      const { version } = (
+        await db.query(
+          `INSERT INTO schedule_baselines(project_id,version,name,reason,actor,operation,network_hash,finish,activities)
+        SELECT $1,coalesce(max(version),0)+1,$2,$3,$4,$5,$6,$7,$8 FROM schedule_baselines WHERE project_id=$1 RETURNING version`,
+          [
+            p,
+            v.name,
+            v.reason,
+            u.id,
+            v.operation,
+            graph.networkHash,
+            graph.finish,
+            JSON.stringify(frozen),
+          ],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        u.id,
+        "planning.baseline.submitted",
+        v.operation,
+        version,
+      );
+      return { version };
+    });
+  }
+  @Post("baselines/reviews")
+  async reviewBaseline(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const u = await identity(req),
+      v = baselineDecision.parse(raw);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id, true);
+      await lockNetwork(db, p);
+      const baseline = (
+        await db.query(
+          `SELECT b.actor,b.network_hash,r.actor reviewer,r.operation,r.reason,r.decision
+        FROM schedule_baselines b LEFT JOIN schedule_baseline_reviews r USING(project_id,version)
+        WHERE b.project_id=$1 AND b.version=$2`,
+          [p, v.version],
+        )
+      ).rows[0];
+      if (!baseline) throw new NotFoundException("Baseline unavailable.");
+      if (baseline.actor === u.id)
+        throw new ForbiddenException(
+          "Another project manager must review this baseline.",
+        );
+      if (baseline.decision) {
+        if (
+          baseline.reviewer !== u.id ||
+          baseline.operation !== v.operation ||
+          baseline.decision !== v.decision ||
+          baseline.reason !== v.reason
+        )
+          throw new ConflictException("This baseline was already reviewed.");
+        return { version: v.version, decision: v.decision };
+      }
+      if (
+        v.decision === "approved" &&
+        (await snapshot(db, p)).networkHash !== baseline.network_hash
+      )
+        throw new ConflictException(
+          "Schedule changed. Return this baseline and submit the current plan.",
+        );
+      await db.query(
+        `INSERT INTO schedule_baseline_reviews(project_id,version,submitted_by,actor,operation,decision,reason)
+        VALUES($1,$2,$3,$4,$5,$6,$7)`,
+        [p, v.version, baseline.actor, u.id, v.operation, v.decision, v.reason],
+      );
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        u.id,
+        "planning.baseline." + v.decision,
+        v.operation,
+        v.version,
+      );
+      return { version: v.version, decision: v.decision };
+    });
+  }
   @Get() async network(@Req() req: IncomingMessage, @Param("p") p: string) {
     const u = await identity(req);
     return transaction(async (db) => {
@@ -76,7 +239,24 @@ export class ActivityNetworkController {
           [p],
         )
       ).rows;
-      return { ...graph, tasks, history, manager: ac.role === "manager" };
+      const baselines = (
+        await db.query(
+          `SELECT b.version,b.name,b.reason,b.network_hash,b.finish::text,b.activities,b.recorded_at,u.name author,
+        coalesce(r.decision,'pending') status,r.reason review_reason,r.recorded_at reviewed_at,v.name reviewer,
+        ($2 AND b.actor<>$3 AND r.decision IS NULL) can_review
+        FROM schedule_baselines b JOIN "user" u ON u.id=b.actor
+        LEFT JOIN schedule_baseline_reviews r USING(project_id,version) LEFT JOIN "user" v ON v.id=r.actor
+        WHERE b.project_id=$1 AND ($2 OR r.decision='approved') ORDER BY b.version DESC`,
+          [p, ac.role === "manager", u.id],
+        )
+      ).rows;
+      return {
+        ...graph,
+        tasks,
+        history,
+        baselines,
+        manager: ac.role === "manager",
+      };
     });
   }
   @Post() async save(
@@ -90,9 +270,7 @@ export class ActivityNetworkController {
     const hash = createHash("sha256").update(JSON.stringify(v)).digest("hex");
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,31))", [
-        p,
-      ]);
+      await lockNetwork(db, p);
       const old = (
         await db.query(
           "SELECT code,revision,fingerprint FROM activity_revisions WHERE project_id=$1 AND actor=$2 AND operation=$3",

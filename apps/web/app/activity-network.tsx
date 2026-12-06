@@ -14,6 +14,20 @@ type Activity = ActivityInput & {
   author: string;
 };
 type Data = {
+  networkHash: string;
+  baselines: {
+    version: number;
+    name: string;
+    reason: string;
+    author: string;
+    reviewer: string | null;
+    review_reason: string | null;
+    status: "pending" | "approved" | "returned";
+    can_review: boolean;
+    network_hash: string;
+    finish: string;
+    activities: (Activity & ActivityDates)[];
+  }[];
   activities: Activity[];
   dates: ActivityDates[];
   finish: string | null;
@@ -27,6 +41,223 @@ type Data = {
     time_zone: string;
   }[];
 };
+function variance(planned: string, current: string) {
+  const days = (Date.parse(current) - Date.parse(planned)) / 86400000;
+  return days === 0
+    ? "On plan"
+    : Math.abs(days) +
+        (Math.abs(days) === 1 ? " day" : " days") +
+        (days > 0 ? " later" : " earlier");
+}
+function Baselines({
+  data,
+  busy,
+  save,
+}: {
+  data: Data;
+  busy: boolean;
+  save: (body: Record<string, unknown>, path: string) => void;
+}) {
+  const [version, setVersion] = useState(0);
+  const selected =
+    data.baselines.find((b) => b.version === version) ?? data.baselines[0];
+  const current = new Map(data.dates.map((row) => [row.code, row]));
+  const captured = new Set(selected?.activities.map((a) => a.code));
+  const canSubmit =
+    data.manager &&
+    !data.baselines.some(
+      (b) => b.network_hash === data.networkHash && b.status !== "returned",
+    );
+  return (
+    <section aria-label="Schedule baselines">
+      <h3>Schedule baselines</h3>
+      {canSubmit && (
+        <details>
+          <summary>Submit the current schedule</summary>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const f = new FormData(event.currentTarget);
+              setVersion(0);
+              save(
+                {
+                  name: f.get("name"),
+                  reason: f.get("reason"),
+                  networkHash: data.networkHash,
+                },
+                "/baselines",
+              );
+            }}
+          >
+            <fieldset disabled={busy}>
+              <legend>Request independent review</legend>
+              <label>
+                Baseline name
+                <input name="name" maxLength={140} required />
+              </label>
+              <label>
+                Submission reason
+                <input name="reason" maxLength={600} required />
+              </label>
+              <button>Submit baseline</button>
+            </fieldset>
+          </form>
+        </details>
+      )}
+      {!selected ? (
+        <p>No baseline available.</p>
+      ) : (
+        <>
+          <label>
+            Baseline version
+            <select
+              aria-label="Baseline version"
+              value={selected.version}
+              disabled={busy}
+              onChange={(e) => setVersion(Number(e.target.value))}
+            >
+              {data.baselines.map((b) => (
+                <option key={b.version} value={b.version}>
+                  V{b.version} · {b.name} · {b.status}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            Submitted by {selected.author} · {selected.reason}
+          </p>
+          {selected.reviewer && (
+            <p>
+              Reviewed by {selected.reviewer} · {selected.review_reason}
+            </p>
+          )}
+          {selected.status === "pending" &&
+            selected.network_hash !== data.networkHash && (
+              <p role="alert">
+                The schedule changed after submission. Return this version for
+                revision.
+              </p>
+            )}
+          {selected.status === "pending" && !selected.can_review && (
+            <p>Awaiting review by another project manager.</p>
+          )}
+          <h4>
+            {selected.status === "approved" ? "Approved" : "Submitted"} finish ·{" "}
+            {selected.finish}
+          </h4>
+          <p>
+            Current finish · {data.finish} ·{" "}
+            {variance(selected.finish, data.finish!)} (calendar days)
+          </p>
+          <div className="boq-ledger activity-dates">
+            <table aria-label="Baseline comparison">
+              <thead>
+                <tr>
+                  {[
+                    "Frozen activity",
+                    "Predecessors",
+                    "Start",
+                    "Finish",
+                    "Current start",
+                    "Current finish",
+                    "Finish variance",
+                  ].map((title) => (
+                    <th key={title} scope="col">
+                      {title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {selected.activities.map((a) => {
+                  const now = current.get(a.code);
+                  return (
+                    <tr key={a.code}>
+                      <th scope="row">
+                        {a.code} r{a.revision} · {a.name}
+                        <small>
+                          {a.calendar_code} r{a.calendar_revision} ·{" "}
+                          {a.duration ? a.duration + "d" : "Milestone"}
+                        </small>
+                      </th>
+                      <td>{a.predecessors.join(", ") || "—"}</td>
+                      <td>{a.earlyStart}</td>
+                      <td>{a.earlyFinish}</td>
+                      <td>{now?.earlyStart ?? "—"}</td>
+                      <td>{now?.earlyFinish ?? "—"}</td>
+                      <td>
+                        {now
+                          ? variance(a.earlyFinish, now.earlyFinish)
+                          : "Removed"}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {data.activities
+                  .filter((a) => !captured.has(a.code))
+                  .map((a) => (
+                    <tr key={a.code}>
+                      <th scope="row">
+                        {a.code} · {a.name}
+                      </th>
+                      <td colSpan={3}>Added after submission</td>
+                      <td>{current.get(a.code)?.earlyStart}</td>
+                      <td>{current.get(a.code)?.earlyFinish}</td>
+                      <td>—</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          {selected.can_review && (
+            <form
+              key={selected.version}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const f = new FormData(event.currentTarget);
+                save(
+                  {
+                    version: selected.version,
+                    decision: f.get("decision"),
+                    reason: f.get("reason"),
+                  },
+                  "/baselines/reviews",
+                );
+              }}
+            >
+              <fieldset disabled={busy}>
+                <legend>Review version {selected.version}</legend>
+                <label>
+                  Baseline decision
+                  <select
+                    name="decision"
+                    aria-label="Baseline decision"
+                    required
+                    defaultValue=""
+                  >
+                    <option value="">Choose a decision</option>
+                    <option
+                      value="approved"
+                      disabled={selected.network_hash !== data.networkHash}
+                    >
+                      Approve
+                    </option>
+                    <option value="returned">Return</option>
+                  </select>
+                </label>
+                <label>
+                  Review reason
+                  <input required name="reason" maxLength={600} />
+                </label>
+                <button>Record baseline decision</button>
+              </fieldset>
+            </form>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 function Editor({
   data,
   current,
@@ -182,30 +413,40 @@ export default function ActivityNetwork({
     [sequence, setSequence] = useState(0);
   const live = useRef(false),
     retry = useRef<{ key: string; operation: string } | null>(null);
-  async function load(body?: Record<string, unknown>) {
+  async function load(body?: Record<string, unknown>, path = "") {
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      let saved;
+      let notice = "";
       if (body) {
-        const key = JSON.stringify(body);
+        const key = JSON.stringify([path, body]);
         if (retry.current?.key !== key)
           retry.current = { key, operation: crypto.randomUUID() };
-        saved = await request<{ code: string; revision: number }>(url, {
+        const saved = await request<{
+          code: string;
+          revision: number;
+          version: number;
+          decision?: string;
+        }>(url + path, {
           ...body,
           operation: retry.current.operation,
         });
+        notice = path
+          ? "Baseline V" +
+            saved.version +
+            " " +
+            (saved.decision ?? "submitted") +
+            "."
+          : "Saved " + saved.code + " revision " + saved.revision + ".";
       }
       const result = await request<Data>(url);
       if (live.current) {
         setData(result);
         setSequence((s) => s + 1);
         retry.current = null;
-        if (saved) {
-          setMessage(
-            "Saved " + saved.code + " revision " + saved.revision + ".",
-          );
+        if (notice) {
+          setMessage(notice);
           setEdit("");
         }
       }
@@ -344,6 +585,11 @@ export default function ActivityNetwork({
                   </p>
                 ))}
               </details>
+              <Baselines
+                data={data}
+                busy={busy}
+                save={(body, path) => void load(body, path)}
+              />
             </>
           ) : (
             <p>No activities have been scheduled.</p>

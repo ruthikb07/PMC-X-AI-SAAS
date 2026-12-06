@@ -134,3 +134,7 @@ Managers publish named, revisioned workweeks and dated working or nonworking exc
 ### Migration 031 · Activity planning
 
 Added append-only project activities, task links, calendars pinned by revision, milestone dates, predecessor validation, project export and audit. The web schedule shows the driving relationships alongside early and late dates. The recovery drill now recalculates the network on both copies. [Decision](decisions/003-activity-scheduling.md) and [acceptance](TEST_EVIDENCE.md).
+
+### Migration 032 · Schedule baselines
+
+Stored immutable plan snapshots and independent decisions with audit events and project export. Both approval and activity edits use the same project lock. A reviewer can return an outdated submission for revision. The schedule screen compares the selected version with the latest calculation.

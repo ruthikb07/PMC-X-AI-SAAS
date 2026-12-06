@@ -197,3 +197,9 @@ Project members can GET `/v1/projects/:p/calendars` to read published revisions,
 Project members can GET `/v1/projects/:p/activity-network` for the current activities, calculated dates, finish, calendar revisions, available tasks and revision history. Dates include earlyStart, earlyFinish, lateStart, lateFinish, float in working days, drivesFinish and immediate drivers. An empty schedule returns a null finish.
 
 Managers POST to the same path with operation (UUID), expectedRevision (zero on creation), code, name, task (project task UUID or null), calendar (code), calendarRevision, earliestStart (ISO civil date), duration (0–36500 working days), predecessors (up to 200 distinct project activity codes) and reason. The response identifies the saved code and revision. Changed retries and stale revisions return 409. Cycles, mismatched planning zones and invalid references return 400. See [calendar and milestone conventions](decisions/003-activity-scheduling.md).
+
+### Schedule baselines
+
+The network GET also returns networkHash and baselines. Managers see all versions. Other members see approved versions. Each version includes its fixed activities, computed dates, project finish, author, reviewer, reasons and status.
+
+Managers POST name, reason, operation UUID and the last read networkHash to `/v1/projects/:p/activity-network/baselines`. The server snapshots the current schedule and returns its version. A different manager posts version, decision (`approved` or `returned`), reason and operation UUID to `/v1/projects/:p/activity-network/baselines/reviews`. A changed schedule blocks approval with HTTP 409. The reviewer can return that version. A retry with the same operation and payload returns the original result.

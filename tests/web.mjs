@@ -1245,6 +1245,97 @@ try {
     await network
       .locator("../..")
       .screenshot({ path: "docs/design/web-activity-network.png" });
+    await page
+      .getByText("Submit the current schedule", { exact: true })
+      .click();
+    await fill("Baseline name", "Pier sequence");
+    await fill("Submission reason", "Agreed sequence for March");
+    await button("Submit baseline").click();
+    await page.getByText("Baseline V1 submitted.", { exact: true }).waitFor();
+    assert.equal(await button("Record baseline decision").count(), 0);
+    await reviewer
+      .getByRole("button", { name: "Schedule", exact: true })
+      .click();
+    await reviewer
+      .getByText("Submitted finish · 2027-03-16", { exact: true })
+      .waitFor();
+    await reviewer
+      .getByLabel("Baseline decision", { exact: true })
+      .selectOption("approved");
+    await reviewer
+      .getByLabel("Review reason", { exact: true })
+      .fill("Checked all four activities");
+    await reviewer
+      .getByRole("button", { name: "Record baseline decision" })
+      .click();
+    await reviewer
+      .getByText("Baseline V1 approved.", { exact: true })
+      .waitFor();
+    await button("Refresh schedule").click();
+    await page
+      .getByText("Approved finish · 2027-03-16", { exact: true })
+      .waitFor();
+    await page.getByText("Manage activities", { exact: true }).click();
+    await choose("Activity to edit", "POUR");
+    await fill("Duration in working days", "4");
+    await fill("Activity change reason", "Two extra days on the pier");
+    await button("Save activity revision").click();
+    await page.getByText("Saved POUR revision 2.", { exact: true }).waitFor();
+    await page.reload();
+    await button("Schedule").click();
+    const scheduleComparison = page.getByRole("region", {
+      name: "Schedule baselines",
+    });
+    await scheduleComparison
+      .getByText("Reviewed by Ravi Kumar · Checked all four activities", {
+        exact: true,
+      })
+      .waitFor();
+    await scheduleComparison
+      .getByText("Current finish · 2027-03-18 · 2 days later (calendar days)", {
+        exact: true,
+      })
+      .waitFor();
+    const gate = scheduleComparison
+      .getByRole("row")
+      .filter({ hasText: "GATE r1" });
+    assert.deepEqual(await gate.locator("td").allTextContents(), [
+      "CHECK, POUR",
+      "2027-03-16",
+      "2027-03-16",
+      "2027-03-18",
+      "2027-03-18",
+      "2 days later",
+    ]);
+    await scheduleComparison.screenshot({
+      path: "docs/design/web-schedule-baseline.png",
+    });
+    await page
+      .getByText("Submit the current schedule", { exact: true })
+      .click();
+    await fill("Baseline name", "Extended pier sequence");
+    await fill("Submission reason", "Replace the two-day placement duration");
+    await button("Submit baseline").click();
+    await page.getByText("Baseline V2 submitted.", { exact: true }).waitFor();
+    await reviewer.getByRole("button", { name: "Refresh schedule" }).click();
+    await reviewer.getByText("Submitted finish · 2027-03-18").waitFor();
+    await reviewer.getByLabel("Baseline decision").selectOption("approved");
+    await reviewer.getByLabel("Review reason").fill("Checked revised duration");
+    await reviewer
+      .getByRole("button", { name: "Record baseline decision" })
+      .click();
+    await reviewer
+      .getByText("Baseline V2 approved.", { exact: true })
+      .waitFor();
+    await button("Refresh schedule").click();
+    await scheduleComparison
+      .getByText("Approved finish · 2027-03-18")
+      .waitFor();
+    await choose("Baseline version", "V1 · Pier sequence · approved");
+    await scheduleComparison
+      .getByText("Approved finish · 2027-03-16")
+      .waitFor();
+    await gate.getByText("2 days later", { exact: true }).waitFor();
     await button("Stock").click();
     await choose("Movement type", "Transfer to warehouse");
     await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");

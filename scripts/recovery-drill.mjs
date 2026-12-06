@@ -297,6 +297,9 @@ try {
       verifiedCalendarExceptions: after.calendarExceptions.length,
       verifiedActivityNetworks: after.networks.length,
       verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
+      verifiedBaselineSnapshots: after.digests.schedule_baselines?.count ?? 0,
+      verifiedBaselineReviews:
+        after.digests.schedule_baseline_reviews?.count ?? 0,
       verifiedCalendarRevisions: after.digests.project_calendars?.count ?? 0,
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,

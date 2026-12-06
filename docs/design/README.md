@@ -74,3 +74,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Working calendar preview](web-project-calendar.png) shows how a Sunday site-access exception affects working days across a daylight-saving transition.
 
 [Activity schedule](web-activity-network.png) displays pinned calendar revisions, linked tasks, each activity's available float and a text label and accent for activities driving the calculated finish.
+
+[Schedule baseline comparison](web-schedule-baseline.png) shows the named reviewer and submitter, the two-day change in the project finish and both milestone dates.

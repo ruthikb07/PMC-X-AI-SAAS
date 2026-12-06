@@ -263,3 +263,7 @@ Managers publish workweeks, project time zones and dated exceptions. The calenda
 ### Migration 031 · Activity schedule
 
 Managers can pin activities and end-of-day milestones to calendar revisions, link tasks and define finish-to-start predecessors. Project members can inspect the dates, float and driving paths. The 42-test suite, Edge workflow, private Firebase check and cold restore passed. Next, preserve independently reviewed schedule baselines and compare the current dates with each approved version. [Evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 032 · Schedule baselines
+
+Managers submit the current activity network for independent review. A revised plan requires fresh approval. The web app compares every approved version with the current plan in calendar days. The 43-test suite, Edge workflow and cold restore passed. The next task is an interactive Gantt view of current and approved dates. [Evidence](docs/TEST_EVIDENCE.md)

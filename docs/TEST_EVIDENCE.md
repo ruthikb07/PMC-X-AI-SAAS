@@ -247,3 +247,12 @@ After restarting the local Firebase emulators, the private storage access test p
 Root and web TypeScript checks, Prettier and the optimized webpack build passed. The initial live server retained old routes and a stale script after rebuilding. An isolated copy on port 3221 passed Edge against the same local database and Storage. After restarting both primary services, `node tests/web.mjs` passed on port 3210 through local Firebase Functions. The [schedule](design/web-activity-network.png) retained its four activities after a rejected cycle and reload. The March 16 milestone followed the concrete activity. Survey faces retained one working day of float.
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 66 tables, 132 evidence objects, four activity revisions and the calculated project network on the isolated restored cluster. After restart, `node --import tsx --test tests/firebase.test.ts` passed 1/1 and health returned ready.
+
+### Schedule baseline review
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 43/43 with migrations 001–032 on a clean database and rerun. Covered concurrent duplicate submissions and reviews, altered retries, project isolation, field visibility, self-review denial, outdated approvals, returns, retained inputs, immutable decisions and audit/export. Root and web type checks, Prettier and the optimized webpack build passed.
+
+`node tests/web.mjs` passed against local Firebase on the primary web port. Two signed-in managers submitted and approved V1. Changing duration from two to four working days moved the finish from March 16 to March 18. A reload retained V1 and the two-day difference. After independent approval of V2, selecting V1 recovered the original dates. [Browser comparison](design/web-schedule-baseline.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 68 tables, 143 evidence objects, three recalculated networks, 13 activity revisions and both baseline records with their two decisions.
+After restart, the primary web health check returned ready and `node --import tsx --test tests/firebase.test.ts` passed 1/1.

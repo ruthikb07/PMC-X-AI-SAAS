@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "31",
+          "32",
         );
       },
     );
@@ -2894,6 +2894,138 @@ test(
         assert.match(
           await responses.find((r) => r.status === 400)!.text(),
           /cycle/,
+        );
+      },
+    );
+    await t.test(
+      "schedule baselines require independent review of an unchanged plan and preserve approved dates",
+      async () => {
+        const reviewer = await account("planning-reviewer");
+        const invite = await call(base + "/invitations", a.token, {
+          email: reviewer.email,
+          role: "manager",
+        });
+        await call("/v1/join", reviewer.token, { code: invite.code });
+        const url = base + "/activity-network",
+          submit = url + "/baselines",
+          reviews = submit + "/reviews";
+        const graph = await call(url, a.token);
+        const proposal = {
+          operation: randomUUID(),
+          name: "Initial site sequence",
+          reason: "Planned start",
+          networkHash: graph.networkHash,
+        };
+        await call(submit, c.token, proposal, 404);
+        await call(submit, b.token, proposal, 403);
+        const [first, replay] = await Promise.all([
+          call(submit, a.token, proposal),
+          call(submit, a.token, proposal),
+        ]);
+        assert.deepEqual(first, { version: 1 });
+        assert.deepEqual(first, replay);
+        await call(submit, a.token, { ...proposal, name: "changed" }, 409);
+        await call(
+          submit,
+          a.token,
+          { ...proposal, operation: randomUUID() },
+          409,
+        );
+        assert.deepEqual((await call(url, b.token)).baselines, []);
+        const decision = {
+          version: 1,
+          operation: randomUUID(),
+          reason: "Reviewed dates",
+          decision: "approved",
+        };
+        await call(reviews, a.token, decision, 403);
+        await call(reviews, b.token, decision, 403);
+        await call(reviews, c.token, decision, 404);
+        const revise = (duration: number, expectedRevision: number) =>
+          call(url, a.token, {
+            code: "BASE",
+            name: "Set panels",
+            task: task_id,
+            calendar: "SITE",
+            calendarRevision: 2,
+            earliestStart: "2027-03-12",
+            duration,
+            predecessors: [],
+            expectedRevision,
+            reason: "Updated duration",
+            operation: randomUUID(),
+          });
+        await revise(4, 2);
+        await call(reviews, reviewer.token, decision, 409);
+        await call(
+          submit,
+          a.token,
+          { ...proposal, operation: randomUUID() },
+          409,
+        );
+        await call(reviews, reviewer.token, {
+          ...decision,
+          decision: "returned",
+          reason: "Recalculate the plan",
+        });
+        const current = await call(url, a.token);
+        assert.equal(current.baselines[0].status, "returned");
+        const second = {
+          ...proposal,
+          operation: randomUUID(),
+          networkHash: current.networkHash,
+        };
+        assert.equal((await call(submit, a.token, second)).version, 2);
+        const approve = { ...decision, version: 2, operation: randomUUID() };
+        await Promise.all([
+          call(reviews, reviewer.token, approve),
+          call(reviews, reviewer.token, approve),
+        ]);
+        await call(
+          reviews,
+          reviewer.token,
+          { ...approve, decision: "returned" },
+          409,
+        );
+        await revise(6, 3);
+        const after = await call(url, b.token);
+        assert.equal(after.baselines.length, 1);
+        const baseline = after.baselines[0];
+        assert.equal(baseline.finish, current.finish);
+        assert.notEqual(after.finish, baseline.finish);
+        assert.equal(baseline.can_review, false);
+        assert.equal(baseline.reviewer, "planning-reviewer");
+        const pinned = baseline.activities.find(
+          (x: { code: string }) => x.code === "BASE",
+        );
+        assert.equal(pinned.revision, 3);
+        assert.equal(pinned.duration, 4);
+        assert.equal(pinned.calendar_revision, 2);
+        assert.equal(
+          pinned.earlyFinish,
+          current.dates.find((x: { code: string }) => x.code === "BASE")
+            .earlyFinish,
+        );
+        await assert.rejects(
+          db.query(
+            "DELETE FROM schedule_baseline_reviews WHERE project_id=$1",
+            [p],
+          ),
+        );
+        await assert.rejects(
+          db.query(
+            "UPDATE schedule_baselines SET name='changed' WHERE project_id=$1",
+            [p],
+          ),
+        );
+        const exported = await call(base + "/export", a.token);
+        assert.equal(exported.schedule_baselines.length, 2);
+        assert.equal(exported.schedule_baseline_reviews.length, 2);
+        assert.equal(
+          exported.audit.filter((r: { action: string }) =>
+            r.action.startsWith("planning.baseline."),
+          ).length,
+          4,
         );
       },
     );

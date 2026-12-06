@@ -1,13 +1,13 @@
 {
   "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Capture a named snapshot of the reviewed activity network with its exact calendar revisions and calculated dates. Require another project manager to approve it, reject stale snapshots, then compare the current schedule with each approved baseline.",
+  "currentTask": "Show an interactive Gantt view with zoom, activity selection, finish-driving work and approved baseline comparison. Verify keyboard navigation, dates, milestone placement and a narrow layout in Edge.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "42/42 database, API, outbox and scheduling tests, the optimized Edge regression and 1/1 private Firebase access test passed.",
+  "lastSuccessfulTestExecution": "43/43 PostgreSQL, API, scheduling and outbox tests passed. Edge verified independent approvals and a two-calendar-day shift. The cold restore matched both decisions and snapshots.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–031 applied locally and twice on a fresh database. The cold restore matched 66 tables, 132 evidence objects, four activity revisions and all calculated dates.",
-  "web": "The optimized local web app passed activity creation, pinned calendars, connected milestones, cycle rejection, reload and float readback through Firebase Functions.",
+  "migrationStatus": "001–032 applied locally and twice on a clean database. Cold restore matched 68 tables, 143 objects, three networks, two baselines and both reviews.",
+  "web": "Optimized Next build and Edge workflow passed two-manager baseline approval, later duration changes, two approved versions and comparison after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -66,7 +66,8 @@
       "B04",
       "B05",
       "C03",
-      "D02"
+      "D02",
+      "D04"
     ],
     "In progress": [
       "A02",
@@ -180,7 +181,8 @@
     "C03": "docs/TEST_EVIDENCE.md",
     "C07": "docs/TEST_EVIDENCE.md",
     "D02": "docs/TEST_EVIDENCE.md",
-    "D03": "docs/TEST_EVIDENCE.md"
+    "D03": "docs/TEST_EVIDENCE.md",
+    "D04": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -350,8 +352,13 @@
     },
     {
       "id": "schedule-baselines",
-      "status": "actionable",
+      "status": "verified",
       "action": "Capture a named snapshot of the reviewed activity network with its exact calendar revisions and calculated dates. Require another project manager to approve it, reject stale snapshots, then compare the current schedule with each approved baseline."
+    },
+    {
+      "id": "interactive-gantt",
+      "status": "actionable",
+      "action": "Show an interactive Gantt view with zoom, activity selection, finish-driving work and approved baseline comparison. Verify keyboard navigation, dates, milestone placement and a narrow layout in Edge."
     }
   ],
   "completedRequirements": [
@@ -371,6 +378,7 @@
     "C03",
     "C04",
     "D02",
+    "D04",
     "E01",
     "E10",
     "E11",
@@ -438,7 +446,6 @@
     "C10",
     "D01",
     "D03",
-    "D04",
     "D05",
     "D06",
     "D07",
@@ -567,7 +574,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "f02717d591739159369307458e55901c7b5fe899"
+    "parentAtRender": "f4f8e5283c6f8b29dc9b302deb5b923148009773"
   },
-  "nextExecutableAction": "Capture a named snapshot of the reviewed activity network with its exact calendar revisions and calculated dates. Require another project manager to approve it, reject stale snapshots, then compare the current schedule with each approved baseline."
+  "nextExecutableAction": "Show an interactive Gantt view with zoom, activity selection, finish-driving work and approved baseline comparison. Verify keyboard navigation, dates, milestone placement and a narrow layout in Edge."
 }
