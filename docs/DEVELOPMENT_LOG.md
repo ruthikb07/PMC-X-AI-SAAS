@@ -198,3 +198,7 @@ Project managers issue numbered checklist revisions. An observer records one res
 ### Native field inspection entry
 
 The mobile application uses the shared inspection contract and retains the issued checklist labels with each encrypted local draft. Delivery sends only the original answers, issue number, work scope, photograph and stable operation identifier. A returned observation opens its original scope even if the current issue has changed. Android and iOS Hermes exports and the 57-test PostgreSQL, scheduling and outbox regression passed. Native runtime evidence is recorded separately in the acceptance log.
+
+### Migration 045 · Material testing
+
+Added sample custody from an existing goods receipt, original specification revision, project-defined limits and laboratory values at six-decimal precision. The manager can record an authentic out-of-limit finding or return a transcription for correction. Result revisions point to exact project-visible document revisions, with procurement-only reports excluded. Export and the restore drill include samples, results and decisions. No new third-party dependency. [Evidence](TEST_EVIDENCE.md).

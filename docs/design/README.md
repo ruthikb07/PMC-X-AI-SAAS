@@ -106,3 +106,5 @@ The [workforce productivity calculation](web-workforce-productivity.png) shows t
 The [quality inspection register](web-quality-inspections.png) shows the returned pier observation and the subsequent site visit against its original two-item checklist. The currently issued checklist at the top has three items.
 
 The [Android inspection review](android-quality-inspection.png) shows the engineer’s follow-up, original checklist revision, reviewer’s reason and the emulator camera photograph retrieved from local Firebase.
+
+The [material testing register](web-material-tests.png) shows a sample from delivered cement batch LOT-01, its original specification and a measured value below the project limit. The reviewer recorded the evidence, and the finding remains visible.

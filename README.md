@@ -62,3 +62,7 @@ When the screen lists time without a task, check the relevant worker and date in
 A manager can issue a checklist in **Inspections** by entering a code, name and one check per line. A field team member selects **Start inspection**, identifies the work package and area, and records the result of each check. Explain every failed or inapplicable item and attach a photograph showing the observed work.
 
 A different project manager reviews the observations and the original photograph. For failed work, select **Return for follow-up** and explain what must be revisited. The original observer can then select **Reinspect returned work**, enter the new observations and attach a fresh site photograph. The register retains the original failure, the reviewer's reason and the follow-up together. A reinspection uses the checklist issued for the original visit, even if the project has since published a newer revision.
+
+### Material testing
+
+After posting a delivery in Receiving, open Material tests and choose Register sample. Select the delivered batch, enter the specimen reference and sample date, and record the test method, unit, project specification clause and applicable limits. A project manager issues the laboratory sheet in Drawings. Enter the result against that report revision and send it to a different manager for review. A returned result can be corrected. The original value, report and finding stay visible.

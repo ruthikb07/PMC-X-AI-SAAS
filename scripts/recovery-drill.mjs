@@ -251,6 +251,14 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      labFindings: digests.material_lab_results
+        ? (
+            await pool.query(`SELECT r.project_id,r.sample_id,s.reference,s.receipt_id,s.material_id,s.material_revision,s.batch,s.method,s.unit,
+          s.lower_bound,s.upper_bound,r.revision,r.measured,r.finding,r.document_id,r.document_revision,e.digest,r.actor,v.actor reviewer,v.decision,v.reason
+          FROM material_lab_findings r JOIN material_samples s ON s.id=r.sample_id JOIN document_revisions e ON (e.document_id,e.revision)=(r.document_id,r.document_revision)
+          LEFT JOIN material_lab_reviews v ON v.result_id=r.id ORDER BY r.project_id,r.sample_id,r.revision`)
+          ).rows
+        : [],
       inspections: digests.quality_inspections
         ? (
             await pool.query(`SELECT q.id,q.previous_id,q.code,q.template_revision,t.items,q.work_date::text,q.area,q.outcomes,q.notes,
@@ -421,6 +429,7 @@ try {
   assert.deepEqual(after.equipment, before.equipment);
   assert.deepEqual(after.productivity, before.productivity);
   assert.deepEqual(after.inspections, before.inspections);
+  assert.deepEqual(after.labFindings, before.labFindings);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -481,6 +490,7 @@ try {
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       inspectedRecords: after.digests.quality_inspections?.count ?? 0,
+      labFindings: after.labFindings.length,
       inspectionDecisions: after.digests.inspection_reviews?.count ?? 0,
       decisions: after.digests.reviews.count,
       events: after.digests.audit.count,

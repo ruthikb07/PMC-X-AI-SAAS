@@ -411,3 +411,13 @@ After the local services restarted, the web health check returned HTTP 200 and r
 An independent manager in Edge returned the failed check. The device retained a separate stale checklist submission as a conflict and displayed its original answers alongside revision two. The engineer discarded only that conflict after confirmation, then reinspected the returned work using revision one. A separately signed-in manager opened the photograph and recorded the review on Android. The field engineer saw the recorded decision after signing back in. Exactly two observations remained. Revoking project membership cleared the device and the app relaunched signed out. [Android inspection review](design/android-quality-inspection.png).
 
 `expo export --platform ios --platform android --max-workers 2` produced separate Hermes bundles. iPhone, iPad and physical Android runtime checks remain open.
+
+### Material testing and independent review
+
+`node tests/web.mjs` passed the complete Edge regression against the local Firebase Functions emulator and PostgreSQL. A manager registered a sample against delivery DN-52, batch LOT-01, specification R3. The test entered 29.999999 MPa against an inclusive minimum of 30 MPa. A different signed-in manager retrieved the exact original file bytes and recorded the reading. After a reload the register still showed the below-limit finding, the reviewer and their reason. [Browser screenshot](design/web-material-tests.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` recovered a separately booted local copy matching 87 tables, 264 evidence objects and the material finding with its original document digest, limits, unit, result and reviewer. Migration 045 is additive. The native field inspection acceptance is recorded above. Native material testing entry was outside this web milestone.
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 58/58. It covered exact threshold equality, concurrent sample retries, changed retry payloads, dates, cross-project access, procurement document isolation, self-review denial, returned results, immutable revision history and project export. An earlier test hit the authentication sign-up rate limit while creating a fourth disposable identity. The final fixture exercised denial before granting an existing user membership and also checked anonymous and cross-project submission. Authentication settings were preserved.
+
+The root, web and mobile TypeScript checks, repository formatting and optimized Next build passed. After restore, the web health endpoint returned 200, the anonymous material testing endpoint returned 401 and `node --import tsx --test tests/firebase.test.ts` passed 1/1.

@@ -327,3 +327,7 @@ The Inspections page now connects an issued checklist revision to site findings,
 ### Native quality inspections
 
 Android API 36 verified camera evidence, encrypted draft recovery while disconnected, single delivery on retry, a stale checklist conflict, returned-work reinspection and independent review on-device. The iOS bundle passed. The next quality workflow is material samples and test reports linked to received batches. [Acceptance evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 045 · Material testing
+
+Members can register a sample from a specific delivery and batch, enter laboratory results and link an exact issued project report. Independent managers review the transcription. Each result retains the original limits, unit, measured value, evidence revision and decision. The browser and restore checks covered an out-of-limit result that stayed visible after review. Local Firebase remains the selected backend and private evidence store. The next quality requirement is a non-conformance record linked to the original failed inspection or laboratory finding. [Test evidence](docs/TEST_EVIDENCE.md).

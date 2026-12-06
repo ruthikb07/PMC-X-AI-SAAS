@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "44",
+          "45",
         );
       },
     );
@@ -1196,6 +1196,7 @@ test(
               email: c.email,
               role: "engineer",
             });
+            await call(site + "/material-tests", c.token, undefined, 404);
             await call("/v1/join", c.token, { code: invitation.code });
             const warehouse = {
               operation: randomUUID(),
@@ -1280,6 +1281,178 @@ test(
             ]);
             assert.deepEqual(first, retry);
             await call(path, c.token, { ...body, reference: "different" }, 409);
+            await receiptTests.test(
+              "material tests pin a delivered specification, preserve failed lab results and require independent review",
+              async () => {
+                const url = site + "/material-tests",
+                  register = await call(url, c.token);
+                const lot = register.lots.find(
+                  (l: { receipt_id: string; batch: string }) =>
+                    l.receipt_id === first.id && l.batch === "A",
+                );
+                assert.ok(lot);
+                const sample = {
+                  receipt: first.id,
+                  material: material.id,
+                  batch: lot.batch,
+                  reference: "SPECIMEN-42",
+                  sampledOn: date,
+                  method: "Laboratory property A",
+                  unit: "MPa",
+                  criteriaSource: "Issued project specification, clause 4",
+                  lower: "30.000001",
+                  upper: null,
+                  operation: randomUUID(),
+                };
+                await call(
+                  url + "/samples",
+                  c.token,
+                  { ...sample, sampledOn: "2000-01-01" },
+                  400,
+                );
+                await call(
+                  url + "/samples",
+                  c.token,
+                  { ...sample, batch: "Missing" },
+                  400,
+                );
+                await call(
+                  url + "/samples",
+                  c.token,
+                  { ...sample, upper: "30" },
+                  400,
+                );
+                const [saved, again] = await Promise.all([
+                  call(url + "/samples", c.token, sample),
+                  call(url + "/samples", c.token, sample),
+                ]);
+                assert.deepEqual(saved, again);
+                await call(
+                  url + "/samples",
+                  c.token,
+                  { ...sample, unit: "psi" },
+                  409,
+                );
+                const report = {
+                  name: "Sample 42 lab sheet",
+                  expectedRevision: 0,
+                  image: imageFixture("png", 119),
+                };
+                const doc = await call(site + "/documents", a.token, report);
+                const hidden = await call(site + "/documents", a.token, {
+                  ...report,
+                  audience: "procurement",
+                });
+                const resultUrl = url + "/samples/" + saved.id + "/results";
+                const result = {
+                  operation: randomUUID(),
+                  expectedRevision: 0,
+                  measured: "30",
+                  testedOn: date,
+                  laboratory: "Project laboratory",
+                  document: doc.id,
+                  documentRevision: 1,
+                };
+                await call(resultUrl, "", result, 401);
+                await call(
+                  base + "/material-tests/samples/" + saved.id + "/results",
+                  a.token,
+                  result,
+                  404,
+                );
+                await call(
+                  resultUrl,
+                  a.token,
+                  { ...result, document: hidden.id },
+                  400,
+                );
+                await call(
+                  resultUrl,
+                  a.token,
+                  { ...result, testedOn: "2001-01-01" },
+                  400,
+                );
+                const initial = await call(resultUrl, a.token, result);
+                assert.deepEqual(
+                  initial,
+                  await call(resultUrl, a.token, result),
+                );
+                const decision = {
+                  decision: "returned",
+                  reason: "Confirm transcribed digits against the original.",
+                };
+                const review = url + "/results/" + initial.id + "/review";
+                await call(review, a.token, decision, 403);
+                await call(review, c.token, decision, 403);
+                await call(review, b.token, decision);
+                assert.deepEqual(await call(review, b.token, decision), {
+                  id: initial.id,
+                });
+                await call(
+                  review,
+                  b.token,
+                  { ...decision, decision: "recorded" },
+                  409,
+                );
+                await call(site + "/documents", a.token, {
+                  ...report,
+                  image: imageFixture("png", 120),
+                  expectedRevision: 1,
+                });
+                const corrected = {
+                  ...result,
+                  operation: randomUUID(),
+                  expectedRevision: 1,
+                  measured: "30.000001",
+                  documentRevision: 2,
+                };
+                const next = await call(resultUrl, c.token, corrected);
+                await call(
+                  resultUrl,
+                  c.token,
+                  { ...corrected, operation: randomUUID() },
+                  409,
+                );
+                await call(url + "/results/" + next.id + "/review", b.token, {
+                  decision: "recorded",
+                  reason: "Reviewed the corrected laboratory sheet.",
+                });
+                const history = await call(url, c.token);
+                assert.equal(
+                  history.samples[0].material_revision,
+                  lot.revision,
+                );
+                assert.deepEqual(
+                  history.results.map(
+                    (r: {
+                      finding: string;
+                      decision: string;
+                      document_revision: number;
+                    }) => [r.finding, r.decision, r.document_revision],
+                  ),
+                  [
+                    ["within", "recorded", 2],
+                    ["outside", "returned", 1],
+                  ],
+                );
+                assert.equal(
+                  history.results[1].digest,
+                  createHash("sha256")
+                    .update(Buffer.from(report.image, "base64"))
+                    .digest("hex"),
+                );
+                await assert.rejects(
+                  db.query("DELETE FROM material_lab_results WHERE id=$1", [
+                    initial.id,
+                  ]),
+                );
+                assert.equal(
+                  (await call(site + "/export", a.token)).material_lab_reviews
+                    .length,
+                  2,
+                );
+              },
+            );
             await receiptTests.test(
               "split delivery schedules preserve the issued date, accepted quantities and previous revisions",
               async () => {

@@ -300,3 +300,15 @@ Managers issue checklists at `POST /v1/projects/:p/inspections/templates` with a
 For a returned record the original observer can add its UUID as `previous` and reinspect the same area, work package and checklist revision. The new date must be on or after the original date. Only one follow-up may directly replace a returned observation. A new independent inspection uses the latest checklist. Reusing an operation with identical content returns the original identifier.
 
 A different project manager posts a decision of recorded or returned and a reason to `/v1/projects/:p/inspections/:id/review`. Failed items require return. Recording observations closes the review of that specific submission. Separate controls govern safety permits and release of work. The observer and project managers retrieve the original bytes from `GET /v1/projects/:p/inspections/:id/photo`.
+
+### Material samples and laboratory results
+
+All paths below are relative to `/v1/projects/:p/material-tests`. Project members can read the register with GET. It includes delivered material lots with their frozen purchasing specification, sampling criteria, laboratory results and review history. The stock unit and test measurement unit can differ.
+
+| Method and path | Body and behavior |
+|---|---|
+| POST `/samples` | Send operation UUID, receipt and material UUIDs, batch, unique sample reference, sampledOn, method, unit, criteriaSource and nullable lower and upper decimal strings. Supply at least one inclusive bound. Dates run from receipt to the current UTC day. |
+| POST `/samples/:sample/results` | Send operation UUID, expectedRevision, measured decimal string, testedOn, laboratory, document UUID and documentRevision. Use an issued project-visible JPEG or PNG report. The first revision expects zero. Corrections follow a returned result and retain all prior values and evidence. |
+| POST `/results/:result/review` | A different project manager supplies a decision of recorded or returned plus a reason. Recording authentic laboratory evidence preserves any outside-limits finding. |
+
+Decimal inputs support fourteen integer and six fractional digits. Results retain the original measurement unit and material revision. An evidence review changes neither warehouse stock nor authorization to use the material. The existing authenticated document download serves the pinned original revision.

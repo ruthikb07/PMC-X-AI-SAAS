@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { imageFixture } from "./image.mjs";
 import { inspectWork } from "./inspection-browser.mjs";
+import { checkMaterialTest } from "./material-test-browser.mjs";
 const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
 if (!["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
   throw Error("Use a disposable local workspace.");
@@ -741,6 +742,8 @@ try {
     await fill("Rejection reason", "Torn bags");
     await button("Post goods receipt").click();
     await page.getByText("Posted GRN-1.", { exact: true }).waitFor();
+    await checkMaterialTest(page, reviewer);
+    await button("Receiving").click();
     await button("View scheduled deliveries").click();
     await page.getByText("Revise delivery dates", { exact: true }).click();
     await choose("Delivery order line", "PO-1 · CEM-53 · Coastal Supply");

@@ -17,6 +17,7 @@ import ActivityNetwork from "./activity-network";
 import Attendance from "./attendance";
 import Productivity from "./productivity";
 import Inspections from "./inspections";
+import MaterialTests from "./material-tests";
 import Equipment from "./equipment";
 import Maintenance from "./maintenance";
 import Rentals from "./rentals";
@@ -155,6 +156,7 @@ const tabs = [
   "Schedule",
   "Attendance",
   "Inspections",
+  "Material tests",
   "Productivity",
   "Equipment",
   "Maintenance",
@@ -665,6 +667,9 @@ export default function Home() {
           )}
           {data && tab === "Inspections" && (
             <Inspections key={project} project={project} request={request} />
+          )}
+          {data && tab === "Material tests" && (
+            <MaterialTests key={project} project={project} request={request} />
           )}
           {data?.role === "manager" && tab === "Productivity" && (
             <Productivity key={project} project={project} request={request} />
