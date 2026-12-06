@@ -1336,6 +1336,50 @@ try {
       .getByText("Approved finish · 2027-03-16")
       .waitFor();
     await gate.getByText("2 days later", { exact: true }).waitFor();
+    await page.getByText("Field progress by task", { exact: true }).click();
+    const fieldProgress = page.getByRole("region", {
+      name: "Scheduled field progress",
+    });
+    const pourProgress = fieldProgress.getByRole("article", {
+      name: "Place pile cap concrete",
+    });
+    await pourProgress
+      .getByText("42.500 / 120.000 m³", { exact: true })
+      .waitFor();
+    await fieldProgress.getByLabel("Comparison baseline").selectOption("1");
+    await fieldProgress.getByLabel("Work through").fill("2026-12-05");
+    await button("Apply progress filters").click();
+    await pourProgress
+      .getByText("0.000 / 120.000 m³", { exact: true })
+      .waitFor();
+    await fieldProgress.getByLabel("Work through").fill("2026-12-06");
+    await button("Apply progress filters").click();
+    await pourProgress
+      .getByText("Latest approved work date · 2026-12-06", { exact: true })
+      .waitFor();
+    const pourDates = pourProgress
+      .getByRole("row")
+      .filter({ hasText: "POUR · Place concrete" });
+    assert.deepEqual(await pourDates.locator("td").allTextContents(), [
+      "2027-03-15",
+      "2027-03-18",
+      "2027-03-15",
+      "2027-03-16",
+    ]);
+    await pourProgress
+      .getByText("Approved reports (1)", { exact: true })
+      .click();
+    const photoLink = await pourProgress
+      .getByRole("link", { name: "View report photograph" })
+      .getAttribute("href");
+    assert.ok(photoLink);
+    const fieldPhoto = await page.request.get(origin + photoLink);
+    assert.equal(fieldPhoto.status(), 200);
+    assert.deepEqual(await fieldPhoto.body(), Buffer.from(photo, "base64"));
+    await fieldProgress.screenshot({
+      path: "docs/design/web-scheduled-field-progress.png",
+    });
+    await page.getByText("Field progress by task", { exact: true }).click();
     const scenarios = page.getByRole("region", { name: "What-if schedules" });
     await scenarios
       .getByText("Model a schedule change", { exact: true })

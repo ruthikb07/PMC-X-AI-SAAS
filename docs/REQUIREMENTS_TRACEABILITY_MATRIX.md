@@ -47,7 +47,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | D02 | Planning | Critical path | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D03 | Planning | Activity dependencies | 6 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D04 | Planning | Schedule baselines | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| D05 | Planning | Progress monitoring | 6 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| D05 | Planning | Progress monitoring | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D06 | Planning | Resource allocation | 6 | Not started | Pending implementation |
 | D07 | Planning | Delay tracking | 6 | Not started | Pending implementation |
 | D08 | Planning | Recovery planning | 6 | Not started | Pending implementation |
@@ -110,7 +110,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | J02 | Site operations | Site photography | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | J03 | Site operations | Work logs | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | J04 | Site operations | Location-specific updates | 3 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| J05 | Site operations | Planned versus actual progress | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J05 | Site operations | Planned versus actual progress | 3 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | J06 | Site operations | Site instructions | 3 | Not started | Pending implementation |
 | J07 | Site operations | Issues | 3 | Not started | Pending implementation |
 | J08 | Site operations | Evidence-based reporting | 3 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

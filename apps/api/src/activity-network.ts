@@ -7,6 +7,7 @@ import {
   Controller,
   Get,
   Param,
+  Query,
   Post,
   Req,
 } from "@nestjs/common";
@@ -101,6 +102,102 @@ async function lockNetwork(db: PoolClient, p: string) {
 }
 @Controller("v1/projects/:p/activity-network")
 export class ActivityNetworkController {
+  @Get("field-progress")
+  async fieldProgress(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Query() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const query = z
+      .strictObject({
+        through: update.shape.earliestStart.optional(),
+        baseline: z.coerce.number().int().positive().max(2147483647).optional(),
+      })
+      .parse(raw);
+    return transaction(async (db) => {
+      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      const access = await projectAccess(db, p, user.id);
+      const baseline = (
+        await db.query(
+          `SELECT b.version,b.name,b.activities FROM schedule_baselines b
+        JOIN schedule_baseline_reviews r USING(project_id,version) WHERE b.project_id=$1 AND r.decision='approved'
+        AND ($2::int IS NULL OR b.version=$2) ORDER BY b.version DESC LIMIT 1`,
+          [p, query.baseline ?? null],
+        )
+      ).rows[0];
+      if (query.baseline && !baseline)
+        throw new NotFoundException("Approved baseline unavailable.");
+      const graph = await snapshot(db, p);
+      const dates = new Map(graph.dates.map((d) => [d.code, d]));
+      type Pinned = {
+        code: string;
+        task_id: string | null;
+        earlyStart: string;
+        earlyFinish: string;
+      };
+      const pinned = new Map<string, Pinned>(
+        (baseline?.activities ?? []).map((a: Pinned) => [a.code, a]),
+      );
+      const tasks = (
+        await db.query(
+          `SELECT t.id,t.name,t.planned::text,t.unit,
+        coalesce(sum(e.quantity),0.000)::text AS approved,
+        round(100*coalesce(sum(e.quantity),0)/t.planned,1)::text AS percent,
+        max(e.work_date)::text AS latest_work_date,
+        coalesce(jsonb_agg(jsonb_build_object('id',e.id,'work_date',e.work_date,'quantity',e.quantity::text,
+          'notes',e.notes,'corrects',e.corrects,'author',author.name,'reviewer',reviewer.name)
+          ORDER BY e.work_date DESC,e.id) FILTER (WHERE e.id IS NOT NULL),'[]'::jsonb) AS reports
+        FROM tasks t LEFT JOIN effective_field_reports e ON (e.project_id,e.task_id)=(t.project_id,t.id)
+          AND ($2::date IS NULL OR e.work_date<=$2) AND ($3 OR e.actor=$4)
+        LEFT JOIN "user" author ON author.id=e.actor LEFT JOIN "user" reviewer ON reviewer.id=e.reviewer
+        WHERE t.project_id=$1 AND ($3 OR t.assignee=$4) AND EXISTS (
+          SELECT 1 FROM current_activities a WHERE (a.project_id,a.task_id)=(t.project_id,t.id))
+        GROUP BY t.id ORDER BY t.name,t.id`,
+          [p, query.through ?? null, access.role === "manager", user.id],
+        )
+      ).rows;
+      const linked = new Map<
+        string,
+        {
+          code: string;
+          name: string;
+          milestone: boolean;
+          start: string;
+          finish: string;
+          baselineStart: string | null;
+          baselineFinish: string | null;
+        }[]
+      >();
+      for (const a of graph.activities) {
+        if (!a.task_id) continue;
+        const d = dates.get(a.code)!,
+          b = pinned.get(a.code);
+        const sameTask = b?.task_id === a.task_id;
+        const list = linked.get(a.task_id) ?? [];
+        list.push({
+          code: a.code,
+          name: a.name,
+          milestone: a.duration === 0,
+          start: d.earlyStart,
+          finish: d.earlyFinish,
+          baselineStart: sameTask ? b!.earlyStart : null,
+          baselineFinish: sameTask ? b!.earlyFinish : null,
+        });
+        linked.set(a.task_id, list);
+      }
+      return {
+        through: query.through ?? null,
+        baseline: baseline
+          ? { version: baseline.version, name: baseline.name }
+          : null,
+        tasks: tasks.map((task) => ({
+          ...task,
+          activities: linked.get(task.id) ?? [],
+        })),
+      };
+    });
+  }
   @Post("scenarios")
   async simulate(
     @Req() req: IncomingMessage,

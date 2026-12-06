@@ -513,6 +513,21 @@ code {
 .schedule-panel > details {
   min-width: 0;
 }
+.field-quantity {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.field-quantity h4 {
+  margin: 0 0 0.5rem;
+}
+.field-quantity details {
+  margin-top: 0.75rem;
+}
+.field-quantity .boq-ledger {
+  margin-top: 0.5rem;
+}
 .timeline header,
 .timeline-controls,
 .timeline-pages,

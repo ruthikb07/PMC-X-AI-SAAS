@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import ScheduleTimeline from "./schedule-timeline";
+import ScheduleProgress from "./schedule-progress";
 import ScheduleScenarios from "./schedule-scenarios";
 import type {
   ActivityInput,
@@ -520,6 +521,17 @@ export default function ActivityNetwork({
             <>
               <h3>Calculated finish · {data.finish}</h3>
               <ScheduleTimeline data={data} />
+              <ScheduleProgress
+                project={project}
+                data={data}
+                request={request}
+                onDenied={() => {
+                  setData(null);
+                  setError(
+                    "Project field progress is unavailable. Refresh to check access.",
+                  );
+                }}
+              />
               {data.manager && (
                 <ScheduleScenarios
                   data={data}

@@ -60,3 +60,5 @@ Migration 032 passed local internal schedule baseline submission, independent ap
 The interactive Gantt passed local browser acceptance at desktop and 390-pixel widths. Its date ranges use the shared backend and its baseline overlay uses approved snapshots. What-if scheduling, resource planning and native planning acceptance remain open.
 
 Migration 033 verifies local deterministic date and duration what-if schedules for managers. Resource, procurement and financial scenarios remain open, along with native planning acceptance.
+
+Migration 034 passed local web and API checks for task-level progress, approved report evidence and comparison with schedule baseline dates. Time-phased planned quantities, native schedule screens and formal delay records remain open.

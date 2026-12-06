@@ -388,7 +388,7 @@ export class PilotController {
         `SELECT t.id,t.name,t.assignee,t.unit,t.planned,t.due::text,l.name location,k.name package,
     coalesce(a.approved,0)::text approved, (t.due<CURRENT_DATE AND coalesce(a.approved,0)<t.planned) overdue
     FROM tasks t JOIN locations l ON t.location_id=l.id JOIN packages k ON t.package_id=k.id
-    LEFT JOIN (SELECT r.task_id,sum(r.quantity) approved FROM reports r JOIN reviews v ON v.report_id=r.id WHERE v.decision='approved' AND NOT EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id) AND r.project_id=$1 GROUP BY r.task_id) a ON a.task_id=t.id
+    LEFT JOIN (SELECT task_id,sum(quantity) approved FROM effective_field_reports WHERE project_id=$1 GROUP BY task_id) a ON a.task_id=t.id
     WHERE t.project_id=$1 AND ($2 OR t.assignee=$3) ORDER BY t.due,t.id`,
         [p, manager, u.id],
       );

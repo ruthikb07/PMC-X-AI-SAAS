@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "33",
+          "34",
         );
       },
     );
@@ -3848,7 +3848,7 @@ test(
     );
     await t.test(
       "correction replaces approved quantity once and keeps the previous report",
-      async () => {
+      async (correctionTest) => {
         const corrected = (
           await call(base + "/reports", b.token, {
             ...body,
@@ -3858,12 +3858,76 @@ test(
           })
         ).id;
         assert.equal((await call(base, a.token)).tasks[0].approved, "2.125");
+        const progress = base + "/activity-network/field-progress";
+        const pendingCorrection = await call(progress, b.token);
+        assert.equal(pendingCorrection.tasks[0].approved, "2.125");
+        assert.deepEqual(
+          pendingCorrection.tasks[0].reports.map((r: { id: string }) => r.id),
+          [reportId],
+        );
         await call(base + "/reports/" + corrected + "/review", a.token, {
           decision: "approved",
           version: 1,
         });
         const view = await call(base, a.token);
         assert.equal(view.tasks[0].approved, "1.375");
+        await correctionTest.test(
+          "scheduled progress counts each task once and uses approved replacement evidence",
+          async () => {
+            const own = await call(
+              progress + "?through=2026-12-06&baseline=2",
+              b.token,
+            );
+            assert.equal(own.tasks.length, 1);
+            const progressTask = own.tasks[0];
+            assert.deepEqual(
+              [
+                progressTask.id,
+                progressTask.planned,
+                progressTask.approved,
+                progressTask.unit,
+                progressTask.percent,
+                progressTask.latest_work_date,
+              ],
+              [task_id, "12.325", "1.375", "m²", "11.2", "2026-12-06"],
+            );
+            assert.deepEqual(
+              progressTask.reports.map(
+                (r: { id: string; corrects: string }) => [r.id, r.corrects],
+              ),
+              [[corrected, reportId]],
+            );
+            assert.ok(progressTask.activities.length > 1);
+            assert.equal(own.baseline.version, 2);
+            const activity = progressTask.activities.find(
+              (r: { code: string }) => r.code === "BASE",
+            );
+            assert.ok(activity.baselineFinish < activity.finish);
+            const empty = await call(progress + "?through=2026-12-05", a.token);
+            assert.deepEqual(
+              [
+                empty.tasks[0].approved,
+                empty.tasks[0].latest_work_date,
+                empty.tasks[0].reports,
+              ],
+              ["0.000", null, []],
+            );
+            const other = await account("other-site-engineer");
+            const invite = await call(base + "/invitations", a.token, {
+              email: other.email,
+            });
+            await call("/v1/join", other.token, { code: invite.code });
+            assert.deepEqual((await call(progress, other.token)).tasks, []);
+            await call(progress + "?baseline=1", b.token, undefined, 404);
+            await call(
+              progress + "?through=2026-02-30",
+              a.token,
+              undefined,
+              400,
+            );
+            await call(progress, c.token, undefined, 404);
+          },
+        );
         const measured = (await call(base + "/measurements", a.token)).records;
         await call(
           base + "/contractor-bills/" + pendingBill + "/review",

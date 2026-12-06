@@ -271,3 +271,14 @@ One initial concurrent run timed out on supplier loading. A subsequent run reach
 
 The cold recovery drill matched 69 tables, 159 referenced evidence objects, eight baselines and their reviews. It recalculated the original plan and simulated plan for the saved scenario against the historical calendar revisions in both databases.
 The restarted local Firebase service returned ready and the private evidence byte-readback and authorization test passed 1/1.
+
+### Schedule progress from approved field reports
+
+Migration 034 adds an effective approved-report view shared by the project dashboard and schedule. The task is the unit of physical progress. An activity can display current and baseline dates while sharing its evidence with another activity. No activity-level quantity allocation is assumed.
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 45/45 with migrations through 034 applied twice. An approved correction replaced 2.125 m² with 1.375 m² against 12.325 m² planned. The linked activities shared one task total of 11.2%. The suite also exercised cutoff dates, unapproved baselines, project revocation and an unassigned engineer. The first run timed out because the new test was attached to its parent suite at the wrong level. Correcting the nesting restored the full run without increasing the timeout.
+
+`node tests/web.mjs` passed on the optimized web build against local Firebase Functions and Storage. The schedule showed 42.500 m³ approved against 120.000 m³ planned. Selecting an earlier cutoff showed zero, and selecting the report date restored the quantity. The concrete activity finished March 18 on the live plan and March 16 on approved V1. The browser downloaded and compared the original photo bytes through the authenticated link. Root and web TypeScript checks, changed-source formatting and browser script syntax passed.
+
+`node --env-file=.env scripts/recovery-drill.mjs` booted a separate restore and matched 69 tables, 165 stored evidence objects, seven schedule networks and progress for 14 linked tasks.
+After restarting the emulators, `node --import tsx --test tests/firebase.test.ts` passed the authorized private-storage revision test, and the web health endpoint returned ready.

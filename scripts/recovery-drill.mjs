@@ -237,6 +237,19 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      scheduledFieldProgress: (
+        await pool.query(
+          "SELECT to_regclass('effective_field_reports') AS name",
+        )
+      ).rows[0].name
+        ? (
+            await pool.query(`SELECT t.project_id,t.id,t.planned::text,t.unit,
+            coalesce(sum(e.quantity),0.000)::text approved,max(e.work_date)::text latest_work_date,count(e.id)::int report_count
+            FROM tasks t LEFT JOIN effective_field_reports e ON (e.project_id,e.task_id)=(t.project_id,t.id)
+            WHERE EXISTS (SELECT 1 FROM current_activities a WHERE (a.project_id,a.task_id)=(t.project_id,t.id))
+            GROUP BY t.id ORDER BY t.project_id,t.id`)
+          ).rows
+        : [],
       calendarExceptions: digests.project_calendars
         ? (
             await pool.query(`SELECT c.project_id,c.code,c.revision,d.day::text,d.working,d.exception_reason
@@ -313,6 +326,7 @@ try {
   assert.deepEqual(after.scheduledDeliveries, before.scheduledDeliveries);
   assert.deepEqual(after.calendarExceptions, before.calendarExceptions);
   assert.deepEqual(after.networks, before.networks);
+  assert.deepEqual(after.scheduledFieldProgress, before.scheduledFieldProgress);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -336,6 +350,7 @@ try {
       verifiedScheduledDeliveries: after.scheduledDeliveries.length,
       verifiedCalendarExceptions: after.calendarExceptions.length,
       verifiedActivityNetworks: after.networks.length,
+      verifiedScheduledTaskQuantities: after.scheduledFieldProgress.length,
       verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
       verifiedBaselineSnapshots: after.digests.schedule_baselines?.count ?? 0,
       verifiedScheduleScenarios: after.digests.schedule_scenarios?.count ?? 0,

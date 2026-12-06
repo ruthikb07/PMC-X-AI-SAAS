@@ -209,3 +209,9 @@ Managers POST name, reason, operation UUID and the last read networkHash to `/v1
 Managers POST to `/v1/projects/:p/activity-network/scenarios` with name, reason, operation UUID, the source networkHash and changes. Each change contains a unique activity code, its proposed earliestStart (ISO date) and duration (working days). Supply one to 200 changed activities. HTTP 409 indicates a stale source schedule or a changed retry. A successful response includes the immutable scenario ID, including on an exact retry.
 
 The project network response lists scenario summaries for managers. GET `/v1/projects/:p/activity-network/scenarios/:scenario` returns the author, reason, source digest, original and simulated finish, assumptions and every original/simulated activity calculation. The record pins each source activity revision, dependency list and calendar revision. Reopening a scenario reads its saved result after later changes to the project.
+
+### Scheduled field quantities
+
+`GET /v1/projects/:project/activity-network/field-progress` returns one row per task linked to the current schedule. Each row includes the planned quantity, effective approved quantity, unit, percentage, latest included work date, source reports and linked activity dates. Managers can see all linked tasks in the project. Field engineers see their assigned tasks and their own approved reports. Photographs require the same project and evidence access as the report.
+
+The optional `through=YYYY-MM-DD` filters by the date the work took place using the approvals effective at read time. An approved correction replaces its predecessor. A pending correction leaves the original in the total. The optional `baseline=N` selects an approved schedule version. The default is the latest approved version. Baseline dates are included only when the frozen activity referenced the same task. Quantities are measured once per task across all linked activities.

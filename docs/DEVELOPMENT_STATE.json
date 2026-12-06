@@ -1,13 +1,13 @@
 {
   "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Connect approved field report quantities to their task-linked scheduled activities. Show the reporting date, planned and approved quantity, unit and baseline comparison without double counting corrections or inferring physical completion from a milestone date.",
+  "currentTask": "Record a dated delay against a project activity and approved schedule baseline. Capture the reported cause, responsibility and evidence, preserve revisions and verify project isolation, stale edits and web readback.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "44/44 database, API, schedule and outbox tests. Edge verified a saved what-if comparison after reload and a later live change. Backup verification recomputed both schedules.",
+  "lastSuccessfulTestExecution": "45/45 database, API, schedule and outbox tests. Edge verified task-level quantities, date filtering, baseline dates and authenticated original photo access. The recovery drill matched progress for 14 scheduled tasks.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–033 applied locally and twice to a fresh database. Cold restore matched 69 tables, 159 evidence objects, eight baselines and their decisions, six activity networks and one saved scenario.",
-  "web": "The local web application passed Gantt, baseline and saved what-if workflows through Firebase. A saved scenario changed the driving activity while preserving the original plan.",
+  "migrationStatus": "001–034 applied locally and twice to a fresh database. Cold restore matched 69 tables and 165 evidence objects, seven activity networks, ten approved or submitted baselines and their ten decisions, two scenarios and 14 scheduled task quantities.",
+  "web": "Local Edge verified schedule quantities with approved report evidence, date filters and selected baseline dates through Firebase on the optimized build.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -69,7 +69,8 @@
       "D02",
       "D04",
       "D01",
-      "D10"
+      "D10",
+      "D05"
     ],
     "In progress": [
       "A02",
@@ -87,7 +88,6 @@
       "C02",
       "C06",
       "C10",
-      "D05",
       "J01",
       "J02",
       "J03",
@@ -188,7 +188,9 @@
     "D04": "docs/TEST_EVIDENCE.md",
     "D01": "docs/TEST_EVIDENCE.md",
     "D10": "docs/TEST_EVIDENCE.md",
-    "P15": "docs/TEST_EVIDENCE.md"
+    "P15": "docs/TEST_EVIDENCE.md",
+    "D05": "docs/TEST_EVIDENCE.md",
+    "J05": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -373,8 +375,13 @@
     },
     {
       "id": "schedule-field-progress",
-      "status": "actionable",
+      "status": "verified",
       "action": "Connect approved field report quantities to their task-linked scheduled activities. Show the reporting date, planned and approved quantity, unit and baseline comparison without double counting corrections or inferring physical completion from a milestone date."
+    },
+    {
+      "id": "schedule-delays",
+      "status": "actionable",
+      "action": "Record a dated delay against a project activity and approved schedule baseline. Capture the reported cause, responsibility and evidence, preserve revisions and verify project isolation, stale edits and web readback."
     }
   ],
   "completedRequirements": [
@@ -396,6 +403,7 @@
     "D01",
     "D02",
     "D04",
+    "D05",
     "D10",
     "E01",
     "E10",
@@ -463,7 +471,6 @@
     "C09",
     "C10",
     "D03",
-    "D05",
     "D06",
     "D07",
     "D08",
@@ -590,7 +597,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "b4daf294a80c030acbe7b22720c2105661287490"
+    "parentAtRender": "0daedd56eb1552b87f25afae4d939be2919234a7"
   },
-  "nextExecutableAction": "Connect approved field report quantities to their task-linked scheduled activities. Show the reporting date, planned and approved quantity, unit and baseline comparison without double counting corrections or inferring physical completion from a milestone date."
+  "nextExecutableAction": "Record a dated delay against a project activity and approved schedule baseline. Capture the reported cause, responsibility and evidence, preserve revisions and verify project isolation, stale edits and web readback."
 }

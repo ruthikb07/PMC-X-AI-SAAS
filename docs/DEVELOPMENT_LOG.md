@@ -146,3 +146,7 @@ Added project-wide and fixed-window views, calendar-day positioning, milestone s
 ### Migration 033 · Saved scenarios
 
 Added deterministic working-day duration and earliest-start simulation with immutable assumptions, a project-manager register, historical comparison, isolated writes and recovery replay. Only the explicit activity editor changes the live network.
+
+### Migration 034 · Physical progress on the schedule
+
+Joined approved field quantities to scheduled tasks. Field engineers see assigned work and managers can inspect the project. The dashboard and schedule now share the correction rule. The API and Edge scenarios verified physical quantities independently of scheduled dates.

@@ -275,3 +275,7 @@ The Schedule screen now shows activities, milestones, driving work and approved 
 ### Migration 033 · What-if schedules
 
 Project managers can model changes to the earliest start and duration of multiple activities against a pinned schedule. Each saved scenario preserves its source dates, assumptions, float and driving path. The 44-test suite and the local browser workflow passed. Next compare approved field quantities with activity dates and baseline milestones. [Evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 034 · Scheduled field progress
+
+The schedule now shows the latest approved work date, quantities, source reports and photographs for each linked task, with activity dates from a selected approved baseline. Edge and integration tests verified cutoff filtering, corrections and access scopes. Continue with observed delays against approved schedules. [Test evidence](docs/TEST_EVIDENCE.md)
