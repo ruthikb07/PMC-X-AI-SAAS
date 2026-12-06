@@ -178,3 +178,11 @@ After restart the application health endpoint returned ready, and `node --import
 The optimized Next build and `node tests/web.mjs` passed. Edge posted return slip RET-19 for 0.075 bag from the Substructure issue to GATE. The warehouse balance increased from 4.250 to 4.325. After reload, the 0.625-bag issue showed 0.475 installed, 0.025 wasted, 0.075 returned and 0.050 still held. The original issue, batch, destination and receipt reason remained visible. [Return-slip readback](design/web-material-return.png).
 The migration 023 cold restore matched 56 tables, 82 referenced evidence objects, nine stock lots and three work-package issue balances. Four material-use entries, two reversals and one unused-material return were preserved. The temporary restored cluster stopped after verification.
 After restart, the local web health endpoint and the private Firebase Storage regression passed (1/1).
+
+### Physical lot counts and independent review
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed 31/31, including all 24 migrations applied twice in a fresh PostgreSQL database. A newly discovered batch remained outside on-hand stock until another manager approved it. Tests covered altered and matching retries, duplicate sheet references, cross-project access, self-review, engineer review, superseded snapshots and immutability. An outward and return transfer left the original balance intact but invalidated the count. Two concurrent approvals of different shortage sheets produced one adjustment and one conflict. A matching count at zero produced no further movement.
+
+The optimized Next build and two-account Edge regression passed. The submitting manager observed 4.125 bags against a book balance of 4.325. The same user could not review the sheet. A second manager approved the shortage and the reloaded warehouse balance was 4.125. [Physical count and review](design/web-stock-count.png).
+001-024 applied locally and twice to a fresh database. Cold recovery matched 58 tables, 87 evidence objects, 11 warehouse lots, one physical count and its decision.
+The restarted API health check returned ready and the authenticated Firebase Storage test passed 1/1 after restoration.

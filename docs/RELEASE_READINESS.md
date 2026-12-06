@@ -37,3 +37,5 @@ Migration 021 verifies local API and web posting for warehouse issues and transf
 Migration 022 verifies web and API material-use accounting, manager reversals and recovery. The issued quantity reconciles to installed, wasted and still held by the package. These are field records. Certified work measurements and contractor billing use their own approval records. Native material-use entry, unused-material returns, stock counts and physical-device verification remain open.
 
 Migration 023 verifies surplus returns through the web and API. Transfers, field use and returns preserve material identity and use decimal quantities. A returned batch can enter a different active warehouse within the project. Warehouse physical counts and adjustment approval remain open.
+
+Migration 024 verifies local web and API stock counts, independent manager review, adjustment replay and recovery. Native count entry, consolidated batch history and reorder alerts remain open.

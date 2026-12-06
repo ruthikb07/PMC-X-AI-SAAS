@@ -95,3 +95,7 @@ Project members recorded installed and wasted quantities against a specific issu
 ### Migration 023 · Unused material returns
 
 Project members can return an unused quantity from a specific issue to an active project warehouse. The destination inherits the material and batch from the original issue. Returns, installation and waste share the same package quantity limit. The inventory matrix now has a separate row for unused returns, which the canonical PDR already listed. Existing requirement IDs retain their numbers.
+
+### Migration 024 · Physical stock counts
+
+Count sheets preserve the original book balance, observed quantity, movement count and warehouse revision. Independent approval posts a signed warehouse adjustment. Rejection keeps the count history intact. The test covered competing approvals, a transfer round trip with zero net quantity, a newly discovered lot and an approved zero variance.

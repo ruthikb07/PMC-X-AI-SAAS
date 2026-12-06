@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import MaterialUse from "./material-use";
+import StockCounts from "./stock-counts";
 
 type Register = {
   stores: { code: string; name: string; revision: number }[];
@@ -37,6 +38,7 @@ export default function StockDispatches({
   request: Request;
 }) {
   const url = "/v1/projects/" + project + "/stock-dispatches";
+  const [showCounts, setShowCounts] = useState(false);
   const [data, setData] = useState<Register | null>(null),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
@@ -125,6 +127,19 @@ export default function StockDispatches({
     <>
       <section className="panel boq">
         <h2>Warehouse stock</h2>
+        <button
+          aria-expanded={showCounts}
+          onClick={() => setShowCounts((v) => !v)}
+        >
+          {showCounts ? "Close physical counts" : "Open physical counts"}
+        </button>
+        {showCounts && data && (
+          <StockCounts
+            project={project}
+            request={request}
+            onStockChange={refresh}
+          />
+        )}
         <button disabled={busy} onClick={() => void run(refresh)}>
           Refresh stock
         </button>

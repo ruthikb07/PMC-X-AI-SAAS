@@ -153,6 +153,8 @@ export class TransferController {
         "package_material_use",
         "material_use_reversals",
         "package_material_returns",
+        "physical_stock_counts",
+        "stock_count_reviews",
         "purchase_orders",
         "purchase_order_decisions",
         "purchase_approval_limits",

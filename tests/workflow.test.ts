@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "23",
+          "24",
         );
       },
     );
@@ -1605,7 +1605,175 @@ test(
                 );
               },
             );
+            await receiptTests.test(
+              "independently reviewed physical counts detect intervening movements even when balances return to the same quantity",
+              async () => {
+                const counts = site + "/stock-counts",
+                  moves = site + "/stock-dispatches",
+                  batch = "FOUND";
+                const sheet = {
+                  operation: randomUUID(),
+                  warehouse: "EAST",
+                  warehouseRevision: 1,
+                  material: material.id,
+                  batch,
+                  observed: "5.125",
+                  expectedMovements: "0",
+                  reference: "CS-01",
+                  notes: "Opened and counted sealed packs",
+                };
+                const approve = {
+                  decision: "approved",
+                  reason: "Verified with second site record",
+                };
+                await call(counts, c.token, { ...sheet, observed: "-1" }, 400);
+                await call(
+                  counts,
+                  c.token,
+                  { ...sheet, warehouseRevision: 99 },
+                  409,
+                );
+                await call(base + "/stock-counts", a.token, sheet, 409);
+                const [first, replay] = await Promise.all([
+                  call(counts, a.token, sheet),
+                  call(counts, a.token, sheet),
+                ]);
+                assert.deepEqual(first, replay);
+                const decide = (id: string) => counts + "/" + id + "/review";
+                await call(counts, a.token, { ...sheet, observed: "1" }, 409);
+                await call(
+                  counts,
+                  c.token,
+                  { ...sheet, operation: randomUUID(), reference: " cs-01 " },
+                  409,
+                );
+                await call(decide(first.id), a.token, approve, 403);
+                await call(decide(first.id), c.token, approve, 403);
+                await call(
+                  base + "/stock-counts/" + first.id + "/review",
+                  a.token,
+                  approve,
+                  404,
+                );
+                const balance = async () =>
+                  (await call(counts, c.token)).lots.find(
+                    (l: { warehouse_code: string; batch: string }) =>
+                      l.warehouse_code === "EAST" && l.batch === batch,
+                  );
+                assert.equal(await balance(), undefined);
+                const [review, retry] = await Promise.all([
+                  call(decide(first.id), b.token, approve),
+                  call(decide(first.id), b.token, approve),
+                ]);
+                assert.deepEqual(review, retry);
+                await call(
+                  decide(first.id),
+                  b.token,
+                  { ...approve, reason: "Different" },
+                  409,
+                );
+                assert.equal((await balance()).balance, "5.125");
+                const pending = {
+                  ...sheet,
+                  operation: randomUUID(),
+                  reference: "CS-02",
+                  expectedMovements: "1",
+                  observed: "4.000",
+                };
+                const stale = await call(counts, c.token, pending);
+                for (const [from, to, sourceRevision, destRevision] of [
+                  ["EAST", "GATE", 1, 3],
+                  ["GATE", "EAST", 3, 1],
+                ]) {
+                  await call(moves, c.token, {
+                    kind: "transfer",
+                    operation: randomUUID(),
+                    material: material.id,
+                    batch,
+                    quantity: "1.000",
+                    reference: "Round trip " + from,
+                    source: { code: from, revision: sourceRevision },
+                    destination: { code: to, revision: destRevision },
+                  });
+                }
+                assert.deepEqual(
+                  [(await balance()).balance, (await balance()).movements],
+                  ["5.125", "3"],
+                );
+                await call(
+                  counts,
+                  c.token,
+                  {
+                    ...pending,
+                    operation: randomUUID(),
+                    reference: "Before refresh",
+                  },
+                  409,
+                );
+                await call(decide(stale.id), a.token, approve, 409);
+                await call(
+                  decide(stale.id),
+                  a.token,
+                  { decision: "rejected", reason: "Recount after transfer" },
+                  201,
+                );
+                const competing = await Promise.all(
+                  ["CS-03", "CS-04"].map((reference) =>
+                    call(counts, c.token, {
+                      ...pending,
+                      reference,
+                      operation: randomUUID(),
+                      expectedMovements: "3",
+                      observed: "0",
+                    }),
+                  ),
+                );
+                const race = await Promise.all(
+                  competing.map((v) =>
+                    fetch(env.WEB_ORIGIN + decide(v.id), {
+                      method: "POST",
+                      headers: {
+                        Origin: env.WEB_ORIGIN,
+                        Authorization: "Bearer " + a.token,
+                        "Content-Type": "application/json",
+                      },
+                      body: JSON.stringify(approve),
+                    }),
+                  ),
+                );
+                assert.deepEqual(race.map((r) => r.status).sort(), [201, 409]);
+                assert.deepEqual(
+                  [(await balance()).balance, (await balance()).movements],
+                  ["0.000", "4"],
+                );
+                const match = await call(counts, c.token, {
+                  ...pending,
+                  reference: "CS-05",
+                  operation: randomUUID(),
+                  expectedMovements: "4",
+                  observed: "0",
+                });
+                await call(decide(match.id), a.token, approve);
+                assert.equal((await balance()).movements, "4");
+                const exportData = await call(site + "/export", a.token);
+                assert.equal(exportData.physical_stock_counts.length, 5);
+                assert.equal(exportData.stock_count_reviews.length, 4);
+                await assert.rejects(
+                  db.query(
+                    "UPDATE physical_stock_counts SET observed=99 WHERE id=$1",
+                    [first.id],
+                  ),
+                );
+                await assert.rejects(
+                  db.query(
+                    "DELETE FROM stock_count_reviews WHERE count_id=$1",
+                    [first.id],
+                  ),
+                );
+              },
+            );
             await call(site + "/members/" + c.id + "/revoke", a.token, {});
+            await call(site + "/stock-counts", c.token, undefined, 404);
             await call(site + "/stock-dispatches", c.token, undefined, 404);
             await call(site + "/material-use", c.token, undefined, 404);
             await call(path, c.token, undefined, 404);

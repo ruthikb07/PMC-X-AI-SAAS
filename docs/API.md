@@ -145,3 +145,9 @@ A project manager can POST `/v1/projects/:p/material-use/:id/reverse` with a rea
 ## Return unused material
 
 POST `/v1/projects/:p/material-use/returns` takes an operation UUID, issue UUID, destination warehouse code and revision, positive decimal quantity, slip reference and return reason. Project staff post the physical return when the warehouse receives it. The server credits the original material and batch to the destination and reduces the quantity held by the work package in the same transaction. The return slip pins the receiving warehouse revision and records the receiving user and posting time. GET `/v1/projects/:p/material-use` includes returned totals and slips. The original purchase-order receipt and supplier delivery quantities retain their original values.
+
+## Physical stock counts
+
+GET `/v1/projects/:p/stock-counts` returns active warehouses, project materials, recorded lot balances and movement counts, and the count register. A project member submits a count to the same route with an operation UUID, warehouse and revision, material UUID, batch, expectedMovements (decimal integer string), sheet reference, observed quantity and count notes. For a newly found batch the opening movement count is "0". A sheet can cover different lots. Repeating the same sheet for the same lot returns a conflict. A matching operation retry returns the original count.
+
+A different active project manager reviews via POST `/v1/projects/:p/stock-counts/:id/review` with decision approved or rejected and a reason. A nonzero approved variance becomes one signed stock movement. Pending, rejected and zero-variance counts produce no stock movement. Any intervening lot movement, including a round trip that leaves the same balance, or an inactive or revised warehouse requires a fresh count for approval. The reviewer can reject the stale sheet and retain its original observations.

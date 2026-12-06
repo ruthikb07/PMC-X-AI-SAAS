@@ -196,6 +196,8 @@ try {
       materialUseEntries: after.digests.package_material_use?.count ?? 0,
       materialUseReversals: after.digests.material_use_reversals?.count ?? 0,
       materialReturns: after.digests.package_material_returns?.count ?? 0,
+      physicalCounts: after.digests.physical_stock_counts?.count ?? 0,
+      countDecisions: after.digests.stock_count_reviews?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,

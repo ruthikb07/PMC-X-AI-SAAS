@@ -881,6 +881,65 @@ try {
       })
       .last()
       .screenshot({ path: "docs/design/web-material-return.png" });
+    await button("Open physical counts").click();
+    await choose("Count warehouse", "GATE · North gate store");
+    const countMaterial = page.getByLabel("Count material", { exact: true });
+    const cementOption = await countMaterial
+      .locator("option")
+      .filter({ hasText: /^CEM-53 · 53-grade cement/ })
+      .textContent();
+    await choose("Count material", cementOption);
+    await fill("Count batch", "LOT-01");
+    await page.getByText("Book balance · 4.325 bag", { exact: true }).waitFor();
+    await fill("Count sheet reference", "CS-42");
+    await fill("Observed quantity", "4.125");
+    await fill("Count notes", "Two open bags weighed at north gate");
+    await button("Submit physical count").click();
+    await page
+      .getByText("Count 1 awaits independent review.", { exact: true })
+      .waitFor();
+    assert.equal(await button("Review count 1").count(), 0);
+    await lotBalances
+      .getByRole("row")
+      .filter({ hasText: "GATE" })
+      .getByText("4.325 bag")
+      .waitFor();
+    await reviewer.getByRole("button", { name: "Stock", exact: true }).click();
+    await reviewer
+      .getByRole("button", { name: "Open physical counts", exact: true })
+      .click();
+    await reviewer
+      .getByLabel("Decision for count 1", { exact: true })
+      .selectOption("approved");
+    await reviewer
+      .getByLabel("Reason for count 1", { exact: true })
+      .fill("Independent recount confirmed loss");
+    await reviewer
+      .getByRole("button", { name: "Review count 1", exact: true })
+      .click();
+    await reviewer
+      .getByText("Decision recorded for count 1.", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Stock").click();
+    await lotBalances
+      .getByRole("row")
+      .filter({ hasText: "GATE" })
+      .getByText("4.125 bag")
+      .waitFor();
+    await button("Open physical counts").click();
+    const countSection = page
+      .getByRole("heading", { name: "Physical stock counts", exact: true })
+      .locator("..");
+    await countSection
+      .getByText("Book 4.325 · Counted 4.125 · Variance -0.200 bag", {
+        exact: true,
+      })
+      .waitFor();
+    await countSection
+      .getByText(/Approved · Independent recount confirmed loss/)
+      .waitFor();
+    await countSection.screenshot({ path: "docs/design/web-stock-count.png" });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

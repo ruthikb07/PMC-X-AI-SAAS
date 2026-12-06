@@ -228,3 +228,6 @@ Site teams can record quantities installed and wasted against an issued batch. E
 
 ### Migration 023 · Unused material returns
 A return credits the issue's original batch to a selected active warehouse and reduces the package balance in one transaction. All 30 integration and outbox tests and the optimized Edge workflow passed. G12 now traces the previously unlisted PDR return requirement. Next, implement physical counts of warehouse lots, retain the counted variance and require a separate manager decision before adjusting stock.
+
+### Migration 024 · Physical inventory reconciliation
+Project members can submit a physical count of an existing or newly discovered lot. A different project manager reviews the observation and reason. An approved variance adjusts stock once, while an intervening movement requires a recount. Local database, two-account Edge and recovery checks passed. The next inventory task is a project-scoped batch history across procurement, warehouses and work packages. [Test evidence](docs/TEST_EVIDENCE.md)

@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Record physical stock counts by warehouse, material and batch. Preserve the expected balance at count, observed quantity and variance. Verify independent review, stale counts, atomic adjustments, tenant isolation and persisted browser results.",
+  "currentTask": "Trace a project material and batch across procurement receipts, warehouse movements, counts, work-package issues, material use, reversals and returns. Verify scoped access, balances, provenance and browser readback.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "30 integration and outbox tests passed. Edge reconciled the work-package balance to installed, wasted, returned and remaining quantities. The return credited the original batch at the chosen warehouse.",
+  "lastSuccessfulTestExecution": "31 integration and outbox tests passed. Independent managers reviewed stock counts in Edge. Stale submissions and competing approvals could not overwrite subsequent warehouse transactions.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-023 applied locally and twice to a fresh database. Cold recovery matched 56 tables, 82 evidence files, nine warehouse stock lots, three package issues and one return slip.",
-  "web": "Optimized Next build and Edge regression passed with package consumption, manager reversal, replacement record and surplus return after reload.",
+  "migrationStatus": "001-024 applied locally and twice to a fresh database. Cold recovery matched 58 tables, 87 evidence objects, 11 warehouse lots, one physical count and its decision.",
+  "web": "Optimized Next build and Edge regression passed including submission, independent approval and adjusted stock readback after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -55,7 +55,8 @@
       "G06",
       "G07",
       "G08",
-      "G12"
+      "G12",
+      "G09"
     ],
     "In progress": [
       "A02",
@@ -159,7 +160,8 @@
     "G06": "docs/TEST_EVIDENCE.md",
     "G07": "docs/TEST_EVIDENCE.md",
     "G08": "docs/TEST_EVIDENCE.md",
-    "G12": "docs/TEST_EVIDENCE.md"
+    "G12": "docs/TEST_EVIDENCE.md",
+    "G09": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -280,7 +282,12 @@
     {
       "action": "Record physical stock counts by warehouse, material and batch. Preserve the expected balance at count, observed quantity and variance. Verify independent review, stale counts, atomic adjustments, tenant isolation and persisted browser results.",
       "id": "physical-stock-counts",
-      "status": "actionable"
+      "status": "verified"
+    },
+    {
+      "status": "actionable",
+      "id": "batch-trace",
+      "action": "Trace a project material and batch across procurement receipts, warehouse movements, counts, work-package issues, material use, reversals and returns. Verify scoped access, balances, provenance and browser readback."
     }
   ],
   "completedRequirements": [
@@ -311,6 +318,7 @@
     "G06",
     "G07",
     "G08",
+    "G09",
     "G12",
     "H01",
     "H03",
@@ -385,7 +393,6 @@
     "F06",
     "F08",
     "F09",
-    "G09",
     "G10",
     "G11",
     "H02",
@@ -496,7 +503,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "689f292e0c5e32b05091bd26623fa1fbab4803f8"
+    "parentAtRender": "2d50295b10bb5d493da449a8ac83154ba4588c2f"
   },
-  "nextExecutableAction": "Record physical stock counts by warehouse, material and batch. Preserve the expected balance at count, observed quantity and variance. Verify independent review, stale counts, atomic adjustments, tenant isolation and persisted browser results."
+  "nextExecutableAction": "Trace a project material and batch across procurement receipts, warehouse movements, counts, work-package issues, material use, reversals and returns. Verify scoped access, balances, provenance and browser readback."
 }
