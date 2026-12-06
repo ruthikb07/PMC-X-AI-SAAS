@@ -319,3 +319,7 @@ Managers can book project equipment with a supplier, record receipt and return, 
 ### Migration 043 · Workforce productivity
 
 Project managers can compare approved quantities and attributed worker time by task and date. The rate retains the reservation and activity revisions recorded at the time of attendance and exposes the original report photo. Missing quantities, missing linked time and unassigned worker minutes keep a rate unavailable. Local database and Edge checks passed. The next phase begins with versioned inspection checklists, observed field results, evidence and independent review. [Verification](docs/TEST_EVIDENCE.md).
+
+### Migration 044 · Field quality observations
+
+The Inspections page now connects an issued checklist revision to site findings, a work package and private photographic evidence. A separate human reviewer returns failures for follow-up. Original observations and reasoned decisions survive checklist revisions. The next field workflow brings the checklist, camera, encrypted draft and safe retry to the native client. [Inspection evidence](docs/TEST_EVIDENCE.md).

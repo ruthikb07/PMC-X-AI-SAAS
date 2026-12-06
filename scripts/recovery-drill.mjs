@@ -80,7 +80,10 @@ async function snapshot(connection, files) {
     }
     const refs = (
       await pool.query(
-        "SELECT photo_key AS key,photo_hash AS hash FROM reports UNION SELECT object_key,digest FROM document_revisions",
+        "SELECT photo_key AS key,photo_hash AS hash FROM reports UNION SELECT object_key,digest FROM document_revisions" +
+          (digests.quality_inspections
+            ? " UNION SELECT photo_key,photo_hash FROM quality_inspections"
+            : ""),
       )
     ).rows;
     for (const r of refs) {
@@ -248,6 +251,15 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      inspections: digests.quality_inspections
+        ? (
+            await pool.query(`SELECT q.id,q.previous_id,q.code,q.template_revision,t.items,q.work_date::text,q.area,q.outcomes,q.notes,
+          q.photo_hash,q.actor,v.actor reviewer,v.decision,v.reason,child.id follow_up
+          FROM quality_inspections q JOIN inspection_templates t ON (t.project_id,t.code,t.revision)=(q.project_id,q.code,q.template_revision)
+          LEFT JOIN inspection_reviews v ON v.inspection_id=q.id LEFT JOIN quality_inspections child ON child.previous_id=q.id
+          ORDER BY q.project_id,q.id`)
+          ).rows
+        : [],
       productivity: (
         await pool.query("SELECT to_regclass('workforce_productivity') AS view")
       ).rows[0].view
@@ -408,6 +420,7 @@ try {
   assert.deepEqual(after.attendance, before.attendance);
   assert.deepEqual(after.equipment, before.equipment);
   assert.deepEqual(after.productivity, before.productivity);
+  assert.deepEqual(after.inspections, before.inspections);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -467,6 +480,8 @@ try {
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
+      inspectedRecords: after.digests.quality_inspections?.count ?? 0,
+      inspectionDecisions: after.digests.inspection_reviews?.count ?? 0,
       decisions: after.digests.reviews.count,
       events: after.digests.audit.count,
       contractorBills: after.digests.contractor_bills?.count ?? 0,

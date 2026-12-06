@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "43",
+          "44",
         );
       },
     );
@@ -6315,6 +6315,237 @@ test(
         assert.deepEqual(
           [data.tasks[0].quantity, data.tasks[0].minutes, data.tasks[0].rate],
           ["7.000", null, null],
+        );
+      },
+    );
+    await t.test(
+      "inspections retain issued items, failed observations, original private photos and independent follow-up reviews",
+      async () => {
+        const url = base + "/inspections",
+          templates = url + "/templates",
+          read = (token: string) => call(url, token);
+        const checklist = {
+          operation: randomUUID(),
+          code: "PIER",
+          name: "Pier walkdown",
+          expectedRevision: 0,
+          items: ["Surface", "Marking"],
+        };
+        await call(url, c.token, undefined, 404);
+        await call(templates, b.token, checklist, 403);
+        await call(
+          templates,
+          a.token,
+          { ...checklist, items: ["Surface", "surface"] },
+          400,
+        );
+        const issued = await call(templates, a.token, checklist);
+        assert.deepEqual(await call(templates, a.token, checklist), issued);
+        await call(templates, a.token, { ...checklist, name: "Changed" }, 409);
+        const observation = {
+          operation: randomUUID(),
+          code: "PIER",
+          templateRevision: 1,
+          package: package_id,
+          day: "2026-11-20",
+          area: "Pier 17",
+          answers: [
+            { outcome: "fail", note: "Surface damage at north face" },
+            { outcome: "pass", note: "Badge visible" },
+          ],
+          photo: imageFixture("png", 117),
+        };
+        await call(
+          url,
+          b.token,
+          { ...observation, package: randomUUID() },
+          400,
+        );
+        await call(
+          url,
+          b.token,
+          { ...observation, answers: [{ outcome: "fail", note: "" }] },
+          400,
+        );
+        await call(
+          url,
+          b.token,
+          { ...observation, answers: observation.answers.slice(1) },
+          400,
+        );
+        await call(
+          url,
+          b.token,
+          {
+            ...observation,
+            answers: [
+              { outcome: "na", note: "Not checked" },
+              { outcome: "na", note: "No access" },
+            ],
+          },
+          400,
+        );
+        const [initial, retry] = await Promise.all([
+          call(url, b.token, observation),
+          call(url, b.token, observation),
+        ]);
+        assert.deepEqual(initial, retry);
+        await call(url, b.token, { ...observation, area: "Another pier" }, 409);
+        const decision = (
+          i: string,
+          token: string,
+          value: string,
+          reason: string,
+          expected = 201,
+        ) =>
+          call(
+            url + "/" + i + "/review",
+            token,
+            { decision: value, reason },
+            expected,
+          );
+        await decision(
+          initial.id,
+          b.token,
+          "returned",
+          "Field self review",
+          403,
+        );
+        await decision(initial.id, a.token, "recorded", "Site visit", 400);
+        await call(templates, a.token, {
+          ...checklist,
+          expectedRevision: 1,
+          operation: randomUUID(),
+          items: ["Finish", "Marking", "Identification"],
+        });
+        await call(
+          url,
+          b.token,
+          { ...observation, operation: randomUUID() },
+          409,
+        );
+        assert.deepEqual(await call(url, b.token, observation), initial);
+        const office = await read(a.token);
+        assert.deepEqual(office.records[0].items, ["Surface", "Marking"]);
+        assert.equal(
+          office.records[0].photo_hash,
+          createHash("sha256")
+            .update(Buffer.from(observation.photo, "base64"))
+            .digest("hex"),
+        );
+        const photoPath = url + "/" + initial.id + "/photo";
+        const response = await fetch(env.WEB_ORIGIN + photoPath, {
+          headers: { Authorization: "Bearer " + a.token },
+        });
+        assert.equal(response.status, 200);
+        assert.equal(
+          Buffer.from(await response.arrayBuffer()).toString("base64"),
+          observation.photo,
+        );
+        await call(photoPath, c.token, undefined, 404);
+        const third = await account("inspection-observer");
+        const invitation = await call(base + "/invitations", a.token, {
+          email: third.email,
+        });
+        await call("/v1/join", third.token, { code: invitation.code });
+        assert.deepEqual((await read(third.token)).records, []);
+        await call(photoPath, third.token, undefined, 404);
+        await decision(
+          initial.id,
+          a.token,
+          "returned",
+          "Reinspect the repaired surface",
+        );
+        await decision(
+          initial.id,
+          a.token,
+          "returned",
+          "Reinspect the repaired surface",
+        );
+        await decision(initial.id, a.token, "returned", "Changed review", 409);
+        const follow = {
+          ...observation,
+          previous: initial.id,
+          day: "2026-11-21",
+          answers: [
+            { outcome: "pass", note: "Repaired" },
+            { outcome: "na", note: "Marking removed with form" },
+          ],
+          operation: randomUUID(),
+          photo: imageFixture("png", 118),
+        };
+        await call(url, third.token, follow, 409);
+        await call(url, b.token, { ...follow, day: "2026-11-19" }, 409);
+        await call(url, b.token, { ...follow, area: "Different pier" }, 409);
+        const corrected = await call(url, b.token, follow);
+        await call(url, b.token, { ...follow, operation: randomUUID() }, 409);
+        const competing = await Promise.all(
+          [
+            [a.token, "recorded", "Reinspection documented"],
+            [coordinator.token, "returned", "Request further evidence"],
+          ].map(
+            async ([token, decision, reason]) =>
+              (
+                await fetch(
+                  env.WEB_ORIGIN + url + "/" + corrected.id + "/review",
+                  {
+                    method: "POST",
+                    headers: {
+                      Origin: env.WEB_ORIGIN,
+                      "Content-Type": "application/json",
+                      Authorization: "Bearer " + token,
+                    },
+                    body: JSON.stringify({ decision, reason }),
+                  },
+                )
+              ).status,
+          ),
+        );
+        assert.deepEqual(competing.sort(), [201, 409]);
+        const records = (await read(a.token)).records;
+        assert.deepEqual(
+          [
+            records.length,
+            records[1].follow_up,
+            records[0].previous_id,
+            records[1].decision,
+          ],
+          [2, corrected.id, initial.id, "returned"],
+        );
+        assert.equal(records[1].outcomes[0], "fail");
+        const managerOwn = await call(url, a.token, {
+          ...observation,
+          operation: randomUUID(),
+          templateRevision: 2,
+          answers: [
+            ...follow.answers,
+            { outcome: "pass", note: "Tag visible" },
+          ],
+        });
+        await decision(managerOwn.id, a.token, "recorded", "Self review", 403);
+        await decision(
+          managerOwn.id,
+          coordinator.token,
+          "recorded",
+          "Independent walkdown",
+        );
+        const exported = await call(base + "/export", a.token);
+        assert.equal(exported.quality_inspections.length, 3);
+        assert.ok(!("photo_key" in exported.quality_inspections[0]));
+        assert.equal(exported.inspection_reviews.length, 3);
+        await assert.rejects(
+          db.query(
+            "UPDATE inspection_templates SET name='Changed' WHERE id=$1",
+            [issued.id],
+          ),
+        );
+        await assert.rejects(
+          db.query("DELETE FROM quality_inspections WHERE id=$1", [initial.id]),
+        );
+        await assert.rejects(
+          db.query("DELETE FROM inspection_reviews WHERE inspection_id=$1", [
+            initial.id,
+          ]),
         );
       },
     );

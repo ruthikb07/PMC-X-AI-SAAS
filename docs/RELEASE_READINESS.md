@@ -82,3 +82,5 @@ Project equipment maintenance passed local API, office web and recovery acceptan
 Equipment rental agreements passed manager-only local API, office web and recovery acceptance. Verified amounts are base hire estimates. Vendor invoicing and payment certification remain separate workflows. Native rental acceptance remains open.
 
 Task-level workforce productivity passed the local office web and API checks for approved output, corrected worker time, historical reservations, unknown attribution and project access. Its scope is operational reporting for project managers. Native inspection acceptance and the broader quality and safety workflows remain open.
+
+The local web inspection workflow requires an independent project manager and retains returned failures, checklist revisions and photographic evidence. Reviewed observations do not grant safety permits or issue engineering certificates. Native offline inspection entry, broader QA/QC workflows and external release gates remain open.

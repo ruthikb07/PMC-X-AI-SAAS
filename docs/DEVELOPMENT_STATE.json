@@ -1,13 +1,13 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Implement versioned project inspection checklists, field observations linked to a work package and private evidence, and independent human review. Preserve the checklist revision, failed items and returned observations. Verify tenant access, retry behavior, persisted browser review and restore. Follow with offline native inspection entry.",
+  "currentTask": "Implement native field inspection entry against issued checklist revisions, including camera evidence, encrypted offline drafts, safe queue retries, stale checklist handling and returned-work reinspection. Verify Android force-stop and replay, independent office review and iOS bundling. Native iPhone and iPad runtime acceptance still requires macOS/Xcode.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "55/55 database, API, scheduling and outbox tests. Edge verified 9.500 m³ across 475 minutes, the linked photo and corrected attendance. Cold restore reproduced 72 task-days, including the computed rate.",
+  "lastSuccessfulTestExecution": "56/56 database, API, scheduling and outbox tests. Full Edge workflow reproduced a two-account inspection return and reinspection across a checklist revision. The cold restore preserved the linked observation history.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–043 applied locally and twice to a fresh test database. Cold restore matched 81 tables, 244 evidence objects and 72 task-days of workforce productivity.",
-  "web": "Optimized web acceptance passed manager productivity by task and work date, original photo readback and historical labor attribution.",
+  "migrationStatus": "001–044 applied locally and twice to a disposable database. Cold restore matched 84 tables, 252 evidence objects and the two inspection records with both independent decisions.",
+  "web": "Optimized Edge acceptance passed versioned inspection checklists, field photo submission, independent return, reinspection and readback of the original findings, both photos and the later review.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation.",
   "ios": "iOS Hermes bundle passed with offline attendance and conflict review. Native iPhone and iPad verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -82,7 +82,8 @@
       "I08",
       "I07",
       "I06",
-      "I03"
+      "I03",
+      "K01"
     ],
     "In progress": [
       "A02",
@@ -214,7 +215,8 @@
     "I08": "docs/TEST_EVIDENCE.md",
     "I07": "docs/TEST_EVIDENCE.md",
     "I06": "docs/TEST_EVIDENCE.md",
-    "I03": "docs/TEST_EVIDENCE.md"
+    "I03": "docs/TEST_EVIDENCE.md",
+    "K01": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -454,8 +456,13 @@
     },
     {
       "id": "quality-inspections",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement versioned project inspection checklists, field observations linked to a work package and private evidence, and independent human review. Preserve the checklist revision, failed items and returned observations. Verify tenant access, retry behavior, persisted browser review and restore. Follow with offline native inspection entry."
+    },
+    {
+      "id": "native-quality-inspections",
+      "status": "actionable",
+      "action": "Implement native field inspection entry against issued checklist revisions, including camera evidence, encrypted offline drafts, safe queue retries, stale checklist handling and returned-work reinspection. Verify Android force-stop and replay, independent office review and iOS bundling. Native iPhone and iPad runtime acceptance still requires macOS/Xcode."
     }
   ],
   "completedRequirements": [
@@ -520,6 +527,7 @@
     "I08",
     "J04",
     "J08",
+    "K01",
     "L02",
     "L03",
     "Q01",
@@ -582,7 +590,6 @@
     "J06",
     "J07",
     "J09",
-    "K01",
     "K02",
     "K03",
     "K04",
@@ -671,7 +678,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "3b7a96bb6e63fbe303fbb67ed57608fa0b813f75"
+    "parentAtRender": "20996430c0798be68149421a2bbcf3b05ae1cdcc"
   },
-  "nextExecutableAction": "Implement versioned project inspection checklists, field observations linked to a work package and private evidence, and independent human review. Preserve the checklist revision, failed items and returned observations. Verify tenant access, retry behavior, persisted browser review and restore. Follow with offline native inspection entry."
+  "nextExecutableAction": "Implement native field inspection entry against issued checklist revisions, including camera evidence, encrypted offline drafts, safe queue retries, stale checklist handling and returned-work reinspection. Verify Android force-stop and replay, independent office review and iOS bundling. Native iPhone and iPad runtime acceptance still requires macOS/Xcode."
 }

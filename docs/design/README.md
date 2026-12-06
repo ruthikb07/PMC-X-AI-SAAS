@@ -102,3 +102,5 @@ The [completed pump repair](web-equipment-maintenance.png) shows the named fitte
 The [returned hire agreement](web-equipment-rental.png) compares the original seven-day forecast with the estimate for three days of actual custody. Each revision names the person who recorded it and the docket or reason.
 
 The [workforce productivity calculation](web-workforce-productivity.png) shows the approved concrete pour, its site photograph and the corrected attendance entry for the selected work date.
+
+The [quality inspection register](web-quality-inspections.png) shows the returned pier observation and the subsequent site visit against its original two-item checklist. The currently issued checklist at the top has three items.

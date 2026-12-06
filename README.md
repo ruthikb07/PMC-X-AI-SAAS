@@ -56,3 +56,9 @@ Start the API and web first for `test:web`. Edge must be installed. Select anoth
 In the office app, a project manager can open **Productivity** and select the work date. Each task shows its approved quantity in the task’s unit, the total linked worker minutes and the resulting units per worker-hour. Open **Calculation evidence** to see the photographs, report reviewers, worker entries and crew reservations.
 
 When the screen lists time without a task, check the relevant worker and date in **Attendance**. Correct a reservation only when the site record supports that assignment. If there is no approved output, review the underlying field report in **Reports**. Return to **Productivity** and refresh the selected date after a correction.
+
+## Field quality inspections
+
+A manager can issue a checklist in **Inspections** by entering a code, name and one check per line. A field team member selects **Start inspection**, identifies the work package and area, and records the result of each check. Explain every failed or inapplicable item and attach a photograph showing the observed work.
+
+A different project manager reviews the observations and the original photograph. For failed work, select **Return for follow-up** and explain what must be revisited. The original observer can then select **Reinspect returned work**, enter the new observations and attach a fresh site photograph. The register retains the original failure, the reviewer's reason and the follow-up together. A reinspection uses the checklist issued for the original visit, even if the project has since published a newer revision.

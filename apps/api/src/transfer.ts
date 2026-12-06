@@ -165,6 +165,8 @@ export class TransferController {
         "equipment_shifts",
         "equipment_maintenance",
         "equipment_hires",
+        "inspection_templates",
+        "inspection_reviews",
         "goods_receipts",
         "goods_receipt_lines",
         "stock_dispatches",
@@ -197,6 +199,12 @@ export class TransferController {
       out.reports = (
         await db.query(
           "SELECT id,task_id,actor,work_date::text,quantity,notes,photo_hash,created_at,corrects FROM reports WHERE project_id=$1 ORDER BY created_at",
+          [p],
+        )
+      ).rows;
+      out.quality_inspections = (
+        await db.query(
+          "SELECT id,code,template_revision,package_id,work_date::text,area,outcomes,notes,photo_hash,previous_id,actor,submitted_at FROM quality_inspections WHERE project_id=$1 ORDER BY submitted_at,id",
           [p],
         )
       ).rows;

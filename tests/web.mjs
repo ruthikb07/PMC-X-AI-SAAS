@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { imageFixture } from "./image.mjs";
+import { inspectWork } from "./inspection-browser.mjs";
 const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
 if (!["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
   throw Error("Use a disposable local workspace.");
@@ -233,6 +234,7 @@ try {
     await engineerPage
       .getByRole("button", { name: "Sign in", exact: true })
       .click();
+    await inspectWork(page, engineerPage);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();

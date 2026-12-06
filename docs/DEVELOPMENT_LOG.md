@@ -190,3 +190,7 @@ Added a commercial register for externally agreed machine hire terms. Managers r
 ### Migration 043 · Task productivity
 
 Managers can open Productivity, choose a work date and expand Calculation evidence to inspect the approved photographs and the attendance revisions behind each rate. A corrected report replaces the earlier quantity after approval. An attendance correction takes effect at its latest revision. When recorded time has no task, the screen lists the workers and the reservation information needed to investigate.
+
+### Migration 044 · Quality inspections
+
+Project managers issue numbered checklist revisions. An observer records one result per item, identifies a work package and area, and attaches an original photograph. A different manager reviews the evidence and returns failed items for follow-up. A reinspection keeps the original scope and checklist, even when a newer checklist has been issued. The register and project export preserve both observations and both review decisions.

@@ -389,3 +389,15 @@ The full local Edge suite passed with `node tests/web.mjs`. After reload the man
 `node --env-file=.env scripts/recovery-drill.mjs` compared 81 tables, 244 evidence objects and 72 task-days in a separately booted database. All task quantities, units, worker minutes, unassigned time and rates matched, including the concrete pour’s computed rate.
 
 After restart the local web health check returned HTTP 200 and ready. The private Firebase Functions and Storage test passed 1/1 using a newly issued document, its original bytes and an unauthorized account.
+
+### Migration 044 · Inspections and independent review
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 56/56, including applying all migrations twice to a disposable PostgreSQL database. Concurrent identical observations produced one identifier. Revision two blocked new submissions using revision one while preserving the original record and an authorized reinspection of the returned work. Unexplained failures, incomplete checklists, an entirely inapplicable checklist, a different work area and an earlier follow-up date were rejected.
+
+An engineer from the same project could neither see nor retrieve another engineer’s private inspection. An outsider could not access the register or photograph. A manager could not review their own submission or record an inspection with failed items. Two eligible managers reviewing the same follow-up received one successful decision and one conflict. Verified both immutable history and the manager’s project export. Root, web and mobile type checks, the optimized Next.js web build and repository formatting passed.
+
+`node tests/web.mjs` passed the full local Edge regression against the optimized web app and Firebase emulators. A manager issued a pier checklist. A field engineer submitted a photograph and a failed surface observation. After the manager returned the observation and issued a revised three-item checklist, the engineer reinspected the original two-item scope. The manager recorded both passing results. After reload both people, both dates, the failed item, follow-up, reasons and distinct original photographs were recovered. [Inspection register](design/web-quality-inspections.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` compared 84 tables and 252 private evidence objects in a separately booted database. Both inspection records retained their observer, package reference, original checklist, items, outcomes, notes, photo digest, independent reviewer, decision and follow-up links.
+
+After the local services restarted, the web health check returned HTTP 200 and ready. The Firebase Functions and private Storage test passed 1/1.

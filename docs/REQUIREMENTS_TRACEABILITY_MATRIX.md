@@ -115,7 +115,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | J07 | Site operations | Issues | 3 | Not started | Pending implementation |
 | J08 | Site operations | Evidence-based reporting | 3 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | J09 | Site operations | Offline field operations | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| K01 | Quality and safety | Inspections | 8 | Not started | Pending implementation |
+| K01 | Quality and safety | Inspections | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K02 | Quality and safety | Material testing | 8 | Not started | Pending implementation |
 | K03 | Quality and safety | Non-conformance | 8 | Not started | Pending implementation |
 | K04 | Quality and safety | Defects | 8 | Not started | Pending implementation |

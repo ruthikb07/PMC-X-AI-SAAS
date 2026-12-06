@@ -290,3 +290,13 @@ Calendar-day estimates include receipt and return and round once to the nearest 
 Project managers can read `GET /v1/projects/:p/productivity?day=YYYY-MM-DD` for a single work date. The response contains task totals, effective approved reports and current present attendance entries. Quantity and rate are decimal strings. Aggregated minutes are integer strings. An attendance source links through the reservation and activity revisions that were in effect when the time was entered.
 
 The rate divides approved output in the original task unit by linked worker-hours and rounds once to three decimal places. A missing source is null. Present time without a task makes the rate null for all tasks on that project date. Unassigned minutes are the same project-day total on each row and must be counted only once.
+
+### Quality inspections
+
+`GET /v1/projects/:p/inspections` returns the latest issued checklists, work packages and visible inspection records. Managers see the project register. Other project members see their submissions. Each record includes its original checklist items, results in that order, work date, area, work package, reviewer, decision, photo digest and links to any earlier or subsequent observation.
+
+Managers issue checklists at `POST /v1/projects/:p/inspections/templates` with an operation UUID, stable code, expectedRevision (zero for the first issue), name and one to forty distinct items. The issued revision is immutable. To submit an observation, post to `/v1/projects/:p/inspections` with operation, code, templateRevision, package (UUID), day, area, ordered answers and a base64 JPEG or PNG photograph. Each answer has an outcome of pass, fail or na, and a note. Failed or inapplicable items require an explanation, and at least one item must have been assessed.
+
+For a returned record the original observer can add its UUID as `previous` and reinspect the same area, work package and checklist revision. The new date must be on or after the original date. Only one follow-up may directly replace a returned observation. A new independent inspection uses the latest checklist. Reusing an operation with identical content returns the original identifier.
+
+A different project manager posts a decision of recorded or returned and a reason to `/v1/projects/:p/inspections/:id/review`. Failed items require return. Recording observations closes the review of that specific submission. Separate controls govern safety permits and release of work. The observer and project managers retrieve the original bytes from `GET /v1/projects/:p/inspections/:id/photo`.
