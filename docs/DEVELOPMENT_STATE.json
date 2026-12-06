@@ -1,13 +1,13 @@
 {
   "currentPhase": "7 · Workforce and equipment",
-  "currentTask": "Implement an equipment register and dated machine utilization against planned equipment reservations. Preserve individual asset identity, operating and downtime minutes, reasons, history and corrections. Verify exact totals, simultaneous submissions, project isolation and browser readback.",
+  "currentTask": "Implement asset-specific maintenance records. Schedule service, record work performed against a fixed machine and date, link an applicable downtime shift revision, and preserve completion, cancellations and corrections. Verify project and role access, retries and office readback.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "51/51 regression tests and Android API 36 attendance acceptance passed. Device checks covered reconnection, conflict resolution, roster removal and revoked access.",
+  "lastSuccessfulTestExecution": "52/52 database, API, scheduling and outbox tests. Optimized Edge passed equipment registration, linked shifts, corrections, exact utilization and reload. The separate restore verified shift revisions and daily totals.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–039 applied locally and twice to a fresh database. Cold restore matched 77 tables, 220 evidence objects, two attendance revisions and one crew-day comparison.",
-  "web": "Optimized office web acceptance passed daily attendance and roster management. A correction from 7h 35m to 7h 55m preserved its original entry and the three-worker reservation.",
+  "migrationStatus": "001–040 applied locally and twice to a fresh test database. Cold restore matched 79 tables, 226 evidence objects, two shift revisions and one equipment pool-day.",
+  "web": "The optimized office workflow registered a line pump, logged its shift, corrected its minutes, and recovered both revisions and 70.8% operating share after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation.",
   "ios": "iOS Hermes bundle passed with offline attendance and conflict review. Native iPhone and iPad verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -77,7 +77,9 @@
       "D06",
       "I02",
       "I04",
-      "I01"
+      "I01",
+      "I05",
+      "I08"
     ],
     "In progress": [
       "A02",
@@ -204,7 +206,9 @@
     "D06": "docs/TEST_EVIDENCE.md",
     "I02": "docs/TEST_EVIDENCE.md",
     "I04": "docs/TEST_EVIDENCE.md",
-    "I01": "docs/TEST_EVIDENCE.md"
+    "I01": "docs/TEST_EVIDENCE.md",
+    "I05": "docs/TEST_EVIDENCE.md",
+    "I08": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -423,9 +427,14 @@
       "id": "native-crew-attendance"
     },
     {
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement an equipment register and dated machine utilization against planned equipment reservations. Preserve individual asset identity, operating and downtime minutes, reasons, history and corrections. Verify exact totals, simultaneous submissions, project isolation and browser readback.",
       "id": "equipment-utilization"
+    },
+    {
+      "status": "actionable",
+      "action": "Implement asset-specific maintenance records. Schedule service, record work performed against a fixed machine and date, link an applicable downtime shift revision, and preserve completion, cancellations and corrections. Verify project and role access, retries and office readback.",
+      "id": "equipment-maintenance"
     }
   ],
   "completedRequirements": [
@@ -483,6 +492,8 @@
     "I01",
     "I02",
     "I04",
+    "I05",
+    "I08",
     "J04",
     "J08",
     "L02",
@@ -541,10 +552,8 @@
     "H07",
     "H08",
     "I03",
-    "I05",
     "I06",
     "I07",
-    "I08",
     "J01",
     "J02",
     "J03",
@@ -641,7 +650,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "3765ef50b5519477b0513161c6c2e02134b7dca6"
+    "parentAtRender": "f8abc69d225f029cddbac6b6e2da85fb34fa5ea6"
   },
-  "nextExecutableAction": "Implement an equipment register and dated machine utilization against planned equipment reservations. Preserve individual asset identity, operating and downtime minutes, reasons, history and corrections. Verify exact totals, simultaneous submissions, project isolation and browser readback."
+  "nextExecutableAction": "Implement asset-specific maintenance records. Schedule service, record work performed against a fixed machine and date, link an applicable downtime shift revision, and preserve completion, cancellations and corrections. Verify project and role access, retries and office readback."
 }

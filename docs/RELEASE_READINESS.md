@@ -74,3 +74,5 @@ Migration 038 passed local office web and API acceptance for workforce and equip
 Migration 039 passed office web and API acceptance for the project roster, daily crew attendance, corrections and planned headcount comparison. Native offline attendance, payroll and equipment utilization remain open. Native iPhone and iPad verification still requires an authorized macOS runner.
 
 Offline attendance passed on the dedicated Android API 36 emulator against local Firebase Functions and PostgreSQL. The iOS Hermes bundle passed. Physical Android, native iPhone/iPad and signed distribution testing are still open.
+
+Machine utilization and downtime passed local office web and API acceptance for identified assets, recorded shift intervals, exact elapsed minutes, downtime reasons, current reservation comparison and recovery. Native equipment entry, maintenance and rental management remain open.

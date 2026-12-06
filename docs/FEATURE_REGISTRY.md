@@ -12,7 +12,7 @@
 | Procurement | 9 | 8 | 0 | 1 | 0 | 0 |
 | Inventory | 12 | 12 | 0 | 0 | 0 | 0 |
 | Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
-| Workforce and equipment | 8 | 3 | 0 | 0 | 0 | 5 |
+| Workforce and equipment | 8 | 5 | 0 | 0 | 0 | 3 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
 | Quality and safety | 10 | 0 | 0 | 0 | 0 | 10 |
 | Documents | 12 | 2 | 0 | 3 | 0 | 7 |

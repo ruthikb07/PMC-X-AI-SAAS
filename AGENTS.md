@@ -303,3 +303,7 @@ The office can register workers, record daily attendance, correct hours and comp
 ### Native crew attendance
 
 Android API 36 passed offline attendance, draft recovery after force-stop, single delivery after reconnect, independent manager correction, review of a stale draft after roster removal, and signed-out relaunch following revocation. Both Hermes exports passed. Continue with individual equipment utilization against planned reservations. [Runtime evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 040 · Equipment shifts and downtime
+
+Local PostgreSQL, Firebase and Edge verified dated machine assignments to equipment pools, elapsed shift time, downtime reasons and correction history. Competing overlapping shifts for the same machine were rejected and the cold restore matched the recorded utilization. Continue with asset-specific maintenance and the link to recorded downtime. [Test evidence](docs/TEST_EVIDENCE.md).

@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "39",
+          "40",
         );
       },
     );
@@ -5410,6 +5410,297 @@ test(
         );
         await assert.rejects(
           db.query("DELETE FROM crew_attendance WHERE project_id=$1", [p]),
+        );
+      },
+    );
+    await t.test(
+      "equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence",
+      async () => {
+        const url = base + "/equipment",
+          day = "2026-11-20",
+          get = () => call(url + "?day=" + day, b.token);
+        const asset = {
+          asset: "EX-01",
+          name: "Excavator 01",
+          pool: "EQP",
+          effectiveOn: "2026-11-01",
+          active: true,
+          expectedRevision: 0,
+          reason: "Received on site",
+          operation: randomUUID(),
+        };
+        await call(url + "?day=" + day, c.token, undefined, 404);
+        await call(url + "/assets", b.token, asset, 403);
+        await call(url + "/assets", a.token, { ...asset, pool: "DAY" }, 400);
+        assert.deepEqual(
+          await call(url + "/assets", a.token, asset),
+          await call(url + "/assets", a.token, asset),
+        );
+        const alloc = base + "/activity-network/resources",
+          order = {
+            reference: "EX-SLOT",
+            resource: "EQP",
+            activity: "DAY-WORK",
+            starts: day,
+            ends: day,
+            quantity: 2,
+            expectedRevision: 0,
+          };
+        const preview = await call(alloc + "/preview", a.token, order);
+        await call(alloc + "/reserve", a.token, {
+          ...order,
+          reason: "Two machines planned",
+          operation: randomUUID(),
+          preview: preview.preview,
+        });
+        const shift = {
+          asset: "EX-01",
+          assetRevision: 1,
+          day,
+          reference: "SHIFT-A",
+          start: 480,
+          end: 720,
+          running: 165,
+          idle: 35,
+          down: 40,
+          downtimeReason: "Hydraulic hose replacement",
+          booking: { reference: "EX-SLOT", revision: 1 },
+          expectedRevision: 0,
+          reason: "Operator log",
+          operation: randomUUID(),
+        };
+        await call(url + "/shifts", b.token, { ...shift, running: 170 }, 400);
+        await call(
+          url + "/shifts",
+          b.token,
+          { ...shift, downtimeReason: "" },
+          400,
+        );
+        await call(
+          url + "/shifts",
+          b.token,
+          { ...shift, booking: { reference: "DAY-BOOK", revision: 1 } },
+          400,
+        );
+        await call(
+          url + "/shifts",
+          b.token,
+          { ...shift, day: "9999-01-01", booking: null },
+          400,
+        );
+        await call(
+          url + "/shifts",
+          b.token,
+          { ...shift, assetRevision: 2 },
+          409,
+        );
+        assert.deepEqual(
+          await call(url + "/shifts", b.token, shift),
+          await call(url + "/shifts", b.token, shift),
+        );
+        await call(
+          url + "/shifts",
+          b.token,
+          { ...shift, reason: "Different payload" },
+          409,
+        );
+        await call(
+          url + "/assets",
+          a.token,
+          {
+            ...asset,
+            active: false,
+            effectiveOn: day,
+            expectedRevision: 1,
+            operation: randomUUID(),
+          },
+          409,
+        );
+        const later = {
+          ...shift,
+          start: 720,
+          end: 780,
+          running: 30,
+          idle: 30,
+          down: 0,
+          downtimeReason: "",
+          booking: null,
+        };
+        const results = await Promise.all(
+          ["SHIFT-B", "SHIFT-C"].map(async (reference) => {
+            const r = await fetch(env.WEB_ORIGIN + url + "/shifts", {
+              method: "POST",
+              headers: {
+                Origin: env.WEB_ORIGIN,
+                Authorization: "Bearer " + b.token,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                ...later,
+                reference,
+                operation: randomUUID(),
+              }),
+            });
+            return { reference, status: r.status };
+          }),
+        );
+        assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
+        const winner = results.find((r) => r.status === 201)!.reference;
+        assert.deepEqual(
+          (await get()).summary.find((r: { pool: string }) => r.pool === "EQP"),
+          {
+            pool: "EQP",
+            reserved: 2,
+            machines: 1,
+            running: 195,
+            idle: 65,
+            down: 40,
+            utilization: "65.0",
+          },
+        );
+        const amended = {
+          ...shift,
+          expectedRevision: 1,
+          running: 170,
+          idle: 30,
+          reason: "Checked meter",
+          operation: randomUUID(),
+        };
+        await call(url + "/shifts", a.token, amended);
+        await call(
+          url + "/shifts",
+          b.token,
+          { ...amended, expectedRevision: 2, operation: randomUUID() },
+          403,
+        );
+        await call(alloc + "/release", a.token, {
+          reference: order.reference,
+          expectedRevision: 1,
+          reason: "Booking closed",
+          operation: randomUUID(),
+        });
+        await call(url + "/shifts", a.token, {
+          ...amended,
+          expectedRevision: 2,
+          operation: randomUUID(),
+        });
+        await call(
+          url + "/shifts",
+          a.token,
+          {
+            ...shift,
+            reference: "LATE",
+            start: 900,
+            end: 1140,
+            operation: randomUUID(),
+          },
+          400,
+        );
+        const correction = {
+          reference: winner,
+          expectedRevision: 1,
+          reason: "Duplicate operator time sheet",
+          operation: randomUUID(),
+        };
+        assert.deepEqual(
+          await call(url + "/void", a.token, correction),
+          await call(url + "/void", a.token, correction),
+        );
+        const readback = await get();
+        assert.equal(
+          readback.summary.find((r: { pool: string }) => r.pool === "EQP")
+            .utilization,
+          "70.8",
+        );
+        assert.equal(
+          readback.summary.find((r: { pool: string }) => r.pool === "EQP")
+            .reserved,
+          0,
+        );
+        assert.equal(
+          readback.shifts.filter(
+            (r: { reference: string }) => r.reference === "SHIFT-A",
+          ).length,
+          3,
+        );
+        assert.ok(readback.shifts.some((r: { voided: boolean }) => r.voided));
+        await call(base + "/activity-network/resources", a.token, {
+          code: "NY-MACH",
+          name: "Night fleet",
+          timeZone: "America/New_York",
+          kind: "equipment",
+          capacity: 3,
+          effectiveFrom: "2026-03-01",
+          expectedRevision: 0,
+          reason: "Night shifts",
+          operation: randomUUID(),
+        });
+        await call(url + "/assets", a.token, {
+          ...asset,
+          asset: "NY-01",
+          pool: "NY-MACH",
+          effectiveOn: "2026-03-01",
+          operation: randomUUID(),
+        });
+        const night = {
+          ...shift,
+          asset: "NY-01",
+          booking: null,
+          day: "2026-11-01",
+          start: 60,
+          end: 120,
+          running: 120,
+          idle: 0,
+          down: 0,
+          downtimeReason: "",
+          reference: "FALL",
+          startOffset: -240,
+          endOffset: -300,
+          operation: randomUUID(),
+        };
+        await call(url + "/shifts", b.token, night);
+        await call(
+          url + "/shifts",
+          b.token,
+          {
+            ...night,
+            reference: "OVERLAP",
+            start: 90,
+            startOffset: -300,
+            running: 30,
+            operation: randomUUID(),
+          },
+          409,
+        );
+        await call(url + "/shifts", b.token, {
+          ...night,
+          reference: "SPRING",
+          day: "2026-03-08",
+          start: 60,
+          end: 240,
+          startOffset: -300,
+          endOffset: -240,
+          running: 120,
+          operation: randomUUID(),
+        });
+        await call(
+          url + "/shifts",
+          b.token,
+          {
+            ...night,
+            reference: "GAP",
+            day: "2026-03-08",
+            start: 140,
+            end: 240,
+            startOffset: -300,
+            endOffset: -240,
+            running: 40,
+            operation: randomUUID(),
+          },
+          400,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM equipment_shifts WHERE reference='SHIFT-A'"),
         );
       },
     );

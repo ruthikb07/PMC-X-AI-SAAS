@@ -174,3 +174,7 @@ Added effective-dated crew rosters and one attendance record per project worker 
 ### Native workforce attendance
 
 Added individual worker-day drafts and attendance routing to the encrypted mobile queue. The device checks the saved roster and entry revisions on synchronization. It preserves stale submissions for review and clears project-specific caches after access loss. No database migration or dependency change was required.
+
+### Migration 040 · Equipment register and machine shifts
+
+Added effective-dated machine identities within project equipment pools. Engineers can record shifts and link them to dated reservations. Each revision preserves operating, idle and downtime minutes, the downtime reason, the recorder, the asset revision and the booking revision. The database reconciles the categories against elapsed time in the machine's time zone and prevents overlapping time sheets. Office users can review and correct a sheet or void it with a reason.

@@ -161,6 +161,8 @@ export class TransferController {
         "planning_allocations",
         "workforce_roster",
         "crew_attendance",
+        "equipment_assets",
+        "equipment_shifts",
         "goods_receipts",
         "goods_receipt_lines",
         "stock_dispatches",

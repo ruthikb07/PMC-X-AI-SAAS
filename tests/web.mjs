@@ -1910,6 +1910,85 @@ try {
     await page
       .getByRole("region", { name: "Workforce attendance" })
       .screenshot({ path: "docs/design/web-crew-attendance.png" });
+    await setupAttendance("/resources", {
+      code: "MACH",
+      name: "Pump fleet",
+      kind: "equipment",
+      timeZone: "America/New_York",
+      capacity: 2,
+      effectiveFrom: "2026-11-01",
+      expectedRevision: 0,
+      reason: "Pump delivered",
+      operation: randomUUID(),
+    });
+    const machinery = {
+      ...dayBooking,
+      reference: "MACH-17",
+      resource: "MACH",
+      quantity: 2,
+    };
+    const machinePreview = await setupAttendance(
+      "/resources/preview",
+      machinery,
+    );
+    await setupAttendance("/resources/reserve", {
+      ...machinery,
+      preview: machinePreview.preview,
+      reason: "Pour equipment",
+      operation: randomUUID(),
+    });
+    await button("Equipment").click();
+    await fill("Equipment work date", pastDay);
+    await page.getByText("Manage equipment assets", { exact: true }).click();
+    await fill("Asset code", "PUMP-07");
+    await fill("Machine name", "Line pump");
+    await choose("Equipment pool", "MACH · Pump fleet");
+    await fill("Asset effective date", pastDay);
+    await fill("Asset change reason", "Arrived on site");
+    await button("Save equipment asset").click();
+    await fill("Shift reference", "DAY-01");
+    await fill("Shift start", "08:00");
+    await fill("Shift end", "12:00");
+    await fill("Operating minutes", "165");
+    await fill("Idle minutes", "35");
+    await fill("Downtime minutes", "40");
+    await fill("Downtime reason", "Hydraulic hose replacement");
+    await choose("Equipment reservation", "MACH-17 R1 · SITE-DAY");
+    await fill("Operator log note", "Morning log");
+    await button("Save machine shift").click();
+    const machineShift = page.getByRole("article", { name: "DAY-01 shift" });
+    await machineShift.getByRole("button", { name: "Correct shift" }).click();
+    await fill("Operating minutes", "170");
+    await fill("Idle minutes", "30");
+    await fill("Operator log note", "Checked hour meter");
+    await button("Save machine shift").click();
+    await page.getByText("Saved DAY-01 R2.", { exact: true }).waitFor();
+    await page.reload();
+    await button("Equipment").click();
+    await fill("Equipment work date", pastDay);
+    await machineShift.getByText("Shift revisions", { exact: true }).click();
+    await machineShift
+      .getByText(
+        /R1 · Recorded.*165 min operating.*Hydraulic hose replacement.*MACH-17 R1.*Morning log/,
+      )
+      .waitFor();
+    await machineShift
+      .getByText(/R2 · Recorded.*170 min operating.*Checked hour meter/)
+      .waitFor();
+    const machineTotals = page.getByRole("table", {
+      name: "Equipment utilization totals",
+    });
+    assert.deepEqual(
+      await machineTotals
+        .getByRole("row")
+        .filter({ hasText: "MACH" })
+        .locator("td")
+        .allTextContents(),
+      ["2", "1", "170", "30", "40", "70.8%"],
+    );
+    await machineTotals.screenshot({
+      path: "docs/design/web-machine-utilization.png",
+    });
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })

@@ -248,6 +248,14 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      equipment: digests.equipment_shifts
+        ? (
+            await pool.query(`SELECT project_id,work_date::text,pool,
+        count(distinct asset)::int machines,sum(running)::int operating,sum(idle)::int idle,sum(down)::int down,
+        sum(extract(epoch from ended_at-started_at)/60)::int elapsed FROM current_equipment_shifts
+        WHERE NOT voided GROUP BY project_id,work_date,pool ORDER BY project_id,work_date,pool`)
+          ).rows
+        : [],
       attendance: digests.crew_attendance
         ? (
             await pool.query(`SELECT a.project_id,a.work_date::text,a.crew,
@@ -374,6 +382,9 @@ try {
   assert.deepEqual(after.networks, before.networks);
   assert.deepEqual(after.capacityByDay, before.capacityByDay);
   assert.deepEqual(after.attendance, before.attendance);
+  assert.deepEqual(after.equipment, before.equipment);
+  for (const day of after.equipment)
+    assert.equal(day.elapsed, day.operating + day.idle + day.down);
   assert.ok(after.capacityByDay.every((d) => d.available >= 0));
   assert.deepEqual(after.scheduledFieldProgress, before.scheduledFieldProgress);
   assert.deepEqual(after.delayRevisions, before.delayRevisions);
@@ -404,6 +415,8 @@ try {
       verifiedActivityNetworks: after.networks.length,
       verifiedResourceDays: after.capacityByDay.length,
       verifiedAttendanceCrewDays: after.attendance.length,
+      verifiedEquipmentDays: after.equipment.length,
+      verifiedMachineShiftRevisions: after.digests.equipment_shifts?.count ?? 0,
       verifiedAttendanceRevisions: after.digests.crew_attendance?.count ?? 0,
       verifiedResourceRevisions: after.digests.planning_resources?.count ?? 0,
       verifiedAllocationRevisions:
