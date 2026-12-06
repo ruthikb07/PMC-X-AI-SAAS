@@ -304,3 +304,16 @@ The first integration run reached the existing signup rate limit while creating 
 
 `node --env-file=.env scripts/recovery-drill.mjs` restored 72 tables and 182 evidence objects. The separately booted copy matched ten activity networks and the saved recovery proposal with its simulation, target, evidence revision and review decision.
 After the local Firebase restart, `node --import tsx --test tests/firebase.test.ts` passed the private evidence check. The web health endpoint returned ready.
+
+### Versioned schedule exchange
+
+Migration 037 adds immutable import receipts. Mappings, validated source digest, before/after network digests, changed codes and their project revisions survive export and restore. The shared network reader and lock serve both the original activity editor and the batch importer. The database validates the complete graph after each insert statement so connected activities can move together in a batch.
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 48/48 after running migration 037 twice on a fresh database. The test imported activities in reverse file order into another project, mapped the tasks and calendars, changed all linked activities to another time zone and verified a round trip with zero changes. It also covered missing mappings, unauthorized access, foreign task IDs, stale source revisions, cycles, a changed driving activity and dependent dates. A forced failure on the final audit insert rolled back every activity change. Retrying the same operation then committed its intended revision once.
+
+The first test run exposed two test-fixture assumptions. The assertion selected a receipt by list position, and the fixture left a temporary second-project membership open. The corrected scenario reads by receipt ID, revokes the temporary membership and checks subsequent access denial.
+
+`node tests/web.mjs` passed on the optimized browser build through local Firebase. Edge downloaded a five-activity JSON file, changed curing from 14 to 16 working days, previewed the shift from April 7 to April 9, applied it, then reopened the receipt for CURE revision two after reload. The final browser rerun also displayed late dates, float and driving predecessors. Root, mobile and web TypeScript checks and the full formatting check passed.
+
+`node --env-file=.env scripts/recovery-drill.mjs` restored 73 tables and 193 evidence objects. Both schedule import receipts matched their source digest, mappings and network versions. Every recorded revision resolved in the separately booted database.
+After restart, `node --import tsx --test tests/firebase.test.ts` passed private evidence access and the web health endpoint returned ready.

@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import ScheduleTimeline from "./schedule-timeline";
+import ScheduleExchange from "./schedule-exchange";
 import ScheduleProgress from "./schedule-progress";
 import ScheduleDelays, { type DelayRevision } from "./schedule-delays";
 import ScheduleRecovery, { type RecoveryPlan } from "./schedule-recovery";
@@ -19,6 +20,13 @@ type Activity = ActivityInput & {
   author: string;
 };
 export type ActivityNetworkData = {
+  imports: {
+    id: string;
+    reason: string;
+    author: string;
+    recorded_at: string;
+    revisions: { code: string; revision: number }[];
+  }[];
   recoveryPlans: RecoveryPlan[];
   delays: DelayRevision[];
   delayDocuments: { id: string; name: string; revision: number }[];
@@ -501,6 +509,21 @@ export default function ActivityNetwork({
       {message && <p role="status">{message}</p>}
       {data && (
         <>
+          {data.manager && (
+            <ScheduleExchange
+              key={project}
+              project={project}
+              data={data}
+              request={request}
+              refresh={() => load()}
+              denied={() => {
+                setData(null);
+                setError(
+                  "Project schedule unavailable. Refresh to check access.",
+                );
+              }}
+            />
+          )}
           {data.manager &&
             (data.calendars.length ? (
               <details>

@@ -51,7 +51,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | D06 | Planning | Resource allocation | 6 | Not started | Pending implementation |
 | D07 | Planning | Delay tracking | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D08 | Planning | Recovery planning | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| D09 | Planning | Schedule exchange | 6 | Not started | Pending implementation |
+| D09 | Planning | Schedule exchange | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D10 | Planning | What-if schedule simulation | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E01 | Commercial | BOQ | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E02 | Commercial | Rate analysis | 4 | Not started | Pending implementation |

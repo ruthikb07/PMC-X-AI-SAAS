@@ -227,3 +227,18 @@ The activity network returns all delay revisions to authorized project members. 
 Managers submit to `POST /v1/projects/:project/activity-network/recovery-plans` with an operation UUID, delay reference and revision, saved scenario ID, mitigation actions, follow-up owner and target project finish date. The scenario must use the current schedule, and the delay must be its most recent revision. The recorded proposal pins both sources. The signed target variance is the simulated project finish minus the target, in calendar days.
 
 A different manager posts the plan ID, decision, reason and operation UUID to `/recovery-plans/reviews` under the same activity-network route. A changed delay or forecast requires a new proposal before approval. A manager can return an outdated proposal with an explanation. Only one plan may be approved per delay revision. Approval records the decision. Rescheduling remains a separately audited activity edit. The manager’s activity-network response and project export include the review history.
+
+### Schedule exchange v1
+
+All routes below are manager-only under `/v1/projects/:project/activity-network/exchange`. The download and import operate on scheduled activities. Calendars and field tasks are referenced by the file and resolved in the destination project.
+
+| Method | Route suffix | Result |
+|---|---|---|
+| GET | (none) | Portable JSON with format `construction-os.schedule`, version 1, source project and activities. |
+| POST | `/inspect` | Validates a file and lists distinct source tasks and calendar revisions requiring mapping. |
+| POST | `/preview` | Accepts the file, task mappings and calendar mappings. Returns the proposed revisions, affected dependent dates, both project finishes and a preview digest. |
+| POST | `/apply` | Accepts the preview inputs plus its digest, operation UUID and reason. Records the batch atomically and returns its import ID and activity revisions. |
+
+Each activity includes its stable code, name, source revision, task ID and name (nullable), calendar code, revision and name, earliest start, working-day duration and predecessor codes. A zero duration is a milestone. Map every referenced source task with `{source,target}`, using a destination task UUID or explicit null for unassigned. Map each source calendar with `{source:"CODE/revision",target:"DESTINATION_CODE",revision:1}`.
+
+Activity codes identify destination activities. Matching codes are revised if their inputs change. New codes create activities and omitted activities are retained. The complete destination network is recalculated, including dependencies outside the file. Cycles, missing predecessors, unavailable project references, incompatible linked time zones and stale previews are rejected. Reimporting a stale same-project source revision requires a fresh export. An identical operation retry returns the original receipt. The manager export retains each receipt, its mapping, the validated source digest, before/after network digests, reason and revised codes. The web file picker accepts JSON files up to 5 MiB.

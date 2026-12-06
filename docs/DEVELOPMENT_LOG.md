@@ -158,3 +158,7 @@ Managers can record an interruption against an activity in an approved schedule 
 ### Migration 036 · Schedule recovery plans
 
 Connected delay observations and saved simulations to a recovery proposal with actions, follow-up ownership and a target finish. The submitting manager and reviewing manager are recorded independently. Earlier assumptions and decisions remain visible when the project schedule changes.
+
+### Migration 037 · Schedule exchange
+
+Managers can export portable activity inputs, map source tasks and calendar revisions to a destination project, inspect changes to dates and dependencies, and apply an audited batch. Activities outside the file retain their revisions. An unchanged round trip preserves activity history.

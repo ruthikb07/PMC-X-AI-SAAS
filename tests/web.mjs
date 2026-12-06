@@ -1659,6 +1659,49 @@ try {
     await approvedPlan.screenshot({
       path: "docs/design/web-recovery-plan.png",
     });
+    await page.getByText("Schedule import and export", { exact: true }).click();
+    const exchange = page.getByRole("region", { name: "Schedule exchange" });
+    const downloading = page.waitForEvent("download");
+    await button("Export schedule JSON").click();
+    const transfer = await downloading;
+    const chunks = [];
+    for await (const part of await transfer.createReadStream())
+      chunks.push(part);
+    const scheduleFile = JSON.parse(Buffer.concat(chunks));
+    assert.equal(scheduleFile.version, 1);
+    assert.equal(scheduleFile.format, "construction-os.schedule");
+    const curing = scheduleFile.activities.find((r) => r.code === "CURE");
+    assert.deepEqual(curing.predecessors, ["POUR"]);
+    curing.name = "Monitor curing and release";
+    curing.duration += 2;
+    await exchange.getByLabel("Schedule file").setInputFiles({
+      name: "revised-schedule.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(scheduleFile)),
+    });
+    await button("Preview schedule import").click();
+    await exchange
+      .getByRole("heading", { name: "CURE · revise", exact: true })
+      .waitFor();
+    await exchange
+      .getByText(/Proposed inputs · Monitor curing and release/)
+      .waitFor();
+    await exchange.screenshot({
+      path: "docs/design/web-schedule-exchange.png",
+    });
+    await fill("Schedule import reason", "Extend monitored curing period");
+    await button("Apply reviewed schedule import").click();
+    await exchange
+      .getByText("Import recorded · 1 activity revision.", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Schedule").click();
+    await page.getByText("Schedule import and export", { exact: true }).click();
+    await exchange.getByText("Recorded imports (1)", { exact: true }).click();
+    await exchange
+      .getByRole("heading", { name: "Extend monitored curing period" })
+      .waitFor();
+    await exchange.getByText("CURE R2", { exact: true }).waitFor();
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })

@@ -234,9 +234,21 @@ async function snapshot(connection, files) {
         }
       }
     }
+    const scheduleImports = digests.schedule_imports
+      ? (
+          await pool.query(`SELECT i.id,i.source_digest,i.network_before,i.network_after,
+       jsonb_array_length(i.revisions) AS expected,count(a.code)::int AS recovered,i.mappings
+       FROM schedule_imports i LEFT JOIN LATERAL jsonb_to_recordset(i.revisions) r(code text,revision int) ON true
+       LEFT JOIN activity_revisions a ON (a.project_id,a.code,a.revision)=(i.project_id,r.code,r.revision)
+       GROUP BY i.id ORDER BY i.id`)
+        ).rows
+      : [];
+    for (const entry of scheduleImports)
+      assert.equal(entry.recovered, entry.expected);
     return {
       dir,
       networks,
+      scheduleImports,
       recoveryPlans: digests.schedule_recovery_reviews
         ? (
             await pool.query(`SELECT project_id,id,delay_reference,delay_revision,scenario_id,original_finish::text,
@@ -346,6 +358,7 @@ try {
   assert.deepEqual(after.scheduledFieldProgress, before.scheduledFieldProgress);
   assert.deepEqual(after.delayRevisions, before.delayRevisions);
   assert.deepEqual(after.recoveryPlans, before.recoveryPlans);
+  assert.deepEqual(after.scheduleImports, before.scheduleImports);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -372,6 +385,7 @@ try {
       verifiedScheduledTaskQuantities: after.scheduledFieldProgress.length,
       verifiedScheduleDelayRevisions: after.delayRevisions.length,
       verifiedRecoveryPlans: after.recoveryPlans.length,
+      verifiedScheduleImports: after.scheduleImports.length,
       verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
       verifiedBaselineSnapshots: after.digests.schedule_baselines?.count ?? 0,
       verifiedScheduleScenarios: after.digests.schedule_scenarios?.count ?? 0,

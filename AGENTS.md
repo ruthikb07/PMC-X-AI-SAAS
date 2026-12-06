@@ -287,3 +287,7 @@ The Schedule screen preserves dated delay observations, reported cause, follow-u
 ### Migration 036 · Schedule recovery planning
 
 A manager can propose mitigation against a delay and saved simulation for independent review. The project keeps the observed cause, projected finish, remaining target variance, original document and both named people. Edge reopened the approved plan and its assumptions after reload. Next implement validated schedule import and export. [Acceptance evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 037 · Schedule import and export
+
+Managers can download the current activity schedule and preview a versioned JSON import. Task and calendar mappings are explicit across projects. The preview shows revised inputs, downstream dates and available float. PostgreSQL commits changes and the import receipt in one transaction. The next milestone is assigning workforce and equipment capacity to scheduled activities. [Verification](docs/TEST_EVIDENCE.md)

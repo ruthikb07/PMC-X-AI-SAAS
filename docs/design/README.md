@@ -86,3 +86,5 @@ The [scheduled field progress screen](web-scheduled-field-progress.png) shows 42
 The [delay revision history](web-schedule-delay.png) shows when site access was restored, the prior ongoing observation and the two-day finish variance captured with both records.
 
 The [reviewed recovery plan](web-recovery-plan.png) compares the original forecast, simulated finish and target date. It also identifies the delay, assumptions, follow-up owner and independent reviewer.
+
+The [schedule import preview](web-schedule-exchange.png) compares a two-working-day extension to curing with its effect on the project finish and the float available to other activities.

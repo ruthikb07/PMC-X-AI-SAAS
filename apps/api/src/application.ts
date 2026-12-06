@@ -25,6 +25,7 @@ import { ReceivingController } from "./receiving.ts";
 import { DeliverySchedulesController } from "./delivery-schedules.ts";
 import { ProjectCalendarsController } from "./project-calendars.ts";
 import { ActivityNetworkController } from "./activity-network.ts";
+import { ScheduleExchangeController } from "./schedule-exchange.ts";
 import { StockDispatchController } from "./stock-dispatches.ts";
 import { StockCountController } from "./stock-counts.ts";
 import { BatchHistoryController } from "./batch-history.ts";
@@ -67,6 +68,7 @@ class InvalidInput implements ExceptionFilter {
     DeliverySchedulesController,
     ProjectCalendarsController,
     ActivityNetworkController,
+    ScheduleExchangeController,
     StockDispatchController,
     StockCountController,
     BatchHistoryController,

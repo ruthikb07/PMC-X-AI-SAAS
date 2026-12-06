@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "36",
+          "37",
         );
       },
     );
@@ -4652,6 +4652,241 @@ test(
             second.id,
           ]),
         );
+      },
+    );
+    await t.test(
+      "versioned schedule exchange maps project references and commits reviewed batches exactly once",
+      async () => {
+        const source = base + "/activity-network/exchange",
+          portable = await call(source, a.token);
+        await call(source, b.token, undefined, 403);
+        await call(source, c.token, undefined, 404);
+        assert.equal(portable.version, 1);
+        const project = (
+          await call("/v1/companies/" + company + "/projects", a.token, {
+            name: "Schedule exchange destination",
+          })
+        ).id;
+        const site = "/v1/projects/" + project,
+          graph = site + "/activity-network",
+          endpoint = graph + "/exchange";
+        const rule = {
+          name: "Local site week",
+          timeZone: "Asia/Kolkata",
+          expectedRevision: 0,
+          workingDays: [1, 2, 3, 4, 5],
+          exceptions: [],
+          reason: "Destination calendar",
+        };
+        for (const [code, timeZone] of [
+          ["LOCAL", "Asia/Kolkata"],
+          ["WEST", "America/New_York"],
+        ])
+          await call(site + "/calendars", a.token, {
+            ...rule,
+            code,
+            timeZone,
+            operation: randomUUID(),
+          });
+        const invitation = await call(site + "/invitations", a.token, {
+          email: b.email,
+        });
+        await call("/v1/join", b.token, { code: invitation.code });
+        const loc = await call(site + "/dimensions/locations", a.token, {
+            name: "West block",
+          }),
+          pack = await call(site + "/dimensions/packages", a.token, {
+            name: "Cladding",
+          });
+        const target = (
+          await call(site + "/tasks", a.token, {
+            ...task,
+            location_id: loc.id,
+            package_id: pack.id,
+          })
+        ).id;
+        const file = {
+          ...portable,
+          activities: [...portable.activities].reverse(),
+        };
+        const refs = await call(endpoint + "/inspect", a.token, file);
+        await call(
+          endpoint + "/inspect",
+          a.token,
+          { ...file, version: 2 },
+          400,
+        );
+        const body = {
+          file,
+          tasks: refs.tasks.map((t: { key: string }) => ({
+            source: t.key,
+            target,
+          })),
+          calendars: refs.calendars.map((c: { key: string }) => ({
+            source: c.key,
+            target: "LOCAL",
+            revision: 1,
+          })),
+        };
+        await call(endpoint + "/preview", a.token, { ...body, tasks: [] }, 400);
+        await call(
+          endpoint + "/preview",
+          a.token,
+          {
+            ...body,
+            tasks: body.tasks.map((t: { source: string }) => ({
+              ...t,
+              target: task_id,
+            })),
+          },
+          400,
+        );
+        await call(endpoint + "/preview", b.token, body, 403);
+        const preview = await call(endpoint + "/preview", a.token, body);
+        assert.equal(preview.changed, file.activities.length);
+        assert.equal(preview.finishBefore, null);
+        assert.ok(
+          preview.impacts.every(
+            (r: { action: string }) => r.action === "create",
+          ),
+        );
+        const save = {
+          ...body,
+          operation: randomUUID(),
+          preview: preview.preview,
+          reason: "Bring in reviewed facade sequence",
+        };
+        await call(
+          endpoint + "/apply",
+          a.token,
+          { ...save, preview: "0".repeat(64) },
+          409,
+        );
+        assert.equal((await call(graph, a.token)).activities.length, 0);
+        const [one, two] = await Promise.all([
+          call(endpoint + "/apply", a.token, save),
+          call(endpoint + "/apply", a.token, save),
+        ]);
+        assert.deepEqual(one, two);
+        await call(
+          endpoint + "/apply",
+          a.token,
+          { ...save, reason: "Another reason" },
+          409,
+        );
+        const imported = await call(graph, a.token),
+          copy = await call(endpoint, a.token);
+        assert.equal(imported.finish, preview.finishAfter);
+        assert.equal(imported.imports.length, 1);
+        for (const a of copy.activities) {
+          const original = portable.activities.find(
+            (r: { code: string }) => r.code === a.code,
+          );
+          assert.deepEqual(a.predecessors, original.predecessors);
+          assert.equal(a.task, original.task ? target : null);
+          assert.equal(a.calendar, "LOCAL");
+          assert.equal(a.sourceRevision, 1);
+        }
+        const local = {
+          file: copy,
+          tasks: [{ source: target, target }],
+          calendars: [{ source: "LOCAL/1", target: "LOCAL", revision: 1 }],
+        };
+        const identical = await call(endpoint + "/preview", a.token, local);
+        assert.equal(identical.changed, 0);
+        assert.deepEqual(identical.impacts, []);
+        const zone = {
+          ...local,
+          calendars: [{ source: "LOCAL/1", target: "WEST", revision: 1 }],
+        };
+        const batch = await call(endpoint + "/preview", a.token, zone);
+        assert.equal(batch.changed, copy.activities.length);
+        await call(endpoint + "/apply", a.token, {
+          ...zone,
+          preview: batch.preview,
+          operation: randomUUID(),
+          reason: "Switch linked calendars together",
+        });
+        await call(
+          endpoint + "/apply",
+          a.token,
+          {
+            ...local,
+            preview: identical.preview,
+            operation: randomUUID(),
+            reason: "Outdated preview",
+          },
+          409,
+        );
+        const again = await call(endpoint, a.token);
+        const cycle = {
+          ...again,
+          activities: again.activities.map((r: { code: string }) =>
+            r.code === "BASE" ? { ...r, predecessors: ["END"] } : r,
+          ),
+        };
+        await call(
+          endpoint + "/preview",
+          a.token,
+          {
+            ...local,
+            file: cycle,
+            calendars: [{ source: "WEST/1", target: "WEST", revision: 1 }],
+          },
+          400,
+        );
+        assert.deepEqual(await call(endpoint, a.token), again);
+        const baseActivity = again.activities.find(
+          (r: { code: string }) => r.code === "BASE",
+        );
+        const partial = {
+          file: {
+            ...again,
+            activities: [
+              { ...baseActivity, duration: baseActivity.duration + 3 },
+            ],
+          },
+          tasks: baseActivity.task ? [{ source: target, target }] : [],
+          calendars: [{ source: "WEST/1", target: "WEST", revision: 1 }],
+        };
+        const impact = await call(endpoint + "/preview", a.token, partial);
+        assert.ok(
+          impact.impacts.some(
+            (r: { action: string }) => r.action === "dependent",
+          ),
+        );
+        assert.equal(impact.changed, 1);
+        const change = {
+          ...partial,
+          operation: randomUUID(),
+          preview: impact.preview,
+          reason: "Update the driving sequence",
+        };
+        await db.query(
+          "CREATE FUNCTION reject_exchange_audit_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action='planning.schedule.imported' THEN RAISE EXCEPTION 'Fixture rollback'; END IF; RETURN NEW; END $$",
+        );
+        await db.query(
+          "CREATE TRIGGER reject_exchange_audit_test BEFORE INSERT ON audit FOR EACH ROW EXECUTE FUNCTION reject_exchange_audit_test()",
+        );
+        try {
+          await call(endpoint + "/apply", a.token, change, 500);
+        } finally {
+          await db.query("DROP TRIGGER reject_exchange_audit_test ON audit");
+        }
+        assert.deepEqual(await call(endpoint, a.token), again);
+        const completed = await call(endpoint + "/apply", a.token, change);
+        assert.deepEqual(completed.revisions, [{ code: "BASE", revision: 3 }]);
+        assert.equal((await call(graph, a.token)).finish, impact.finishAfter);
+        const exported = await call(site + "/export", a.token);
+        assert.equal(exported.schedule_imports.length, 3);
+        assert.deepEqual(
+          exported.schedule_imports.find((r: { id: string }) => r.id === one.id)
+            .mappings.tasks,
+          body.tasks,
+        );
+        assert.equal((await call(graph, b.token)).imports.length, 0);
+        await call(site + "/members/" + b.id + "/revoke", a.token, {});
+        await call(graph, b.token, undefined, 404);
       },
     );
     await t.test(

@@ -66,3 +66,5 @@ Migration 034 passed local web and API checks for task-level progress, approved 
 The observed delay register passed local web and API acceptance. Managers record interruptions and follow-up ownership in the shared project schedule. A separate contractual review is needed to grant an extension of time or assign liability. Native planning acceptance remains open.
 
 Migration 036 passed local recovery planning on web and API. The reviewed proposal retains its assumptions and original site evidence. Implementing mitigation in the live schedule requires an authorized schedule revision. Native planning acceptance and commercial release remain open.
+
+Version 1 schedule JSON exchange passed local web and API acceptance. The format carries activity inputs, predecessor codes and task and calendar references. The receiving project supplies its own tasks and calendar revisions. Third-party proprietary scheduling formats and native mobile import remain outside this verified workflow.

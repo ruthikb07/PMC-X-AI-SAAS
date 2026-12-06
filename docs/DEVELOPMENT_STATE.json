@@ -1,13 +1,13 @@
 {
   "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Implement versioned schedule export and validated import with an impact preview, explicit task and calendar mapping, project authorization, stale input checks and atomic revision creation. Verify dependencies, identical retries and an export/import round trip.",
+  "currentTask": "Register project workforce crews and equipment with explicit capacity and units. Allocate them to dated work on scheduled activities, detect overlapping demand against available capacity and verify persisted decisions, project access and web readback.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "47/47 PostgreSQL, API, schedule and outbox tests. Edge passed the two-manager recovery workflow. The restore drill recovered its proposal, signed variance, source revision and reviewer.",
+  "lastSuccessfulTestExecution": "48/48 PostgreSQL, API, schedule and outbox tests. Schedule imports passed a cross-project round trip, calendar remapping, atomic rollback and safe retry. Edge downloaded, previewed and committed an actual file.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–036 applied locally and twice to a fresh database. Cold restore matched 72 tables, 182 evidence objects, ten networks and the reviewed recovery plan with its delay revision and simulation.",
-  "web": "The optimized web application passed two-manager submission, independent approval and persisted recovery-plan readback through local Firebase. The forecast remained four days beyond the target after the proposed mitigation.",
+  "migrationStatus": "001–037 applied locally and twice to a fresh database. Cold restore matched 73 tables and 193 evidence objects. Both schedule import receipts resolved to their exact activity revisions.",
+  "web": "The optimized web application passed complete schedule exchange through local Firebase. Extending curing shifted the project finish from April 7 to April 9. The saved import identified CURE revision two after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -72,7 +72,8 @@
       "D10",
       "D05",
       "D07",
-      "D08"
+      "D08",
+      "D09"
     ],
     "In progress": [
       "A02",
@@ -194,7 +195,8 @@
     "D05": "docs/TEST_EVIDENCE.md",
     "J05": "docs/TEST_EVIDENCE.md",
     "D07": "docs/TEST_EVIDENCE.md",
-    "D08": "docs/TEST_EVIDENCE.md"
+    "D08": "docs/TEST_EVIDENCE.md",
+    "D09": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -394,8 +396,13 @@
     },
     {
       "id": "schedule-exchange",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement versioned schedule export and validated import with an impact preview, explicit task and calendar mapping, project authorization, stale input checks and atomic revision creation. Verify dependencies, identical retries and an export/import round trip."
+    },
+    {
+      "id": "planning-resource-allocation",
+      "status": "actionable",
+      "action": "Register project workforce crews and equipment with explicit capacity and units. Allocate them to dated work on scheduled activities, detect overlapping demand against available capacity and verify persisted decisions, project access and web readback."
     }
   ],
   "completedRequirements": [
@@ -420,6 +427,7 @@
     "D05",
     "D07",
     "D08",
+    "D09",
     "D10",
     "E01",
     "E10",
@@ -488,7 +496,6 @@
     "C10",
     "D03",
     "D06",
-    "D09",
     "E02",
     "E03",
     "E04",
@@ -611,7 +618,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "edd5e8735f96060c6326d617a90f676f35a68da9"
+    "parentAtRender": "e5b5988941c90a7d54f0e4405d81b6f6a33388f4"
   },
-  "nextExecutableAction": "Implement versioned schedule export and validated import with an impact preview, explicit task and calendar mapping, project authorization, stale input checks and atomic revision creation. Verify dependencies, identical retries and an export/import round trip."
+  "nextExecutableAction": "Register project workforce crews and equipment with explicit capacity and units. Allocate them to dated work on scheduled activities, detect overlapping demand against available capacity and verify persisted decisions, project access and web readback."
 }
