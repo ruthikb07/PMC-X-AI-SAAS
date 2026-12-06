@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "47",
+          "48",
         );
       },
     );
@@ -6914,6 +6914,14 @@ test(
               409,
             );
             const record = (await call(defects, b.token)).records[0];
+            assert.equal(record.own, true);
+            assert.equal((await call(defects, a.token)).records[0].own, false);
+            await call(
+              defects,
+              b.token,
+              { ...observation, offsetMinutes: 841 },
+              400,
+            );
             assert.equal(record.case_id, null);
             assert.equal(record.work_package, "Envelope");
             assert.equal(record.location, "East block");
@@ -7014,6 +7022,24 @@ test(
               .field_defects;
             assert.equal(exported.length, 1);
             assert.ok(!("photo_key" in exported[0]));
+            const connection = await db.connect();
+            try {
+              await connection.query("BEGIN");
+              const insertLocalDay = (offset: number) =>
+                connection.query(
+                  `INSERT INTO field_defects(project_id,location_id,package_id,title,description,severity,
+                  observed_on,photo_key,photo_hash,actor,operation,fingerprint,reported_at,offset_minutes)
+                 SELECT project_id,location_id,package_id,title,description,severity,
+                  '2026-01-02',photo_key,photo_hash,actor,gen_random_uuid(),fingerprint,'2026-01-01T20:00:00Z',$2
+                 FROM field_defects WHERE id=$1`,
+                  [one.id, offset],
+                );
+              assert.equal((await insertLocalDay(330)).rowCount, 1);
+              await assert.rejects(insertLocalDay(0), { code: "23514" });
+            } finally {
+              await connection.query("ROLLBACK");
+              connection.release();
+            }
             await assert.rejects(
               db.query(
                 "UPDATE field_defects SET severity='minor' WHERE id=$1",

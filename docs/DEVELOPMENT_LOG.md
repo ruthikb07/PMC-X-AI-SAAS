@@ -210,3 +210,7 @@ Added append-only cases and ordered assignment, submission, return and closure e
 ### Migration 047 · Field defect observations
 
 Added immutable field observations, project-scoped photographs and an additional source type for the existing non-conformance workflow. Earlier inspection and laboratory cases remain in the same register. The observer, manager and current assignee can read original defect evidence. Reassignment updates visibility. The case stores each disposition and its review separately from the original defect. No new dependency was introduced.
+
+### Migration 048 · Offline field defects
+
+Added the native defect register, protected project cache, encrypted camera drafts, synchronization status and online readback of the office disposition. The reporter can leave and reopen a draft, queue it offline and retrieve the exact original photo after submission. Project, identity and operation UUID travel with a frozen submission. A field-day offset on new reports preserves the local observation day across UTC midnight. Existing observations retain their original dates and UTC default. No new dependency was added.

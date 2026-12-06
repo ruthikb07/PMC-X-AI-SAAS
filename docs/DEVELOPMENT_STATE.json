@@ -1,15 +1,15 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling.",
-  "lastSuccessfulBuild": "Optimized Next web build with field defect reporting and labelled form controls passed. Android and iOS field inspection builds remain as recorded at 08e9565.",
-  "lastSuccessfulTestExecution": "60/60 database, API, scheduling and outbox tests. Full two-account Edge workflow passed. Cold restore preserved the closed defect, its original image and disposition history.",
+  "currentTask": "Track corrective actions for a project non-conformance. Record the underlying cause, action owner, due date and proposed remedy. Require pinned implementation evidence and independent effectiveness review. Verify rework history, project isolation and persisted browser readback.",
+  "lastSuccessfulBuild": "Optimized Next web build, web TypeScript checks, and Android and iOS Hermes exports passed with field-local defect dates and native offline camera capture.",
+  "lastSuccessfulTestExecution": "61/61 database, scheduling, API and outbox tests passed. Dedicated Android API 36 and local Edge passed field defect capture, offline force-stop, single delivery, assignment, original photograph and revocation cleanup.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–047 applied locally and twice to a disposable database. Cold restore matched 90 tables, 290 evidence objects, one original defect and ten non-conformance history rows including its disposition.",
+  "migrationStatus": "001–048 applied locally and twice to a disposable database. The most recent cold restore at 047 matched 90 tables and 290 evidence objects. Migration 048 retains previous defect dates and adds a validated local UTC offset.",
   "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup.",
-  "ios": "Hermes export passed with native inspection and reinspection screens, camera evidence, offline queueing and manager review. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup.",
+  "ios": "Hermes export passed with native inspections and field defects, offline photo drafts, replay and assignment readback screens. iPhone and iPad native runtime verification requires an authorized macOS/Xcode runner.",
   "coverage": {
     "Verified": [
       "A01",
@@ -489,6 +489,11 @@
     {
       "id": "native-field-defects",
       "action": "Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling.",
+      "status": "verified"
+    },
+    {
+      "id": "quality-corrective-actions",
+      "action": "Track corrective actions for a project non-conformance. Record the underlying cause, action owner, due date and proposed remedy. Require pinned implementation evidence and independent effectiveness review. Verify rework history, project isolation and persisted browser readback.",
       "status": "actionable"
     }
   ],
@@ -705,7 +710,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "c40b2a9ba8a4cfe5eb5b96533d7934353c8a56ca"
+    "parentAtRender": "1a53722b9116218a95ddecb05ea770a0f50cfc21"
   },
-  "nextExecutableAction": "Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling."
+  "nextExecutableAction": "Track corrective actions for a project non-conformance. Record the underlying cause, action owner, due date and proposed remedy. Require pinned implementation evidence and independent effectiveness review. Verify rework history, project isolation and persisted browser readback."
 }

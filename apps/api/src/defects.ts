@@ -40,7 +40,7 @@ export class DefectsController {
       ).rows;
       const records = (
         await db.query(
-          `SELECT id,title,description,severity,observed_on::text,location_id,location,package_id,work_package,observer,
+          `SELECT id,title,description,severity,observed_on::text,location_id,location,package_id,work_package,observer,actor=$2 own,
    photo_hash,case_id,case_reference,case_status,responsible_name,current_due::text FROM field_defect_register WHERE ${visible}
    ORDER BY observed_on DESC,reported_at DESC,id`,
           [p, user.id, manager],
@@ -81,8 +81,8 @@ export class DefectsController {
         !(
           await db.query(
             `SELECT 1 FROM locations l JOIN packages k ON k.project_id=l.project_id
-    WHERE l.project_id=$1 AND l.id=$2 AND k.id=$3 AND $4::date<=(now() AT TIME ZONE 'UTC')::date`,
-            [p, v.location, v.package, v.day],
+    WHERE l.project_id=$1 AND l.id=$2 AND k.id=$3 AND $4::date<=((now() AT TIME ZONE 'UTC')+$5::int*interval '1 minute')::date`,
+            [p, v.location, v.package, v.day, v.offsetMinutes ?? 0],
           )
         ).rowCount
       )
@@ -92,8 +92,8 @@ export class DefectsController {
       const file = await saveDrawing(p, v.photo);
       const row = (
         await db.query(
-          `INSERT INTO field_defects(project_id,location_id,package_id,title,description,severity,observed_on,photo_key,photo_hash,actor,operation,fingerprint)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+          `INSERT INTO field_defects(project_id,location_id,package_id,title,description,severity,observed_on,photo_key,photo_hash,actor,operation,fingerprint,offset_minutes)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
           [
             p,
             v.location,
@@ -107,6 +107,7 @@ export class DefectsController {
             user.id,
             v.operation,
             fingerprint,
+            v.offsetMinutes ?? 0,
           ],
         )
       ).rows[0];

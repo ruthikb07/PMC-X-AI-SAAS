@@ -9,6 +9,7 @@ export const defectInput = z.strictObject({
   location: id,
   package: id,
   photo: report.shape.photo,
+  offsetMinutes: z.int().min(-720).max(840).optional(),
 });
 export type DefectInput = z.infer<typeof defectInput>;
 export type DefectRecord = {
@@ -22,6 +23,7 @@ export type DefectRecord = {
   package_id: string;
   work_package: string;
   observer: string;
+  own: boolean;
   photo_hash: string;
   case_id: string | null;
   case_reference: string | null;

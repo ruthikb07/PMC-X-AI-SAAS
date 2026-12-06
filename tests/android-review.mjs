@@ -13,7 +13,24 @@ try {
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await button("Sign in").click();
-  if (workflow === "inspection") {
+  if (workflow === "defect") {
+    await button("Field defects").click();
+    const defect = page.getByRole("article", { name: "Podium chip" });
+    await defect.getByText("Edge damaged near joint").waitFor();
+    await defect
+      .getByRole("button", { name: "Assign for disposition" })
+      .click();
+    await page.getByLabel("Case reference").fill("NCR-NATIVE");
+    await page
+      .getByLabel("Non-conformance description")
+      .fill("Inspect the reported podium edge");
+    await page
+      .getByLabel("Responsible person")
+      .selectOption({ label: "Native QA engineer" });
+    await page.getByLabel("Target date").fill("2099-12-31");
+    await button("Save new case").click();
+    await page.getByRole("heading", { name: "NCR-NATIVE · Open" }).waitFor();
+  } else if (workflow === "inspection") {
     await button("Inspections").click();
     const record = page
       .getByRole("article")

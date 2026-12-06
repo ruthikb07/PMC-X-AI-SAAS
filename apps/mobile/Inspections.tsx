@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, View, Image } from "react-native";
 import * as Crypto from "expo-crypto";
-import { fromByteArray } from "base64-js";
+import { originalPhoto } from "./original-photo";
 import type {
   Checklist,
   InspectionRegister,
@@ -13,7 +13,7 @@ import {
   staleObservation,
   type InspectionDraft,
 } from "./inspection-draft";
-import { api, origin, serviceUnavailable, type Session } from "./api";
+import { api, serviceUnavailable, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import { captureFieldPhoto } from "./field-photo";
 import * as store from "./store";
@@ -340,9 +340,10 @@ function InspectionEditor({
                   return;
                 }
                 void act(async () => {
-                  await store.discardInspection(
+                  await store.discardObservation(
                     session.owner,
                     project,
+                    store.inspectionPrefix + draft.operation,
                     draft.operation,
                     row.state as "draft" | "conflict",
                   );
@@ -512,24 +513,7 @@ function Observed({
     }
   }
   async function viewPhoto() {
-    const res = await fetch(origin + url + "/" + row.id + "/photo", {
-      headers: { Authorization: "Bearer " + session.token },
-      credentials: "omit",
-      cache: "no-store",
-    });
-    if (!res.ok)
-      throw Object.assign(Error("Photograph unavailable."), {
-        status: res.status,
-      });
-    const mime = res.headers.get("Content-Type")?.split(";")[0];
-    if (mime !== "image/png" && mime !== "image/jpeg")
-      throw Error("Unsupported inspection photograph.");
-    setPhoto(
-      "data:" +
-        mime +
-        ";base64," +
-        fromByteArray(new Uint8Array(await res.arrayBuffer())),
-    );
+    setPhoto(await originalPhoto(url + "/" + row.id + "/photo", session));
   }
   async function review(decision: "recorded" | "returned") {
     if (!reason.trim()) throw Error("Enter a review reason.");

@@ -13,6 +13,7 @@ import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import { captureFieldPhoto } from "./field-photo";
 import Inspections from "./Inspections";
+import Defects from "./Defects";
 import { inspectionPayload } from "./inspection-draft";
 import NetInfo from "@react-native-community/netinfo";
 import type {
@@ -42,6 +43,7 @@ type Page =
   | "Requisitions"
   | "Attendance"
   | "Inspections"
+  | "Defects"
   | "Receiving"
   | "Batch history";
 const today = () => {
@@ -53,6 +55,8 @@ const today = () => {
   ].join("-");
 };
 function draftLabel(row: store.Saved, overview: Overview | null) {
+  if (row.task.startsWith(store.defectPrefix))
+    return "Defect " + (JSON.parse(row.body).title || "Untitled");
   if (row.task.startsWith(store.inspectionPrefix)) {
     const d = JSON.parse(
       row.body,
@@ -538,6 +542,11 @@ function FieldApp() {
                 <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
                 <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
                 {overview && (
+                  <Btn onPress={() => setPage("Defects")}>
+                    Open field defects
+                  </Btn>
+                )}
+                {overview && (
                   <Btn onPress={() => setPage("Inspections")}>
                     Open inspections
                   </Btn>
@@ -594,6 +603,7 @@ function FieldApp() {
                       )}
                     {r.state === "conflict" &&
                       !r.task.startsWith(store.attendancePrefix) &&
+                      !r.task.startsWith(store.defectPrefix) &&
                       !r.task.startsWith(store.inspectionPrefix) && (
                         <Btn
                           onPress={safely(async () => {
@@ -618,6 +628,13 @@ function FieldApp() {
                           })}
                         >
                           Reopen as draft
+                        </Btn>
+                      )}
+                    {r.state === "conflict" &&
+                      r.task.startsWith(store.defectPrefix) &&
+                      r.project === project?.id && (
+                        <Btn onPress={() => setPage("Defects")}>
+                          Review defect conflict
                         </Btn>
                       )}
                   </View>
@@ -673,6 +690,27 @@ function FieldApp() {
                     session,
                     project.id,
                     store.inspectionPrefix + d.operation,
+                    d,
+                    queue,
+                  )
+                }
+                cache={(key, data) =>
+                  cacheProjectSnapshot(session, project.id, key, data)
+                }
+                onQueued={safely(() => finishQueued(session))}
+                onDenied={() => clear(session)}
+              />
+            )}
+            {page === "Defects" && project && overview && (
+              <Defects
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                save={(d, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.defectPrefix + d.operation,
                     d,
                     queue,
                   )

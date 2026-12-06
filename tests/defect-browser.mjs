@@ -5,12 +5,18 @@ export async function checkFieldDefect(manager, engineer) {
   const original = Buffer.from(imageFixture("png", 126), "base64");
   await button(engineer, "Field defects").click();
   await button(engineer, "Report a defect").click();
+  const date = engineer.getByLabel("Observation date");
+  const localDay = await engineer.evaluate(() =>
+    new Intl.DateTimeFormat("sv-SE").format(new Date()),
+  );
+  assert.equal(await date.inputValue(), localDay);
+  assert.equal(await date.getAttribute("max"), localDay);
   await engineer.getByLabel("Defect title").fill("Chipped pier edge");
   await engineer
     .getByLabel("Observed condition")
     .fill("Concrete chipped at the north face below the pour joint.");
   await engineer.getByLabel("Severity", { exact: true }).selectOption("major");
-  await engineer.getByLabel("Observation date").fill("2026-11-20");
+  await date.fill("2026-11-20");
   await engineer
     .getByLabel("Observed location")
     .selectOption({ label: "North pier" });

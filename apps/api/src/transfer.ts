@@ -215,7 +215,7 @@ export class TransferController {
       ).rows;
       out.field_defects = (
         await db.query(
-          "SELECT id,title,description,severity,observed_on::text,location_id,package_id,photo_hash,actor,reported_at FROM field_defects WHERE project_id=$1 ORDER BY reported_at,id",
+          "SELECT id,title,description,severity,observed_on::text,offset_minutes,location_id,package_id,photo_hash,actor,reported_at FROM field_defects WHERE project_id=$1 ORDER BY reported_at,id",
           [p],
         )
       ).rows;

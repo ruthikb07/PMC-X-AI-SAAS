@@ -14,11 +14,11 @@ def press(label):
     tap(label, timeout=45, allow_scroll=True)
 
 
-def capture():
+def capture(kind="inspection"):
     def camera_files():
         return {line for line in adb("shell","run-as",APP,"find","cache","-type","f").splitlines() if line.startswith("cache/ImagePicker/")}
     before=camera_files()
-    press("Capture inspection photograph")
+    press("Capture "+kind+" photograph")
     xml = screen()
     if any(n.get("resource-id","").endswith("permission_allow_foreground_only_button") for n in xml.iter("node")):
         tap("com.android.permissioncontroller:id/permission_allow_foreground_only_button", by_id=True)
@@ -26,7 +26,7 @@ def capture():
         if n.get("text","").lower() in ("next","ok","got it"):
             tap(n.get("text")); break
     tap("Shutter",timeout=35); tap("Done",timeout=35)
-    find("Retake inspection photograph",timeout=40,allow_scroll=True)
+    find("Retake "+kind+" photograph",timeout=40,allow_scroll=True)
     find("Draft saved on device",timeout=40,allow_scroll=True)
     assert not camera_files()-before, "A new temporary camera output remained after the draft was saved"
 

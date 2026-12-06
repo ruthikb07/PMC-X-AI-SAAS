@@ -339,3 +339,7 @@ Managers can open one case per failed checklist item or out-of-limit laboratory 
 ### Migration 047 · Field defects
 
 A field member can record a dated defect against a project location and work package with an original photograph and severity. A manager can open a disposition case directly from that observation. The original reporter sees the assigned person, target and current status even after closure. Photo access follows current membership and assignment. Next bring defect capture, encrypted offline drafts and retry to the native field application. [Acceptance evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 048 · Native field defect reporting
+
+Engineers can record and queue photographed defects against a location and work package on the native app. A saved report survived Android force-stop and API disconnection, synchronized once, and reopened with the original photograph and the case assignment made in Edge. Revocation cleared the encrypted device data. The field day now follows the offset frozen at draft creation. Both mobile bundles passed. Continue with corrective action plans and independent verification against the original finding. [Test evidence](docs/TEST_EVIDENCE.md).

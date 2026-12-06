@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { DefectRegister } from "../../../packages/contracts/defects";
 import type { Request } from "./rfqs";
 import { readImage } from "./read-image";
+import { fieldDay } from "../../../packages/contracts/field-day";
 
 const caseLabels = {
   opened: "Open",
@@ -27,6 +28,7 @@ export default function Defects({
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const pending = useRef<{ payload: string; operation: string } | null>(null);
+  const captureDay = useRef(fieldDay());
   useEffect(() => {
     let live = true;
     request<DefectRegister>(url)
@@ -54,6 +56,7 @@ export default function Defects({
           location: text("location"),
           package: text("package"),
           day: text("day"),
+          offsetMinutes: captureDay.current.offsetMinutes,
           photo: await readImage(form.get("photo") as File),
         };
         const payload = JSON.stringify(body);
@@ -93,7 +96,13 @@ export default function Defects({
       {data && (
         <>
           {data.locations.length && data.packages.length ? (
-            <button disabled={busy || editing} onClick={() => setEditing(true)}>
+            <button
+              disabled={busy || editing}
+              onClick={() => {
+                captureDay.current = fieldDay();
+                setEditing(true);
+              }}
+            >
               Report a defect
             </button>
           ) : (
@@ -135,8 +144,10 @@ export default function Defects({
                   name="day"
                   type="date"
                   required
-                  max={new Date().toISOString().slice(0, 10)}
-                  defaultValue={new Date().toISOString().slice(0, 10)}
+                  max={
+                    fieldDay(new Date(), captureDay.current.offsetMinutes).day
+                  }
+                  defaultValue={captureDay.current.day}
                 />
               </label>
               <label>

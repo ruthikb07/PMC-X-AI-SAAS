@@ -77,3 +77,9 @@ If a checklist changes while work is offline, open the conflicting inspection to
 An online project manager can view the original photograph and enter an independent review reason. Failed checks must be returned. The review records the observations for that visit. Work releases and safety permits have separate approval workflows.
 
 The Android inspection scenario is `python tests/android_inspections.py` on the dedicated API 36 emulator. It uses separate project accounts, a real system-camera capture and a browser reviewer. The debug APK uses Metro on port 8081. Removing the API route on port 3210 exercises offline project storage and delivery. Standalone cold launch with Metro unavailable is a separate packaging check.
+
+### Reporting defects from the field
+
+On Today, choose **Open field defects**. Open the register online once to cache project locations and work packages. Choose **Report a defect**, enter the observed condition and severity, select the location and work package, and take a photograph. Wait for **Draft saved on device** before closing the app. Drafts appear by title and can be reopened independently. The observation day uses the device time zone when the draft starts.
+
+Choose **Queue defect** to freeze the report for delivery. Today shows its synchronization state. Use **Retry synchronization** after reconnecting if delivery is still pending. Reopen the record online to see the office's assignment and original photograph. The offline register retains observations made by the signed-in person. Confirmed project access loss clears device data. Run `python tests/android_defects.py` on the dedicated API 36 emulator to exercise the camera, offline restart, office assignment and revocation.

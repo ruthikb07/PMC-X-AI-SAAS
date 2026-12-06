@@ -16,6 +16,52 @@ import type {
 } from "../packages/contracts/inspections.ts";
 import { randomUUID } from "node:crypto";
 import { imageFixture } from "./image.mjs";
+import { fieldDay } from "../packages/contracts/field-day.ts";
+import { defectInput } from "../packages/contracts/defects.ts";
+
+test("defect observations retain the device civil day and offset through queued delivery", () => {
+  const now = new Date("2026-12-06T20:00:00Z");
+  assert.equal(fieldDay(now, 330).day, "2026-12-07");
+  assert.equal(
+    fieldDay(new Date("2026-12-07T04:00:00Z"), -480).day,
+    "2026-12-06",
+  );
+  const d = defectInput.parse({
+    operation: randomUUID(),
+    title: "Chipped edge",
+    description: "Panel corner",
+    severity: "major",
+    location: randomUUID(),
+    package: randomUUID(),
+    ...fieldDay(now, 330),
+    photo: imageFixture("png", 126),
+  });
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const key = "defect:" + d.operation;
+    db.prepare(sql.saveDraft).run("field", "site", key, JSON.stringify(d));
+    db.prepare(sql.changeState).run(
+      "queued",
+      "",
+      "field",
+      "site",
+      key,
+      "draft",
+    );
+    db.prepare(sql.saveDraft).run(
+      "field",
+      "site",
+      key,
+      JSON.stringify({ ...d, offsetMinutes: -480 }),
+    );
+    const saved = db.prepare(sql.listDrafts).get("field")!;
+    assert.deepEqual(JSON.parse(String(saved.body)), d);
+    assert.equal(saved.state, "queued");
+  } finally {
+    db.close();
+  }
+});
 
 test("native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups", () => {
   const db = new DatabaseSync(":memory:");

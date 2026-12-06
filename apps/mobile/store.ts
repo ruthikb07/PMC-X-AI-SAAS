@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import type { AttendanceDraft } from "../../packages/contracts/attendance";
 import type { InspectionDraft } from "./inspection-draft";
+import type { DefectDraft } from "./Defects";
 import type {
   RequisitionDraft,
   ReceiptDraft,
@@ -71,7 +72,10 @@ export const requisitionKey = "requisition";
 export const receiptKey = "goods-receipt";
 export const attendancePrefix = "attendance:";
 export const inspectionPrefix = "inspection:";
+export const defectPrefix = "defect:";
 export function queuedWorkflow(key: string) {
+  if (key.startsWith(defectPrefix))
+    return { path: "/defects", label: "Defect" };
   if (key.startsWith(inspectionPrefix))
     return { path: "/inspections", label: "Inspection" };
   if (key.startsWith(attendancePrefix))
@@ -91,23 +95,18 @@ export type WorkflowDraft =
   | RequisitionDraft
   | ReceiptDraft
   | AttendanceDraft
-  | InspectionDraft;
-export async function discardInspection(
+  | InspectionDraft
+  | DefectDraft;
+export async function discardObservation(
   owner: string,
   project: string,
+  task: string,
   operation: string,
   state: "draft" | "conflict",
 ) {
   const result = await (
     await db()
-  ).runAsync(
-    sql.discardReviewedEdit,
-    owner,
-    project,
-    inspectionPrefix + operation,
-    operation,
-    state,
-  );
+  ).runAsync(sql.discardReviewedEdit, owner, project, task, operation, state);
   if (result.changes !== 1)
     throw Error("The local entry changed. Refresh to see its current status.");
 }

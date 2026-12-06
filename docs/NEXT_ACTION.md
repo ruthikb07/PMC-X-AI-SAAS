@@ -1,5 +1,5 @@
 # Next executable action
 
-Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling.
+Track corrective actions for a project non-conformance. Record the underlying cause, action owner, due date and proposed remedy. Require pinned implementation evidence and independent effectiveness review. Verify rework history, project isolation and persisted browser readback.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.
