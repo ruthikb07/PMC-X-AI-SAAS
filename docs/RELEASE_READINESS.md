@@ -70,3 +70,5 @@ Migration 036 passed local recovery planning on web and API. The reviewed propos
 Version 1 schedule JSON exchange passed local web and API acceptance. The format carries activity inputs, predecessor codes and task and calendar references. The receiving project supplies its own tasks and calendar revisions. Third-party proprietary scheduling formats and native mobile import remain outside this verified workflow.
 
 Migration 038 passed local office web and API acceptance for workforce and equipment reservations, conflict detection, working-day scheduling and release. Payroll, actual attendance, machine meter readings, automatic schedule leveling and native resource workflow acceptance remain open.
+
+Migration 039 passed office web and API acceptance for the project roster, daily crew attendance, corrections and planned headcount comparison. Native offline attendance, payroll and equipment utilization remain open. Native iPhone and iPad verification still requires an authorized macOS runner.

@@ -295,3 +295,7 @@ Managers can download the current activity schedule and preview a versioned JSON
 ### Migration 038 · Crew and equipment allocation
 
 Project managers can register crews in workers and equipment in machines, publish effective-dated capacity, preview shortages over activity working dates, reserve capacity, revise bookings and release them. A field member can look up shared availability. Two competing manager sessions could not overbook a four-worker crew. The next workforce task records actual site attendance against a project crew. [Acceptance evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 039 · Crew attendance
+
+The office can register workers, record daily attendance, correct hours and compare actual headcount to crew reservations. Original entries and the applicable reservation survive corrections and reload. Local database, browser and restoration evidence is in [test evidence](docs/TEST_EVIDENCE.md). Next add encrypted offline attendance to the native field app and verify reconnection, conflicts and revocation on Android.

@@ -252,3 +252,11 @@ Managers post resource revisions to the register with code, kind, name, timeZone
 For a reservation, post reference, expectedRevision, resource, activity, starts, ends and quantity to `/preview`. Dates must fall within the scheduled activity and the resource must share its calendar time zone. Only working dates from the pinned calendar count. The preview reports the number of conflicting days, up to 30 specific shortages, the lowest remaining capacity and a digest. Post the same inputs, digest as `preview`, operation UUID and reason to `/reserve`. Revising a booking excludes its previous demand during validation. Any intervening schedule or relevant capacity change requires a new preview. Post reference, expectedRevision, operation UUID and reason to `/release` to release the whole booking. Every change preserves its prior revision.
 
 These records describe planned use. Daily availability reflects the current booking decisions for the selected date. Site attendance, actual equipment hours and payroll require their own records.
+
+### Worker roster and crew attendance
+
+Project members can read `GET /v1/projects/:p/attendance?day=YYYY-MM-DD`. The response includes the roster effective on the selected date, daily entries and revisions, applicable reservations, and planned and actual crew totals. Managers also receive the full roster history.
+
+Managers register or revise a worker with `POST /v1/projects/:p/attendance/roster`. Supply worker code, name, crew code, active flag, effectiveFrom, expectedRevision, reason and an operation UUID. Roster changes must preserve recorded work.
+
+Project members record a day with `POST /v1/projects/:p/attendance`. Supply worker code, day, status, minutes, allocation, expectedRevision, reason and an operation UUID. Use 1–1440 whole minutes for present and zero for absent or void. Allocation accepts null or a reservation reference and revision. To void a day pass null; its history retains the original reference. The last recorder or a manager can correct an entry. Retry the same operation and payload after a lost response. A stale revision returns a conflict. Daily actuals and reservation quantities can be inspected independently.

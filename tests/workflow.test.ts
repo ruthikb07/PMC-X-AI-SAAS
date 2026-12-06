@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "38",
+          "39",
         );
       },
     );
@@ -5162,6 +5162,242 @@ test(
         );
         await assert.rejects(
           db.query("DELETE FROM planning_allocations WHERE project_id=$1", [p]),
+        );
+      },
+    );
+    await t.test(
+      "worker days retain exact minutes, roster and booking evidence under competing submissions and corrections",
+      async () => {
+        const url = base + "/attendance",
+          g = base + "/activity-network",
+          res = g + "/resources",
+          day = "2026-11-20",
+          read = () => call(url + "?day=" + day, a.token);
+        const resource = {
+          code: "DAY",
+          name: "Day crew",
+          kind: "crew",
+          timeZone: "Asia/Kolkata",
+          capacity: 4,
+          effectiveFrom: "2026-11-01",
+          expectedRevision: 0,
+          reason: "Site crew",
+          operation: randomUUID(),
+        };
+        await call(res, a.token, resource);
+        await call(res, a.token, {
+          ...resource,
+          code: "EQP",
+          kind: "equipment",
+          operation: randomUUID(),
+        });
+        await call(g, a.token, {
+          code: "DAY-WORK",
+          name: "Roster work",
+          task: task_id,
+          calendar: "RES",
+          calendarRevision: 1,
+          earliestStart: day,
+          duration: 1,
+          predecessors: [],
+          expectedRevision: 0,
+          reason: "Work order",
+          operation: randomUUID(),
+        });
+        const booking = {
+          reference: "DAY-BOOK",
+          resource: "DAY",
+          activity: "DAY-WORK",
+          starts: day,
+          ends: day,
+          quantity: 3,
+          expectedRevision: 0,
+        };
+        const preview = await call(res + "/preview", a.token, booking);
+        await call(res + "/reserve", a.token, {
+          ...booking,
+          preview: preview.preview,
+          operation: randomUUID(),
+          reason: "Reserve three workers",
+        });
+        const roster = {
+          worker: "W-17",
+          name: "Mira",
+          crew: "DAY",
+          active: true,
+          effectiveFrom: "2026-11-10",
+          expectedRevision: 0,
+          reason: "Joined crew",
+          operation: randomUUID(),
+        };
+        await call(url + "/roster", b.token, roster, 403);
+        await call(url + "?day=" + day, c.token, undefined, 404);
+        await call(url + "/roster", a.token, { ...roster, crew: "EQP" }, 400);
+        await call(
+          url + "/roster",
+          a.token,
+          { ...roster, crew: "UNKNOWN" },
+          400,
+        );
+        assert.deepEqual(
+          await call(url + "/roster", a.token, roster),
+          await call(url + "/roster", a.token, roster),
+        );
+        await call(
+          url + "/roster",
+          a.token,
+          { ...roster, name: "Another" },
+          409,
+        );
+        const attendance = {
+          worker: "W-17",
+          day,
+          status: "present",
+          minutes: 455,
+          allocation: { reference: "DAY-BOOK", revision: 1 },
+          reason: "Site sign-in",
+          expectedRevision: 0,
+          operation: randomUUID(),
+        };
+        await call(url, b.token, { ...attendance, day: "9999-01-01" }, 400);
+        await call(url, b.token, { ...attendance, day: "2026-11-09" }, 400);
+        await call(url, b.token, { ...attendance, status: "absent" }, 400);
+        await call(url, b.token, { ...attendance, minutes: 1441 }, 400);
+        await call(
+          url,
+          b.token,
+          { ...attendance, allocation: { reference: "LIFT-1", revision: 1 } },
+          400,
+        );
+        await call(
+          url,
+          b.token,
+          {
+            ...attendance,
+            allocation: { reference: "DAY-BOOK", revision: 99 },
+          },
+          400,
+        );
+        const results = await Promise.all(
+          [attendance, { ...attendance, operation: randomUUID() }].map(
+            async (x) =>
+              (
+                await fetch(env.WEB_ORIGIN + url, {
+                  method: "POST",
+                  headers: {
+                    Origin: env.WEB_ORIGIN,
+                    "Content-Type": "application/json",
+                    Authorization: "Bearer " + b.token,
+                  },
+                  body: JSON.stringify(x),
+                })
+              ).status,
+          ),
+        );
+        assert.deepEqual(results.sort(), [201, 409]);
+        const recorded = await read();
+        assert.deepEqual(
+          recorded.summary.find((s: { crew: string }) => s.crew === "DAY"),
+          {
+            crew: "DAY",
+            planned: 3,
+            present: 1,
+            absent: 0,
+            minutes: 455,
+            variance: -2,
+          },
+        );
+        await call(
+          url + "/roster",
+          a.token,
+          {
+            ...roster,
+            active: false,
+            effectiveFrom: day,
+            expectedRevision: 1,
+            operation: randomUUID(),
+          },
+          409,
+        );
+        await call(url + "/roster", a.token, {
+          ...roster,
+          name: "Mira R",
+          effectiveFrom: "2026-11-21",
+          expectedRevision: 1,
+          operation: randomUUID(),
+        });
+        const fix = {
+          ...attendance,
+          minutes: 475,
+          reason: "Checked supervisor sheet",
+          expectedRevision: 1,
+          operation: randomUUID(),
+        };
+        assert.deepEqual(
+          await call(url, a.token, fix),
+          await call(url, a.token, fix),
+        );
+        await call(
+          url,
+          b.token,
+          { ...fix, operation: randomUUID(), expectedRevision: 2 },
+          403,
+        );
+        const beforeRelease = (
+          await call(res + "/availability?day=" + day, b.token)
+        ).resources.find((r: { code: string }) => r.code === "DAY");
+        assert.equal(beforeRelease.reserved, 3);
+        await call(res + "/release", a.token, {
+          reference: booking.reference,
+          expectedRevision: 1,
+          reason: "Release day",
+          operation: randomUUID(),
+        });
+        const after = await read();
+        assert.equal(after.summary[0].planned, 0);
+        assert.equal(after.entries[0].planned_workers, 3);
+        assert.equal(after.entries[0].name, "Mira");
+        await call(url, a.token, {
+          ...fix,
+          expectedRevision: 2,
+          minutes: 480,
+          operation: randomUUID(),
+        });
+        assert.equal((await read()).entries[0].planned_workers, 0);
+        await call(url, a.token, {
+          ...fix,
+          expectedRevision: 3,
+          status: "void",
+          minutes: 0,
+          allocation: null,
+          operation: randomUUID(),
+        });
+        assert.deepEqual((await read()).summary, []);
+        assert.equal((await read()).entries.length, 4);
+        await call(
+          url,
+          a.token,
+          { ...attendance, expectedRevision: 4, operation: randomUUID() },
+          400,
+        );
+        await call(url, a.token, {
+          ...attendance,
+          status: "absent",
+          minutes: 0,
+          allocation: null,
+          expectedRevision: 4,
+          operation: randomUUID(),
+        });
+        const final = await read();
+        assert.equal(final.summary[0].absent, 1);
+        assert.equal(final.summary[0].minutes, 0);
+        assert.equal(final.entries[0].revision, 5);
+        assert.equal(
+          (await call(base + "/export", a.token)).crew_attendance.length,
+          5,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM crew_attendance WHERE project_id=$1", [p]),
         );
       },
     );

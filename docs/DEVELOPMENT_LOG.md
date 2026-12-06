@@ -166,3 +166,7 @@ Managers can export portable activity inputs, map source tasks and calendar revi
 ### Migration 038 · Dated resource capacity
 
 Added revisioned crew and equipment pools with effective-dated capacity, working-day availability previews, booking amendments and release. Each reservation pins the schedule revision and its calendar dates. A changed schedule leaves the reservation in place for a manager to review. The database also enforces available capacity when competing requests reach it.
+
+### Migration 039 · Worker roster and attendance
+
+Added effective-dated crew rosters and one attendance record per project worker and day with append-only corrections. The manager can compare reserved headcount with actual presence, absence and time worked. Each entry retains its author, reason, roster revision, optional scheduled reservation and planned headcount when recorded. The restore drill now compares daily attendance and the matching demand between the live and restored databases.

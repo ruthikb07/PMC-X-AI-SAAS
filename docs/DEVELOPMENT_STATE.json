@@ -1,13 +1,13 @@
 {
   "currentPhase": "7 · Workforce and equipment",
-  "currentTask": "Implement a project worker roster and dated crew attendance. Record actual presence and hours with auditable corrections and duplicate prevention, and compare actuals against the crew reservation without changing planned demand.",
+  "currentTask": "Add offline crew attendance to the native field app. Verify draft recovery after force-stop, one delivery after reconnect, a conflict when a manager corrected the same day, and removal of cached worker data after access loss on Android. Export iOS and preserve its native test gate.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "49/49 database, API, scheduling and outbox tests. Edge verified crew and equipment availability, overbooking prevention, reload and release. Restored resource demand matched the primary database.",
+  "lastSuccessfulTestExecution": "50/50 database, API, scheduling and outbox tests passed. Edge registered a worker, corrected actual hours and recovered both versions after reload. Restored attendance totals and reserved headcount matched the primary database.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–038 applied locally and twice to a fresh database. Cold restore matched 75 tables, 204 evidence objects, three reservation revisions and two active equipment demand dates.",
-  "web": "Optimized web build passed crew and equipment reservations. The March 16 register showed one worker and one concrete pump available after booking. Crew release restored all four workers.",
+  "migrationStatus": "001–039 applied locally and twice to a fresh database. Cold restore matched 77 tables, 220 evidence objects, two attendance revisions and one crew-day comparison.",
+  "web": "Optimized office web acceptance passed daily attendance and roster management. A correction from 7h 35m to 7h 55m preserved its original entry and the three-worker reservation.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -76,7 +76,8 @@
       "D09",
       "D06",
       "I02",
-      "I04"
+      "I04",
+      "I01"
     ],
     "In progress": [
       "A02",
@@ -202,7 +203,8 @@
     "D09": "docs/TEST_EVIDENCE.md",
     "D06": "docs/TEST_EVIDENCE.md",
     "I02": "docs/TEST_EVIDENCE.md",
-    "I04": "docs/TEST_EVIDENCE.md"
+    "I04": "docs/TEST_EVIDENCE.md",
+    "I01": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -412,8 +414,13 @@
     },
     {
       "id": "crew-attendance",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement a project worker roster and dated crew attendance. Record actual presence and hours with auditable corrections and duplicate prevention, and compare actuals against the crew reservation without changing planned demand."
+    },
+    {
+      "status": "actionable",
+      "action": "Add offline crew attendance to the native field app. Verify draft recovery after force-stop, one delivery after reconnect, a conflict when a manager corrected the same day, and removal of cached worker data after access loss on Android. Export iOS and preserve its native test gate.",
+      "id": "native-crew-attendance"
     }
   ],
   "completedRequirements": [
@@ -468,6 +475,7 @@
     "H03",
     "H04",
     "H05",
+    "I01",
     "I02",
     "I04",
     "J04",
@@ -527,7 +535,6 @@
     "H06",
     "H07",
     "H08",
-    "I01",
     "I03",
     "I05",
     "I06",
@@ -629,7 +636,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "ae8e427c381b10f1fa7c21cf5005af72f5d4752c"
+    "parentAtRender": "1d0fa9d30b98926201611f29f1d096e446b42577"
   },
-  "nextExecutableAction": "Implement a project worker roster and dated crew attendance. Record actual presence and hours with auditable corrections and duplicate prevention, and compare actuals against the crew reservation without changing planned demand."
+  "nextExecutableAction": "Add offline crew attendance to the native field app. Verify draft recovery after force-stop, one delivery after reconnect, a conflict when a manager corrected the same day, and removal of cached worker data after access loss on Android. Export iOS and preserve its native test gate."
 }

@@ -248,6 +248,15 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      attendance: digests.crew_attendance
+        ? (
+            await pool.query(`SELECT a.project_id,a.work_date::text,a.crew,
+        count(*) FILTER(WHERE a.status='present')::int present,count(*) FILTER(WHERE a.status='absent')::int absent,
+        sum(a.minutes)::int minutes,coalesce(d.reserved,0) planned FROM current_crew_attendance a LEFT JOIN planning_resource_demand d
+        ON (d.project_id,d.resource,d.day)=(a.project_id,a.crew,a.work_date) WHERE a.status<>'void'
+        GROUP BY a.project_id,a.work_date,a.crew,d.reserved ORDER BY a.project_id,a.work_date,a.crew`)
+          ).rows
+        : [],
       capacityByDay: digests.planning_allocations
         ? (
             await pool.query(`SELECT d.project_id,d.resource,d.day::text,d.reserved,r.capacity,r.capacity-d.reserved available
@@ -364,6 +373,7 @@ try {
   assert.deepEqual(after.calendarExceptions, before.calendarExceptions);
   assert.deepEqual(after.networks, before.networks);
   assert.deepEqual(after.capacityByDay, before.capacityByDay);
+  assert.deepEqual(after.attendance, before.attendance);
   assert.ok(after.capacityByDay.every((d) => d.available >= 0));
   assert.deepEqual(after.scheduledFieldProgress, before.scheduledFieldProgress);
   assert.deepEqual(after.delayRevisions, before.delayRevisions);
@@ -393,6 +403,8 @@ try {
       verifiedCalendarExceptions: after.calendarExceptions.length,
       verifiedActivityNetworks: after.networks.length,
       verifiedResourceDays: after.capacityByDay.length,
+      verifiedAttendanceCrewDays: after.attendance.length,
+      verifiedAttendanceRevisions: after.digests.crew_attendance?.count ?? 0,
       verifiedResourceRevisions: after.digests.planning_resources?.count ?? 0,
       verifiedAllocationRevisions:
         after.digests.planning_allocations?.count ?? 0,

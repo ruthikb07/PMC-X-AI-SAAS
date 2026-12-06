@@ -328,3 +328,13 @@ Two authorized managers each requested three workers from a four-worker crew for
 
 `node --env-file=.env scripts/recovery-drill.mjs` reproduced 75 tables and 204 evidence objects in a separately booted database. The restored register matched all three booking revisions and both dates with active equipment demand.
 After the restore, the private Firebase evidence test passed and the web health check returned ready. Running Edge immediately after that test reached the configured sign-up rate limit. The complete Edge run passed after the rate-limit window, with the original limits retained. The final screenshot shows the individual pump booking as one machine.
+
+### Migration 039 · Worker roster and daily attendance
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 50 of 50 tests, including two migration passes on an empty PostgreSQL database. Competing field submissions for the same worker and day produced a single saved entry and a conflict. A manager corrected 455 minutes to 475. The original recorder could not override the manager's revision. Releasing a reservation removed its current demand and kept its recorded reference on the day's history. Voiding the record and registering an absence retained all earlier revisions. The suite also covered project isolation, roster administration, invalid future dates and invalid reservation references.
+
+The optimized Next.js build, root and mobile TypeScript checks and repository formatting passed. The first Edge run reached the Attendance screen but the running Functions emulator still served the previous API. Restarted the emulator with the current bundle before repeating the browser workflow.
+`node tests/web.mjs` then passed the entire Edge workflow. A manager registered a worker for the three-person pier reservation, recorded 7 h 35 min and corrected it to 7 h 55 min. After reload both entries and reasons were visible, with three reserved, one present and 475 minutes worked. [Browser evidence](design/web-crew-attendance.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched all 77 tables, 220 evidence objects, both attendance revisions and the daily attendance comparison in a separately started PostgreSQL copy. Offline native attendance has its own acceptance task.
+After the drill the local web health endpoint returned ready. The private Firebase Storage and HTTP Functions test passed with `node --import tsx --test tests/firebase.test.ts`.

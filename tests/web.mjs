@@ -1808,6 +1808,108 @@ try {
     await available
       .getByText("4 of 4 workers available · 0 reserved", { exact: true })
       .waitFor();
+    const pastDay = "2026-11-20";
+    async function setupAttendance(suffix, body) {
+      const response = await page.request.post(
+        origin + path + "/activity-network" + suffix,
+        {
+          headers: { Origin: origin },
+          data: body,
+        },
+      );
+      assert.equal(response.status(), 201, await response.text());
+      return response.json();
+    }
+    await setupAttendance("/resources", {
+      code: "PIER-DAY",
+      name: "Pier attendance crew",
+      kind: "crew",
+      timeZone: "America/New_York",
+      capacity: 4,
+      effectiveFrom: "2026-11-01",
+      expectedRevision: 0,
+      reason: "Published crew roster",
+      operation: randomUUID(),
+    });
+    await setupAttendance("", {
+      code: "SITE-DAY",
+      name: "Prepare pier formwork",
+      task: null,
+      calendar: "SITE",
+      calendarRevision: 1,
+      earliestStart: pastDay,
+      duration: 1,
+      predecessors: [],
+      expectedRevision: 0,
+      reason: "Site work",
+      operation: randomUUID(),
+    });
+    const dayBooking = {
+      reference: "DAY-17",
+      resource: "PIER-DAY",
+      activity: "SITE-DAY",
+      starts: pastDay,
+      ends: pastDay,
+      quantity: 3,
+      expectedRevision: 0,
+    };
+    const dayPreview = await setupAttendance("/resources/preview", dayBooking);
+    await setupAttendance("/resources/reserve", {
+      ...dayBooking,
+      preview: dayPreview.preview,
+      reason: "Pier crew reservation",
+      operation: randomUUID(),
+    });
+    await button("Attendance").click();
+    await fill("Attendance date", pastDay);
+    await page.getByText("Manage worker roster", { exact: true }).click();
+    await fill("Worker code", "W-17");
+    await fill("Worker name", "Mira Rao");
+    await choose("Roster crew", "PIER-DAY · Pier attendance crew");
+    await fill("Roster effective from", pastDay);
+    await fill("Roster change reason", "Assigned to pier crew");
+    await button("Save worker roster").click();
+    await fill("Worked hours", "7");
+    await fill("Additional minutes", "35");
+    await choose("Attendance reservation", "DAY-17 R1 · SITE-DAY");
+    await fill("Attendance note", "Site sign-in sheet");
+    await button("Save attendance").click();
+    const dayRegister = page.getByRole("article", { name: "W-17 attendance" });
+    await dayRegister
+      .getByText("present · 7h 35m · PIER-DAY", { exact: true })
+      .waitFor();
+    await fill("Additional minutes", "55");
+    await fill("Attendance note", "Checked supervisor sheet");
+    await button("Save attendance").click();
+    await dayRegister
+      .getByText("present · 7h 55m · PIER-DAY", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Attendance").click();
+    await fill("Attendance date", pastDay);
+    await dayRegister
+      .getByText("Attendance revisions", { exact: true })
+      .click();
+    await dayRegister
+      .getByText(/R1 · present · 7h 35m.*DAY-17 R1.*Site sign-in sheet/)
+      .waitFor();
+    await dayRegister
+      .getByText(/R2 · present · 7h 55m.*DAY-17 R1.*Checked supervisor sheet/)
+      .waitFor();
+    const attendanceComparison = page.getByRole("table", {
+      name: "Crew attendance comparison",
+    });
+    assert.deepEqual(
+      await attendanceComparison
+        .getByRole("row")
+        .filter({ hasText: "PIER-DAY" })
+        .locator("td")
+        .allTextContents(),
+      ["3", "1", "0", "-2", "7h 55m"],
+    );
+    await page
+      .getByRole("region", { name: "Workforce attendance" })
+      .screenshot({ path: "docs/design/web-crew-attendance.png" });
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })
