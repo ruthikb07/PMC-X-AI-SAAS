@@ -5,7 +5,7 @@ C	3	Project management	WBS|Tasks and subtasks|Milestones|Project calendars|Kanba
 D	6	Planning	Interactive Gantt|Critical path|Activity dependencies|Schedule baselines|Progress monitoring|Resource allocation|Delay tracking|Recovery planning|Schedule exchange|What-if schedule simulation
 E	4	Commercial	BOQ|Rate analysis|Cost codes|Estimates|Budgets|Committed costs|Actual expenditure|Forecast costs|Variation orders|Measurement books|Contractor RA bills|Payment certification|Retention and deductions|Cash flow|Profitability|Financial reconciliation
 F	5	Procurement	Material requisitions|RFQs|Supplier comparisons|Purchase orders|Approvals|Delivery schedules|Goods receipts|Supplier invoices|Purchase reconciliation
-G	5	Inventory	Material master|Warehouses|Stock balances|Material receipts|Material issues|Stock transfers|Material consumption|Wastage|Stock reconciliation|Batch traceability|Reorder alerts
+G	5	Inventory	Material master|Warehouses|Stock balances|Material receipts|Material issues|Stock transfers|Material consumption|Wastage|Stock reconciliation|Batch traceability|Reorder alerts|Unused material returns
 H	4	Contractors	Contractor profiles|Contracts|Work orders|Contract work packages|Measurements|Billing|Payment tracking|Performance
 I	7	Workforce and equipment	Labour attendance|Workforce allocation|Productivity tracking|Equipment allocation|Equipment utilization|Rental records|Maintenance records|Downtime
 J	3	Site operations	Daily progress reports|Site photography|Work logs|Location-specific updates|Planned versus actual progress|Site instructions|Issues|Evidence-based reporting|Offline field operations

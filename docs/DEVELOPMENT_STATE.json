@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Return unused work-package material to an active warehouse. Verify the original lot and issue, exact package and warehouse balances, concurrent use versus return, audit and persisted browser readback.",
+  "currentTask": "Record physical stock counts by warehouse, material and batch. Preserve the expected balance at count, observed quantity and variance. Verify independent review, stale counts, atomic adjustments, tenant isolation and persisted browser results.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "29 integration and outbox tests passed. Edge verified recording, reversal, replacement and package balances after reload. Restoration verified material-use history and effective issue balances.",
+  "lastSuccessfulTestExecution": "30 integration and outbox tests passed. Edge reconciled the work-package balance to installed, wasted, returned and remaining quantities. The return credited the original batch at the chosen warehouse.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-022 applied locally and twice in a fresh database. Cold restoration matched all 55 tables, 77 referenced evidence objects, seven warehouse lots, two work-package issues, two material-use entries and one reversal.",
-  "web": "Optimized Next build and full Edge workflow passed, including material use and manager reversal with persisted batch and package quantities.",
+  "migrationStatus": "001-023 applied locally and twice to a fresh database. Cold recovery matched 56 tables, 82 evidence files, nine warehouse stock lots, three package issues and one return slip.",
+  "web": "Optimized Next build and Edge regression passed with package consumption, manager reversal, replacement record and surplus return after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -54,7 +54,8 @@
       "G05",
       "G06",
       "G07",
-      "G08"
+      "G08",
+      "G12"
     ],
     "In progress": [
       "A02",
@@ -157,7 +158,8 @@
     "G05": "docs/TEST_EVIDENCE.md",
     "G06": "docs/TEST_EVIDENCE.md",
     "G07": "docs/TEST_EVIDENCE.md",
-    "G08": "docs/TEST_EVIDENCE.md"
+    "G08": "docs/TEST_EVIDENCE.md",
+    "G12": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -272,8 +274,13 @@
     },
     {
       "action": "Return unused work-package material to an active warehouse. Verify the original lot and issue, exact package and warehouse balances, concurrent use versus return, audit and persisted browser readback.",
-      "status": "actionable",
+      "status": "verified",
       "id": "unused-material-returns"
+    },
+    {
+      "action": "Record physical stock counts by warehouse, material and batch. Preserve the expected balance at count, observed quantity and variance. Verify independent review, stale counts, atomic adjustments, tenant isolation and persisted browser results.",
+      "id": "physical-stock-counts",
+      "status": "actionable"
     }
   ],
   "completedRequirements": [
@@ -304,6 +311,7 @@
     "G06",
     "G07",
     "G08",
+    "G12",
     "H01",
     "H03",
     "H04",
@@ -488,7 +496,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "3f495300198b4ca67222765038440eeb3f443ee4"
+    "parentAtRender": "689f292e0c5e32b05091bd26623fa1fbab4803f8"
   },
-  "nextExecutableAction": "Return unused work-package material to an active warehouse. Verify the original lot and issue, exact package and warehouse balances, concurrent use versus return, audit and persisted browser readback."
+  "nextExecutableAction": "Record physical stock counts by warehouse, material and batch. Preserve the expected balance at count, observed quantity and variance. Verify independent review, stale counts, atomic adjustments, tenant isolation and persisted browser results."
 }

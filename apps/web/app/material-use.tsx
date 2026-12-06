@@ -14,6 +14,7 @@ type Issue = {
   issued: string;
   installed: string;
   wasted: string;
+  returned: string;
   remaining: string;
 };
 type Entry = {
@@ -30,14 +31,36 @@ type Entry = {
   reversed_by: string | null;
   reversed_at: string | null;
 };
-type Register = { manager: boolean; issues: Issue[]; entries: Entry[] };
+type ReturnSlip = {
+  id: string;
+  number: number;
+  issue_id: string;
+  quantity: string;
+  reference: string;
+  reason: string;
+  warehouse_code: string;
+  warehouse_name: string;
+  warehouse_revision: number;
+  posted_at: string;
+  receiver: string;
+};
+type Register = {
+  manager: boolean;
+  issues: Issue[];
+  entries: Entry[];
+  returns: ReturnSlip[];
+};
 const today = () => new Date().toISOString().slice(0, 10);
 export default function MaterialUse({
   project,
   request,
+  stores,
+  onStockChange,
 }: {
   project: string;
   request: Request;
+  stores: { code: string; name: string; revision: number }[];
+  onStockChange: () => Promise<void>;
 }) {
   const url = "/v1/projects/" + project + "/material-use";
   const [data, setData] = useState<Register | null>(null),
@@ -45,6 +68,7 @@ export default function MaterialUse({
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [issueId, setIssueId] = useState("");
+  const [returning, setReturning] = useState(false);
   const alive = useRef(false),
     last = useRef<{ key: string; operation: string } | null>(null);
   async function run(write?: () => Promise<string>) {
@@ -83,23 +107,36 @@ export default function MaterialUse({
     if (busy || !issue) return;
     const form = event.currentTarget,
       f = new FormData(form);
-    const body = {
-      issue: issueId,
-      reference: f.get("reference"),
-      workDate: f.get("workDate"),
-      installed: f.get("installed") || "0",
-      wasted: f.get("wasted") || "0",
-      particulars: f.get("particulars"),
-      wasteReason: f.get("reason") || "",
-    };
+    const destination = stores.find((s) => s.code === f.get("warehouse"));
+    const body = returning
+      ? {
+          issue: issueId,
+          reference: f.get("reference"),
+          reason: f.get("reason"),
+          quantity: f.get("quantity"),
+          warehouse: destination?.code,
+          warehouseRevision: destination?.revision,
+        }
+      : {
+          issue: issueId,
+          reference: f.get("reference"),
+          workDate: f.get("workDate"),
+          installed: f.get("installed") || "0",
+          wasted: f.get("wasted") || "0",
+          particulars: f.get("particulars"),
+          wasteReason: f.get("reason") || "",
+        };
     const key = JSON.stringify(body);
     if (last.current?.key !== key)
       last.current = { key, operation: crypto.randomUUID() };
     const operation = last.current.operation;
     void run(async () => {
-      await request(url, { operation, ...body });
+      await request(returning ? url + "/returns" : url, { operation, ...body });
+      if (returning) await onStockChange();
       form.reset();
-      return "Material use recorded.";
+      return returning
+        ? "Unused material returned to warehouse."
+        : "Material use recorded.";
     });
   }
   function reverse(event: FormEvent<HTMLFormElement>, id: string) {
@@ -131,6 +168,7 @@ export default function MaterialUse({
                     "Issued",
                     "Installed",
                     "Wasted",
+                    "Returned",
                     "Still with package",
                   ].map((h) => (
                     <th key={h}>{h}</th>
@@ -160,6 +198,9 @@ export default function MaterialUse({
                       {i.wasted} {i.unit}
                     </td>
                     <td>
+                      {i.returned} {i.unit}
+                    </td>
+                    <td>
                       {i.remaining} {i.unit}
                     </td>
                   </tr>
@@ -171,6 +212,17 @@ export default function MaterialUse({
           )}
           {data.issues.some((i) => /[1-9]/.test(i.remaining)) && (
             <form onSubmit={record}>
+              <label>
+                Package activity
+                <select
+                  aria-label="Package activity"
+                  value={returning ? "return" : "use"}
+                  onChange={(e) => setReturning(e.target.value === "return")}
+                >
+                  <option value="use">Record installation and wastage</option>
+                  <option value="return">Return unused material</option>
+                </select>
+              </label>
               <label>
                 Package issue
                 <select
@@ -190,52 +242,119 @@ export default function MaterialUse({
                     ))}
                 </select>
               </label>
-              <label>
-                Work date (UTC)
-                <input
-                  type="date"
-                  name="workDate"
-                  min={issue?.issued_on}
-                  max={today()}
-                  defaultValue={today()}
-                  required
-                />
-              </label>
-              <label>
-                Site record reference
-                <input name="reference" required maxLength={140} />
-              </label>
-              <label>
-                Installed quantity
-                <input
-                  type="number"
-                  name="installed"
-                  min="0"
-                  step="0.001"
-                  max={issue?.remaining}
-                />
-              </label>
-              <label>
-                Wasted quantity
-                <input
-                  type="number"
-                  name="wasted"
-                  min="0"
-                  step="0.001"
-                  max={issue?.remaining}
-                />
-              </label>
-              <label>
-                Work performed
-                <input name="particulars" required maxLength={600} />
-              </label>
-              <label>
-                Reason for wastage
-                <input name="reason" maxLength={600} />
-              </label>
-              <button disabled={busy || !issue}>Record material use</button>
+              {returning ? (
+                <>
+                  <label>
+                    Return warehouse
+                    <select
+                      name="warehouse"
+                      aria-label="Return warehouse"
+                      defaultValue=""
+                      required
+                    >
+                      <option value="">Select receiving warehouse</option>
+                      {stores.map((s) => (
+                        <option key={s.code} value={s.code}>
+                          {s.code} · {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Unused quantity
+                    <input
+                      type="number"
+                      name="quantity"
+                      min="0.001"
+                      step="0.001"
+                      required
+                      max={issue?.remaining}
+                    />
+                  </label>
+                  <label>
+                    Return slip reference
+                    <input name="reference" required maxLength={140} />
+                  </label>
+                  <label>
+                    Reason for return
+                    <input name="reason" required maxLength={600} />
+                  </label>
+                  <button disabled={busy || !issue}>
+                    Post material return
+                  </button>
+                </>
+              ) : (
+                <>
+                  <label>
+                    Work date (UTC)
+                    <input
+                      type="date"
+                      name="workDate"
+                      min={issue?.issued_on}
+                      max={today()}
+                      defaultValue={today()}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Site record reference
+                    <input name="reference" required maxLength={140} />
+                  </label>
+                  <label>
+                    Installed quantity
+                    <input
+                      type="number"
+                      name="installed"
+                      min="0"
+                      step="0.001"
+                      max={issue?.remaining}
+                    />
+                  </label>
+                  <label>
+                    Wasted quantity
+                    <input
+                      type="number"
+                      name="wasted"
+                      min="0"
+                      step="0.001"
+                      max={issue?.remaining}
+                    />
+                  </label>
+                  <label>
+                    Work performed
+                    <input name="particulars" required maxLength={600} />
+                  </label>
+                  <label>
+                    Reason for wastage
+                    <input name="reason" maxLength={600} />
+                  </label>
+                  <button disabled={busy || !issue}>Record material use</button>
+                </>
+              )}
             </form>
           )}
+          {data.returns.map((r) => {
+            const origin = data.issues.find((i) => i.issue_id === r.issue_id)!;
+            return (
+              <article key={r.id}>
+                <h3>
+                  Return {r.number} · {r.reference}
+                </h3>
+                <p>
+                  {origin.package_name} · Issue {origin.number} →{" "}
+                  {r.warehouse_code} · {r.warehouse_name}
+                </p>
+                <p>
+                  {origin.code} · {origin.batch || "Unspecified batch"} ·{" "}
+                  {r.quantity} {origin.unit} returned
+                </p>
+                <p>{r.reason}</p>
+                <small>
+                  {r.receiver} · {new Date(r.posted_at).toLocaleString()}
+                </small>
+              </article>
+            );
+          })}
           {data.entries.map((e) => {
             const origin = data.issues.find((i) => i.issue_id === e.issue_id)!;
             return (

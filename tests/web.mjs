@@ -845,6 +845,42 @@ try {
       })
       .last()
       .screenshot({ path: "docs/design/web-material-use.png" });
+    await choose("Package activity", "Return unused material");
+    await choose("Package issue", issueLabel);
+    await choose("Return warehouse", "GATE · North gate store");
+    await fill("Return slip reference", "RET-19");
+    await fill("Reason for return", "Unused after completion of pour");
+    await fill("Unused quantity", "0.075");
+    await button("Post material return").click();
+    await page
+      .getByText("Unused material returned to warehouse.", { exact: true })
+      .waitFor();
+    await lotBalances
+      .getByRole("row")
+      .filter({ hasText: "GATE" })
+      .getByText("4.325 bag")
+      .waitFor();
+    await page.reload();
+    await button("Stock").click();
+    await quantities
+      .getByRole("cell", { name: "0.075 bag", exact: true })
+      .waitFor();
+    await quantities
+      .getByRole("cell", { name: "0.050 bag", exact: true })
+      .waitFor();
+    await page
+      .getByRole("heading", { name: "Return 1 · RET-19", exact: true })
+      .waitFor();
+    await page
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", {
+          name: "Work-package material use",
+          exact: true,
+        }),
+      })
+      .last()
+      .screenshot({ path: "docs/design/web-material-return.png" });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

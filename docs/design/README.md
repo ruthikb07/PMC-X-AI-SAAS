@@ -54,3 +54,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Warehouse dispatch history](web-stock-dispatches.png) shows balances after a warehouse transfer and a smaller issue to the Substructure work package.
 
 [Work-package material use](web-material-use.png) shows the issued batch, corrected installed and wasted quantities, balance still held by the package and the manager reversal.
+
+[Returned material](web-material-return.png) shows the work-package issue split between installed, wasted, returned and remaining quantities, with the original lot and return slip.

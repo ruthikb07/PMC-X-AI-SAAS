@@ -170,3 +170,11 @@ The optimized Next.js build and `node tests/web.mjs` passed. Edge entered 0.500 
 
 The migration 022 cold restore matched all 55 tables, 77 referenced evidence files, seven stock lots and both work-package issue balances. Both material-use entries and the manager reversal survived. The temporary restored cluster then stopped.
 After restart the application health endpoint returned ready, and `node --import tsx --test tests/firebase.test.ts` passed 1/1 for authorized byte readback and denied access.
+
+### Unused material returns
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed 30/30 with 23 migrations applied twice to a fresh database. A 0.125 return reduced the package remainder from 0.350 to 0.225 and credited the issue's batch to the receiving store. Competing return and installation requests for the final 0.225 produced exactly one success and one conflict. The resulting warehouse quantity matched the winning action. The tests also covered cross-project issue IDs, stock transfers supplied as issues, stale warehouse revisions, conflicting and matching retries, duplicate slip references, immutable records and project export.
+
+The optimized Next build and `node tests/web.mjs` passed. Edge posted return slip RET-19 for 0.075 bag from the Substructure issue to GATE. The warehouse balance increased from 4.250 to 4.325. After reload, the 0.625-bag issue showed 0.475 installed, 0.025 wasted, 0.075 returned and 0.050 still held. The original issue, batch, destination and receipt reason remained visible. [Return-slip readback](design/web-material-return.png).
+The migration 023 cold restore matched 56 tables, 82 referenced evidence objects, nine stock lots and three work-package issue balances. Four material-use entries, two reversals and one unused-material return were preserved. The temporary restored cluster stopped after verification.
+After restart, the local web health endpoint and the private Firebase Storage regression passed (1/1).

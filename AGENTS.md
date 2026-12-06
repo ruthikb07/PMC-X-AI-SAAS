@@ -225,3 +225,6 @@ Authorized project members can issue a warehouse lot to a work package or transf
 
 ### Migration 022 · Package consumption and wastage
 Site teams can record quantities installed and wasted against an issued batch. Every entry retains the package, issue, work date and reference. A manager may record a reasoned reversal that restores the issue balance. The 29-test suite, optimized web workflow and cold restore passed. See [evidence](docs/TEST_EVIDENCE.md). The next inventory task is returning unused package material to warehouse stock.
+
+### Migration 023 · Unused material returns
+A return credits the issue's original batch to a selected active warehouse and reduces the package balance in one transaction. All 30 integration and outbox tests and the optimized Edge workflow passed. G12 now traces the previously unlisted PDR return requirement. Next, implement physical counts of warehouse lots, retain the counted variance and require a separate manager decision before adjusting stock.

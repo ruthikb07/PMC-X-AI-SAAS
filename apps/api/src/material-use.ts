@@ -34,6 +34,19 @@ const entry = z
     "Explain the wastage.",
   );
 const reversal = z.strictObject({ reason: z.string().trim().min(1).max(600) });
+const returnSlip = z.strictObject({
+  issue: z.uuid(),
+  operation: z.uuid(),
+  warehouse: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9][A-Z0-9._-]{0,39}$/),
+  warehouseRevision: z.number().int().positive(),
+  quantity: quantity.refine((v) => /[1-9]/.test(v)),
+  reference: z.string().trim().min(1).max(140),
+  reason: z.string().trim().min(1).max(600),
+});
 const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,20))";
 
 @Controller("v1/projects/:p/material-use")
@@ -46,7 +59,7 @@ export class MaterialUseController {
       const issues = (
         await db.query(
           `SELECT v.issue_id,v.number,v.reference,v.source_code,v.batch,v.issued_on::text,
-        k.name package_name,m.code,m.unit,v.issued::text,v.installed::text,v.wasted::text,v.remaining::text
+        k.name package_name,m.code,m.unit,v.issued::text,v.installed::text,v.wasted::text,v.returned::text,v.remaining::text
         FROM package_issue_balances v JOIN packages k ON k.id=v.package_id JOIN materials m ON m.id=v.material_id
         WHERE v.project_id=$1 ORDER BY v.number DESC`,
           [p],
@@ -61,7 +74,16 @@ export class MaterialUseController {
           [p],
         )
       ).rows;
-      return { manager: access.role === "manager", issues, entries };
+      const returns = (
+        await db.query(
+          `SELECT r.id,r.number,r.issue_id,r.quantity::text,r.reference,r.reason,r.warehouse_code,
+        w.name warehouse_name,w.revision warehouse_revision,r.posted_at,u.name receiver
+        FROM package_material_returns r JOIN warehouse_revisions w ON (w.project_id,w.code,w.revision)=(r.project_id,r.warehouse_code,r.warehouse_revision)
+        JOIN "user" u ON u.id=r.actor WHERE r.project_id=$1 ORDER BY r.number DESC`,
+          [p],
+        )
+      ).rows;
+      return { manager: access.role === "manager", issues, entries, returns };
     });
   }
   @Post() async record(
@@ -125,6 +147,70 @@ export class MaterialUseController {
         { issue: v.issue, installed: v.installed, wasted: v.wasted },
       );
       return { id };
+    });
+  }
+  @Post("returns") async returnUnused(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() body: unknown,
+  ) {
+    const actor = await identity(req),
+      { operation, ...v } = returnSlip.parse(body);
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify(v))
+      .digest("hex");
+    return transaction(async (db) => {
+      const access = await projectAccess(db, p, actor.id);
+      await db.query(lock, [p]);
+      const prior = (
+        await db.query(
+          "SELECT id,number,fingerprint FROM package_material_returns WHERE project_id=$1 AND actor=$2 AND operation=$3",
+          [p, actor.id, operation],
+        )
+      ).rows[0];
+      if (prior) {
+        if (prior.fingerprint !== fingerprint)
+          throw new ConflictException(
+            "This retry differs from the recorded return.",
+          );
+        return { id: prior.id, number: prior.number };
+      }
+      const saved = (
+        await db.query(
+          `INSERT INTO package_material_returns(id,project_id,number,issue_id,warehouse_code,warehouse_revision,quantity,reference,reason,actor,operation,fingerprint)
+        SELECT $1,$2,(SELECT coalesce(max(number),0)+1 FROM package_material_returns WHERE project_id=$2),$3,$4,$5,$6,$7,$8,$9,$10,$11
+        FROM package_issue_balances b JOIN current_warehouses w ON w.project_id=b.project_id
+        WHERE b.project_id=$2 AND b.issue_id=$3 AND b.remaining>=$6::numeric AND w.code=$4 AND w.revision=$5 AND w.active RETURNING id,number`,
+          [
+            randomUUID(),
+            p,
+            v.issue,
+            v.warehouse,
+            v.warehouseRevision,
+            v.quantity,
+            v.reference,
+            v.reason,
+            actor.id,
+            operation,
+            fingerprint,
+          ],
+        )
+      ).rows[0];
+      if (!saved)
+        throw new ConflictException(
+          "Refresh the unused issue quantity and receiving warehouse revision.",
+        );
+      await audit(
+        db,
+        access.company_id,
+        p,
+        actor.id,
+        "stock.returned",
+        saved.id,
+        1,
+        { issue: v.issue, warehouse: v.warehouse, quantity: v.quantity },
+      );
+      return saved;
     });
   }
   @Post(":id/reverse") async reverse(

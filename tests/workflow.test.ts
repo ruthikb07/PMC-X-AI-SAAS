@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "22",
+          "23",
         );
       },
     );
@@ -1332,7 +1332,7 @@ test(
                 );
                 await dispatchTests.test(
                   "package use conserves issued stock and authorized reversals retain batch history",
-                  async () => {
+                  async (useTests) => {
                     const use = site + "/material-use";
                     const initial = await call(use, c.token);
                     assert.equal(initial.issues.length, 1);
@@ -1465,6 +1465,141 @@ test(
                         "UPDATE package_material_use SET installed=0 WHERE id=$1",
                         [first.id],
                       ),
+                    );
+                    await useTests.test(
+                      "unused material returns reconcile both sides and compete with field consumption",
+                      async () => {
+                        const route = use + "/returns",
+                          body = {
+                            issue: issue.issue_id,
+                            operation: randomUUID(),
+                            warehouse: "EAST",
+                            warehouseRevision: 1,
+                            quantity: "0.125",
+                            reference: "RET-1",
+                            reason: "Unopened surplus",
+                          };
+                        await call(
+                          route,
+                          c.token,
+                          { ...body, warehouseRevision: 2 },
+                          409,
+                        );
+                        await call(
+                          route,
+                          c.token,
+                          { ...body, quantity: "0.351" },
+                          409,
+                        );
+                        await call(
+                          route,
+                          c.token,
+                          { ...body, issue: m.id },
+                          409,
+                        );
+                        await call(
+                          route,
+                          c.token,
+                          { ...body, reason: "" },
+                          400,
+                        );
+                        await call(
+                          base + "/material-use/returns",
+                          a.token,
+                          body,
+                          409,
+                        );
+                        const [posted, retry] = await Promise.all([
+                          call(route, c.token, body),
+                          call(route, c.token, body),
+                        ]);
+                        assert.deepEqual(posted, retry);
+                        await call(
+                          route,
+                          c.token,
+                          { ...body, quantity: "0.126" },
+                          409,
+                        );
+                        await call(
+                          route,
+                          a.token,
+                          {
+                            ...body,
+                            operation: randomUUID(),
+                            reference: " ret-1 ",
+                          },
+                          409,
+                        );
+                        const after = await call(use, c.token);
+                        assert.deepEqual(
+                          [after.issues[0].returned, after.issues[0].remaining],
+                          ["0.125", "0.225"],
+                        );
+                        assert.equal(after.returns[0].issue_id, issue.issue_id);
+                        assert.equal(after.returns[0].warehouse_revision, 1);
+                        const raced = await Promise.all(
+                          [
+                            [
+                              route,
+                              {
+                                ...body,
+                                quantity: "0.225",
+                                reference: "RET-2",
+                                operation: randomUUID(),
+                              },
+                            ],
+                            [
+                              use,
+                              {
+                                ...entry,
+                                installed: "0.225",
+                                wasted: "0",
+                                reference: "USE-2",
+                                operation: randomUUID(),
+                              },
+                            ],
+                          ].map(([route, body]) =>
+                            fetch(env.WEB_ORIGIN + route, {
+                              method: "POST",
+                              headers: {
+                                Origin: env.WEB_ORIGIN,
+                                Authorization: "Bearer " + c.token,
+                                "Content-Type": "application/json",
+                              },
+                              body: JSON.stringify(body),
+                            }),
+                          ),
+                        );
+                        assert.deepEqual(
+                          raced.map((r) => r.status).sort(),
+                          [201, 409],
+                        );
+                        const final = await call(use, a.token),
+                          wonReturn = raced[0].status === 201;
+                        assert.equal(final.issues[0].remaining, "0.000");
+                        assert.equal(
+                          final.issues[0].returned,
+                          wonReturn ? "0.350" : "0.125",
+                        );
+                        assert.equal(
+                          (await call(moves, c.token)).lots.find(
+                            (l: { warehouse_code: string; batch: string }) =>
+                              l.warehouse_code === "EAST" && l.batch === "B",
+                          ).balance,
+                          wonReturn ? "0.850" : "0.625",
+                        );
+                        assert.equal(
+                          (await call(site + "/export", a.token))
+                            .package_material_returns.length,
+                          wonReturn ? 2 : 1,
+                        );
+                        await assert.rejects(
+                          db.query(
+                            "DELETE FROM package_material_returns WHERE id=$1",
+                            [posted.id],
+                          ),
+                        );
+                      },
                     );
                   },
                 );

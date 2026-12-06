@@ -91,3 +91,7 @@ Added an immutable stock dispatch register, paired lot movements for transfers, 
 ### Migration 022 · Package consumption and wastage
 
 Project members recorded installed and wasted quantities against a specific issue. Managers can reverse a mistaken entry before recording a replacement. The database caps concurrent entries at the available amount and requires a reason for waste. The browser and integration runs checked corrected quantities, original history and unchanged warehouse stock. A cold restore matched the persisted balances.
+
+### Migration 023 · Unused material returns
+
+Project members can return an unused quantity from a specific issue to an active project warehouse. The destination inherits the material and batch from the original issue. Returns, installation and waste share the same package quantity limit. The inventory matrix now has a separate row for unused returns, which the canonical PDR already listed. Existing requirement IDs retain their numbers.

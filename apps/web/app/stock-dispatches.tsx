@@ -277,6 +277,8 @@ export default function StockDispatches({
       {data && (
         <MaterialUse
           key={JSON.stringify([project, data.postings.length])}
+          stores={data.stores}
+          onStockChange={refresh}
           project={project}
           request={request}
         />
