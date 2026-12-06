@@ -3,6 +3,8 @@ export const origin = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(
   "",
 );
 export type Session = { owner: string; token: string; until: number };
+export const serviceUnavailable =
+  "Construction OS is unreachable. Reconnect and refresh to get the latest data.";
 export async function api<T>(
   path: string,
   session: Session | null,
@@ -26,6 +28,8 @@ export async function api<T>(
     },
     credentials: "omit",
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw Error(serviceUnavailable);
   });
   const data = await res.json();
   if (!res.ok)

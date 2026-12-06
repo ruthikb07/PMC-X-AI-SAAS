@@ -251,3 +251,7 @@ The supplier invoice register now separates issued order values, accepted delive
 ### Migration 029 · Split delivery schedules
 
 A project manager can divide an issued line into dates and quantities. Receiving staff see due, late and outstanding quantities against accepted receipts. The original order date, revision author and reason remain available. The 37-test suite, optimized Edge workflow and recovery drill passed. Next, verify the schedule in native receiving online and offline. [Test evidence](docs/TEST_EVIDENCE.md)
+
+### Native receiving · Delivery dates
+
+The field app stores dated quantities, revisions and the server snapshot time in its encrypted receiving cache. Android API 36 recovered revision one after offline relaunch and read a changed revision two after reconnect. Both platform bundles exported. Native iOS acceptance remains open. Continue with working calendars for construction scheduling. [Evidence](docs/TEST_EVIDENCE.md)

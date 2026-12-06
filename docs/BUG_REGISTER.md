@@ -20,3 +20,5 @@
 | B12 | Firebase emulators could advertise readiness after HTTP function discovery failed, leaving all API routes unavailable | The local build now uses the installed Firebase SDK to generate and validate its function manifest before startup. A fresh launch registered the function and the application health check reached PostgreSQL. |
 
 | B13 | Killing Android immediately after rapid typing could interrupt the still-pending encrypted draft write. The first receiving run restored only part of the rejection reason. | Added saving, saved and failed states tied to the latest edit. API 36 restored the full rejection text after the saved confirmation, queued it offline and posted it once after reconnect. |
+
+| B14 | The native header reported a connection and exposed the Android exception when the emulator had a network interface but could not reach the project service. | Suppressed the positive network-interface label and translated transport failures into a service availability message. The repeated API 36 test checked the offline display and refreshed balances after reconnection. |

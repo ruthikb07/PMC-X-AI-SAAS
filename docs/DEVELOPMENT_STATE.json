@@ -1,15 +1,15 @@
 {
-  "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Show the latest scheduled delivery dates, revision and outstanding quantities in native receiving. Verify the field view on Android online and after an offline relaunch, then export both native bundles.",
+  "currentPhase": "6 · Construction planning and scheduling",
+  "currentTask": "Publish project working calendars with named time zones, working weekdays, holidays and exceptional workdays. Verify a date range across a daylight-saving transition, immutable historical revisions, project isolation and the office workflow.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "37 PostgreSQL, API and outbox tests passed with migration 029. Historical receipts verified on-time, late and overdue quantities. Full Edge regression saved a split schedule, reloaded and read both dated balances and the author and reason. Root, mobile and web type checks and formatting passed.",
+  "lastSuccessfulTestExecution": "37 database, API and outbox tests passed, including equality of web and field delivery quantities. Android API 36 verified offline schedule relaunch and reconnection to a new revision. Android and iOS Hermes exports passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001–029 applied locally and verified with a fresh database and idempotent rerun. Cold restore matched 64 tables, 118 referenced evidence objects, 17 delivery installments, one revised schedule and 16 reconciled orders.",
   "web": "Optimized Next build and full Edge regression passed for purchase reconciliation, split delivery dates, partial receipts and revision history.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch.",
-  "ios": "Hermes export passed with field batch lookup. iPhone and iPad native build and runtime externally blocked.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
+  "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
     "Verified": [
       "A01",
@@ -322,8 +322,13 @@
     },
     {
       "action": "Show the latest scheduled delivery dates, revision and outstanding quantities in native receiving. Verify the field view on Android online and after an offline relaunch, then export both native bundles.",
-      "status": "actionable",
+      "status": "verified",
       "id": "field-delivery-schedule"
+    },
+    {
+      "action": "Publish project working calendars with named time zones, working weekdays, holidays and exceptional workdays. Verify a date range across a daylight-saving transition, immutable historical revisions, project isolation and the office workflow.",
+      "status": "actionable",
+      "id": "project-working-calendars"
     }
   ],
   "completedRequirements": [
@@ -539,7 +544,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "b52a41997ac5eefdda1c1990be570dad5d32c5dd"
+    "parentAtRender": "e94f731db684a589e4808995d51947806755273a"
   },
-  "nextExecutableAction": "Show the latest scheduled delivery dates, revision and outstanding quantities in native receiving. Verify the field view on Android online and after an offline relaunch, then export both native bundles."
+  "nextExecutableAction": "Publish project working calendars with named time zones, working weekdays, holidays and exceptional workdays. Verify a date range across a daylight-saving transition, immutable historical revisions, project isolation and the office workflow."
 }

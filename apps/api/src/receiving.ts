@@ -11,6 +11,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
 import { identity, projectAccess, transaction, audit } from "./access.ts";
+import { scheduledDeliveries } from "./delivery-schedules.ts";
 const code = z
   .string()
   .trim()
@@ -102,6 +103,12 @@ export class ReceivingController {
       ).rows;
       return {
         manager: ac.role === "manager",
+        schedule: {
+          asOf: (
+            await db.query("SELECT transaction_timestamp() AS stamp")
+          ).rows[0].stamp.toISOString(),
+          rows: await scheduledDeliveries(db, p),
+        },
         warehouses,
         orders,
         receipts,

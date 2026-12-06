@@ -1258,6 +1258,10 @@ test(
                     (r: { order_id: string }) => r.order_id === last.id,
                   );
                 assert.equal(revised.manager, false);
+                const field = await call(path, c.token);
+                assert.ok(Number.isFinite(Date.parse(field.schedule.asOf)));
+                assert.deepEqual(field.schedule.rows, revised.rows);
+                assert.ok(!JSON.stringify(field.schedule).includes("2.1250"));
                 assert.equal(rows.length, 2);
                 assert.deepEqual(
                   rows.map(

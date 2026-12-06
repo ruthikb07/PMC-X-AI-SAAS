@@ -1,22 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
+import type { ScheduledDelivery as Delivery } from "../../../packages/contracts/views";
 type Tranche = { due: string; quantity: string };
-type Delivery = Tranche & {
-  order_id: string;
-  material_id: string;
-  number: number;
-  code: string;
-  unit: string;
-  supplier: string;
-  destination: string;
-  original_due: string;
-  revision: number;
-  fulfilled: string;
-  outstanding: string;
-  late_accepted: string;
-  status: string;
-};
 type Register = {
   manager: boolean;
   rows: Delivery[];

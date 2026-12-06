@@ -160,7 +160,26 @@ export type ReceiptDraft = {
   deliveryOn: string;
   lines: ReceiptLine[];
 };
+export type ScheduledDelivery = {
+  order_id: string;
+  number: number;
+  supplier: string;
+  destination: string;
+  material_id: string;
+  code: string;
+  unit: string;
+  original_due: string;
+  revision: number;
+  due: string;
+  quantity: string;
+  fulfilled: string;
+  accepted_by_due: string;
+  late_accepted: string;
+  outstanding: string;
+  status: "upcoming" | "due today" | "overdue" | "fulfilled";
+};
 export type ReceivingRegister = {
+  schedule: { asOf: string; rows: ScheduledDelivery[] };
   manager: boolean;
   warehouses: {
     code: string;

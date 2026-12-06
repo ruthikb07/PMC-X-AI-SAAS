@@ -122,3 +122,7 @@ Implemented manager order and material comparisons with links to the source invo
 ### Migration 029 · Scheduled deliveries
 
 Added dated delivery quantities and revision history for issued purchase order lines. Managers can revise a schedule from the receiving workflow. Field staff can see the due dates, accepted quantities, shortages and late arrivals. The order keeps its original delivery date after rescheduling. Revised plans and reasons are retained in the project export.
+
+### Native receiving · Saved delivery dates
+
+Shared the field schedule response with the web and native clients. The receiving register reads its schedule and quantities in one database snapshot. Android verified retained quantities and revision changes after reconnect. Corrected the mobile connection indication found during device testing.

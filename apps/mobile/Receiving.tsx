@@ -38,6 +38,7 @@ export default function Receiving({
     [draft, setDraft] = useState(empty),
     [state, setState] = useState("draft"),
     [busy, setBusy] = useState(true),
+    [showSchedule, setShowSchedule] = useState(false),
     [durability, setDurability] = useState(""),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
@@ -183,6 +184,59 @@ export default function Receiving({
       <Btn disabled={busy} onPress={() => void run(refresh)}>
         Refresh receiving
       </Btn>
+      {data && (
+        <Btn disabled={busy} onPress={() => setShowSchedule((open) => !open)}>
+          {showSchedule ? "Hide delivery schedule" : "View delivery schedule"}
+        </Btn>
+      )}
+      {data && showSchedule && (
+        <View style={s.card}>
+          <Text style={s.sub}>Scheduled deliveries</Text>
+          {data.schedule ? (
+            <>
+              <Text style={s.label}>
+                Balances as of {new Date(data.schedule.asOf).toLocaleString()}
+              </Text>
+              {data.schedule.rows.length === 0 && (
+                <Text style={s.text}>No issued order lines to receive.</Text>
+              )}
+              {data.schedule.rows.map((r) => (
+                <View
+                  key={[r.order_id, r.material_id, r.due].join("/")}
+                  style={s.card}
+                >
+                  <Text style={s.sub}>
+                    PO-{r.number} · {r.code} · {r.due}
+                  </Text>
+                  <Text style={s.text}>
+                    {r.supplier} · {r.destination}
+                  </Text>
+                  <Text style={s.text}>
+                    {r.revision === 0
+                      ? "Issued order date"
+                      : "Schedule revision " + r.revision}{" "}
+                    · {r.status}
+                  </Text>
+                  <Text style={s.text}>
+                    Scheduled {r.quantity} · Accepted {r.fulfilled} ·
+                    Outstanding {r.outstanding} {r.unit}
+                  </Text>
+                  {/[1-9]/.test(r.late_accepted) && (
+                    <Text style={s.notice}>
+                      Accepted late {r.late_accepted} {r.unit}
+                    </Text>
+                  )}
+                </View>
+              ))}
+            </>
+          ) : (
+            <Text style={s.text}>
+              Connect and refresh receiving to save delivery dates on this
+              device.
+            </Text>
+          )}
+        </View>
+      )}
       {data && state === "draft" && (
         <>
           {data.orders

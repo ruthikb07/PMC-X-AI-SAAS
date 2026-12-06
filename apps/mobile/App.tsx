@@ -21,7 +21,7 @@ import type {
 } from "../../packages/contracts/views";
 import * as store from "./store";
 import Drawings from "./Drawings";
-import { origin, api, type Session } from "./api";
+import { origin, api, serviceUnavailable, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
 import Materials from "./Materials";
@@ -276,6 +276,9 @@ function FieldApp() {
             if (valid(ss) && selected.current === p.id) {
               await store.cache(ss.owner, p.id, result.data);
               setOverview(result.data);
+              setMessage((previous) =>
+                previous === serviceUnavailable ? "" : previous,
+              );
             }
           }
         }
@@ -480,8 +483,8 @@ function FieldApp() {
         ) : (
           <>
             <Text style={s.label}>
-              {project?.name ?? "Select a project"} ·{" "}
-              {online ? "Connected" : "Offline"}
+              {project?.name ?? "Select a project"}
+              {online ? "" : " · Offline"}
             </Text>
             {page === "Account" && (
               <>

@@ -226,3 +226,9 @@ The optimized Next build and `node tests/web.mjs` passed. Edge split an order fo
 
 `node --env-file=.env scripts/recovery-drill.mjs` verified 64 tables, 118 referenced evidence files, 17 dated deliveries, one saved schedule revision and 16 reconciled orders in a separately booted database copy. Root, web and mobile TypeScript checks and the repository formatting check passed.
 After restart, the web health check returned ready. The local Firebase function and private object access test passed 1/1 with exact byte readback and project authorization.
+
+### Native delivery schedule
+
+`python tests/android_delivery_schedule.py` passed on the dedicated API 36 emulator. The engineer read 4.000 scheduled and 2.500 accepted. While the device lacked an API route, the office published a new five-unit installment. After force-stop and relaunch the field view showed its saved revision one with 1.500 outstanding and its snapshot time. Restoring the route and refreshing returned revision two with 2.500 outstanding. Sign-out cleared the local user data. The first screenshot exposed a misleading connected label and a raw Android network error. The final device run verified the corrected display. [Android offline schedule](design/android-delivery-schedule.png).
+
+The PostgreSQL, API and outbox suite passed 37/37. Receiving and the web schedule returned identical dated rows for a field engineer. TypeScript and Prettier checks passed. Expo separately exported Android and iOS Hermes bundles, including the final offline message. Native iPhone and iPad acceptance remains open.

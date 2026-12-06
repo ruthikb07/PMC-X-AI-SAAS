@@ -10,6 +10,8 @@ import {
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
+import type { PoolClient } from "pg";
+import type { ScheduledDelivery } from "../../../packages/contracts/views.ts";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
 const schedule = z.strictObject({
   operation: z.uuid(),
@@ -34,6 +36,13 @@ const schedule = z.strictObject({
       "Use each delivery date once.",
     ),
 });
+export async function scheduledDeliveries(db: PoolClient, project: string) {
+  const result = await db.query<ScheduledDelivery>(
+    "SELECT order_id,number,supplier,destination,material_id,code,unit,original_due::text,revision,due::text,quantity,fulfilled,accepted_by_due,late_accepted,outstanding,status FROM purchase_delivery_schedule_status WHERE project_id=$1 ORDER BY due,number,code",
+    [project],
+  );
+  return result.rows;
+}
 @Controller("v1/projects/:p/delivery-schedules")
 export class DeliverySchedulesController {
   @Get() async register(@Req() req: IncomingMessage, @Param("p") p: string) {
@@ -41,12 +50,7 @@ export class DeliverySchedulesController {
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       const ac = await projectAccess(db, p, u.id);
-      const rows = (
-        await db.query(
-          "SELECT order_id,number,supplier,destination,material_id,code,unit,original_due::text,revision,due::text,quantity,fulfilled,accepted_by_due,late_accepted,outstanding,status FROM purchase_delivery_schedule_status WHERE project_id=$1 ORDER BY due,number,code",
-          [p],
-        )
-      ).rows;
+      const rows = await scheduledDeliveries(db, p);
       const revisions = (
         await db.query(
           `SELECT s.order_id,h.number,s.material_id,m.code,s.revision,s.tranches,s.reason,u.name author,s.recorded_at FROM delivery_schedules s JOIN purchase_orders h ON h.id=s.order_id JOIN materials m ON m.id=s.material_id JOIN "user" u ON u.id=s.actor WHERE s.project_id=$1 ORDER BY s.recorded_at DESC,s.id`,
