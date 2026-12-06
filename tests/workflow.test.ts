@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "24",
+          "25",
         );
       },
     );
@@ -1772,7 +1772,105 @@ test(
                 );
               },
             );
+            await receiptTests.test(
+              "batch lookup traces immutable sources and current custody across project boundaries and pages",
+              async () => {
+                const route = site + "/batch-history",
+                  index = await call(route, c.token);
+                assert.ok(
+                  index.some(
+                    (b: { material_id: string; batch: string }) =>
+                      b.material_id === material.id && b.batch === "B",
+                  ),
+                );
+                const lookup = route + "/" + material.id + "?batch=b";
+                const result = await call(lookup, c.token);
+                assert.equal(result.batch, "B");
+                assert.equal(result.packages.length, 1);
+                assert.equal(result.packages[0].remaining, "0.000");
+                const kinds = result.events.map(
+                  (e: { kind: string }) => e.kind,
+                );
+                for (const kind of [
+                  "receipt",
+                  "transfer",
+                  "issue",
+                  "use",
+                  "use_reversal",
+                  "return",
+                ])
+                  assert.ok(kinds.includes(kind), kind);
+                assert.ok(
+                  result.events
+                    .filter((e: { kind: string }) => e.kind === "receipt")
+                    .every(
+                      (e: {
+                        details: { purchaseOrder: string };
+                        origin: string;
+                      }) => e.origin && /^PO-/.test(e.details.purchaseOrder),
+                    ),
+                );
+                const keys = (rows: { kind: string; event_id: string }[]) =>
+                  rows.map((e) => e.kind + "/" + e.event_id);
+                const paged: string[] = [];
+                let next: string | null = null;
+                do {
+                  const page = await call(
+                    lookup +
+                      "&limit=2" +
+                      (next ? "&after=" + encodeURIComponent(next) : ""),
+                    c.token,
+                  );
+                  paged.push(...keys(page.events));
+                  next = page.next;
+                  assert.ok(paged.length <= result.events.length);
+                } while (next);
+                assert.deepEqual(paged, keys(result.events));
+                assert.deepEqual(
+                  result.positions,
+                  (await call(site + "/stock-dispatches", c.token)).lots
+                    .filter(
+                      (l: { batch: string; material_id: string }) =>
+                        l.material_id === material.id && l.batch === "B",
+                    )
+                    .map((l: { warehouse_code: string; balance: string }) => ({
+                      warehouse_code: l.warehouse_code,
+                      balance: l.balance,
+                    })),
+                );
+                const found = await call(
+                  route + "/" + material.id + "?batch=FOUND",
+                  c.token,
+                );
+                assert.equal(
+                  found.events.filter(
+                    (e: { kind: string }) => e.kind === "count_review",
+                  ).length,
+                  4,
+                );
+                assert.ok(
+                  found.events.some(
+                    (e: { details: { adjustment?: string } }) =>
+                      e.details.adjustment === "-5.125",
+                  ),
+                );
+                await call(
+                  route + "/" + material.id + "?batch=OTHER",
+                  c.token,
+                  undefined,
+                  404,
+                );
+                await call(
+                  base + "/batch-history/" + material.id + "?batch=B",
+                  a.token,
+                  undefined,
+                  404,
+                );
+                await call(lookup + "&after=broken", c.token, undefined, 400);
+              },
+            );
             await call(site + "/members/" + c.id + "/revoke", a.token, {});
+            await call(site + "/batch-history", c.token, undefined, 404);
             await call(site + "/stock-counts", c.token, undefined, 404);
             await call(site + "/stock-dispatches", c.token, undefined, 404);
             await call(site + "/material-use", c.token, undefined, 404);

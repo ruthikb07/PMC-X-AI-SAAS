@@ -186,3 +186,9 @@ After restart, the local web health endpoint and the private Firebase Storage re
 The optimized Next build and two-account Edge regression passed. The submitting manager observed 4.125 bags against a book balance of 4.325. The same user could not review the sheet. A second manager approved the shortage and the reloaded warehouse balance was 4.125. [Physical count and review](design/web-stock-count.png).
 001-024 applied locally and twice to a fresh database. Cold recovery matched 58 tables, 87 evidence objects, 11 warehouse lots, one physical count and its decision.
 The restarted API health check returned ready and the authenticated Firebase Storage test passed 1/1 after restoration.
+
+### Project material batch history
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts` passed 32/32 with 25 migrations applied twice to a fresh database. A traced batch included purchase order and supplier, accepted delivery, transfers, issue, material use, reversal and return. The warehouse positions agreed with the stock register and the work-package remainder agreed with the issue balance. Two-event pages reproduced the full timeline in identical order. A second batch included reviewed count adjustments. Unknown batches, cross-project material IDs, malformed cursors and revoked project access were checked.
+
+The optimized build and `node tests/web.mjs` passed. Edge selected CEM-53, LOT-01 after the independent count decision. It displayed 4.125 bags at GATE, 1.875 at YARD and 0.050 held by Substructure. The same screen linked the original Coastal Supply delivery to the issued purchase order and displayed the transfer, package issue, material use, reversal, return, physical count and decision. [Batch timeline](design/web-batch-history.png).

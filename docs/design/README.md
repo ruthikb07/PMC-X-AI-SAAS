@@ -58,3 +58,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Returned material](web-material-return.png) shows the work-package issue split between installed, wasted, returned and remaining quantities, with the original lot and return slip.
 
 [Physical count and review](web-stock-count.png) shows the original book quantity, observed quantity, approved shortage, counter and independent reviewer after reload.
+
+[Material batch history](web-batch-history.png) shows source documents, the original supplier, transfers, field use, returned material and the reviewed count alongside current custody balances.

@@ -39,3 +39,5 @@ Migration 022 verifies web and API material-use accounting, manager reversals an
 Migration 023 verifies surplus returns through the web and API. Transfers, field use and returns preserve material identity and use decimal quantities. A returned batch can enter a different active warehouse within the project. Warehouse physical counts and adjustment approval remain open.
 
 Migration 024 verifies local web and API stock counts, independent manager review, adjustment replay and recovery. Native count entry, consolidated batch history and reorder alerts remain open.
+
+Migration 025 verifies project-scoped batch traceability on the web and API. History pages preserve event sequence and source identities. The register identifies untagged stock explicitly. Native batch lookup and warehouse reorder alerts are queued.

@@ -99,3 +99,7 @@ Project members can return an unused quantity from a specific issue to an active
 ### Migration 024 · Physical stock counts
 
 Count sheets preserve the original book balance, observed quantity, movement count and warehouse revision. Independent approval posts a signed warehouse adjustment. Rejection keeps the count history intact. The test covered competing approvals, a transfer round trip with zero net quantity, a newly discovered lot and an approved zero variance.
+
+### Migration 025 · Batch history
+
+The batch register lists material and batch pairs from receipts, dispatches and counts, including rejected-only and previously unrecorded lots. A read-only SQL view links source events to the original procurement and work-package records. The project API returns authorized balances and a chronological history with stable pagination and recorded actors. Empty batch identifiers remain visible as untagged stock.

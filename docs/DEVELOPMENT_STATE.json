@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Trace a project material and batch across procurement receipts, warehouse movements, counts, work-package issues, material use, reversals and returns. Verify scoped access, balances, provenance and browser readback.",
+  "currentTask": "Bring project batch lookup to the native field app. Verify receipt provenance, balances, access revocation and sign-out on Android, then export Android and iOS bundles. Continue with warehouse reorder alerts.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "31 integration and outbox tests passed. Independent managers reviewed stock counts in Edge. Stale submissions and competing approvals could not overwrite subsequent warehouse transactions.",
+  "lastSuccessfulTestExecution": "32 integration and outbox tests passed. Edge followed a batch from its original purchase delivery through two warehouse balances, consumption, reversal, return and stock review.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-024 applied locally and twice to a fresh database. Cold recovery matched 58 tables, 87 evidence objects, 11 warehouse lots, one physical count and its decision.",
-  "web": "Optimized Next build and Edge regression passed including submission, independent approval and adjusted stock readback after reload.",
+  "migrationStatus": "001-025 applied locally and twice to a fresh database. Last cold recovery at migration 024 verified all public tables, referenced evidence and reviewed inventory balances.",
+  "web": "Optimized Next build and full two-account Edge regression passed including the complete batch timeline and warehouse and work-package balance readback.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -56,7 +56,8 @@
       "G07",
       "G08",
       "G12",
-      "G09"
+      "G09",
+      "G10"
     ],
     "In progress": [
       "A02",
@@ -108,8 +109,7 @@
       "E13",
       "F05",
       "F06",
-      "M03",
-      "G10"
+      "M03"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -285,9 +285,14 @@
       "status": "verified"
     },
     {
-      "status": "actionable",
+      "status": "verified",
       "id": "batch-trace",
       "action": "Trace a project material and batch across procurement receipts, warehouse movements, counts, work-package issues, material use, reversals and returns. Verify scoped access, balances, provenance and browser readback."
+    },
+    {
+      "status": "actionable",
+      "id": "field-batch-history",
+      "action": "Bring project batch lookup to the native field app. Verify receipt provenance, balances, access revocation and sign-out on Android, then export Android and iOS bundles. Continue with warehouse reorder alerts."
     }
   ],
   "completedRequirements": [
@@ -319,6 +324,7 @@
     "G07",
     "G08",
     "G09",
+    "G10",
     "G12",
     "H01",
     "H03",
@@ -393,7 +399,6 @@
     "F06",
     "F08",
     "F09",
-    "G10",
     "G11",
     "H02",
     "H06",
@@ -503,7 +508,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "2d50295b10bb5d493da449a8ac83154ba4588c2f"
+    "parentAtRender": "874fb78a57b6b67e696a31464742119bdc0d03e7"
   },
-  "nextExecutableAction": "Trace a project material and batch across procurement receipts, warehouse movements, counts, work-package issues, material use, reversals and returns. Verify scoped access, balances, provenance and browser readback."
+  "nextExecutableAction": "Bring project batch lookup to the native field app. Verify receipt provenance, balances, access revocation and sign-out on Android, then export Android and iOS bundles. Continue with warehouse reorder alerts."
 }

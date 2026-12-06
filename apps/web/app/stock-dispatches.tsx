@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import MaterialUse from "./material-use";
 import StockCounts from "./stock-counts";
+import BatchHistory from "./batch-history";
 
 type Register = {
   stores: { code: string; name: string; revision: number }[];
@@ -39,6 +40,7 @@ export default function StockDispatches({
 }) {
   const url = "/v1/projects/" + project + "/stock-dispatches";
   const [showCounts, setShowCounts] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [data, setData] = useState<Register | null>(null),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
@@ -127,6 +129,15 @@ export default function StockDispatches({
     <>
       <section className="panel boq">
         <h2>Warehouse stock</h2>
+        <button
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory((v) => !v)}
+        >
+          {showHistory ? "Close batch history" : "Open batch history"}
+        </button>
+        {showHistory && data && (
+          <BatchHistory project={project} request={request} />
+        )}
         <button
           aria-expanded={showCounts}
           onClick={() => setShowCounts((v) => !v)}

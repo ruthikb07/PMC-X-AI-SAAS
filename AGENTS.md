@@ -231,3 +231,6 @@ A return credits the issue's original batch to a selected active warehouse and r
 
 ### Migration 024 · Physical inventory reconciliation
 Project members can submit a physical count of an existing or newly discovered lot. A different project manager reviews the observation and reason. An approved variance adjusts stock once, while an intervening movement requires a recount. Local database, two-account Edge and recovery checks passed. The next inventory task is a project-scoped batch history across procurement, warehouses and work packages. [Test evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 025 · Material batch traceability
+The Stock screen can trace a material and batch across receipt, transfer, issue, installation, wastage, correction, return and stock review. Members can see the original PO reference and supplier together with current warehouse and work-package balances. All 32 database and outbox tests and the full Edge regression passed. Next is native field lookup with Android runtime evidence. [Test evidence](docs/TEST_EVIDENCE.md)

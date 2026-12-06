@@ -940,6 +940,33 @@ try {
       .getByText(/Approved · Independent recount confirmed loss/)
       .waitFor();
     await countSection.screenshot({ path: "docs/design/web-stock-count.png" });
+    await button("Open batch history").click();
+    await choose("Material and batch", "CEM-53 · LOT-01");
+    const traceSection = page
+      .getByRole("heading", { name: "Material batch history", exact: true })
+      .locator("..");
+    await traceSection.getByText("GATE · 4.125 bag", { exact: true }).waitFor();
+    await traceSection.getByText("YARD · 1.875 bag", { exact: true }).waitFor();
+    await traceSection.getByText(/0.050 bag remaining/).waitFor();
+    for (const heading of [
+      "Goods receipt · DN-52",
+      "Warehouse transfer · Transfer slip T-14",
+      "Work-package issue · Issue slip I-09",
+      "Material-use reversal · SITE-34",
+      "Material use · SITE-34-R1",
+      "Unused material return · RET-19",
+      "Physical count · CS-42",
+      "Count decision · CS-42",
+    ])
+      await traceSection
+        .getByRole("heading", { name: heading, exact: true })
+        .waitFor();
+    await traceSection
+      .getByText(/GRN-1 · From Coastal Supply · To GATE/)
+      .waitFor();
+    await traceSection.screenshot({
+      path: "docs/design/web-batch-history.png",
+    });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();
