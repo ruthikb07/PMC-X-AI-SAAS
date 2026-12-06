@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "26",
+          "27",
         );
       },
     );
@@ -1121,6 +1121,173 @@ test(
             ]);
             assert.deepEqual(first, retry);
             await call(path, c.token, { ...body, reference: "different" }, 409);
+            await receiptTests.test(
+              "supplier invoices compare captured charges and lots under independent concurrent review",
+              async () => {
+                const endpoint = site + "/supplier-invoices",
+                  evidence = await call(site + "/documents", a.token, {
+                    audience: "procurement",
+                    name: "Original invoice",
+                    expectedRevision: 0,
+                    image: imageFixture("png", 57),
+                  });
+                const row = {
+                  material: material.id,
+                  quantity: "0.600",
+                  rate: "2.1250",
+                  allocations: [
+                    { receipt: first.id, batch: "A", quantity: "0.400" },
+                    { receipt: first.id, batch: "B", quantity: "0.200" },
+                  ],
+                };
+                const data = {
+                  operation: randomUUID(),
+                  expectedRevision: 0,
+                  order: last.id,
+                  reference: "INV-51",
+                  issuedOn: date,
+                  currency: "INR",
+                  tax: "1.00",
+                  freight: "0.20",
+                  statedTotal: "2.48",
+                  document: evidence.id,
+                  documentRevision: 1,
+                  lines: [row],
+                };
+                const match = {
+                    decision: "matched",
+                    reason: "Verified original and delivered quantities",
+                  },
+                  returned = {
+                    decision: "returned",
+                    reason: "Supplier correction required",
+                  };
+                await call(endpoint, c.token, undefined, 403);
+                await call(endpoint, c.token, data, 403);
+                await call(
+                  endpoint,
+                  a.token,
+                  { ...data, order: loser.id },
+                  409,
+                );
+                await call(
+                  endpoint,
+                  a.token,
+                  { ...data, order: winner.id },
+                  400,
+                );
+                const publicDoc = await call(site + "/documents", a.token, {
+                  name: "General sheet",
+                  expectedRevision: 0,
+                  image: imageFixture("png", 58),
+                });
+                await call(
+                  endpoint,
+                  a.token,
+                  { ...data, document: publicDoc.id },
+                  400,
+                );
+                const initial = await call(endpoint, a.token, data),
+                  review = (id: string) => endpoint + "/" + id + "/review";
+                assert.deepEqual(await call(endpoint, a.token, data), initial);
+                await call(
+                  endpoint,
+                  a.token,
+                  { ...data, reference: "changed" },
+                  409,
+                );
+                await call(
+                  endpoint,
+                  a.token,
+                  { ...data, operation: randomUUID(), reference: " inv-51 " },
+                  409,
+                );
+                await call(review(initial.id), a.token, match, 403);
+                const rival = await call(endpoint, a.token, {
+                  ...data,
+                  operation: randomUUID(),
+                  reference: "INV-52",
+                });
+                const responses = await Promise.all(
+                  [initial, rival].map((i) =>
+                    fetch(env.WEB_ORIGIN + review(i.id), {
+                      method: "POST",
+                      headers: {
+                        Origin: env.WEB_ORIGIN,
+                        Authorization: "Bearer " + b.token,
+                        "Content-Type": "application/json",
+                      },
+                      body: JSON.stringify(match),
+                    }),
+                  ),
+                );
+                assert.deepEqual(
+                  responses.map((r) => r.status).sort(),
+                  [201, 409],
+                );
+                const posted = responses[0].status === 201 ? initial : rival,
+                  blocked = posted === initial ? rival : initial;
+                await call(review(posted.id), b.token, match);
+                let view = await call(endpoint, b.token);
+                assert.equal(
+                  view.invoices.find((i: { id: string }) => i.id === posted.id)
+                    .lines[0].amount,
+                  "1.28",
+                );
+                assert.equal(
+                  view.invoices.find((i: { id: string }) => i.id === blocked.id)
+                    .receipt_shortage,
+                  true,
+                );
+                assert.equal(
+                  view.receipts.find((r: { batch: string }) => r.batch === "A")
+                    .available,
+                  "0.100",
+                );
+                await call(review(blocked.id), b.token, returned);
+                const correction = await call(endpoint, a.token, {
+                  ...data,
+                  reference: blocked === initial ? "INV-51" : "INV-52",
+                  expectedRevision: 1,
+                  operation: randomUUID(),
+                  currency: "USD",
+                  tax: "2.26",
+                  statedTotal: "9.00",
+                  lines: [
+                    {
+                      ...row,
+                      quantity: "0.300",
+                      rate: "2.5000",
+                      allocations: [
+                        { receipt: first.id, batch: "B", quantity: "0.050" },
+                      ],
+                    },
+                  ],
+                });
+                await call(review(correction.id), b.token, match, 409);
+                view = await call(endpoint, b.token);
+                const diff = view.invoices.find(
+                  (i: { id: string }) => i.id === correction.id,
+                );
+                assert.equal(diff.revision, 2);
+                assert.equal(diff.total_difference, "5.79");
+                assert.equal(diff.lines[0].unallocated, "0.250");
+                assert.equal(diff.excess_tax, "1.01");
+                assert.equal(diff.line_variance, true);
+                await assert.rejects(
+                  db.query(
+                    "UPDATE supplier_invoice_lines SET rate=0 WHERE invoice_id=$1",
+                    [posted.id],
+                  ),
+                );
+                await assert.rejects(
+                  db.query(
+                    "INSERT INTO supplier_invoice_allocations VALUES($1,$2,$3,$4,'A',0.010)",
+                    [project, posted.id, material.id, first.id],
+                  ),
+                );
+              },
+            );
             await call(
               path,
               b.token,

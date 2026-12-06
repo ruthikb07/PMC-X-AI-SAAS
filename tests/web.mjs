@@ -996,6 +996,63 @@ try {
       .screenshot({ path: "docs/design/web-reorder-alerts.png" });
     await button("Open material requisitions").click();
     await button("New requisition").waitFor();
+    await button("Supplier invoices").click();
+    await choose("Invoice purchase order", "PO-1 · Coastal Supply");
+    await fill("Supplier invoice reference", "CS-INV-52");
+    await fill("Invoice date", new Date().toISOString().slice(0, 10));
+    await fill("Invoiced quantity · CEM-53", "2.500");
+    await fill("Invoice unit rate · CEM-53", "299.1250");
+    await fill("Allocate GRN-1 · LOT-01 · 6.750 bag available", "2.500");
+    await fill("Supplier stated total", "747.81");
+    await page.getByLabel("Original invoice (JPEG or PNG)").setInputFiles({
+      name: "invoice.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(imageFixture("png", 93), "base64"),
+    });
+    await button("Submit invoice").click();
+    await page
+      .getByText("CS-INV-52 submitted for review · Revision 1.")
+      .waitFor();
+    await reviewer
+      .getByRole("button", { name: "Supplier invoices", exact: true })
+      .click();
+    const original = await reviewer
+      .getByRole("link", { name: "Open original invoice · Revision 1" })
+      .getAttribute("href");
+    const invoiceBytes = await reviewer.request.get(
+      new URL(original, origin).href,
+    );
+    assert.equal(invoiceBytes.status(), 200);
+    assert.equal(
+      (await invoiceBytes.body()).toString("base64"),
+      imageFixture("png", 93),
+    );
+    await reviewer
+      .getByLabel("Invoice review reason")
+      .fill("Original invoice agrees with the issued order and GRN-1.");
+    await reviewer
+      .getByRole("button", { name: "Record invoice review" })
+      .click();
+    await reviewer
+      .getByRole("heading", { name: "CS-INV-52 · Revision 1 · matched" })
+      .waitFor();
+    await button("Refresh invoices").click();
+    await page
+      .getByRole("heading", { name: "CS-INV-52 · Revision 1 · matched" })
+      .waitFor();
+    await page
+      .getByText(
+        "Supplier total INR 747.81 · Calculated 747.81 · Difference 0.00",
+      )
+      .waitFor();
+    await choose("Invoice purchase order", "PO-1 · Coastal Supply");
+    await page
+      .getByLabel("Allocate GRN-1 · LOT-01 · 4.250 bag available")
+      .waitFor();
+    await page
+      .getByRole("heading", { name: "CS-INV-52 · Revision 1 · matched" })
+      .locator("..")
+      .screenshot({ path: "docs/design/web-supplier-invoice.png" });
     await button("Stock").click();
     await choose("Movement type", "Transfer to warehouse");
     await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");

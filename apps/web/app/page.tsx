@@ -11,6 +11,7 @@ import Boq from "./boq";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
+import SupplierInvoices from "./supplier-invoices";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
 import ProjectDirectory from "./contractors";
@@ -133,6 +134,7 @@ const tabs = [
   "Suppliers",
   "Enquiries",
   "Purchase orders",
+  "Supplier invoices",
   "Work orders",
   "Contractor bills",
   "Retention",
@@ -150,6 +152,7 @@ const managerTabs = new Set<Tab>([
   "Suppliers",
   "Enquiries",
   "Purchase orders",
+  "Supplier invoices",
   "Work orders",
   "Contractor bills",
   "Retention",
@@ -549,6 +552,13 @@ export default function Home() {
               key={project}
               project={project}
               projectName={active.name}
+              request={request}
+            />
+          )}
+          {data && manager && tab === "Supplier invoices" && (
+            <SupplierInvoices
+              key={project}
+              project={project}
               request={request}
             />
           )}

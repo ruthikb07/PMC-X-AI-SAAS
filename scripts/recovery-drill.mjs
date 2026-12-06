@@ -139,8 +139,24 @@ async function snapshot(connection, files) {
           FROM warehouse_reorder_status ORDER BY project_id,warehouse_code,material_id`)
         ).rows
       : [];
+    const invoiceChecks = digests.supplier_invoices
+      ? (
+          await pool.query(`SELECT i.id,i.stated_total,i.calculated_total,i.total_difference,coalesce(r.decision,'submitted') status,d.digest
+      FROM invoice_comparison i JOIN document_revisions d ON (d.document_id,d.revision)=(i.document_id,i.document_revision)
+      LEFT JOIN supplier_invoice_reviews r ON r.invoice_id=i.id ORDER BY i.id`)
+        ).rows
+      : [];
+    const receiptCapacity = digests.supplier_invoices
+      ? (
+          await pool.query(
+            "SELECT receipt_id,material_id,batch,available FROM invoice_receipt_capacity ORDER BY receipt_id,material_id,batch",
+          )
+        ).rows
+      : [];
     return {
       dir,
+      invoiceChecks,
+      receiptCapacity,
       digests,
       objects: refs.length,
       valuations,
@@ -191,6 +207,8 @@ try {
   assert.deepEqual(after.balances, before.balances);
   assert.deepEqual(after.issuedMaterial, before.issuedMaterial);
   assert.deepEqual(after.reorderLevels, before.reorderLevels);
+  assert.deepEqual(after.invoiceChecks, before.invoiceChecks);
+  assert.deepEqual(after.receiptCapacity, before.receiptCapacity);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -207,6 +225,8 @@ try {
       physicalCounts: after.digests.physical_stock_counts?.count ?? 0,
       countDecisions: after.digests.stock_count_reviews?.count ?? 0,
       verifiedReorderLevels: after.reorderLevels.length,
+      verifiedInvoices: after.invoiceChecks.length,
+      verifiedInvoiceLotBalances: after.receiptCapacity.length,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,

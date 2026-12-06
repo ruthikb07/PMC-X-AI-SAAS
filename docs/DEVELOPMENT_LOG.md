@@ -110,3 +110,7 @@ Added searchable live batch history to the field app with balances, custody, sou
 ### Migration 026 · Warehouse reorder alerts
 
 Added manager-controlled minimum and target quantities by warehouse and material with immutable revisions. The project overview and reorder register read the live inventory ledger across all batches. An alert opens at or below the minimum and clears when stock exceeds it. Users can open the existing requisition workflow from the alert. The server creates no requisition or order on their behalf.
+
+### Migration 027 · Supplier invoice matching
+
+Added manager intake of private invoice images, immutable supplier invoice revisions, per-material rates and receipt lot allocations. A second manager can return a discrepancy or match a submission. Concurrent matches share a project lock and recheck available receipt balances. Each submitted document revision, invoice and review is auditable.

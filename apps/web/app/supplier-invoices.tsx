@@ -1,0 +1,415 @@
+"use client";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Request } from "./rfqs";
+import { readImage } from "./read-image";
+type Order = {
+  order_id: string;
+  number: number;
+  supplier: string;
+  material_id: string;
+  code: string;
+  name: string;
+  unit: string;
+  rate: string;
+  currency: string;
+};
+type Lot = {
+  order_id: string;
+  receipt_id: string;
+  material_id: string;
+  number: number;
+  batch: string;
+  warehouse_code: string;
+  available: string;
+};
+type Invoice = {
+  id: string;
+  order_id: string;
+  number: number;
+  reference: string;
+  revision: number;
+  issued_on: string;
+  currency: string;
+  order_currency: string;
+  tax: string;
+  freight: string;
+  stated_total: string;
+  calculated_total: string;
+  total_difference: string;
+  excess_tax: string;
+  excess_freight: string;
+  line_variance: boolean;
+  receipt_shortage: boolean;
+  document_id: string;
+  document_revision: number;
+  document_name: string;
+  own: boolean;
+  author: string;
+  reviewer: string;
+  reason: string;
+  status: string;
+  lines: {
+    code: string;
+    quantity: string;
+    rate: string;
+    amount: string;
+    order_rate: string;
+    unallocated: string;
+    allocations: { number: number; batch: string; quantity: string }[];
+  }[];
+};
+type Register = { orders: Order[]; receipts: Lot[]; invoices: Invoice[] };
+const lotKey = (r: Lot) => [r.receipt_id, r.material_id, r.batch].join("/");
+export default function SupplierInvoices({
+  project,
+  request,
+}: {
+  project: string;
+  request: Request;
+}) {
+  const base = "/v1/projects/" + project,
+    url = base + "/supplier-invoices";
+  const [data, setData] = useState<Register | null>(null),
+    [order, setOrder] = useState(""),
+    [busy, setBusy] = useState(true),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const live = useRef(false),
+    previous = useRef<{ key: string; operation: string } | null>(null);
+  async function run(action?: () => Promise<string>) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const message = await action?.(),
+        snapshot = await request<Register>(url);
+      if (live.current) {
+        setData(snapshot);
+        setNotice(message ?? "");
+      }
+    } catch (e) {
+      if (live.current) {
+        if ([401, 403, 404].includes((e as { status: number }).status))
+          setData(null);
+        setError((e as Error).message);
+      }
+    } finally {
+      if (live.current) setBusy(false);
+    }
+  }
+  useEffect(() => {
+    live.current = true;
+    void run();
+    return () => {
+      live.current = false;
+    };
+  }, [url, request]);
+  const offered = data?.orders.filter((o) => o.order_id === order) ?? [],
+    lots = data?.receipts.filter((l) => l.order_id === order) ?? [];
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!data || busy) return;
+    const form = e.currentTarget,
+      f = new FormData(form),
+      field = (k: string) => String(f.get(k) ?? "").trim();
+    void run(async () => {
+      const lines = offered.flatMap((o) => {
+        const quantity = field("quantity/" + o.material_id),
+          rate = field("rate/" + o.material_id);
+        const allocations = lots
+          .filter((l) => l.material_id === o.material_id && field(lotKey(l)))
+          .map((l) => ({
+            receipt: l.receipt_id,
+            batch: l.batch,
+            quantity: field(lotKey(l)),
+          }));
+        if (!quantity && !rate && !allocations.length) return [];
+        if (!quantity || !rate)
+          throw Error(
+            "Enter both the invoice quantity and unit rate for " + o.code + ".",
+          );
+        return [{ material: o.material_id, quantity, rate, allocations }];
+      });
+      if (!lines.length) throw Error("Enter at least one invoice line.");
+      const reference = field("reference"),
+        prior = data.invoices.find(
+          (i) =>
+            i.order_id === order &&
+            i.reference.toUpperCase() === reference.toUpperCase(),
+        );
+      const file = f.get("source") as File,
+        image = await readImage(file);
+      const digest = Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest("SHA-256", await file.arrayBuffer()),
+        ),
+        (b) => b.toString(16).padStart(2, "0"),
+      ).join("");
+      const source = await request<{ id: string; revision: number }>(
+        base + "/documents",
+        {
+          name: "Invoice " + digest,
+          audience: "procurement",
+          expectedRevision: 0,
+          image,
+        },
+      );
+      const body = {
+        order,
+        reference,
+        expectedRevision: prior?.status === "returned" ? prior.revision : 0,
+        issuedOn: field("date"),
+        currency: field("currency"),
+        tax: field("tax"),
+        freight: field("freight"),
+        statedTotal: field("total"),
+        document: source.id,
+        documentRevision: source.revision,
+        lines,
+      };
+      const key = JSON.stringify(body);
+      if (previous.current?.key !== key)
+        previous.current = { key, operation: crypto.randomUUID() };
+      const saved = await request<{ revision: number }>(url, {
+        ...body,
+        operation: previous.current.operation,
+      });
+      form.reset();
+      setOrder("");
+      return (
+        reference + " submitted for review · Revision " + saved.revision + "."
+      );
+    });
+  }
+  return (
+    <section>
+      <h2>Supplier invoice matching</h2>
+      {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
+      {busy && !data && <p>Loading invoices…</p>}
+      <button disabled={busy} onClick={() => void run()}>
+        Refresh invoices
+      </button>
+      {data && (
+        <>
+          <h3>Record an invoice</h3>
+          {data.orders.length === 0 ? (
+            <p>Issue a purchase order to record its supplier invoice.</p>
+          ) : (
+            <form onSubmit={submit}>
+              <fieldset disabled={busy}>
+                <label>
+                  Invoice purchase order
+                  <select
+                    aria-label="Invoice purchase order"
+                    value={order}
+                    onChange={(e) => setOrder(e.target.value)}
+                    required
+                  >
+                    <option value="">Select issued order</option>
+                    {Array.from(
+                      new Map(data.orders.map((o) => [o.order_id, o])).values(),
+                    ).map((o) => (
+                      <option key={o.order_id} value={o.order_id}>
+                        PO-{o.number} · {o.supplier}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {offered.length > 0 && (
+                  <div key={order}>
+                    <label>
+                      Supplier invoice reference
+                      <input name="reference" required maxLength={140} />
+                    </label>
+                    <label>
+                      Invoice date
+                      <input type="date" name="date" required />
+                    </label>
+                    <label>
+                      Invoice currency
+                      <select
+                        aria-label="Invoice currency"
+                        name="currency"
+                        defaultValue={offered[0].currency}
+                      >
+                        {["AED", "EUR", "GBP", "INR", "USD"].map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {offered.map((o) => (
+                      <fieldset key={o.material_id}>
+                        <legend>
+                          {o.code} · {o.name}
+                        </legend>
+                        <p>
+                          Order rate {o.currency} {o.rate} per {o.unit}
+                        </p>
+                        <label>
+                          Invoiced quantity · {o.code}
+                          <input
+                            name={"quantity/" + o.material_id}
+                            inputMode="decimal"
+                          />
+                        </label>
+                        <label>
+                          Invoice unit rate · {o.code}
+                          <input
+                            name={"rate/" + o.material_id}
+                            inputMode="decimal"
+                          />
+                        </label>
+                        {lots
+                          .filter((r) => r.material_id === o.material_id)
+                          .map((r) => (
+                            <label key={lotKey(r)}>
+                              Allocate GRN-{r.number} · {r.batch} ·{" "}
+                              {r.available} {o.unit} available
+                              <input name={lotKey(r)} inputMode="decimal" />
+                            </label>
+                          ))}
+                      </fieldset>
+                    ))}
+                    <label>
+                      Invoice freight
+                      <input
+                        name="freight"
+                        defaultValue="0"
+                        inputMode="decimal"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Invoice tax
+                      <input
+                        name="tax"
+                        defaultValue="0"
+                        inputMode="decimal"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Supplier stated total
+                      <input name="total" inputMode="decimal" required />
+                    </label>
+                    <label>
+                      Original invoice (JPEG or PNG)
+                      <input
+                        name="source"
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        required
+                      />
+                    </label>
+                    <button>Submit invoice</button>
+                  </div>
+                )}
+              </fieldset>
+            </form>
+          )}
+          <h3>Invoice register</h3>
+          {!data.invoices.length && <p>No supplier invoices recorded.</p>}
+          {data.invoices.map((i) => (
+            <article key={i.id}>
+              <h4>
+                {i.reference} · Revision {i.revision} · {i.status}
+              </h4>
+              <p>
+                PO-{i.number} · {i.issued_on} · Recorded by {i.author}
+              </p>
+              <p>
+                Supplier total {i.currency} {i.stated_total} · Calculated{" "}
+                {i.calculated_total} · Difference {i.total_difference}
+              </p>
+              <p>
+                Freight {i.freight} · Tax {i.tax} · Order currency{" "}
+                {i.order_currency}
+              </p>
+              {i.lines.map((l) => (
+                <div key={l.code}>
+                  <strong>{l.code}</strong>
+                  <p>
+                    {l.quantity} × {l.rate} = {l.amount} · Order rate{" "}
+                    {l.order_rate} · Unallocated {l.unallocated}
+                  </p>
+                  {l.allocations.map((a) => (
+                    <span key={a.number + "/" + a.batch}>
+                      GRN-{a.number} · {a.batch} · {a.quantity} allocated{" "}
+                    </span>
+                  ))}
+                </div>
+              ))}
+              {i.receipt_shortage && (
+                <p>
+                  Allocated quantities exceed the remaining accepted receipt
+                  balance.
+                </p>
+              )}
+              {i.currency !== i.order_currency && (
+                <p>Invoice currency differs from purchase order.</p>
+              )}
+              {(Number(i.excess_tax) > 0 || Number(i.excess_freight) > 0) && (
+                <p>
+                  Above order allowance · Tax {i.excess_tax} · Freight{" "}
+                  {i.excess_freight}
+                </p>
+              )}
+              <p>
+                <a
+                  href={
+                    base +
+                    "/documents/" +
+                    i.document_id +
+                    "/" +
+                    i.document_revision
+                  }
+                >
+                  Open original invoice · Revision {i.document_revision}
+                </a>
+              </p>
+              {i.status === "submitted" ? (
+                i.own ? (
+                  <p>Awaiting independent review.</p>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const f = new FormData(e.currentTarget);
+                      void run(async () => {
+                        await request(url + "/" + i.id + "/review", {
+                          decision: f.get("decision"),
+                          reason: f.get("reason"),
+                        });
+                        return "Invoice review recorded.";
+                      });
+                    }}
+                  >
+                    <label>
+                      Invoice decision
+                      <select name="decision" aria-label="Invoice decision">
+                        <option value="matched">
+                          Match to order and receipts
+                        </option>
+                        <option value="returned">Return for correction</option>
+                      </select>
+                    </label>
+                    <label>
+                      Invoice review reason
+                      <input name="reason" maxLength={1500} required />
+                    </label>
+                    <button disabled={busy}>Record invoice review</button>
+                  </form>
+                )
+              ) : (
+                <p>
+                  {i.reviewer} · {i.reason}
+                </p>
+              )}
+            </article>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}

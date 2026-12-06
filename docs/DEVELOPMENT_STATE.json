@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Capture a supplier invoice against an issued purchase order and its accepted goods receipts, with private evidence and separate invoiced quantities, rates and amounts. Present variances for independent review and prevent duplicate reference and receipt allocation. Verify database, API and browser behavior.",
+  "currentTask": "Reconcile issued purchase orders by material and currency. Show committed, accepted, matched and still unbilled quantities and amounts, preserve invoice-level drilldown, and test cumulative rounding across partial invoices.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "33 integration and outbox tests passed. Full Edge regression verified threshold revision, dashboard alert, suggested quantity, requisition navigation and clearance on replenishment. Native Android batch lookup and revocation passed separately.",
+  "lastSuccessfulTestExecution": "34 integration and offline-queue tests passed. Full Edge regression passed including private original invoice upload, exact byte readback, independent match and remaining lot capacity. After restore the Firebase Storage authorization and exact byte test passed 1/1 and the local web health check returned ready.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-026 applied locally and twice to a fresh database. Cold restoration matched 59 tables, 97 evidence files, 16 warehouse lots, six package issues, three stock count decisions and one computed reorder level.",
-  "web": "Optimized Next build and Edge regression passed, including current batch positions, source timeline, reorder alerts and clearance after replenishment.",
+  "migrationStatus": "001–027 applied locally and tested against a fresh database with an idempotent migration rerun. Cold restoration matched all 63 tables, 106 evidence objects, one matched invoice and 12 receipt lot capacities.",
+  "web": "Optimized Next build and full Edge regression passed for supplier invoice capture and independent matching.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch.",
   "ios": "Hermes export passed with field batch lookup. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -58,7 +58,8 @@
       "G12",
       "G09",
       "G10",
-      "G11"
+      "G11",
+      "F08"
     ],
     "In progress": [
       "A02",
@@ -110,7 +111,8 @@
       "E13",
       "F05",
       "F06",
-      "M03"
+      "M03",
+      "F09"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -163,7 +165,9 @@
     "G08": "docs/TEST_EVIDENCE.md",
     "G12": "docs/TEST_EVIDENCE.md",
     "G09": "docs/TEST_EVIDENCE.md",
-    "G11": "docs/TEST_EVIDENCE.md"
+    "G11": "docs/TEST_EVIDENCE.md",
+    "F08": "docs/TEST_EVIDENCE.md",
+    "F09": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -302,9 +306,14 @@
       "action": "Configure revisioned minimum and target quantities by warehouse and material. Surface reorder alerts on current on-hand stock, link to purchasing intake and verify alert clearance after stock replenishment."
     },
     {
-      "status": "actionable",
+      "status": "verified",
       "action": "Capture a supplier invoice against an issued purchase order and its accepted goods receipts, with private evidence and separate invoiced quantities, rates and amounts. Present variances for independent review and prevent duplicate reference and receipt allocation. Verify database, API and browser behavior.",
       "id": "supplier-invoice-matching"
+    },
+    {
+      "id": "purchase-reconciliation",
+      "action": "Reconcile issued purchase orders by material and currency. Show committed, accepted, matched and still unbilled quantities and amounts, preserve invoice-level drilldown, and test cumulative rounding across partial invoices.",
+      "status": "actionable"
     }
   ],
   "completedRequirements": [
@@ -327,6 +336,7 @@
     "F03",
     "F04",
     "F07",
+    "F08",
     "G01",
     "G02",
     "G03",
@@ -410,7 +420,6 @@
     "E16",
     "F05",
     "F06",
-    "F08",
     "F09",
     "H02",
     "H06",
@@ -520,7 +529,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "987b177227d5b2eaba6765c78d55892c8257867b"
+    "parentAtRender": "2dbd58dd1156250868266d0e78e4a02b27b3fb75"
   },
-  "nextExecutableAction": "Capture a supplier invoice against an issued purchase order and its accepted goods receipts, with private evidence and separate invoiced quantities, rates and amounts. Present variances for independent review and prevent duplicate reference and receipt allocation. Verify database, API and browser behavior."
+  "nextExecutableAction": "Reconcile issued purchase orders by material and currency. Show committed, accepted, matched and still unbilled quantities and amounts, preserve invoice-level drilldown, and test cumulative rounding across partial invoices."
 }

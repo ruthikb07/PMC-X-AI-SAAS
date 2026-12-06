@@ -240,3 +240,6 @@ Android API 36 verified searchable material batches, stock balances, original re
 
 ### Migration 026 · Warehouse reorder alerts
 Managers can revise reorder levels by warehouse and material. The dashboard and register show low stock and suggested replenishment quantities using current on-hand balances. Edge confirmed alert clearance after a transfer. The 33-test suite and cold restore passed. Next is supplier invoice intake and matching to issued orders and accepted receipts with independent review. [Acceptance evidence](docs/TEST_EVIDENCE.md)
+
+### 2026-12-06 · Supplier invoice matching
+Migration 027, web and API support independent three-way matching against issued purchase terms and accepted receipt batches. Invoice capture preserves the private original and quantities, rates and charges. Concurrent claims and returned revisions are covered in the [test evidence](docs/TEST_EVIDENCE.md). Next, reconcile the order-level commitment, accepted value, matched invoices and open balances.

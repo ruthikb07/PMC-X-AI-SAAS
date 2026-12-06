@@ -44,3 +44,5 @@ Migration 025 verifies project-scoped batch traceability on the web and API. His
 Android emulator acceptance now covers live native batch lookup and revocation. Physical Android and native iPhone/iPad acceptance remain open.
 
 Migration 026 verifies reorder policy changes, dashboard alerts, procurement navigation and clearance after a transfer on the local web and API. Reorder calculations use physical on-hand quantities. External notification delivery and supplier invoice matching remain open.
+
+Migration 027 verifies local supplier invoice intake and independent matching using private raster evidence across the API, database and web. One invoice can cover multiple materials and receipt lots on one issued order. Supplier credits, cross-order invoices, payment settlement and order-level cumulative reconciliation remain outside this checkpoint. iOS device and commercial release gates remain open.
