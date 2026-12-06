@@ -119,7 +119,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | K02 | Quality and safety | Material testing | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K03 | Quality and safety | Non-conformance | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K04 | Quality and safety | Defects | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| K05 | Quality and safety | Corrective actions | 8 | Not started | Pending implementation |
+| K05 | Quality and safety | Corrective actions | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K06 | Quality and safety | Snag lists | 8 | Not started | Pending implementation |
 | K07 | Quality and safety | Safety observations | 8 | Not started | Pending implementation |
 | K08 | Quality and safety | Incident reports | 8 | Not started | Pending implementation |

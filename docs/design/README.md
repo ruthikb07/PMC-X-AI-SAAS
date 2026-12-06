@@ -114,3 +114,5 @@ The [closed non-conformance](web-nonconformance.png) retains a below-limit labor
 The [field defect register](web-field-defect.png) shows the reporter's original north-pier observation beside the closed case reference, assigned person, target date and link to the original photograph.
 
 The [Android defect detail](android-field-defect.png) shows a photographed observation from the API 36 emulator, its named office assignment and the original image retrieved from the private local evidence store.
+
+The [corrective action history](web-corrective-action.png) shows the original laboratory finding, recurrence criterion, named owner, returned work and independent effectiveness decision. Each evidence link opens its issued document revision.

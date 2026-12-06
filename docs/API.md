@@ -328,3 +328,11 @@ Project members post to `/v1/projects/:p/defects` with an operation UUID, title,
 GET on the same path returns locations, work packages and visible defects. Each observation includes an `own` flag identifying the reporting user, the photo digest and any linked case's reference, responsible person, target date and current disposition status. Managers see the project register. Other members see observations they made or cases currently assigned to them. The same rule controls the exact original bytes at `GET /v1/projects/:p/defects/:id/photo`.
 
 A manager can open a non-conformance using a source of kind defect and the observation UUID. Each defect can have one case. The existing independent case review applies. Project export includes the field data and evidence digest.
+
+### Corrective actions
+
+Use the project register at `/v1/projects/:p/corrective-actions`. GET returns the manager’s project register or the member’s assigned actions and their histories. Managers can select an original non-conformance to address a recurrence, including one whose immediate disposition has already closed. Assigning an action shares the original finding text with that owner. Source photograph permissions continue to follow the original record.
+
+POST a plan with an operation UUID, source `case` UUID, unique `reference`, `cause`, `remedy`, `criterion`, `assignee` and `due` date. Each plan preserves its original owner, date, author and criterion. Multiple actions may address one case. Case disposition and action effectiveness are separate decisions.
+
+POST events to `/:plan/events` with `operation`, `expectedRevision`, `action` and `reason`. The initial revision is zero. A manager uses `assigned` with `assignee` and `due` to revise the assignment. The current owner uses `implemented` with a project-visible `document` UUID and `documentRevision`. A different project manager uses `returned` for rework or `effective` with a reason and an issued evidence revision to verify the result against the plan. A verified action is final. Equal retries return the original event ID. Conflicting retries and outdated revisions return HTTP 409. The authorized project export includes both plans and events.

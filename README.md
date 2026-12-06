@@ -76,3 +76,7 @@ Open Non-conformances to follow up a failed inspection item or out-of-limit labo
 In Field defects, select Report a defect. Record the location, affected work package, observation date, severity and observed condition, then attach the original photograph. A manager selects Assign for disposition to open the case with the observation already selected. The reporter can return to Field defects to see who is responsible, when the case is due and whether it has closed.
 
 On the native app, **Today → Open field defects** opens the field register. Connect once to load project locations and work packages. Capture a photograph, save a draft or queue the report offline. On reconnection, check the synchronization status and reopen the defect to read its current assignment. [Field instructions](docs/NATIVE.md)
+
+### Corrective actions
+
+In **Corrective actions**, a manager selects **Plan corrective action**, chooses the source case and records the cause, planned remedy, owner, due date and how effectiveness will be checked. The action owner selects **Record implementation**, describes the work and attaches an issued project document revision. A different manager can return the work or record an effectiveness finding with supporting evidence. Expand **Action history** to inspect past assignments, rework and the exact evidence revisions.

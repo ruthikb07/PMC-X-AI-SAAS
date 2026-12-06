@@ -343,3 +343,7 @@ A field member can record a dated defect against a project location and work pac
 ### Migration 048 · Native field defect reporting
 
 Engineers can record and queue photographed defects against a location and work package on the native app. A saved report survived Android force-stop and API disconnection, synchronized once, and reopened with the original photograph and the case assignment made in Edge. Revocation cleared the encrypted device data. The field day now follows the offset frozen at draft creation. Both mobile bundles passed. Continue with corrective action plans and independent verification against the original finding. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 049 · Corrective actions
+
+Managers can plan corrective work against the original non-conformance and define a measurable effectiveness criterion. The current owner records implementation. A separate manager returns work or verifies effectiveness against an issued project record. Reassignment removes the previous owner's access. Database, two-account Edge and cold restoration evidence are in [test evidence](docs/TEST_EVIDENCE.md). Continue with location-based snag lists and independent rectification checks.

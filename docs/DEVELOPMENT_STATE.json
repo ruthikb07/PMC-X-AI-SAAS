@@ -1,13 +1,13 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Track corrective actions for a project non-conformance. Record the underlying cause, action owner, due date and proposed remedy. Require pinned implementation evidence and independent effectiveness review. Verify rework history, project isolation and persisted browser readback.",
-  "lastSuccessfulBuild": "Optimized Next web build, web TypeScript checks, and Android and iOS Hermes exports passed with field-local defect dates and native offline camera capture.",
-  "lastSuccessfulTestExecution": "61/61 database, scheduling, API and outbox tests passed. Dedicated Android API 36 and local Edge passed field defect capture, offline force-stop, single delivery, assignment, original photograph and revocation cleanup.",
+  "currentTask": "Build project snag lists for location- and work-package-specific completion walkdowns. Link photographed defects, assign rectification owners and due dates, retain evidence of repair, and require independent item verification before closing a list. Verify concurrent updates, access and persisted web readback.",
+  "lastSuccessfulBuild": "Optimized Next web production build with corrective action planning and independent effectiveness review passed. Android and iOS Hermes exports were verified at cbbd1f6.",
+  "lastSuccessfulTestExecution": "62/62 database, API, scheduling and offline-queue tests passed. Two accounts completed corrective action planning, return, resubmission and effectiveness review on the optimized web build.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–048 applied locally and twice to a disposable database. The most recent cold restore at 047 matched 90 tables and 290 evidence objects. Migration 048 retains previous defect dates and adds a validated local UTC offset.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload.",
+  "migrationStatus": "001 through 049 applied to the project database and twice to a disposable database. Cold restore matched 92 tables and 317 evidence objects, including the corrective plan, four event rows and pinned evidence digests.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup.",
   "ios": "Hermes export passed with native inspections and field defects, offline photo drafts, replay and assignment readback screens. iPhone and iPad native runtime verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -86,7 +86,8 @@
       "K01",
       "K02",
       "K03",
-      "K04"
+      "K04",
+      "K05"
     ],
     "In progress": [
       "A02",
@@ -223,7 +224,8 @@
     "Q12": "docs/TEST_EVIDENCE.md",
     "K02": "docs/TEST_EVIDENCE.md",
     "K03": "docs/TEST_EVIDENCE.md",
-    "K04": "docs/TEST_EVIDENCE.md"
+    "K04": "docs/TEST_EVIDENCE.md",
+    "K05": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -494,6 +496,11 @@
     {
       "id": "quality-corrective-actions",
       "action": "Track corrective actions for a project non-conformance. Record the underlying cause, action owner, due date and proposed remedy. Require pinned implementation evidence and independent effectiveness review. Verify rework history, project isolation and persisted browser readback.",
+      "status": "verified"
+    },
+    {
+      "id": "quality-snag-lists",
+      "action": "Build project snag lists for location- and work-package-specific completion walkdowns. Link photographed defects, assign rectification owners and due dates, retain evidence of repair, and require independent item verification before closing a list. Verify concurrent updates, access and persisted web readback.",
       "status": "actionable"
     }
   ],
@@ -563,6 +570,7 @@
     "K02",
     "K03",
     "K04",
+    "K05",
     "L02",
     "L03",
     "Q01",
@@ -625,7 +633,6 @@
     "J06",
     "J07",
     "J09",
-    "K05",
     "K06",
     "K07",
     "K08",
@@ -710,7 +717,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "1a53722b9116218a95ddecb05ea770a0f50cfc21"
+    "parentAtRender": "cbbd1f6bcfec40becee5ab0da84d25da079179c2"
   },
-  "nextExecutableAction": "Track corrective actions for a project non-conformance. Record the underlying cause, action owner, due date and proposed remedy. Require pinned implementation evidence and independent effectiveness review. Verify rework history, project isolation and persisted browser readback."
+  "nextExecutableAction": "Build project snag lists for location- and work-package-specific completion walkdowns. Link photographed defects, assign rectification owners and due dates, retain evidence of repair, and require independent item verification before closing a list. Verify concurrent updates, access and persisted web readback."
 }

@@ -1,0 +1,34 @@
+import { ConflictException } from "@nestjs/common";
+import type { PoolClient } from "pg";
+import { createHash } from "node:crypto";
+
+export async function qualityOperation(
+  db: PoolClient,
+  table:
+    | "nonconformances"
+    | "nonconformance_events"
+    | "corrective_actions"
+    | "corrective_action_events",
+  p: string,
+  user: string,
+  key: string,
+  body: unknown,
+) {
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,46))", [
+    p + user + key,
+  ]);
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify(body))
+    .digest("hex");
+  const old = (
+    await db.query(
+      "SELECT id,fingerprint FROM " +
+        table +
+        " WHERE project_id=$1 AND actor=$2 AND operation=$3",
+      [p, user, key],
+    )
+  ).rows[0];
+  if (old && old.fingerprint !== fingerprint)
+    throw new ConflictException("This retry changed its original content.");
+  return { existing: old ? { id: old.id } : null, fingerprint };
+}

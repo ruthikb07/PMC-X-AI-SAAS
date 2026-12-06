@@ -61,6 +61,7 @@ try {
     "046_nonconformance.sql",
     "047_field_defects.sql",
     "048_defect_local_day.sql",
+    "049_corrective_actions.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

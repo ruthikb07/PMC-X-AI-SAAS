@@ -214,3 +214,7 @@ Added immutable field observations, project-scoped photographs and an additional
 ### Migration 048 · Offline field defects
 
 Added the native defect register, protected project cache, encrypted camera drafts, synchronization status and online readback of the office disposition. The reporter can leave and reopen a draft, queue it offline and retrieve the exact original photo after submission. Project, identity and operation UUID travel with a frozen submission. A field-day offset on new reports preserves the local observation day across UTC midnight. Existing observations retain their original dates and UTC default. No new dependency was added.
+
+### Migration 049 · Corrective action plans
+
+Corrective plans address a recorded non-conformance and preserve the underlying cause, assigned work, target date and effectiveness criterion. Separate append-only events record assignment changes, implementation, returns and independent effectiveness verification. Implementation and effectiveness records pin project-visible document revisions. The source case can retain its own disposition while work to prevent recurrence continues. Project exports include the history. No dependency was added.

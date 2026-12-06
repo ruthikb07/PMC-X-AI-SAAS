@@ -19,6 +19,7 @@ import Productivity from "./productivity";
 import Inspections from "./inspections";
 import MaterialTests from "./material-tests";
 import Nonconformances from "./nonconformances";
+import CorrectiveActions from "./corrective-actions";
 import Defects from "./defects";
 import Equipment from "./equipment";
 import Maintenance from "./maintenance";
@@ -160,6 +161,7 @@ const tabs = [
   "Inspections",
   "Material tests",
   "Non-conformances",
+  "Corrective actions",
   "Field defects",
   "Productivity",
   "Equipment",
@@ -690,6 +692,13 @@ export default function Home() {
               initialDefect={
                 defectSource?.project === project ? defectSource.id : undefined
               }
+            />
+          )}
+          {data && tab === "Corrective actions" && (
+            <CorrectiveActions
+              key={project}
+              project={project}
+              request={request}
             />
           )}
           {data && tab === "Field defects" && (

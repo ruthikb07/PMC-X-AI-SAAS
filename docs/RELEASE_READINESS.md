@@ -96,3 +96,7 @@ The laboratory record workflow was exercised in the local web app with a real de
 The local register links cases to either an individual failed inspection item or an original out-of-limit laboratory result. Each new assignment and disposition is retained. Independent case closure records the disposition review. Engineering certification, materials release and safety permits require their own authorized workflows. Native non-conformance entry remains open.
 
 Field defects have local web and API evidence for original photographs and independently reviewed dispositions. Severity is the reporter's assessment. Case closure does not authorize a safety permit, structural certification or release of a payment. Android API 36 also passed offline camera draft recovery, delivery after reconnection, office assignment, original photo readback and revoked-session cleanup. iOS and Android Hermes bundles passed. Native iPhone, iPad and physical Android acceptance remain open.
+
+### Migration 049 · Corrective actions
+
+The local project register tracks corrective work against a recorded non-conformance, including recurrence prevention after its immediate disposition. Implementation and independent effectiveness decisions preserve their evidence revisions. A manager can return work for further evidence. Direct mobile corrective-action entry and native verification remain open.

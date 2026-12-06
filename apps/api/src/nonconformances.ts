@@ -9,42 +9,14 @@ import {
   Post,
   Req,
 } from "@nestjs/common";
-import { createHash } from "node:crypto";
+import { qualityOperation } from "./quality-operation.ts";
 import type { IncomingMessage } from "node:http";
-import type { PoolClient } from "pg";
 import { id } from "../../../packages/contracts/input.ts";
 import {
   caseEvent,
   openCase,
 } from "../../../packages/contracts/nonconformances.ts";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
-
-async function operation(
-  db: PoolClient,
-  table: "nonconformances" | "nonconformance_events",
-  p: string,
-  user: string,
-  key: string,
-  body: unknown,
-) {
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,46))", [
-    p + user + key,
-  ]);
-  const fingerprint = createHash("sha256")
-    .update(JSON.stringify(body))
-    .digest("hex");
-  const old = (
-    await db.query(
-      "SELECT id,fingerprint FROM " +
-        table +
-        " WHERE project_id=$1 AND actor=$2 AND operation=$3",
-      [p, user, key],
-    )
-  ).rows[0];
-  if (old && old.fingerprint !== fingerprint)
-    throw new ConflictException("This retry changed its original content.");
-  return { existing: old ? { id: old.id } : null, fingerprint };
-}
 
 @Controller("v1/projects/:p/nonconformances")
 export class NonconformancesController {
@@ -113,7 +85,7 @@ export class NonconformancesController {
       v = openCase.parse(raw);
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, user.id, true);
-      const { existing, fingerprint } = await operation(
+      const { existing, fingerprint } = await qualityOperation(
         db,
         "nonconformances",
         p,
@@ -181,7 +153,7 @@ export class NonconformancesController {
       ).rows[0];
       if (ac.role !== "manager" && c.responsible !== user.id)
         throw new NotFoundException();
-      const { existing, fingerprint } = await operation(
+      const { existing, fingerprint } = await qualityOperation(
         db,
         "nonconformance_events",
         p,

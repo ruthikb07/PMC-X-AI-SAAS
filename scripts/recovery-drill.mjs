@@ -254,6 +254,17 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      correctiveActions: digests.corrective_actions
+        ? (
+            await pool.query(`SELECT p.id,p.reference,p.status,p.revision,p.responsible,p.current_due::text,
+          p.cause,p.remedy,p.criterion,n.reference case_reference,f.finding,f.digest source_digest,
+          e.revision event_revision,e.action,e.actor,e.reason,e.document_revision,d.digest evidence_digest
+          FROM corrective_action_register p JOIN nonconformances n ON n.id=p.case_id
+          JOIN nonconformance_case_sources f ON f.case_id=n.id LEFT JOIN corrective_action_events e ON e.plan_id=p.id
+          LEFT JOIN document_revisions d ON (d.document_id,d.revision)=(e.document_id,e.document_revision)
+          ORDER BY p.id,e.revision`)
+          ).rows
+        : [],
       nonconformances: digests.nonconformances
         ? (
             await pool.query(`SELECT n.id,n.reference,n.revision,n.status,n.responsible,n.current_due::text,f.label,f.finding,f.digest,
@@ -447,6 +458,7 @@ try {
   assert.deepEqual(after.inspections, before.inspections);
   assert.deepEqual(after.labFindings, before.labFindings);
   assert.deepEqual(after.nonconformances, before.nonconformances);
+  assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -509,6 +521,8 @@ try {
       inspectedRecords: after.digests.quality_inspections?.count ?? 0,
       labFindings: after.labFindings.length,
       defectRecords: after.digests.field_defects?.count ?? 0,
+      correctivePlans: after.digests.corrective_actions?.count ?? 0,
+      correctiveHistoryRows: after.correctiveActions.length,
       nonconformanceHistoryRows: after.nonconformances.length,
       inspectionDecisions: after.digests.inspection_reviews?.count ?? 0,
       decisions: after.digests.reviews.count,

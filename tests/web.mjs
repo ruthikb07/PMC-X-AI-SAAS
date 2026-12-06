@@ -7,6 +7,7 @@ import { inspectWork } from "./inspection-browser.mjs";
 import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkMaterialTest } from "./material-test-browser.mjs";
 import { checkNonconformance } from "./nonconformance-browser.mjs";
+import { checkCorrectiveAction } from "./corrective-browser.mjs";
 const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
 if (!["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
   throw Error("Use a disposable local workspace.");
@@ -152,7 +153,20 @@ try {
   );
   await button("Activity").click();
   await page.getByText("report approved", { exact: true }).waitFor();
-  await button("Commercial").click();
+  const [boqResponse] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.request().method() === "GET" &&
+        new URL(r.url()).pathname === "/v1/projects/" + project.id + "/boq",
+      { timeout: 45000 },
+    ),
+    button("Commercial").click(),
+  ]);
+  assert.equal(
+    boqResponse.status(),
+    200,
+    "Load the authenticated BOQ register before selecting its currency",
+  );
   await choose("BOQ currency", "INR");
   await fill("Item code", "F-01");
   await fill("Description", "Footing excavation");
@@ -747,6 +761,7 @@ try {
     await page.getByText("Posted GRN-1.", { exact: true }).waitFor();
     await checkMaterialTest(page, reviewer);
     await checkNonconformance(page, reviewer);
+    await checkCorrectiveAction(page, reviewer);
     await button("Receiving").click();
     await button("View scheduled deliveries").click();
     await page.getByText("Revise delivery dates", { exact: true }).click();

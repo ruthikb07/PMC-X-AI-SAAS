@@ -14,7 +14,7 @@
 | Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
 | Workforce and equipment | 8 | 8 | 0 | 0 | 0 | 0 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
-| Quality and safety | 10 | 4 | 0 | 0 | 0 | 6 |
+| Quality and safety | 10 | 5 | 0 | 0 | 0 | 5 |
 | Documents | 12 | 2 | 0 | 3 | 0 | 7 |
 | Workflow engine | 8 | 0 | 0 | 3 | 0 | 5 |
 | Handover | 7 | 0 | 0 | 0 | 0 | 7 |

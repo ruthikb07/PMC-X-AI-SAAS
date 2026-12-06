@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "48",
+          "49",
         );
       },
     );
@@ -106,7 +106,7 @@ test(
     }
     async function account(label: string) {
       const email = label + "@example.test";
-      const res = await fetch(env.WEB_ORIGIN + "/api/auth/sign-up/email", {
+      const registration = {
         method: "POST",
         headers: { Origin: env.WEB_ORIGIN, "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -114,7 +114,20 @@ test(
           email,
           password: randomBytes(24).toString("hex"),
         }),
-      });
+      };
+      const signup = () =>
+        fetch(env.WEB_ORIGIN + "/api/auth/sign-up/email", registration);
+      let res = await signup();
+      if (res.status === 429) {
+        const seconds = Number(res.headers.get("retry-after"));
+        assert.ok(
+          seconds > 0 && seconds <= 60,
+          "Expected a bounded registration retry interval",
+        );
+        await res.arrayBuffer();
+        await delay(seconds * 1000 + 250);
+        res = await signup();
+      }
       assert.equal(res.status, 200, await res.clone().text());
       const token = res.headers.get("set-auth-token")!;
       assert.ok(token);
@@ -7044,6 +7057,138 @@ test(
               db.query(
                 "UPDATE field_defects SET severity='minor' WHERE id=$1",
                 [one.id],
+              ),
+            );
+          },
+        );
+        await inspectionTests.test(
+          "corrective work retains the cause, rework and independently verified evidence",
+          async () => {
+            const path = base + "/corrective-actions";
+            const options = await call(path, a.token);
+            const source = options.cases.find(
+              (r: { reference: string }) => r.reference === "NCR-D1",
+            );
+            const doc = options.documents.find(
+              (r: { name: string }) => r.name === "Defect repair verification",
+            );
+            const plan = {
+              operation: randomUUID(),
+              case: source.id,
+              reference: "CA-D1",
+              cause: "Unprotected edge during transport",
+              remedy: "Fit edge guards at loading",
+              criterion: "Two successive deliveries arrive undamaged",
+              assignee: b.id,
+              due: "2099-02-01",
+            };
+            await call(path, c.token, undefined, 404);
+            await call(path, b.token, plan, 403);
+            await call(path, a.token, { ...plan, case: randomUUID() }, 400);
+            await call(path, a.token, { ...plan, due: "2000-01-01" }, 400);
+            const [made, retry] = await Promise.all([
+              call(path, a.token, plan),
+              call(path, a.token, plan),
+            ]);
+            assert.deepEqual(made, retry);
+            await call(
+              path,
+              a.token,
+              { ...plan, remedy: "Different work" },
+              409,
+            );
+            await call(
+              path,
+              a.token,
+              { ...plan, operation: randomUUID(), reference: "ca-d1" },
+              409,
+            );
+            assert.equal(
+              (await call(path, b.token)).plans[0].case_reference,
+              "NCR-D1",
+            );
+            assert.deepEqual((await call(path, third.token)).plans, []);
+            const events = path + "/" + made.id + "/events";
+            const implement = {
+              action: "implemented",
+              expectedRevision: 0,
+              reason: "Edge guards fitted",
+              document: doc.id,
+              documentRevision: doc.revision,
+              operation: randomUUID(),
+            };
+            await call(events, third.token, implement, 404);
+            await call(events, a.token, implement, 403);
+            await call(
+              events,
+              b.token,
+              { ...implement, documentRevision: 999 },
+              400,
+            );
+            await call(events, b.token, implement);
+            const rework = {
+              action: "returned",
+              expectedRevision: 1,
+              reason: "Show two delivery checks",
+              operation: randomUUID(),
+            };
+            await call(events, b.token, rework, 403);
+            await call(events, a.token, rework);
+            const assign = {
+              action: "assigned",
+              expectedRevision: 2,
+              reason: "Manager handling the loading bay",
+              assignee: a.id,
+              due: "2099-02-15",
+              operation: randomUUID(),
+            };
+            await call(events, a.token, assign);
+            assert.equal((await call(path, b.token)).events.length, 0);
+            await call(events, b.token, implement, 404);
+            await call(events, a.token, {
+              ...implement,
+              expectedRevision: 3,
+              operation: randomUUID(),
+            });
+            const effective = {
+              ...implement,
+              action: "effective",
+              operation: randomUUID(),
+              expectedRevision: 4,
+              reason: "Both inspected deliveries show intact edges",
+            };
+            await call(events, a.token, effective, 403);
+            const [first, second] = await Promise.all([
+              call(events, coordinator.token, effective),
+              call(events, coordinator.token, effective),
+            ]);
+            assert.deepEqual(first, second);
+            await call(
+              events,
+              coordinator.token,
+              { ...effective, operation: randomUUID() },
+              409,
+            );
+            const final = await call(path, a.token);
+            assert.equal(final.plans[0].status, "effective");
+            assert.equal(final.plans[0].cause, plan.cause);
+            assert.equal(final.events.length, 5);
+            assert.equal(final.events[0].document_revision, doc.revision);
+            assert.equal(final.events[1].reason, rework.reason);
+            assert.equal(final.events[4].reason, effective.reason);
+            const exported = await call(base + "/export", a.token);
+            assert.equal(exported.corrective_actions[0].id, made.id);
+            assert.equal(exported.corrective_action_events.length, 5);
+            await assert.rejects(
+              db.query(
+                "UPDATE corrective_actions SET cause='rewrite' WHERE id=$1",
+                [made.id],
+              ),
+            );
+            await assert.rejects(
+              db.query(
+                "DELETE FROM corrective_action_events WHERE plan_id=$1",
+                [made.id],
               ),
             );
           },
