@@ -237,6 +237,16 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      delayRevisions: digests.schedule_delay_revisions
+        ? (
+            await pool.query(`SELECT s.project_id,s.reference,s.revision,s.activity,s.baseline,
+              s.scheduled_finish-s.baseline_finish AS variance,s.observed_through-s.started+1 AS observed_days,
+              r.digest AS evidence,s.status
+              FROM schedule_delay_revisions s JOIN document_revisions r ON
+              (r.project_id,r.document_id,r.revision)=(s.project_id,s.document_id,s.document_revision)
+              ORDER BY s.project_id,s.reference,s.revision`)
+          ).rows
+        : [],
       scheduledFieldProgress: (
         await pool.query(
           "SELECT to_regclass('effective_field_reports') AS name",
@@ -327,6 +337,7 @@ try {
   assert.deepEqual(after.calendarExceptions, before.calendarExceptions);
   assert.deepEqual(after.networks, before.networks);
   assert.deepEqual(after.scheduledFieldProgress, before.scheduledFieldProgress);
+  assert.deepEqual(after.delayRevisions, before.delayRevisions);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -351,6 +362,7 @@ try {
       verifiedCalendarExceptions: after.calendarExceptions.length,
       verifiedActivityNetworks: after.networks.length,
       verifiedScheduledTaskQuantities: after.scheduledFieldProgress.length,
+      verifiedScheduleDelayRevisions: after.delayRevisions.length,
       verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
       verifiedBaselineSnapshots: after.digests.schedule_baselines?.count ?? 0,
       verifiedScheduleScenarios: after.digests.schedule_scenarios?.count ?? 0,

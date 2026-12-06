@@ -82,3 +82,5 @@ The [desktop Gantt](web-gantt.png) and [390-pixel view](web-gantt-narrow.png) co
 The [saved schedule scenario](web-schedule-scenario.png) identifies the input change and its effect on the finish, available float and driving work.
 
 The [scheduled field progress screen](web-scheduled-field-progress.png) shows 42.500 m³ of concrete approved against 120.000 m³ planned, the measured work date, the supporting photograph and the approved baseline finish.
+
+The [delay revision history](web-schedule-delay.png) shows when site access was restored, the prior ongoing observation and the two-day finish variance captured with both records.

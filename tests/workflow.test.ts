@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "34",
+          "35",
         );
       },
     );
@@ -4289,6 +4289,184 @@ test(
         assert.equal(
           Buffer.from(await image.arrayBuffer()).toString("base64"),
           photo,
+        );
+      },
+    );
+    await t.test(
+      "delay revisions pin approved baseline dates and original evidence under concurrent edits",
+      async () => {
+        const path = base + "/activity-network",
+          register = path + "/delays";
+        const network = await call(path, a.token);
+        const doc = (await call(base + "/documents", a.token)).find(
+          (d: { name: string }) => d.name === "Grid setting out",
+        );
+        const input = {
+          operation: randomUUID(),
+          reference: "DLY-01",
+          expectedRevision: 0,
+          baseline: 2,
+          activity: "BASE",
+          networkHash: network.networkHash,
+          started: "2026-11-16",
+          observedThrough: "2026-11-17",
+          status: "ongoing",
+          cause: "Access road flooded",
+          followUpOwner: "Site logistics",
+          document: doc.id,
+          documentRevision: 1,
+          reason: "Site meeting observation",
+        };
+        await call(register, b.token, input, 403);
+        await call(register, c.token, input, 404);
+        const externalCompany = await call("/v1/companies", c.token, {
+          name: "Other construction business",
+        });
+        const externalProject = await call(
+          "/v1/companies/" + externalCompany.id + "/projects",
+          c.token,
+          { name: "External planning project" },
+        );
+        const externalDoc = await call(
+          "/v1/projects/" + externalProject.id + "/documents",
+          c.token,
+          { name: "Other site access", expectedRevision: 0, image: photo },
+        );
+        await call(
+          register,
+          a.token,
+          { ...input, document: externalDoc.id },
+          400,
+        );
+        await call(register, a.token, { ...input, baseline: 1 }, 400);
+        await call(
+          register,
+          a.token,
+          { ...input, document: randomUUID() },
+          400,
+        );
+        await call(register, a.token, { ...input, documentRevision: 77 }, 400);
+        await call(
+          register,
+          a.token,
+          { ...input, networkHash: "0".repeat(64) },
+          409,
+        );
+        await call(
+          register,
+          a.token,
+          { ...input, observedThrough: "2026-11-15" },
+          400,
+        );
+        await call(
+          register,
+          a.token,
+          { ...input, observedThrough: "9999-12-31" },
+          400,
+        );
+        const privateDoc = (
+          await db.query(
+            "SELECT id FROM documents WHERE project_id=$1 AND audience='procurement' LIMIT 1",
+            [p],
+          )
+        ).rows[0];
+        assert.ok(privateDoc);
+        await call(
+          register,
+          a.token,
+          { ...input, document: privateDoc.id },
+          400,
+        );
+        const [first, replay] = await Promise.all([
+          call(register, a.token, input),
+          call(register, a.token, input),
+        ]);
+        assert.deepEqual(first, replay);
+        await call(register, a.token, { ...input, cause: "Changed" }, 409);
+        const edit = {
+          ...input,
+          expectedRevision: 1,
+          documentRevision: 2,
+          observedThrough: "2026-11-18",
+          status: "ended",
+          reason: "Access restored",
+        };
+        await call(
+          register,
+          a.token,
+          { ...edit, operation: randomUUID(), activity: "SIDE" },
+          400,
+        );
+        const coordinator = await account("delay-coordinator");
+        const invitation = await call(base + "/invitations", a.token, {
+          email: coordinator.email,
+          role: "manager",
+        });
+        await call("/v1/join", coordinator.token, { code: invitation.code });
+        const responses = await Promise.all(
+          [a.token, coordinator.token].map(
+            async (token) =>
+              (
+                await fetch(env.WEB_ORIGIN + register, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Origin: env.WEB_ORIGIN,
+                    Authorization: "Bearer " + token,
+                  },
+                  body: JSON.stringify({ ...edit, operation: randomUUID() }),
+                })
+              ).status,
+          ),
+        );
+        assert.deepEqual(responses.sort(), [201, 409]);
+        const before = (await call(path, b.token)).delays;
+        assert.deepEqual(
+          before.map(
+            (r: {
+              revision: number;
+              observed_days: number;
+              document_revision: number;
+            }) => [r.revision, r.observed_days, r.document_revision],
+          ),
+          [
+            [2, 3, 2],
+            [1, 2, 1],
+          ],
+        );
+        const current = network.activities.find(
+          (x: { code: string }) => x.code === "BASE",
+        );
+        await call(path, a.token, {
+          operation: randomUUID(),
+          code: current.code,
+          name: current.name,
+          expectedRevision: current.revision,
+          task: current.task_id,
+          calendar: current.calendar_code,
+          calendarRevision: current.calendar_revision,
+          earliestStart: current.earliest_start,
+          duration: current.duration + 2,
+          predecessors: current.predecessors,
+          reason: "Extend the live forecast",
+        });
+        const after = await call(path, b.token);
+        assert.deepEqual(after.delays, before);
+        assert.deepEqual(after.delayDocuments, []);
+        assert.notEqual(
+          before[0].scheduled_finish,
+          after.dates.find((d: { code: string }) => d.code === "BASE")
+            .earlyFinish,
+        );
+        assert.equal(
+          (await call(base + "/export", a.token)).schedule_delay_revisions
+            .length,
+          2,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM schedule_delay_revisions WHERE project_id=$1", [
+            p,
+          ]),
         );
       },
     );

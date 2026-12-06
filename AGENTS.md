@@ -279,3 +279,7 @@ Project managers can model changes to the earliest start and duration of multipl
 ### Migration 034 · Scheduled field progress
 
 The schedule now shows the latest approved work date, quantities, source reports and photographs for each linked task, with activity dates from a selected approved baseline. Edge and integration tests verified cutoff filtering, corrections and access scopes. Continue with observed delays against approved schedules. [Test evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 035 · Delay register
+
+The Schedule screen preserves dated delay observations, reported cause, follow-up owner, status, and an exact project document revision. A saved observation retains its activity revision, approved baseline and forecast at entry. The database suite and Edge verified revisions and original evidence. The next planning task uses recorded delays and saved scenarios to develop a reviewed recovery plan. [Test evidence](docs/TEST_EVIDENCE.md)

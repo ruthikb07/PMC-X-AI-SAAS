@@ -1541,6 +1541,60 @@ try {
     await page
       .getByRole("heading", { name: "Retention milestone record" })
       .waitFor();
+    await button("Schedule").click();
+    await page.getByText("Delay register (0)", { exact: true }).click();
+    await fill("Delay reference", "DLY-01");
+    await choose("Delay baseline", "V1 · Pier sequence");
+    await choose("Delayed activity", "POUR · Place concrete");
+    await fill("Delay started", "2026-11-16");
+    await fill("Observed through", "2026-11-17");
+    await fill("Reported cause", "Access road flooded");
+    await fill("Responsible for follow-up", "Site logistics");
+    await choose("Delay evidence", "Retention milestone record · R1");
+    await fill("Reason for this record", "Daily site meeting");
+    await button("Save delay revision").click();
+    await page.getByText("Saved DLY-01 revision 1.", { exact: true }).waitFor();
+    await choose("Record to edit", "DLY-01");
+    await choose("Delay status", "Ended");
+    await fill("Observed through", "2026-11-18");
+    await fill("Reason for this record", "Access restored");
+    await button("Save delay revision").click();
+    await page.getByText("Saved DLY-01 revision 2.", { exact: true }).waitFor();
+    await page.reload();
+    await button("Schedule").click();
+    await page.getByText("Delay register (1)", { exact: true }).click();
+    const recordedDelay = page.getByRole("article", { name: "DLY-01" });
+    await recordedDelay
+      .getByText("2026-11-16 to 2026-11-18 · 3 observed calendar days", {
+        exact: true,
+      })
+      .waitFor();
+    await recordedDelay
+      .getByText(
+        "Scheduled finish at entry · 2027-03-18 · +2 calendar days against baseline",
+        { exact: false },
+      )
+      .first()
+      .waitFor();
+    const delayFile = await recordedDelay
+      .getByRole("link", { name: "Retention milestone record · R1" })
+      .first()
+      .getAttribute("href");
+    assert.deepEqual(
+      await (await page.request.get(origin + delayFile)).body(),
+      Buffer.from(imageFixture("png", 64), "base64"),
+    );
+    await recordedDelay
+      .getByText("R1 · ongoing · POUR", { exact: true })
+      .click();
+    await recordedDelay
+      .getByText("2026-11-16 to 2026-11-17 · 2 observed calendar days", {
+        exact: true,
+      })
+      .waitFor();
+    await recordedDelay.screenshot({
+      path: "docs/design/web-schedule-delay.png",
+    });
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })

@@ -100,8 +100,152 @@ async function lockNetwork(db: PoolClient, p: string) {
     [p],
   );
 }
+const delayReport = z
+  .strictObject({
+    operation: z.uuid(),
+    reference: code,
+    expectedRevision: update.shape.expectedRevision,
+    baseline: baselineDecision.shape.version,
+    activity: code,
+    networkHash: baselineRequest.shape.networkHash,
+    started: update.shape.earliestStart,
+    observedThrough: update.shape.earliestStart,
+    status: z.enum(["ongoing", "ended"]),
+    cause: update.shape.reason,
+    followUpOwner: update.shape.name,
+    document: z.uuid(),
+    documentRevision: baselineDecision.shape.version,
+    reason: update.shape.reason,
+  })
+  .refine(
+    (v) => v.observedThrough >= v.started,
+    "Observation cannot precede the start.",
+  );
 @Controller("v1/projects/:p/activity-network")
 export class ActivityNetworkController {
+  @Post("delays")
+  async recordDelay(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req),
+      { operation, ...v } = delayReport.parse(raw);
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify(v))
+      .digest("hex");
+    return transaction(async (db) => {
+      const access = await projectAccess(db, p, user.id, true);
+      await lockNetwork(db, p);
+      const retry = (
+        await db.query(
+          "SELECT reference,revision,fingerprint FROM schedule_delay_revisions WHERE project_id=$1 AND actor=$2 AND operation=$3",
+          [p, user.id, operation],
+        )
+      ).rows[0];
+      if (retry) {
+        if (retry.fingerprint !== fingerprint)
+          throw new ConflictException(
+            "Delay retry differs from the original request.",
+          );
+        return { reference: retry.reference, revision: retry.revision };
+      }
+      const last = (
+        await db.query(
+          "SELECT revision,baseline,activity FROM schedule_delay_revisions WHERE project_id=$1 AND reference=$2 ORDER BY revision DESC LIMIT 1",
+          [p, v.reference],
+        )
+      ).rows[0];
+      if ((last?.revision ?? 0) !== v.expectedRevision)
+        throw new ConflictException(
+          "Delay record changed. Refresh before revising it.",
+        );
+      if (
+        last &&
+        (last.baseline !== v.baseline || last.activity !== v.activity)
+      )
+        throw new BadRequestException(
+          "Keep the original activity and baseline when revising a delay.",
+        );
+      const graph = await snapshot(db, p);
+      if (graph.networkHash !== v.networkHash)
+        throw new ConflictException(
+          "Schedule changed. Refresh before recording a delay.",
+        );
+      const activity = graph.activities.find((a) => a.code === v.activity);
+      const dates = graph.dates.find((a) => a.code === v.activity);
+      if (!activity || !dates)
+        throw new BadRequestException("Choose a current project activity.");
+      const calendar = graph.calendars.find(
+        (c) =>
+          c.code === activity.calendar_code &&
+          c.revision === activity.calendar_revision,
+      );
+      if (v.observedThrough > calendar.local_today)
+        throw new BadRequestException(
+          "Observed dates cannot be in the future.",
+        );
+      const baseline = (
+        await db.query(
+          `SELECT a->>'earlyFinish' AS finish FROM schedule_baselines b JOIN schedule_baseline_reviews r USING(project_id,version)
+        CROSS JOIN LATERAL jsonb_array_elements(b.activities) a WHERE b.project_id=$1 AND b.version=$2 AND r.decision='approved' AND a->>'code'=$3`,
+          [p, v.baseline, v.activity],
+        )
+      ).rows[0];
+      if (!baseline)
+        throw new BadRequestException(
+          "Choose an activity included in an approved project baseline.",
+        );
+      const evidence = await db.query(
+        `SELECT 1 FROM document_revisions r JOIN documents d ON d.id=r.document_id
+        WHERE r.project_id=$1 AND d.audience='project' AND r.document_id=$2 AND r.revision=$3`,
+        [p, v.document, v.documentRevision],
+      );
+      if (!evidence.rowCount)
+        throw new BadRequestException(
+          "Choose an issued project document revision.",
+        );
+      const revision = v.expectedRevision + 1;
+      await db.query(
+        `INSERT INTO schedule_delay_revisions(project_id,reference,revision,baseline,activity,activity_revision,network_hash,baseline_finish,scheduled_finish,
+        started,observed_through,status,cause,follow_up_owner,document_id,document_revision,reason,actor,operation,fingerprint)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
+        [
+          p,
+          v.reference,
+          revision,
+          v.baseline,
+          v.activity,
+          activity.revision,
+          v.networkHash,
+          baseline.finish,
+          dates.earlyFinish,
+          v.started,
+          v.observedThrough,
+          v.status,
+          v.cause,
+          v.followUpOwner,
+          v.document,
+          v.documentRevision,
+          v.reason,
+          user.id,
+          operation,
+          fingerprint,
+        ],
+      );
+      await audit(
+        db,
+        access.company_id,
+        p,
+        user.id,
+        "planning.delay.recorded",
+        operation,
+        revision,
+        { reference: v.reference, activity: v.activity },
+      );
+      return { reference: v.reference, revision };
+    });
+  }
   @Get("field-progress")
   async fieldProgress(
     @Req() req: IncomingMessage,
@@ -502,6 +646,26 @@ export class ActivityNetworkController {
           : [];
       return {
         ...graph,
+        delays: (
+          await db.query(
+            `SELECT s.reference,s.revision,s.baseline,s.activity,s.activity_revision,s.baseline_finish::text,s.scheduled_finish::text,
+          s.scheduled_finish-s.baseline_finish AS finish_variance,s.started::text,s.observed_through::text,s.observed_through-s.started+1 AS observed_days,
+          s.status,s.cause,s.follow_up_owner,s.document_id,s.document_revision,d.name document_name,s.reason,u.name author,s.recorded_at
+          FROM schedule_delay_revisions s JOIN documents d ON d.id=s.document_id AND d.audience='project' JOIN "user" u ON u.id=s.actor
+          WHERE s.project_id=$1 ORDER BY s.reference,s.revision DESC`,
+            [p],
+          )
+        ).rows,
+        delayDocuments:
+          ac.role === "manager"
+            ? (
+                await db.query(
+                  `SELECT d.id,d.name,r.revision FROM documents d JOIN document_revisions r ON r.document_id=d.id
+          WHERE d.project_id=$1 AND d.audience='project' ORDER BY d.name,r.revision DESC`,
+                  [p],
+                )
+              ).rows
+            : [],
         scenarios,
         tasks,
         history,

@@ -150,3 +150,7 @@ Added deterministic working-day duration and earliest-start simulation with immu
 ### Migration 034 · Physical progress on the schedule
 
 Joined approved field quantities to scheduled tasks. Field engineers see assigned work and managers can inspect the project. The dashboard and schedule now share the correction rule. The API and Edge scenarios verified physical quantities independently of scheduled dates.
+
+### Migration 035 · Observed project delays
+
+Managers can record an interruption against an activity in an approved schedule and pin a supporting project document revision. The record tracks who will follow up, the observation dates and the status. Subsequent entries preserve each earlier report. The forecast at the time of each entry is retained for comparison. [Verification](TEST_EVIDENCE.md)

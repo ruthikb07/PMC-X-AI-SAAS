@@ -62,3 +62,5 @@ The interactive Gantt passed local browser acceptance at desktop and 390-pixel w
 Migration 033 verifies local deterministic date and duration what-if schedules for managers. Resource, procurement and financial scenarios remain open, along with native planning acceptance.
 
 Migration 034 passed local web and API checks for task-level progress, approved report evidence and comparison with schedule baseline dates. Time-phased planned quantities, native schedule screens and formal delay records remain open.
+
+The observed delay register passed local web and API acceptance. Managers record interruptions and follow-up ownership in the shared project schedule. A separate contractual review is needed to grant an extension of time or assign liability. Native planning acceptance remains open.

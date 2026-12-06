@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import ScheduleTimeline from "./schedule-timeline";
 import ScheduleProgress from "./schedule-progress";
+import ScheduleDelays, { type DelayRevision } from "./schedule-delays";
 import ScheduleScenarios from "./schedule-scenarios";
 import type {
   ActivityInput,
@@ -17,6 +18,8 @@ type Activity = ActivityInput & {
   author: string;
 };
 export type ActivityNetworkData = {
+  delays: DelayRevision[];
+  delayDocuments: { id: string; name: string; revision: number }[];
   scenarios: {
     id: string;
     name: string;
@@ -435,6 +438,7 @@ export default function ActivityNetwork({
           retry.current = { key, operation: crypto.randomUUID() };
         const saved = await request<{
           code: string;
+          reference: string;
           revision: number;
           version: number;
           decision?: string;
@@ -442,13 +446,16 @@ export default function ActivityNetwork({
           ...body,
           operation: retry.current.operation,
         });
-        notice = path
-          ? "Baseline V" +
-            saved.version +
-            " " +
-            (saved.decision ?? "submitted") +
-            "."
-          : "Saved " + saved.code + " revision " + saved.revision + ".";
+        notice =
+          path === "/delays"
+            ? "Saved " + saved.reference + " revision " + saved.revision + "."
+            : path
+              ? "Baseline V" +
+                saved.version +
+                " " +
+                (saved.decision ?? "submitted") +
+                "."
+              : "Saved " + saved.code + " revision " + saved.revision + ".";
       }
       const result = await request<Data>(url);
       if (live.current) {
@@ -521,6 +528,13 @@ export default function ActivityNetwork({
             <>
               <h3>Calculated finish · {data.finish}</h3>
               <ScheduleTimeline data={data} />
+              <ScheduleDelays
+                project={project}
+                data={data}
+                sequence={sequence}
+                busy={busy}
+                save={(v) => void load(v, "/delays")}
+              />
               <ScheduleProgress
                 project={project}
                 data={data}

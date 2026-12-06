@@ -282,3 +282,12 @@ Migration 034 adds an effective approved-report view shared by the project dashb
 
 `node --env-file=.env scripts/recovery-drill.mjs` booted a separate restore and matched 69 tables, 165 stored evidence objects, seven schedule networks and progress for 14 linked tasks.
 After restarting the emulators, `node --import tsx --test tests/firebase.test.ts` passed the authorized private-storage revision test, and the web health endpoint returned ready.
+
+### Project delay register
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 46/46. Migration 035 applied twice on a fresh database. The delay scenario covered manager writes, field read access, revoked membership, private and unavailable evidence, returned baselines, future observations, stale network hashes, duplicate submissions and competing revisions. Extending the activity changed its live forecast while both saved delay revisions retained their earlier dates. The manager export contained both revisions, and PostgreSQL rejected deletion.
+
+`node tests/web.mjs` passed against the local Firebase backend on the optimized web build. Edge recorded two days of restricted access, closed the record on day three, reloaded both revisions and compared the pinned document with the original bytes. The signed finish variance stayed at +2 days. The first run found an ambiguous accessible name on a select. Explicit names were added to the register’s selects before rerunning the full suite. Root, mobile and web TypeScript checks and the repository formatting check passed.
+
+The expanded suite passed 46/46 with the project owner and an invited manager competing for one revision and an issued document from a second tenant rejected. `node --env-file=.env scripts/recovery-drill.mjs` reproduced 70 tables, 176 stored evidence objects, 9 schedule networks and both delay revisions with their original document digests.
+After restart, `node --import tsx --test tests/firebase.test.ts` passed private document access and the web health check returned ready.
