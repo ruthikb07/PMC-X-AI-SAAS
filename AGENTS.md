@@ -222,3 +222,6 @@ Authorized staff can post partial deliveries against issued purchase orders and 
 
 ### Migration 021 · Stock dispatches
 Authorized project members can issue a warehouse lot to a work package or transfer it to another active warehouse. Both transfer legs post together. Migration, authorization, concurrency and persisted Edge tests passed. The 28-test suite and browser evidence are recorded in [test evidence](docs/TEST_EVIDENCE.md). The next task is accounting for installation and wastage against the issued material.
+
+### Migration 022 · Package consumption and wastage
+Site teams can record quantities installed and wasted against an issued batch. Every entry retains the package, issue, work date and reference. A manager may record a reasoned reversal that restores the issue balance. The 29-test suite, optimized web workflow and cold restore passed. See [evidence](docs/TEST_EVIDENCE.md). The next inventory task is returning unused package material to warehouse stock.

@@ -87,3 +87,7 @@ Edge and Android acceptance subsequently ran. Edge verified a persisted partial 
 ### Migration 021 · Warehouse issues and transfers
 
 Added an immutable stock dispatch register, paired lot movements for transfers, work-package issues, audit and project export. The server uses PostgreSQL fixed-precision quantities and the same project transaction lock as receiving. A transfer debits and credits the same batch. Issues reduce on-hand stock and retain the receiving package. The initial migration run exposed PostgreSQL widening a negative decimal expression. Explicitly casting the debit to the original view column precision fixed the migration. All 21 migrations then ran twice against a fresh test database.
+
+### Migration 022 · Package consumption and wastage
+
+Project members recorded installed and wasted quantities against a specific issue. Managers can reverse a mistaken entry before recording a replacement. The database caps concurrent entries at the available amount and requires a reason for waste. The browser and integration runs checked corrected quantities, original history and unchanged warehouse stock. A cold restore matched the persisted balances.

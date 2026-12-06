@@ -135,3 +135,9 @@ Delivery note references are unique per order after trimming and case folding. R
 ## Stock issues and transfers
 
 Authenticated project members can read and post `/v1/projects/:p/stock-dispatches`. GET returns current stores, work packages, material lots and the posting history. POST accepts an operation UUID, kind, material UUID, batch, positive decimal quantity (up to three places), reference and source warehouse code/revision. An issue requires a project package UUID. A transfer requires a different destination warehouse code/revision. An exact retry returns the original movement. A stale warehouse, insufficient balance or changed retry returns 409. Stock history uses server posting time. A transfer posts both warehouse legs atomically. An issue records release to a work package; installation and wastage are tracked separately.
+
+## Work-package material use
+
+A project member can GET or POST `/v1/projects/:p/material-use`. GET lists source issues with their warehouse lot, material unit, package, original issued quantity, installed quantity, wastage and remaining quantity. Each entry retains its recorder, date and any manager reversal. POST accepts an operation UUID, issue UUID, UTC work date, unique reference within the issue, installed and wasted decimal quantities (up to three places), work particulars and a reason for positive wastage. Both quantities count against the same available issue. The work date must fall between issue and today. A matching retry returns the existing ID.
+
+A project manager can POST `/v1/projects/:p/material-use/:id/reverse` with a reason. The original entry remains readable and the previously allocated quantity becomes available on that issue. Record a corrected entry with a new reference. Recording and reversing use affect the material held by the package. Warehouse stock changed when the material was issued.

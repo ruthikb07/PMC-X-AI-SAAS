@@ -150,6 +150,8 @@ export class TransferController {
         "goods_receipts",
         "goods_receipt_lines",
         "stock_dispatches",
+        "package_material_use",
+        "material_use_reversals",
         "purchase_orders",
         "purchase_order_decisions",
         "purchase_approval_limits",

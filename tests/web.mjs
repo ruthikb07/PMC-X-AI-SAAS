@@ -797,6 +797,54 @@ try {
       path: "docs/design/web-stock-dispatches.png",
       fullPage: true,
     });
+    const issueLabel = "#2 · Issue slip I-09 · Substructure · CEM-53 · LOT-01";
+    async function recordUse(reference, installed, wasted) {
+      await choose("Package issue", issueLabel);
+      await fill("Site record reference", reference);
+      await fill("Installed quantity", installed);
+      await fill("Wasted quantity", wasted);
+      await fill("Work performed", "Podium column bases");
+      await fill("Reason for wastage", "Spillage during mixing");
+      await button("Record material use").click();
+      await page
+        .getByRole("heading", { name: reference, exact: true })
+        .waitFor();
+    }
+    await recordUse("SITE-34", "0.500", "0.025");
+    await page.getByText("Reverse entry SITE-34", { exact: true }).click();
+    await fill("Reason for reversal", "Incorrect installation quantity");
+    await button("Post reversal").click();
+    await page
+      .getByText("Reversal recorded and issue balance restored.", {
+        exact: true,
+      })
+      .waitFor();
+    await recordUse("SITE-34-R1", "0.475", "0.025");
+    await page.reload();
+    await button("Stock").click();
+    const quantities = page.getByRole("table", {
+      name: "Work-package quantities",
+    });
+    for (const expected of ["0.625 bag", "0.475 bag", "0.025 bag", "0.125 bag"])
+      await quantities
+        .getByRole("cell", { name: expected, exact: true })
+        .waitFor();
+    await page
+      .getByText(/Reversed · Incorrect installation quantity/)
+      .waitFor();
+    await page
+      .getByRole("heading", { name: "SITE-34-R1", exact: true })
+      .waitFor();
+    await page
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", {
+          name: "Work-package material use",
+          exact: true,
+        }),
+      })
+      .last()
+      .screenshot({ path: "docs/design/web-material-use.png" });
     await reviewer
       .getByRole("button", { name: "Contractor bills", exact: true })
       .click();

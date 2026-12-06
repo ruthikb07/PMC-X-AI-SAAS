@@ -126,6 +126,13 @@ async function snapshot(connection, files) {
           FROM warehouse_stock ORDER BY project_id,warehouse_code,material_id,batch`)
         ).rows
       : [];
+    const issuedMaterial = digests.package_material_use
+      ? (
+          await pool.query(`SELECT project_id,issue_id,package_id,material_id,batch,
+            issued::text,installed::text,wasted::text,remaining::text
+            FROM package_issue_balances ORDER BY project_id,issue_id`)
+        ).rows
+      : [];
     return {
       dir,
       digests,
@@ -135,6 +142,7 @@ async function snapshot(connection, files) {
       commitments,
       deliveries,
       balances,
+      issuedMaterial,
     };
   } finally {
     await pool.end();
@@ -174,6 +182,7 @@ try {
   assert.deepEqual(after.commitments, before.commitments);
   assert.deepEqual(after.deliveries, before.deliveries);
   assert.deepEqual(after.balances, before.balances);
+  assert.deepEqual(after.issuedMaterial, before.issuedMaterial);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -183,6 +192,9 @@ try {
       projectCurrencyCommitments: after.commitments.length,
       verifiedDeliveryLines: after.deliveries.length,
       verifiedStockLots: after.balances.length,
+      verifiedPackageIssues: after.issuedMaterial.length,
+      materialUseEntries: after.digests.package_material_use?.count ?? 0,
+      materialUseReversals: after.digests.material_use_reversals?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,

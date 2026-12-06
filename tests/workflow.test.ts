@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "21",
+          "22",
         );
       },
     );
@@ -1229,7 +1229,7 @@ test(
             );
             await receiptTests.test(
               "lot transfers conserve stock and competing package issues cannot overdraw it",
-              async () => {
+              async (dispatchTests) => {
                 const moves = site + "/stock-dispatches";
                 const register = await call(moves, c.token);
                 const transfer = {
@@ -1330,10 +1330,149 @@ test(
                 await assert.rejects(
                   db.query("DELETE FROM stock_dispatches WHERE id=$1", [m.id]),
                 );
+                await dispatchTests.test(
+                  "package use conserves issued stock and authorized reversals retain batch history",
+                  async () => {
+                    const use = site + "/material-use";
+                    const initial = await call(use, c.token);
+                    assert.equal(initial.issues.length, 1);
+                    const issue = initial.issues[0];
+                    assert.equal(issue.remaining, "0.750");
+                    assert.equal(issue.batch, "B");
+                    const entry = {
+                      operation: randomUUID(),
+                      issue: issue.issue_id,
+                      workDate: issue.issued_on,
+                      reference: "SL-3",
+                      particulars: "Placed in north wall",
+                      installed: "0.300",
+                      wasted: "0.050",
+                      wasteReason: "Chipped units",
+                    };
+                    await call(
+                      use,
+                      c.token,
+                      { ...entry, wasteReason: " " },
+                      400,
+                    );
+                    await call(
+                      use,
+                      c.token,
+                      { ...entry, installed: "0", wasted: "0" },
+                      400,
+                    );
+                    await call(use, c.token, { ...entry, issue: m.id }, 409);
+                    await call(
+                      use,
+                      c.token,
+                      { ...entry, workDate: "2000-01-01" },
+                      409,
+                    );
+                    await call(
+                      use,
+                      c.token,
+                      { ...entry, workDate: "2099-12-31" },
+                      409,
+                    );
+                    await call(
+                      use,
+                      c.token,
+                      { ...entry, installed: "0.701" },
+                      409,
+                    );
+                    const [first, retry] = await Promise.all([
+                      call(use, c.token, entry),
+                      call(use, c.token, entry),
+                    ]);
+                    assert.deepEqual(retry, first);
+                    await call(
+                      use,
+                      c.token,
+                      { ...entry, wasted: "0.001" },
+                      409,
+                    );
+                    await call(
+                      use,
+                      b.token,
+                      {
+                        ...entry,
+                        operation: randomUUID(),
+                        reference: " sl-3 ",
+                      },
+                      409,
+                    );
+                    const race = await Promise.all(
+                      [1, 2].map((n) =>
+                        fetch(env.WEB_ORIGIN + use, {
+                          method: "POST",
+                          headers: {
+                            Origin: env.WEB_ORIGIN,
+                            Authorization: "Bearer " + c.token,
+                            "Content-Type": "application/json",
+                          },
+                          body: JSON.stringify({
+                            ...entry,
+                            operation: randomUUID(),
+                            reference: "Site " + n,
+                            installed: "0.400",
+                            wasted: "0",
+                            wasteReason: "",
+                          }),
+                        }),
+                      ),
+                    );
+                    assert.deepEqual(
+                      race.map((r) => r.status).sort(),
+                      [201, 409],
+                    );
+                    assert.equal(
+                      (await call(use, a.token)).issues[0].remaining,
+                      "0.000",
+                    );
+                    const reverse = use + "/" + first.id + "/reverse",
+                      reason = { reason: "Wrong work area" };
+                    await call(reverse, c.token, reason, 403);
+                    assert.deepEqual(
+                      await call(reverse, a.token, reason),
+                      await call(reverse, a.token, reason),
+                    );
+                    await call(reverse, a.token, { reason: "Changed" }, 409);
+                    const ledger = await call(use, c.token);
+                    assert.deepEqual(
+                      [
+                        ledger.issues[0].installed,
+                        ledger.issues[0].wasted,
+                        ledger.issues[0].remaining,
+                      ],
+                      ["0.400", "0.000", "0.350"],
+                    );
+                    assert.equal(ledger.entries.length, 2);
+                    assert.equal(
+                      ledger.entries.find(
+                        (v: { id: string }) => v.id === first.id,
+                      ).reversal_reason,
+                      reason.reason,
+                    );
+                    assert.deepEqual(
+                      (await call(moves, c.token)).lots,
+                      history.lots,
+                    );
+                    const exported = await call(site + "/export", a.token);
+                    assert.equal(exported.package_material_use.length, 2);
+                    assert.equal(exported.material_use_reversals.length, 1);
+                    await assert.rejects(
+                      db.query(
+                        "UPDATE package_material_use SET installed=0 WHERE id=$1",
+                        [first.id],
+                      ),
+                    );
+                  },
+                );
               },
             );
             await call(site + "/members/" + c.id + "/revoke", a.token, {});
             await call(site + "/stock-dispatches", c.token, undefined, 404);
+            await call(site + "/material-use", c.token, undefined, 404);
             await call(path, c.token, undefined, 404);
           },
         );

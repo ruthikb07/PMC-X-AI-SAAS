@@ -1,13 +1,13 @@
 {
   "currentPhase": "5 · Procurement and inventory",
-  "currentTask": "Record installed and wasted quantities against a specific work-package issue. Preserve batch provenance and unaccounted quantities, with concurrency, authorization, audit and browser verification.",
+  "currentTask": "Return unused work-package material to an active warehouse. Verify the original lot and issue, exact package and warehouse balances, concurrent use versus return, audit and persisted browser readback.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "28 integration and outbox tests passed. Full Edge regression issued stock and transferred a lot, with exact resulting balances confirmed after reload. Android offline receiving and private Firebase Storage were verified in the preceding checkpoint.",
+  "lastSuccessfulTestExecution": "29 integration and outbox tests passed. Edge verified recording, reversal, replacement and package balances after reload. Restoration verified material-use history and effective issue balances.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001-021 applied locally and twice in a fresh integration database. Last cold restoration at 020 verified 52 tables, 65 evidence files, four purchase-order lines and two lot balances.",
-  "web": "Optimized Next build and full Edge regression passed, including partial receipt, warehouse transfer, release to a work package, stock and reload.",
+  "migrationStatus": "001-022 applied locally and twice in a fresh database. Cold restoration matched all 55 tables, 77 referenced evidence objects, seven warehouse lots, two work-package issues, two material-use entries and one reversal.",
+  "web": "Optimized Next build and full Edge workflow passed, including material use and manager reversal with persisted batch and package quantities.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server.",
   "ios": "Current Hermes bundle exported. iPhone and iPad native build and runtime externally blocked.",
   "coverage": {
@@ -52,7 +52,9 @@
       "G04",
       "G03",
       "G05",
-      "G06"
+      "G06",
+      "G07",
+      "G08"
     ],
     "In progress": [
       "A02",
@@ -153,7 +155,9 @@
     "G04": "docs/TEST_EVIDENCE.md",
     "G10": "docs/TEST_EVIDENCE.md",
     "G05": "docs/TEST_EVIDENCE.md",
-    "G06": "docs/TEST_EVIDENCE.md"
+    "G06": "docs/TEST_EVIDENCE.md",
+    "G07": "docs/TEST_EVIDENCE.md",
+    "G08": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -262,9 +266,14 @@
       "action": "Issue stock to a project work package and transfer a lot between warehouses. Verify available quantities, paired movements, project authorization, audit and safe concurrent retries."
     },
     {
-      "status": "actionable",
+      "status": "verified",
       "action": "Record installed and wasted quantities against a specific work-package issue. Preserve batch provenance and unaccounted quantities, with concurrency, authorization, audit and browser verification.",
       "id": "package-material-use"
+    },
+    {
+      "action": "Return unused work-package material to an active warehouse. Verify the original lot and issue, exact package and warehouse balances, concurrent use versus return, audit and persisted browser readback.",
+      "status": "actionable",
+      "id": "unused-material-returns"
     }
   ],
   "completedRequirements": [
@@ -293,6 +302,8 @@
     "G04",
     "G05",
     "G06",
+    "G07",
+    "G08",
     "H01",
     "H03",
     "H04",
@@ -366,8 +377,6 @@
     "F06",
     "F08",
     "F09",
-    "G07",
-    "G08",
     "G09",
     "G10",
     "G11",
@@ -479,7 +488,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "50917b5c8feaff7f8b71cb9e1bdb29951eef9471"
+    "parentAtRender": "3f495300198b4ca67222765038440eeb3f443ee4"
   },
-  "nextExecutableAction": "Record installed and wasted quantities against a specific work-package issue. Preserve batch provenance and unaccounted quantities, with concurrency, authorization, audit and browser verification."
+  "nextExecutableAction": "Return unused work-package material to an active warehouse. Verify the original lot and issue, exact package and warehouse balances, concurrent use versus return, audit and persisted browser readback."
 }
