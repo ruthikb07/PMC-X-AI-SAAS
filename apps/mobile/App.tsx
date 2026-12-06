@@ -26,6 +26,7 @@ import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
 import Materials from "./Materials";
 import Receiving from "./Receiving";
+import BatchHistory from "./BatchHistory";
 import Requisitions from "./Requisitions";
 type Page =
   | "Today"
@@ -36,7 +37,8 @@ type Page =
   | "Measurements"
   | "Materials"
   | "Requisitions"
-  | "Receiving";
+  | "Receiving"
+  | "Batch history";
 const today = () => {
   const d = new Date();
   return [
@@ -531,6 +533,11 @@ function FieldApp() {
                 {overview && (
                   <Btn onPress={() => setPage("Receiving")}>Open receiving</Btn>
                 )}
+                {overview && (
+                  <Btn onPress={() => setPage("Batch history")}>
+                    Open batch history
+                  </Btn>
+                )}
                 <Text style={s.sub}>Synchronization</Text>
                 {overview && (
                   <Btn onPress={() => setPage("Requisitions")}>
@@ -613,6 +620,14 @@ function FieldApp() {
                 key={session.owner + project.id}
                 session={session}
                 project={project.id}
+              />
+            )}
+            {page === "Batch history" && project && overview && (
+              <BatchHistory
+                key={session.owner + project.id}
+                session={session}
+                project={project.id}
+                onDenied={() => clear(session)}
               />
             )}
             {page === "Receiving" && project && overview && (

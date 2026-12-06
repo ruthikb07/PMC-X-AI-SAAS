@@ -60,3 +60,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Physical count and review](web-stock-count.png) shows the original book quantity, observed quantity, approved shortage, counter and independent reviewer after reload.
 
 [Material batch history](web-batch-history.png) shows source documents, the original supplier, transfers, field use, returned material and the reviewed count alongside current custody balances.
+
+[Field batch lookup on Android](android-batch-history.png) shows the signed-in engineer's warehouse balance, supplier, delivery note, purchase order and damaged quantity on the emulator.

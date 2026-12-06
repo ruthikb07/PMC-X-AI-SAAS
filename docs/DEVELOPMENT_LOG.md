@@ -103,3 +103,6 @@ Count sheets preserve the original book balance, observed quantity, movement cou
 ### Migration 025 · Batch history
 
 The batch register lists material and batch pairs from receipts, dispatches and counts, including rejected-only and previously unrecorded lots. A read-only SQL view links source events to the original procurement and work-package records. The project API returns authorized balances and a chronological history with stable pagination and recorded actors. Empty batch identifiers remain visible as untagged stock.
+
+### Android batch lookup
+Added searchable live batch history to the field app with balances, custody, source references and paginated events. Returning the app to the foreground rechecks access. Revoking the test engineer while the trace was open removed access on refresh. No device database migration was required.

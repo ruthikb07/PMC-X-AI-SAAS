@@ -234,3 +234,6 @@ Project members can submit a physical count of an existing or newly discovered l
 
 ### Migration 025 · Material batch traceability
 The Stock screen can trace a material and batch across receipt, transfer, issue, installation, wastage, correction, return and stock review. Members can see the original PO reference and supplier together with current warehouse and work-package balances. All 32 database and outbox tests and the full Edge regression passed. Next is native field lookup with Android runtime evidence. [Test evidence](docs/TEST_EVIDENCE.md)
+
+### Native field batch lookup
+Android API 36 verified searchable material batches, stock balances, original receipt and supplier, and revocation followed by signed-out relaunch. Web and mobile use the same trace contract. Both Hermes exports passed. Warehouse reorder levels and alerts are next. [Native evidence](docs/TEST_EVIDENCE.md)

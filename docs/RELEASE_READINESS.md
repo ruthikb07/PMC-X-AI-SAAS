@@ -41,3 +41,4 @@ Migration 023 verifies surplus returns through the web and API. Transfers, field
 Migration 024 verifies local web and API stock counts, independent manager review, adjustment replay and recovery. Native count entry, consolidated batch history and reorder alerts remain open.
 
 Migration 025 verifies project-scoped batch traceability on the web and API. History pages preserve event sequence and source identities. The register identifies untagged stock explicitly. Native batch lookup and warehouse reorder alerts are queued.
+Android emulator acceptance now covers live native batch lookup and revocation. Physical Android and native iPhone/iPad acceptance remain open.
