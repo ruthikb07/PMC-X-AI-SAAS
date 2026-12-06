@@ -194,3 +194,7 @@ Managers can open Productivity, choose a work date and expand Calculation eviden
 ### Migration 044 · Quality inspections
 
 Project managers issue numbered checklist revisions. An observer records one result per item, identifies a work package and area, and attaches an original photograph. A different manager reviews the evidence and returns failed items for follow-up. A reinspection keeps the original scope and checklist, even when a newer checklist has been issued. The register and project export preserve both observations and both review decisions.
+
+### Native field inspection entry
+
+The mobile application uses the shared inspection contract and retains the issued checklist labels with each encrypted local draft. Delivery sends only the original answers, issue number, work scope, photograph and stable operation identifier. A returned observation opens its original scope even if the current issue has changed. Android and iOS Hermes exports and the 57-test PostgreSQL, scheduling and outbox regression passed. Native runtime evidence is recorded separately in the acceptance log.

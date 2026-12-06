@@ -323,3 +323,7 @@ Project managers can compare approved quantities and attributed worker time by t
 ### Migration 044 · Field quality observations
 
 The Inspections page now connects an issued checklist revision to site findings, a work package and private photographic evidence. A separate human reviewer returns failures for follow-up. Original observations and reasoned decisions survive checklist revisions. The next field workflow brings the checklist, camera, encrypted draft and safe retry to the native client. [Inspection evidence](docs/TEST_EVIDENCE.md).
+
+### Native quality inspections
+
+Android API 36 verified camera evidence, encrypted draft recovery while disconnected, single delivery on retry, a stale checklist conflict, returned-work reinspection and independent review on-device. The iOS bundle passed. The next quality workflow is material samples and test reports linked to received batches. [Acceptance evidence](docs/TEST_EVIDENCE.md).

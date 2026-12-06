@@ -401,3 +401,13 @@ An engineer from the same project could neither see nor retrieve another enginee
 `node --env-file=.env scripts/recovery-drill.mjs` compared 84 tables and 252 private evidence objects in a separately booted database. Both inspection records retained their observer, package reference, original checklist, items, outcomes, notes, photo digest, independent reviewer, decision and follow-up links.
 
 After the local services restarted, the web health check returned HTTP 200 and ready. The Firebase Functions and private Storage test passed 1/1.
+
+### Native inspection contract and offline queue
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 57/57. The new test preserved issued labels and the sealed observation body across SQLite queueing, projected the exact server payload without device-only fields, rejected missing observations, and distinguished a stale first inspection from a valid reinspection against its original revision. All three TypeScript checks passed. `pnpm audit --prod` reported no known vulnerabilities for the current dependency set.
+
+`python tests/android_inspections.py` passed on the API 36 x86_64 emulator with the development APK and Metro. The test used the system camera, checked that the picker left no new camera file in its cache, force-stopped the app and removed its API route. The engineer recovered the encrypted draft offline. No inspection existed on the server before reconnection. Retrying synchronized exactly one observation, and the authenticated photo bytes matched the stored digest.
+
+An independent manager in Edge returned the failed check. The device retained a separate stale checklist submission as a conflict and displayed its original answers alongside revision two. The engineer discarded only that conflict after confirmation, then reinspected the returned work using revision one. A separately signed-in manager opened the photograph and recorded the review on Android. The field engineer saw the recorded decision after signing back in. Exactly two observations remained. Revoking project membership cleared the device and the app relaunched signed out. [Android inspection review](design/android-quality-inspection.png).
+
+`expo export --platform ios --platform android --max-workers 2` produced separate Hermes bundles. iPhone, iPad and physical Android runtime checks remain open.

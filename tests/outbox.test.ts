@@ -5,6 +5,102 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as sql from "../packages/sync/outbox.ts";
+import {
+  newObservation,
+  inspectionPayload,
+  staleObservation,
+} from "../apps/mobile/inspection-draft.ts";
+import type {
+  InspectionRecord,
+  InspectionRegister,
+} from "../packages/contracts/inspections.ts";
+import { randomUUID } from "node:crypto";
+import { imageFixture } from "./image.mjs";
+
+test("native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const t = {
+      code: "EDGE",
+      name: "Edge checklist",
+      revision: 1,
+      items: ["Edge finish"],
+    };
+    const d = newObservation(t, randomUUID(), "2026-11-20");
+    d.package = randomUUID();
+    d.area = "Pier 4";
+    d.photo = imageFixture("png", 117);
+    assert.throws(() => inspectionPayload(d));
+    d.answers = [{ outcome: "fail", note: "" }];
+    assert.throws(() => inspectionPayload(d));
+    d.answers = [{ outcome: "fail", note: "Spall" }];
+    const key = "inspection:" + d.operation;
+    db.prepare(sql.saveDraft).run("field", "site", key, JSON.stringify(d));
+    db.prepare(sql.changeState).run(
+      "queued",
+      "",
+      "field",
+      "site",
+      key,
+      "draft",
+    );
+    db.prepare(sql.saveDraft).run("field", "site", key, "changed");
+    const persisted = JSON.parse(
+      String(db.prepare(sql.listDrafts).get("field")?.body),
+    );
+    assert.deepEqual(inspectionPayload(persisted), {
+      operation: d.operation,
+      code: t.code,
+      templateRevision: 1,
+      package: d.package,
+      day: d.day,
+      area: d.area,
+      answers: d.answers,
+      photo: d.photo,
+      previous: null,
+    });
+    const r: InspectionRegister = {
+      templates: [{ ...t, revision: 2, items: ["Edge finish", "Joint mark"] }],
+      records: [],
+      packages: [],
+      manager: false,
+    };
+    assert.equal(staleObservation(d, r), true);
+    const source: InspectionRecord = {
+      id: randomUUID(),
+      code: t.code,
+      name: t.name,
+      items: t.items,
+      template_revision: 1,
+      package_id: d.package,
+      work_package: "Concrete",
+      area: d.area,
+      work_date: d.day,
+      outcomes: ["fail"],
+      notes: ["Spall"],
+      author: "Observer",
+      own: true,
+      photo_hash: "",
+      follow_up: null,
+      previous_id: null,
+      decision: "returned",
+      reason: "Repair",
+      reviewer: "Manager",
+    };
+    r.records.push(source);
+    const follow = newObservation(t, randomUUID(), "2026-11-21", source);
+    assert.deepEqual(
+      [follow.area, follow.package, follow.photo, follow.answers[0].outcome],
+      [d.area, d.package, "", ""],
+    );
+    assert.equal(staleObservation(follow, r), false);
+    source.follow_up = randomUUID();
+    assert.equal(staleObservation(follow, r), true);
+  } finally {
+    db.close();
+  }
+});
 test("on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed", async () => {
   const dir = await mkdtemp(join(tmpdir(), "construction-os-outbox-"));
   const file = join(dir, "test.db");

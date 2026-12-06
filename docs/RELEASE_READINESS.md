@@ -84,3 +84,5 @@ Equipment rental agreements passed manager-only local API, office web and recove
 Task-level workforce productivity passed the local office web and API checks for approved output, corrected worker time, historical reservations, unknown attribution and project access. Its scope is operational reporting for project managers. Native inspection acceptance and the broader quality and safety workflows remain open.
 
 The local web inspection workflow requires an independent project manager and retains returned failures, checklist revisions and photographic evidence. Reviewed observations do not grant safety permits or issue engineering certificates. Native offline inspection entry, broader QA/QC workflows and external release gates remain open.
+
+Offline field inspections and independent native manager review passed on the API 36 x86_64 Android emulator with the development APK and Metro. The shared iOS bundle passed. Physical Android, standalone offline cold launch, and native iPhone/iPad acceptance remain release gates.

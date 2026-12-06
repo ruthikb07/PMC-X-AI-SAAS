@@ -1,15 +1,15 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Implement native field inspection entry against issued checklist revisions, including camera evidence, encrypted offline drafts, safe queue retries, stale checklist handling and returned-work reinspection. Verify Android force-stop and replay, independent office review and iOS bundling. Native iPhone and iPad runtime acceptance still requires macOS/Xcode.",
+  "currentTask": "Implement batch-linked material sampling, laboratory results with measured units and original report evidence, and independent review of the result. Preserve failed findings, retries and traceability to receipt and material revision. Verify local database, web and recovery behavior.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "56/56 database, API, scheduling and outbox tests. Full Edge workflow reproduced a two-account inspection return and reinspection across a checklist revision. The cold restore preserved the linked observation history.",
+  "lastSuccessfulTestExecution": "57/57 database, API, scheduling and outbox tests. Android API 36 passed the offline inspection and camera scenario, independent Edge return, on-device review and revocation.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001–044 applied locally and twice to a disposable database. Cold restore matched 84 tables, 252 evidence objects and the two inspection records with both independent decisions.",
   "web": "Optimized Edge acceptance passed versioned inspection checklists, field photo submission, independent return, reinspection and readback of the original findings, both photos and the later review.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation.",
-  "ios": "iOS Hermes bundle passed with offline attendance and conflict review. Native iPhone and iPad verification requires an authorized macOS/Xcode runner.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup.",
+  "ios": "Hermes export passed with native inspection and reinspection screens, camera evidence, offline queueing and manager review. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
   "coverage": {
     "Verified": [
       "A01",
@@ -216,7 +216,8 @@
     "I07": "docs/TEST_EVIDENCE.md",
     "I06": "docs/TEST_EVIDENCE.md",
     "I03": "docs/TEST_EVIDENCE.md",
-    "K01": "docs/TEST_EVIDENCE.md"
+    "K01": "docs/TEST_EVIDENCE.md",
+    "Q12": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -461,8 +462,13 @@
     },
     {
       "id": "native-quality-inspections",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement native field inspection entry against issued checklist revisions, including camera evidence, encrypted offline drafts, safe queue retries, stale checklist handling and returned-work reinspection. Verify Android force-stop and replay, independent office review and iOS bundling. Native iPhone and iPad runtime acceptance still requires macOS/Xcode."
+    },
+    {
+      "id": "material-test-register",
+      "status": "actionable",
+      "action": "Implement batch-linked material sampling, laboratory results with measured units and original report evidence, and independent review of the result. Preserve failed findings, retries and traceability to receipt and material revision. Verify local database, web and recovery behavior."
     }
   ],
   "completedRequirements": [
@@ -678,7 +684,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "20996430c0798be68149421a2bbcf3b05ae1cdcc"
+    "parentAtRender": "ae553b7f7bf7dd3ac1a525c61ccfe5e4d0971bed"
   },
-  "nextExecutableAction": "Implement native field inspection entry against issued checklist revisions, including camera evidence, encrypted offline drafts, safe queue retries, stale checklist handling and returned-work reinspection. Verify Android force-stop and replay, independent office review and iOS bundling. Native iPhone and iPad runtime acceptance still requires macOS/Xcode."
+  "nextExecutableAction": "Implement batch-linked material sampling, laboratory results with measured units and original report evidence, and independent review of the result. Preserve failed findings, retries and traceability to receipt and material revision. Verify local database, web and recovery behavior."
 }

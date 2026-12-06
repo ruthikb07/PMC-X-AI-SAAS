@@ -3,6 +3,7 @@ import * as SQLite from "expo-sqlite";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import type { AttendanceDraft } from "../../packages/contracts/attendance";
+import type { InspectionDraft } from "./inspection-draft";
 import type {
   RequisitionDraft,
   ReceiptDraft,
@@ -69,7 +70,10 @@ export const measurementKey = "measurement";
 export const requisitionKey = "requisition";
 export const receiptKey = "goods-receipt";
 export const attendancePrefix = "attendance:";
+export const inspectionPrefix = "inspection:";
 export function queuedWorkflow(key: string) {
+  if (key.startsWith(inspectionPrefix))
+    return { path: "/inspections", label: "Inspection" };
   if (key.startsWith(attendancePrefix))
     return { path: "/attendance", label: "Attendance" };
   if (key === receiptKey) return { path: "/receiving", label: "Goods receipt" };
@@ -83,7 +87,30 @@ export function attendanceKey(day: string, worker: string) {
   return attendancePrefix + day + ":" + worker;
 }
 export type WorkflowDraft =
-  MeasurementDraft | RequisitionDraft | ReceiptDraft | AttendanceDraft;
+  | MeasurementDraft
+  | RequisitionDraft
+  | ReceiptDraft
+  | AttendanceDraft
+  | InspectionDraft;
+export async function discardInspection(
+  owner: string,
+  project: string,
+  operation: string,
+  state: "draft" | "conflict",
+) {
+  const result = await (
+    await db()
+  ).runAsync(
+    sql.discardReviewedEdit,
+    owner,
+    project,
+    inspectionPrefix + operation,
+    operation,
+    state,
+  );
+  if (result.changes !== 1)
+    throw Error("The local entry changed. Refresh to see its current status.");
+}
 export async function discardAttendanceEdit(
   owner: string,
   project: string,

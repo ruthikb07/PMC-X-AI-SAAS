@@ -22,8 +22,25 @@ if (-not ((adb devices) -match "^$serial\s+device$")) {
     Start-Process -FilePath (Get-Command emulator).Source -ArgumentList @('-avd',$avd,'-port',$EmulatorPort,'-gpu','software','-camera-back','virtualscene') -WindowStyle Hidden
 }
 $end = (Get-Date).AddMinutes(4)
+function Read-BootProperty {
+    $probe = [System.Diagnostics.ProcessStartInfo]::new()
+    $probe.FileName = (Get-Command adb).Source
+    $probe.Arguments = "-s $serial shell getprop sys.boot_completed"
+    $probe.UseShellExecute = $false
+    $probe.CreateNoWindow = $true
+    $probe.RedirectStandardOutput = $true
+    $probe.RedirectStandardError = $true
+    $process = [System.Diagnostics.Process]::Start($probe)
+    try {
+        if (!$process.WaitForExit(5000)) {
+            $process.Kill()
+            return ''
+        }
+        return $process.StandardOutput.ReadToEnd().Trim()
+    } finally { $process.Dispose() }
+}
 do {
-    $boot = adb -s $serial shell getprop sys.boot_completed 2>$null
+    $boot = Read-BootProperty
     if ($boot -eq '1') { break }
     Start-Sleep -Seconds 2
 } while ((Get-Date) -lt $end)

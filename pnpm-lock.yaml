@@ -101,12 +101,18 @@ importers:
       '@react-native-community/netinfo':
         specifier: 12.0.1
         version: 12.0.1(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+      base64-js:
+        specifier: 1.5.1
+        version: 1.5.1
       expo:
         specifier: 58.1.1
         version: 58.1.1(@babel/core@7.29.17)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
       expo-crypto:
         specifier: 58.0.9
         version: 58.0.9(expo@58.1.1(@babel/core@7.29.17)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3))
+      expo-file-system:
+        specifier: 58.0.16
+        version: 58.0.16(expo@58.1.1(@babel/core@7.29.17)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))
       expo-image-picker:
         specifier: 58.0.10
         version: 58.0.10(expo@58.1.1(@babel/core@7.29.17)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3))

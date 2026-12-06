@@ -25,3 +25,5 @@
 
 | B15 | The baseline comparison table forced the new Gantt view beyond a 390-pixel viewport. | Restricted the schedule grid to the available width. The full Edge workflow confirmed that the timeline fits and its baseline controls remain usable. |
 | B16 | The resource time-zone field acquired additional accessible label text from its datalist. | Added an explicit accessible name. The full Edge allocation workflow passed. |
+
+| B17 | A nonresponsive Android emulator could leave the local launcher waiting inside one ADB command past its four-minute boot deadline. | Each boot query now has a five-second limit. Cold-booted the identified Construction OS test device while preserving its data and reran the launcher against the working device. |

@@ -104,3 +104,5 @@ The [returned hire agreement](web-equipment-rental.png) compares the original se
 The [workforce productivity calculation](web-workforce-productivity.png) shows the approved concrete pour, its site photograph and the corrected attendance entry for the selected work date.
 
 The [quality inspection register](web-quality-inspections.png) shows the returned pier observation and the subsequent site visit against its original two-item checklist. The currently issued checklist at the top has three items.
+
+The [Android inspection review](android-quality-inspection.png) shows the engineer’s follow-up, original checklist revision, reviewer’s reason and the emulator camera photograph retrieved from local Firebase.

@@ -13,7 +13,27 @@ try {
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await button("Sign in").click();
-  if (workflow === "requisition") {
+  if (workflow === "inspection") {
+    await button("Inspections").click();
+    const record = page
+      .getByRole("article")
+      .filter({ hasText: "Pier edge · Awaiting review" });
+    await record.getByText("Failed · Surface", { exact: true }).waitFor();
+    const path = await record
+      .getByRole("link", { name: "Inspection photograph" })
+      .getAttribute("href");
+    const file = await page.request.get(new URL(path, page.url()).href);
+    if (file.status() !== 200 || !(await file.body()).length)
+      throw Error("Original Android photograph unavailable.");
+    await record.getByLabel("Inspection decision").selectOption("returned");
+    await record
+      .getByLabel("Inspection review reason")
+      .fill("Repair the edge and photograph it again");
+    await record
+      .getByRole("button", { name: "Save inspection review" })
+      .click();
+    await page.getByText("Pier edge · Returned", { exact: true }).waitFor();
+  } else if (workflow === "requisition") {
     await button("Requisitions").click();
     await page
       .getByRole("table", { name: "MR-1 revision 1 items" })

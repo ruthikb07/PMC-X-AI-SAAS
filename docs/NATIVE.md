@@ -65,3 +65,15 @@ Run `python tests/android_delivery_schedule.py` with the dedicated emulator and 
 From Today, open attendance and refresh the date while connected to save its roster on the device. Choose a worker, enter worked minutes or mark an absence, and give a reason. The save confirmation appears after the encrypted on-device write completes. Queue attendance to send it when the app can reach the project service. The Today screen shows each pending worker and date and provides an explicit retry. Open a conflict while connected to compare the local entry with the server revision. Keeping the server entry removes only the selected local conflict.
 
 Run `python tests/android_attendance.py` with the local Firebase service and the dedicated AVD available. Use `./scripts/start-android.ps1 -RefreshMetro` when a previous session's Metro server is running.
+
+### Field inspections on mobile
+
+Open **Inspections** from Today while connected to load issued checklists and work packages. The device saves a project register in encrypted SQLite for the signed-in account. The offline register includes the observer’s own submissions and the latest review decisions available at refresh.
+
+Select a checklist and work package, enter the date and area, complete each check, and use the native camera. Failed or inapplicable items need a reason. Wait for **Draft saved on device** before closing the app. **Queue inspection** freezes the answers, checklist revision, photo and submission identifier. Today shows queued or conflicting inspections and provides an explicit retry.
+
+If a checklist changes while work is offline, open the conflicting inspection to compare the saved questions and answers with the current issue. Start a separate observation to assess the current checklist. Discarding the old draft requires confirmation. To follow up a returned inspection, open its decision and choose **Reinspect returned work**. The original package, area and issued checks travel with the follow-up. Capture a new photograph and enter the new findings.
+
+An online project manager can view the original photograph and enter an independent review reason. Failed checks must be returned. The review records the observations for that visit. Work releases and safety permits have separate approval workflows.
+
+The Android inspection scenario is `python tests/android_inspections.py` on the dedicated API 36 emulator. It uses separate project accounts, a real system-camera capture and a browser reviewer. The debug APK uses Metro on port 8081. Removing the API route on port 3210 exercises offline project storage and delivery. Standalone cold launch with Metro unavailable is a separate packaging check.

@@ -192,7 +192,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q09 | Platform and release | Encrypted offline drafts and retries | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q10 | Platform and release | Background sync | 14 | Not started | Pending implementation |
 | Q11 | Platform and release | Mobile notifications | 14 | Not started | Pending implementation |
-| Q12 | Platform and release | Native tasks, safety, inspection and approval forms | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q12 | Platform and release | Native tasks, safety, inspection and approval forms | 14 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q13 | Platform and release | Original accessible design system and field theme | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q14 | Platform and release | Firebase HTTP backend locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
 | Q15 | Platform and release | Firebase private Storage locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |

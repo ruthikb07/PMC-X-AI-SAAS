@@ -11,7 +11,9 @@ import {
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
-import * as Camera from "expo-image-picker";
+import { captureFieldPhoto } from "./field-photo";
+import Inspections from "./Inspections";
+import { inspectionPayload } from "./inspection-draft";
 import NetInfo from "@react-native-community/netinfo";
 import type {
   Workspace,
@@ -39,6 +41,7 @@ type Page =
   | "Materials"
   | "Requisitions"
   | "Attendance"
+  | "Inspections"
   | "Receiving"
   | "Batch history";
 const today = () => {
@@ -49,6 +52,23 @@ const today = () => {
     String(d.getDate()).padStart(2, "0"),
   ].join("-");
 };
+function draftLabel(row: store.Saved, overview: Overview | null) {
+  if (row.task.startsWith(store.inspectionPrefix)) {
+    const d = JSON.parse(
+      row.body,
+    ) as import("./inspection-draft").InspectionDraft;
+    return "Inspection " + (d.area || d.checklist.code);
+  }
+  if (row.task.startsWith(store.attendancePrefix))
+    return (
+      "Attendance " +
+      row.task.slice(store.attendancePrefix.length).replace(":", " · ")
+    );
+  const workflow = store.queuedWorkflow(row.task);
+  return workflow.path === "/reports"
+    ? (overview?.tasks.find((t) => t.id === row.task)?.name ?? row.task)
+    : workflow.label;
+}
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -221,10 +241,13 @@ function FieldApp() {
         if (row.state !== "queued" || !valid(ss)) continue;
         try {
           const workflow = store.queuedWorkflow(row.task);
+          const draft = JSON.parse(row.body);
           await api(
             "/v1/projects/" + row.project + workflow.path,
             ss,
-            JSON.parse(row.body),
+            row.task.startsWith(store.inspectionPrefix)
+              ? inspectionPayload(draft)
+              : draft,
           );
           await store.delivered(ss.owner, row.project, row.task);
           if (valid(ss)) setMessage(workflow.label + " synchronized.");
@@ -299,6 +322,21 @@ function FieldApp() {
       sub.remove();
     };
   }, [online, session, ws]);
+  function cacheProjectSnapshot(
+    ss: Session,
+    project: string,
+    key: string,
+    data: unknown,
+  ) {
+    const write = writes.current
+      .catch(() => {})
+      .then(async () => {
+        if (valid(ss) && selected.current === project)
+          await store.cache(ss.owner, key, data);
+      });
+    writes.current = write;
+    return write;
+  }
   function saveWorkflowDraft(
     ss: Session,
     project: string,
@@ -391,20 +429,8 @@ function FieldApp() {
     );
   }
   async function photo() {
-    const permission = await Camera.requestCameraPermissionsAsync();
-    if (!permission.granted)
-      throw Error("Camera access is required to capture evidence.");
-    const image = await Camera.launchCameraAsync({
-      mediaTypes: ["images"],
-      base64: true,
-      quality: 0.5,
-    });
-    if (!image.canceled) {
-      const value = image.assets[0]?.base64;
-      if (!value || value.length > 6000000)
-        throw Error("Photograph is too large. Use a lower camera resolution.");
-      update({ photo: value });
-    }
+    const value = await captureFieldPhoto();
+    if (value) update({ photo: value });
   }
   async function queue() {
     if (!session || !draft || !project) return;
@@ -512,6 +538,11 @@ function FieldApp() {
                 <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
                 <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
                 {overview && (
+                  <Btn onPress={() => setPage("Inspections")}>
+                    Open inspections
+                  </Btn>
+                )}
+                {overview && (
                   <Btn onPress={() => setPage("Attendance")}>
                     Open attendance
                   </Btn>
@@ -544,20 +575,7 @@ function FieldApp() {
                 {saved.map((r) => (
                   <View key={r.project + r.task} style={s.card}>
                     <Text style={s.text}>
-                      {r.task.startsWith(store.attendancePrefix)
-                        ? "Attendance " +
-                          r.task
-                            .slice(store.attendancePrefix.length)
-                            .replace(":", " · ")
-                        : r.task === store.measurementKey
-                          ? "Measurement"
-                          : r.task === store.requisitionKey
-                            ? "Requisition"
-                            : r.task === store.receiptKey
-                              ? "Goods receipt"
-                              : (overview?.tasks.find((t) => t.id === r.task)
-                                  ?.name ?? r.task)}{" "}
-                      · {r.state}
+                      {draftLabel(r, overview)} · {r.state}
                     </Text>
                     <Text style={s.label}>{r.message}</Text>
                     {r.state === "conflict" &&
@@ -568,7 +586,15 @@ function FieldApp() {
                         </Btn>
                       )}
                     {r.state === "conflict" &&
-                      !r.task.startsWith(store.attendancePrefix) && (
+                      r.task.startsWith(store.inspectionPrefix) &&
+                      r.project === project?.id && (
+                        <Btn onPress={() => setPage("Inspections")}>
+                          Review inspection conflict
+                        </Btn>
+                      )}
+                    {r.state === "conflict" &&
+                      !r.task.startsWith(store.attendancePrefix) &&
+                      !r.task.startsWith(store.inspectionPrefix) && (
                         <Btn
                           onPress={safely(async () => {
                             const d = JSON.parse(r.body) as store.Draft;
@@ -637,6 +663,27 @@ function FieldApp() {
                 onDenied={() => clear(session)}
               />
             )}
+            {page === "Inspections" && project && overview && (
+              <Inspections
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                save={(d, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.inspectionPrefix + d.operation,
+                    d,
+                    queue,
+                  )
+                }
+                cache={(key, data) =>
+                  cacheProjectSnapshot(session, project.id, key, data)
+                }
+                onQueued={safely(() => finishQueued(session))}
+                onDenied={() => clear(session)}
+              />
+            )}
             {page === "Attendance" && project && overview && (
               <Attendance
                 key={session.owner + project.id}
@@ -651,16 +698,9 @@ function FieldApp() {
                     queue,
                   )
                 }
-                cache={(key, data) => {
-                  const write = writes.current
-                    .catch(() => {})
-                    .then(async () => {
-                      if (valid(session) && selected.current === project.id)
-                        await store.cache(session.owner, key, data);
-                    });
-                  writes.current = write;
-                  return write;
-                }}
+                cache={(key, data) =>
+                  cacheProjectSnapshot(session, project.id, key, data)
+                }
                 onQueued={safely(() => finishQueued(session))}
                 onDenied={() => clear(session)}
               />
