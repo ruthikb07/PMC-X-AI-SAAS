@@ -164,6 +164,7 @@ export class TransferController {
         "equipment_assets",
         "equipment_shifts",
         "equipment_maintenance",
+        "equipment_hires",
         "goods_receipts",
         "goods_receipt_lines",
         "stock_dispatches",

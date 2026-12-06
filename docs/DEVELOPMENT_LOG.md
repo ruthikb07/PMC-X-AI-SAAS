@@ -182,3 +182,7 @@ Added effective-dated machine identities within project equipment pools. Enginee
 ### Migration 041 · Machine maintenance records
 
 Added the office Maintenance page, API and immutable service register for machine-specific plans, field completion and corrections. The register pins the original downtime evidence and indicates when the shift has changed. Added the plant and equipment user guide and verified the two-account flow and recovery drill.
+
+### Migration 042 · Rental agreements and custody
+
+Added a commercial register for externally agreed machine hire terms. Managers record bookings, rates, supplier and machine revisions, delivery, return, cancellations and reasoned date corrections. The register distinguishes the agreed forecast, ongoing hire estimate and returned-period estimate. Each uses inclusive calendar dates. Physical custody is checked independently of provisional bookings.

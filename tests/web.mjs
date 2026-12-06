@@ -2049,6 +2049,60 @@ try {
     await service.screenshot({
       path: "docs/design/web-equipment-maintenance.png",
     });
+    await button("Rentals").click();
+    await page
+      .locator("summary")
+      .filter({ hasText: /^Book equipment$/ })
+      .click();
+    await fill("Hire agreement reference", "HIRE-07");
+    await fill("Planned hire date", pastDay);
+    await fill("Planned off-hire date", "2026-11-26");
+    await choose("Hire machine", "PUMP-07 · Line pump R1");
+    await choose("Hire supplier", "SUP-01 · Coastal Supply R3");
+    await choose("Rate basis", "Week prorated by calendar day");
+    await fill("Hire rate", "100.0050");
+    await fill(
+      "Agreement terms",
+      "Prorate the agreed weekly price through return",
+    );
+    await fill("Booking reason", "Approved plant hire");
+    await page
+      .getByText("Planned estimate · 7 days · INR 100.01", { exact: true })
+      .waitFor();
+    await button("Save hire booking").click();
+    const hire = page.getByRole("article", { name: "HIRE-07 hire agreement" });
+    await hire.getByText("Receive machine", { exact: true }).click();
+    await hire
+      .getByLabel("Actual on-hire date")
+      .filter({ visible: true })
+      .fill(pastDay);
+    await hire
+      .getByLabel("Movement or cancellation reason")
+      .filter({ visible: true })
+      .fill("Received at gate");
+    await button("Confirm receive machine").click();
+    await hire.getByText("Return machine", { exact: true }).click();
+    await hire.getByLabel("Actual off-hire date").fill("2026-11-22");
+    await hire
+      .getByLabel("Movement or cancellation reason")
+      .filter({ visible: true })
+      .fill("Early return docket");
+    await button("Confirm return machine").click();
+    await hire
+      .getByText("Returned hire estimate · 3 days · INR 42.86", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Rentals").click();
+    await hire.getByText("Agreement history", { exact: true }).click();
+    await hire
+      .getByText(/R1 · Booked.*Planned INR 100.01.*Approved plant hire/)
+      .waitFor();
+    await hire
+      .getByText(
+        /R3 · Returned.*Received 2026-11-20.*Returned 2026-11-22.*INR 42.86.*Early return docket/,
+      )
+      .waitFor();
+    await hire.screenshot({ path: "docs/design/web-equipment-rental.png" });
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })

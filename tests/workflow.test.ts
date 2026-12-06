@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "41",
+          "42",
         );
       },
     );
@@ -5872,6 +5872,276 @@ test(
           db.query(
             "UPDATE equipment_maintenance SET scope='changed' WHERE reference='PM-02'",
           ),
+        );
+      },
+    );
+    await t.test(
+      "machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns",
+      async () => {
+        const url = base + "/equipment/rentals",
+          suppliers = base + "/suppliers",
+          profile = {
+            code: "HIRE-CO",
+            name: "Fleet supplier",
+            trade: "Plant rental",
+            contact_email: "fleet@example.test",
+            active: true,
+            expectedRevision: 0,
+            operation: randomUUID(),
+          };
+        const vendor = await call(suppliers, a.token, profile);
+        const book = {
+          action: "book",
+          reference: "RENT-A",
+          asset: "EX-01",
+          assetRevision: 1,
+          supplier: vendor.id,
+          supplierRevision: 1,
+          from: "2026-11-01",
+          through: "2026-11-07",
+          currency: "INR",
+          basis: "week_prorated",
+          rate: "100.0050",
+          terms: "Calendar days including receipt and return",
+          expectedRevision: 0,
+          reason: "Signed hire schedule",
+          operation: randomUUID(),
+        };
+        const rows = async () =>
+          (await call(url, a.token)).records as {
+            reference: string;
+            revision: number;
+            planned_estimate: string;
+            returned_estimate: string | null;
+            rate: string;
+            supplier_name: string;
+            returned_days: number;
+            status: string;
+            outstanding_agreement: string | null;
+            accrued_estimate: string | null;
+          }[];
+        await call(url, b.token, undefined, 403);
+        await call(url, b.token, book, 403);
+        await call(url, c.token, undefined, 404);
+        await call(url, a.token, { ...book, rate: "12.12345" }, 400);
+        await call(url, a.token, { ...book, assetRevision: 99 }, 409);
+        await call(url, a.token, { ...book, supplier: randomUUID() }, 409);
+        const candidates = [
+          book,
+          { ...book, reference: "RENT-B", operation: randomUUID() },
+        ];
+        const results = await Promise.all(
+          candidates.map(
+            async (payload) =>
+              (
+                await fetch(env.WEB_ORIGIN + url, {
+                  method: "POST",
+                  headers: {
+                    Origin: env.WEB_ORIGIN,
+                    Authorization: "Bearer " + a.token,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify(payload),
+                })
+              ).status,
+          ),
+        );
+        assert.deepEqual([...results].sort(), [201, 409]);
+        const original = candidates[results.indexOf(201)],
+          ref = original.reference;
+        assert.deepEqual(await call(url, a.token, original), {
+          reference: ref,
+          revision: 1,
+        });
+        await call(url, a.token, { ...original, rate: "5" }, 409);
+        const line = () =>
+          rows().then((v) => v.find((r) => r.reference === ref)!);
+        assert.equal((await line()).planned_estimate, "100.01");
+        const longEstimate = (
+          await db.query(
+            "SELECT equipment_hire_estimate(999999999999.9999,'week_prorated',999999)::text total",
+          )
+        ).rows[0].total;
+        const exactCents = (9999999999999999n * 999999n + 350n) / 700n;
+        assert.equal(
+          longEstimate,
+          exactCents / 100n + "." + String(exactCents % 100n).padStart(2, "0"),
+        );
+        const edit = {
+          ...original,
+          expectedRevision: 1,
+          through: "2026-11-08",
+          reason: "One additional day",
+          operation: randomUUID(),
+        };
+        await call(url, a.token, edit);
+        assert.equal((await line()).planned_estimate, "114.29");
+        const future = {
+          ...book,
+          reference: "NEXT",
+          from: "2026-11-09",
+          through: "2026-11-12",
+          operation: randomUUID(),
+          basis: "day",
+          rate: "85.5000",
+        };
+        await call(url, a.token, future);
+        const receipt = {
+          action: "receive",
+          reference: ref,
+          expectedRevision: 2,
+          onHire: "2026-11-01",
+          reason: "Signed delivery docket",
+          operation: randomUUID(),
+        };
+        await call(url, a.token, { ...receipt, onHire: "2099-01-01" }, 400);
+        await call(url, a.token, receipt);
+        await call(
+          url,
+          a.token,
+          { ...edit, rate: "10", expectedRevision: 3, operation: randomUUID() },
+          409,
+        );
+        await call(suppliers, a.token, {
+          ...profile,
+          name: "New fleet name",
+          expectedRevision: 1,
+          operation: randomUUID(),
+        });
+        assert.equal((await line()).supplier_name, "Fleet supplier");
+        assert.equal((await line()).rate, "100.0050");
+        assert.equal(
+          (await rows()).find((r) => r.reference === "NEXT")
+            ?.outstanding_agreement,
+          ref,
+        );
+        await call(
+          url,
+          a.token,
+          {
+            ...receipt,
+            reference: "NEXT",
+            expectedRevision: 1,
+            onHire: "2026-11-09",
+            operation: randomUUID(),
+          },
+          409,
+        );
+        const returned = {
+          action: "return",
+          reference: ref,
+          expectedRevision: 3,
+          offHire: "2026-11-03",
+          reason: "Gate return docket",
+          operation: randomUUID(),
+        };
+        await call(url, a.token, { ...returned, offHire: "2026-10-31" }, 400);
+        assert.deepEqual(
+          await call(url, a.token, returned),
+          await call(url, a.token, returned),
+        );
+        assert.equal((await line()).returned_estimate, "42.86");
+        assert.equal((await line()).returned_days, 3);
+        const reviseDates = {
+          action: "correct_dates",
+          reference: ref,
+          expectedRevision: 4,
+          onHire: "2026-11-01",
+          offHire: "2026-11-04",
+          reason: "Gate log confirmed next day",
+          operation: randomUUID(),
+        };
+        await call(url, a.token, reviseDates);
+        assert.equal((await line()).returned_estimate, "57.15");
+        const short = {
+          ...book,
+          reference: "GAP",
+          from: "2026-11-05",
+          through: "2026-11-05",
+          supplierRevision: 2,
+          operation: randomUUID(),
+        };
+        await call(url, a.token, short);
+        await call(url, a.token, {
+          ...receipt,
+          reference: "GAP",
+          expectedRevision: 1,
+          onHire: "2026-11-05",
+          operation: randomUUID(),
+        });
+        await call(
+          url,
+          a.token,
+          {
+            ...reviseDates,
+            expectedRevision: 5,
+            offHire: "2026-11-05",
+            operation: randomUUID(),
+          },
+          409,
+        );
+        await call(url, a.token, {
+          action: "cancel",
+          reference: "NEXT",
+          expectedRevision: 1,
+          reason: "Another machine selected",
+          operation: randomUUID(),
+        });
+        await call(url, a.token, {
+          action: "return",
+          reference: "GAP",
+          expectedRevision: 2,
+          offHire: "2026-11-05",
+          reason: "Same-day release",
+          operation: randomUUID(),
+        });
+        const lateBooking = {
+          ...short,
+          reference: "BACKDATED",
+          from: "2026-11-06",
+          through: "2026-11-07",
+          rate: "85.5000",
+          basis: "day",
+          operation: randomUUID(),
+        };
+        await call(url, a.token, lateBooking);
+        const laterBooking = {
+          ...lateBooking,
+          reference: "ON-HIRE-NOW",
+          from: "2026-11-10",
+          through: "2026-11-15",
+          operation: randomUUID(),
+        };
+        await call(url, a.token, laterBooking);
+        await call(url, a.token, {
+          ...receipt,
+          reference: laterBooking.reference,
+          expectedRevision: 1,
+          onHire: "2026-11-10",
+          operation: randomUUID(),
+        });
+        const logPeriod = {
+          action: "record_period",
+          reference: lateBooking.reference,
+          expectedRevision: 1,
+          onHire: "2026-11-06",
+          offHire: "2026-11-07",
+          reason: "Received both signed dockets",
+          operation: randomUUID(),
+        };
+        await call(url, a.token, { ...logPeriod, offHire: "2026-11-10" }, 409);
+        await call(url, a.token, logPeriod);
+        assert.equal(
+          (await rows()).find((r) => r.reference === lateBooking.reference)
+            ?.returned_estimate,
+          "171.00",
+        );
+        const history = (await rows()).filter((r) => r.reference === ref);
+        assert.equal(history.length, 5);
+        assert.equal(history[1].returned_estimate, "42.86");
+        assert.equal(history[2].accrued_estimate, null);
+        await assert.rejects(
+          db.query("DELETE FROM equipment_hires WHERE reference='NEXT'"),
         );
       },
     );

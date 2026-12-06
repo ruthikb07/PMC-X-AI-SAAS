@@ -311,3 +311,7 @@ Local PostgreSQL, Firebase and Edge verified dated machine assignments to equipm
 ### Migration 041 · Equipment service history
 
 The Maintenance page records preventive and corrective service for a specific machine. Web and PostgreSQL acceptance verified scheduling, completion and retained downtime evidence after a shift correction. Cancellation and completion corrections are append-only. The separate restore matched the original downtime and its newer revision. The next task is equipment rental terms and hire records. [Evidence](docs/TEST_EVIDENCE.md) · [Plant guide](docs/EQUIPMENT_GUIDE.md).
+
+### Migration 042 · Equipment hire and off-hire
+
+Managers can book project equipment with a supplier, record receipt and return, and preserve the original terms and forecast. Local tests verified exact daily and weekly-prorated estimates, exclusive machine custody, historical entry, reasoned corrections, web readback and restored agreement values. Next connect approved field production with attributed worker time. [Acceptance evidence](docs/TEST_EVIDENCE.md) · [Plant guide](docs/EQUIPMENT_GUIDE.md).

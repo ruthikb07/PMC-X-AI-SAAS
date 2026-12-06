@@ -1,13 +1,13 @@
 {
   "currentPhase": "7 · Workforce and equipment",
-  "currentTask": "Implement project equipment rental agreements with a pinned supplier and machine, hire and off-hire dates, explicit currency and rate basis, and auditable terms. Verify exact hire estimates, overlapping hire prevention, corrections, authorization and persisted browser readback.",
+  "currentTask": "Implement source-linked workforce productivity by task and work date. Compare approved field quantities in their original unit to actual worker minutes linked through dated crew reservations, count each source once, and show missing or unattributed evidence before presenting a rate. Verify corrections, project isolation, browser readback and recovery.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "53/53 database, API, scheduling and outbox tests. Two office sessions scheduled and completed a machine repair. A later shift correction preserved the original downtime on the service record. The local restore verified both revisions.",
+  "lastSuccessfulTestExecution": "54/54 database, API, scheduling and outbox tests. The local Edge workflow verified the hire preview, receipt, early return and preserved history. The restored agreement reproduced both decimal estimates.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–041 applied locally and twice to a fresh test database. Cold restore matched 80 tables, 232 evidence objects, the completed service and its pinned and current shift references.",
-  "web": "Optimized office acceptance passed maintenance scheduling, multi-user completion, preserved downtime revision and named service history after reload.",
+  "migrationStatus": "001–042 applied locally and twice to a fresh test database. Cold restore matched 81 tables, 238 evidence objects and the returned hire agreement with its original forecast and physical dates.",
+  "web": "Optimized web acceptance passed equipment hire, price preview, custody, early return and historical financial readback. Only project managers can access rental terms.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation.",
   "ios": "iOS Hermes bundle passed with offline attendance and conflict review. Native iPhone and iPad verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -80,7 +80,8 @@
       "I01",
       "I05",
       "I08",
-      "I07"
+      "I07",
+      "I06"
     ],
     "In progress": [
       "A02",
@@ -210,7 +211,8 @@
     "I01": "docs/TEST_EVIDENCE.md",
     "I05": "docs/TEST_EVIDENCE.md",
     "I08": "docs/TEST_EVIDENCE.md",
-    "I07": "docs/TEST_EVIDENCE.md"
+    "I07": "docs/TEST_EVIDENCE.md",
+    "I06": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -441,6 +443,11 @@
     {
       "action": "Implement project equipment rental agreements with a pinned supplier and machine, hire and off-hire dates, explicit currency and rate basis, and auditable terms. Verify exact hire estimates, overlapping hire prevention, corrections, authorization and persisted browser readback.",
       "id": "equipment-rentals",
+      "status": "verified"
+    },
+    {
+      "action": "Implement source-linked workforce productivity by task and work date. Compare approved field quantities in their original unit to actual worker minutes linked through dated crew reservations, count each source once, and show missing or unattributed evidence before presenting a rate. Verify corrections, project isolation, browser readback and recovery.",
+      "id": "workforce-productivity",
       "status": "actionable"
     }
   ],
@@ -500,6 +507,7 @@
     "I02",
     "I04",
     "I05",
+    "I06",
     "I07",
     "I08",
     "J04",
@@ -560,7 +568,6 @@
     "H07",
     "H08",
     "I03",
-    "I06",
     "J01",
     "J02",
     "J03",
@@ -657,7 +664,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "a1391b93c0536b0d8e40611dfb8e27d7821b919e"
+    "parentAtRender": "6359a668349bc9a96ae2401cae106de163042580"
   },
-  "nextExecutableAction": "Implement project equipment rental agreements with a pinned supplier and machine, hire and off-hire dates, explicit currency and rate basis, and auditable terms. Verify exact hire estimates, overlapping hire prevention, corrections, authorization and persisted browser readback."
+  "nextExecutableAction": "Implement source-linked workforce productivity by task and work date. Compare approved field quantities in their original unit to actual worker minutes linked through dated crew reservations, count each source once, and show missing or unattributed evidence before presenting a rate. Verify corrections, project isolation, browser readback and recovery."
 }

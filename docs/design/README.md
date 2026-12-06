@@ -98,3 +98,5 @@ The [Android attendance conflict screen](android-crew-attendance.png) shows the 
 The [daily equipment table](web-machine-utilization.png) compares reserved and logged machines and reports the share of recorded time spent operating. Idle time and equipment downtime appear separately.
 
 The [completed pump repair](web-equipment-maintenance.png) shows the named fitter, original downtime, subsequent shift revision and both people who recorded the plan and completion.
+
+The [returned hire agreement](web-equipment-rental.png) compares the original seven-day forecast with the estimate for three days of actual custody. Each revision names the person who recorded it and the docket or reason.

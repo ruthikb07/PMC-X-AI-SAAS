@@ -78,3 +78,5 @@ Offline attendance passed on the dedicated Android API 36 emulator against local
 Machine utilization and downtime passed local office web and API acceptance for identified assets, recorded shift intervals, exact elapsed minutes, downtime reasons, current reservation comparison and recovery. Native equipment entry, maintenance and rental management remain open.
 
 Project equipment maintenance passed local API, office web and recovery acceptance, including completion and historical linkage to downtime. Native service entry and equipment rental records remain open.
+
+Equipment rental agreements passed manager-only local API, office web and recovery acceptance. Verified amounts are base hire estimates. Vendor invoicing and payment certification remain separate workflows. Native rental acceptance remains open.

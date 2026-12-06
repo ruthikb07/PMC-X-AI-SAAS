@@ -366,3 +366,14 @@ The local health endpoint returned ready after restart and the private Firebase 
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 80 tables and 232 evidence objects. The restored service still referenced the original machine and downtime revision and identified the newer shift revision. Root and mobile TypeScript checks, the optimized web build's TypeScript check and the repository formatting check passed. A formatting difference in the browser test was corrected before checkpointing.
 After restoring, the workspace health check returned ready and the Firebase Functions/private Storage test passed.
+
+### Migration 042 · Equipment rental agreements
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 54/54 including migration replay on an empty database. Competing overlapping bookings for one excavator produced one saved booking and one conflict. A subsequent reservation could be booked for later dates, but the machine could not be received twice while it remained on hire. Correcting an off-hire date into another actual custody period was rejected. A historical hire could be entered from two known dockets after a later hire started, provided the actual dates were disjoint.
+
+The tests verified manager and tenant access, changed retry payload rejection, preserved supplier identity after a rename, frozen agreed rates after receipt and immutable history. An inclusive three-day hire at INR 100.0050 per prorated week produced INR 42.86; a corrected fourth day produced INR 57.15. A large-rate, long-period database calculation matched independent integer arithmetic to the cent. The current returned estimate and its prior revision both remained available.
+
+`node tests/web.mjs` passed with the optimized Next.js build and local Firebase Functions. A manager booked a line pump from Coastal Supply for seven days, previewed INR 100.01, received it and recorded an early return. After reload, the agreement showed three days and INR 42.86 alongside the original forecast and named booking, receipt and return revisions. [Returned equipment agreement](design/web-equipment-rental.png). Root and mobile TypeScript checks, optimized web build and repository formatting passed.
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 81 tables and 238 evidence objects. The planned and returned-period estimates, actual on-hire and off-hire dates, currency, frozen machine and supplier identity matched in the separately restored database.
+The local workspace health check returned ready after recovery and the private Firebase Functions and Storage acceptance test passed.

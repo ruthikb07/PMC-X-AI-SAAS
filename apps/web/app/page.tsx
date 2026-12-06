@@ -17,6 +17,7 @@ import ActivityNetwork from "./activity-network";
 import Attendance from "./attendance";
 import Equipment from "./equipment";
 import Maintenance from "./maintenance";
+import Rentals from "./rentals";
 import SupplierInvoices from "./supplier-invoices";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
@@ -153,12 +154,14 @@ const tabs = [
   "Attendance",
   "Equipment",
   "Maintenance",
+  "Rentals",
   "Stock",
   "Reorder levels",
   "Requisitions",
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
+  "Rentals",
   "Commercial",
   "Contractors",
   "Suppliers",
@@ -660,6 +663,9 @@ export default function Home() {
           )}
           {data && tab === "Maintenance" && (
             <Maintenance key={project} project={project} request={request} />
+          )}
+          {data?.role === "manager" && tab === "Rentals" && (
+            <Rentals key={project} project={project} request={request} />
           )}
           {data && tab === "Stock" && (
             <StockDispatches
