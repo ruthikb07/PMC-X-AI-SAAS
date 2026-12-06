@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "42",
+          "43",
         );
       },
     );
@@ -6142,6 +6142,179 @@ test(
         assert.equal(history[2].accrued_estimate, null);
         await assert.rejects(
           db.query("DELETE FROM equipment_hires WHERE reference='NEXT'"),
+        );
+      },
+    );
+    await t.test(
+      "productivity counts each approved report and current worker day once and retains historical task attribution",
+      async () => {
+        const day = "2026-11-23",
+          url = base + "/productivity?day=" + day,
+          network = base + "/activity-network",
+          resources = network + "/resources",
+          attendance = base + "/attendance";
+        const read = () => call(url, a.token);
+        await call(url, b.token, undefined, 403);
+        await call(url, c.token, undefined, 404);
+        await call(
+          base + "/productivity?day=2026-02-30",
+          a.token,
+          undefined,
+          400,
+        );
+        assert.deepEqual((await read()).tasks, []);
+        const activity = {
+          code: "PROD-WORK",
+          name: "Linked field task",
+          task: task_id,
+          calendar: "RES",
+          calendarRevision: 1,
+          earliestStart: day,
+          duration: 1,
+          predecessors: [],
+          expectedRevision: 0,
+          reason: "Document production crew",
+          operation: randomUUID(),
+        };
+        await call(network, a.token, activity);
+        const reservation = {
+          reference: "PROD-BOOK",
+          resource: "DAY",
+          activity: activity.code,
+          starts: day,
+          ends: day,
+          quantity: 2,
+          expectedRevision: 0,
+        };
+        const preview = await call(
+          resources + "/preview",
+          a.token,
+          reservation,
+        );
+        await call(resources + "/reserve", a.token, {
+          ...reservation,
+          preview: preview.preview,
+          operation: randomUUID(),
+          reason: "Crew for field task",
+        });
+        const allocation = { reference: reservation.reference, revision: 1 };
+        const present = (
+          worker: string,
+          minutes: number,
+          expectedRevision: number,
+          linked: boolean,
+        ) =>
+          call(attendance, b.token, {
+            worker,
+            day,
+            minutes,
+            status: "present",
+            allocation: linked ? allocation : null,
+            expectedRevision,
+            operation: randomUUID(),
+            reason: "Recorded at site",
+          });
+        for (const worker of ["PROD-A", "PROD-B", "PROD-C"])
+          await call(attendance + "/roster", a.token, {
+            worker,
+            name: worker,
+            crew: "DAY",
+            active: true,
+            effectiveFrom: day,
+            expectedRevision: 0,
+            operation: randomUUID(),
+            reason: "Site roster",
+          });
+        await present("PROD-A", 60, 0, true);
+        await present("PROD-B", 90, 0, true);
+        let data = await read();
+        assert.equal(data.tasks[0].rate, null);
+        assert.equal(data.tasks[0].quantity, null);
+        const submit = async (quantity: string, corrects?: string) =>
+          (
+            await call(base + "/reports", b.token, {
+              ...body,
+              work_date: day,
+              quantity,
+              corrects,
+              operation: randomUUID(),
+            })
+          ).id;
+        const approve = (id: string) =>
+          call(base + "/reports/" + id + "/review", a.token, {
+            decision: "approved",
+            version: 1,
+          });
+        const first = await submit("2.000"),
+          second = await submit("3.000");
+        await approve(first);
+        await approve(second);
+        const corrected = await submit("5.000", second);
+        data = await read();
+        assert.deepEqual(
+          [
+            data.tasks.length,
+            data.reports.length,
+            data.labor.length,
+            data.tasks[0].quantity,
+            data.tasks[0].minutes,
+            data.tasks[0].rate,
+          ],
+          [1, 2, 2, "5.000", "150", "2.000"],
+        );
+        await approve(corrected);
+        await call(resources + "/release", a.token, {
+          reference: reservation.reference,
+          expectedRevision: 1,
+          reason: "Released after work",
+          operation: randomUUID(),
+        });
+        await call(network, a.token, {
+          ...activity,
+          task: null,
+          expectedRevision: 1,
+          operation: randomUUID(),
+        });
+        await present("PROD-B", 120, 1, true);
+        data = await read();
+        assert.deepEqual(
+          data.reports.map((r: { id: string }) => r.id).sort(),
+          [first, corrected].sort(),
+        );
+        assert.deepEqual(
+          [data.tasks[0].quantity, data.tasks[0].minutes, data.tasks[0].rate],
+          ["7.000", "180", "2.333"],
+        );
+        assert.equal(data.labor[1].activity_revision, 1);
+        await present("PROD-C", 25, 0, false);
+        data = await read();
+        assert.deepEqual(
+          [
+            data.tasks[0].unattributed_minutes,
+            data.tasks[0].rate,
+            data.labor[2].task_id,
+          ],
+          ["25", null, null],
+        );
+        const voidEntry = (worker: string, expectedRevision: number) =>
+          call(attendance, b.token, {
+            worker,
+            day,
+            status: "void",
+            minutes: 0,
+            allocation: null,
+            expectedRevision,
+            reason: "Correct time sheet",
+            operation: randomUUID(),
+          });
+        await voidEntry("PROD-C", 1);
+        assert.equal((await read()).tasks[0].rate, "2.333");
+        await voidEntry("PROD-B", 2);
+        await voidEntry("PROD-A", 1);
+        data = await read();
+        assert.deepEqual(
+          [data.tasks[0].quantity, data.tasks[0].minutes, data.tasks[0].rate],
+          ["7.000", null, null],
         );
       },
     );

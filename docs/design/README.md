@@ -100,3 +100,5 @@ The [daily equipment table](web-machine-utilization.png) compares reserved and l
 The [completed pump repair](web-equipment-maintenance.png) shows the named fitter, original downtime, subsequent shift revision and both people who recorded the plan and completion.
 
 The [returned hire agreement](web-equipment-rental.png) compares the original seven-day forecast with the estimate for three days of actual custody. Each revision names the person who recorded it and the docket or reason.
+
+The [workforce productivity calculation](web-workforce-productivity.png) shows the approved concrete pour, its site photograph and the corrected attendance entry for the selected work date.

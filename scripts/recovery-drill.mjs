@@ -248,6 +248,14 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      productivity: (
+        await pool.query("SELECT to_regclass('workforce_productivity') AS view")
+      ).rows[0].view
+        ? (
+            await pool.query(`SELECT project_id,work_date::text,task_id,unit,quantity,minutes,unattributed_minutes,rate
+           FROM workforce_productivity ORDER BY project_id,work_date,task_id`)
+          ).rows
+        : [],
       rentalRecords: digests.equipment_hires
         ? (
             await pool.query(`SELECT v.project_id,v.reference,v.revision,v.status,v.machine_name,
@@ -399,6 +407,7 @@ try {
   assert.deepEqual(after.capacityByDay, before.capacityByDay);
   assert.deepEqual(after.attendance, before.attendance);
   assert.deepEqual(after.equipment, before.equipment);
+  assert.deepEqual(after.productivity, before.productivity);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -434,6 +443,10 @@ try {
       verifiedResourceDays: after.capacityByDay.length,
       verifiedAttendanceCrewDays: after.attendance.length,
       verifiedEquipmentDays: after.equipment.length,
+      verifiedProductivityTaskDays: after.productivity.length,
+      verifiedProductivityRates: after.productivity.filter(
+        (day) => day.rate !== null,
+      ).length,
       verifiedServiceRecords: after.serviceRecords.length,
       verifiedRentalAgreements: after.rentalRecords.length,
       verifiedMachineShiftRevisions: after.digests.equipment_shifts?.count ?? 0,

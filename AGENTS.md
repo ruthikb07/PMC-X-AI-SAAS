@@ -315,3 +315,7 @@ The Maintenance page records preventive and corrective service for a specific ma
 ### Migration 042 · Equipment hire and off-hire
 
 Managers can book project equipment with a supplier, record receipt and return, and preserve the original terms and forecast. Local tests verified exact daily and weekly-prorated estimates, exclusive machine custody, historical entry, reasoned corrections, web readback and restored agreement values. Next connect approved field production with attributed worker time. [Acceptance evidence](docs/TEST_EVIDENCE.md) · [Plant guide](docs/EQUIPMENT_GUIDE.md).
+
+### Migration 043 · Workforce productivity
+
+Project managers can compare approved quantities and attributed worker time by task and date. The rate retains the reservation and activity revisions recorded at the time of attendance and exposes the original report photo. Missing quantities, missing linked time and unassigned worker minutes keep a rate unavailable. Local database and Edge checks passed. The next phase begins with versioned inspection checklists, observed field results, evidence and independent review. [Verification](docs/TEST_EVIDENCE.md).

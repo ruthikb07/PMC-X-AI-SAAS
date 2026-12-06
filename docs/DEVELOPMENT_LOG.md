@@ -186,3 +186,7 @@ Added the office Maintenance page, API and immutable service register for machin
 ### Migration 042 · Rental agreements and custody
 
 Added a commercial register for externally agreed machine hire terms. Managers record bookings, rates, supplier and machine revisions, delivery, return, cancellations and reasoned date corrections. The register distinguishes the agreed forecast, ongoing hire estimate and returned-period estimate. Each uses inclusive calendar dates. Physical custody is checked independently of provisional bookings.
+
+### Migration 043 · Task productivity
+
+Managers can open Productivity, choose a work date and expand Calculation evidence to inspect the approved photographs and the attendance revisions behind each rate. A corrected report replaces the earlier quantity after approval. An attendance correction takes effect at its latest revision. When recorded time has no task, the screen lists the workers and the reservation information needed to investigate.

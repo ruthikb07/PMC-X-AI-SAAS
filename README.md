@@ -50,3 +50,9 @@ Start the API and web first for `test:web`. Edge must be installed. Select anoth
 - `packages/database/migrations`, `packages/contracts`, `packages/sync` contain shared schema history, contracts and offline queue invariants.
 - `docs/licenses` contains the lockfile SBOM, installed-package license register and retained notices. [Evaluation](docs/research/PILOT_EVALUATION.md) records source pins and distribution holds.
 - [AGENTS.md](AGENTS.md) records the current handoff. [PDR.md](PDR.md) remains canonical. [Current release readiness](docs/RELEASE_READINESS.md) tracks verified features and open platform gates.
+
+## Reading workforce productivity
+
+In the office app, a project manager can open **Productivity** and select the work date. Each task shows its approved quantity in the task’s unit, the total linked worker minutes and the resulting units per worker-hour. Open **Calculation evidence** to see the photographs, report reviewers, worker entries and crew reservations.
+
+When the screen lists time without a task, check the relevant worker and date in **Attendance**. Correct a reservation only when the site record supports that assignment. If there is no approved output, review the underlying field report in **Reports**. Return to **Productivity** and refresh the selected date after a correction.

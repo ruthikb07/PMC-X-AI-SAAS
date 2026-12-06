@@ -100,7 +100,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | H08 | Contractors | Performance | 4 | Not started | Pending implementation |
 | I01 | Workforce and equipment | Labour attendance | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I02 | Workforce and equipment | Workforce allocation | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| I03 | Workforce and equipment | Productivity tracking | 7 | Not started | Pending implementation |
+| I03 | Workforce and equipment | Productivity tracking | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I04 | Workforce and equipment | Equipment allocation | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I05 | Workforce and equipment | Equipment utilization | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I06 | Workforce and equipment | Rental records | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

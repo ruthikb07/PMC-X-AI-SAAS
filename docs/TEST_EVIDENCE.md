@@ -377,3 +377,15 @@ The tests verified manager and tenant access, changed retry payload rejection, p
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 81 tables and 238 evidence objects. The planned and returned-period estimates, actual on-hire and off-hire dates, currency, frozen machine and supplier identity matched in the separately restored database.
 The local workspace health check returned ready after recovery and the private Firebase Functions and Storage acceptance test passed.
+
+### Migration 043 · Workforce productivity checks
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 55/55. The test created two approved reports and two workers through the API. Five units across 150 minutes produced 2.000 units per worker-hour. A pending correction left that rate unchanged. After report approval and an attendance correction, seven units across 180 minutes produced 2.333. Releasing the booking and removing the task from the current activity preserved its original assignment.
+
+Adding 25 minutes of unassigned work suppressed the rate. Voiding those minutes restored it. Voiding both linked attendance entries retained the approved quantity and suppressed the rate again. The suite covered a labor-only day, date validation, manager authorization, tenant isolation and migration replay. Root and mobile type checks, repository formatting and the optimized web build passed.
+
+The full local Edge suite passed with `node tests/web.mjs`. After reload the manager selected 20 November, opened the calculation and retrieved the authenticated photo. The browser showed 9.500 m³ approved against 475 minutes, 1.200 m³ per worker-hour, the worker’s corrected R2 entry and the original R1 reservation. [Browser evidence](design/web-workforce-productivity.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` compared 81 tables, 244 evidence objects and 72 task-days in a separately booted database. All task quantities, units, worker minutes, unassigned time and rates matched, including the concrete pour’s computed rate.
+
+After restart the local web health check returned HTTP 200 and ready. The private Firebase Functions and Storage test passed 1/1 using a newly issued document, its original bytes and an unauthorized account.

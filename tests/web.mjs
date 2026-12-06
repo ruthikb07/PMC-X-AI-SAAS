@@ -1834,7 +1834,7 @@ try {
     await setupAttendance("", {
       code: "SITE-DAY",
       name: "Prepare pier formwork",
-      task: null,
+      task: view.tasks.find((t) => t.name === "Place pile cap concrete").id,
       calendar: "SITE",
       calendarRevision: 1,
       earliestStart: pastDay,
@@ -1910,6 +1910,57 @@ try {
     await page
       .getByRole("region", { name: "Workforce attendance" })
       .screenshot({ path: "docs/design/web-crew-attendance.png" });
+    const dailyOutput = await field(
+      path + "/reports",
+      {
+        operation: randomUUID(),
+        task_id: view.tasks.find((t) => t.name === "Place pile cap concrete")
+          .id,
+        work_date: pastDay,
+        quantity: "9.500",
+        notes: "Pier section pour sheet",
+        photo,
+      },
+      token,
+    );
+    const dailyDecision = await page.request.post(
+      origin + path + "/reports/" + dailyOutput.data.id + "/review",
+      {
+        headers: { Origin: origin },
+        data: { decision: "approved", version: 1 },
+      },
+    );
+    assert.equal(dailyDecision.status(), 201, await dailyDecision.text());
+    await page.reload();
+    await button("Productivity").click();
+    await fill("Productivity work date", pastDay);
+    const productivity = page.getByRole("article", {
+      name: "Place pile cap concrete productivity",
+    });
+    await productivity
+      .getByText("1.200 m³ per worker-hour", { exact: true })
+      .waitFor();
+    await productivity
+      .getByText("9.500 m³ approved · 475 linked worker minutes", {
+        exact: true,
+      })
+      .waitFor();
+    await productivity
+      .getByText("Calculation evidence", { exact: true })
+      .click();
+    await productivity
+      .getByText("9.500 m³ · Pier section pour sheet", { exact: true })
+      .waitFor();
+    await productivity
+      .getByText(/W-17 .*attendance R2.*Checked supervisor sheet/)
+      .waitFor();
+    const evidenceUrl = await productivity
+      .getByRole("link", { name: /Report photograph/ })
+      .getAttribute("href");
+    assert.equal((await page.request.get(origin + evidenceUrl)).status(), 200);
+    await productivity.screenshot({
+      path: "docs/design/web-workforce-productivity.png",
+    });
     await setupAttendance("/resources", {
       code: "MACH",
       name: "Pump fleet",

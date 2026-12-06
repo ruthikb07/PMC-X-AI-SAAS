@@ -15,6 +15,7 @@ import DeliverySchedules from "./delivery-schedules";
 import ProjectCalendars from "./project-calendars";
 import ActivityNetwork from "./activity-network";
 import Attendance from "./attendance";
+import Productivity from "./productivity";
 import Equipment from "./equipment";
 import Maintenance from "./maintenance";
 import Rentals from "./rentals";
@@ -152,6 +153,7 @@ const tabs = [
   "Calendars",
   "Schedule",
   "Attendance",
+  "Productivity",
   "Equipment",
   "Maintenance",
   "Rentals",
@@ -161,6 +163,7 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
+  "Productivity",
   "Rentals",
   "Commercial",
   "Contractors",
@@ -657,6 +660,9 @@ export default function Home() {
           )}
           {data && tab === "Attendance" && (
             <Attendance key={project} project={project} request={request} />
+          )}
+          {data?.role === "manager" && tab === "Productivity" && (
+            <Productivity key={project} project={project} request={request} />
           )}
           {data && tab === "Equipment" && (
             <Equipment key={project} project={project} request={request} />

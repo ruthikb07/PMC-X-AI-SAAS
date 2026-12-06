@@ -284,3 +284,9 @@ Project managers use `GET /v1/projects/:p/equipment/rentals` to retrieve machine
 `POST /v1/projects/:p/equipment/rentals` requires a reference, expectedRevision, operation UUID and reason. For `book`, include asset, assetRevision, supplier (UUID), supplierRevision, from, through, currency, basis (`day` or `week_prorated`), rate (positive decimal string with up to four fractional digits), and terms. Use the same action to revise an unreceived booking. The agreement retains the same machine and supplier. `receive` accepts onHire; `return` accepts offHire. For a historical completed booking use `record_period` with both dates. `correct_dates` accepts onHire and offHire, with null offHire for an ongoing hire. `cancel` closes an unreceived booking.
 
 Calendar-day estimates include receipt and return and round once to the nearest minor unit. A booking cannot overlap another hire's effective reserved interval. Once actual custody begins, the machine remains in that agreement until its recorded return; provisional later bookings do not prevent recording the true return. Conflicting physical periods are rejected. Identical successful operations can be retried safely.
+
+### Workforce productivity
+
+Project managers can read `GET /v1/projects/:p/productivity?day=YYYY-MM-DD` for a single work date. The response contains task totals, effective approved reports and current present attendance entries. Quantity and rate are decimal strings. Aggregated minutes are integer strings. An attendance source links through the reservation and activity revisions that were in effect when the time was entered.
+
+The rate divides approved output in the original task unit by linked worker-hours and rounds once to three decimal places. A missing source is null. Present time without a task makes the rate null for all tasks on that project date. Unassigned minutes are the same project-day total on each row and must be counted only once.

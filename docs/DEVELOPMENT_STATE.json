@@ -1,13 +1,13 @@
 {
-  "currentPhase": "7 · Workforce and equipment",
-  "currentTask": "Implement source-linked workforce productivity by task and work date. Compare approved field quantities in their original unit to actual worker minutes linked through dated crew reservations, count each source once, and show missing or unattributed evidence before presenting a rate. Verify corrections, project isolation, browser readback and recovery.",
+  "currentPhase": "8 · Quality and safety",
+  "currentTask": "Implement versioned project inspection checklists, field observations linked to a work package and private evidence, and independent human review. Preserve the checklist revision, failed items and returned observations. Verify tenant access, retry behavior, persisted browser review and restore. Follow with offline native inspection entry.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "54/54 database, API, scheduling and outbox tests. The local Edge workflow verified the hire preview, receipt, early return and preserved history. The restored agreement reproduced both decimal estimates.",
+  "lastSuccessfulTestExecution": "55/55 database, API, scheduling and outbox tests. Edge verified 9.500 m³ across 475 minutes, the linked photo and corrected attendance. Cold restore reproduced 72 task-days, including the computed rate.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–042 applied locally and twice to a fresh test database. Cold restore matched 81 tables, 238 evidence objects and the returned hire agreement with its original forecast and physical dates.",
-  "web": "Optimized web acceptance passed equipment hire, price preview, custody, early return and historical financial readback. Only project managers can access rental terms.",
+  "migrationStatus": "001–043 applied locally and twice to a fresh test database. Cold restore matched 81 tables, 244 evidence objects and 72 task-days of workforce productivity.",
+  "web": "Optimized web acceptance passed manager productivity by task and work date, original photo readback and historical labor attribution.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation.",
   "ios": "iOS Hermes bundle passed with offline attendance and conflict review. Native iPhone and iPad verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -81,7 +81,8 @@
       "I05",
       "I08",
       "I07",
-      "I06"
+      "I06",
+      "I03"
     ],
     "In progress": [
       "A02",
@@ -212,7 +213,8 @@
     "I05": "docs/TEST_EVIDENCE.md",
     "I08": "docs/TEST_EVIDENCE.md",
     "I07": "docs/TEST_EVIDENCE.md",
-    "I06": "docs/TEST_EVIDENCE.md"
+    "I06": "docs/TEST_EVIDENCE.md",
+    "I03": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -448,7 +450,12 @@
     {
       "action": "Implement source-linked workforce productivity by task and work date. Compare approved field quantities in their original unit to actual worker minutes linked through dated crew reservations, count each source once, and show missing or unattributed evidence before presenting a rate. Verify corrections, project isolation, browser readback and recovery.",
       "id": "workforce-productivity",
-      "status": "actionable"
+      "status": "verified"
+    },
+    {
+      "id": "quality-inspections",
+      "status": "actionable",
+      "action": "Implement versioned project inspection checklists, field observations linked to a work package and private evidence, and independent human review. Preserve the checklist revision, failed items and returned observations. Verify tenant access, retry behavior, persisted browser review and restore. Follow with offline native inspection entry."
     }
   ],
   "completedRequirements": [
@@ -505,6 +512,7 @@
     "H05",
     "I01",
     "I02",
+    "I03",
     "I04",
     "I05",
     "I06",
@@ -567,7 +575,6 @@
     "H06",
     "H07",
     "H08",
-    "I03",
     "J01",
     "J02",
     "J03",
@@ -664,7 +671,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "6359a668349bc9a96ae2401cae106de163042580"
+    "parentAtRender": "3b7a96bb6e63fbe303fbb67ed57608fa0b813f75"
   },
-  "nextExecutableAction": "Implement source-linked workforce productivity by task and work date. Compare approved field quantities in their original unit to actual worker minutes linked through dated crew reservations, count each source once, and show missing or unattributed evidence before presenting a rate. Verify corrections, project isolation, browser readback and recovery."
+  "nextExecutableAction": "Implement versioned project inspection checklists, field observations linked to a work package and private evidence, and independent human review. Preserve the checklist revision, failed items and returned observations. Verify tenant access, retry behavior, persisted browser review and restore. Follow with offline native inspection entry."
 }
