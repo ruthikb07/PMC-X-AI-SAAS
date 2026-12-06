@@ -1,13 +1,13 @@
 {
   "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Publish project working calendars with named time zones, working weekdays, holidays and exceptional workdays. Verify a date range across a daylight-saving transition, immutable historical revisions, project isolation and the office workflow.",
+  "currentTask": "Persist task-linked activities and milestones with a pinned project calendar revision, earliest start and working-day duration. Add finish-to-start dependencies with cycle rejection, then verify calculated dates and critical paths through the API and planning screen.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "37 database, API and outbox tests passed, including equality of web and field delivery quantities. Android API 36 verified offline schedule relaunch and reconnection to a new revision. Android and iOS Hermes exports passed.",
+  "lastSuccessfulTestExecution": "38 database, API and outbox tests passed. The optimized Edge workflow published two working-calendar revisions and compared the same date range under each. Android native schedule offline relaunch, reconnection and sign-out passed independently, and both native bundles exported.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–029 applied locally and verified with a fresh database and idempotent rerun. Cold restore matched 64 tables, 118 referenced evidence objects, 17 delivery installments, one revised schedule and 16 reconciled orders.",
-  "web": "Optimized Next build and full Edge regression passed for purchase reconciliation, split delivery dates, partial receipts and revision history.",
+  "migrationStatus": "001–030 applied locally and tested with a fresh database and idempotent rerun. Cold restore matched 65 tables, 126 evidence objects, two calendar revisions and the working-day exception.",
+  "web": "Optimized Next build and full Edge workflow passed, including publishing calendar exceptions, reload, date preview and historical revision selection.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -61,7 +61,8 @@
       "G11",
       "F08",
       "F09",
-      "F06"
+      "F06",
+      "C04"
     ],
     "In progress": [
       "A02",
@@ -167,7 +168,8 @@
     "G09": "docs/TEST_EVIDENCE.md",
     "G11": "docs/TEST_EVIDENCE.md",
     "F08": "docs/TEST_EVIDENCE.md",
-    "F09": "docs/TEST_EVIDENCE.md"
+    "F09": "docs/TEST_EVIDENCE.md",
+    "C04": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -327,8 +329,13 @@
     },
     {
       "action": "Publish project working calendars with named time zones, working weekdays, holidays and exceptional workdays. Verify a date range across a daylight-saving transition, immutable historical revisions, project isolation and the office workflow.",
-      "status": "actionable",
+      "status": "verified",
       "id": "project-working-calendars"
+    },
+    {
+      "action": "Persist task-linked activities and milestones with a pinned project calendar revision, earliest start and working-day duration. Add finish-to-start dependencies with cycle rejection, then verify calculated dates and critical paths through the API and planning screen.",
+      "status": "actionable",
+      "id": "activity-network"
     }
   ],
   "completedRequirements": [
@@ -343,6 +350,7 @@
     "B07",
     "B08",
     "B12",
+    "C04",
     "E01",
     "E10",
     "E11",
@@ -405,7 +413,6 @@
     "C01",
     "C02",
     "C03",
-    "C04",
     "C05",
     "C06",
     "C07",
@@ -544,7 +551,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "e94f731db684a589e4808995d51947806755273a"
+    "parentAtRender": "f63bca6c6aaa6d5a00a08456edcf511a62cac04d"
   },
-  "nextExecutableAction": "Publish project working calendars with named time zones, working weekdays, holidays and exceptional workdays. Verify a date range across a daylight-saving transition, immutable historical revisions, project isolation and the office workflow."
+  "nextExecutableAction": "Persist task-linked activities and milestones with a pinned project calendar revision, earliest start and working-day duration. Add finish-to-start dependencies with cycle rejection, then verify calculated dates and critical paths through the API and planning screen."
 }

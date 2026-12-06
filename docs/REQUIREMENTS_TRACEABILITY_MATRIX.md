@@ -36,7 +36,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | C01 | Project management | WBS | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | C02 | Project management | Tasks and subtasks | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | C03 | Project management | Milestones | 3 | Not started | Pending implementation |
-| C04 | Project management | Project calendars | 3 | Not started | Pending implementation |
+| C04 | Project management | Project calendars | 3 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | C05 | Project management | Kanban boards | 3 | Not started | Pending implementation |
 | C06 | Project management | Responsibilities | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | C07 | Project management | Dependencies | 3 | Not started | Pending implementation |

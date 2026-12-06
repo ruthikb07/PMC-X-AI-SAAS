@@ -51,3 +51,4 @@ Migration 028 passed database, API and Edge acceptance for manager purchase reco
 Migration 029 provides local web and API acceptance for revisioned split deliveries, comparison with dated receipts and retention of the issued order date and schedule history. Native access to the new dates and production release gates remain open.
 
 Native Android acceptance now includes reading the current delivery schedule, retaining the prior revision offline and loading a replacement revision on reconnect. This uses the development APK on API 36. Both native JavaScript bundles compiled. Physical Android and native iOS release gates remain open.
+Migration 030 verifies whole-day project calendar publication, dated exceptions, project time zones and historical preview on the local web and API. Activities, dependency calculations and schedule baselines are the next planning controls.

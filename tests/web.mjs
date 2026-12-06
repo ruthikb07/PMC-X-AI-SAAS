@@ -1113,6 +1113,57 @@ try {
     });
     await invoiceLink.click();
     assert.ok(page.url().includes("#invoice-"));
+    await button("Calendars").click();
+    await page.getByText("Manage calendars", { exact: true }).click();
+    await fill("Calendar code", "SITE");
+    await fill("Calendar name", "Harbour day shift");
+    await fill("Project time zone", "America/New_York");
+    await button("Add calendar exception").click();
+    await fill("Exception date 1", "2027-03-14");
+    await choose("Day type 1", "Working day");
+    await fill("Exception reason 1", "Approved Sunday access");
+    await fill("Calendar change reason", "Publish site workweek");
+    await button("Publish calendar revision").click();
+    await page
+      .getByText("Calendar revision SITE/1 published.", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Calendars").click();
+    await fill("From date", "2027-03-12");
+    await fill("Through date", "2027-03-15");
+    await button("Count working days").click();
+    await page
+      .getByText("3 working days in 4 calendar days", { exact: true })
+      .waitFor();
+    await page
+      .getByRole("table", { name: "Calendar day preview" })
+      .getByText("Approved Sunday access", { exact: true })
+      .waitFor();
+    await page
+      .getByRole("heading", { name: "Project working calendars" })
+      .locator("..")
+      .screenshot({ path: "docs/design/web-project-calendar.png" });
+    await page.getByText("Manage calendars", { exact: true }).click();
+    await choose("Calendar to edit", "SITE");
+    await button("Remove exception 1").click();
+    await fill("Calendar change reason", "Return to regular site access");
+    await button("Publish calendar revision").click();
+    await page
+      .getByText("Calendar revision SITE/2 published.", { exact: true })
+      .waitFor();
+    await fill("From date", "2027-03-12");
+    await fill("Through date", "2027-03-15");
+    await button("Count working days").click();
+    await page
+      .getByText("2 working days in 4 calendar days", { exact: true })
+      .waitFor();
+    await choose("Calendar revision", "SITE · Revision 1");
+    await fill("From date", "2027-03-12");
+    await fill("Through date", "2027-03-15");
+    await button("Count working days").click();
+    await page
+      .getByText("3 working days in 4 calendar days", { exact: true })
+      .waitFor();
     await button("Stock").click();
     await choose("Movement type", "Transfer to warehouse");
     await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");

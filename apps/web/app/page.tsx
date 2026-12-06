@@ -12,6 +12,7 @@ import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
 import DeliverySchedules from "./delivery-schedules";
+import ProjectCalendars from "./project-calendars";
 import SupplierInvoices from "./supplier-invoices";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
@@ -143,6 +144,7 @@ const tabs = [
   "Materials",
   "Receiving",
   "Delivery schedule",
+  "Calendars",
   "Stock",
   "Reorder levels",
   "Requisitions",
@@ -626,6 +628,13 @@ export default function Home() {
               project={project}
               request={request}
               onSchedule={() => setTab("Delivery schedule")}
+            />
+          )}
+          {data && tab === "Calendars" && (
+            <ProjectCalendars
+              key={project}
+              project={project}
+              request={request}
             />
           )}
           {data && tab === "Stock" && (

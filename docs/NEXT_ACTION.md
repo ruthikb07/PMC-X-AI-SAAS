@@ -1,5 +1,5 @@
 # Next executable action
 
-Publish project working calendars with named time zones, working weekdays, holidays and exceptional workdays. Verify a date range across a daylight-saving transition, immutable historical revisions, project isolation and the office workflow.
+Persist task-linked activities and milestones with a pinned project calendar revision, earliest start and working-day duration. Add finish-to-start dependencies with cycle rejection, then verify calculated dates and critical paths through the API and planning screen.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

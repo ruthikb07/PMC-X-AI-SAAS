@@ -126,3 +126,7 @@ Added dated delivery quantities and revision history for issued purchase order l
 ### Native receiving · Saved delivery dates
 
 Shared the field schedule response with the web and native clients. The receiving register reads its schedule and quantities in one database snapshot. Android verified retained quantities and revision changes after reconnect. Corrected the mobile connection indication found during device testing.
+
+### Migration 030 · Project working calendars
+
+Managers publish named, revisioned workweeks and dated working or nonworking exceptions. Project members can preview a date span using a chosen revision. The database calculates project-local civil dates across daylight-saving changes and leap days. Future activity and baseline records can reference the composite project, calendar code and revision key.

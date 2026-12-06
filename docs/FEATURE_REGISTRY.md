@@ -6,7 +6,7 @@
 |---|---:|---:|---:|---:|---:|---:|
 | Core SaaS | 13 | 4 | 0 | 6 | 0 | 3 |
 | Unified database | 16 | 7 | 0 | 6 | 0 | 3 |
-| Project management | 10 | 0 | 0 | 4 | 0 | 6 |
+| Project management | 10 | 1 | 0 | 4 | 0 | 5 |
 | Planning | 10 | 0 | 0 | 1 | 0 | 9 |
 | Commercial | 16 | 3 | 0 | 4 | 0 | 9 |
 | Procurement | 9 | 8 | 0 | 1 | 0 | 0 |

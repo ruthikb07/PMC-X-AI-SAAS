@@ -71,3 +71,4 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 [Purchase delivery schedule](web-delivery-schedule.png) shows a partially received first delivery, the upcoming second delivery and the recorded reason for splitting the order.
 
 [Offline Android delivery schedule](android-delivery-schedule.png) shows the saved revision and timestamp, accepted quantity and remaining balance after a force-stop and offline relaunch.
+[Working calendar preview](web-project-calendar.png) shows how a Sunday site-access exception affects working days across a daylight-saving transition.

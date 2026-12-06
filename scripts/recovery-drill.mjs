@@ -174,6 +174,14 @@ async function snapshot(connection, files) {
       : [];
     return {
       dir,
+      calendarExceptions: digests.project_calendars
+        ? (
+            await pool.query(`SELECT c.project_id,c.code,c.revision,d.day::text,d.working,d.exception_reason
+          FROM project_calendars c CROSS JOIN LATERAL jsonb_to_recordset(c.exceptions) e(date date)
+          CROSS JOIN LATERAL project_calendar_days(c.project_id,c.code,c.revision,e.date,e.date) d
+          ORDER BY c.project_id,c.code,c.revision,d.day`)
+          ).rows
+        : [],
       scheduledDeliveries: digests.delivery_schedules
         ? (
             await pool.query(
@@ -240,6 +248,7 @@ try {
   assert.deepEqual(after.orderReconciliation, before.orderReconciliation);
   assert.deepEqual(after.lineReconciliation, before.lineReconciliation);
   assert.deepEqual(after.scheduledDeliveries, before.scheduledDeliveries);
+  assert.deepEqual(after.calendarExceptions, before.calendarExceptions);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -261,6 +270,8 @@ try {
       verifiedReconciledOrders: after.orderReconciliation.length,
       verifiedReconciledLines: after.lineReconciliation.length,
       verifiedScheduledDeliveries: after.scheduledDeliveries.length,
+      verifiedCalendarExceptions: after.calendarExceptions.length,
+      verifiedCalendarRevisions: after.digests.project_calendars?.count ?? 0,
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,

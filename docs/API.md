@@ -185,3 +185,9 @@ Managers POST an operation UUID, order and material UUIDs, expected revision, re
 Accepted quantities fill the earliest scheduled delivery first. Accepted by due uses each receipt's delivery date. Late accepted is the fulfilled quantity less the portion received by its due date. An unfulfilled delivery becomes overdue on the following UTC day. Rejections leave the purchase quantity outstanding. These comparisons describe the current plan. The issued order and each previous dated revision remain available for review.
 
 The receiving register includes the same authorized dated delivery rows as the schedule endpoint, together with a server timestamp. Native clients cache the snapshot with the project receiving data. Older saved registers prompt for one online refresh to obtain dated quantities.
+
+## Project working calendars
+
+Project members can GET `/v1/projects/:p/calendars` to read published revisions, authors, time zones, working weekdays, exception dates and reasons. Each revision reports the current local date in its configured time zone. A manager can POST code, name, timeZone, workingDays, exceptions, reason, operation UUID and expectedRevision. Weekdays use ISO numbering, Monday 1 through Sunday 7. Each exception has a local date, a boolean working flag and a reason. A later publication creates a revision and preserves the earlier one.
+
+`GET /v1/projects/:p/calendars/:code/days?revision=1&from=2027-03-12&to=2027-03-15` returns an inclusive range of up to 366 civil dates. An exception takes precedence over the regular week. The response identifies the source of each exception and counts working dates for that revision. Calculations use whole days. Hourly shift patterns and activity scheduling are separate planning requirements.

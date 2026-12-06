@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "29",
+          "30",
         );
       },
     );
@@ -154,6 +154,102 @@ test(
         await call("/v1/join", b.token, { code });
         await call("/v1/join", b.token, { code }, 404);
         await call(base + "/invitations", b.token, { email: c.email }, 403);
+      },
+    );
+    await t.test(
+      "working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays",
+      async () => {
+        const url = base + "/calendars",
+          rule = {
+            code: "site",
+            name: "Site calendar",
+            timeZone: "America/New_York",
+            expectedRevision: 0,
+            workingDays: [1, 2, 3, 4, 5],
+            exceptions: [
+              { date: "2027-03-14", working: true, reason: "Sunday access" },
+              { date: "2027-03-15", working: false, reason: "Site closure" },
+            ],
+            reason: "Site shift pattern",
+            operation: randomUUID(),
+          };
+        await call(url, c.token, undefined, 404);
+        await call(url, b.token, rule, 403);
+        await call(url, a.token, { ...rule, timeZone: "Unknown/Zone" }, 400);
+        await call(url, a.token, { ...rule, workingDays: [1, 1] }, 400);
+        await call(
+          url,
+          a.token,
+          { ...rule, exceptions: [rule.exceptions[0], rule.exceptions[0]] },
+          400,
+        );
+        const [first, retry] = await Promise.all([
+          call(url, a.token, rule),
+          call(url, a.token, {
+            ...rule,
+            workingDays: [5, 4, 3, 2, 1],
+            exceptions: [...rule.exceptions].reverse(),
+          }),
+        ]);
+        assert.deepEqual(first, retry);
+        assert.equal(first.code, "SITE");
+        assert.equal(first.revision, 1);
+        await call(url, a.token, { ...rule, reason: "Changed retry" }, 409);
+        const preview = (revision: number) =>
+          url +
+          "/SITE/days?revision=" +
+          revision +
+          "&from=2027-03-12&to=2027-03-15";
+        const days = await call(preview(1), b.token);
+        assert.equal(days.workingDays, 2);
+        assert.deepEqual(
+          days.days.map((r: { working: boolean }) => r.working),
+          [true, false, true, false],
+        );
+        assert.equal(days.days[3].exception_reason, "Site closure");
+        await call(
+          url + "/SITE/days?revision=1&from=2027-01-01&to=2028-02-01",
+          b.token,
+          undefined,
+          400,
+        );
+        await call(preview(3), a.token, undefined, 404);
+        await call(preview(1), c.token, undefined, 404);
+        const leap = await call(
+          url + "/SITE/days?revision=1&from=2028-02-28&to=2028-03-01",
+          b.token,
+        );
+        assert.deepEqual(
+          leap.days.map((r: { day: string }) => r.day),
+          ["2028-02-28", "2028-02-29", "2028-03-01"],
+        );
+        const change = {
+          ...rule,
+          operation: randomUUID(),
+          expectedRevision: 1,
+          exceptions: [],
+          workingDays: [1, 2, 3, 4, 5, 6],
+          reason: "Enable Saturday",
+        };
+        await call(url, a.token, change);
+        await call(url, a.token, { ...change, operation: randomUUID() }, 409);
+        assert.equal((await call(preview(2), b.token)).workingDays, 3);
+        assert.deepEqual(await call(preview(1), b.token), days);
+        const book = await call(url, b.token);
+        assert.equal(book.manager, false);
+        assert.equal(book.calendars.length, 2);
+        assert.equal(book.calendars[1].time_zone, "America/New_York");
+        assert.match(book.calendars[0].local_today, /^\d{4}-\d{2}-\d{2}$/);
+        await assert.rejects(
+          db.query(
+            "UPDATE project_calendars SET name='altered' WHERE project_id=$1",
+            [p],
+          ),
+        );
+        assert.equal(
+          (await call(base + "/export", a.token)).project_calendars.length,
+          2,
+        );
       },
     );
     await t.test(

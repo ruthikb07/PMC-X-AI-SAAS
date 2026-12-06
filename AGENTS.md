@@ -255,3 +255,7 @@ A project manager can divide an issued line into dates and quantities. Receiving
 ### Native receiving · Delivery dates
 
 The field app stores dated quantities, revisions and the server snapshot time in its encrypted receiving cache. Android API 36 recovered revision one after offline relaunch and read a changed revision two after reconnect. Both platform bundles exported. Native iOS acceptance remains open. Continue with working calendars for construction scheduling. [Evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 030 · Project working calendars
+
+Managers publish workweeks, project time zones and dated exceptions. The calendar preview preserves each revision's working-day count. Edge tested three working days in the original four-day period and two after a revised closure. The database suite passed 38 tests. Next, pin activities to a calendar revision and compute their dates and dependencies. [Evidence](docs/TEST_EVIDENCE.md)
