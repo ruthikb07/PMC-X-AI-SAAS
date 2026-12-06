@@ -80,3 +80,9 @@ On the native app, **Today → Open field defects** opens the field register. Co
 ### Corrective actions
 
 In **Corrective actions**, a manager selects **Plan corrective action**, chooses the source case and records the cause, planned remedy, owner, due date and how effectiveness will be checked. The action owner selects **Record implementation**, describes the work and attaches an issued project document revision. A different manager can return the work or record an effectiveness finding with supporting evidence. Expand **Action history** to inspect past assignments, rework and the exact evidence revisions.
+
+### Snag walkdowns
+
+Open **Snag lists** and choose **Open walkdown**. Enter the reference, project location, work package and walkdown date. Use **Add snag item** to select a photographed defect from that location and package, describe the required repair, and assign an owner and due date. Record a new observation in **Field defects** if its photograph is missing from the project.
+
+The current owner selects **Submit repair** and attaches an issued project document revision. A different manager inspects the repair, records a finding, and either verifies it or returns it for further work. Managers may reassign pending repairs. The register retains the original photograph and each evidence revision. Once every item is verified, a manager records the closure finding. Closed lists remain available for readback.

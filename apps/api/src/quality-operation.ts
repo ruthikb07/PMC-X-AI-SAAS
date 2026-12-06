@@ -8,7 +8,11 @@ export async function qualityOperation(
     | "nonconformances"
     | "nonconformance_events"
     | "corrective_actions"
-    | "corrective_action_events",
+    | "corrective_action_events"
+    | "snag_lists"
+    | "snag_items"
+    | "snag_item_events"
+    | "snag_closures",
   p: string,
   user: string,
   key: string,

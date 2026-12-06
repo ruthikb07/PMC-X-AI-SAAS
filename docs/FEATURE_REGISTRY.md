@@ -14,10 +14,10 @@
 | Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
 | Workforce and equipment | 8 | 8 | 0 | 0 | 0 | 0 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
-| Quality and safety | 10 | 5 | 0 | 0 | 0 | 5 |
+| Quality and safety | 10 | 6 | 0 | 0 | 0 | 4 |
 | Documents | 12 | 2 | 0 | 3 | 0 | 7 |
 | Workflow engine | 8 | 0 | 0 | 3 | 0 | 5 |
-| Handover | 7 | 0 | 0 | 0 | 0 | 7 |
+| Handover | 7 | 1 | 0 | 0 | 0 | 6 |
 | Business intelligence | 10 | 0 | 0 | 3 | 0 | 7 |
 | Advanced intelligence | 19 | 0 | 0 | 1 | 0 | 18 |
 | Platform and release | 27 | 8 | 0 | 11 | 1 | 7 |

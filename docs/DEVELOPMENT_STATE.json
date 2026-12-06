@@ -1,13 +1,13 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Build project snag lists for location- and work-package-specific completion walkdowns. Link photographed defects, assign rectification owners and due dates, retain evidence of repair, and require independent item verification before closing a list. Verify concurrent updates, access and persisted web readback.",
-  "lastSuccessfulBuild": "Optimized Next web production build with corrective action planning and independent effectiveness review passed. Android and iOS Hermes exports were verified at cbbd1f6.",
-  "lastSuccessfulTestExecution": "62/62 database, API, scheduling and offline-queue tests passed. Two accounts completed corrective action planning, return, resubmission and effectiveness review on the optimized web build.",
+  "currentTask": "Add native snag rectification for assigned field users. Capture a new repair photograph or pin an issued evidence revision, preserve drafts offline, freeze the expected item revision on submission, and surface reassignment or stale-revision conflicts. Verify Android force-stop and retry, independent office review, access after reassignment, and both mobile bundles.",
+  "lastSuccessfulBuild": "Optimized Next web build for snag lists and root/web TypeScript checks passed. Most recent mobile Hermes exports at cbbd1f6.",
+  "lastSuccessfulTestExecution": "63/63 database, API, scheduling and offline queue tests passed. Two authenticated Edge accounts completed list creation, repair, return, resubmission, verification and closure of a photographed snag on the optimized web build.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001 through 049 applied to the project database and twice to a disposable database. Cold restore matched 92 tables and 317 evidence objects, including the corrective plan, four event rows and pinned evidence digests.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification.",
+  "migrationStatus": "001 through 050 applied to the local database and twice to a disposable database. Cold restore matched 96 tables and 330 evidence objects. The verified walkdown retained its closure, repair evidence and four repair and review events.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup.",
   "ios": "Hermes export passed with native inspections and field defects, offline photo drafts, replay and assignment readback screens. iPhone and iPad native runtime verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -87,7 +87,9 @@
       "K02",
       "K03",
       "K04",
-      "K05"
+      "K05",
+      "K06",
+      "N03"
     ],
     "In progress": [
       "A02",
@@ -225,7 +227,9 @@
     "K02": "docs/TEST_EVIDENCE.md",
     "K03": "docs/TEST_EVIDENCE.md",
     "K04": "docs/TEST_EVIDENCE.md",
-    "K05": "docs/TEST_EVIDENCE.md"
+    "K05": "docs/TEST_EVIDENCE.md",
+    "K06": "docs/TEST_EVIDENCE.md",
+    "N03": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -501,6 +505,11 @@
     {
       "id": "quality-snag-lists",
       "action": "Build project snag lists for location- and work-package-specific completion walkdowns. Link photographed defects, assign rectification owners and due dates, retain evidence of repair, and require independent item verification before closing a list. Verify concurrent updates, access and persisted web readback.",
+      "status": "verified"
+    },
+    {
+      "id": "native-snag-repairs",
+      "action": "Add native snag rectification for assigned field users. Capture a new repair photograph or pin an issued evidence revision, preserve drafts offline, freeze the expected item revision on submission, and surface reassignment or stale-revision conflicts. Verify Android force-stop and retry, independent office review, access after reassignment, and both mobile bundles.",
       "status": "actionable"
     }
   ],
@@ -571,8 +580,10 @@
     "K03",
     "K04",
     "K05",
+    "K06",
     "L02",
     "L03",
+    "N03",
     "Q01",
     "Q02",
     "Q03",
@@ -633,7 +644,6 @@
     "J06",
     "J07",
     "J09",
-    "K06",
     "K07",
     "K08",
     "K09",
@@ -658,7 +668,6 @@
     "M08",
     "N01",
     "N02",
-    "N03",
     "N04",
     "N05",
     "N06",
@@ -717,7 +726,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "cbbd1f6bcfec40becee5ab0da84d25da079179c2"
+    "parentAtRender": "e5aefc4ecb889be8bccecf5fcd8aa4deddd05405"
   },
-  "nextExecutableAction": "Build project snag lists for location- and work-package-specific completion walkdowns. Link photographed defects, assign rectification owners and due dates, retain evidence of repair, and require independent item verification before closing a list. Verify concurrent updates, access and persisted web readback."
+  "nextExecutableAction": "Add native snag rectification for assigned field users. Capture a new repair photograph or pin an issued evidence revision, preserve drafts offline, freeze the expected item revision on submission, and surface reassignment or stale-revision conflicts. Verify Android force-stop and retry, independent office review, access after reassignment, and both mobile bundles."
 }

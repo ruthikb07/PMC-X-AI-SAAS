@@ -5,6 +5,7 @@ import { mkdir } from "node:fs/promises";
 import { imageFixture } from "./image.mjs";
 import { inspectWork } from "./inspection-browser.mjs";
 import { checkFieldDefect } from "./defect-browser.mjs";
+import { checkSnagWalkdown } from "./snag-browser.mjs";
 import { checkMaterialTest } from "./material-test-browser.mjs";
 import { checkNonconformance } from "./nonconformance-browser.mjs";
 import { checkCorrectiveAction } from "./corrective-browser.mjs";
@@ -253,6 +254,7 @@ try {
       .click();
     await inspectWork(page, engineerPage);
     await checkFieldDefect(page, engineerPage);
+    await checkSnagWalkdown(page, engineerPage);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();

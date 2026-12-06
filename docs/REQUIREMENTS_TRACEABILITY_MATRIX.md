@@ -120,7 +120,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | K03 | Quality and safety | Non-conformance | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K04 | Quality and safety | Defects | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K05 | Quality and safety | Corrective actions | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| K06 | Quality and safety | Snag lists | 8 | Not started | Pending implementation |
+| K06 | Quality and safety | Snag lists | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K07 | Quality and safety | Safety observations | 8 | Not started | Pending implementation |
 | K08 | Quality and safety | Incident reports | 8 | Not started | Pending implementation |
 | K09 | Quality and safety | Work permits | 8 | Not started | Pending implementation |
@@ -147,7 +147,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | M08 | Workflow engine | Visual workflow configuration | 9 | Not started | Pending implementation |
 | N01 | Handover | Completion checks | 12 | Not started | Pending implementation |
 | N02 | Handover | Final inspections | 12 | Not started | Pending implementation |
-| N03 | Handover | Snag rectification | 12 | Not started | Pending implementation |
+| N03 | Handover | Snag rectification | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N04 | Handover | Warranties | 12 | Not started | Pending implementation |
 | N05 | Handover | Certificates | 12 | Not started | Pending implementation |
 | N06 | Handover | Handover documentation | 12 | Not started | Pending implementation |

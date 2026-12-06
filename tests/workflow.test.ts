@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "49",
+          "50",
         );
       },
     );
@@ -7190,6 +7190,205 @@ test(
                 "DELETE FROM corrective_action_events WHERE plan_id=$1",
                 [made.id],
               ),
+            );
+          },
+        );
+        await inspectionTests.test(
+          "walkdowns preserve photographs, assigned repairs, independent checks and serialized closure",
+          async () => {
+            const path = base + "/snag-lists",
+              reg = await call(path, a.token),
+              defect = reg.defects[0],
+              doc = reg.documents.find(
+                (r: { name: string }) =>
+                  r.name === "Defect repair verification",
+              );
+            const list = {
+              reference: "SN-EAST",
+              location: location_id,
+              package: package_id,
+              day: "2026-11-20",
+              offsetMinutes: 330,
+              operation: randomUUID(),
+            };
+            await call(path, c.token, undefined, 404);
+            await call(path, b.token, list, 403);
+            await call(path, a.token, { ...list, day: "2099-05-01" }, 400);
+            const headers = await Promise.all([
+              call(path, a.token, list),
+              call(path, a.token, list),
+            ]);
+            assert.deepEqual(headers[0], headers[1]);
+            const prefix = path + "/" + headers[0].id,
+              close = {
+                itemCount: 1,
+                reason: "All repairs checked during walkdown",
+                operation: randomUUID(),
+              };
+            await call(prefix + "/close", a.token, close, 409);
+            const attach = {
+              defect: defect.id,
+              assignee: b.id,
+              due: "2099-01-01",
+              instruction: "Repair panel edge",
+              operation: randomUUID(),
+            };
+            await call(
+              prefix + "/items",
+              a.token,
+              { ...attach, due: "2000-01-01" },
+              400,
+            );
+            const other = (
+              await call(base + "/dimensions/locations", a.token, {
+                name: "West snag walkdown",
+              })
+            ).id;
+            const second = await call(path, a.token, {
+              ...list,
+              operation: randomUUID(),
+              reference: "SN-WEST",
+              location: other,
+            });
+            await call(path + "/" + second.id + "/items", a.token, attach, 400);
+            const item = await call(prefix + "/items", a.token, attach);
+            await call(
+              prefix + "/items",
+              a.token,
+              { ...attach, operation: randomUUID() },
+              409,
+            );
+            const detail = path + "/items/" + item.id,
+              events = detail + "/events";
+            assert.equal((await call(path, third.token)).lists.length, 0);
+            await call(detail + "/photo", third.token, undefined, 404);
+            const view = (await call(path, b.token)).items[0];
+            const original = await fetch(env.WEB_ORIGIN + detail + "/photo", {
+              headers: { Authorization: "Bearer " + b.token },
+            });
+            assert.equal(original.status, 200);
+            assert.equal(
+              createHash("sha256")
+                .update(Buffer.from(await original.arrayBuffer()))
+                .digest("hex"),
+              view.photo_hash,
+            );
+            const repair = {
+              action: "repaired",
+              reason: "Panel edge repaired",
+              document: doc.id,
+              documentRevision: doc.revision,
+              expectedRevision: 0,
+              operation: randomUUID(),
+            };
+            await call(events, a.token, repair, 403);
+            await call(
+              events,
+              b.token,
+              { ...repair, documentRevision: 999 },
+              400,
+            );
+            await call(events, b.token, repair);
+            await call(prefix + "/close", a.token, close, 409);
+            await call(events, a.token, {
+              action: "returned",
+              reason: "Refinish the edge",
+              expectedRevision: 1,
+              operation: randomUUID(),
+            });
+            await call(events, a.token, {
+              action: "assigned",
+              reason: "Manager to rectify",
+              assignee: a.id,
+              due: "2099-02-01",
+              expectedRevision: 2,
+              operation: randomUUID(),
+            });
+            await call(detail + "/photo", b.token, undefined, 404);
+            await call(events, b.token, repair, 404);
+            await call(events, a.token, {
+              ...repair,
+              expectedRevision: 3,
+              operation: randomUUID(),
+            });
+            const verify = {
+              action: "verified",
+              reason: "Inspected finished edge",
+              expectedRevision: 4,
+              operation: randomUUID(),
+            };
+            await call(events, a.token, verify, 403);
+            await call(events, coordinator.token, verify);
+            const another = await call(base + "/defects", b.token, {
+              operation: randomUUID(),
+              title: "Second chipped panel",
+              description: "Edge chip",
+              photo: imageFixture("png", 127),
+              location: location_id,
+              package: package_id,
+              severity: "minor",
+              day: "2026-11-20",
+            });
+            const addSecond = {
+              ...attach,
+              defect: another.id,
+              operation: randomUUID(),
+            };
+            const race = async (url: string, body: unknown) =>
+              fetch(env.WEB_ORIGIN + url, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Origin: env.WEB_ORIGIN,
+                  Authorization: "Bearer " + a.token,
+                },
+                body: JSON.stringify(body),
+              });
+            const [closed, added] = await Promise.all([
+              race(prefix + "/close", close),
+              race(prefix + "/items", addSecond),
+            ]);
+            assert.deepEqual([closed.status, added.status].sort(), [201, 409]);
+            if (added.status === 201) {
+              const extra =
+                path + "/items/" + (await added.json()).id + "/events";
+              await call(extra, b.token, {
+                ...repair,
+                operation: randomUUID(),
+              });
+              await call(extra, a.token, {
+                ...verify,
+                expectedRevision: 1,
+                operation: randomUUID(),
+              });
+              close.itemCount = 2;
+            }
+            const closure = await call(prefix + "/close", a.token, close);
+            assert.deepEqual(
+              await call(prefix + "/close", a.token, close),
+              closure,
+            );
+            const records = await call(path, a.token);
+            assert.equal(
+              records.lists.find((r: { id: string }) => r.id === headers[0].id)
+                .close_reason,
+              close.reason,
+            );
+            assert.equal(
+              records.events.filter(
+                (r: { item_id: string }) => r.item_id === item.id,
+              ).length,
+              5,
+            );
+            assert.equal(
+              (await call(base + "/export", a.token)).snag_closures[0]
+                .item_count,
+              close.itemCount,
+            );
+            await assert.rejects(
+              db.query("DELETE FROM snag_item_events WHERE item_id=$1", [
+                item.id,
+              ]),
             );
           },
         );

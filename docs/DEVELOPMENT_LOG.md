@@ -218,3 +218,7 @@ Added the native defect register, protected project cache, encrypted camera draf
 ### Migration 049 · Corrective action plans
 
 Corrective plans address a recorded non-conformance and preserve the underlying cause, assigned work, target date and effectiveness criterion. Separate append-only events record assignment changes, implementation, returns and independent effectiveness verification. Implementation and effectiveness records pin project-visible document revisions. The source case can retain its own disposition while work to prevent recurrence continues. Project exports include the history. No dependency was added.
+
+### Migration 050 · Snag walkdowns
+
+Added walkdowns scoped to one location and work package. Managers link the original photographed defects, give each item a rectification instruction and assign its owner. Owners submit an issued repair-evidence revision. Another manager returns or verifies the repair. The list lock serializes item admission, repair decisions and final closure. The original assignment, reassignments, review history and closure are exported. No new third-party dependency was adopted.

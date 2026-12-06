@@ -347,3 +347,7 @@ Engineers can record and queue photographed defects against a location and work 
 ### Migration 049 · Corrective actions
 
 Managers can plan corrective work against the original non-conformance and define a measurable effectiveness criterion. The current owner records implementation. A separate manager returns work or verifies effectiveness against an issued project record. Reassignment removes the previous owner's access. Database, two-account Edge and cold restoration evidence are in [test evidence](docs/TEST_EVIDENCE.md). Continue with location-based snag lists and independent rectification checks.
+
+### Migration 050 · Snag lists and rectification
+
+The project walkdown register links location- and package-specific photographed defects to assigned repairs. Closing a walkdown requires a recorded independent check of every item. A race between admitting another item and closing the list cannot produce a closed list with outstanding work. The two-account browser workflow preserved both repair submissions and the original photo after reload. Continue with native field repair capture and offline replay. [Test evidence](docs/TEST_EVIDENCE.md).

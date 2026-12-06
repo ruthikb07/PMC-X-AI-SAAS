@@ -116,3 +116,5 @@ The [field defect register](web-field-defect.png) shows the reporter's original 
 The [Android defect detail](android-field-defect.png) shows a photographed observation from the API 36 emulator, its named office assignment and the original image retrieved from the private local evidence store.
 
 The [corrective action history](web-corrective-action.png) shows the original laboratory finding, recurrence criterion, named owner, returned work and independent effectiveness decision. Each evidence link opens its issued document revision.
+
+The [closed snag walkdown](web-snag-walkdown.png) shows the original defect, named repair owner, inspection return, resubmission, independent verification and final list closure. The two repair submissions retain links to the issued evidence revision.

@@ -100,3 +100,5 @@ Field defects have local web and API evidence for original photographs and indep
 ### Migration 049 · Corrective actions
 
 The local project register tracks corrective work against a recorded non-conformance, including recurrence prevention after its immediate disposition. Implementation and independent effectiveness decisions preserve their evidence revisions. A manager can return work for further evidence. Direct mobile corrective-action entry and native verification remain open.
+
+Snag lists and rectification have local database, API and two-account web evidence. The owner can submit an issued project-visible document revision. Field capture of a new repair photograph directly from a native snag form remains open. Walkdown closure applies only to its listed items. Project handover and safety authorization require separate decisions.

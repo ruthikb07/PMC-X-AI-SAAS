@@ -254,6 +254,17 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      snagHistory: digests.snag_lists
+        ? (
+            await pool.query(`SELECT l.id,l.reference,l.walked_on::text,l.location_id,l.package_id,i.id item_id,i.instruction,
+          i.status,i.revision,i.responsible,i.current_due::text,d.photo_hash,
+          e.revision event_revision,e.action,e.reason,e.actor,e.document_revision,r.digest repair_digest,
+          c.actor closed_by,c.item_count,c.reason closure_reason
+          FROM snag_lists l LEFT JOIN snag_item_register i ON i.list_id=l.id LEFT JOIN field_defects d ON d.id=i.defect_id
+          LEFT JOIN snag_item_events e ON e.item_id=i.id LEFT JOIN document_revisions r ON (r.document_id,r.revision)=(e.document_id,e.document_revision)
+          LEFT JOIN snag_closures c ON c.list_id=l.id ORDER BY l.id,i.id,e.revision`)
+          ).rows
+        : [],
       correctiveActions: digests.corrective_actions
         ? (
             await pool.query(`SELECT p.id,p.reference,p.status,p.revision,p.responsible,p.current_due::text,
@@ -459,6 +470,7 @@ try {
   assert.deepEqual(after.labFindings, before.labFindings);
   assert.deepEqual(after.nonconformances, before.nonconformances);
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
+  assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -523,6 +535,8 @@ try {
       defectRecords: after.digests.field_defects?.count ?? 0,
       correctivePlans: after.digests.corrective_actions?.count ?? 0,
       correctiveHistoryRows: after.correctiveActions.length,
+      snagLists: after.digests.snag_lists?.count ?? 0,
+      snagHistoryRows: after.snagHistory.length,
       nonconformanceHistoryRows: after.nonconformances.length,
       inspectionDecisions: after.digests.inspection_reviews?.count ?? 0,
       decisions: after.digests.reviews.count,
