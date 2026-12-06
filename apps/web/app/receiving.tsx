@@ -6,9 +6,11 @@ const today = () => new Date().toISOString().slice(0, 10);
 export default function Receiving({
   project,
   request,
+  onSchedule,
 }: {
   project: string;
   request: Request;
+  onSchedule: () => void;
 }) {
   const base = "/v1/projects/" + project + "/receiving";
   const [data, setData] = useState<Register | null>(null),
@@ -114,6 +116,9 @@ export default function Receiving({
   return (
     <section className="panel boq">
       <h2>Warehouse receiving</h2>
+      <button type="button" onClick={onSchedule}>
+        View scheduled deliveries
+      </button>
       <button disabled={busy} onClick={() => void run()}>
         Refresh receiving
       </button>

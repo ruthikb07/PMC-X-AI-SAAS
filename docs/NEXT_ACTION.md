@@ -1,5 +1,5 @@
 # Next executable action
 
-Schedule split deliveries against each issued purchase order line, retain dated revisions and reasons, and compare due quantities to accepted receipts in the receiving register.
+Show the latest scheduled delivery dates, revision and outstanding quantities in native receiving. Verify the field view on Android online and after an offline relaunch, then export both native bundles.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

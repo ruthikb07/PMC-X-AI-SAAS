@@ -739,6 +739,39 @@ try {
     await fill("Rejection reason", "Torn bags");
     await button("Post goods receipt").click();
     await page.getByText("Posted GRN-1.", { exact: true }).waitFor();
+    await button("View scheduled deliveries").click();
+    await page.getByText("Revise delivery dates", { exact: true }).click();
+    await choose("Delivery order line", "PO-1 · CEM-53 · Coastal Supply");
+    const firstDelivery = new Date().toISOString().slice(0, 10);
+    await fill("Delivery date 1", firstDelivery);
+    await fill("Scheduled quantity 1", "8.250");
+    await button("Add delivery date").click();
+    await fill("Delivery date 2", quotationDate);
+    await fill("Scheduled quantity 2", "11.750");
+    await fill("Schedule change reason", "Reserve two unloading appointments");
+    await button("Save delivery schedule").click();
+    await page
+      .getByText("Delivery schedule revision 1 saved.", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Delivery schedule").click();
+    const deliveries = page.getByRole("table", { name: "Dated deliveries" }),
+      firstStop = deliveries
+        .getByRole("row")
+        .filter({ hasText: firstDelivery });
+    await firstStop.getByText("6.750", { exact: true }).waitFor();
+    await firstStop.getByText("1.500", { exact: true }).waitFor();
+    await firstStop.getByText("due today", { exact: true }).waitFor();
+    await page.getByText("Delivery schedule history", { exact: true }).click();
+    await page
+      .getByText("Asha Shah · Reserve two unloading appointments", {
+        exact: true,
+      })
+      .waitFor();
+    await page
+      .getByRole("heading", { name: "Purchase delivery schedule" })
+      .locator("..")
+      .screenshot({ path: "docs/design/web-delivery-schedule.png" });
     await page.reload();
     await button("Receiving").click();
     await page

@@ -67,3 +67,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 
 [Matched supplier invoice](web-supplier-invoice.png) shows the submitted and calculated totals, unit rates, lot allocation, original private document, author and independent reviewer.
 [Purchase reconciliation](web-purchase-reconciliation.png) shows the commitment, matched invoice, accepted quantities and remaining value against the issued order.
+
+[Purchase delivery schedule](web-delivery-schedule.png) shows a partially received first delivery, the upcoming second delivery and the recorded reason for splitting the order.

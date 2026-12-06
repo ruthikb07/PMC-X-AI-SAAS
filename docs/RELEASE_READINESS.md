@@ -47,3 +47,5 @@ Migration 026 verifies reorder policy changes, dashboard alerts, procurement nav
 
 Migration 027 verifies local supplier invoice intake and independent matching using private raster evidence across the API, database and web. One invoice can cover multiple materials and receipt lots on one issued order. Supplier credits, cross-order invoices, payment settlement and order-level cumulative reconciliation remain outside this checkpoint. iOS device and commercial release gates remain open.
 Migration 028 passed database, API and Edge acceptance for manager purchase reconciliation. It covers issued commitments and accepted deliveries through matched invoices. Payment settlement and release authorization remain open.
+
+Migration 029 provides local web and API acceptance for revisioned split deliveries, comparison with dated receipts and retention of the issued order date and schedule history. Native access to the new dates and production release gates remain open.

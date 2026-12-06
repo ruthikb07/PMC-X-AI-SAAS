@@ -11,6 +11,7 @@ import Boq from "./boq";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
+import DeliverySchedules from "./delivery-schedules";
 import SupplierInvoices from "./supplier-invoices";
 import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
@@ -141,6 +142,7 @@ const tabs = [
   "Measurements",
   "Materials",
   "Receiving",
+  "Delivery schedule",
   "Stock",
   "Reorder levels",
   "Requisitions",
@@ -531,6 +533,13 @@ export default function Home() {
               onChange={refresh}
             />
           )}
+          {data && tab === "Delivery schedule" && (
+            <DeliverySchedules
+              key={project}
+              project={project}
+              request={request}
+            />
+          )}
           {data && tab === "Reports" && (
             <section>
               <h2>Field reports</h2>
@@ -612,7 +621,12 @@ export default function Home() {
             <Retention key={project} project={project} request={request} />
           )}
           {data && tab === "Receiving" && (
-            <Receiving key={project} project={project} request={request} />
+            <Receiving
+              key={project}
+              project={project}
+              request={request}
+              onSchedule={() => setTab("Delivery schedule")}
+            />
           )}
           {data && tab === "Stock" && (
             <StockDispatches

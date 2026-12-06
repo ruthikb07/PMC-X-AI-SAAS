@@ -118,3 +118,7 @@ Added manager intake of private invoice images, immutable supplier invoice revis
 ### Migration 028 · Purchase order reconciliation
 
 Implemented manager order and material comparisons with links to the source invoices. Per-line ceilings protect the commitment across partially invoiced deliveries. See the [test evidence](TEST_EVIDENCE.md) for the database and API checks.
+
+### Migration 029 · Scheduled deliveries
+
+Added dated delivery quantities and revision history for issued purchase order lines. Managers can revise a schedule from the receiving workflow. Field staff can see the due dates, accepted quantities, shortages and late arrivals. The order keeps its original delivery date after rescheduling. Revised plans and reasons are retained in the project export.

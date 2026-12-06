@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "28",
+          "29",
         );
       },
     );
@@ -987,6 +987,68 @@ test(
           reason: "Remaining demand is too low",
         });
         const last = await call(orders, a.token, draft(remaining.offer));
+        await orderTests.test(
+          "dated purchase records distinguish overdue, on-time and late accepted quantities",
+          async () => {
+            const client = await db.connect();
+            try {
+              await client.query("BEGIN");
+              // Model an earlier issue and arrival in disposable history. The live review below uses the API.
+              await client.query(
+                `INSERT INTO purchase_order_decisions(project_id,order_id,author,reviewer,decision,reason,limit_id,reviewed_at)
+             SELECT $1,$2,$3,$4,'issued','Earlier issue for delivery history',id,now()-interval '7 days' FROM purchase_approval_limits
+             WHERE project_id=$1 AND currency='INR' ORDER BY revision DESC LIMIT 1`,
+                [project, last.id, a.id, b.id],
+              );
+              await client.query(
+                `INSERT INTO warehouse_revisions(project_id,code,revision,name,location,active,actor,operation,fingerprint)
+              VALUES($1,'HIST',1,'Historic gate','Site',true,$2,gen_random_uuid(),'fixture')`,
+                [project, a.id],
+              );
+              await client.query(
+                `INSERT INTO delivery_schedules(project_id,order_id,material_id,revision,tranches,reason,actor,operation,fingerprint)
+             VALUES($1,$2,$3,1,jsonb_build_array(jsonb_build_object('due',(now() AT TIME ZONE 'UTC')::date-3,'quantity','1.000'),jsonb_build_object('due',(now() AT TIME ZONE 'UTC')::date-2,'quantity','1.000')),'Staged delivery',$4,gen_random_uuid(),'fixture')`,
+                [project, last.id, material.id, a.id],
+              );
+              for (const [number, days, accepted, rejected] of [
+                [1, 4, "0.400", "0.100"],
+                [2, 1, "1.100", "0.200"],
+              ] as const) {
+                const id = randomUUID();
+                await client.query(
+                  "INSERT INTO goods_receipt_lines(project_id,receipt_id,material_id,batch,accepted,rejected,reason) VALUES($1,$2,$3,'TEST',$4,$5,'Damaged')",
+                  [project, id, material.id, accepted, rejected],
+                );
+                await client.query(
+                  `INSERT INTO goods_receipts(id,project_id,number,order_id,reference,warehouse_code,warehouse_revision,delivery_on,actor,operation,fingerprint)
+               VALUES($1,$2,$3,$4,$5,'HIST',1,(now() AT TIME ZONE 'UTC')::date-$6::int,$7,gen_random_uuid(),'fixture')`,
+                  [id, project, number, last.id, "HIST-" + number, days, a.id],
+                );
+              }
+              const result = await client.query(
+                "SELECT status,accepted_by_due,late_accepted,outstanding FROM purchase_delivery_schedule_status WHERE project_id=$1 AND order_id=$2 ORDER BY due",
+                [project, last.id],
+              );
+              assert.deepEqual(result.rows, [
+                {
+                  status: "fulfilled",
+                  accepted_by_due: "0.400",
+                  late_accepted: "0.600",
+                  outstanding: "0.000",
+                },
+                {
+                  status: "overdue",
+                  accepted_by_due: "0.000",
+                  late_accepted: "0.500",
+                  outstanding: "0.500",
+                },
+              ]);
+            } finally {
+              await client.query("ROLLBACK");
+              client.release();
+            }
+          },
+        );
         await call(approve(last.id), b.token, issue);
         const snapshot = await call(orders, a.token);
         assert.equal(snapshot.commitments.length, 1);
@@ -1121,6 +1183,136 @@ test(
             ]);
             assert.deepEqual(first, retry);
             await call(path, c.token, { ...body, reference: "different" }, 409);
+            await receiptTests.test(
+              "split delivery schedules preserve the issued date, accepted quantities and previous revisions",
+              async () => {
+                const url = site + "/delivery-schedules",
+                  snapshot = await call(url, c.token),
+                  future = "2099-03-01";
+                const baseline = snapshot.rows.find(
+                  (r: { order_id: string }) => r.order_id === last.id,
+                );
+                assert.equal(baseline.revision, 0);
+                assert.equal(baseline.due, "2099-02-01");
+                assert.equal(baseline.quantity, "2.000");
+                assert.equal(baseline.fulfilled, "0.750");
+                const change = {
+                  operation: randomUUID(),
+                  expectedRevision: 0,
+                  order: last.id,
+                  material: material.id,
+                  reason: "Stagger gate unloading",
+                  tranches: [
+                    { due: date, quantity: "0.500" },
+                    { due: future, quantity: "1.500" },
+                  ],
+                };
+                await call(url, c.token, change, 403);
+                await call(url, a.token, { ...change, order: loser.id }, 400);
+                await call(
+                  url,
+                  a.token,
+                  { ...change, tranches: [{ due: future, quantity: "1.999" }] },
+                  400,
+                );
+                await call(
+                  url,
+                  a.token,
+                  {
+                    ...change,
+                    tranches: [{ due: "2000-01-01", quantity: "2" }],
+                  },
+                  400,
+                );
+                await call(
+                  url,
+                  a.token,
+                  {
+                    ...change,
+                    tranches: change.tranches.map((t) => ({ ...t, due: date })),
+                  },
+                  400,
+                );
+                const [one, again] = await Promise.all([
+                  call(url, a.token, change),
+                  call(url, a.token, {
+                    ...change,
+                    tranches: [...change.tranches].reverse(),
+                  }),
+                ]);
+                assert.deepEqual(one, again);
+                await call(
+                  url,
+                  a.token,
+                  { ...change, reason: "Changed on retry" },
+                  409,
+                );
+                await call(
+                  url,
+                  b.token,
+                  { ...change, operation: randomUUID() },
+                  409,
+                );
+                const revised = await call(url, c.token),
+                  rows = revised.rows.filter(
+                    (r: { order_id: string }) => r.order_id === last.id,
+                  );
+                assert.equal(revised.manager, false);
+                assert.equal(rows.length, 2);
+                assert.deepEqual(
+                  rows.map(
+                    (r: {
+                      status: string;
+                      fulfilled: string;
+                      outstanding: string;
+                      original_due: string;
+                    }) => [
+                      r.status,
+                      r.fulfilled,
+                      r.outstanding,
+                      r.original_due,
+                    ],
+                  ),
+                  [
+                    ["fulfilled", "0.500", "0.000", "2099-02-01"],
+                    ["upcoming", "0.250", "1.250", "2099-02-01"],
+                  ],
+                );
+                assert.ok(!JSON.stringify(revised).includes("2.1250"));
+                const amended = await call(url, b.token, {
+                  ...change,
+                  expectedRevision: 1,
+                  operation: randomUUID(),
+                  reason: "Revised unloading capacity",
+                  tranches: [
+                    { due: date, quantity: "1.000" },
+                    { due: future, quantity: "1.000" },
+                  ],
+                });
+                assert.equal(amended.revision, 2);
+                const history = await call(url, c.token);
+                assert.equal(history.revisions.length, 2);
+                assert.equal(history.revisions[1].reason, change.reason);
+                assert.equal(
+                  history.rows.find(
+                    (r: { order_id: string; due: string }) =>
+                      r.order_id === last.id && r.due === date,
+                  ).status,
+                  "due today",
+                );
+                await assert.rejects(
+                  db.query(
+                    "UPDATE delivery_schedules SET reason='edited' WHERE id=$1",
+                    [one.id],
+                  ),
+                );
+                assert.equal(
+                  (await call(site + "/export", a.token)).delivery_schedules
+                    .length,
+                  2,
+                );
+              },
+            );
             await receiptTests.test(
               "supplier invoices compare captured charges and lots under independent concurrent review",
               async () => {

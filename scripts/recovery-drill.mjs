@@ -174,6 +174,13 @@ async function snapshot(connection, files) {
       : [];
     return {
       dir,
+      scheduledDeliveries: digests.delivery_schedules
+        ? (
+            await pool.query(
+              "SELECT order_id,material_id,original_due::text,revision,due::text,quantity,fulfilled,accepted_by_due,late_accepted,outstanding FROM purchase_delivery_schedule_status ORDER BY order_id,material_id,due",
+            )
+          ).rows
+        : [],
       orderReconciliation,
       lineReconciliation,
       invoiceChecks,
@@ -232,6 +239,7 @@ try {
   assert.deepEqual(after.receiptCapacity, before.receiptCapacity);
   assert.deepEqual(after.orderReconciliation, before.orderReconciliation);
   assert.deepEqual(after.lineReconciliation, before.lineReconciliation);
+  assert.deepEqual(after.scheduledDeliveries, before.scheduledDeliveries);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -252,6 +260,8 @@ try {
       verifiedInvoiceLotBalances: after.receiptCapacity.length,
       verifiedReconciledOrders: after.orderReconciliation.length,
       verifiedReconciledLines: after.lineReconciliation.length,
+      verifiedScheduledDeliveries: after.scheduledDeliveries.length,
+      deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,
       decisions: after.digests.reviews.count,

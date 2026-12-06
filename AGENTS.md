@@ -247,3 +247,7 @@ Migration 027, web and API support independent three-way matching against issued
 ### Migration 028 · Purchase reconciliation
 
 The supplier invoice register now separates issued order values, accepted deliveries, independently matched invoices and unbilled quantities. The database and API passed 35 tests including a one-cent cumulative overbilling case. See [test evidence](docs/TEST_EVIDENCE.md) for the latest verification.
+
+### Migration 029 · Split delivery schedules
+
+A project manager can divide an issued line into dates and quantities. Receiving staff see due, late and outstanding quantities against accepted receipts. The original order date, revision author and reason remain available. The 37-test suite, optimized Edge workflow and recovery drill passed. Next, verify the schedule in native receiving online and offline. [Test evidence](docs/TEST_EVIDENCE.md)

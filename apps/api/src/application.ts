@@ -22,6 +22,7 @@ import { QuotationRequestsController } from "./rfqs.ts";
 import { SupplierOffersController } from "./supplier-offers.ts";
 import { PurchaseOrdersController } from "./purchase-orders.ts";
 import { ReceivingController } from "./receiving.ts";
+import { DeliverySchedulesController } from "./delivery-schedules.ts";
 import { StockDispatchController } from "./stock-dispatches.ts";
 import { StockCountController } from "./stock-counts.ts";
 import { BatchHistoryController } from "./batch-history.ts";
@@ -61,6 +62,7 @@ class InvalidInput implements ExceptionFilter {
     SupplierOffersController,
     PurchaseOrdersController,
     ReceivingController,
+    DeliverySchedulesController,
     StockDispatchController,
     StockCountController,
     BatchHistoryController,

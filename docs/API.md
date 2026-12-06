@@ -175,3 +175,11 @@ POST to `:id/review` with a decision of `matched` or `returned` and a written re
 ## Purchase reconciliation
 
 The manager-only supplier invoice register returns two additional collections. `reconciliation` gives the currency and totals for each issued order. Open commitment equals the issued goods, freight and tax total less independently matched invoice totals. `reconciledLines` gives ordered, accepted, rejected, outstanding, matched and accepted-unbilled quantities in the material's stock unit. Accepted and unbilled goods are valued at the issued unit rate. Each order retains links to its original invoice revisions. A matching decision rechecks the cumulative goods value against each issued line's rounded commitment.
+
+## Purchase delivery schedules
+
+`GET /v1/projects/:p/delivery-schedules` reads the project's dated deliveries and change history for an authorized project member. Revision zero uses the issued order's original date and full line quantity. Later revisions preserve the original order date alongside the scheduled dates. The register returns quantities and stock units and permits field staff to read the schedule.
+
+Managers POST an operation UUID, order and material UUIDs, expected revision, reason and a list of `{due, quantity}` deliveries. Each date must be distinct and fall on or after issue. Positive quantities at up to three decimal places must add to the full ordered quantity. Retrying the same operation returns the original revision. Each replacement requires the current revision. The audit and project export retain the previous plan.
+
+Accepted quantities fill the earliest scheduled delivery first. Accepted by due uses each receipt's delivery date. Late accepted is the fulfilled quantity less the portion received by its due date. An unfulfilled delivery becomes overdue on the following UTC day. Rejections leave the purchase quantity outstanding. These comparisons describe the current plan. The issued order and each previous dated revision remain available for review.
