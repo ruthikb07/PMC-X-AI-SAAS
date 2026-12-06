@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "37",
+          "38",
         );
       },
     );
@@ -4887,6 +4887,282 @@ test(
         assert.equal((await call(graph, b.token)).imports.length, 0);
         await call(site + "/members/" + b.id + "/revoke", a.token, {});
         await call(graph, b.token, undefined, 404);
+      },
+    );
+    await t.test(
+      "crew and equipment reservations conserve dated capacity under concurrency and calendar changes",
+      async () => {
+        const graph = base + "/activity-network",
+          url = graph + "/resources";
+        await call(base + "/calendars", a.token, {
+          code: "RES",
+          name: "Resource test calendar",
+          timeZone: "Asia/Kolkata",
+          expectedRevision: 0,
+          workingDays: [1, 2, 3, 4, 5],
+          exceptions: [
+            { date: "2027-04-06", working: false, reason: "Site closed" },
+            { date: "2027-04-10", working: true, reason: "Saturday shift" },
+          ],
+          reason: "Published roster",
+          operation: randomUUID(),
+        });
+        const activity = {
+          name: "Resource work",
+          task: task_id,
+          calendar: "RES",
+          calendarRevision: 1,
+          earliestStart: "2027-04-05",
+          duration: 5,
+          predecessors: [],
+          expectedRevision: 0,
+          reason: "Workfront ready",
+        };
+        for (const code of ["WORK-A", "WORK-B"])
+          await call(graph, a.token, {
+            ...activity,
+            code,
+            operation: randomUUID(),
+          });
+        const pool = {
+          code: "CREW-A",
+          name: "Formwork team",
+          kind: "crew",
+          timeZone: "Asia/Kolkata",
+          capacity: 4,
+          effectiveFrom: "2027-04-05",
+          reason: "Four carpenters",
+          expectedRevision: 0,
+          operation: randomUUID(),
+        };
+        await call(url, b.token, pool, 403);
+        await call(url, c.token, undefined, 404);
+        assert.deepEqual(
+          await call(url, a.token, pool),
+          await call(url, a.token, pool),
+        );
+        await call(url, a.token, { ...pool, capacity: 5 }, 409);
+        await call(url, a.token, {
+          ...pool,
+          code: "LIFT",
+          kind: "equipment",
+          name: "Lift fleet",
+          capacity: 2,
+          operation: randomUUID(),
+        });
+        const first = {
+          reference: "RES-A",
+          resource: "CREW-A",
+          activity: "WORK-A",
+          quantity: 3,
+          starts: "2027-04-05",
+          ends: "2027-04-10",
+          expectedRevision: 0,
+        };
+        const second = { ...first, reference: "RES-B", activity: "WORK-B" };
+        const preview = async (body: object) =>
+          call(url + "/preview", a.token, body);
+        const one = await preview(first),
+          two = await preview(second);
+        assert.equal(one.workingDays, 5);
+        await call(url, a.token, {
+          ...pool,
+          code: "FUTURE",
+          effectiveFrom: "2027-05-01",
+          operation: randomUUID(),
+        });
+        assert.equal(
+          (await preview({ ...first, resource: "FUTURE" })).conflictCount,
+          5,
+        );
+        await call(url, a.token, {
+          ...pool,
+          code: "OTHER-ZONE",
+          timeZone: "UTC",
+          operation: randomUUID(),
+        });
+        await call(
+          url + "/preview",
+          a.token,
+          { ...first, resource: "OTHER-ZONE" },
+          400,
+        );
+        assert.equal(one.minimumAvailable, 4);
+        await call(url + "/preview", b.token, first, 403);
+        await call(
+          url + "/preview",
+          a.token,
+          { ...first, starts: "2027-04-06", ends: "2027-04-06" },
+          400,
+        );
+        await call(
+          url + "/preview",
+          a.token,
+          { ...first, ends: "2027-04-11" },
+          400,
+        );
+        const reserve = (body: object, hash: string) => ({
+          ...body,
+          preview: hash,
+          reason: "Hold crew for formwork",
+          operation: randomUUID(),
+        });
+        const payloads = [
+          reserve(first, one.preview),
+          reserve(second, two.preview),
+        ];
+        const result = await Promise.all(
+          payloads.map(
+            async (row, i) =>
+              (
+                await fetch(env.WEB_ORIGIN + url + "/reserve", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Origin: env.WEB_ORIGIN,
+                    Authorization: "Bearer " + [a, coordinator][i].token,
+                  },
+                  body: JSON.stringify(row),
+                })
+              ).status,
+          ),
+        );
+        assert.deepEqual([...result].sort(), [201, 409]);
+        const idx = result.indexOf(201),
+          winner = [first, second][idx],
+          loser = [first, second][1 - idx],
+          who = [a, coordinator][idx];
+        const replayed = await call(url + "/reserve", who.token, payloads[idx]);
+        assert.equal(replayed.revision, 1);
+        const conflict = await preview(loser);
+        await assert.rejects(
+          db.query(
+            `INSERT INTO planning_allocations(project_id,reference,revision,resource,resource_revision,activity,activity_revision,
+          scheduled_start,scheduled_finish,starts,ends,quantity,status,reason,actor,operation,fingerprint)
+          SELECT project_id,'DB-CHECK',1,resource,resource_revision,activity,activity_revision,scheduled_start,scheduled_finish,starts,ends,quantity,status,reason,actor,$2,'test'
+          FROM current_planning_allocations WHERE project_id=$1 AND reference=$3`,
+            [p, randomUUID(), winner.reference],
+          ),
+          { code: "23505" },
+        );
+        assert.equal(conflict.conflictCount, 5);
+        assert.equal(conflict.minimumAvailable, 1);
+        assert.deepEqual(
+          conflict.conflicts.map((r: { day: string }) => r.day),
+          [
+            "2027-04-05",
+            "2027-04-07",
+            "2027-04-08",
+            "2027-04-09",
+            "2027-04-10",
+          ],
+        );
+        const byDay = async (day: string) =>
+          (
+            await call(url + "/availability?day=" + day, b.token)
+          ).resources.find((r: { code: string }) => r.code === "CREW-A");
+        assert.equal((await byDay("2027-04-06")).reserved, 0);
+        assert.equal((await byDay("2027-04-10")).available, 1);
+        assert.equal(
+          (await byDay("2027-04-05")).bookings[0].reference,
+          winner.reference,
+        );
+        await call(
+          url,
+          a.token,
+          {
+            ...pool,
+            capacity: 2,
+            effectiveFrom: "2027-04-09",
+            expectedRevision: 1,
+            operation: randomUUID(),
+          },
+          409,
+        );
+        const equipment = {
+          ...first,
+          resource: "LIFT",
+          reference: "LIFT-1",
+          quantity: 2,
+        };
+        await call(
+          url + "/reserve",
+          a.token,
+          reserve(equipment, (await preview(equipment)).preview),
+        );
+        const changed = { ...winner, quantity: 2, expectedRevision: 1 };
+        const edit = await preview(changed);
+        assert.equal(edit.minimumAvailable, 4);
+        await call(url, a.token, {
+          ...pool,
+          capacity: 6,
+          effectiveFrom: "2027-04-09",
+          expectedRevision: 1,
+          operation: randomUUID(),
+        });
+        await call(
+          url + "/reserve",
+          a.token,
+          reserve(changed, edit.preview),
+          409,
+        );
+        await call(
+          url + "/reserve",
+          a.token,
+          reserve(changed, (await preview(changed)).preview),
+        );
+        assert.equal((await byDay("2027-04-08")).available, 2);
+        assert.equal((await byDay("2027-04-09")).available, 4);
+        await call(graph, a.token, {
+          ...activity,
+          code: winner.activity,
+          expectedRevision: 1,
+          earliestStart: "2027-04-12",
+          operation: randomUUID(),
+        });
+        assert.equal((await byDay("2027-04-07")).reserved, 2);
+        const release = {
+          reference: winner.reference,
+          expectedRevision: 2,
+          reason: "Crew reassigned after schedule change",
+          operation: randomUUID(),
+        };
+        assert.equal(
+          (await call(url + "/release", a.token, release)).revision,
+          3,
+        );
+        await call(url + "/release", a.token, release);
+        await call(
+          url + "/release",
+          a.token,
+          { ...release, operation: randomUUID() },
+          409,
+        );
+        assert.equal((await byDay("2027-04-07")).reserved, 0);
+        const records = (await call(url, b.token)).allocations.filter(
+          (r: { reference: string }) => r.reference === winner.reference,
+        );
+        assert.deepEqual(
+          records.map(
+            (r: { revision: number; status: string; working_days: number }) => [
+              r.revision,
+              r.status,
+              r.working_days,
+            ],
+          ),
+          [
+            [3, "released", 5],
+            [2, "reserved", 5],
+            [1, "reserved", 5],
+          ],
+        );
+        assert.equal(
+          (await call(base + "/export", a.token)).planning_allocations.length,
+          4,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM planning_allocations WHERE project_id=$1", [p]),
+        );
       },
     );
     await t.test(

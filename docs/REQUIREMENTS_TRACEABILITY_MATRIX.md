@@ -48,7 +48,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | D03 | Planning | Activity dependencies | 6 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D04 | Planning | Schedule baselines | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D05 | Planning | Progress monitoring | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| D06 | Planning | Resource allocation | 6 | Not started | Pending implementation |
+| D06 | Planning | Resource allocation | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D07 | Planning | Delay tracking | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D08 | Planning | Recovery planning | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D09 | Planning | Schedule exchange | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -99,9 +99,9 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | H07 | Contractors | Payment tracking | 4 | Not started | Pending implementation |
 | H08 | Contractors | Performance | 4 | Not started | Pending implementation |
 | I01 | Workforce and equipment | Labour attendance | 7 | Not started | Pending implementation |
-| I02 | Workforce and equipment | Workforce allocation | 7 | Not started | Pending implementation |
+| I02 | Workforce and equipment | Workforce allocation | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I03 | Workforce and equipment | Productivity tracking | 7 | Not started | Pending implementation |
-| I04 | Workforce and equipment | Equipment allocation | 7 | Not started | Pending implementation |
+| I04 | Workforce and equipment | Equipment allocation | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I05 | Workforce and equipment | Equipment utilization | 7 | Not started | Pending implementation |
 | I06 | Workforce and equipment | Rental records | 7 | Not started | Pending implementation |
 | I07 | Workforce and equipment | Maintenance records | 7 | Not started | Pending implementation |

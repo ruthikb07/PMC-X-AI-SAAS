@@ -7,12 +7,12 @@
 | Core SaaS | 13 | 4 | 0 | 6 | 0 | 3 |
 | Unified database | 16 | 9 | 0 | 5 | 0 | 2 |
 | Project management | 10 | 2 | 0 | 5 | 0 | 3 |
-| Planning | 10 | 8 | 0 | 1 | 0 | 1 |
+| Planning | 10 | 9 | 0 | 1 | 0 | 0 |
 | Commercial | 16 | 3 | 0 | 4 | 0 | 9 |
 | Procurement | 9 | 8 | 0 | 1 | 0 | 0 |
 | Inventory | 12 | 12 | 0 | 0 | 0 | 0 |
 | Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
-| Workforce and equipment | 8 | 0 | 0 | 0 | 0 | 8 |
+| Workforce and equipment | 8 | 2 | 0 | 0 | 0 | 6 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
 | Quality and safety | 10 | 0 | 0 | 0 | 0 | 10 |
 | Documents | 12 | 2 | 0 | 3 | 0 | 7 |

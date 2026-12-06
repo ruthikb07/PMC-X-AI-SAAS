@@ -1,13 +1,13 @@
 {
-  "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Register project workforce crews and equipment with explicit capacity and units. Allocate them to dated work on scheduled activities, detect overlapping demand against available capacity and verify persisted decisions, project access and web readback.",
+  "currentPhase": "7 · Workforce and equipment",
+  "currentTask": "Implement a project worker roster and dated crew attendance. Record actual presence and hours with auditable corrections and duplicate prevention, and compare actuals against the crew reservation without changing planned demand.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "48/48 PostgreSQL, API, schedule and outbox tests. Schedule imports passed a cross-project round trip, calendar remapping, atomic rollback and safe retry. Edge downloaded, previewed and committed an actual file.",
+  "lastSuccessfulTestExecution": "49/49 database, API, scheduling and outbox tests. Edge verified crew and equipment availability, overbooking prevention, reload and release. Restored resource demand matched the primary database.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–037 applied locally and twice to a fresh database. Cold restore matched 73 tables and 193 evidence objects. Both schedule import receipts resolved to their exact activity revisions.",
-  "web": "The optimized web application passed complete schedule exchange through local Firebase. Extending curing shifted the project finish from April 7 to April 9. The saved import identified CURE revision two after reload.",
+  "migrationStatus": "001–038 applied locally and twice to a fresh database. Cold restore matched 75 tables, 204 evidence objects, three reservation revisions and two active equipment demand dates.",
+  "web": "Optimized web build passed crew and equipment reservations. The March 16 register showed one worker and one concrete pump available after booking. Crew release restored all four workers.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -73,7 +73,10 @@
       "D05",
       "D07",
       "D08",
-      "D09"
+      "D09",
+      "D06",
+      "I02",
+      "I04"
     ],
     "In progress": [
       "A02",
@@ -196,7 +199,10 @@
     "J05": "docs/TEST_EVIDENCE.md",
     "D07": "docs/TEST_EVIDENCE.md",
     "D08": "docs/TEST_EVIDENCE.md",
-    "D09": "docs/TEST_EVIDENCE.md"
+    "D09": "docs/TEST_EVIDENCE.md",
+    "D06": "docs/TEST_EVIDENCE.md",
+    "I02": "docs/TEST_EVIDENCE.md",
+    "I04": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -401,8 +407,13 @@
     },
     {
       "id": "planning-resource-allocation",
-      "status": "actionable",
+      "status": "verified",
       "action": "Register project workforce crews and equipment with explicit capacity and units. Allocate them to dated work on scheduled activities, detect overlapping demand against available capacity and verify persisted decisions, project access and web readback."
+    },
+    {
+      "id": "crew-attendance",
+      "status": "actionable",
+      "action": "Implement a project worker roster and dated crew attendance. Record actual presence and hours with auditable corrections and duplicate prevention, and compare actuals against the crew reservation without changing planned demand."
     }
   ],
   "completedRequirements": [
@@ -425,6 +436,7 @@
     "D02",
     "D04",
     "D05",
+    "D06",
     "D07",
     "D08",
     "D09",
@@ -456,6 +468,8 @@
     "H03",
     "H04",
     "H05",
+    "I02",
+    "I04",
     "J04",
     "J08",
     "L02",
@@ -495,7 +509,6 @@
     "C09",
     "C10",
     "D03",
-    "D06",
     "E02",
     "E03",
     "E04",
@@ -515,9 +528,7 @@
     "H07",
     "H08",
     "I01",
-    "I02",
     "I03",
-    "I04",
     "I05",
     "I06",
     "I07",
@@ -618,7 +629,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "e5b5988941c90a7d54f0e4405d81b6f6a33388f4"
+    "parentAtRender": "ae8e427c381b10f1fa7c21cf5005af72f5d4752c"
   },
-  "nextExecutableAction": "Register project workforce crews and equipment with explicit capacity and units. Allocate them to dated work on scheduled activities, detect overlapping demand against available capacity and verify persisted decisions, project access and web readback."
+  "nextExecutableAction": "Implement a project worker roster and dated crew attendance. Record actual presence and hours with auditable corrections and duplicate prevention, and compare actuals against the crew reservation without changing planned demand."
 }

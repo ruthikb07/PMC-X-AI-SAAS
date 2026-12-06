@@ -1702,6 +1702,112 @@ try {
       .getByRole("heading", { name: "Extend monitored curing period" })
       .waitFor();
     await exchange.getByText("CURE R2", { exact: true }).waitFor();
+    await page
+      .locator("summary")
+      .filter({ hasText: /^Crew and equipment allocation$/ })
+      .click();
+    const staffing = page.getByRole("region", {
+      name: "Crew and equipment allocation",
+    });
+    await staffing
+      .getByText("Manage resource capacity", { exact: true })
+      .click();
+    await fill("Resource code", "CARP");
+    await fill("Resource name", "Carpentry crew");
+    await fill("Resource time zone", "America/New_York");
+    await fill("Daily capacity", "4");
+    await fill("Capacity effective from", "2027-03-01");
+    await fill("Capacity change reason", "Published crew roster");
+    await button("Save resource capacity").click();
+    await staffing
+      .getByText("Saved CARP revision 1.", { exact: true })
+      .waitFor();
+    await staffing
+      .getByText("Reserve crew or equipment", { exact: true })
+      .click();
+    async function previewBooking(
+      reference,
+      qty,
+      resource = "CARP · Carpentry crew (workers)",
+    ) {
+      await fill("Reservation reference", reference);
+      await choose("Allocation resource", resource);
+      await choose("Scheduled activity", "POUR · Place concrete");
+      await fill("Reservation starts", "2027-03-15");
+      await fill("Reservation ends", "2027-03-16");
+      await fill("Units per working day", qty);
+      await button("Preview reservation").click();
+    }
+    await previewBooking("POUR-1", "3");
+    await staffing
+      .getByText("2 working days · Minimum available 4 · Requested 3", {
+        exact: true,
+      })
+      .waitFor();
+    await fill("Reservation reason", "Formwork for north pier");
+    await button("Confirm reservation").click();
+    await staffing
+      .getByText("Saved POUR-1 revision 1.", { exact: true })
+      .waitFor();
+    await previewBooking("POUR-2", "2");
+    await staffing
+      .getByText("Insufficient capacity on 2 working days.", { exact: true })
+      .waitFor();
+    assert.equal(await button("Confirm reservation").count(), 0);
+    await fill("Resource code", "PUMP");
+    await choose("Resource type", "Equipment · machines");
+    await fill("Resource name", "Concrete pumps");
+    await fill("Resource time zone", "America/New_York");
+    await fill("Daily capacity", "2");
+    await fill("Capacity effective from", "2027-03-01");
+    await fill("Capacity change reason", "Confirmed pump fleet");
+    await button("Save resource capacity").click();
+    await staffing
+      .getByText("Saved PUMP revision 1.", { exact: true })
+      .waitFor();
+    await previewBooking("PUMP-1", "1", "PUMP · Concrete pumps (machines)");
+    await fill("Reservation reason", "Concrete placement at north pier");
+    await button("Confirm reservation").click();
+    await staffing
+      .getByText("Saved PUMP-1 revision 1.", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Schedule").click();
+    await page
+      .locator("summary")
+      .filter({ hasText: /^Crew and equipment allocation$/ })
+      .click();
+    await fill("Availability date", "2027-03-16");
+    await button("Check daily availability").click();
+    const available = staffing.getByRole("region", {
+      name: "Daily availability",
+    });
+    await available
+      .getByText("1 of 4 workers available · 3 reserved", { exact: true })
+      .waitFor();
+    await available
+      .getByText("1 of 2 machines available · 1 reserved", { exact: true })
+      .waitFor();
+    await available
+      .getByText("POUR-1 · POUR · 3 workers", { exact: true })
+      .waitFor();
+    await available.screenshot({
+      path: "docs/design/web-resource-availability.png",
+    });
+    const reservation = staffing.getByRole("article", { name: "POUR-1" });
+    await reservation
+      .getByLabel("Release reason")
+      .fill("Formwork complete and crew released");
+    await reservation
+      .getByRole("button", { name: "Release reservation" })
+      .click();
+    await reservation
+      .getByRole("heading", { name: "POUR-1 · released" })
+      .waitFor();
+    await button("Check daily availability").click();
+    await available
+      .getByText("4 of 4 workers available · 0 reserved", { exact: true })
+      .waitFor();
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })

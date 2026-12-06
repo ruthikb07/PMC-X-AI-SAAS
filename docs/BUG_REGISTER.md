@@ -24,3 +24,4 @@
 | B14 | The native header reported a connection and exposed the Android exception when the emulator had a network interface but could not reach the project service. | Suppressed the positive network-interface label and translated transport failures into a service availability message. The repeated API 36 test checked the offline display and refreshed balances after reconnection. |
 
 | B15 | The baseline comparison table forced the new Gantt view beyond a 390-pixel viewport. | Restricted the schedule grid to the available width. The full Edge workflow confirmed that the timeline fits and its baseline controls remain usable. |
+| B16 | The resource time-zone field acquired additional accessible label text from its datalist. | Added an explicit accessible name. The full Edge allocation workflow passed. |

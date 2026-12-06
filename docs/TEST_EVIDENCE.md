@@ -317,3 +317,14 @@ The first test run exposed two test-fixture assumptions. The assertion selected 
 
 `node --env-file=.env scripts/recovery-drill.mjs` restored 73 tables and 193 evidence objects. Both schedule import receipts matched their source digest, mappings and network versions. Every recorded revision resolved in the separately booted database.
 After restart, `node --import tsx --test tests/firebase.test.ts` passed private evidence access and the web health endpoint returned ready.
+
+### Dated crew and equipment allocations
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 49/49. Migration 038 ran twice on a fresh PostgreSQL database. The first run of the optimized availability query caught an invalid SQL column alias during migration. Correcting the alias restored the full suite.
+
+Two authorized managers each requested three workers from a four-worker crew for the same five working dates. One booking succeeded and one received a conflict. The preview identified the exact shortages, excluded a Tuesday closure and included a Saturday shift. An attempted direct database insertion that would overbook the crew also failed. The suite exercised changed capacity taking effect mid-booking, a resource not yet effective, time-zone mismatch, equipment demand independent of crew demand, stale previews, pinned schedule dates, authorized release, duplicate retries, immutable history, isolation and export. Root, mobile and web TypeScript checks and the repository formatting check passed.
+
+`node tests/web.mjs` exercised a four-person carpentry crew and two concrete pumps. A three-worker booking left one available and an overlapping request for two workers showed the shortage. After reload the March 16 register identified the crew and pump booking references. Releasing the crew restored four available workers. The initial Edge run found that the datalist affected the accessible name of the time-zone input. An explicit accessible name fixed the field, and the full test then passed.
+
+`node --env-file=.env scripts/recovery-drill.mjs` reproduced 75 tables and 204 evidence objects in a separately booted database. The restored register matched all three booking revisions and both dates with active equipment demand.
+After the restore, the private Firebase evidence test passed and the web health check returned ready. Running Edge immediately after that test reached the configured sign-up rate limit. The complete Edge run passed after the rate-limit window, with the original limits retained. The final screenshot shows the individual pump booking as one machine.

@@ -248,6 +248,14 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      capacityByDay: digests.planning_allocations
+        ? (
+            await pool.query(`SELECT d.project_id,d.resource,d.day::text,d.reserved,r.capacity,r.capacity-d.reserved available
+        FROM planning_resource_demand d JOIN LATERAL(SELECT capacity FROM planning_resources r WHERE
+        r.project_id=d.project_id AND r.code=d.resource AND r.effective_from<=d.day ORDER BY r.effective_from DESC,r.revision DESC LIMIT 1)r ON true
+        ORDER BY d.project_id,d.resource,d.day`)
+          ).rows
+        : [],
       scheduleImports,
       recoveryPlans: digests.schedule_recovery_reviews
         ? (
@@ -355,6 +363,8 @@ try {
   assert.deepEqual(after.scheduledDeliveries, before.scheduledDeliveries);
   assert.deepEqual(after.calendarExceptions, before.calendarExceptions);
   assert.deepEqual(after.networks, before.networks);
+  assert.deepEqual(after.capacityByDay, before.capacityByDay);
+  assert.ok(after.capacityByDay.every((d) => d.available >= 0));
   assert.deepEqual(after.scheduledFieldProgress, before.scheduledFieldProgress);
   assert.deepEqual(after.delayRevisions, before.delayRevisions);
   assert.deepEqual(after.recoveryPlans, before.recoveryPlans);
@@ -382,6 +392,10 @@ try {
       verifiedScheduledDeliveries: after.scheduledDeliveries.length,
       verifiedCalendarExceptions: after.calendarExceptions.length,
       verifiedActivityNetworks: after.networks.length,
+      verifiedResourceDays: after.capacityByDay.length,
+      verifiedResourceRevisions: after.digests.planning_resources?.count ?? 0,
+      verifiedAllocationRevisions:
+        after.digests.planning_allocations?.count ?? 0,
       verifiedScheduledTaskQuantities: after.scheduledFieldProgress.length,
       verifiedScheduleDelayRevisions: after.delayRevisions.length,
       verifiedRecoveryPlans: after.recoveryPlans.length,

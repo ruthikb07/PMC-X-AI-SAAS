@@ -88,3 +88,5 @@ The [delay revision history](web-schedule-delay.png) shows when site access was 
 The [reviewed recovery plan](web-recovery-plan.png) compares the original forecast, simulated finish and target date. It also identifies the delay, assumptions, follow-up owner and independent reviewer.
 
 The [schedule import preview](web-schedule-exchange.png) compares a two-working-day extension to curing with its effect on the project finish and the float available to other activities.
+
+The [daily resource availability screen](web-resource-availability.png) shows how many workers and machines are available for the selected date and which scheduled activity holds the remainder.

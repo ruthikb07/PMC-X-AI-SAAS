@@ -21,3 +21,9 @@ The research shortlist includes Frappe Gantt for task editing and visualization.
 ## What-if assumptions
 
 A manager can explore changes to working-day durations and earliest permitted starts. Capture and compute under the same project lock used by activity edits. Store the assumptions, all original activity and calendar revisions, both sets of dates and their driving relationships in a separate immutable scenario record. The live schedule and its approval history keep their own version sequence. The recovery drill recalculates both outcomes using each scenario's pinned inputs.
+
+## Resource availability
+
+A project registers a crew in workers or an equipment pool in machines. Capacity revisions take effect on a civil date in the pool’s fixed time zone. A booking references an activity revision and reserves the same number of units on each working date within its selected range. The activity’s pinned calendar resolves exceptions. Booking and resource changes share the schedule lock. The database recomputes capacity before accepting a reservation.
+
+Future capacity changes can coexist with earlier bookings. The manager may reduce capacity only if each affected date can still accommodate its reservations. Releasing a whole booking removes its demand from the current plan and retains every decision for audit. Actual attendance and equipment utilization need separately recorded observations.

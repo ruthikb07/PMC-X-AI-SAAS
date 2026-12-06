@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import ScheduleTimeline from "./schedule-timeline";
 import ScheduleExchange from "./schedule-exchange";
+import PlanningResources from "./planning-resources";
 import ScheduleProgress from "./schedule-progress";
 import ScheduleDelays, { type DelayRevision } from "./schedule-delays";
 import ScheduleRecovery, { type RecoveryPlan } from "./schedule-recovery";
@@ -509,6 +510,18 @@ export default function ActivityNetwork({
       {message && <p role="status">{message}</p>}
       {data && (
         <>
+          <PlanningResources
+            key={project + "-resources"}
+            project={project}
+            data={data}
+            request={request}
+            denied={() => {
+              setData(null);
+              setError(
+                "Project resources unavailable. Refresh to check access.",
+              );
+            }}
+          />
           {data.manager && (
             <ScheduleExchange
               key={project}

@@ -291,3 +291,7 @@ A manager can propose mitigation against a delay and saved simulation for indepe
 ### Migration 037 · Schedule import and export
 
 Managers can download the current activity schedule and preview a versioned JSON import. Task and calendar mappings are explicit across projects. The preview shows revised inputs, downstream dates and available float. PostgreSQL commits changes and the import receipt in one transaction. The next milestone is assigning workforce and equipment capacity to scheduled activities. [Verification](docs/TEST_EVIDENCE.md)
+
+### Migration 038 · Crew and equipment allocation
+
+Project managers can register crews in workers and equipment in machines, publish effective-dated capacity, preview shortages over activity working dates, reserve capacity, revise bookings and release them. A field member can look up shared availability. Two competing manager sessions could not overbook a four-worker crew. The next workforce task records actual site attendance against a project crew. [Acceptance evidence](docs/TEST_EVIDENCE.md)

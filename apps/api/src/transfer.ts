@@ -157,6 +157,8 @@ export class TransferController {
         "schedule_recovery_plans",
         "schedule_recovery_reviews",
         "schedule_imports",
+        "planning_resources",
+        "planning_allocations",
         "goods_receipts",
         "goods_receipt_lines",
         "stock_dispatches",

@@ -162,3 +162,7 @@ Connected delay observations and saved simulations to a recovery proposal with a
 ### Migration 037 · Schedule exchange
 
 Managers can export portable activity inputs, map source tasks and calendar revisions to a destination project, inspect changes to dates and dependencies, and apply an audited batch. Activities outside the file retain their revisions. An unchanged round trip preserves activity history.
+
+### Migration 038 · Dated resource capacity
+
+Added revisioned crew and equipment pools with effective-dated capacity, working-day availability previews, booking amendments and release. Each reservation pins the schedule revision and its calendar dates. A changed schedule leaves the reservation in place for a manager to review. The database also enforces available capacity when competing requests reach it.
