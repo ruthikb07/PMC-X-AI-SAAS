@@ -67,3 +67,75 @@ test("on-disk SQLite queue preserves an interrupted report and freezes its paylo
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const put = db.prepare(sql.saveDraft),
+      change = db.prepare(sql.changeState),
+      drop = db.prepare(sql.discardReviewedEdit);
+    const task = "attendance:2026-12-06:W-17";
+    const body = JSON.stringify({
+      operation: "first",
+      worker: "W-17",
+      day: "2026-12-06",
+      minutes: 455,
+    });
+    put.run("engineer", "west", task, body);
+    change.run("queued", "", "engineer", "west", task, "draft");
+    drop.run("engineer", "west", task, "first", "conflict");
+    assert.equal(db.prepare(sql.listDrafts).get("engineer")?.state, "queued");
+    change.run(
+      "conflict",
+      "manager corrected day",
+      "engineer",
+      "west",
+      task,
+      "queued",
+    );
+    db.prepare(sql.acknowledge).run("engineer", "west", task);
+    drop.run("engineer", "west", task, "stale-operation", "conflict");
+    assert.equal(db.prepare(sql.listDrafts).get("engineer")?.body, body);
+    drop.run("engineer", "west", task, "first", "conflict");
+    assert.equal(db.prepare(sql.listDrafts).all("engineer").length, 0);
+    put.run("engineer", "west", task, body);
+    drop.run("engineer", "west", task, "first", "conflict");
+    assert.equal(db.prepare(sql.listDrafts).get("engineer")?.state, "draft");
+    drop.run("engineer", "west", task, "first", "draft");
+    assert.equal(db.prepare(sql.listDrafts).all("engineer").length, 0);
+    for (const owner of ["engineer", "manager"]) {
+      for (const key of [
+        "west",
+        "west:attendance:2026-12-05",
+        "west:attendance:2026-12-06",
+        "west:receiving",
+        "western:attendance:2026-12-06",
+        "workspace",
+      ]) {
+        db.prepare("INSERT INTO snapshots VALUES (?,?,?)").run(
+          owner,
+          key,
+          "{}",
+        );
+      }
+    }
+    db.prepare(sql.purgeProjectSnapshots).run("engineer", "west", "west:");
+    assert.deepEqual(
+      db
+        .prepare(
+          "SELECT key FROM snapshots WHERE owner='engineer' ORDER BY key",
+        )
+        .all()
+        .map((r) => r.key),
+      ["western:attendance:2026-12-06", "workspace"],
+    );
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM snapshots WHERE owner='manager'").get()
+        ?.n,
+      6,
+    );
+  } finally {
+    db.close();
+  }
+});

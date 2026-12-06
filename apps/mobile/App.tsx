@@ -28,6 +28,7 @@ import Materials from "./Materials";
 import Receiving from "./Receiving";
 import BatchHistory from "./BatchHistory";
 import Requisitions from "./Requisitions";
+import Attendance from "./Attendance";
 type Page =
   | "Today"
   | "Tasks"
@@ -37,6 +38,7 @@ type Page =
   | "Measurements"
   | "Materials"
   | "Requisitions"
+  | "Attendance"
   | "Receiving"
   | "Batch history";
 const today = () => {
@@ -218,30 +220,14 @@ function FieldApp() {
       for (const row of await store.drafts(ss.owner)) {
         if (row.state !== "queued" || !valid(ss)) continue;
         try {
+          const workflow = store.queuedWorkflow(row.task);
           await api(
-            "/v1/projects/" +
-              row.project +
-              (row.task === store.measurementKey
-                ? "/measurements"
-                : row.task === store.requisitionKey
-                  ? "/requisitions"
-                  : row.task === store.receiptKey
-                    ? "/receiving"
-                    : "/reports"),
+            "/v1/projects/" + row.project + workflow.path,
             ss,
             JSON.parse(row.body),
           );
           await store.delivered(ss.owner, row.project, row.task);
-          if (valid(ss))
-            setMessage(
-              row.task === store.measurementKey
-                ? "Measurement synchronized."
-                : row.task === store.requisitionKey
-                  ? "Requisition synchronized."
-                  : row.task === store.receiptKey
-                    ? "Goods receipt synchronized."
-                    : "Report synchronized.",
-            );
+          if (valid(ss)) setMessage(workflow.label + " synchronized.");
         } catch (e) {
           const status = (e as { status: number }).status;
           if (status === 401) {
@@ -526,6 +512,11 @@ function FieldApp() {
                 <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
                 <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
                 {overview && (
+                  <Btn onPress={() => setPage("Attendance")}>
+                    Open attendance
+                  </Btn>
+                )}
+                {overview && (
                   <Btn onPress={() => setPage("Measurements")}>
                     Open measurements
                   </Btn>
@@ -553,43 +544,56 @@ function FieldApp() {
                 {saved.map((r) => (
                   <View key={r.project + r.task} style={s.card}>
                     <Text style={s.text}>
-                      {r.task === store.measurementKey
-                        ? "Measurement"
-                        : r.task === store.requisitionKey
-                          ? "Requisition"
-                          : r.task === store.receiptKey
-                            ? "Goods receipt"
-                            : (overview?.tasks.find((t) => t.id === r.task)
-                                ?.name ?? r.task)}{" "}
+                      {r.task.startsWith(store.attendancePrefix)
+                        ? "Attendance " +
+                          r.task
+                            .slice(store.attendancePrefix.length)
+                            .replace(":", " · ")
+                        : r.task === store.measurementKey
+                          ? "Measurement"
+                          : r.task === store.requisitionKey
+                            ? "Requisition"
+                            : r.task === store.receiptKey
+                              ? "Goods receipt"
+                              : (overview?.tasks.find((t) => t.id === r.task)
+                                  ?.name ?? r.task)}{" "}
                       · {r.state}
                     </Text>
                     <Text style={s.label}>{r.message}</Text>
-                    {r.state === "conflict" && (
-                      <Btn
-                        onPress={safely(async () => {
-                          const d = JSON.parse(r.body) as store.Draft;
-                          await store.transition(
-                            session.owner,
-                            r.project,
-                            r.task,
-                            "conflict",
-                            "draft",
-                          );
-                          await store.saveOutbox(
-                            session.owner,
-                            r.project,
-                            r.task,
-                            {
-                              ...d,
-                              operation: Crypto.randomUUID(),
-                            },
-                          );
-                          await reloadQueue(session);
-                        })}
-                      >
-                        Reopen as draft
-                      </Btn>
-                    )}
+                    {r.state === "conflict" &&
+                      r.task.startsWith(store.attendancePrefix) &&
+                      r.project === project?.id && (
+                        <Btn onPress={() => setPage("Attendance")}>
+                          Review attendance conflict
+                        </Btn>
+                      )}
+                    {r.state === "conflict" &&
+                      !r.task.startsWith(store.attendancePrefix) && (
+                        <Btn
+                          onPress={safely(async () => {
+                            const d = JSON.parse(r.body) as store.Draft;
+                            await store.transition(
+                              session.owner,
+                              r.project,
+                              r.task,
+                              "conflict",
+                              "draft",
+                            );
+                            await store.saveOutbox(
+                              session.owner,
+                              r.project,
+                              r.task,
+                              {
+                                ...d,
+                                operation: Crypto.randomUUID(),
+                              },
+                            );
+                            await reloadQueue(session);
+                          })}
+                        >
+                          Reopen as draft
+                        </Btn>
+                      )}
                   </View>
                 ))}
                 <Btn onPress={safely(() => sync(session))}>
@@ -630,6 +634,34 @@ function FieldApp() {
                 key={session.owner + project.id}
                 session={session}
                 project={project.id}
+                onDenied={() => clear(session)}
+              />
+            )}
+            {page === "Attendance" && project && overview && (
+              <Attendance
+                key={session.owner + project.id}
+                session={session}
+                project={project.id}
+                save={(draft, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.attendanceKey(draft.day, draft.worker),
+                    draft,
+                    queue,
+                  )
+                }
+                cache={(key, data) => {
+                  const write = writes.current
+                    .catch(() => {})
+                    .then(async () => {
+                      if (valid(session) && selected.current === project.id)
+                        await store.cache(session.owner, key, data);
+                    });
+                  writes.current = write;
+                  return write;
+                }}
+                onQueued={safely(() => finishQueued(session))}
                 onDenied={() => clear(session)}
               />
             )}

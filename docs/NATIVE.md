@@ -59,3 +59,9 @@ Run `python tests/android_receiving.py` after starting the local services and de
 Run `python tests/android_batch_history.py` on the dedicated API 36 AVD with the local backend and Metro available. The test creates an isolated order and delivery, reads the batch as an engineer, revokes that membership, refreshes the selected batch, force-stops the app and verifies signed-out relaunch.
 
 Run `python tests/android_delivery_schedule.py` with the dedicated emulator and local services running. The test creates an isolated purchase order and partial delivery, opens the schedule online, removes the emulator API route, publishes a changed schedule from the host, relaunches offline and restores the route. It checks that refresh retrieves the new revision and signs out.
+
+### Offline crew attendance
+
+From Today, open attendance and refresh the date while connected to save its roster on the device. Choose a worker, enter worked minutes or mark an absence, and give a reason. The save confirmation appears after the encrypted on-device write completes. Queue attendance to send it when the app can reach the project service. The Today screen shows each pending worker and date and provides an explicit retry. Open a conflict while connected to compare the local entry with the server revision. Keeping the server entry removes only the selected local conflict.
+
+Run `python tests/android_attendance.py` with the local Firebase service and the dedicated AVD available. Use `./scripts/start-android.ps1 -RefreshMetro` when a previous session's Metro server is running.

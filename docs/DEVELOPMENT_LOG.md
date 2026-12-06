@@ -170,3 +170,7 @@ Added revisioned crew and equipment pools with effective-dated capacity, working
 ### Migration 039 · Worker roster and attendance
 
 Added effective-dated crew rosters and one attendance record per project worker and day with append-only corrections. The manager can compare reserved headcount with actual presence, absence and time worked. Each entry retains its author, reason, roster revision, optional scheduled reservation and planned headcount when recorded. The restore drill now compares daily attendance and the matching demand between the live and restored databases.
+
+### Native workforce attendance
+
+Added individual worker-day drafts and attendance routing to the encrypted mobile queue. The device checks the saved roster and entry revisions on synchronization. It preserves stale submissions for review and clears project-specific caches after access loss. No database migration or dependency change was required.

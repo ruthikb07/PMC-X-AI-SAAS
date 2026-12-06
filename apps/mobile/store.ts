@@ -2,6 +2,7 @@ import * as sql from "../../packages/sync/outbox";
 import * as SQLite from "expo-sqlite";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
+import type { AttendanceDraft } from "../../packages/contracts/attendance";
 import type {
   RequisitionDraft,
   ReceiptDraft,
@@ -67,7 +68,41 @@ export async function save(owner: string, project: string, v: Draft) {
 export const measurementKey = "measurement";
 export const requisitionKey = "requisition";
 export const receiptKey = "goods-receipt";
-export type WorkflowDraft = MeasurementDraft | RequisitionDraft | ReceiptDraft;
+export const attendancePrefix = "attendance:";
+export function queuedWorkflow(key: string) {
+  if (key.startsWith(attendancePrefix))
+    return { path: "/attendance", label: "Attendance" };
+  if (key === receiptKey) return { path: "/receiving", label: "Goods receipt" };
+  if (key === measurementKey)
+    return { path: "/measurements", label: "Measurement" };
+  if (key === requisitionKey)
+    return { path: "/requisitions", label: "Requisition" };
+  return { path: "/reports", label: "Report" };
+}
+export function attendanceKey(day: string, worker: string) {
+  return attendancePrefix + day + ":" + worker;
+}
+export type WorkflowDraft =
+  MeasurementDraft | RequisitionDraft | ReceiptDraft | AttendanceDraft;
+export async function discardAttendanceEdit(
+  owner: string,
+  project: string,
+  day: string,
+  worker: string,
+  operation: string,
+  state: "conflict" | "draft",
+) {
+  await (
+    await db()
+  ).runAsync(
+    sql.discardReviewedEdit,
+    owner,
+    project,
+    attendanceKey(day, worker),
+    operation,
+    state,
+  );
+}
 export type MeasurementDraft = {
   operation: string;
   report: string;
@@ -119,12 +154,10 @@ export async function purge(owner: string, project?: string) {
     await c.withTransactionAsync(async () => {
       if (project) {
         await c.runAsync(
-          "DELETE FROM snapshots WHERE owner=? AND key IN (?,?,?,?)",
+          sql.purgeProjectSnapshots,
           owner,
           project,
-          project + ":measurements",
-          project + ":requisitions",
-          project + ":receiving",
+          project + ":",
         );
         await c.runAsync(
           "DELETE FROM drafts WHERE owner=? AND project=?",

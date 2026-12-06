@@ -1,54 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Request } from "./rfqs";
-type Worker = {
-  code: string;
-  name: string;
-  crew: string;
-  revision: number;
-  active: boolean;
-  effective_from: string;
-  reason?: string;
-  author?: string;
-};
-type Entry = {
-  worker: string;
-  name: string;
-  crew: string;
-  revision: number;
-  worker_revision: number;
-  status: "present" | "absent" | "void";
-  minutes: number;
-  allocation: string | null;
-  allocation_revision: number | null;
-  planned_workers: number;
-  reason: string;
-  author: string;
-  can_edit: boolean;
-};
-type Data = {
-  day: string;
-  manager: boolean;
-  crews: { code: string; name: string }[];
-  workers: Worker[];
-  roster: Worker[];
-  entries: Entry[];
-  bookings: {
-    reference: string;
-    revision: number;
-    crew: string;
-    quantity: number;
-    activity: string;
-  }[];
-  summary: {
-    crew: string;
-    planned: number;
-    present: number;
-    absent: number;
-    minutes: number;
-    variance: number;
-  }[];
-};
+import type {
+  AttendanceWorker as Worker,
+  AttendanceEntry as Entry,
+  AttendanceDay as Data,
+} from "../../../packages/contracts/attendance";
 const worked = (m: number) =>
   Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m";
 function localDay() {

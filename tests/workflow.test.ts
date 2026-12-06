@@ -5343,6 +5343,18 @@ test(
           { ...fix, operation: randomUUID(), expectedRevision: 2 },
           403,
         );
+        await call(url, b.token, { ...fix, operation: randomUUID() }, 409);
+        await call(
+          url,
+          a.token,
+          {
+            ...fix,
+            expectedRevision: 2,
+            workerRevision: 99,
+            operation: randomUUID(),
+          },
+          409,
+        );
         const beforeRelease = (
           await call(res + "/availability?day=" + day, b.token)
         ).resources.find((r: { code: string }) => r.code === "DAY");

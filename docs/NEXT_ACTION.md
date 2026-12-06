@@ -1,5 +1,5 @@
 # Next executable action
 
-Add offline crew attendance to the native field app. Verify draft recovery after force-stop, one delivery after reconnect, a conflict when a manager corrected the same day, and removal of cached worker data after access loss on Android. Export iOS and preserve its native test gate.
+Implement an equipment register and dated machine utilization against planned equipment reservations. Preserve individual asset identity, operating and downtime minutes, reasons, history and corrections. Verify exact totals, simultaneous submissions, project isolation and browser readback.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

@@ -338,3 +338,11 @@ The optimized Next.js build, root and mobile TypeScript checks and repository fo
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched all 77 tables, 220 evidence objects, both attendance revisions and the daily attendance comparison in a separately started PostgreSQL copy. Offline native attendance has its own acceptance task.
 After the drill the local web health endpoint returned ready. The private Firebase Storage and HTTP Functions test passed with `node --import tsx --test tests/firebase.test.ts`.
+
+### Native field attendance
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 51/51. A manager's newer attendance revision and a stale worker roster both produced a conflict. An engineer supplying the current revision of a manager's entry received a permissions error. The SQLite test preserved a conflicting payload through an acknowledgment and rejected a discard for the wrong operation. Project cleanup removed both dated roster snapshots and the project's receiving snapshot, preserving a similarly named project's data and a second user's snapshots.
+
+Both platform Hermes bundles were produced from apps/mobile with `node ../../node_modules/expo/bin/cli export --platform ios --platform android --max-workers 2 --output-dir ../../.local/native-attendance-bundles` in offline Expo mode. Native iPhone and iPad execution requires an authorized macOS/Xcode environment.
+
+`python tests/android_attendance.py` passed on the dedicated API 36 Android emulator. The test removed the API route and force-stopped the app. A 455-minute entry survived and reached PostgreSQL once after reconnect. While the device was offline again, a manager corrected the recorded day to 475 minutes. The engineer saw both the manager's revision and the conflicting local absence, kept the manager's entry, and the database retained exactly two revisions. Removing a second worker from the roster allowed their unsent draft to be discarded without creating an attendance record. After revocation the device reported that it cleared user data and relaunched signed out. The first execution had loaded stale Metro code; refreshing the dedicated server fixed the test environment. [Android conflict screen](design/android-crew-attendance.png).

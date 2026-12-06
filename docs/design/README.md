@@ -92,3 +92,5 @@ The [schedule import preview](web-schedule-exchange.png) compares a two-working-
 The [daily resource availability screen](web-resource-availability.png) shows how many workers and machines are available for the selected date and which scheduled activity holds the remainder.
 
 The [crew attendance register](web-crew-attendance.png) shows the reserved headcount, present and absent workers, actual time and the reason for each correction on one day.
+
+The [Android attendance conflict screen](android-crew-attendance.png) shows the manager's 475-minute revision and the field engineer's unsent absence together so the engineer can review the difference.

@@ -72,3 +72,5 @@ Version 1 schedule JSON exchange passed local web and API acceptance. The format
 Migration 038 passed local office web and API acceptance for workforce and equipment reservations, conflict detection, working-day scheduling and release. Payroll, actual attendance, machine meter readings, automatic schedule leveling and native resource workflow acceptance remain open.
 
 Migration 039 passed office web and API acceptance for the project roster, daily crew attendance, corrections and planned headcount comparison. Native offline attendance, payroll and equipment utilization remain open. Native iPhone and iPad verification still requires an authorized macOS runner.
+
+Offline attendance passed on the dedicated Android API 36 emulator against local Firebase Functions and PostgreSQL. The iOS Hermes bundle passed. Physical Android, native iPhone/iPad and signed distribution testing are still open.

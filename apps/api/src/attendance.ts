@@ -32,6 +32,7 @@ const rosterInput = change.extend({
 const attendanceInput = change
   .extend({
     worker: code,
+    workerRevision: z.int().positive().optional(),
     day: date,
     status: z.enum(["present", "absent", "void"]),
     minutes: z.int().min(0).max(1440),
@@ -231,13 +232,13 @@ export class AttendanceController {
           [p, v.worker, v.day],
         )
       ).rows[0];
-      if (last && ac.role !== "manager" && last.actor !== u.id)
-        throw new ForbiddenException(
-          "A manager or the last recorder must correct this day.",
-        );
       if ((last?.revision ?? 0) !== v.expectedRevision)
         throw new ConflictException(
           "Attendance changed. Refresh the selected day.",
+        );
+      if (last && ac.role !== "manager" && last.actor !== u.id)
+        throw new ForbiddenException(
+          "A manager or the last recorder must correct this day.",
         );
       const worker = (
         await db.query(
@@ -249,6 +250,13 @@ export class AttendanceController {
       ).rows[0];
       if (!worker || (!worker.active && v.status !== "void"))
         throw new BadRequestException("Worker is not active on this date.");
+      if (
+        v.workerRevision !== undefined &&
+        worker.revision !== v.workerRevision
+      )
+        throw new ConflictException(
+          "Worker roster changed. Review the current crew before submitting.",
+        );
       if (v.day > worker.today)
         throw new BadRequestException(
           "Attendance cannot be recorded in the future.",

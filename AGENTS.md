@@ -299,3 +299,7 @@ Project managers can register crews in workers and equipment in machines, publis
 ### Migration 039 · Crew attendance
 
 The office can register workers, record daily attendance, correct hours and compare actual headcount to crew reservations. Original entries and the applicable reservation survive corrections and reload. Local database, browser and restoration evidence is in [test evidence](docs/TEST_EVIDENCE.md). Next add encrypted offline attendance to the native field app and verify reconnection, conflicts and revocation on Android.
+
+### Native crew attendance
+
+Android API 36 passed offline attendance, draft recovery after force-stop, single delivery after reconnect, independent manager correction, review of a stale draft after roster removal, and signed-out relaunch following revocation. Both Hermes exports passed. Continue with individual equipment utilization against planned reservations. [Runtime evidence](docs/TEST_EVIDENCE.md).
