@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "46",
+          "47",
         );
       },
     );
@@ -6861,6 +6861,163 @@ test(
               db.query(
                 "UPDATE nonconformance_events SET reason='rewrite' WHERE case_id=$1",
                 [caseA.id],
+              ),
+            );
+          },
+        );
+        await inspectionTests.test(
+          "field defects retain original photo, project location and work package through return, reassignment and closure",
+          async () => {
+            const defects = base + "/defects",
+              ncr = base + "/nonconformances";
+            const observation = {
+              operation: randomUUID(),
+              location: location_id,
+              package: package_id,
+              day: "2026-11-20",
+              severity: "major",
+              title: "Damaged panel",
+              description: "Corner cracked at the east elevation",
+              photo: imageFixture("png", 124),
+            };
+            await call(defects, c.token, observation, 404);
+            await call(
+              defects,
+              b.token,
+              { ...observation, package: randomUUID() },
+              400,
+            );
+            await call(
+              defects,
+              b.token,
+              { ...observation, day: "2099-01-01" },
+              400,
+            );
+            await call(
+              defects,
+              b.token,
+              {
+                ...observation,
+                photo: Buffer.from("invalid photograph").toString("base64"),
+              },
+              400,
+            );
+            const [one, again] = await Promise.all([
+              call(defects, b.token, observation),
+              call(defects, b.token, observation),
+            ]);
+            assert.deepEqual(one, again);
+            await call(
+              defects,
+              b.token,
+              { ...observation, severity: "critical" },
+              409,
+            );
+            const record = (await call(defects, b.token)).records[0];
+            assert.equal(record.case_id, null);
+            assert.equal(record.work_package, "Envelope");
+            assert.equal(record.location, "East block");
+            assert.equal(
+              record.photo_hash,
+              createHash("sha256")
+                .update(Buffer.from(observation.photo, "base64"))
+                .digest("hex"),
+            );
+            const photo = defects + "/" + one.id + "/photo";
+            const bytes = async (token: string) =>
+              Buffer.from(
+                await (
+                  await fetch(env.WEB_ORIGIN + photo, {
+                    headers: { Authorization: "Bearer " + token },
+                  })
+                ).arrayBuffer(),
+              ).toString("base64");
+            assert.equal(await bytes(b.token), observation.photo);
+            assert.equal((await call(defects, third.token)).records.length, 0);
+            await call(photo, third.token, undefined, 404);
+            await call(photo, c.token, undefined, 404);
+            const open = {
+              source: { kind: "defect", id: one.id },
+              assignee: third.id,
+              reference: "NCR-D1",
+              description: "Replace the damaged panel",
+              due: "2026-12-22",
+              operation: randomUUID(),
+            };
+            await call(ncr, a.token, { ...open, due: "2020-01-01" }, 400);
+            const opened = await call(ncr, a.token, open);
+            await call(
+              ncr,
+              a.token,
+              { ...open, operation: randomUUID(), reference: "Another case" },
+              409,
+            );
+            assert.equal(await bytes(third.token), observation.photo);
+            assert.equal(
+              (await call(ncr, third.token)).records.find(
+                (r: { id: string }) => r.id === opened.id,
+              ).source_path,
+              "/defects/" + one.id + "/photo",
+            );
+            const events = ncr + "/" + opened.id + "/events";
+            const doc = await call(base + "/documents", a.token, {
+              name: "Defect repair verification",
+              expectedRevision: 0,
+              image: imageFixture("png", 125),
+            });
+            const submit = {
+              action: "submitted",
+              reason: "Replacement fitted",
+              document: doc.id,
+              documentRevision: 1,
+              expectedRevision: 0,
+              operation: randomUUID(),
+            };
+            await call(events, third.token, submit);
+            await call(events, a.token, {
+              action: "returned",
+              reason: "Check the joint",
+              expectedRevision: 1,
+              operation: randomUUID(),
+            });
+            const assign = {
+              action: "assigned",
+              reason: "Field observer to verify the joint",
+              assignee: b.id,
+              due: "2026-12-24",
+              expectedRevision: 2,
+              operation: randomUUID(),
+            };
+            await call(events, a.token, { ...assign, due: "2000-01-01" }, 400);
+            await call(events, a.token, assign);
+            await call(photo, third.token, undefined, 404);
+            assert.equal((await call(defects, third.token)).records.length, 0);
+            await call(events, b.token, {
+              ...submit,
+              reason: "Replacement joint verified",
+              expectedRevision: 3,
+              operation: randomUUID(),
+            });
+            await call(events, a.token, {
+              action: "closed",
+              reason: "Replacement verified independently",
+              expectedRevision: 4,
+              operation: randomUUID(),
+            });
+            const closed = (await call(defects, b.token)).records[0];
+            assert.equal(closed.case_status, "closed");
+            assert.equal(closed.case_reference, "NCR-D1");
+            assert.equal(closed.description, observation.description);
+            assert.equal(closed.photo_hash, record.photo_hash);
+            assert.equal(await bytes(a.token), observation.photo);
+            const exported = (await call(base + "/export", a.token))
+              .field_defects;
+            assert.equal(exported.length, 1);
+            assert.ok(!("photo_key" in exported[0]));
+            await assert.rejects(
+              db.query(
+                "UPDATE field_defects SET severity='minor' WHERE id=$1",
+                [one.id],
               ),
             );
           },

@@ -1,5 +1,5 @@
 # Next executable action
 
-Implement site defect reporting with original photographs, work package, location, severity and observation date. Link a reported defect to its accountable disposition and preserve the field record through assignment, correction and independent closure. Verify project boundaries, evidence access, web readback and recovery. Follow with mobile offline capture.
+Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

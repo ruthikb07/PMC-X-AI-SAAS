@@ -320,3 +320,11 @@ Decimal inputs support fourteen integer and six fractional digits. Results retai
 At `POST /v1/projects/:p/nonconformances`, send an operation UUID, a project-unique reference, description, active member ID as assignee, due date, and source. For an inspection, supply kind of inspection, the observation UUID and the one-based checklist item number. For laboratory evidence, use kind of laboratory and the result UUID. Each failed item or out-of-limit result can open one case. The target date must be on or after the finding.
 
 Post to `/:case/events` under that register with action, reason, operation UUID and expectedRevision. The opening revision is zero. A manager can change the assignee and due date using assigned. The responsible person uses submitted with document and documentRevision referencing an issued project-visible record. A different manager can return the disposition using returned or close the case using closed. Changed retries, outdated revisions and changes to a closed case are rejected. Responses contain the persisted record UUID. The project export includes the original cases and all events.
+
+### Field defects
+
+Project members post to `/v1/projects/:p/defects` with an operation UUID, title, description, severity (minor, major or critical), observation day (YYYY-MM-DD), project location UUID, work package UUID and original base64 JPEG or PNG photo. The response contains the defect UUID. Duplicate delivery of the same operation returns that UUID. Changed content under the same operation returns HTTP 409. Dates later than the current UTC day are rejected.
+
+GET on the same path returns locations, work packages and visible defects. Each observation includes the photo digest and any linked case's reference, responsible person, target date and current disposition status. Managers see the project register. Other members see observations they made or cases currently assigned to them. The same rule controls the exact original bytes at `GET /v1/projects/:p/defects/:id/photo`.
+
+A manager can open a non-conformance using a source of kind defect and the observation UUID. Each defect can have one case. The existing independent case review applies. Project export includes the field data and evidence digest.

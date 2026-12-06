@@ -335,3 +335,7 @@ Members can register a sample from a specific delivery and batch, enter laborato
 ### Migration 046 · Non-conformance reports
 
 Managers can open one case per failed checklist item or out-of-limit laboratory result, assign responsibility, revise the assignment and independently review the disposition. The original inspection revision or laboratory report remains linked. Field members see their assigned cases. A case assignment shares the finding text while preserving the source photograph's existing permissions. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 047 · Field defects
+
+A field member can record a dated defect against a project location and work package with an original photograph and severity. A manager can open a disposition case directly from that observation. The original reporter sees the assigned person, target and current status even after closure. Photo access follows current membership and assignment. Next bring defect capture, encrypted offline drafts and retry to the native field application. [Acceptance evidence](docs/TEST_EVIDENCE.md).

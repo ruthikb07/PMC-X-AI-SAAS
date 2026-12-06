@@ -213,6 +213,12 @@ export class TransferController {
           [p],
         )
       ).rows;
+      out.field_defects = (
+        await db.query(
+          "SELECT id,title,description,severity,observed_on::text,location_id,package_id,photo_hash,actor,reported_at FROM field_defects WHERE project_id=$1 ORDER BY reported_at,id",
+          [p],
+        )
+      ).rows;
       out.document_revisions = (
         await db.query(
           "SELECT document_id,revision,digest,actor,issued_at,media_type FROM document_revisions WHERE project_id=$1 ORDER BY document_id,revision",

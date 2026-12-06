@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { imageFixture } from "./image.mjs";
 import { inspectWork } from "./inspection-browser.mjs";
+import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkMaterialTest } from "./material-test-browser.mjs";
 import { checkNonconformance } from "./nonconformance-browser.mjs";
 const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
@@ -237,6 +238,7 @@ try {
       .getByRole("button", { name: "Sign in", exact: true })
       .click();
     await inspectWork(page, engineerPage);
+    await checkFieldDefect(page, engineerPage);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();

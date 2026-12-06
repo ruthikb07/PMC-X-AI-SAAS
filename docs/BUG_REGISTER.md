@@ -27,3 +27,5 @@
 | B16 | The resource time-zone field acquired additional accessible label text from its datalist. | Added an explicit accessible name. The full Edge allocation workflow passed. |
 
 | B17 | A nonresponsive Android emulator could leave the local launcher waiting inside one ADB command past its four-minute boot deadline. | Each boot query now has a five-second limit. Cold-booted the identified Construction OS test device while preserving its data and reran the launcher against the working device. |
+
+| B18 | The first Edge defect run could not select severity by its exact accessible name because the enclosing label also contained the option text. | The three project selectors now derive their accessible names from their visible captions. The two-account browser scenario used the same exact severity selector and reached independent closure. |

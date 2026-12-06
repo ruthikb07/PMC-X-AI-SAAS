@@ -70,3 +70,7 @@ After posting a delivery in Receiving, open Material tests and choose Register s
 ### Non-conformances
 
 Open Non-conformances to follow up a failed inspection item or out-of-limit laboratory reading. A manager opens a case, assigns a project member and sets a target date. The responsible person records the proposed disposition and attaches an issued project document from Drawings. A different manager checks the evidence and either returns it with a reason or closes the case. Open Case history to read earlier assignments, submissions and decisions. The original finding stays visible after closure.
+
+### Field defects
+
+In Field defects, select Report a defect. Record the location, affected work package, observation date, severity and observed condition, then attach the original photograph. A manager selects Assign for disposition to open the case with the observation already selected. The reporter can return to Field defects to see who is responsible, when the case is due and whether it has closed.

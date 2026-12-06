@@ -19,6 +19,7 @@ import Productivity from "./productivity";
 import Inspections from "./inspections";
 import MaterialTests from "./material-tests";
 import Nonconformances from "./nonconformances";
+import Defects from "./defects";
 import Equipment from "./equipment";
 import Maintenance from "./maintenance";
 import Rentals from "./rentals";
@@ -159,6 +160,7 @@ const tabs = [
   "Inspections",
   "Material tests",
   "Non-conformances",
+  "Field defects",
   "Productivity",
   "Equipment",
   "Maintenance",
@@ -186,6 +188,10 @@ export default function Home() {
     [project, setProject] = useState(""),
     [data, setData] = useState<Overview | null>(null);
   const [tab, setTab] = useState<Tab>("Overview"),
+    [defectSource, setDefectSource] = useState<{
+      project: string;
+      id: string;
+    } | null>(null),
     [register, setRegister] = useState(false),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
@@ -385,7 +391,10 @@ export default function Home() {
               <button
                 key={t}
                 aria-current={tab === t ? "page" : undefined}
-                onClick={() => setTab(t)}
+                onClick={() => {
+                  setDefectSource(null);
+                  setTab(t);
+                }}
               >
                 <i aria-hidden="true">
                   {["◫", "▤", "▧", "⚙", "◷", "≣", "⊢"][tabs.indexOf(t)]}
@@ -678,6 +687,20 @@ export default function Home() {
               key={project}
               project={project}
               request={request}
+              initialDefect={
+                defectSource?.project === project ? defectSource.id : undefined
+              }
+            />
+          )}
+          {data && tab === "Field defects" && (
+            <Defects
+              key={project}
+              project={project}
+              request={request}
+              onOpenCase={(id) => {
+                setDefectSource({ project, id });
+                setTab("Non-conformances");
+              }}
             />
           )}
           {data?.role === "manager" && tab === "Productivity" && (

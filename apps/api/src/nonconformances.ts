@@ -45,8 +45,6 @@ async function operation(
     throw new ConflictException("This retry changed its original content.");
   return { existing: old ? { id: old.id } : null, fingerprint };
 }
-const sourceJoin = `f.project_id=n.project_id AND f.source_id=coalesce(n.inspection_id,n.lab_result_id)
- AND f.item=coalesce(n.item,0) AND f.kind=CASE WHEN n.inspection_id IS NULL THEN 'laboratory' ELSE 'inspection' END`;
 
 @Controller("v1/projects/:p/nonconformances")
 export class NonconformancesController {
@@ -60,7 +58,8 @@ export class NonconformancesController {
         ? (
             await db.query(
               `SELECT f.kind,f.source_id,f.item,f.label,f.finding,f.observed_on::text FROM nonconformance_sources f
-   WHERE f.project_id=$1 AND NOT EXISTS(SELECT 1 FROM nonconformances n WHERE ${sourceJoin}) ORDER BY f.observed_on DESC,f.label,f.source_id,f.item`,
+   WHERE f.project_id=$1 AND NOT EXISTS(SELECT 1 FROM nonconformance_case_sources n WHERE
+   (n.project_id,n.kind,n.source_id,n.item)=(f.project_id,f.kind,f.source_id,f.item)) ORDER BY f.observed_on DESC,f.label,f.source_id,f.item`,
               [p],
             )
           ).rows
@@ -85,8 +84,9 @@ export class NonconformancesController {
    n.status='submitted' AND n.last_actor<>$2 AND $3 can_review,o.name author,initial.name initial_responsible,n.due_on::text initial_due,
    f.kind,f.source_id,f.label,f.item,f.finding,f.observed_on::text,
    CASE WHEN f.kind='inspection' AND ($3 OR f.observer=$2) THEN '/inspections/'||f.source_id||'/photo'
+        WHEN f.kind='defect' THEN '/defects/'||f.source_id||'/photo'
         WHEN f.kind='laboratory' THEN '/documents/'||r.document_id||'/'||r.document_revision END source_path
-   FROM nonconformance_register n JOIN nonconformance_sources f ON ${sourceJoin} LEFT JOIN material_lab_results r ON r.id=n.lab_result_id
+   FROM nonconformance_register n JOIN nonconformance_case_sources f ON f.case_id=n.id LEFT JOIN material_lab_results r ON r.id=n.lab_result_id
    JOIN "user" u ON u.id=n.responsible JOIN "user" o ON o.id=n.actor JOIN "user" initial ON initial.id=n.assignee
    WHERE n.project_id=$1 AND ($3 OR n.responsible=$2) ORDER BY (n.status='closed'),n.current_due,n.reference`,
           [p, user.id, manager],
@@ -125,7 +125,7 @@ export class NonconformancesController {
       const inspected = v.source.kind === "inspection" ? v.source : null;
       const row = (
         await db.query(
-          "INSERT INTO nonconformances(project_id,reference,inspection_id,item,lab_result_id,description,assignee,due_on,actor,operation,fingerprint) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",
+          "INSERT INTO nonconformances(project_id,reference,inspection_id,item,lab_result_id,description,assignee,due_on,actor,operation,fingerprint,defect_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id",
           [
             p,
             v.reference,
@@ -138,6 +138,7 @@ export class NonconformancesController {
             user.id,
             v.operation,
             fingerprint,
+            v.source.kind === "defect" ? v.source.id : null,
           ],
         )
       ).rows[0];

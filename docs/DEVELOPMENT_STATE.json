@@ -1,13 +1,13 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Implement site defect reporting with original photographs, work package, location, severity and observation date. Link a reported defect to its accountable disposition and preserve the field record through assignment, correction and independent closure. Verify project boundaries, evidence access, web readback and recovery. Follow with mobile offline capture.",
-  "lastSuccessfulBuild": "Optimized Next web build with non-conformance register passed. Android and iOS field inspection builds remain as recorded at 08e9565.",
-  "lastSuccessfulTestExecution": "59/59 database, API, scheduling and outbox tests. Full Edge workflow passed after retry. The restore matched both disposition submissions and their two review decisions.",
+  "currentTask": "Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling.",
+  "lastSuccessfulBuild": "Optimized Next web build with field defect reporting and labelled form controls passed. Android and iOS field inspection builds remain as recorded at 08e9565.",
+  "lastSuccessfulTestExecution": "60/60 database, API, scheduling and outbox tests. Full two-account Edge workflow passed. Cold restore preserved the closed defect, its original image and disposition history.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–046 applied locally and twice to a disposable database. Cold restore matched 89 tables, 275 evidence objects and four non-conformance events with both source and disposition digests.",
-  "web": "Edge verified opening a case on an out-of-limit laboratory result, assigned member submission, independent return, resubmission, closure, original evidence bytes and persisted history after reload.",
+  "migrationStatus": "001–047 applied locally and twice to a disposable database. Cold restore matched 90 tables, 290 evidence objects, one original defect and ten non-conformance history rows including its disposition.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup.",
   "ios": "Hermes export passed with native inspection and reinspection screens, camera evidence, offline queueing and manager review. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -85,7 +85,8 @@
       "I03",
       "K01",
       "K02",
-      "K03"
+      "K03",
+      "K04"
     ],
     "In progress": [
       "A02",
@@ -221,7 +222,8 @@
     "K01": "docs/TEST_EVIDENCE.md",
     "Q12": "docs/TEST_EVIDENCE.md",
     "K02": "docs/TEST_EVIDENCE.md",
-    "K03": "docs/TEST_EVIDENCE.md"
+    "K03": "docs/TEST_EVIDENCE.md",
+    "K04": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -480,9 +482,14 @@
       "id": "quality-nonconformance"
     },
     {
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement site defect reporting with original photographs, work package, location, severity and observation date. Link a reported defect to its accountable disposition and preserve the field record through assignment, correction and independent closure. Verify project boundaries, evidence access, web readback and recovery. Follow with mobile offline capture.",
       "id": "field-defects"
+    },
+    {
+      "id": "native-field-defects",
+      "action": "Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling.",
+      "status": "actionable"
     }
   ],
   "completedRequirements": [
@@ -550,6 +557,7 @@
     "K01",
     "K02",
     "K03",
+    "K04",
     "L02",
     "L03",
     "Q01",
@@ -612,7 +620,6 @@
     "J06",
     "J07",
     "J09",
-    "K04",
     "K05",
     "K06",
     "K07",
@@ -698,7 +705,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "9c065ce1c205e8755f2619285f4a770ff1774818"
+    "parentAtRender": "c40b2a9ba8a4cfe5eb5b96533d7934353c8a56ca"
   },
-  "nextExecutableAction": "Implement site defect reporting with original photographs, work package, location, severity and observation date. Link a reported defect to its accountable disposition and preserve the field record through assignment, correction and independent closure. Verify project boundaries, evidence access, web readback and recovery. Follow with mobile offline capture."
+  "nextExecutableAction": "Implement native field defect capture with camera evidence, project location, work package, severity, encrypted offline drafts, safe retries and disposition readback. Preserve the local observation day across UTC midnight. Verify Android force-stop and replay, original evidence, revocation and iOS bundling."
 }

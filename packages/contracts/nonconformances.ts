@@ -9,6 +9,7 @@ const source = z.discriminatedUnion("kind", [
     item: z.int().min(1).max(40),
   }),
   z.strictObject({ kind: z.literal("laboratory"), id }),
+  z.strictObject({ kind: z.literal("defect"), id }),
 ]);
 export const openCase = z.strictObject({
   operation: id,
@@ -39,7 +40,7 @@ export const caseEvent = z.discriminatedUnion("action", [
   z.strictObject({ ...header, action: z.enum(["returned", "closed"]) }),
 ]);
 export type CaseSource = {
-  kind: "inspection" | "laboratory";
+  kind: "inspection" | "laboratory" | "defect";
   source_id: string;
   item: number;
   label: string;

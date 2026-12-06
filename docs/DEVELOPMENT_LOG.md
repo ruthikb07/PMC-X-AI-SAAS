@@ -206,3 +206,7 @@ Added sample custody from an existing goods receipt, original specification revi
 ### Migration 046 · Non-conformance reports
 
 Added append-only cases and ordered assignment, submission, return and closure events. The database validates the original failed item, responsible person, supporting document and independent reviewer. State changes check the revision under a case lock, so a competing decision cannot overwrite the accepted event. Previous submissions keep their exact document revisions. Case history is included in project export and the cold restore drill.
+
+### Migration 047 · Field defect observations
+
+Added immutable field observations, project-scoped photographs and an additional source type for the existing non-conformance workflow. Earlier inspection and laboratory cases remain in the same register. The observer, manager and current assignee can read original defect evidence. Reassignment updates visibility. The case stores each disposition and its review separately from the original defect. No new dependency was introduced.

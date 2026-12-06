@@ -21,9 +21,11 @@ function fields(e: FormEvent<HTMLFormElement>) {
 export default function Nonconformances({
   project,
   request,
+  initialDefect,
 }: {
   project: string;
   request: Request;
+  initialDefect?: string;
 }) {
   const base = "/v1/projects/" + project,
     url = base + "/nonconformances";
@@ -37,7 +39,17 @@ export default function Nonconformances({
     let live = true;
     request<CaseRegister>(url)
       .then((d) => {
-        if (live) setData(d);
+        if (!live) return;
+        setData(d);
+        if (initialDefect) {
+          if (
+            d.sources.some(
+              (s) => s.kind === "defect" && s.source_id === initialDefect,
+            )
+          )
+            setForm("open");
+          else setNotice("This defect is no longer available for a new case.");
+        }
       })
       .catch((e) => {
         if (live) setError(e.message);
@@ -45,7 +57,7 @@ export default function Nonconformances({
     return () => {
       live = false;
     };
-  }, [request, url]);
+  }, [request, url, initialDefect]);
   async function run(path?: string, body?: Record<string, unknown>) {
     setBusy(true);
     setError("");
@@ -165,7 +177,13 @@ export default function Nonconformances({
             >
               <label>
                 Original failed finding
-                <select name="source" required defaultValue="">
+                <select
+                  name="source"
+                  required
+                  defaultValue={
+                    initialDefect ? "defect/" + initialDefect + "/0" : ""
+                  }
+                >
                   <option value="" disabled>
                     Select a finding
                   </option>

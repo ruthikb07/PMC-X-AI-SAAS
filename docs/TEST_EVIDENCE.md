@@ -433,3 +433,15 @@ Root and mobile TypeScript checks passed. The optimized Next build and its web T
 `node --env-file=.env scripts/recovery-drill.mjs` compared 89 tables and 275 evidence objects in a separately booted local copy. The restored case retained its original finding, evidence digests, assignee, target date, two disposition submissions and both manager decisions.
 
 After restore, the web health route returned 200 and anonymous access to the non-conformance register returned 401. The private Firebase Functions and Storage test passed 1/1.
+
+### Field defects
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 60/60. The disposable database applied migrations twice. The new test rejected an unknown package, future date, invalid image, early target date, duplicate case and changed retry. Concurrent equal submissions returned one record. Reassignment removed the former assignee's register and photo access. After return, resubmission and independent closure, the reporter recovered the original condition, photo digest and bytes. Export omitted storage keys and the immutable database record rejected an update.
+
+`node tests/web.mjs` passed on the optimized build after fixing the severity selector's accessible name. A field engineer reported a chipped pier edge and uploaded its original photograph. A manager opened a case directly from that observation with the original location and package already selected as part of the finding. The assigned engineer submitted the repair record and a different manager closed the case. On reload, the field register showed the original description and closed case. The authenticated photograph download matched the uploaded bytes. [Field defect screenshot](design/web-field-defect.png).
+
+Root and mobile TypeScript checks, the optimized web build with its TypeScript check, and the repository formatting check passed.
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 90 tables, 290 evidence objects, one original defect and ten case history rows in a separately booted restore. The report photograph, case source, disposition evidence and both people remained traceable. Migration 047 uses the current UTC day as the observation-date ceiling. Field-local day handling at UTC midnight is queued with native capture.
+
+After restart, local web health returned 200, anonymous defect register access returned 401, and the private Firebase Functions and Storage test passed 1/1.

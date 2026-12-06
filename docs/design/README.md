@@ -110,3 +110,5 @@ The [Android inspection review](android-quality-inspection.png) shows the engine
 The [material testing register](web-material-tests.png) shows a sample from delivered cement batch LOT-01, its original specification and a measured value below the project limit. The reviewer recorded the evidence, and the finding remains visible.
 
 The [closed non-conformance](web-nonconformance.png) retains a below-limit laboratory reading and shows both submissions, the reason the first submission was returned, and the independent closeout decision.
+
+The [field defect register](web-field-defect.png) shows the reporter's original north-pier observation beside the closed case reference, assigned person, target date and link to the original photograph.

@@ -94,3 +94,5 @@ The laboratory record workflow was exercised in the local web app with a real de
 ### Non-conformance reports
 
 The local register links cases to either an individual failed inspection item or an original out-of-limit laboratory result. Each new assignment and disposition is retained. Independent case closure records the disposition review. Engineering certification, materials release and safety permits require their own authorized workflows. Native non-conformance entry remains open.
+
+Field defects have local web and API evidence for original photographs and independently reviewed dispositions. Severity is the reporter's assessment. Case closure does not authorize a safety permit, structural certification or release of a payment. Native offline defect capture is the next field acceptance task.

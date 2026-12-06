@@ -83,6 +83,9 @@ async function snapshot(connection, files) {
         "SELECT photo_key AS key,photo_hash AS hash FROM reports UNION SELECT object_key,digest FROM document_revisions" +
           (digests.quality_inspections
             ? " UNION SELECT photo_key,photo_hash FROM quality_inspections"
+            : "") +
+          (digests.field_defects
+            ? " UNION SELECT photo_key,photo_hash FROM field_defects"
             : ""),
       )
     ).rows;
@@ -255,8 +258,11 @@ async function snapshot(connection, files) {
         ? (
             await pool.query(`SELECT n.id,n.reference,n.revision,n.status,n.responsible,n.current_due::text,f.label,f.finding,f.digest,
         e.revision event_revision,e.action,e.actor,e.reason,d.digest disposition_digest
-        FROM nonconformance_register n JOIN nonconformance_sources f ON f.project_id=n.project_id AND
-        ((f.kind='inspection' AND f.source_id=n.inspection_id AND f.item=n.item) OR (f.kind='laboratory' AND f.source_id=n.lab_result_id))
+        FROM nonconformance_register n JOIN ${
+          digests.field_defects
+            ? "nonconformance_case_sources f ON f.case_id=n.id"
+            : "nonconformance_sources f ON f.project_id=n.project_id AND ((f.kind='inspection' AND f.source_id=n.inspection_id AND f.item=n.item) OR (f.kind='laboratory' AND f.source_id=n.lab_result_id))"
+        }
         LEFT JOIN nonconformance_events e ON e.case_id=n.id LEFT JOIN document_revisions d ON (d.document_id,d.revision)=(e.document_id,e.document_revision)
         ORDER BY n.project_id,n.id,e.revision`)
           ).rows
@@ -502,6 +508,7 @@ try {
       reports: after.digests.reports.count,
       inspectedRecords: after.digests.quality_inspections?.count ?? 0,
       labFindings: after.labFindings.length,
+      defectRecords: after.digests.field_defects?.count ?? 0,
       nonconformanceHistoryRows: after.nonconformances.length,
       inspectionDecisions: after.digests.inspection_reviews?.count ?? 0,
       decisions: after.digests.reviews.count,
