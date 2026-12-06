@@ -1,13 +1,13 @@
 {
   "currentPhase": "6 · Construction planning and scheduling",
-  "currentTask": "Prepare a recovery plan against a recorded delay revision and a saved schedule simulation. Preserve the mitigation actions, owner, target and predicted finish. Require independent manager review and keep the live schedule and earlier decisions intact.",
+  "currentTask": "Implement versioned schedule export and validated import with an impact preview, explicit task and calendar mapping, project authorization, stale input checks and atomic revision creation. Verify dependencies, identical retries and an export/import round trip.",
   "lastSuccessfulBuild": "Android API 36 x86_64 debug APK SHA-256 1fd849733f00aacec6e138aa4ee95e158b95b6f96486b819bbfc2aa6ebbcca57; iOS bundle and optimized Next web build passed.",
-  "lastSuccessfulTestExecution": "46/46 database, API, schedule and outbox tests. Two project managers competed to revise one delay. Edge reopened its two observations and original document through local Firebase.",
+  "lastSuccessfulTestExecution": "47/47 PostgreSQL, API, schedule and outbox tests. Edge passed the two-manager recovery workflow. The restore drill recovered its proposal, signed variance, source revision and reviewer.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–035 applied locally and twice to a fresh database. Cold restore matched 70 tables, 176 evidence objects, 9 schedule networks and 2 delay revisions with their original evidence references.",
-  "web": "Optimized web build verified the project delay register. Saved revisions retained observed days and the finish variance. Edge recovered both revisions and the authorized evidence after reload.",
+  "migrationStatus": "001–036 applied locally and twice to a fresh database. Cold restore matched 72 tables, 182 evidence objects, ten networks and the reviewed recovery plan with its delay revision and simulation.",
+  "web": "The optimized web application passed two-manager submission, independent approval and persisted recovery-plan readback through local Firebase. The forecast remained four days beyond the target after the proposed mitigation.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed.",
   "ios": "Hermes export passed with field delivery schedules and offline status changes. Native iPhone and iPad runtime verification requires an authorized macOS/Xcode environment.",
   "coverage": {
@@ -71,7 +71,8 @@
       "D01",
       "D10",
       "D05",
-      "D07"
+      "D07",
+      "D08"
     ],
     "In progress": [
       "A02",
@@ -192,7 +193,8 @@
     "P15": "docs/TEST_EVIDENCE.md",
     "D05": "docs/TEST_EVIDENCE.md",
     "J05": "docs/TEST_EVIDENCE.md",
-    "D07": "docs/TEST_EVIDENCE.md"
+    "D07": "docs/TEST_EVIDENCE.md",
+    "D08": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -387,8 +389,13 @@
     },
     {
       "id": "schedule-recovery-plans",
-      "status": "actionable",
+      "status": "verified",
       "action": "Prepare a recovery plan against a recorded delay revision and a saved schedule simulation. Preserve the mitigation actions, owner, target and predicted finish. Require independent manager review and keep the live schedule and earlier decisions intact."
+    },
+    {
+      "id": "schedule-exchange",
+      "status": "actionable",
+      "action": "Implement versioned schedule export and validated import with an impact preview, explicit task and calendar mapping, project authorization, stale input checks and atomic revision creation. Verify dependencies, identical retries and an export/import round trip."
     }
   ],
   "completedRequirements": [
@@ -412,6 +419,7 @@
     "D04",
     "D05",
     "D07",
+    "D08",
     "D10",
     "E01",
     "E10",
@@ -480,7 +488,6 @@
     "C10",
     "D03",
     "D06",
-    "D08",
     "D09",
     "E02",
     "E03",
@@ -604,7 +611,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "0b4a8ca8d2fab35c6d730c3eaf249529f1a4b2a7"
+    "parentAtRender": "edd5e8735f96060c6326d617a90f676f35a68da9"
   },
-  "nextExecutableAction": "Prepare a recovery plan against a recorded delay revision and a saved schedule simulation. Preserve the mitigation actions, owner, target and predicted finish. Require independent manager review and keep the live schedule and earlier decisions intact."
+  "nextExecutableAction": "Implement versioned schedule export and validated import with an impact preview, explicit task and calendar mapping, project authorization, stale input checks and atomic revision creation. Verify dependencies, identical retries and an export/import round trip."
 }

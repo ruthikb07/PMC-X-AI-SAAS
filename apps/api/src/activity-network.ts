@@ -123,6 +123,210 @@ const delayReport = z
   );
 @Controller("v1/projects/:p/activity-network")
 export class ActivityNetworkController {
+  @Post("recovery-plans")
+  async submitRecovery(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = z
+      .strictObject({
+        operation: z.uuid(),
+        delay: code,
+        revision: baselineDecision.shape.version,
+        scenario: z.uuid(),
+        mitigation: z.string().trim().min(1).max(1600),
+        owner: update.shape.name,
+        target: update.shape.earliestStart,
+      })
+      .parse(raw);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, user.id, true);
+      await lockNetwork(db, p);
+      const old = (
+        await db.query(
+          `SELECT id, (delay_reference=$4 AND delay_revision=$5 AND scenario_id=$6 AND mitigation=$7 AND owner_name=$8 AND target_finish=$9) same
+        FROM schedule_recovery_plans WHERE project_id=$1 AND actor=$2 AND operation=$3`,
+          [
+            p,
+            user.id,
+            v.operation,
+            v.delay,
+            v.revision,
+            v.scenario,
+            v.mitigation,
+            v.owner,
+            v.target,
+          ],
+        )
+      ).rows[0];
+      if (old) {
+        if (!old.same)
+          throw new ConflictException(
+            "This recovery submission was already used for different inputs.",
+          );
+        return { id: old.id, status: "submitted" };
+      }
+      const delay = (
+        await db.query(
+          "SELECT revision FROM schedule_delay_revisions WHERE project_id=$1 AND reference=$2 ORDER BY revision DESC LIMIT 1",
+          [p, v.delay],
+        )
+      ).rows[0];
+      if (!delay)
+        throw new BadRequestException("Choose a delay in this project.");
+      if (delay.revision !== v.revision)
+        throw new ConflictException(
+          "The delay has been revised. Refresh before proposing recovery.",
+        );
+      const scenario = (
+        await db.query(
+          "SELECT network_hash FROM schedule_scenarios WHERE project_id=$1 AND id=$2",
+          [p, v.scenario],
+        )
+      ).rows[0];
+      if (!scenario)
+        throw new BadRequestException("Choose a saved project simulation.");
+      if (scenario.network_hash !== (await snapshot(db, p)).networkHash)
+        throw new ConflictException(
+          "Run a simulation against the current schedule before proposing recovery.",
+        );
+      const duplicate = await db.query(
+        `SELECT 1 FROM schedule_recovery_register WHERE project_id=$1 AND delay_reference=$2 AND delay_revision=$3
+         AND (status='approved' OR (status='pending' AND scenario_id=$4 AND mitigation=$5 AND owner_name=$6 AND target_finish=$7))`,
+        [p, v.delay, v.revision, v.scenario, v.mitigation, v.owner, v.target],
+      );
+      if (duplicate.rowCount)
+        throw new ConflictException(
+          "This delay revision already has an approved plan or a matching pending proposal.",
+        );
+      const saved = (
+        await db.query(
+          `INSERT INTO schedule_recovery_plans(project_id,delay_reference,delay_revision,scenario_id,mitigation,owner_name,target_finish,actor,operation)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+          [
+            p,
+            v.delay,
+            v.revision,
+            v.scenario,
+            v.mitigation,
+            v.owner,
+            v.target,
+            user.id,
+            v.operation,
+          ],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        user.id,
+        "planning.recovery.submitted",
+        saved.id,
+      );
+      return { id: saved.id, status: "submitted" };
+    });
+  }
+  @Post("recovery-plans/reviews")
+  async reviewRecovery(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req),
+      v = z
+        .strictObject({
+          operation: z.uuid(),
+          plan: z.uuid(),
+          decision: baselineDecision.shape.decision,
+          reason: update.shape.reason,
+        })
+        .parse(raw);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, user.id, true);
+      await lockNetwork(db, p);
+      const retry = (
+        await db.query(
+          "SELECT plan_id,decision,reason FROM schedule_recovery_reviews WHERE project_id=$1 AND actor=$2 AND operation=$3",
+          [p, user.id, v.operation],
+        )
+      ).rows[0];
+      if (retry) {
+        if (
+          retry.plan_id !== v.plan ||
+          retry.decision !== v.decision ||
+          retry.reason !== v.reason
+        )
+          throw new ConflictException(
+            "This recovery decision was already used for different inputs.",
+          );
+        return { id: v.plan, status: v.decision };
+      }
+      const plan = (
+        await db.query(
+          "SELECT * FROM schedule_recovery_register WHERE project_id=$1 AND id=$2",
+          [p, v.plan],
+        )
+      ).rows[0];
+      if (!plan) throw new NotFoundException("Recovery plan unavailable.");
+      if (plan.actor === user.id)
+        throw new ForbiddenException(
+          "Another manager must review this recovery plan.",
+        );
+      if (plan.status !== "pending")
+        throw new ConflictException(
+          "This recovery plan already has a decision.",
+        );
+      if (v.decision === "approved") {
+        const latest = (
+          await db.query(
+            "SELECT max(revision) latest FROM schedule_delay_revisions WHERE project_id=$1 AND reference=$2",
+            [p, plan.delay_reference],
+          )
+        ).rows[0];
+        if (
+          latest.latest !== plan.delay_revision ||
+          (await snapshot(db, p)).networkHash !== plan.network_hash
+        )
+          throw new ConflictException(
+            "Delay or schedule inputs changed. Return the plan for a new proposal.",
+          );
+        const approved = await db.query(
+          "SELECT 1 FROM schedule_recovery_register WHERE project_id=$1 AND delay_reference=$2 AND delay_revision=$3 AND status='approved'",
+          [p, plan.delay_reference, plan.delay_revision],
+        );
+        if (approved.rowCount)
+          throw new ConflictException(
+            "Another recovery plan is already approved for this delay revision.",
+          );
+      }
+      await db.query(
+        "INSERT INTO schedule_recovery_reviews(project_id,plan_id,submitted_by,actor,decision,reason,operation,delay_reference,delay_revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        [
+          p,
+          v.plan,
+          plan.actor,
+          user.id,
+          v.decision,
+          v.reason,
+          v.operation,
+          plan.delay_reference,
+          plan.delay_revision,
+        ],
+      );
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        user.id,
+        "planning.recovery." + v.decision,
+        v.plan,
+      );
+      return { id: v.plan, status: v.decision };
+    });
+  }
   @Post("delays")
   async recordDelay(
     @Req() req: IncomingMessage,
@@ -639,13 +843,24 @@ export class ActivityNetworkController {
         ac.role === "manager"
           ? (
               await db.query(
-                "SELECT id,name,original_finish::text,simulated_finish::text FROM schedule_scenarios WHERE project_id=$1 ORDER BY recorded_at DESC,id",
+                "SELECT id,name,network_hash,original_finish::text,simulated_finish::text FROM schedule_scenarios WHERE project_id=$1 ORDER BY recorded_at DESC,id",
                 [p],
               )
             ).rows
           : [];
       return {
         ...graph,
+        recoveryPlans:
+          ac.role === "manager"
+            ? (
+                await db.query(
+                  `SELECT id,delay_reference,delay_revision,activity,baseline,baseline_activity_finish::text,cause,document_id,document_revision,evidence_name,
+          scenario_name,network_hash,original_finish::text,simulated_finish::text,target_finish::text,target_variance,changes,mitigation,owner_name,author,status,reviewer,review_reason,
+          recorded_at,reviewed_at,(actor<>$2 AND status='pending') can_review FROM schedule_recovery_register WHERE project_id=$1 ORDER BY recorded_at DESC,id`,
+                  [p, u.id],
+                )
+              ).rows
+            : [],
         delays: (
           await db.query(
             `SELECT s.reference,s.revision,s.baseline,s.activity,s.activity_revision,s.baseline_finish::text,s.scheduled_finish::text,

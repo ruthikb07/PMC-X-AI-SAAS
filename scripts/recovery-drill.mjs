@@ -237,6 +237,13 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      recoveryPlans: digests.schedule_recovery_reviews
+        ? (
+            await pool.query(`SELECT project_id,id,delay_reference,delay_revision,scenario_id,original_finish::text,
+              simulated_finish::text,target_finish::text,target_variance,document_id,document_revision,status,reviewer
+              FROM schedule_recovery_register ORDER BY project_id,id`)
+          ).rows
+        : [],
       delayRevisions: digests.schedule_delay_revisions
         ? (
             await pool.query(`SELECT s.project_id,s.reference,s.revision,s.activity,s.baseline,
@@ -338,6 +345,7 @@ try {
   assert.deepEqual(after.networks, before.networks);
   assert.deepEqual(after.scheduledFieldProgress, before.scheduledFieldProgress);
   assert.deepEqual(after.delayRevisions, before.delayRevisions);
+  assert.deepEqual(after.recoveryPlans, before.recoveryPlans);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -363,6 +371,7 @@ try {
       verifiedActivityNetworks: after.networks.length,
       verifiedScheduledTaskQuantities: after.scheduledFieldProgress.length,
       verifiedScheduleDelayRevisions: after.delayRevisions.length,
+      verifiedRecoveryPlans: after.recoveryPlans.length,
       verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
       verifiedBaselineSnapshots: after.digests.schedule_baselines?.count ?? 0,
       verifiedScheduleScenarios: after.digests.schedule_scenarios?.count ?? 0,

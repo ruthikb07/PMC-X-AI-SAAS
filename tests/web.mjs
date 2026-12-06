@@ -1595,6 +1595,70 @@ try {
     await recordedDelay.screenshot({
       path: "docs/design/web-schedule-delay.png",
     });
+    await scenarios
+      .getByText("Model a schedule change", { exact: true })
+      .click();
+    await fill("Scenario name", "Second pour crew");
+    await fill(
+      "Reason for scenario",
+      "Recover access delay with a second placement crew",
+    );
+    await scenarios.getByLabel("Add scenario activity").selectOption("POUR");
+    await fill("Scenario duration for POUR", "2");
+    await button("Run and save scenario").click();
+    await scenarios.getByRole("table", { name: "Scenario impact" }).waitFor();
+    await page.getByText("Recovery plans (0)", { exact: true }).click();
+    await choose("Recovery delay", "DLY-01 · R2");
+    await choose("Recovery simulation", "Second pour crew");
+    await fill(
+      "Mitigation actions",
+      "Confirm a second placement crew and stagger deliveries.",
+    );
+    await fill("Recovery owner", "Site logistics");
+    await fill("Target project finish", "2027-04-01");
+    await button("Submit recovery plan").click();
+    await page.getByText("Recovery plan submitted.", { exact: true }).waitFor();
+    await reviewer
+      .getByRole("button", { name: "Schedule", exact: true })
+      .click();
+    await reviewer.getByText("Recovery plans (1)", { exact: true }).click();
+    const recovery = reviewer.getByRole("article", {
+      name: "Second pour crew recovery plan",
+    });
+    await recovery
+      .getByText("Second pour crew · pending", { exact: true })
+      .waitFor();
+    await recovery
+      .getByLabel("Recovery decision", { exact: true })
+      .selectOption("approved");
+    await recovery
+      .getByLabel("Recovery review reason", { exact: true })
+      .fill("Crew availability and delivery windows checked.");
+    await recovery
+      .getByRole("button", { name: "Record recovery decision", exact: true })
+      .click();
+    await recovery
+      .getByText("Second pour crew · approved", { exact: true })
+      .waitFor();
+    await page.reload();
+    await button("Schedule").click();
+    await page.getByText("Recovery plans (1)", { exact: true }).click();
+    const approvedPlan = page.getByRole("article", {
+      name: "Second pour crew recovery plan",
+    });
+    await approvedPlan
+      .getByText("Second pour crew · approved", { exact: true })
+      .waitFor();
+    await approvedPlan
+      .getByText(/Crew availability and delivery windows checked/)
+      .waitFor();
+    await approvedPlan
+      .getByRole("listitem")
+      .filter({ hasText: "2 working days" })
+      .waitFor();
+    await approvedPlan.screenshot({
+      path: "docs/design/web-recovery-plan.png",
+    });
     await button("Retention").click();
     await reviewer
       .getByRole("button", { name: "Retention", exact: true })

@@ -84,3 +84,5 @@ The [saved schedule scenario](web-schedule-scenario.png) identifies the input ch
 The [scheduled field progress screen](web-scheduled-field-progress.png) shows 42.500 m³ of concrete approved against 120.000 m³ planned, the measured work date, the supporting photograph and the approved baseline finish.
 
 The [delay revision history](web-schedule-delay.png) shows when site access was restored, the prior ongoing observation and the two-day finish variance captured with both records.
+
+The [reviewed recovery plan](web-recovery-plan.png) compares the original forecast, simulated finish and target date. It also identifies the delay, assumptions, follow-up owner and independent reviewer.

@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "35",
+          "36",
         );
       },
     );
@@ -132,6 +132,7 @@ test(
       })
     ).id;
     const base = "/v1/projects/" + p;
+    let coordinator: Awaited<ReturnType<typeof account>>;
     await t.test(
       "tenant and project isolation, invitations and replay",
       async () => {
@@ -4397,7 +4398,7 @@ test(
           { ...edit, operation: randomUUID(), activity: "SIDE" },
           400,
         );
-        const coordinator = await account("delay-coordinator");
+        coordinator = await account("delay-coordinator");
         const invitation = await call(base + "/invitations", a.token, {
           email: coordinator.email,
           role: "manager",
@@ -4466,6 +4467,189 @@ test(
         await assert.rejects(
           db.query("DELETE FROM schedule_delay_revisions WHERE project_id=$1", [
             p,
+          ]),
+        );
+      },
+    );
+    await t.test(
+      "recovery decisions preserve simulation assumptions and require independent review of current evidence",
+      async () => {
+        const path = base + "/activity-network",
+          plans = path + "/recovery-plans",
+          reviews = plans + "/reviews";
+        const planner = coordinator;
+        const graph = await call(path, a.token),
+          activity = graph.activities.find(
+            (r: { code: string }) => r.code === "BASE",
+          );
+        const model = async (hash: string) =>
+          await call(path + "/scenarios", a.token, {
+            operation: randomUUID(),
+            name: "Resequence concrete",
+            reason: "Second formwork crew",
+            networkHash: hash,
+            changes: [
+              {
+                code: "BASE",
+                earliestStart: activity.earliest_start,
+                duration: 2,
+              },
+            ],
+          });
+        const scenario = await model(graph.networkHash),
+          proposal = {
+            operation: randomUUID(),
+            delay: "DLY-01",
+            revision: 2,
+            scenario: scenario.id,
+            mitigation: "Add a second formwork crew and stagger inspections",
+            owner: "Site lead",
+            target: "2027-04-15",
+          };
+        await call(plans, b.token, proposal, 403);
+        await call(plans, c.token, proposal, 404);
+        await call(plans, a.token, { ...proposal, revision: 1 }, 409);
+        await call(
+          plans,
+          a.token,
+          { ...proposal, scenario: randomUUID() },
+          400,
+        );
+        const [first, retry] = await Promise.all([
+          call(plans, a.token, proposal),
+          call(plans, a.token, proposal),
+        ]);
+        assert.deepEqual(first, retry);
+        await call(plans, a.token, { ...proposal, owner: "Someone else" }, 409);
+        await call(
+          plans,
+          a.token,
+          { ...proposal, operation: randomUUID() },
+          409,
+        );
+        const review = {
+          operation: randomUUID(),
+          plan: first.id,
+          decision: "approved",
+          reason: "Resources checked",
+        };
+        await call(reviews, a.token, review, 403);
+        await call(reviews, b.token, review, 403);
+        const extend = async () =>
+          await call(path, a.token, {
+            operation: randomUUID(),
+            code: activity.code,
+            name: activity.name,
+            expectedRevision: activity.revision,
+            task: activity.task_id,
+            calendar: activity.calendar_code,
+            calendarRevision: activity.calendar_revision,
+            earliestStart: activity.earliest_start,
+            duration: activity.duration + 1,
+            predecessors: activity.predecessors,
+            reason: "Update site forecast",
+          });
+        await extend();
+        await call(reviews, planner.token, review, 409);
+        await call(
+          plans,
+          a.token,
+          { ...proposal, operation: randomUUID() },
+          409,
+        );
+        await call(reviews, planner.token, { ...review, decision: "returned" });
+        const fresh = await call(path, a.token),
+          freshModel = await model(fresh.networkHash);
+        const second = await call(plans, a.token, {
+          ...proposal,
+          operation: randomUUID(),
+          scenario: freshModel.id,
+        });
+        const alternative = await call(plans, a.token, {
+          ...proposal,
+          operation: randomUUID(),
+          scenario: freshModel.id,
+          mitigation: "Stagger the shifts with additional supervisors",
+        });
+        const approve = { ...review, operation: randomUUID(), plan: second.id };
+        const [accepted, replayed] = await Promise.all([
+          call(reviews, planner.token, approve),
+          call(reviews, planner.token, approve),
+        ]);
+        assert.deepEqual(accepted, replayed);
+        await call(
+          reviews,
+          planner.token,
+          { ...approve, decision: "returned" },
+          409,
+        );
+        await call(
+          reviews,
+          planner.token,
+          { ...approve, plan: alternative.id, operation: randomUUID() },
+          409,
+        );
+        const after = await call(path, a.token),
+          selected = after.recoveryPlans.find(
+            (r: { id: string }) => r.id === second.id,
+          );
+        assert.equal(selected.status, "approved");
+        assert.equal(selected.reviewer, "delay-coordinator");
+        assert.equal(selected.owner_name, "Site lead");
+        assert.equal(selected.changes[0].duration, 2);
+        assert.equal(selected.delay_revision, 2);
+        assert.equal(
+          selected.target_variance,
+          (Date.parse(selected.simulated_finish) -
+            Date.parse(selected.target_finish)) /
+            86400000,
+        );
+        assert.deepEqual(after.dates, fresh.dates);
+        assert.deepEqual(after.baselines, fresh.baselines);
+        assert.deepEqual(after.delays, fresh.delays);
+        assert.deepEqual((await call(path, b.token)).recoveryPlans, []);
+        const exported = await call(base + "/export", a.token);
+        assert.equal(exported.schedule_recovery_plans.length, 3);
+        assert.equal(exported.schedule_recovery_reviews.length, 2);
+        await assert.rejects(
+          db.query(
+            `INSERT INTO schedule_recovery_reviews(project_id,plan_id,submitted_by,actor,decision,reason,operation,delay_reference,delay_revision)
+          VALUES($1,$2,$3,$4,'approved','Second option',$5,'DLY-01',2)`,
+            [p, alternative.id, a.id, planner.id, randomUUID()],
+          ),
+          { code: "23505" },
+        );
+        const observation = after.delays[0];
+        await call(path + "/delays", a.token, {
+          operation: randomUUID(),
+          reference: observation.reference,
+          expectedRevision: observation.revision,
+          baseline: observation.baseline,
+          activity: observation.activity,
+          networkHash: after.networkHash,
+          started: observation.started,
+          observedThrough: observation.observed_through,
+          status: observation.status,
+          cause: observation.cause,
+          followUpOwner: observation.follow_up_owner,
+          document: observation.document_id,
+          documentRevision: observation.document_revision,
+          reason: "Added survey verification",
+        });
+        const stale = await call(
+          reviews,
+          planner.token,
+          { ...approve, plan: alternative.id, operation: randomUUID() },
+          409,
+        );
+        assert.match(stale.message, /Delay or schedule inputs changed/);
+        const retained = (await call(path, a.token)).recoveryPlans.find(
+          (r: { id: string }) => r.id === second.id,
+        );
+        assert.deepEqual(retained, selected);
+        await assert.rejects(
+          db.query("DELETE FROM schedule_recovery_reviews WHERE plan_id=$1", [
+            second.id,
           ]),
         );
       },

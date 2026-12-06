@@ -283,3 +283,7 @@ The schedule now shows the latest approved work date, quantities, source reports
 ### Migration 035 · Delay register
 
 The Schedule screen preserves dated delay observations, reported cause, follow-up owner, status, and an exact project document revision. A saved observation retains its activity revision, approved baseline and forecast at entry. The database suite and Edge verified revisions and original evidence. The next planning task uses recorded delays and saved scenarios to develop a reviewed recovery plan. [Test evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 036 · Schedule recovery planning
+
+A manager can propose mitigation against a delay and saved simulation for independent review. The project keeps the observed cause, projected finish, remaining target variance, original document and both named people. Edge reopened the approved plan and its assumptions after reload. Next implement validated schedule import and export. [Acceptance evidence](docs/TEST_EVIDENCE.md)

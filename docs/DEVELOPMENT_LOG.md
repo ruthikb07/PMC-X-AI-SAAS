@@ -154,3 +154,7 @@ Joined approved field quantities to scheduled tasks. Field engineers see assigne
 ### Migration 035 · Observed project delays
 
 Managers can record an interruption against an activity in an approved schedule and pin a supporting project document revision. The record tracks who will follow up, the observation dates and the status. Subsequent entries preserve each earlier report. The forecast at the time of each entry is retained for comparison. [Verification](TEST_EVIDENCE.md)
+
+### Migration 036 · Schedule recovery plans
+
+Connected delay observations and saved simulations to a recovery proposal with actions, follow-up ownership and a target finish. The submitting manager and reviewing manager are recorded independently. Earlier assumptions and decisions remain visible when the project schedule changes.

@@ -291,3 +291,16 @@ After restarting the emulators, `node --import tsx --test tests/firebase.test.ts
 
 The expanded suite passed 46/46 with the project owner and an invited manager competing for one revision and an issued document from a second tenant rejected. `node --env-file=.env scripts/recovery-drill.mjs` reproduced 70 tables, 176 stored evidence objects, 9 schedule networks and both delay revisions with their original document digests.
 After restart, `node --import tsx --test tests/firebase.test.ts` passed private document access and the web health check returned ready.
+
+### Independently reviewed recovery plans
+
+Migration 036 pins each proposal to an exact delay revision and immutable saved simulation. It preserves mitigation actions, follow-up owner, target project finish and the human decision. The project finish forecast and signed variance come from the simulated schedule. Both project role and membership are checked on submission and review. A database constraint limits approval to one plan per delay revision.
+
+The first integration run reached the existing signup rate limit while creating a redundant reviewer account. The test now uses the project’s already invited second manager. The authentication limits are unchanged.
+
+`node tests/web.mjs` passed the two-manager Edge workflow on the optimized web build against local Firebase. A second pour crew shortened the modeled project finish from April 7 to April 5. The record displayed the remaining four calendar days beyond the April 1 target, the assumed two-day pour, the exact access-delay revision, pinned evidence and the named human reviewer after reload. Root, web and mobile TypeScript checks and the repository formatting check passed.
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 47/47. The suite covered independent review, revoked access, duplicate retries, changed inputs, stale schedules and delay revisions, and correction by return and resubmission. Direct insertion of a competing approval hit the database uniqueness constraint. It compared dates, baselines and delay snapshots before and after review.
+
+`node --env-file=.env scripts/recovery-drill.mjs` restored 72 tables and 182 evidence objects. The separately booted copy matched ten activity networks and the saved recovery proposal with its simulation, target, evidence revision and review decision.
+After the local Firebase restart, `node --import tsx --test tests/firebase.test.ts` passed the private evidence check. The web health endpoint returned ready.

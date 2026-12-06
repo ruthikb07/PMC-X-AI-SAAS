@@ -4,6 +4,7 @@ import type { Request } from "./rfqs";
 import ScheduleTimeline from "./schedule-timeline";
 import ScheduleProgress from "./schedule-progress";
 import ScheduleDelays, { type DelayRevision } from "./schedule-delays";
+import ScheduleRecovery, { type RecoveryPlan } from "./schedule-recovery";
 import ScheduleScenarios from "./schedule-scenarios";
 import type {
   ActivityInput,
@@ -18,6 +19,7 @@ type Activity = ActivityInput & {
   author: string;
 };
 export type ActivityNetworkData = {
+  recoveryPlans: RecoveryPlan[];
   delays: DelayRevision[];
   delayDocuments: { id: string; name: string; revision: number }[];
   scenarios: {
@@ -25,6 +27,7 @@ export type ActivityNetworkData = {
     name: string;
     original_finish: string;
     simulated_finish: string;
+    network_hash: string;
   }[];
   networkHash: string;
   baselines: {
@@ -439,6 +442,7 @@ export default function ActivityNetwork({
         const saved = await request<{
           code: string;
           reference: string;
+          status?: string;
           revision: number;
           version: number;
           decision?: string;
@@ -446,8 +450,9 @@ export default function ActivityNetwork({
           ...body,
           operation: retry.current.operation,
         });
-        notice =
-          path === "/delays"
+        notice = path.startsWith("/recovery-plans")
+          ? "Recovery plan " + saved.status + "."
+          : path === "/delays"
             ? "Saved " + saved.reference + " revision " + saved.revision + "."
             : path
               ? "Baseline V" +
@@ -528,6 +533,14 @@ export default function ActivityNetwork({
             <>
               <h3>Calculated finish · {data.finish}</h3>
               <ScheduleTimeline data={data} />
+              {data.manager && (
+                <ScheduleRecovery
+                  data={data}
+                  project={project}
+                  busy={busy}
+                  save={load}
+                />
+              )}
               <ScheduleDelays
                 project={project}
                 data={data}
