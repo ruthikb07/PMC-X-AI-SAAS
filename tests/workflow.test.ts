@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "30",
+          "31",
         );
       },
     );
@@ -2731,6 +2731,172 @@ test(
       due: "2026-12-12",
     };
     const task_id = (await call(base + "/tasks", a.token, task)).id;
+    await t.test(
+      "published activity dependencies preserve calendar versions, reject races and expose driving work to project members",
+      async () => {
+        const url = base + "/activity-network",
+          row = {
+            code: "BASE",
+            name: "Set panels",
+            task: task_id,
+            calendar: "SITE",
+            calendarRevision: 1,
+            earliestStart: "2027-03-12",
+            duration: 2,
+            predecessors: [] as string[],
+            expectedRevision: 0,
+            reason: "Site plan",
+            operation: randomUUID(),
+          };
+        await call(url, c.token, undefined, 404);
+        await call(url, b.token, row, 403);
+        assert.deepEqual(
+          await call(url, a.token, row),
+          await call(url, a.token, row),
+        );
+        await call(url, a.token, { ...row, name: "Modified retry" }, 409);
+        const post = (values: Partial<typeof row>) => ({
+          ...row,
+          operation: randomUUID(),
+          ...values,
+        });
+        await call(
+          url,
+          a.token,
+          post({ code: "NEXT", predecessors: ["BASE"] }),
+        );
+        await call(
+          url,
+          a.token,
+          post({ code: "SIDE", duration: 1, predecessors: ["BASE"] }),
+        );
+        await call(
+          url,
+          a.token,
+          post({ code: "END", duration: 0, predecessors: ["NEXT", "SIDE"] }),
+        );
+        const register = await call(url, b.token);
+        assert.equal(register.manager, false);
+        assert.equal(register.finish, "2027-03-17");
+        assert.equal(register.activities[0].task, "Install panels");
+        assert.deepEqual(
+          register.dates.map((d: any) => [
+            d.code,
+            d.earlyFinish,
+            d.float,
+            d.drivesFinish,
+          ]),
+          [
+            ["BASE", "2027-03-14", 0, true],
+            ["NEXT", "2027-03-17", 0, true],
+            ["SIDE", "2027-03-16", 1, false],
+            ["END", "2027-03-17", 0, true],
+          ],
+        );
+        await call(
+          url,
+          a.token,
+          post({ expectedRevision: 1, predecessors: ["END"] }),
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          post({ code: "BAD", task: randomUUID() }),
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          post({ code: "BAD", predecessors: ["MISSING"] }),
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          post({ code: "BAD", calendarRevision: 99 }),
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          post({ code: "BAD", earliestStart: "9999-12-31" }),
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          post({ calendarRevision: 2, expectedRevision: 1 }),
+        );
+        await call(url, a.token, post({ expectedRevision: 1 }), 409);
+        const revised = await call(url, a.token);
+        assert.equal(
+          revised.dates.find((d: any) => d.code === "BASE").earlyFinish,
+          "2027-03-13",
+        );
+        assert.equal(revised.finish, "2027-03-16");
+        assert.equal(revised.history.length, 5);
+        await call(base + "/calendars", a.token, {
+          code: "WEST",
+          name: "Pacific site",
+          timeZone: "America/Los_Angeles",
+          expectedRevision: 0,
+          workingDays: [1, 2, 3, 4, 5],
+          exceptions: [],
+          reason: "Separate workfront",
+          operation: randomUUID(),
+        });
+        await call(
+          url,
+          a.token,
+          post({ calendar: "WEST", expectedRevision: 2 }),
+          400,
+        );
+        await call(
+          url,
+          a.token,
+          post({ code: "Z", calendar: "WEST", predecessors: ["BASE"] }),
+          400,
+        );
+        const events = await db.query(
+          "SELECT details->>'code' AS code,revision FROM audit WHERE project_id=$1 AND action='planning.activity.revised' ORDER BY revision,code",
+          [p],
+        );
+        assert.equal(events.rowCount, 5);
+        assert.deepEqual(events.rows.at(-1), { code: "BASE", revision: 2 });
+        assert.equal(
+          (await call(base + "/export", a.token)).activity_revisions.length,
+          5,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM activity_revisions WHERE project_id=$1", [p]),
+        );
+        for (const code of ["X", "Y"]) await call(url, a.token, post({ code }));
+        const responses = await Promise.all(
+          [
+            ["X", "Y"],
+            ["Y", "X"],
+          ].map(([code, pred]) =>
+            fetch(env.WEB_ORIGIN + url, {
+              method: "POST",
+              headers: {
+                Origin: env.WEB_ORIGIN,
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + a.token,
+              },
+              body: JSON.stringify(
+                post({ expectedRevision: 1, code, predecessors: [pred] }),
+              ),
+            }),
+          ),
+        );
+        assert.deepEqual(responses.map((r) => r.status).sort(), [201, 400]);
+        assert.match(
+          await responses.find((r) => r.status === 400)!.text(),
+          /cycle/,
+        );
+      },
+    );
     await t.test(
       "work orders commit exact costs once, within the current BOQ and active contractor authority",
       async () => {

@@ -482,6 +482,22 @@ code {
 .boq-ledger :is(th, td):nth-child(n + 4) {
   text-align: right;
 }
+.activity-dates th[scope="row"] {
+  min-width: 13rem;
+  overflow-wrap: anywhere;
+}
+.activity-dates small {
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 400;
+}
+.activity-dates td {
+  white-space: nowrap;
+}
+.activity-dates .driving th {
+  border-left: 3px solid #5ce5cc;
+  color: #b8f9ed;
+}
 
 .boq .supplier-choice {
   display: flex;

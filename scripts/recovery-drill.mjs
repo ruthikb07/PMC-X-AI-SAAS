@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { cp, mkdir, readFile, access } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import assert from "node:assert/strict";
+import { calculateNetwork } from "../packages/contracts/critical-path.ts";
 // Dedicated Windows development cluster only. Stop this project's API first.
 const source = resolve(".local/postgres"),
   evidence = resolve(".local/evidence");
@@ -172,8 +173,30 @@ async function snapshot(connection, files) {
           )
         ).rows
       : [];
+    const networks = [];
+    if (digests.activity_revisions) {
+      const projects = await pool.query(
+        "SELECT DISTINCT project_id FROM current_activities ORDER BY project_id",
+      );
+      for (const { project_id } of projects.rows) {
+        const activities = await pool.query(
+          `SELECT code,earliest_start::text,duration,calendar_code,calendar_revision,predecessors
+           FROM current_activities WHERE project_id=$1 ORDER BY code`,
+          [project_id],
+        );
+        const calendars = await pool.query(
+          "SELECT code,revision,working_days,exceptions FROM project_calendars WHERE project_id=$1",
+          [project_id],
+        );
+        networks.push({
+          project_id,
+          ...calculateNetwork(activities.rows, calendars.rows),
+        });
+      }
+    }
     return {
       dir,
+      networks,
       calendarExceptions: digests.project_calendars
         ? (
             await pool.query(`SELECT c.project_id,c.code,c.revision,d.day::text,d.working,d.exception_reason
@@ -249,6 +272,7 @@ try {
   assert.deepEqual(after.lineReconciliation, before.lineReconciliation);
   assert.deepEqual(after.scheduledDeliveries, before.scheduledDeliveries);
   assert.deepEqual(after.calendarExceptions, before.calendarExceptions);
+  assert.deepEqual(after.networks, before.networks);
   console.log(
     JSON.stringify({
       backup: destination,
@@ -271,6 +295,8 @@ try {
       verifiedReconciledLines: after.lineReconciliation.length,
       verifiedScheduledDeliveries: after.scheduledDeliveries.length,
       verifiedCalendarExceptions: after.calendarExceptions.length,
+      verifiedActivityNetworks: after.networks.length,
+      verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
       verifiedCalendarRevisions: after.digests.project_calendars?.count ?? 0,
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,

@@ -52,3 +52,5 @@ Migration 029 provides local web and API acceptance for revisioned split deliver
 
 Native Android acceptance now includes reading the current delivery schedule, retaining the prior revision offline and loading a replacement revision on reconnect. This uses the development APK on API 36. Both native JavaScript bundles compiled. Physical Android and native iOS release gates remain open.
 Migration 030 verifies whole-day project calendar publication, dated exceptions, project time zones and historical preview on the local web and API. Activities, dependency calculations and schedule baselines are the next planning controls.
+
+Migration 031 passed local web, database, API and recovery acceptance for whole-day schedules with zero-lag finish-to-start links. Schedule baselines, resource leveling, other dependency types and native planning acceptance remain open.

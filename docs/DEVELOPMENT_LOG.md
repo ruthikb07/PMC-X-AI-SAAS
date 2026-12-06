@@ -130,3 +130,7 @@ Shared the field schedule response with the web and native clients. The receivin
 ### Migration 030 · Project working calendars
 
 Managers publish named, revisioned workweeks and dated working or nonworking exceptions. Project members can preview a date span using a chosen revision. The database calculates project-local civil dates across daylight-saving changes and leap days. Future activity and baseline records can reference the composite project, calendar code and revision key.
+
+### Migration 031 · Activity planning
+
+Added append-only project activities, task links, calendars pinned by revision, milestone dates, predecessor validation, project export and audit. The web schedule shows the driving relationships alongside early and late dates. The recovery drill now recalculates the network on both copies. [Decision](decisions/003-activity-scheduling.md) and [acceptance](TEST_EVIDENCE.md).

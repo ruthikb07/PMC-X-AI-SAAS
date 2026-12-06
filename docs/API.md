@@ -191,3 +191,9 @@ The receiving register includes the same authorized dated delivery rows as the s
 Project members can GET `/v1/projects/:p/calendars` to read published revisions, authors, time zones, working weekdays, exception dates and reasons. Each revision reports the current local date in its configured time zone. A manager can POST code, name, timeZone, workingDays, exceptions, reason, operation UUID and expectedRevision. Weekdays use ISO numbering, Monday 1 through Sunday 7. Each exception has a local date, a boolean working flag and a reason. A later publication creates a revision and preserves the earlier one.
 
 `GET /v1/projects/:p/calendars/:code/days?revision=1&from=2027-03-12&to=2027-03-15` returns an inclusive range of up to 366 civil dates. An exception takes precedence over the regular week. The response identifies the source of each exception and counts working dates for that revision. Calculations use whole days. Hourly shift patterns and activity scheduling are separate planning requirements.
+
+## Activity schedule
+
+Project members can GET `/v1/projects/:p/activity-network` for the current activities, calculated dates, finish, calendar revisions, available tasks and revision history. Dates include earlyStart, earlyFinish, lateStart, lateFinish, float in working days, drivesFinish and immediate drivers. An empty schedule returns a null finish.
+
+Managers POST to the same path with operation (UUID), expectedRevision (zero on creation), code, name, task (project task UUID or null), calendar (code), calendarRevision, earliestStart (ISO civil date), duration (0–36500 working days), predecessors (up to 200 distinct project activity codes) and reason. The response identifies the saved code and revision. Changed retries and stale revisions return 409. Cycles, mismatched planning zones and invalid references return 400. See [calendar and milestone conventions](decisions/003-activity-scheduling.md).

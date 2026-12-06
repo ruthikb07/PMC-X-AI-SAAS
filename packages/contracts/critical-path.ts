@@ -1,0 +1,172 @@
+export type ActivityInput = {
+  code: string;
+  earliest_start: string;
+  duration: number;
+  predecessors: string[];
+  calendar_code: string;
+  calendar_revision: number;
+};
+export type CalendarInput = {
+  code: string;
+  revision: number;
+  working_days: number[];
+  exceptions: { date: string; working: boolean }[];
+};
+export type ActivityDates = {
+  code: string;
+  earlyStart: string;
+  earlyFinish: string;
+  lateStart: string;
+  lateFinish: string;
+  float: number;
+  drivesFinish: boolean;
+  drivers: string[];
+};
+const millis = 86400000;
+const ordinal = (iso: string) => Date.parse(iso) / millis;
+const minDay = ordinal("0001-01-01"),
+  maxDay = ordinal("9999-12-31");
+const iso = (day: number) => new Date(day * millis).toISOString().slice(0, 10);
+// 1970-01-05 is Monday. rank(day) counts working dates strictly before day, relative to this anchor.
+class WorkCalendar {
+  private week: number[] = [0];
+  private exceptions: { day: number; correction: number }[] = [];
+  constructor(input: CalendarInput) {
+    const week = new Set(input.working_days);
+    for (let d = 1; d <= 7; d++)
+      this.week.push(this.week[d - 1] + Number(week.has(d)));
+    let correction = 0;
+    for (const e of [...input.exceptions].sort((a, b) =>
+      a.date.localeCompare(b.date),
+    )) {
+      const day = ordinal(e.date),
+        weekday = ((((day - 4) % 7) + 7) % 7) + 1;
+      correction += Number(e.working) - Number(week.has(weekday));
+      this.exceptions.push({ day, correction });
+    }
+  }
+  rank(day: number) {
+    const offset = day - 4,
+      wholeWeeks = Math.floor(offset / 7),
+      rest = offset - wholeWeeks * 7;
+    let low = 0,
+      high = this.exceptions.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (this.exceptions[mid].day < day) low = mid + 1;
+      else high = mid;
+    }
+    return (
+      wholeWeeks * this.week[7] +
+      this.week[rest] +
+      (low ? this.exceptions[low - 1].correction : 0)
+    );
+  }
+  // Find the working date with the requested zero-based working-day index.
+  at(index: number) {
+    if (index < this.rank(minDay) || index >= this.rank(maxDay + 1))
+      throw Error("Schedule dates fall outside years 0001 through 9999.");
+    let low = minDay,
+      high = maxDay;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (this.rank(mid + 1) <= index) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  }
+}
+export function calculateNetwork(
+  activities: ActivityInput[],
+  calendars: CalendarInput[],
+) {
+  const calendarsByKey = new Map(
+    calendars.map((c) => [c.code + "/" + c.revision, new WorkCalendar(c)]),
+  );
+  const nodes = new Map(
+    activities.map((activity) => {
+      const calendar = calendarsByKey.get(
+        activity.calendar_code + "/" + activity.calendar_revision,
+      );
+      if (!calendar)
+        throw Error(
+          "Calendar revision is unavailable for " + activity.code + ".",
+        );
+      return [
+        activity.code,
+        {
+          activity,
+          calendar,
+          remaining: activity.predecessors.length,
+          successors: [] as string[],
+          drivers: [] as string[],
+          earlyStart: 0,
+          earlyFinish: 0,
+          lateStart: 0,
+          lateFinish: 0,
+          drivesFinish: false,
+        },
+      ];
+    }),
+  );
+  for (const node of nodes.values())
+    for (const key of node.activity.predecessors) {
+      const earlier = nodes.get(key);
+      if (!earlier) throw Error("Missing predecessor " + key + ".");
+      earlier.successors.push(node.activity.code);
+    }
+  const sorted = [...nodes.values()].filter((n) => !n.remaining);
+  let finish = minDay;
+  for (let index = 0; index < sorted.length; index++) {
+    const n = sorted[index],
+      a = n.activity,
+      workSpan = Math.max(1, a.duration);
+    let release = ordinal(a.earliest_start);
+    for (const key of a.predecessors) {
+      const boundary = nodes.get(key)!.earlyFinish + Number(a.duration > 0);
+      if (boundary > release) {
+        release = boundary;
+        n.drivers = [];
+      }
+      if (boundary === release) n.drivers.push(key);
+    }
+    const startIndex = n.calendar.rank(release);
+    n.earlyStart = n.calendar.at(startIndex);
+    n.earlyFinish = n.calendar.at(startIndex + workSpan - 1);
+    finish = Math.max(finish, n.earlyFinish);
+    for (const key of n.successors) {
+      const next = nodes.get(key)!;
+      if (--next.remaining === 0) sorted.push(next);
+    }
+  }
+  if (sorted.length !== activities.length)
+    throw Error("Activity dependencies contain a cycle.");
+  for (let index = sorted.length - 1; index >= 0; index--) {
+    const n = sorted[index];
+    let deadline = finish;
+    for (const key of n.successors) {
+      const s = nodes.get(key)!;
+      deadline = Math.min(
+        deadline,
+        s.lateStart - Number(s.activity.duration > 0),
+      );
+    }
+    const latest = n.calendar.rank(deadline + 1) - 1;
+    n.lateFinish = n.calendar.at(latest);
+    n.lateStart = n.calendar.at(latest - Math.max(1, n.activity.duration) + 1);
+    if (n.earlyFinish === finish) n.drivesFinish = true;
+    if (n.drivesFinish)
+      for (const pred of n.drivers) nodes.get(pred)!.drivesFinish = true;
+  }
+  const dates: ActivityDates[] = sorted.map((n) => ({
+    code: n.activity.code,
+    earlyStart: iso(n.earlyStart),
+    earlyFinish: iso(n.earlyFinish),
+    lateStart: iso(n.lateStart),
+    lateFinish: iso(n.lateFinish),
+    float: n.calendar.rank(n.lateStart) - n.calendar.rank(n.earlyStart),
+    drivesFinish: n.drivesFinish,
+    drivers: n.drivers,
+  }));
+  return { finish: dates.length ? iso(finish) : null, dates };
+}

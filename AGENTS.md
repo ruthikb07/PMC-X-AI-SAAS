@@ -259,3 +259,7 @@ The field app stores dated quantities, revisions and the server snapshot time in
 ### Migration 030 · Project working calendars
 
 Managers publish workweeks, project time zones and dated exceptions. The calendar preview preserves each revision's working-day count. Edge tested three working days in the original four-day period and two after a revised closure. The database suite passed 38 tests. Next, pin activities to a calendar revision and compute their dates and dependencies. [Evidence](docs/TEST_EVIDENCE.md)
+
+### Migration 031 · Activity schedule
+
+Managers can pin activities and end-of-day milestones to calendar revisions, link tasks and define finish-to-start predecessors. Project members can inspect the dates, float and driving paths. The 42-test suite, Edge workflow, private Firebase check and cold restore passed. Next, preserve independently reviewed schedule baselines and compare the current dates with each approved version. [Evidence](docs/TEST_EVIDENCE.md)

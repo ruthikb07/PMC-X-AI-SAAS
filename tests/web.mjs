@@ -1164,6 +1164,87 @@ try {
     await page
       .getByText("3 working days in 4 calendar days", { exact: true })
       .waitFor();
+    await button("Schedule").click();
+    await page.getByText("Manage activities", { exact: true }).click();
+    async function schedule(code, name, duration, predecessors, task) {
+      await fill("Activity code", code);
+      await fill("Activity name", name);
+      if (task) await choose("Linked task", task);
+      await choose("Working calendar", "SITE · Revision 1 · America/New_York");
+      await fill("Earliest permitted start", "2027-03-12");
+      await fill("Duration in working days", String(duration));
+      for (const pred of predecessors)
+        await page.getByRole("checkbox", { name: pred, exact: true }).check();
+      await fill("Activity change reason", "Reviewed site sequence");
+      await button("Save activity revision").click();
+      await page
+        .getByText("Saved " + code + " revision 1.", { exact: true })
+        .waitFor();
+    }
+    await schedule("PREP", "Set out pier", 2, [], "Survey anchor positions");
+    await schedule(
+      "POUR",
+      "Place concrete",
+      2,
+      ["PREP · Set out pier"],
+      "Place pile cap concrete",
+    );
+    await schedule("CHECK", "Survey faces", 1, ["PREP · Set out pier"]);
+    await schedule("GATE", "Ready for inspection", 0, [
+      "POUR · Place concrete",
+      "CHECK · Survey faces",
+    ]);
+    await choose("Activity to edit", "PREP");
+    await page
+      .getByRole("checkbox", { name: "GATE · Ready for inspection" })
+      .check();
+    await fill("Activity change reason", "Attempt circular sequence");
+    await button("Save activity revision").click();
+    await page.getByRole("alert").filter({ hasText: "cycle" }).waitFor();
+    await page.reload();
+    await button("Schedule").click();
+    await page
+      .getByRole("heading", { name: "Calculated finish · 2027-03-16" })
+      .waitFor();
+    const network = page.getByRole("table", {
+      name: "Calculated activity dates",
+    });
+    const cells = async (code) =>
+      network
+        .getByRole("row")
+        .filter({
+          has: page.getByRole("rowheader", {
+            name: new RegExp("^" + code + " ·"),
+          }),
+        })
+        .locator("td")
+        .allTextContents();
+    assert.deepEqual(await cells("CHECK"), [
+      "2027-03-15",
+      "2027-03-15",
+      "2027-03-16",
+      "2027-03-16",
+      "1",
+      "No",
+      "PREP",
+    ]);
+    assert.deepEqual(await cells("GATE"), [
+      "2027-03-16",
+      "2027-03-16",
+      "2027-03-16",
+      "2027-03-16",
+      "0",
+      "Yes",
+      "POUR",
+    ]);
+    await network
+      .getByText("2 working days · SITE r1 · Survey anchor positions", {
+        exact: true,
+      })
+      .waitFor();
+    await network
+      .locator("../..")
+      .screenshot({ path: "docs/design/web-activity-network.png" });
     await button("Stock").click();
     await choose("Movement type", "Transfer to warehouse");
     await choose("Source lot", "YARD · CEM-53 · LOT-01 · 1.875 bag");

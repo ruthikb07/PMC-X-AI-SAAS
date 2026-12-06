@@ -20,8 +20,8 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | B01 | Unified database | Projects | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B02 | Unified database | Locations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B03 | Unified database | Work packages | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| B04 | Unified database | Activities | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| B05 | Unified database | Dependencies | 1 | Not started | Pending implementation |
+| B04 | Unified database | Activities | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| B05 | Unified database | Dependencies | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B06 | Unified database | Contractors | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B07 | Unified database | Suppliers | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B08 | Unified database | Materials | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -35,17 +35,17 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | B16 | Unified database | Synchronization events | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | C01 | Project management | WBS | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | C02 | Project management | Tasks and subtasks | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| C03 | Project management | Milestones | 3 | Not started | Pending implementation |
+| C03 | Project management | Milestones | 3 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | C04 | Project management | Project calendars | 3 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | C05 | Project management | Kanban boards | 3 | Not started | Pending implementation |
 | C06 | Project management | Responsibilities | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| C07 | Project management | Dependencies | 3 | Not started | Pending implementation |
+| C07 | Project management | Dependencies | 3 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | C08 | Project management | Issues | 3 | Not started | Pending implementation |
 | C09 | Project management | Collaboration | 3 | Not started | Pending implementation |
 | C10 | Project management | Project reporting | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | D01 | Planning | Interactive Gantt | 6 | Not started | Pending implementation |
-| D02 | Planning | Critical path | 6 | Not started | Pending implementation |
-| D03 | Planning | Activity dependencies | 6 | Not started | Pending implementation |
+| D02 | Planning | Critical path | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| D03 | Planning | Activity dependencies | 6 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D04 | Planning | Schedule baselines | 6 | Not started | Pending implementation |
 | D05 | Planning | Progress monitoring | 6 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | D06 | Planning | Resource allocation | 6 | Not started | Pending implementation |

@@ -239,3 +239,11 @@ The PostgreSQL, API and outbox suite passed 37/37. Receiving and the web schedul
 The optimized Next build and complete Edge workflow passed. March 12–15, 2027 showed three working days when Sunday access was enabled and two after removing that exception. Selecting revision one again restored the three-day count. [Calendar preview](design/web-project-calendar.png).
 Cold restoration matched all 65 tables and 126 referenced evidence files. Both calendar revisions and the working-day exception agreed with the source database.
 After restarting the local Firebase emulators, the private storage access test passed 1/1 and the web health check returned ready.
+
+### Activity schedule and critical paths
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 42/42. The database applied migrations 001–031 twice. The suite checked tied paths, holiday movement, leap dates, bounds, mixed calendars against exhaustive feasible assignments, and an earlier finish after deliberately changing the pinned calendar. Tests covered project isolation, manager access, retry, stale revisions, invalid relationships, both directions of a time zone mismatch, history, audit and manager export. Two concurrent proposals for opposite dependencies yielded one acceptance and one cycle rejection.
+
+Root and web TypeScript checks, Prettier and the optimized webpack build passed. The initial live server retained old routes and a stale script after rebuilding. An isolated copy on port 3221 passed Edge against the same local database and Storage. After restarting both primary services, `node tests/web.mjs` passed on port 3210 through local Firebase Functions. The [schedule](design/web-activity-network.png) retained its four activities after a rejected cycle and reload. The March 16 milestone followed the concrete activity. Survey faces retained one working day of float.
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 66 tables, 132 evidence objects, four activity revisions and the calculated project network on the isolated restored cluster. After restart, `node --import tsx --test tests/firebase.test.ts` passed 1/1 and health returned ready.

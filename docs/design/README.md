@@ -72,3 +72,5 @@ The billing screenshots now include the work-order clause, retention cap, deduct
 
 [Offline Android delivery schedule](android-delivery-schedule.png) shows the saved revision and timestamp, accepted quantity and remaining balance after a force-stop and offline relaunch.
 [Working calendar preview](web-project-calendar.png) shows how a Sunday site-access exception affects working days across a daylight-saving transition.
+
+[Activity schedule](web-activity-network.png) displays pinned calendar revisions, linked tasks, each activity's available float and a text label and accent for activities driving the calculated finish.

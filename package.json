@@ -10,7 +10,7 @@
     "mobile": "pnpm --filter @cos/mobile start",
     "db:local": "node scripts/postgres.mjs",
     "migrate": "tsx --env-file=.env apps/api/src/migrate.ts",
-    "test": "tsx --env-file=.env --test tests/workflow.test.ts tests/outbox.test.ts",
+    "test": "tsx --env-file=.env --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts",
     "typecheck": "tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck",
     "test:web": "node tests/web.mjs",
     "sbom": "node scripts/sbom.mjs",
