@@ -1,6 +1,7 @@
 import { checkPdf } from "./pdf-documents.ts";
 import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
+import { checkCostCodes } from "./cost-codes.ts";
 import { checkCloseout } from "./handover-checklists.ts";
 import { checkFinalInspections } from "./final-inspections.ts";
 import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
@@ -19,7 +20,7 @@ import { checkTransmittals } from "./transmittals.ts";
 import { checkSubmittals } from "./submittals.ts";
 import { checkInformationRequests } from "./information-requests.ts";
 import { workPermitAcceptance } from "./work-permits.ts";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
@@ -32,8 +33,13 @@ import { imageFixture } from "./image.mjs";
 
 test(
   "field submission, project authorization, immutable review and isolation",
-  { timeout: 120000 },
+  { timeout: 300000 },
   async (t) => {
+    // The outer limit covers fixture setup and all sequential workflows. Each workflow keeps its own deadline.
+    const runCase = (
+      name: string,
+      run: (context: TestContext) => Promise<void>,
+    ) => t.test(name, { timeout: 120000 }, run);
     const root = new URL(process.env.DATABASE_URL!);
     if (!["localhost", "127.0.0.1"].includes(root.hostname))
       throw Error(
@@ -67,7 +73,7 @@ test(
       await admin.query("DROP DATABASE " + name + " WITH (FORCE)");
       await admin.end();
     });
-    await t.test(
+    await runCase(
       "apply migrations twice to a fresh PostgreSQL database",
       async () => {
         for (let i = 0; i < 2; i++)
@@ -79,7 +85,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "70",
+          "71",
         );
       },
     );
@@ -169,7 +175,7 @@ test(
     ).id;
     const base = "/v1/projects/" + p;
     let coordinator: Awaited<ReturnType<typeof account>>;
-    await t.test(
+    await runCase(
       "tenant and project isolation, invitations and replay",
       async () => {
         await call("/v1/workspace", "", undefined, 401);
@@ -193,7 +199,7 @@ test(
         await call(base + "/invitations", b.token, { email: c.email }, 403);
       },
     );
-    await t.test(
+    await runCase(
       "company portfolio follows current manager grants and approved project facts",
       () => checkPortfolio(call, a, b, c),
     );
@@ -205,7 +211,7 @@ test(
       b,
       c,
     );
-    await t.test(
+    await runCase(
       "working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays",
       async () => {
         const url = base + "/calendars",
@@ -301,7 +307,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "material register preserves stock units, project isolation and historical revisions",
       async () => {
         const path = base + "/materials";
@@ -405,7 +411,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "field requisitions freeze multiple material revisions and require independent live review",
       async () => {
         const root = base + "/requisitions",
@@ -565,7 +571,7 @@ test(
       },
     );
     for (const directory of ["contractor", "supplier"] as const)
-      await t.test(
+      await runCase(
         directory +
           " directory revisions, project scope and concurrent retries",
         async () => {
@@ -647,7 +653,7 @@ test(
           );
         },
       );
-    await t.test(
+    await runCase(
       "issued quotation freezes approved demand and the selected recipient revisions",
       async (enquiryTests) => {
         const root = base + "/rfqs",
@@ -963,7 +969,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "purchase authority, immutable terms and remaining demand survive concurrent order review",
       async (orderTests) => {
         const project = (
@@ -2955,7 +2961,7 @@ test(
         await call(approve(winner.id), b.token, issue, 404);
       },
     );
-    await t.test(
+    await runCase(
       "BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope",
       async () => {
         const path = base + "/boq";
@@ -3025,7 +3031,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "BOQ CSV preview, atomic imports, source audit and safe retries",
       async () => {
         const path = base + "/boq";
@@ -3124,7 +3130,7 @@ test(
       due: "2026-12-12",
     };
     const task_id = (await call(base + "/tasks", a.token, task)).id;
-    await t.test(
+    await runCase(
       "safety observations retain field evidence and require independent, versioned follow-up",
       async () => {
         const site =
@@ -3323,27 +3329,27 @@ test(
         assert.equal((await read(b.token, original.id)).status, 404);
       },
     );
-    await t.test(
+    await runCase(
       "issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment",
       () => checkMeetings(call, db, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall",
       () => checkTransmittals(call, db, env.WEB_ORIGIN, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "submittals freeze multi-document packages and require independent review of the current revision",
       () => checkSubmittals(call, db, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "RFIs retain original scope and evidence through reassignment and independent closure",
       () => checkInformationRequests(call, db, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "work permits require independent authority, current evidence and holder acknowledgment",
       () => workPermitAcceptance(call, db, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "incident intake and investigations preserve source visibility, independent review and original evidence",
       async () => {
         const site =
@@ -3565,7 +3571,7 @@ test(
         assert.equal((await img(b.token)).status, 404);
       },
     );
-    await t.test(
+    await runCase(
       "published activity dependencies preserve calendar versions, reject races and expose driving work to project members",
       async () => {
         const url = base + "/activity-network",
@@ -3731,7 +3737,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "schedule baselines require independent review of an unchanged plan and preserve approved dates",
       async () => {
         const reviewer = await account("planning-reviewer");
@@ -3934,7 +3940,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers",
       async () => {
         const graphUrl = base + "/activity-network",
@@ -4042,7 +4048,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "work orders commit exact costs once, within the current BOQ and active contractor authority",
       async () => {
         const pid = (
@@ -4282,7 +4288,7 @@ test(
       photo,
     };
     let reportId = "";
-    await t.test(
+    await runCase(
       "validation, rollback, assignment checks and concurrent idempotent photo submission",
       async () => {
         const before = (await call(base, a.token)).audit.length;
@@ -4332,7 +4338,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "review permissions, decimal totals, stale decision and immutable history",
       async () => {
         const route = base + "/reports/" + reportId + "/review",
@@ -4389,7 +4395,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings",
       async () => {
         const path = base + "/measurements",
@@ -4478,7 +4484,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "contract schedules distinguish missing terms, retain precise cumulative cents and respect caps",
       async () => {
         const quote = async (
@@ -4531,7 +4537,7 @@ test(
       },
     );
     let pendingBill: string;
-    await t.test(
+    await runCase(
       "RA bills value approved allocations at issued rates and require independent review",
       async () => {
         const path = base + "/contractor-bills",
@@ -4751,7 +4757,7 @@ test(
         await call(base + "/members/" + c.id + "/revoke", a.token, {});
       },
     );
-    await t.test(
+    await runCase(
       "correction replaces approved quantity once and keeps the previous report",
       async (correctionTest) => {
         const corrected = (
@@ -4969,7 +4975,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "two-person reconciliation preserves original valuations and releases only effective billed quantities",
       async (reconciliation) => {
         const path = base + "/contractor-bills";
@@ -5287,43 +5293,47 @@ test(
         await call(base + "/members/" + c.id + "/revoke", a.token, {});
       },
     );
-    await t.test(
+    await runCase(
       "owner-defined review chains pin reviewer order and issue only after the final independent decision",
       () => checkDocumentChains(call, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "document approval resolves first issue and revision from issued history and pins the selected steps",
       () => checkConditionalRoutes(call, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "private candidates publish the accepted version exactly once after independent review",
       () => checkDocumentApprovals(call, env.WEB_ORIGIN, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "private PDF revisions retain original bytes and render the requested page under current grants",
       () => checkPdf(call, env.WEB_ORIGIN, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "document search preserves pagination, scoped results, current status and historical bytes",
       () => checkDocumentSearch(call, env.WEB_ORIGIN, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "warranties retain original terms, enforce member access and serialize revisions",
       () => checkWarranties(call, env.WEB_ORIGIN, company, a, b, c, db),
     );
-    await t.test(
+    await runCase(
       "handover certificate revisions preserve issuer evidence and a reasoned withdrawal",
       () => checkCertificates(call, env.WEB_ORIGIN, company, a, b, c, db),
     );
-    await t.test(
+    await runCase(
+      "approved BOQ cost classifications retain precision and revisions under competing manager edits",
+      () => checkCostCodes(call, env.WEB_ORIGIN, company, a, b, c, db),
+    );
+    await runCase(
       "completion checks retain evidence and require independent review before closure",
       () => checkCloseout(call, db, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "final walkdowns preserve appointed scope and independent reinspection history",
       () => checkFinalInspections(call, db, company, a, b, c),
     );
-    await t.test(
+    await runCase(
       "drawing issue, exact original, retry, prior revision and access",
       async () => {
         const original = {
@@ -5365,7 +5375,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "delay revisions pin approved baseline dates and original evidence under concurrent edits",
       async () => {
         const path = base + "/activity-network",
@@ -5543,7 +5553,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "recovery decisions preserve simulation assumptions and require independent review of current evidence",
       async () => {
         const path = base + "/activity-network",
@@ -5726,7 +5736,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "versioned schedule exchange maps project references and commits reviewed batches exactly once",
       async () => {
         const source = base + "/activity-network/exchange",
@@ -5961,7 +5971,7 @@ test(
         await call(graph, b.token, undefined, 404);
       },
     );
-    await t.test(
+    await runCase(
       "crew and equipment reservations conserve dated capacity under concurrency and calendar changes",
       async () => {
         const graph = base + "/activity-network",
@@ -6237,7 +6247,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "worker days retain exact minutes, roster and booking evidence under competing submissions and corrections",
       async () => {
         const url = base + "/attendance",
@@ -6485,7 +6495,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence",
       async () => {
         const url = base + "/equipment",
@@ -6776,7 +6786,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "machine maintenance preserves plans and original downtime through service correction and competing dispositions",
       async () => {
         const path = base + "/equipment/maintenance",
@@ -6947,7 +6957,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns",
       async () => {
         const url = base + "/equipment/rentals",
@@ -7217,7 +7227,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "productivity counts each approved report and current worker day once and retains historical task attribution",
       async () => {
         const day = "2026-11-23",
@@ -7390,7 +7400,7 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "inspections retain issued items, failed observations, original private photos and independent follow-up reviews",
       async (inspectionTests) => {
         const url = base + "/inspections",
@@ -8350,11 +8360,11 @@ test(
         );
       },
     );
-    await t.test(
+    await runCase(
       "overdue review delivery survives lock contention, policy changes and worker retries",
       verifyEscalations,
     );
-    await t.test(
+    await runCase(
       "atomic import, retry, export and membership revocation",
       async () => {
         const operation = randomUUID(),
@@ -8386,7 +8396,7 @@ test(
         assert.equal((await call("/v1/workspace", b.token)).projects.length, 0);
       },
     );
-    await t.test(
+    await runCase(
       "owner controls privileged invitations, cancellation and revocation on live sessions",
       async () => {
         const invite = base + "/invitations";
@@ -8428,7 +8438,7 @@ test(
         await call(base + "/members/" + b.id + "/revoke", a.token, {});
       },
     );
-    await t.test("session revocation denies subsequent requests", async () => {
+    await runCase("session revocation denies subsequent requests", async () => {
       await call("/api/auth/sign-out", b.token, {}, 200);
       await call(base, b.token, undefined, 401);
     });

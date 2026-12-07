@@ -143,3 +143,7 @@ In **Inspections**, a project manager selects the work package, area, inspector,
 ### Handover certificates
 
 Issue the external certificate file in **Drawings**, then open **Certificates** and select **Record certificate**. Enter the issuing authority, its certificate number, scope, issue date and any stated expiry. Choose a work package or leave the certificate project-wide. If the issuer sends a correction, issue the new file revision and select **Revise** on the existing entry. To record a withdrawal, attach the issuer’s notice and give the reason. The register keeps both records. Project members can open **Certificate history** to retrieve a specific original.
+
+### Classifying approved BOQ lines
+
+A project manager opens **Cost codes** to create a project code and description. Select an approved BOQ baseline and choose **Classify** beside a line. Assign a current active code or choose **Unclassified**, then record a reason. The register shows the approved total, classified and unclassified balances, and the amount assigned to each code. Select an earlier classification to recover its original code labels and amounts. Retiring a code preserves past assignments. Each approved BOQ revision begins with its own unclassified lines.

@@ -36,6 +36,8 @@ export async function qualityOperation(
     | "final_inspection_cancellations"
     | "handover_certificate_revisions"
     | "handover_certificate_withdrawals"
+    | "cost_code_revisions"
+    | "boq_cost_classification_sets"
     | "handover_check_events"
     | "handover_checklist_closures"
     | "transmittal_events",

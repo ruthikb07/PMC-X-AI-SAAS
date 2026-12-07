@@ -531,3 +531,11 @@ The appointed inspector submits to the existing `/inspections` endpoint with `fi
 `POST /v1/projects/:p/certificates` requires a project manager. Supply a register code, expectedRevision (zero for a new code), title, issuer, number, scope, package (UUID or null), issuedOn, expiresOn (date or null), document, documentRevision, reason and operation UUID. Revisions retain the externally supplied certificate number even if the issuer later changes it. Replaying an identical operation returns the same record ID.
 
 `POST /v1/projects/:p/certificates/:id/withdraw` records an issuer’s withdrawal of the current revision. Include the issued withdrawal notice in document and documentRevision, a reason and an operation UUID. Withdrawal closes this register entry to further revisions. Both the certificate and the withdrawal notice require a project-team document in the same project. Read each original through its existing authorized document revision endpoint.
+
+### Project cost classification
+
+Current project managers can read or write the cost register. `GET /v1/projects/:p/cost-codes` supplies code revisions and approved BOQ baselines. Post `code`, `name`, `description`, `active`, `expectedRevision` and an operation UUID to record or retire a code. The first revision uses expectedRevision zero.
+
+`GET /v1/projects/:p/cost-codes/baselines/:b` reads the current classification of approved baseline b. Use the optional classification query parameter to retrieve a saved revision, or zero to read the initial unclassified baseline. Money fields are decimal strings in the approved BOQ currency. Totals sum the rounded amounts on the original approved lines.
+
+`POST /v1/projects/:p/cost-codes/classifications` accepts `boqRevision`, the current classification `expectedRevision`, `lineCode`, `costCode`, `costCodeRevision`, `reason` and an operation UUID. Both cost-code fields can be null to unassign a line. A successful edit records a new snapshot of the whole baseline and preserves every unaffected line. Stale edits and inactive or revised target codes return a conflict. An exact retry returns the original receipt.

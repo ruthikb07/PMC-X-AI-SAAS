@@ -358,3 +358,7 @@ Managers can issue or cancel an appointment for a specific work package, area, i
 ### Handover certificate register
 
 Added immutable revisions and reasoned withdrawals for externally issued certificates, including issuing authority, number, work scope, dates and the original document. The office and field registers share the same authorized records. Cost codes are next because budget and expenditure reporting need a stable classification separate from the BOQ and work packages.
+
+### Cost codes
+
+Managers can classify an approved BOQ line or remove its classification with a reason. Revisions preserve the exact BOQ amount, selected cost-code revision, author and prior allocations. The next financial workflow is a separately reviewed budget with allowances by cost code.

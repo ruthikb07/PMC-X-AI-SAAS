@@ -208,3 +208,7 @@ The web appointment shows the independent review and links to the original obser
 ### Handover certificates
 
 The withdrawn certificate retains its two issuer revisions and the original withdrawal notice. The Android field view shows the current withdrawal while reading a historical record. [Web register](web-certificate-history.png) · [Android register](android-certificate-history.png).
+
+### Cost-code history
+
+The manager’s saved classification retains the earlier earthworks label and the footing line’s approved amount. [Historical BOQ classification](web-cost-classification.png).

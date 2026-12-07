@@ -218,3 +218,7 @@ Scheduling and independent review passed locally on PostgreSQL and Edge. The And
 ### Handover certificates
 
 Local office and Android checks covered historical originals and withdrawal notices. Certificate files record the external issuer’s decision. Native iPhone/iPad and production acceptance remain open.
+
+### Project cost codes
+
+Approved BOQ classifications passed local concurrent API and office browser checks. The amounts describe the approved BOQ. Budget authorization, actual expenditure and payment balances have separate acceptance gates.
