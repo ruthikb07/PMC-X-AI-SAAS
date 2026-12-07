@@ -9,6 +9,8 @@ This file is the persistent operating memory for all coding assistants and devel
 
 ## Current operating directive · 2026-12-06
 
+**2026-12-08 update (D-015).** Focus on web and Android. The ARM64 development app is installed on the owner's Galaxy S25 Ultra. The phone reached the local services over USB and displayed Field sign in. The signed-in physical-device workflow remains open. Defer iOS builds and testing until the owner resumes them. [Installation evidence](docs/TEST_EVIDENCE.md).
+
 D-013 supersedes D-012's restriction on starting unrelated modules. Continue the fifteen-phase master scope in independently verifiable slices. D-014 selects local Firebase Functions and Cloud Storage for Firebase. Preserve the PostgreSQL source of truth and existing authenticated accounts. The owner explicitly chose local-only Firebase and personally accepted the Android SDK License Agreement. No paid/public deployment, signing credentials or release authorization was given.
 
 Recover actual HEAD and the actionable queue with `node scripts/controller.mjs`. Read [development state](docs/DEVELOPMENT_STATE.json), [next action](docs/NEXT_ACTION.md), [test evidence](docs/TEST_EVIDENCE.md) and [blockers](docs/BLOCKER_REGISTER.md). The older phase gate text and the v0.2.2 acceptance record document their historical checkpoints. Current evidence and release decisions are maintained in [release readiness](docs/RELEASE_READINESS.md).
@@ -37,6 +39,7 @@ The product must be useful for builders, developers, contractors, PMCs and const
 | D-012 | Owner authorized safe local implementation in the dedicated workspace and confirmed the company-to-approved-photo-report workflow as the gate for expansion. The owner will set up Android SDK access here. | Confirmed for local development |
 | D-013 | Continue independent product phases while retaining native and commercial release gates. | Confirmed |
 | D-014 | Run the shared backend on local Firebase Functions and use private Firebase Storage. PostgreSQL and existing identities remain authoritative. | Confirmed local scope |
+| D-015 | Prioritize web and Android, including installation on the owner's Galaxy S25 Ultra. Defer iOS builds and tests until the owner resumes them. Retain the iPhone and iPad release requirements. | Owner direction, 2026-12-08 |
 
 When uncertain, do not convert a proposal into an approved requirement. Record alternatives and seek owner approval for major scope, design, security or data changes. Never modify a different repository merely because it has a similar name.
 

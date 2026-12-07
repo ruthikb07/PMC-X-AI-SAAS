@@ -1,8 +1,8 @@
 # PDR — Product Definition & Requirements
 ## Construction OS | Independent construction lifecycle management platform
 
-**Version:** 0.3.0 — Local pilot authorization and native acceptance sequence  
-**Date:** 2026-12-06  
+**Version:** 0.3.1 — Web and Android delivery priority
+**Date:** 2026-12-08
 **Owner:** Product owner (approval pending)  
 **Companion:** `AGENTS.md` — living project memory; `PRD.md` points to this canonical document; `docs/research/OPEN_SOURCE_RESEARCH.md` records upstream research.  
 **Working title:** Construction OS (brand TBD)
@@ -14,6 +14,8 @@ This is a product definition and requirements document (commonly called a PRD). 
 D-013 authorizes the full A–P product scope plus platform and release requirements in [the product scope register](docs/product-scope.tsv). [The master plan](docs/MASTER_EXECUTION_PLAN.md) defines the fifteen-phase delivery sequence. Each feature needs functional evidence; unrelated modules may advance while a platform or external service is blocked. Original MVP gates remain release evidence.
 
 D-014 selects Firebase for backend execution and file storage. Use local emulators, retain PostgreSQL and existing project identities, and preserve data through transitions. Hosted configuration and store distribution remain external decisions. [Architecture decision](docs/decisions/002-firebase-and-execution.md).
+
+D-015 prioritizes web and Android delivery, starting with the owner's Galaxy S25 Ultra. iOS builds and tests are deferred until the owner resumes them. The iPhone and iPad acceptance requirements continue to apply to eventual release.
 
 ## 1. Product goal
 

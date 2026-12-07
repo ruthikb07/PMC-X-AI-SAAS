@@ -10,6 +10,30 @@ On this checkout dot-source `. ./scripts/android-env.ps1` in PowerShell. For a f
 
 ## Android development
 
+### Galaxy S25 Ultra on USB
+
+Use the ARM64 development build. From the repository root, run the following in PowerShell with the local services running. Unlock the phone, enable USB debugging and authorize this computer. Select the physical Samsung serial shown by ADB. The app reaches Metro and the local API over USB.
+
+```powershell
+. ./scripts/android-env.ps1
+$env:EXPO_PUBLIC_API_URL = 'http://127.0.0.1:3210'
+$env:NODE_ENV = 'development'
+./apps/mobile/android/gradlew.bat -p apps/mobile/android :app:assembleDebug '-PreactNativeArchitectures=arm64-v8a' --max-workers=3
+if ($LASTEXITCODE -ne 0) { throw 'ARM64 build failed' }
+adb devices -l
+$phoneSerial = Read-Host 'Authorized physical S25 Ultra serial'
+if ((adb -s $phoneSerial shell getprop ro.product.model) -notmatch '^SM-S938') { throw 'Select the Galaxy S25 Ultra' }
+adb -s $phoneSerial reverse tcp:3210 tcp:3210
+adb -s $phoneSerial reverse tcp:8081 tcp:8081
+adb -s $phoneSerial install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+if ($LASTEXITCODE -ne 0) { throw 'Installation failed' }
+adb -s $phoneSerial shell am start -W -n com.constructionos.field/.MainActivity
+```
+
+If Metro is stopped, run `node ../../node_modules/expo/bin/cli start --localhost --port 8081` in `apps/mobile` with the same API URL set. Re-establish both reverse mappings after reconnecting the phone.
+
+### Development emulator
+
 With the local backend and web running, launch the dedicated x86_64 emulator app from the repository root with `. ./scripts/start-android.ps1`. Use `-Rebuild` after a native dependency or Expo configuration change. The script checks the API, connects the emulator to Metro and the local Firebase-backed API, installs the APK and opens the field app. Run the native workflow with `python tests/android_field.py`. The workflow creates isolated QA accounts in the local service.
 
 Install the Android SDK and the JDK supported by the generated Gradle/Android plugin. Start an emulator with a camera or connect a developer-enabled device. On Windows:

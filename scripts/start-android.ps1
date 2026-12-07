@@ -49,7 +49,15 @@ if ((adb -s $serial emu avd name | Select-Object -First 1) -ne $avd) {
     throw "The selected emulator port belongs to a different virtual device."
 }
 
-if ($Rebuild -or !(Test-Path -LiteralPath $apk)) {
+function Test-EmulatorApk {
+    if (!(Test-Path -LiteralPath $apk)) { return $false }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [IO.Compression.ZipFile]::OpenRead($apk)
+    try { return $null -ne $archive.GetEntry('lib/x86_64/libreactnative.so') }
+    finally { $archive.Dispose() }
+}
+
+if ($Rebuild -or !(Test-EmulatorApk)) {
     Push-Location apps/mobile
     try {
         node ../../node_modules/expo/bin/cli prebuild --platform android --no-install
