@@ -30,6 +30,7 @@ import type {
 } from "../../packages/contracts/views";
 import * as store from "./store";
 import Drawings from "./Drawings";
+import ReviewInbox from "./ReviewInbox";
 import { origin, api, serviceUnavailable, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
@@ -40,6 +41,7 @@ import Requisitions from "./Requisitions";
 import Attendance from "./Attendance";
 type Page =
   | "Today"
+  | "Review inbox"
   | "Tasks"
   | "Capture"
   | "Documents"
@@ -592,6 +594,11 @@ function FieldApp() {
                 <Text style={s.sub}>Assigned work</Text>
                 <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
                 <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
+                {overview?.role === "manager" && (
+                  <Btn onPress={() => setPage("Review inbox")}>
+                    Open review inbox
+                  </Btn>
+                )}
                 {overview && (
                   <Btn onPress={() => setPage("Snag repairs")}>
                     Open snag repairs
@@ -817,6 +824,21 @@ function FieldApp() {
                 onQueued={safely(() => finishQueued(session))}
               />
             )}
+            {page === "Review inbox" &&
+              project &&
+              overview?.role === "manager" &&
+              (online ? (
+                <ReviewInbox
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  onDenied={() => void clear(session)}
+                />
+              ) : (
+                <Text style={s.notice}>
+                  Reconnect to view private review assignments.
+                </Text>
+              ))}
             {page === "Work permits" && project && overview && (
               <WorkPermits
                 key={session.owner + project.id}

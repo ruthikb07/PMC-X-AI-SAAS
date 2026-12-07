@@ -419,3 +419,7 @@ Owners can set a review order for project or procurement documents. Submitted fi
 ### Migration 062 · Private workflow inbox
 
 The current reviewer receives a persistent assignment. The submitter receives the terminal decision. The three-account Edge scenario verified unread filtering, read receipts after reload, selection of the exact submission and ordered issuance. Native review is next. [Evidence](docs/TEST_EVIDENCE.md).
+
+### Native document review and office readback
+
+A manager on the Android API 36 emulator inspected an unpublished two-page PDF, recovered the read receipt after force-stop and approved it. The office opened the resulting notification in Edge and verified the issued original. Revocation returned the native reviewer to sign-in. Both Hermes bundles passed. Native iPhone and iPad testing remains open. [Evidence](docs/TEST_EVIDENCE.md).

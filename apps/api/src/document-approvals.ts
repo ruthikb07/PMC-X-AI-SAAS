@@ -24,6 +24,31 @@ import { qualityOperation } from "./quality-operation.ts";
 import { readPhoto } from "./storage.ts";
 import { id } from "../../../packages/contracts/input.ts";
 
+import type { PoolClient } from "pg";
+import { pdfWorker } from "./pdf-worker.ts";
+
+async function candidateRows(
+  db: PoolClient,
+  p: string,
+  user: string,
+  candidate: string | null = null,
+) {
+  return (
+    await db.query(
+      `SELECT c.id,c.name,c.audience,c.attempt,c.base_revision,c.note,c.digest,c.media_type,c.page_count,c.submitted_at,
+     writer.name AS author,checker.name AS reviewer,v.reason,v.reviewed_at,v.policy_revision,r.document_id,r.revision,
+     COALESCE(v.final_outcome,CASE WHEN EXISTS(SELECT 1 FROM document_candidates n WHERE n.project_id=c.project_id AND n.name=c.name AND n.audience=c.audience AND n.attempt>c.attempt) THEN 'superseded' ELSE 'pending' END) AS status,
+     COALESCE(v.next_reviewer=$2,false) AS assigned,
+     (SELECT json_agg(json_build_object('name',u.name,'outcome',s.outcome,'reason',s.reason,'at',s.reviewed_at) ORDER BY x.pos)
+       FROM unnest(v.reviewers) WITH ORDINALITY x(person,pos) JOIN "user" u ON u.id=x.person LEFT JOIN document_candidate_reviews s ON s.candidate_id=c.id AND s.step=x.pos) AS steps
+     FROM document_candidates c JOIN "user" writer ON writer.id=c.actor JOIN "user" checker ON checker.id=c.reviewer
+     JOIN document_review_progress v ON v.id=c.id LEFT JOIN document_revisions r ON r.approval_candidate_id=c.id
+     WHERE c.project_id=$1 AND ($3::uuid IS NULL OR c.id=$3) ORDER BY c.submitted_at DESC,c.id`,
+      [p, user, candidate],
+    )
+  ).rows;
+}
+
 const note = z.string().trim().min(1).max(2000);
 const fields = {
   ...documentFields,
@@ -70,20 +95,7 @@ export class DocumentApprovalsController {
           [p],
         )
       ).rows;
-      const candidates = (
-        await db.query(
-          `SELECT c.id,c.name,c.audience,c.attempt,c.base_revision,c.note,c.digest,c.media_type,c.page_count,c.submitted_at,
-     writer.name AS author,checker.name AS reviewer,v.reason,v.reviewed_at,v.policy_revision,r.document_id,r.revision,
-     COALESCE(v.final_outcome,CASE WHEN EXISTS(SELECT 1 FROM document_candidates n WHERE n.project_id=c.project_id AND n.name=c.name AND n.audience=c.audience AND n.attempt>c.attempt) THEN 'superseded' ELSE 'pending' END) AS status,
-     COALESCE(v.next_reviewer=$2,false) AS assigned,
-     (SELECT json_agg(json_build_object('name',u.name,'outcome',s.outcome,'reason',s.reason,'at',s.reviewed_at) ORDER BY x.pos)
-       FROM unnest(v.reviewers) WITH ORDINALITY x(person,pos) JOIN "user" u ON u.id=x.person LEFT JOIN document_candidate_reviews s ON s.candidate_id=c.id AND s.step=x.pos) AS steps
-     FROM document_candidates c JOIN "user" writer ON writer.id=c.actor JOIN "user" checker ON checker.id=c.reviewer
-     JOIN document_review_progress v ON v.id=c.id LEFT JOIN document_revisions r ON r.approval_candidate_id=c.id
-     WHERE c.project_id=$1 ORDER BY c.submitted_at DESC,c.id`,
-          [p, u.id],
-        )
-      ).rows;
+      const candidates = await candidateRows(db, p, u.id);
       const issued = (
         await db.query(
           `SELECT d.name,d.audience,max(r.revision) AS revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 GROUP BY d.name,d.audience`,
@@ -220,6 +232,39 @@ export class DocumentApprovalsController {
       return row;
     });
   }
+  @Get(":candidate/detail")
+  @Header("Cache-Control", "private, no-store")
+  async detail(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("candidate") candidate: string,
+  ) {
+    const user = await identity(req);
+    return transaction(async (db) => {
+      await projectAccess(db, p, user.id, true);
+      const [row] = await candidateRows(db, p, user.id, id.parse(candidate));
+      if (!row) throw new NotFoundException();
+      return row;
+    });
+  }
+  private async candidateFile(
+    req: IncomingMessage,
+    p: string,
+    candidate: string,
+  ) {
+    const user = await identity(req);
+    return transaction(async (db) => {
+      await projectAccess(db, p, user.id, true);
+      const row = (
+        await db.query(
+          "SELECT media_type,object_key,page_count FROM document_candidates WHERE project_id=$1 AND id=$2",
+          [p, id.parse(candidate)],
+        )
+      ).rows[0];
+      if (!row) throw new NotFoundException();
+      return row;
+    });
+  }
   @Get(":candidate/file")
   @Header("Cache-Control", "private, no-store")
   @Header("X-Content-Type-Options", "nosniff")
@@ -228,21 +273,29 @@ export class DocumentApprovalsController {
     @Param("p") p: string,
     @Param("candidate") candidate: string,
   ) {
-    const u = await identity(req);
-    return transaction(async (db) => {
-      await projectAccess(db, p, u.id, true);
-      const row = (
-        await db.query(
-          "SELECT media_type,object_key FROM document_candidates WHERE project_id=$1 AND id=$2",
-          [p, id.parse(candidate)],
-        )
-      ).rows[0];
-      if (!row) throw new NotFoundException();
-      return new StreamableFile(await readPhoto(row.object_key), {
-        type: row.media_type,
-        disposition: "attachment",
-      });
+    const file = await this.candidateFile(req, p, candidate);
+    return new StreamableFile(await readPhoto(file.object_key), {
+      type: file.media_type,
+      disposition: "attachment",
     });
+  }
+  @Get(":candidate/file/pages/:page")
+  @Header("Cache-Control", "private, no-store")
+  @Header("X-Content-Type-Options", "nosniff")
+  async page(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("candidate") candidate: string,
+    @Param("page") input: string,
+  ) {
+    const file = await this.candidateFile(req, p, candidate),
+      page = z.coerce.number().int().positive().parse(input);
+    if (file.media_type !== "application/pdf" || page > file.page_count)
+      throw new NotFoundException("Page unavailable.");
+    return new StreamableFile(
+      await pdfWorker(await readPhoto(file.object_key), page),
+      { type: "image/png" },
+    );
   }
   @Post(":candidate/review")
   async review(

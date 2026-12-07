@@ -150,3 +150,7 @@ Owner-configured document chains passed local database and three-account office 
 ### Workflow notifications
 
 The web inbox has local acceptance for document review assignments and outcomes. Notification coverage for other workflows, mobile delivery and background push remain open.
+
+### Mobile document review
+
+The document notification and review flow passed on the Android API 36 emulator and optimized web application with local Firebase. Both platform JavaScript exports passed. Native iPhone/iPad execution, remote push and signed release builds remain open.

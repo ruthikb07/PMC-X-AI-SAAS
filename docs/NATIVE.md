@@ -111,3 +111,7 @@ With local Functions, the web service and the dedicated API 36 emulator running,
 ### Private PDF page viewing
 
 After setting up the PDF worker, run `./scripts/start-android.ps1 -RefreshMetro` and `python tests/android_pdf_pages.py`. The native verification creates two document revisions with different page orders, checks the displayed pixels, and confirms that a revoked member cannot request the next page. The web and mobile apps obtain the same page rendition through the authenticated API. iOS has a successful bundle export and still needs native runtime acceptance.
+
+### Manager review inbox
+
+With the local services running, use `./scripts/start-android.ps1 -RefreshMetro` followed by `python tests/android_review_inbox.py`. This uses the dedicated API 36 emulator and synthetic project accounts. The secondary Edge session reads the manager’s issued file through the office inbox. Run on macOS and authorized iPhone/iPad hardware before claiming native iOS acceptance.

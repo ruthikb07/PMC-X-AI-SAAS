@@ -148,3 +148,5 @@ The [submittal package history](web-submittal-review.png) shows why the reviewer
 [Ordered review history](web-document-chain.png) shows a drawing’s pinned policy and two independent decisions after publication.
 
 [Private workflow inbox](web-workflow-inbox.png) shows a pending review assignment and its read controls in the manager’s office interface.
+
+[Native candidate review](android-review-inbox.png) shows the second page of an unpublished PDF and the current reviewer’s decision controls on Android API 36.

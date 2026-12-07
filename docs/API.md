@@ -435,3 +435,7 @@ The organization owner can POST a new policy revision to `/v1/projects/:p/docume
 `GET /v1/projects/:p/workflow-inbox` returns the signed-in project manager’s own assignments and final decisions. Each item carries its candidate ID, step, event time, read time and whether the step is currently actionable. A successful intermediate review delivers an assignment to the next reviewer. A final approval, rejection or request for changes delivers the outcome to the submitter.
 
 Use `unread=true` to filter, `limit` from 1 to 100 to size a page, and the returned `next` as the following request’s `before` cursor. `POST /v1/projects/:p/workflow-inbox/:id/read` accepts an empty JSON object and returns the original read timestamp on retry. Current manager membership and recipient identity are checked on every request.
+
+### Private submission detail and preview
+
+`GET /v1/projects/:p/document-approvals/:candidate/detail` returns one exact candidate, the pinned steps, current decision status and whether the signed-in manager is assigned. `GET /v1/projects/:p/document-approvals/:candidate/file/pages/:page` renders one PDF page as a private PNG. Both endpoints require current manager access. Original raster and PDF bytes remain available from the candidate file endpoint. Inspection of a pending submission does not publish it.

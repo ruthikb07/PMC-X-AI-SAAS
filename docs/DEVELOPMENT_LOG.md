@@ -290,3 +290,7 @@ Migration 061 introduces immutable audience-specific policies and step decisions
 ### Private document workflow inbox
 
 Migration 062 delivers assignments, final decisions and read receipts in PostgreSQL. Delivery takes place in the same transaction as the submission or review. Upgrading an existing project enqueues its outstanding assignments. The office inbox opens the exact submission and distinguishes read status from whether a review still requires action.
+
+### Native manager document review
+
+The native app opens the authenticated inbox from Today. Submission detail identifies the current review step. Managers can inspect protected image or PDF pages and record a reasoned approval, rejection or revision request. Candidate bytes are loaded into memory. Read receipts and review decisions persist on the shared backend. Web and mobile consume shared inbox and candidate types.

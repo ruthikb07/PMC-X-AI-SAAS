@@ -3,28 +3,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import { readImage } from "./read-image";
 import DocumentPolicy, { type Manager, type Policy } from "./document-policy";
-type Candidate = {
-  id: string;
-  name: string;
-  audience: string;
-  attempt: number;
-  base_revision: number;
-  note: string;
-  author: string;
-  reviewer: string;
-  assigned: boolean;
-  status: string;
-  reason: string | null;
-  revision: number | null;
-  document_id: string | null;
-  policy_revision: number | null;
-  steps: {
-    name: string;
-    outcome: string | null;
-    reason: string | null;
-    at: string | null;
-  }[];
-};
+import {
+  reviewStatus as statusLabel,
+  type DocumentCandidate as Candidate,
+} from "../../../packages/contracts/document-inbox";
 type Register = {
   reviewers: { id: string; name: string }[];
   managers: Manager[];
@@ -33,13 +15,6 @@ type Register = {
   owner: boolean;
   candidates: Candidate[];
   issued: { name: string; audience: string; revision: number }[];
-};
-const statusLabel: Record<string, string> = {
-  approve: "Issued",
-  revise: "Changes requested",
-  reject: "Rejected",
-  pending: "Awaiting review",
-  superseded: "Superseded submission",
 };
 export default function DocumentApprovals({
   project,

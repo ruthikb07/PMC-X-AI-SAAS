@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { PNG } from "pngjs";
 import { imageFixture } from "./image.mjs";
 type Account = { id: string; token: string; email: string };
 type Call = (
@@ -286,6 +287,28 @@ export async function checkDocumentApprovals(
     (await call(docs + "/search?status=all", field.token)).results;
   assert.deepEqual(await visible(), []);
   assert.equal((await read(url + "/" + first.id + "/file", field)).status, 403);
+  const candidatePath = url + "/" + first.id;
+  assert.equal(
+    (await call(candidatePath + "/detail", reviewer.token)).page_count,
+    2,
+  );
+  await call(candidatePath + "/detail", field.token, undefined, 403);
+  assert.equal(
+    (await read(candidatePath + "/file/pages/1", field)).status,
+    403,
+  );
+  const preview = await read(candidatePath + "/file/pages/2", reviewer);
+  assert.equal(preview.headers.get("cache-control"), "private, no-store");
+  const pixels = PNG.sync.read(Buffer.from(await preview.arrayBuffer()));
+  const offset = 4 * (10 * pixels.width + 10);
+  assert.deepEqual(
+    [...pixels.data.subarray(offset, offset + 3)],
+    [166, 83, 41],
+  );
+  assert.equal(
+    (await read(candidatePath + "/file/pages/3", reviewer)).status,
+    404,
+  );
   assert.deepEqual(
     Buffer.from(
       await (
@@ -373,6 +396,10 @@ export async function checkDocumentApprovals(
   await call(base + "/members/" + reviewer.id + "/revoke", owner.token, {});
   assert.equal(
     (await read(url + "/" + third.id + "/file", reviewer)).status,
+    404,
+  );
+  assert.equal(
+    (await read(candidatePath + "/file/pages/2", reviewer)).status,
     404,
   );
 }

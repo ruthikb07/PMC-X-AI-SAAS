@@ -1,24 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Request } from "./rfqs";
-type Notice = {
-  id: string;
-  candidate_id: string;
-  name: string;
-  attempt: number;
-  step: number;
-  event: "assigned" | "approve" | "reject" | "revise";
-  delivered_at: string;
-  read_at: string | null;
-  actionable: boolean;
-};
-type Result = { items: Notice[]; next: string | null };
-const titles = {
-  assigned: "Review requested",
-  approve: "Document issued",
-  reject: "Submission rejected",
-  revise: "Changes requested",
-};
+import {
+  noticeTitles as titles,
+  type Notice,
+  type InboxPage as Result,
+} from "../../../packages/contracts/document-inbox";
 export default function WorkflowInbox({
   project,
   request,

@@ -1,0 +1,48 @@
+export type Notice = {
+  id: string;
+  candidate_id: string;
+  name: string;
+  attempt: number;
+  step: number;
+  event: "assigned" | "approve" | "reject" | "revise";
+  delivered_at: string;
+  read_at: string | null;
+  actionable: boolean;
+};
+export type InboxPage = { items: Notice[]; next: string | null };
+export const noticeTitles = {
+  assigned: "Review requested",
+  approve: "Document issued",
+  reject: "Submission rejected",
+  revise: "Changes requested",
+};
+export type DocumentCandidate = {
+  id: string;
+  page_count: number | null;
+  name: string;
+  audience: string;
+  attempt: number;
+  base_revision: number;
+  note: string;
+  author: string;
+  reviewer: string;
+  assigned: boolean;
+  status: string;
+  reason: string | null;
+  revision: number | null;
+  document_id: string | null;
+  policy_revision: number | null;
+  steps: {
+    name: string;
+    outcome: string | null;
+    reason: string | null;
+    at: string | null;
+  }[];
+};
+export const reviewStatus: Record<string, string> = {
+  approve: "Issued",
+  revise: "Changes requested",
+  reject: "Rejected",
+  pending: "Awaiting review",
+  superseded: "Superseded submission",
+};
