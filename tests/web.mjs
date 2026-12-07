@@ -7,6 +7,7 @@ import { inspectWork } from "./inspection-browser.mjs";
 import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkSnagWalkdown } from "./snag-browser.mjs";
 import { checkSafetyObservation } from "./safety-browser.mjs";
+import { checkDocumentSearch } from "./document-search-browser.mjs";
 import { checkMeeting } from "./meeting-browser.mjs";
 import { checkTransmittal } from "./transmittal-browser.mjs";
 import { checkSubmittal } from "./submittal-browser.mjs";
@@ -269,6 +270,7 @@ try {
     await checkSubmittal(page, engineerPage, path);
     await checkTransmittal(page, engineerPage);
     await checkMeeting(page, engineerPage);
+    await checkDocumentSearch(page, engineerPage, path);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();
@@ -469,7 +471,8 @@ try {
   await choose("Project role", "Project manager");
   await button("Create invitation").click();
   const managerCode = await page.locator("code").textContent();
-  const reviewer = await browser.newPage();
+  const reviewerContext = await browser.newContext();
+  const reviewer = await reviewerContext.newPage();
   try {
     await reviewer.goto(origin);
     await reviewer.getByLabel("Email", { exact: true }).fill(engineer);
@@ -2301,6 +2304,14 @@ try {
       fullPage: true,
     });
     await button("Project setup").click();
+    const drawingSession = await reviewerContext.newPage();
+    await drawingSession.goto(origin);
+    await drawingSession
+      .getByRole("button", { name: "Drawings", exact: true })
+      .click();
+    await drawingSession
+      .getByRole("heading", { name: "Issue drawing", exact: true })
+      .waitFor();
     await button("Refresh members").click();
     await page.getByText("Ravi Kumar · manager", { exact: true }).waitFor();
     const access = page.locator("details").filter({
@@ -2313,6 +2324,21 @@ try {
     await page
       .getByText("Ravi Kumar · manager", { exact: true })
       .waitFor({ state: "detached" });
+    const searchControl = drawingSession.getByRole("button", {
+      name: "Search documents",
+      exact: true,
+    });
+    if (await searchControl.isVisible()) await searchControl.click();
+    await drawingSession
+      .getByRole("heading", { name: "Issue drawing", exact: true })
+      .waitFor({ state: "detached" });
+    assert.equal(
+      await drawingSession
+        .getByRole("link", { name: "Open drawing ↗", exact: true })
+        .count(),
+      0,
+    );
+    await drawingSession.close();
     await reviewer.evaluate(() => window.dispatchEvent(new Event("focus")));
     await reviewer
       .getByRole("alert")
@@ -2327,7 +2353,7 @@ try {
       0,
     );
   } finally {
-    await reviewer.close();
+    await reviewerContext.close();
   }
   assert.deepEqual(errors, []);
   console.log(

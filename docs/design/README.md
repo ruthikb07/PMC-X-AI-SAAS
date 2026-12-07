@@ -138,3 +138,5 @@ The [submittal package history](web-submittal-review.png) shows why the reviewer
 [Recalled document transmittal](web-transmittal.png) shows the manager's archived issue, pinned document revisions and recipient acknowledgment after recall.
 
 [Issued meeting minutes](web-meeting-minutes.png) includes the field engineer's original assignment and the dated completion, reopening and reassignment history.
+
+[Web drawing search](web-document-search.png) and [Android field search](android-document-search.png) show the superseded drawing selection using private test fixtures.

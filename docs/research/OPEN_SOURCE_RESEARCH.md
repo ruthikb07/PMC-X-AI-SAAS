@@ -194,3 +194,17 @@ Before adoption, create dependency register with upstream URL, pinned version + 
 **Confirmed:** standalone product; web + mobile; Option D visual direction; maintain living AI memory and requirements across substantive discussion changes; research open-source reuse. **Proposed:** Next.js/shadcn + Expo/native components, NestJS, PostgreSQL/Drizzle, Better Auth subject to spike, TanStack and Zod, ECharts, PDF.js. **Hold:** bulk repository merge, OpenBuild production fork, BuildSuite/ERPNext code import, PowerSync until license resolved, enterprise integrations, advanced AI and heavy orchestration. **Not done:** repository initialization, actual clone/download, install/build/benchmark, dependency legal clearance, design mockups, tests, production deployment.
 
 Next: review this report and choose architecture spike. Create original Option D web/mobile mockups and agree tokens; then run the five sandbox evaluations in Phase A with exact commit/license/test logs. Update `AGENTS.md` and `PDR.md` (PRD alias points to PDR) after each confirmed milestone or requirement change. Keep product/architecture decisions separate from evidence of implementation. No promised savings or timeline until a baseline and pilot are measured.
+
+### Private PDF viewer evaluation following document search
+
+The current issue and download service accepts JPEG and PNG. A PDF milestone must preserve the uploaded original, enforce the same project and procurement access checks on every rendition, and retain exact historical revisions.
+
+| Candidate | Question for the local evaluation | Primary source |
+|---|---|---|
+| Mozilla PDF.js | Can a pinned worker render private multi-page drawings with bounded resource use and without executing embedded document actions? Inspect the selected package, its license, dependencies and current advisories before adoption. | [Mozilla PDF.js](https://github.com/mozilla/pdf.js) |
+| Android PdfRenderer | Can the installed Android app render and navigate private pages using an app-owned file descriptor and safely dispose of temporary files when access ends? | [Android PdfRenderer](https://developer.android.com/reference/android/graphics/pdf/PdfRenderer) |
+| Apple PDFView | Can the iPhone and iPad client use PDFKit with the same revision and access model? Native acceptance requires the macOS/Xcode runner. | [Apple PDFView](https://developer.apple.com/documentation/pdfkit/pdfview) |
+
+These are candidates for evaluation. The search milestone adds no PDF rendering dependency. Search operates on register metadata. OCR and text extraction are separate capabilities.
+
+In an ignored evaluation directory, `npm pack --ignore-scripts pdfjs-dist@6.5.438` fetched Mozilla's distribution. The archive SHA-512 matched the registry integrity field. Independent inspection found the Apache-2.0 top-level license, separate notices for fonts, CMaps, ICC data and WASM components, an empty scripts object and the optional native canvas dependency. Review each shipped asset and the selected rendering path before adding a dependency to a production workspace. [Pinned registry metadata](https://registry.npmjs.org/pdfjs-dist/6.5.438).

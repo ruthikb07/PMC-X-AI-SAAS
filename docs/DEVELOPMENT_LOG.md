@@ -270,3 +270,7 @@ Migration 057 seals each distribution's instructions, addressees and document re
 ### Meeting minutes and assigned actions
 
 Migration 058 freezes the meeting, attendee names and decisions on issue. New events record progress, completion, reopening or reassignment. Original and current responsibility remain separately available after revocation or reassignment. No new dependency was introduced.
+
+### Document search
+
+The existing API still serves the original drawing list for older callers. Web and native search now use an authorized keyset-paginated revision endpoint. The shared client discards out-of-order responses and clears results after access loss. A historical search result opens the precise revision and reports its current standing.

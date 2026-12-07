@@ -1,15 +1,15 @@
 {
   "currentPhase": "9 · Documents and workflows",
-  "currentTask": "Implement permission-scoped project document search with explicit current and superseded revisions, stable result pagination, exact private-file readback and web and native field verification.",
-  "lastSuccessfulBuild": "Root and web TypeScript and optimized Next.js build passed for meeting minutes. Android and iOS Hermes exports passed at the work permit milestone.",
-  "lastSuccessfulTestExecution": "73/73 regression tests, two-account Edge workflow, cold restore of 117 tables and 540 evidence files, and 2/2 post-restart Firebase tests passed.",
+  "currentTask": "Validate an isolated multi-page PDF renderer, complete the license and security review for shipped components, then implement private PDF issue, revision viewing, page navigation and exact authorized readback on web and native clients.",
+  "lastSuccessfulBuild": "Optimized Next.js webpack build, root/web/mobile TypeScript and offline Android (800 modules) and iOS (802 modules) Hermes builds passed for document search.",
+  "lastSuccessfulTestExecution": "74/74 regression tests, full Edge flow with two-tab access revocation, and the Android API 36 document search and protected image decode passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001 through 058 applied locally. Disposable migration replay passed. Cold recovery retained original minutes, named attendees and assignments, and all five action events.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup.",
-  "ios": "iOS Hermes export passed with native work permit readback and holder decisions. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup. Document search opened current and superseded private image revisions and cleared results after access revocation.",
+  "ios": "iOS Hermes export passed with the shared document search client. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
   "coverage": {
     "Verified": [
       "A01",
@@ -97,7 +97,8 @@
       "L05",
       "L06",
       "L07",
-      "L08"
+      "L08",
+      "L09"
     ],
     "In progress": [
       "A02",
@@ -246,7 +247,8 @@
     "L06": "docs/TEST_EVIDENCE.md",
     "L07": "docs/TEST_EVIDENCE.md",
     "L11": "docs/TEST_EVIDENCE.md",
-    "L08": "docs/TEST_EVIDENCE.md"
+    "L08": "docs/TEST_EVIDENCE.md",
+    "L09": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -581,8 +583,13 @@
     },
     {
       "id": "document-search",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement permission-scoped project document search with explicit current and superseded revisions, stable result pagination, exact private-file readback and web and native field verification."
+    },
+    {
+      "id": "private-pdf-viewing",
+      "status": "actionable",
+      "action": "Validate an isolated multi-page PDF renderer, complete the license and security review for shipped components, then implement private PDF issue, revision viewing, page navigation and exact authorized readback on web and native clients."
     }
   ],
   "completedRequirements": [
@@ -663,6 +670,7 @@
     "L06",
     "L07",
     "L08",
+    "L09",
     "N03",
     "Q01",
     "Q02",
@@ -726,7 +734,6 @@
     "J09",
     "L01",
     "L04",
-    "L09",
     "L10",
     "L11",
     "L12",
@@ -798,7 +805,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "75f3055cd2ec5f13abdf820cf9f6b1135ffc1c0f"
+    "parentAtRender": "109baa73b16b699b09e00014f732a56028a911fb"
   },
-  "nextExecutableAction": "Implement permission-scoped project document search with explicit current and superseded revisions, stable result pagination, exact private-file readback and web and native field verification."
+  "nextExecutableAction": "Validate an isolated multi-page PDF renderer, complete the license and security review for shipped components, then implement private PDF issue, revision viewing, page navigation and exact authorized readback on web and native clients."
 }

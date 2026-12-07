@@ -116,3 +116,7 @@ In **Transmittals**, a project manager selects current document revisions or an 
 ## Meeting minutes and follow-up
 
 Managers use **Meetings** to issue the meeting reference, date, attendees, discussion and decisions. Each optional action has an owner and due date. The named owner can record progress and complete that action. A manager can reopen a completed action or change an open assignment with a reason. Expand the history to compare the original assignment with subsequent decisions.
+
+## Find a drawing revision
+
+Open **Drawings** on the web or **Documents** in the field app. Search by part of the drawing name, issuer name, or its complete SHA-256 digest. Select current or superseded revisions to narrow the results. Managers can also select procurement files. Opening a result retrieves that exact revision from private storage.

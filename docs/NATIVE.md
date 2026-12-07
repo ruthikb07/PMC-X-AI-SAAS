@@ -103,3 +103,7 @@ Open Incident reports while connected to load the project locations, work packag
 From Today, select **Open work permits** while connected. Open the permit reference to read its validity window, recorded hazards, controls, decisions and linked evidence. Select an evidence button to view the pinned image. An eligible holder selects **Acknowledge permit**, enters a finding and confirms the decision. Other available actions depend on the holder, requester or manager's role and the recorded status.
 
 The field register shows the time of the last server check. It refreshes when the app returns to the foreground and clears the displayed register on loss of connectivity. A decision must reach the server while the current role, revision, appointment and permit window are valid. Android acceptance uses `python -u tests/android_permits.py` on the dedicated API 36 emulator.
+
+### Field document search
+
+With local Functions, the web service and the dedicated API 36 emulator running, execute `python tests/android_document_search.py`. The test creates its own project and two accounts, issues two raster revisions and an office-only procurement document, opens both drawing revisions in the field app, then revokes the test engineer's access. The field image must finish decoding. After the next search the document results must clear. The image shown in the acceptance capture is a generated PNG fixture.

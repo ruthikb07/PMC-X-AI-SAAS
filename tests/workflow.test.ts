@@ -1,3 +1,4 @@
+import { checkDocumentSearch } from "./document-search.ts";
 import { checkMeetings } from "./meetings.ts";
 import { checkTransmittals } from "./transmittals.ts";
 import { checkSubmittals } from "./submittals.ts";
@@ -4904,6 +4905,10 @@ test(
         );
         await call(base + "/members/" + c.id + "/revoke", a.token, {});
       },
+    );
+    await t.test(
+      "document search preserves pagination, scoped results, current status and historical bytes",
+      () => checkDocumentSearch(call, env.WEB_ORIGIN, company, a, b, c),
     );
     await t.test(
       "drawing issue, exact original, retry, prior revision and access",

@@ -399,3 +399,7 @@ Managers can issue exact document revisions or an accepted package to named memb
 ### Migration 058 · Project meeting minutes
 
 Issued minutes retain attendance, decisions and original assignments. Only the assigned project member can report progress and complete an action. Managers can reopen or reassign with a reason. Two accounts verified the complete follow-up cycle in Edge. Cold recovery preserved the original and five follow-up events. The next document workflow is permission-scoped search across issued records. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Project document search
+
+The web and native drawing registers search by name, issuer or SHA-256 digest. Results distinguish current and superseded revisions. The API enforces project membership and procurement scope on every page. Android API 36 opened both revisions and cleared results after revocation. Edge and both Hermes builds passed. Search uses the existing revision tables. Next add private multi-page PDF viewing. [Test evidence](docs/TEST_EVIDENCE.md).

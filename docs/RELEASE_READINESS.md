@@ -130,3 +130,7 @@ Internal project distribution passed local web, API, database and recovery check
 ### Meeting minutes
 
 Issued meeting minutes and action follow-up passed the local web, API and recovery checks. Native meeting entry and follow-up still require implementation and platform verification.
+
+### Document search
+
+Metadata search and authenticated raster revision viewing passed on Edge and the Android API 36 emulator. The iOS Hermes export passed. Native iOS and signed physical-device acceptance remain open. Full-text extraction, OCR and PDF support remain separate work.

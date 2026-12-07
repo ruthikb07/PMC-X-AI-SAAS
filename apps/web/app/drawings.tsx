@@ -1,5 +1,10 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { useDocumentSearch } from "../../../packages/sync/use-document-search";
+import type {
+  RevisionScope,
+  DocumentAudience,
+} from "../../../packages/contracts/document-search";
 import { readImage } from "./read-image";
 import type { Drawing } from "../../../packages/contracts/views";
 export default function Drawings({
@@ -10,17 +15,21 @@ export default function Drawings({
   manager: boolean;
 }) {
   const base = "/v1/projects/" + project + "/documents";
+  const search = useDocumentSearch(base);
   const [rows, setRows] = useState<Drawing[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function reload() {
     const res = await fetch(base, { cache: "no-store" });
-    if (!res.ok) throw Error("Cannot load drawing register.");
+    if (!res.ok) {
+      setRows([]);
+      throw Error("Cannot load drawing register.");
+    }
     setRows(await res.json());
   }
   useEffect(() => {
-    void reload().catch((e) => setError(e.message));
-  }, [base]);
+    if (manager) void reload().catch((e) => setError(e.message));
+  }, [base, manager]);
   async function issue(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -39,7 +48,7 @@ export default function Drawings({
       });
       if (!res.ok) throw Error((await res.json()).message ?? "Issue failed.");
       form.reset();
-      await reload();
+      await Promise.all([reload(), search.refresh()]);
     } catch (e) {
       setError((e as Error).message);
       await reload().catch(() => {});
@@ -51,14 +60,71 @@ export default function Drawings({
     <div className="columns">
       <section>
         <h2>Drawing register</h2>
-        {!rows.length && <p>No drawings issued.</p>}
-        {rows.map((r, i) => (
-          <div className="task" key={r.id + r.revision}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            void search.search({
+              text: String(f.get("query") ?? ""),
+              status: f.get("status") as RevisionScope,
+              audience: (f.get("audience") ?? "project") as DocumentAudience,
+            });
+          }}
+        >
+          <label>
+            Document name, issuer or SHA-256 digest
+            <input type="search" name="query" maxLength={140} />
+          </label>
+          <label>
+            Revision status
+            <select
+              aria-label="Revision status"
+              name="status"
+              defaultValue="all"
+            >
+              <option value="all">All revisions</option>
+              <option value="current">Current revisions</option>
+              <option value="historical">Superseded revisions</option>
+            </select>
+          </label>
+          {manager && (
+            <label>
+              Document access
+              <select
+                aria-label="Document access"
+                name="audience"
+                defaultValue="project"
+              >
+                <option value="project">Project documents</option>
+                <option value="procurement">Procurement documents</option>
+                <option value="all">All authorized documents</option>
+              </select>
+            </label>
+          )}
+          <button disabled={search.loading}>Search documents</button>
+        </form>
+        {search.loading && <p role="status">Searching documents…</p>}
+        {search.error && <p role="alert">{search.error}</p>}
+        {search.page && !search.page.results.length && (
+          <p>No matching documents.</p>
+        )}
+        {search.page?.results.map((r) => (
+          <article
+            className="task"
+            aria-label={r.name + " R" + r.revision}
+            key={r.id + "/" + r.revision}
+          >
             <small>
-              {rows[i - 1]?.id === r.id ? "Superseded" : "Current issue"} ·
-              Revision {r.revision}
+              {r.revision === r.current_revision
+                ? "Current issue"
+                : "Superseded"}{" "}
+              · Revision {r.revision}
             </small>
             <h3>{r.name}</h3>
+            <p>
+              {r.issuer} · {new Date(r.issued_at).toLocaleDateString()} ·{" "}
+              {r.audience === "procurement" ? "Procurement" : "Project"}
+            </p>
             <a
               target="_blank"
               rel="noreferrer"
@@ -66,10 +132,15 @@ export default function Drawings({
             >
               Open drawing ↗
             </a>
-          </div>
+          </article>
         ))}
+        {search.page?.next && (
+          <button disabled={search.loading} onClick={() => void search.more()}>
+            Load more documents
+          </button>
+        )}
       </section>
-      {manager && (
+      {manager && !!search.page && (
         <section>
           <form onSubmit={issue}>
             <h2>Issue drawing</h2>

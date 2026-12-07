@@ -4,6 +4,8 @@ import {
   Get,
   Post,
   Param,
+  Query,
+  Header,
   Req,
   StreamableFile,
   ConflictException,
@@ -14,6 +16,7 @@ import { z } from "zod";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
 import { saveDrawing, readPhoto } from "./storage.ts";
 import { id } from "../../../packages/contracts/input.ts";
+import { searchDocuments } from "./document-search.ts";
 const issue = z.strictObject({
   name: z.string().trim().min(1).max(140),
   audience: z.enum(["project", "procurement"]).default("project"),
@@ -36,6 +39,19 @@ export class DocumentsController {
           [p],
         )
       ).rows;
+    });
+  }
+  @Get("search")
+  @Header("Cache-Control", "private, no-store")
+  async search(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Query() query: unknown,
+  ) {
+    const u = await identity(req);
+    return transaction(async (db) => {
+      const access = await projectAccess(db, p, u.id);
+      return searchDocuments(db, p, access.role === "manager", query);
     });
   }
   @Post() async add(
@@ -86,7 +102,9 @@ export class DocumentsController {
       return { id: d.id, revision };
     });
   }
-  @Get(":d/:r") async download(
+  @Get(":d/:r")
+  @Header("Cache-Control", "private, no-store")
+  async download(
     @Req() req: IncomingMessage,
     @Param("p") p: string,
     @Param("d") d: string,

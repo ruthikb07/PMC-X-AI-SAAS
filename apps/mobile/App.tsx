@@ -1044,6 +1044,7 @@ function FieldApp() {
               <>
                 {project && (
                   <Drawings
+                    manager={overview?.role === "manager"}
                     key={project.id}
                     origin={origin}
                     project={project.id}

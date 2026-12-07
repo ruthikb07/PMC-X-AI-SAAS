@@ -133,7 +133,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | L06 | Documents | Submittals | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L07 | Documents | Transmittals | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L08 | Documents | Meeting minutes | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| L09 | Documents | Search | 9 | Not started | Pending implementation |
+| L09 | Documents | Search | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L10 | Documents | PDF viewing | 9 | Not started | Pending implementation |
 | L11 | Documents | Controlled distribution | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L12 | Documents | Superseded document protection | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

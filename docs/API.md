@@ -407,3 +407,9 @@ Active project members use `GET /v1/projects/:p/meetings` to read issued minutes
 | `/actions/:id/events` | Operation UUID, `kind`, `expectedRevision` and `note`. Reassignment also requires `owner` and `due`. |
 
 Only the current action owner can `update` or `complete` an open action. A project manager can `reopen` a completed action or `reassign` an open action. The initial revision is zero. Stale accepted revisions return HTTP 409. Retrying the same operation and content returns its original ID. The attendance list, issued decisions, original owners and original deadlines survive later follow-up and access revocation.
+
+## Document search
+
+`GET /v1/projects/:p/documents/search` returns `results`, `asOf` and a continuation `next`. `text` matches literal text in a document name or issuer name, or an exact SHA-256 digest. `status` accepts `current`, `historical` or `all`. `audience` accepts `project`, `procurement` or `all`. Project managers can search procurement files. Other members receive only project documents. `limit` is 1–50 and defaults to 25.
+
+Pass `next` as the next request's `cursor` with the same text and filters. Pages use an issue-time cutoff and deterministic name, ID and revision ordering. Each result also reports the latest revision known when that page was read. The client can therefore flag a superseded selection while the user pages through an earlier search. File links always specify the exact revision and require a current membership check.
