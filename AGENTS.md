@@ -483,3 +483,7 @@ Migration 068 added immutable package completion checklists and item decisions. 
 ### Migration 069 · Appointed final inspections
 
 Managers issue a final inspection against a frozen checklist, work package, area and inspector. Local PostgreSQL, independent Edge accounts and the API 36 emulator verified the workflow. Android recovered the original photograph and questions offline after a later checklist revision. Native iPhone and iPad execution remains open. Next is recording externally issued handover certificates and their original evidence. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 070 · Handover certificates
+
+Managers can register an externally issued certificate, record a correction or attach the issuer’s withdrawal notice. Engineers can retrieve historical originals in the browser and on Android. The register distinguishes the issuing authority from the person who recorded the certificate. The 85-test suite, two-account Edge flow, native Android PDF checks and both Hermes exports passed. The next commercial task is a project cost-code register and traceable assignments to approved BOQ lines. [Test evidence](docs/TEST_EVIDENCE.md).

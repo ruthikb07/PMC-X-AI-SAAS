@@ -214,3 +214,7 @@ Package completion checklists passed on local PostgreSQL and web. A closure reco
 ### Final inspections
 
 Scheduling and independent review passed locally on PostgreSQL and Edge. The Android API 36 development app recovered the frozen checklist and camera draft offline. A recorded review identifies the reviewer and the field evidence. Statutory certification, physical Android release acceptance and native iPhone/iPad acceptance remain open.
+
+### Handover certificates
+
+Local office and Android checks covered historical originals and withdrawal notices. Certificate files record the external issuer’s decision. Native iPhone/iPad and production acceptance remain open.

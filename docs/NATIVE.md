@@ -127,3 +127,7 @@ From **Documents**, open **Open handover warranties**. Search for the asset or i
 ### Appointed final inspections
 
 Start the local backend and Metro with the dedicated Construction OS API 36 emulator. Run `python tests/android_final_inspections.py` to exercise the assigned inspection, camera capture, encrypted offline draft, force-stop recovery, synchronization and reviewed result. The scenario registers synthetic users in a new local project and temporarily disconnects the emulator from port 3210.
+
+### Certificate originals on mobile
+
+From **Documents**, open **Open handover certificates**. Search by register code, title, scope, issuing authority or issuer reference. Choose a record to read its scope, withdrawal notice or a prior revision. The viewer fetches each original under the active member’s current grant. Run `python tests/android_certificates.py` on the dedicated API 36 emulator with Metro and local Firebase running.

@@ -139,3 +139,7 @@ In **Completion checks**, a project manager issues a checklist for a work packag
 ### Final inspection appointments
 
 In **Inspections**, a project manager selects the work package, area, inspector, due date and checklist revision. The appointed inspector opens the appointment on web or in the field app, records each outcome and supplies a photograph. Later checklist edits preserve the original questions. A different manager reviews the observation and may return it for reinspection. The appointment links to the latest observation, and earlier reports keep their photographs and review decisions. A manager can cancel an unused appointment with a reason.
+
+### Handover certificates
+
+Issue the external certificate file in **Drawings**, then open **Certificates** and select **Record certificate**. Enter the issuing authority, its certificate number, scope, issue date and any stated expiry. Choose a work package or leave the certificate project-wide. If the issuer sends a correction, issue the new file revision and select **Revise** on the existing entry. To record a withdrawal, attach the issuer’s notice and give the reason. The register keeps both records. Project members can open **Certificate history** to retrieve a specific original.

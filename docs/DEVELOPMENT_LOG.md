@@ -354,3 +354,7 @@ Added package-specific completion checklists, per-item document submission and i
 ### Final inspections at handover
 
 Managers can issue or cancel an appointment for a specific work package, area, inspector and checklist revision. Web and Android now retain the assigned questions through offline capture, review and reinspection. Migration 069 links the original and follow-up observations to the same appointment. Database, Edge and Android checks are recorded in the test evidence.
+
+### Handover certificate register
+
+Added immutable revisions and reasoned withdrawals for externally issued certificates, including issuing authority, number, work scope, dates and the original document. The office and field registers share the same authorized records. Cost codes are next because budget and expenditure reporting need a stable classification separate from the BOQ and work packages.

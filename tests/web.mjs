@@ -12,6 +12,7 @@ import { checkWarrantyBrowser } from "./warranty-browser.mjs";
 import { checkAsBuiltPack } from "./as-built-browser.mjs";
 import { checkCompletionBrowser } from "./closeout-browser.mjs";
 import { checkFinalWalkdown } from "./final-inspection-browser.mjs";
+import { checkCertificateBrowser } from "./certificate-browser.mjs";
 import { checkDocumentApprovalBrowser } from "./document-approval-browser.mjs";
 import { checkDocumentSearch } from "./document-search-browser.mjs";
 import { checkMeeting } from "./meeting-browser.mjs";
@@ -318,6 +319,7 @@ try {
     await checkPdfPages(page, engineerPage);
     await checkWarrantyBrowser(page, engineerPage);
     await checkFinalWalkdown(page, engineerPage);
+    await checkCertificateBrowser(page, engineerPage);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();

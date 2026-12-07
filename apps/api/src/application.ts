@@ -37,6 +37,7 @@ import { NonconformancesController } from "./nonconformances.ts";
 import { CorrectiveActionsController } from "./corrective-actions.ts";
 import { SnagListsController } from "./snag-lists.ts";
 import { WarrantiesController } from "./warranties.ts";
+import { CertificatesController } from "./certificates.ts";
 import { HandoverChecklistsController } from "./handover-checklists.ts";
 import { FinalInspectionsController } from "./final-inspections.ts";
 import { SafetyObservationsController } from "./safety-observations.ts";
@@ -104,6 +105,7 @@ class InvalidInput implements ExceptionFilter {
     CorrectiveActionsController,
     SnagListsController,
     WarrantiesController,
+    CertificatesController,
     HandoverChecklistsController,
     FinalInspectionsController,
     SafetyObservationsController,

@@ -31,6 +31,7 @@ import type {
 import * as store from "./store";
 import Drawings from "./Drawings";
 import Warranties from "./Warranties";
+import Certificates from "./Certificates";
 import ReviewInbox from "./ReviewInbox";
 import { origin, api, serviceUnavailable, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
@@ -47,6 +48,7 @@ type Page =
   | "Capture"
   | "Documents"
   | "Warranties"
+  | "Certificates"
   | "Account"
   | "Measurements"
   | "Materials"
@@ -1064,6 +1066,14 @@ function FieldApp() {
                 <Btn onPress={safely(queue)}>Submit daily report</Btn>
               </>
             )}
+            {page === "Certificates" && project && overview && (
+              <Certificates
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                onDenied={() => clear(session)}
+              />
+            )}
             {page === "Warranties" && project && overview && (
               <Warranties
                 key={session.owner + project.id}
@@ -1074,6 +1084,11 @@ function FieldApp() {
             )}
             {page === "Documents" && (
               <>
+                {project && overview && (
+                  <Btn onPress={() => setPage("Certificates")}>
+                    Open handover certificates
+                  </Btn>
+                )}
                 {project && overview && (
                   <Btn onPress={() => setPage("Warranties")}>
                     Open handover warranties

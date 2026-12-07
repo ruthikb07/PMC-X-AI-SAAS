@@ -1,0 +1,28 @@
+export type Certificate = {
+  id: string;
+  code: string;
+  revision: number;
+  current: boolean;
+  title: string;
+  issuer: string;
+  certificate_number: string;
+  scope: string;
+  package_id: string | null;
+  work_package: string | null;
+  issued_on: string;
+  expires_on: string | null;
+  document_id: string;
+  document_revision: number;
+  document_name: string;
+  document_pages: number | null;
+  withdrawal_pages: number | null;
+  reason: string;
+  recorder: string;
+  recorded_at: string;
+  withdrawal_reason: string | null;
+  withdrawn_by: string | null;
+  withdrawn_at: string | null;
+  withdrawal_document: string | null;
+  withdrawal_revision: number | null;
+  withdrawal_document_name: string | null;
+};

@@ -7,6 +7,7 @@ import re
 import secrets
 import subprocess
 import time
+import urllib.error
 import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
@@ -28,7 +29,17 @@ def request(path, data=None, token=None):
     if token:
         headers["Authorization"] = "Bearer " + token
     body = json.dumps(data).encode() if data is not None else None
-    with urllib.request.urlopen(urllib.request.Request(ORIGIN+path, data=body, headers=headers), timeout=25) as res:
+    req = urllib.request.Request(ORIGIN+path, data=body, headers=headers)
+    try:
+        response = urllib.request.urlopen(req, timeout=25)
+    except urllib.error.HTTPError as err:
+        delay = err.headers.get("Retry-After") or err.headers.get("X-Retry-After") or ""
+        if path != "/api/auth/sign-up/email" or err.code != 429 or not delay.isdigit() or not 0 < int(delay) <= 60:
+            raise
+        err.close()
+        time.sleep(int(delay) + 0.25)
+        response = urllib.request.urlopen(req, timeout=25)
+    with response as res:
         return json.load(res), res.headers.get("set-auth-token")
 
 def screen():

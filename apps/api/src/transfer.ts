@@ -183,6 +183,8 @@ export class TransferController {
         "handover_checklist_closures",
         "final_inspection_appointments",
         "final_inspection_cancellations",
+        "handover_certificate_revisions",
+        "handover_certificate_withdrawals",
         "safety_observation_events",
         "safety_incident_events",
         "permit_appointments",

@@ -523,3 +523,11 @@ Post to `/:list/items` under that route with the one-based item number, expected
 A project manager can post `reference`, `inspector`, `code`, `revision`, `package`, `area`, `due`, `instruction` and an operation UUID to this endpoint. The checklist must be current when the appointment is issued. To withdraw an unused appointment, post a reason and operation UUID to `/:id/cancel`. A submitted observation prevents cancellation.
 
 The appointed inspector submits to the existing `/inspections` endpoint with `finalAppointment` set to the appointment ID. The checklist, work package and area must match the issued appointment. Use the existing review endpoint for independent review and the original observation ID in `previous` for a reinspection. Field observations and review history retain the appointment through reinspection.
+
+### Externally issued handover certificates
+
+`GET /v1/projects/:p/certificates` returns certificate revisions visible to a current project member, including issuer, reference, issue and expiry dates, scope, work package, actor, reason, pinned document revision and withdrawal evidence. An omitted expiry is represented by null.
+
+`POST /v1/projects/:p/certificates` requires a project manager. Supply a register code, expectedRevision (zero for a new code), title, issuer, number, scope, package (UUID or null), issuedOn, expiresOn (date or null), document, documentRevision, reason and operation UUID. Revisions retain the externally supplied certificate number even if the issuer later changes it. Replaying an identical operation returns the same record ID.
+
+`POST /v1/projects/:p/certificates/:id/withdraw` records an issuer’s withdrawal of the current revision. Include the issued withdrawal notice in document and documentRevision, a reason and an operation UUID. Withdrawal closes this register entry to further revisions. Both the certificate and the withdrawal notice require a project-team document in the same project. Read each original through its existing authorized document revision endpoint.

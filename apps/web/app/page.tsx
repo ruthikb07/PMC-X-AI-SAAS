@@ -27,6 +27,7 @@ import Nonconformances from "./nonconformances";
 import CorrectiveActions from "./corrective-actions";
 import SnagLists from "./snag-lists";
 import Warranties from "./warranties";
+import Certificates from "./certificates";
 import HandoverChecklists from "./handover-checklists";
 import SafetyObservations from "./safety-observations";
 import Submittals from "./submittals";
@@ -179,6 +180,7 @@ const tabs = [
   "Corrective actions",
   "Snag lists",
   "Warranties",
+  "Certificates",
   "Completion checks",
   "Safety observations",
   "Incident reports",
@@ -848,6 +850,15 @@ export default function Home() {
               request={request}
               manager={data.role === "manager"}
               locations={data.locations}
+            />
+          )}
+          {data && tab === "Certificates" && (
+            <Certificates
+              project={project}
+              key={project}
+              manager={data.role === "manager"}
+              packages={data.packages}
+              request={request}
             />
           )}
           {data && tab === "Completion checks" && (

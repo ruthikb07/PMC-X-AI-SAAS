@@ -34,6 +34,8 @@ export async function qualityOperation(
     | "handover_checklists"
     | "final_inspection_appointments"
     | "final_inspection_cancellations"
+    | "handover_certificate_revisions"
+    | "handover_certificate_withdrawals"
     | "handover_check_events"
     | "handover_checklist_closures"
     | "transmittal_events",
