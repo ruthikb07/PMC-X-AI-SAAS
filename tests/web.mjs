@@ -1601,6 +1601,28 @@ try {
       .getByRole("button", { name: "Record bill decision", exact: true })
       .click();
     await reviewer.getByText("RA-001 · accepted", { exact: true }).waitFor();
+    async function openValuations() {
+      await button("Company portfolio").click();
+      const card = page.getByRole("article", {
+        name: "Harbour Works",
+        exact: true,
+      });
+      await card.getByText("Contractor valuations", { exact: true }).click();
+      return card;
+    }
+    const acceptedValuation = await openValuations();
+    await acceptedValuation
+      .getByText("Effective accepted bills · 1 · INR 107.02 gross", {
+        exact: true,
+      })
+      .waitFor();
+    await acceptedValuation
+      .getByRole("button", { name: "Open work order WO-001", exact: true })
+      .click();
+    await page
+      .getByRole("heading", { name: "Issued order behind this valuation" })
+      .waitFor();
+    await page.getByRole("table", { name: "WO-001 terms" }).waitFor();
     await reviewer.getByText("Retention · INR 8.00", { exact: true }).waitFor();
     await reviewer
       .getByText("Agreed deduction · INR 1.98", { exact: true })
@@ -2347,6 +2369,53 @@ try {
       path: "docs/design/web-bill-reversal.png",
       fullPage: true,
     });
+    const reversedValuation = await openValuations();
+    await reversedValuation
+      .getByText("Effective accepted bills · 0 · INR 0.00 gross", {
+        exact: true,
+      })
+      .waitFor();
+    await reversedValuation
+      .getByText("Reversed bills · 1 · INR 107.02 gross removed", {
+        exact: true,
+      })
+      .waitFor();
+    await reversedValuation.screenshot({
+      path: "docs/design/web-contractor-valuations.png",
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const sourceActions = reversedValuation.locator(".valuation-actions");
+    const sizes = await sourceActions.getByRole("button").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const rect = node.getBoundingClientRect();
+        return {
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          height: rect.height,
+        };
+      }),
+    );
+    assert.equal(sizes.length, 2);
+    assert.ok(
+      sizes.every(
+        (rect) => rect.left >= 0 && rect.right <= 390 && rect.height >= 44,
+      ),
+    );
+    assert.ok(
+      sizes[1].top >= sizes[0].bottom || sizes[1].left > sizes[0].right,
+    );
+    await page.setViewportSize({ width: 1440, height: 920 });
+    await reversedValuation
+      .getByRole("button", { name: "Bill decisions for WO-001", exact: true })
+      .click();
+    await page
+      .getByRole("heading", { name: "Reviewed valuation history" })
+      .waitFor();
+    await page
+      .getByText("Gross adjustment · INR -107.02", { exact: true })
+      .waitFor();
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);

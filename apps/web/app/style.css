@@ -83,6 +83,14 @@
 .record-actions:empty {
   display: none;
 }
+.valuation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.valuation-actions button {
+  min-height: 2.75rem;
+}
 .portfolio-indicators {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));

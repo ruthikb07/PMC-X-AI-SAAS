@@ -174,3 +174,7 @@ Office and API acceptance cover comparison of current scheduled project finish a
 ### Procurement reporting
 
 Local database and office browser acceptance cover overdue and completed-late purchase order lines against the current recorded delivery schedule. Additional procurement analytics, hosted load testing and commercial acceptance remain open.
+
+### Contractor valuations
+
+Local office and API acceptance covers effective and reversed gross valuations. Broader contractor performance comparisons, production volumes, payments and commercial reviewer acceptance remain open.

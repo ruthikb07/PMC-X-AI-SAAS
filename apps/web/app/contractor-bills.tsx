@@ -107,9 +107,11 @@ type Preview = NetAmounts & {
 
 export default function ContractorBills({
   project,
+  valuationOrder = "",
   request,
 }: {
   project: string;
+  valuationOrder?: string;
   request: Request;
 }) {
   const base = "/v1/projects/" + project,
@@ -162,6 +164,12 @@ export default function ContractorBills({
   }
   const sources = data?.evidence.filter((e) => e.order_id === order) ?? [];
   const selected = data?.orders.find((o) => o.id === order);
+  const bills =
+    data?.bills.filter(
+      (b) =>
+        !valuationOrder ||
+        (b.order_id === valuationOrder && b.status === "accepted"),
+    ) ?? [];
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -206,31 +214,32 @@ export default function ContractorBills({
       {!data && !error && <p role="status">Loading contractor bills…</p>}
       {data && (
         <>
-          {data.orders.length ? (
-            <label>
-              Issued work order
-              <select
-                aria-label="Issued work order"
-                disabled={busy}
-                value={order}
-                onChange={(e) => {
-                  setOrder(e.target.value);
-                  setPreview(null);
-                  setError("");
-                  setNotice("");
-                }}
-              >
-                <option value="">Choose work order</option>
-                {data.orders.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.reference} · {o.contractor}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <p>Issue a contractor work order to prepare a bill.</p>
-          )}
+          {!valuationOrder &&
+            (data.orders.length ? (
+              <label>
+                Issued work order
+                <select
+                  aria-label="Issued work order"
+                  disabled={busy}
+                  value={order}
+                  onChange={(e) => {
+                    setOrder(e.target.value);
+                    setPreview(null);
+                    setError("");
+                    setNotice("");
+                  }}
+                >
+                  <option value="">Choose work order</option>
+                  {data.orders.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.reference} · {o.contractor}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p>Issue a contractor work order to prepare a bill.</p>
+            ))}
           {selected &&
             (sources.length ? (
               <form
@@ -303,9 +312,17 @@ export default function ContractorBills({
                 work order.
               </p>
             ))}
-          <h3>Bill register</h3>
-          {!data.bills.length && <p>No bills submitted.</p>}
-          {data.bills.map((b) => {
+          <h3>
+            {valuationOrder ? "Reviewed valuation history" : "Bill register"}
+          </h3>
+          {!bills.length && (
+            <p>
+              {valuationOrder
+                ? "No accepted bills on this work order."
+                : "No bills submitted."}
+            </p>
+          )}
+          {bills.map((b) => {
             const contract = data.orders.find((o) => o.id === b.order_id);
             const reversals = data.reversals.filter((r) => r.bill_id === b.id);
             const reversed = reversals.some((r) => r.status === "reversed");

@@ -46,10 +46,12 @@ type Ledger = {
 const emptyLine = () => ({ code: "", quantity: "", rate: "" });
 export default function WorkOrders({
   project,
+  valuationOrder = "",
   packages,
   request,
 }: {
   project: string;
+  valuationOrder?: string;
   packages: Named[];
   request: Request;
 }) {
@@ -143,6 +145,9 @@ export default function WorkOrders({
     ledger.contractors.length &&
     packages.length
   );
+  const visibleOrders =
+    ledger?.orders.filter((o) => !valuationOrder || o.id === valuationOrder) ??
+    [];
   return (
     <section className="panel boq">
       <h2>Contractor work orders</h2>
@@ -159,28 +164,32 @@ export default function WorkOrders({
       {!ledger && !error && <p role="status">Loading work orders…</p>}
       {ledger && (
         <>
-          <h3>Issued commitments</h3>
-          {ledger.totals.length ? (
-            ledger.totals.map((t) => (
-              <p key={t.currency}>
-                {t.currency} {t.amount} committed
-              </p>
-            ))
-          ) : (
-            <p>No commitments issued.</p>
+          {!valuationOrder && (
+            <>
+              <h3>Issued commitments</h3>
+              {ledger.totals.length ? (
+                ledger.totals.map((t) => (
+                  <p key={t.currency}>
+                    {t.currency} {t.amount} committed
+                  </p>
+                ))
+              ) : (
+                <p>No commitments issued.</p>
+              )}
+              {!canDraft && (
+                <p>
+                  Create a work package, register an active contractor and
+                  approve a BOQ to draft an order.
+                </p>
+              )}
+              {canDraft && !editor && (
+                <button disabled={busy} onClick={() => setEditor(true)}>
+                  Draft work order
+                </button>
+              )}
+            </>
           )}
-          {!canDraft && (
-            <p>
-              Create a work package, register an active contractor and approve a
-              BOQ to draft an order.
-            </p>
-          )}
-          {canDraft && !editor && (
-            <button disabled={busy} onClick={() => setEditor(true)}>
-              Draft work order
-            </button>
-          )}
-          {editor && (
+          {!valuationOrder && editor && (
             <form onSubmit={record}>
               <fieldset disabled={busy}>
                 <legend>
@@ -366,9 +375,19 @@ export default function WorkOrders({
               </fieldset>
             </form>
           )}
-          <h3>Order register</h3>
-          {!ledger.orders.length && <p>No work orders recorded.</p>}
-          {ledger.orders.map((o) => (
+          <h3>
+            {valuationOrder
+              ? "Issued order behind this valuation"
+              : "Order register"}
+          </h3>
+          {!visibleOrders.length && (
+            <p>
+              {valuationOrder
+                ? "No matching work order."
+                : "No work orders recorded."}
+            </p>
+          )}
+          {visibleOrders.map((o) => (
             <article key={o.id}>
               <h3>
                 {o.reference} · {o.status}

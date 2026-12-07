@@ -33,6 +33,31 @@ export async function companyPortfolio(
             count(DISTINCT (d.order_id,d.material_id)) FILTER (WHERE d.line_performance='overdue')::int AS overdue_lines,
             count(DISTINCT (d.order_id,d.material_id)) FILTER (WHERE d.line_performance='completed_late')::int AS completed_late_lines
           FROM purchase_delivery_performance d JOIN visible v ON v.id=d.project_id GROUP BY d.project_id
+        ), valued_orders AS (
+          SELECT o.project_id,o.contractor_id,c.code,q.currency,o.id,o.reference,p.name,o.contractor_revision,
+            count(*) FILTER (WHERE x.bill_id IS NULL)::int AS accepted_count,
+            coalesce(sum(b.current_gross) FILTER (WHERE x.bill_id IS NULL),0.00) AS accepted_gross,
+            count(x.bill_id)::int AS reversed_count,
+            coalesce(sum(b.current_gross) FILTER (WHERE x.bill_id IS NOT NULL),0.00) AS reversed_gross
+          FROM visible v JOIN work_orders o ON o.project_id=v.id
+          JOIN work_order_decisions d ON (d.project_id,d.order_id)=(o.project_id,o.id) AND d.decision='issued'
+          JOIN contractors c ON (c.project_id,c.id)=(o.project_id,o.contractor_id)
+          JOIN contractor_revisions p ON (p.project_id,p.contractor_id,p.revision)=(o.project_id,o.contractor_id,o.contractor_revision)
+          JOIN boq_versions q ON (q.project_id,q.revision)=(o.project_id,o.boq_revision)
+          JOIN contractor_bills b ON (b.project_id,b.order_id)=(o.project_id,o.id)
+          JOIN contractor_bill_reviews r ON (r.project_id,r.bill_id)=(b.project_id,b.id) AND r.decision='accepted'
+          LEFT JOIN contractor_reversal_reviews x ON (x.project_id,x.bill_id)=(b.project_id,b.id) AND x.decision='reversed'
+          GROUP BY o.id,c.code,q.currency,p.name
+        ), contractor_currency AS (
+          SELECT project_id,contractor_id,code,currency,sum(accepted_count)::int AS accepted_count,
+            sum(accepted_gross)::text AS accepted_gross,sum(reversed_count)::int AS reversed_count,
+            sum(reversed_gross)::text AS reversed_gross,
+            jsonb_agg(jsonb_build_object('id',id,'reference',reference,'contractor',name,
+              'revision',contractor_revision) ORDER BY reference,id) AS orders
+          FROM valued_orders GROUP BY project_id,contractor_id,code,currency
+        ), valuations AS (
+          SELECT project_id,jsonb_agg(to_jsonb(c)-'project_id' ORDER BY code,currency) AS contractors
+          FROM contractor_currency c GROUP BY project_id
         ), activities AS MATERIALIZED (
           SELECT a.project_id,a.code,a.earliest_start,a.duration,a.predecessors,a.calendar_code,a.calendar_revision
           FROM current_activities a JOIN visible v ON v.id=a.project_id
@@ -54,9 +79,11 @@ export async function companyPortfolio(
         SELECT v.id,v.name,coalesce(d.overdue,0) AS overdue,coalesce(r.pending,0) AS pending,
           coalesce(s.shortages,0) AS shortages,statement_timestamp() AS measured_at,
           n.activities,c.calendars,b.version AS baseline_version,b.finish AS baseline_finish,
+          coalesce(cv.contractors,'[]'::jsonb) AS contractor_valuations,
           coalesce(dp.overdue_lines,0) AS overdue_lines,coalesce(dp.completed_late_lines,0) AS completed_late_lines
         FROM visible v LEFT JOIN due_work d ON d.project_id=v.id LEFT JOIN reports_waiting r ON r.project_id=v.id
         LEFT JOIN delivery_performance dp ON dp.project_id=v.id
+        LEFT JOIN valuations cv ON cv.project_id=v.id
         LEFT JOIN low_stock s ON s.project_id=v.id LEFT JOIN networks n ON n.project_id=v.id
         LEFT JOIN calendars c ON c.project_id=v.id LEFT JOIN baselines b ON b.project_id=v.id ORDER BY v.name,v.id`,
       [companyId, userId],

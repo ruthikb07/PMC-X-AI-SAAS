@@ -11,6 +11,21 @@ type Signal = {
   shortages: number;
   overdue_lines: number;
   completed_late_lines: number;
+  contractor_valuations: {
+    contractor_id: string;
+    code: string;
+    currency: string;
+    accepted_count: number;
+    accepted_gross: string;
+    reversed_count: number;
+    reversed_gross: string;
+    orders: {
+      id: string;
+      reference: string;
+      contractor: string;
+      revision: number;
+    }[];
+  }[];
   measured_at: string;
   baseline_version: number | null;
   baseline_finish: string | null;
@@ -46,10 +61,16 @@ export default function Portfolio({
   project,
   request,
   open,
+  openOrder,
 }: {
   project: string;
   request: Request;
   open: (project: string, tab: Destination, filter?: DeliveryFilter) => void;
+  openOrder: (
+    project: string,
+    tab: "Work orders" | "Contractor bills",
+    order: string,
+  ) => void;
 }) {
   const [rows, setRows] = useState<Signal[] | null>(null);
   const [error, setError] = useState("");
@@ -136,6 +157,55 @@ export default function Portfolio({
                   {varianceLabel(row.finish_variance_days)} · Open schedule
                 </button>
               </div>
+              <details>
+                <summary>Contractor valuations</summary>
+                {!row.contractor_valuations.length && (
+                  <p>No reviewed and accepted bills in this project.</p>
+                )}
+                {row.contractor_valuations.map((group) => (
+                  <section key={group.contractor_id + group.currency}>
+                    <h4>
+                      {group.code} · {group.currency}
+                    </h4>
+                    <p>
+                      Effective accepted bills · {group.accepted_count} ·{" "}
+                      {group.currency} {group.accepted_gross} gross
+                    </p>
+                    <p>
+                      Reversed bills · {group.reversed_count} · {group.currency}{" "}
+                      {group.reversed_gross} gross removed
+                    </p>
+                    <ul>
+                      {group.orders.map((order) => (
+                        <li key={order.id}>
+                          <p>
+                            {order.contractor} · Contractor revision{" "}
+                            {order.revision}
+                          </p>
+                          <div className="valuation-actions">
+                            <button
+                              className="quiet"
+                              onClick={() =>
+                                openOrder(row.id, "Work orders", order.id)
+                              }
+                            >
+                              Open work order {order.reference}
+                            </button>
+                            <button
+                              className="quiet"
+                              onClick={() =>
+                                openOrder(row.id, "Contractor bills", order.id)
+                              }
+                            >
+                              Bill decisions for {order.reference}
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </details>
             </article>
           ))}
         </>

@@ -227,7 +227,13 @@ export default function Home() {
   const generation = useRef(0),
     selected = useRef("");
   const [deliveryFilter, setDeliveryFilter] = useState<DeliveryFilter>("all");
-  async function select(id: string, filter: DeliveryFilter = "all") {
+  const [valuationOrder, setValuationOrder] = useState("");
+  async function select(
+    id: string,
+    filter: DeliveryFilter = "all",
+    order = "",
+  ) {
+    setValuationOrder(order);
     setDeliveryFilter(filter);
     const gen = ++generation.current;
     selected.current = id;
@@ -427,6 +433,7 @@ export default function Home() {
                   setInboxCandidate(null);
                   setTab(t);
                   setDeliveryFilter("all");
+                  setValuationOrder("");
                 }}
               >
                 <i aria-hidden="true">
@@ -503,6 +510,10 @@ export default function Home() {
               open={(id, target, filter) => {
                 setTab(target);
                 void select(id, filter);
+              }}
+              openOrder={(id, target, order) => {
+                setTab(target);
+                void select(id, "all", order);
               }}
             />
           )}
@@ -695,6 +706,7 @@ export default function Home() {
           )}
           {data && manager && tab === "Work orders" && (
             <WorkOrders
+              valuationOrder={valuationOrder}
               key={project}
               project={project}
               packages={data.packages}
@@ -711,6 +723,7 @@ export default function Home() {
           )}
           {data && manager && tab === "Contractor bills" && (
             <ContractorBills
+              valuationOrder={valuationOrder}
               key={project}
               project={project}
               request={request}

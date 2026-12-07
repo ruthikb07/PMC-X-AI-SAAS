@@ -314,3 +314,7 @@ Added baseline and current schedule finish dates with signed calendar-day varian
 ### Portfolio procurement reporting
 
 Introduced one classification per issued order and material across all scheduled deliveries. The project register filters matching lines and opens their receipt evidence. The initial browser run reached the correct project but could not locate the delivery filter by its exact accessible name. Added a visible, explicitly associated name and passed the full rerun.
+
+### Contractor valuation reporting
+
+The project portfolio groups accepted running-account bill values by contractor and BOQ currency. A project manager can open the corresponding issued orders or their reviewed bills. Pending reversal requests preserve the original valuation until an independent reviewer records a reversal. Source names and order terms remain tied to the contractor revision at issue.

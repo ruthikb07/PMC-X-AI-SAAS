@@ -164,3 +164,7 @@ The [Android overdue review](android-overdue-review.png) shows the private inbox
 ### Delivery performance
 
 The [purchase delivery screenshot](web-delivery-performance.png) shows how a manager can trace scheduled quantities to the order, revised dates, receipt and rejected batch quantity. Recorded on the optimized Edge build using local acceptance data.
+
+### Contractor valuations
+
+The [contractor valuation card](web-contractor-valuations.png) shows the gross value removed by review and links to the original issued order and bill decisions. The acceptance fixture uses INR.

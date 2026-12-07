@@ -443,3 +443,7 @@ The company portfolio compares each currently managed project against its latest
 ### Procurement delivery performance
 
 Migration 065 classifies each issued purchase order line by its accepted deliveries. The portfolio links overdue and completed-late counts to schedule revisions and original receipt records. PostgreSQL and optimized Edge acceptance passed. Next compare contractor valuations by currency with their source work orders and reviewed bills.
+
+### Contractor valuations
+
+The portfolio groups effective accepted gross and independently reversed gross by project contractor and currency. Office drill-downs open the source order and its bill decisions. PostgreSQL and two optimized Edge regressions passed. Phase 11 begins with evidence-grounded material supply risk.

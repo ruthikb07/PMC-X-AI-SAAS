@@ -4726,6 +4726,43 @@ test(
           (x: { reference: string }) => x.reference === "RA-03",
         );
         const endpoint = (id: string) => path + "/" + id + "/reversals";
+        async function checkPortfolioGross(
+          accepted: number,
+          gross: string,
+          reversed: number,
+          removed: string,
+        ) {
+          const rows = await call(base + "/portfolio", a.token);
+          const row = rows.find((item: { id: string }) => item.id === p);
+          const summary = row.contractor_valuations.find(
+            (item: { orders: { id: string }[] }) =>
+              item.orders.some((order) => order.id === latest.order_id),
+          );
+          assert.equal(
+            summary.currency,
+            ledger.orders.find(
+              (order: { id: string }) => order.id === latest.order_id,
+            ).currency,
+          );
+          assert.deepEqual(
+            [
+              summary.accepted_count,
+              summary.accepted_gross,
+              summary.reversed_count,
+              summary.reversed_gross,
+            ],
+            [accepted, gross, reversed, removed],
+          );
+          assert.equal(
+            summary.orders.find(
+              (order: { id: string }) => order.id === latest.order_id,
+            ).contractor,
+            ledger.orders.find(
+              (order: { id: string }) => order.id === latest.order_id,
+            ).contractor,
+          );
+        }
+        await checkPortfolioGross(2, "100.01", 0, "0.00");
         const request = {
           reason: "Approved field evidence was subsequently corrected.",
           operation: randomUUID(),
@@ -4756,11 +4793,13 @@ test(
           409,
         );
         const decide = endpoint(latest.id) + "/" + proposal.id + "/review";
+        await checkPortfolioGross(2, "100.01", 0, "0.00");
         await call(decide, a.token, accept, 403);
         await call(decide, c.token, {
           decision: "declined",
           reason: "Source reconciliation needs confirmation.",
         });
+        await checkPortfolioGross(2, "100.01", 0, "0.00");
         assert.equal(
           (await call(path, a.token)).balances.find(
             (x: { order_id: string }) => x.order_id === latest.order_id,
@@ -4786,6 +4825,7 @@ test(
           409,
         );
         const intermediate = await call(path, a.token);
+        await checkPortfolioGross(1, "50.00", 1, "50.01");
         assert.equal(
           intermediate.reversals.find(
             (r: { id: string }) => r.id === newRequest.id,
@@ -4808,6 +4848,7 @@ test(
           accept,
         );
         const after = await call(path, a.token);
+        await checkPortfolioGross(0, "0.00", 2, "100.01");
         assert.equal(
           after.balances.find(
             (r: { order_id: string }) => r.order_id === latest.order_id,
