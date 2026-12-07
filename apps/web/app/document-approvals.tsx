@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import { readImage } from "./read-image";
 import DocumentPolicy, { type Manager, type Policy } from "./document-policy";
@@ -44,16 +44,30 @@ const statusLabel: Record<string, string> = {
 export default function DocumentApprovals({
   project,
   request,
+  selectedCandidate,
 }: {
   project: string;
   request: Request;
+  selectedCandidate?: string | null;
 }) {
   const base = "/v1/projects/" + project + "/document-approvals";
+  const selectedNode = useRef<HTMLElement | null>(null),
+    didFocus = useRef<string | null>(null);
   const [audience, setAudience] = useState("project");
   const [data, setData] = useState<Register | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const policy = data?.policies.find((p) => p.audience === audience);
+  useEffect(() => {
+    if (
+      selectedCandidate &&
+      selectedNode.current &&
+      didFocus.current !== selectedCandidate
+    ) {
+      selectedNode.current.focus();
+      didFocus.current = selectedCandidate;
+    }
+  }, [selectedCandidate, data]);
   const fixed = Boolean(policy?.reviewers.length);
   const unavailable =
     fixed &&
@@ -232,6 +246,8 @@ export default function DocumentApprovals({
           {data.candidates.map((c) => (
             <article
               className="safety-entry"
+              ref={c.id === selectedCandidate ? selectedNode : undefined}
+              tabIndex={-1}
               key={c.id}
               aria-label={c.name + " submission " + c.attempt}
             >

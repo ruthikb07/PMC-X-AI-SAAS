@@ -12,7 +12,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | A06 | Core SaaS | Project authorization | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A07 | Core SaaS | Tenant isolation | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A08 | Core SaaS | Organization settings | 1 | Not started | Pending implementation |
-| A09 | Core SaaS | Notifications | 1 | Not started | Pending implementation |
+| A09 | Core SaaS | Notifications | 1 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A10 | Core SaaS | Audit history | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A11 | Core SaaS | Entitlements | 1 | Not started | Pending implementation |
 | A12 | Core SaaS | Backup and restore | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
@@ -143,7 +143,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | M04 | Workflow engine | Conditional transitions | 9 | Not started | Pending implementation |
 | M05 | Workflow engine | Escalations | 9 | Not started | Pending implementation |
 | M06 | Workflow engine | Mandatory evidence | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| M07 | Workflow engine | Notifications | 9 | Not started | Pending implementation |
+| M07 | Workflow engine | Notifications | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M08 | Workflow engine | Visual workflow configuration | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N01 | Handover | Completion checks | 12 | Not started | Pending implementation |
 | N02 | Handover | Final inspections | 12 | Not started | Pending implementation |

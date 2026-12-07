@@ -109,8 +109,46 @@ export async function checkDocumentChains(
     makePolicy(1, [last.id, first.id]),
   );
   const code = randomUUID(),
+    inbox = base + "/workflow-inbox",
+    list = (user: Account, query = "") => call(inbox + query, user.token),
+    assignment = (await list(first)).items.find(
+      (n: any) => n.candidate_id === doc.id,
+    ),
     one = await decide(doc.id, first, "approve", code);
+  assert.equal(assignment.actionable, true);
+  assert.equal(assignment.step, 1);
+  assert.equal(
+    (await list(owner)).items.some((n: any) => n.id === assignment.id),
+    false,
+  );
+  await call(inbox + "/" + assignment.id + "/read", last.token, {}, 404);
+  const receipts = await Promise.all(
+    [0, 1].map(() =>
+      call(inbox + "/" + assignment.id + "/read", first.token, {}),
+    ),
+  );
+  assert.deepEqual(receipts[0], receipts[1]);
+  assert.equal(
+    (await list(first, "?unread=true")).items.some(
+      (n: any) => n.id === assignment.id,
+    ),
+    false,
+  );
+  assert.equal(
+    (await list(first)).items.find((n: any) => n.id === assignment.id)
+      .actionable,
+    false,
+  );
+  const firstPage = await list(first, "?limit=1"),
+    nextPage = await list(first, "?limit=1&before=" + firstPage.next);
+  assert.notEqual(firstPage.items[0].id, nextPage.items[0].id);
   assert.deepEqual(await decide(doc.id, first, "approve", code), one);
+  const waiting = (await list(last)).items.filter(
+    (n: any) => n.candidate_id === doc.id,
+  );
+  assert.equal(waiting.length, 1);
+  assert.equal(waiting[0].step, 2);
+  assert.equal(waiting[0].actionable, true);
   const history = async (id: string) =>
     (await call(url, owner.token)).candidates.find((c: any) => c.id === id);
   const mid = await history(doc.id);
@@ -133,6 +171,12 @@ export async function checkDocumentChains(
     409,
   );
   await decide(doc.id, last);
+  assert.deepEqual(
+    (await list(owner)).items
+      .filter((n: any) => n.candidate_id === doc.id)
+      .map((n: any) => n.event),
+    ["approve"],
+  );
   assert.equal((await history(doc.id)).revision, 1);
   const revise = {
     ...submission,
@@ -143,6 +187,12 @@ export async function checkDocumentChains(
   await call(url, owner.token, { ...revise, chain: rev1.id }, 409);
   const second = await call(url, owner.token, { ...revise, chain: rev2.id });
   await decide(second.id, last, "revise");
+  assert.deepEqual(
+    (await list(owner)).items
+      .filter((n: any) => n.candidate_id === second.id)
+      .map((n: any) => n.event),
+    ["revise"],
+  );
   await decide(second.id, first, "approve", randomUUID(), 409);
   assert.equal((await history(second.id)).document_id, null);
   const third = await call(url, owner.token, {
@@ -154,6 +204,8 @@ export async function checkDocumentChains(
   await decide(third.id, last);
   await call(base + "/members/" + first.id + "/revoke", owner.token, {});
   await decide(third.id, first, "approve", randomUUID(), 404);
+  await call(inbox, first.token, undefined, 404);
+  await call(inbox + "/" + assignment.id + "/read", first.token, {}, 404);
   const rev3 = await call(policies, owner.token, makePolicy(2, [last.id]));
   const replacement = await call(url, owner.token, {
     ...revise,

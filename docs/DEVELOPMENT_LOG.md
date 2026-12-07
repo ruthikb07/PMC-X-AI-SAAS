@@ -286,3 +286,7 @@ Migration 060 records each private submission separately from issued revisions. 
 ### Ordered review policies
 
 Migration 061 introduces immutable audience-specific policies and step decisions. An owner can enable ordered reviews or return future submissions to individual reviewer selection. An existing submission remains pinned. The register, file publication and export include the resulting history. The general workflow engine still needs notification delivery, conditions and escalations.
+
+### Private document workflow inbox
+
+Migration 062 delivers assignments, final decisions and read receipts in PostgreSQL. Delivery takes place in the same transaction as the submission or review. Upgrading an existing project enqueues its outstanding assignments. The office inbox opens the exact submission and distinguishes read status from whether a review still requires action.

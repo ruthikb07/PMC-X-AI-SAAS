@@ -613,3 +613,9 @@ The full Edge regression passed. The separate cold restore matched 119 table dig
 `node tests/document-chain-browser.mjs` passed on the optimized Next.js build against local Firebase. Three independent Edge sessions verified the owner’s policy change, a drawing pinned to the first policy and no issue after the first step. The final reviewer issued the file. Downloaded bytes matched the original after reload. Root and web TypeScript checks passed. [Ordered decisions](design/web-document-chain.png).
 
 The cold recovery drill matched 120 table digests and 704 evidence objects from an independently booted copy, including four document candidates, four decisions and 17 issued PDF revisions.
+
+### Private document workflow inbox
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 77/77 in 77.5 seconds. The expanded ordered-chain scenario covered recipient isolation, concurrent read acknowledgements with the same timestamp, unread filtering, pagination, successor assignment, return and approval delivery, retry deduplication and revoked membership. Both TypeScript targets passed. On the local upgrade, an independent pre-migration query identified one outstanding assignment across three series. The post-migration rows matched that exact candidate, recipient and step. No historical decisions were delivered as new notifications.
+
+`node tests/document-chain-browser.mjs` passed on the optimized Edge build. The second reviewer initially had an empty inbox. The first reviewer marked an assignment as read and verified that its read state survived reload. Each reviewer opened the assigned submission through its notification. Keyboard focus moved to the correct submission. The submitter opened the issued PDF from the final decision and verified its original bytes. [Inbox](design/web-workflow-inbox.png).

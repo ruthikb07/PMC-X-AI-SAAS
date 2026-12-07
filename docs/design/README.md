@@ -146,3 +146,5 @@ The [submittal package history](web-submittal-review.png) shows why the reviewer
 [Reviewed document issue](web-document-approval.png) shows the submission, named participants, decision reason and both private downloads after publication and reload.
 
 [Ordered review history](web-document-chain.png) shows a drawing’s pinned policy and two independent decisions after publication.
+
+[Private workflow inbox](web-workflow-inbox.png) shows a pending review assignment and its read controls in the manager’s office interface.

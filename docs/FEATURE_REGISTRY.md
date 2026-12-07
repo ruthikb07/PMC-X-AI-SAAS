@@ -4,7 +4,7 @@
 
 | Area | Requirements | Verified | Implemented | In progress | Blocked | Not started |
 |---|---:|---:|---:|---:|---:|---:|
-| Core SaaS | 13 | 4 | 0 | 6 | 0 | 3 |
+| Core SaaS | 13 | 4 | 0 | 7 | 0 | 2 |
 | Unified database | 16 | 9 | 0 | 5 | 0 | 2 |
 | Project management | 10 | 2 | 0 | 5 | 0 | 3 |
 | Planning | 10 | 9 | 0 | 1 | 0 | 0 |
@@ -16,7 +16,7 @@
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
 | Quality and safety | 10 | 10 | 0 | 0 | 0 | 0 |
 | Documents | 12 | 9 | 0 | 3 | 0 | 0 |
-| Workflow engine | 8 | 0 | 0 | 5 | 0 | 3 |
+| Workflow engine | 8 | 0 | 0 | 6 | 0 | 2 |
 | Handover | 7 | 1 | 0 | 0 | 0 | 6 |
 | Business intelligence | 10 | 0 | 0 | 3 | 0 | 7 |
 | Advanced intelligence | 19 | 0 | 0 | 1 | 0 | 18 |

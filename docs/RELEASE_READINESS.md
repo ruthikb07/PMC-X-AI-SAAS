@@ -146,3 +146,7 @@ Local API and office web evidence covers a single independent review step. Serie
 ### Ordered document review
 
 Owner-configured document chains passed local database and three-account office web acceptance. Release gates still include native iOS verification, production infrastructure and broader workflow coverage.
+
+### Workflow notifications
+
+The web inbox has local acceptance for document review assignments and outcomes. Notification coverage for other workflows, mobile delivery and background push remain open.

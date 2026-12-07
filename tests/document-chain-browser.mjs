@@ -94,9 +94,31 @@ try {
   await register(last.page);
   await card(last.page).waitFor();
   assert.equal(await btn(card(last.page), "Record decision").count(), 0);
+  await btn(last.page, "Workflow inbox").click();
+  await last.page.getByText("No document review notifications.").waitFor();
   for (const [i, user] of [first, last].entries()) {
     await register(user.page);
+    await btn(user.page, "Workflow inbox").click();
+    const notice = user.page.getByRole("article", {
+      name: "Review requested · " + name,
+    });
+    await notice.getByText("Your review is due.").waitFor();
+    if (i === 0) {
+      await notice.screenshot({ path: "docs/design/web-workflow-inbox.png" });
+      await btn(notice, "Mark as read").click();
+      await notice.getByText(/Step 1 · Read$/).waitFor();
+      await user.page.getByLabel("Unread only").check();
+      await user.page.getByText("No unread notifications.").waitFor();
+      await user.page.reload();
+      await btn(user.page, "Workflow inbox").click();
+      await notice.getByText(/Step 1 · Read$/).waitFor();
+    }
+    await btn(notice, "Open submission").click();
     const entry = card(user.page);
+    await user.page.waitForFunction(
+      (label) => document.activeElement?.getAttribute("aria-label") === label,
+      name + " submission 1",
+    );
     await entry.getByLabel("Decision", { exact: true }).selectOption("approve");
     await entry
       .getByLabel("Decision reason")
@@ -116,6 +138,11 @@ try {
       );
   }
   await register(page);
+  await btn(page, "Workflow inbox").click();
+  await btn(
+    page.getByRole("article", { name: "Document issued · " + name }),
+    "Open submission",
+  ).click();
   const entry = card(page);
   await entry.getByText("Submitted under policy revision 1").waitFor();
   const steps = entry

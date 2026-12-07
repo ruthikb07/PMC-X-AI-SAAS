@@ -429,3 +429,9 @@ GET `/:candidate/file` under that route downloads the exact private submission f
 ## Ordered document approval policies
 
 The organization owner can POST a new policy revision to `/v1/projects/:p/document-approvals/policies` with `audience`, `expectedRevision`, an ordered `reviewers` array, `reason` and an idempotency `operation`. A policy revision is immutable. A submission pins the selected policy revision and exposes each step's decision and next reviewer. Changing the policy does not change submissions already in review. The final assigned reviewer publishes the exact candidate bytes. An empty reviewer array returns that audience to per-submission reviewer selection.
+
+## Private document workflow inbox
+
+`GET /v1/projects/:p/workflow-inbox` returns the signed-in project manager’s own assignments and final decisions. Each item carries its candidate ID, step, event time, read time and whether the step is currently actionable. A successful intermediate review delivers an assignment to the next reviewer. A final approval, rejection or request for changes delivers the outcome to the submitter.
+
+Use `unread=true` to filter, `limit` from 1 to 100 to size a page, and the returned `next` as the following request’s `before` cursor. `POST /v1/projects/:p/workflow-inbox/:id/read` accepts an empty JSON object and returns the original read timestamp on retry. Current manager membership and recipient identity are checked on every request.

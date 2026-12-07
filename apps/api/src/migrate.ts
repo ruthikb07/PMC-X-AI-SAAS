@@ -74,6 +74,7 @@ try {
     "059_pdf_documents.sql",
     "060_document_approvals.sql",
     "061_document_review_chains.sql",
+    "062_document_review_inbox.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

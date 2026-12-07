@@ -8,6 +8,7 @@ import {
 } from "react";
 import Drawings from "./drawings";
 import DocumentApprovals from "./document-approvals";
+import WorkflowInbox from "./workflow-inbox";
 import Boq from "./boq";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
@@ -177,6 +178,7 @@ const tabs = [
   "Work permits",
   "RFIs",
   "Submittals",
+  "Workflow inbox",
   "Document approvals",
   "Transmittals",
   "Meetings",
@@ -191,6 +193,7 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
+  "Workflow inbox",
   "Document approvals",
   "Productivity",
   "Rentals",
@@ -209,6 +212,7 @@ export default function Home() {
     [project, setProject] = useState(""),
     [data, setData] = useState<Overview | null>(null);
   const [tab, setTab] = useState<Tab>("Overview"),
+    [inboxCandidate, setInboxCandidate] = useState<string | null>(null),
     [defectSource, setDefectSource] = useState<{
       project: string;
       id: string;
@@ -223,6 +227,7 @@ export default function Home() {
     const gen = ++generation.current;
     selected.current = id;
     setProject(id);
+    setInboxCandidate(null);
     setData(null);
     setCode("");
     setError("");
@@ -414,6 +419,7 @@ export default function Home() {
                 aria-current={tab === t ? "page" : undefined}
                 onClick={() => {
                   setDefectSource(null);
+                  setInboxCandidate(null);
                   setTab(t);
                 }}
               >
@@ -602,11 +608,23 @@ export default function Home() {
               )}
             </section>
           )}
+          {data && manager && tab === "Workflow inbox" && (
+            <WorkflowInbox
+              key={project}
+              project={project}
+              request={request}
+              open={(id) => {
+                setInboxCandidate(id);
+                setTab("Document approvals");
+              }}
+            />
+          )}
           {data && manager && tab === "Document approvals" && (
             <DocumentApprovals
               key={project}
               project={project}
               request={request}
+              selectedCandidate={inboxCandidate}
             />
           )}
           {data && tab === "Drawings" && (

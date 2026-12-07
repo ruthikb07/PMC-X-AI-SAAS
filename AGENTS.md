@@ -415,3 +415,7 @@ Office managers can enroll a document series in independent review. Pending and 
 ### Migration 061 · Ordered document review
 
 Owners can set a review order for project or procurement documents. Submitted files retain their assigned policy revision when an owner changes the order. Three managers verified the office workflow in Edge, including final-file readback. [Evidence](docs/TEST_EVIDENCE.md) and [policy decision](docs/decisions/005-ordered-document-approval.md).
+
+### Migration 062 · Private workflow inbox
+
+The current reviewer receives a persistent assignment. The submitter receives the terminal decision. The three-account Edge scenario verified unread filtering, read receipts after reload, selection of the exact submission and ordered issuance. Native review is next. [Evidence](docs/TEST_EVIDENCE.md).
