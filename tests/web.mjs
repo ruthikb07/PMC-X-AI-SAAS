@@ -819,6 +819,46 @@ try {
       .getByRole("heading", { name: "Purchase delivery schedule" })
       .locator("..")
       .screenshot({ path: "docs/design/web-delivery-schedule.png" });
+    // Both tranches of this issued line are due today or later.
+    for (const [label, filter] of [
+      ["Overdue purchase lines", "overdue"],
+      ["Completed lines with late receipts", "completed_late"],
+    ]) {
+      await button("Company portfolio").click();
+      await page
+        .getByRole("article", { name: "Harbour Works", exact: true })
+        .getByRole("button", { name: label + " · 0", exact: true })
+        .click();
+      const performance = page.getByLabel("Delivery performance", {
+        exact: true,
+      });
+      await performance.waitFor();
+      assert.equal(await performance.inputValue(), filter);
+      await page
+        .getByText("No issued lines match this filter.", { exact: true })
+        .waitFor();
+      await performance.selectOption("all");
+      assert.equal(
+        await page
+          .getByRole("table", { name: "Dated deliveries" })
+          .getByRole("rowheader", { name: /PO-1.*CEM-53/ })
+          .count(),
+        2,
+      );
+      await page
+        .getByText("Order line and receipt evidence", { exact: true })
+        .click();
+      await page
+        .getByText(
+          /GRN-1.*DN-52.*GATE.*LOT-01.*6.750 bag accepted.*1.250 rejected.*Torn bags/,
+        )
+        .waitFor();
+      if (filter === "completed_late")
+        await page
+          .getByRole("heading", { name: "Purchase delivery schedule" })
+          .locator("..")
+          .screenshot({ path: "docs/design/web-delivery-performance.png" });
+    }
     await page.reload();
     await button("Receiving").click();
     await page

@@ -14,7 +14,7 @@ import Boq from "./boq";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
-import DeliverySchedules from "./delivery-schedules";
+import DeliverySchedules, { type DeliveryFilter } from "./delivery-schedules";
 import ProjectCalendars from "./project-calendars";
 import ActivityNetwork from "./activity-network";
 import Attendance from "./attendance";
@@ -226,7 +226,9 @@ export default function Home() {
     [code, setCode] = useState("");
   const generation = useRef(0),
     selected = useRef("");
-  async function select(id: string) {
+  const [deliveryFilter, setDeliveryFilter] = useState<DeliveryFilter>("all");
+  async function select(id: string, filter: DeliveryFilter = "all") {
+    setDeliveryFilter(filter);
     const gen = ++generation.current;
     selected.current = id;
     setProject(id);
@@ -424,6 +426,7 @@ export default function Home() {
                   setDefectSource(null);
                   setInboxCandidate(null);
                   setTab(t);
+                  setDeliveryFilter("all");
                 }}
               >
                 <i aria-hidden="true">
@@ -497,9 +500,9 @@ export default function Home() {
               key={project}
               project={project}
               request={request}
-              open={(id, target) => {
+              open={(id, target, filter) => {
                 setTab(target);
-                void select(id);
+                void select(id, filter);
               }}
             />
           )}
@@ -612,6 +615,7 @@ export default function Home() {
           {data && tab === "Delivery schedule" && (
             <DeliverySchedules
               key={project}
+              initialFilter={deliveryFilter}
               project={project}
               request={request}
             />

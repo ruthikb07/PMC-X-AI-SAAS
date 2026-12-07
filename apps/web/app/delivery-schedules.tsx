@@ -6,6 +6,19 @@ type Tranche = { due: string; quantity: string };
 type Register = {
   manager: boolean;
   rows: Delivery[];
+  receipts: {
+    id: string;
+    number: number;
+    order_id: string;
+    material_id: string;
+    reference: string;
+    delivery_on: string;
+    warehouse_code: string;
+    batch: string;
+    accepted: string;
+    rejected: string;
+    reason: string;
+  }[];
   revisions: {
     order_id: string;
     number: number;
@@ -17,14 +30,19 @@ type Register = {
     author: string;
   }[];
 };
-const itemKey = (d: Delivery) => d.order_id + "/" + d.material_id;
+const itemKey = (d: Pick<Delivery, "order_id" | "material_id">) =>
+  d.order_id + "/" + d.material_id;
+export type DeliveryFilter = "all" | "overdue" | "completed_late";
 export default function DeliverySchedules({
   project,
   request,
+  initialFilter = "all",
 }: {
   project: string;
   request: Request;
+  initialFilter?: DeliveryFilter;
 }) {
+  const [filter, setFilter] = useState<DeliveryFilter>(initialFilter);
   const url = "/v1/projects/" + project + "/delivery-schedules";
   const [data, setData] = useState<Register | null>(null),
     [key, setKey] = useState(""),
@@ -41,7 +59,7 @@ export default function DeliverySchedules({
     setNotice("");
     try {
       const note = await write?.(),
-        snapshot = await request<Register>(url);
+        snapshot = await request<Register>(url + "?includeReceipts=true");
       if (alive.current) {
         setData(snapshot);
         setKey("");
@@ -67,6 +85,18 @@ export default function DeliverySchedules({
     };
   }, [url, request]);
   const selected = data?.rows.find((r) => itemKey(r) === key);
+  const visibleRows =
+    data?.rows.filter(
+      (r) => filter === "all" || r.line_performance === filter,
+    ) ?? [];
+  const visibleLines = new Map(visibleRows.map((row) => [itemKey(row), row]));
+  const receiptsByLine = new Map<string, Register["receipts"]>();
+  for (const receipt of data?.receipts ?? []) {
+    const id = itemKey(receipt);
+    const group = receiptsByLine.get(id);
+    if (group) group.push(receipt);
+    else receiptsByLine.set(id, [receipt]);
+  }
   function select(value: string) {
     setKey(value);
     setDraft(
@@ -114,10 +144,25 @@ export default function DeliverySchedules({
       {busy && !data && <p>Loading delivery dates…</p>}
       {data && (
         <>
+          <label>
+            <span id="delivery-performance-label">Delivery performance</span>
+            <select
+              aria-labelledby="delivery-performance-label"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as DeliveryFilter)}
+            >
+              <option value="all">All issued lines</option>
+              <option value="overdue">Overdue open lines</option>
+              <option value="completed_late">
+                Completed lines with late receipts
+              </option>
+            </select>
+          </label>
           {!data.rows.length ? (
             <p>No issued purchase order lines to schedule.</p>
           ) : (
             <>
+              {!visibleRows.length && <p>No issued lines match this filter.</p>}
               <div className="boq-ledger">
                 <table aria-label="Dated deliveries">
                   <thead>
@@ -137,7 +182,7 @@ export default function DeliverySchedules({
                     </tr>
                   </thead>
                   <tbody>
-                    {data.rows.map((r) => (
+                    {visibleRows.map((r) => (
                       <tr key={itemKey(r) + r.due}>
                         <td>{r.due}</td>
                         <th scope="row">
@@ -158,6 +203,41 @@ export default function DeliverySchedules({
                 Accepted receipts fill the earliest scheduled quantity first.
                 Rejected quantities remain due.
               </p>
+              {visibleLines.size > 0 && (
+                <details>
+                  <summary>Order line and receipt evidence</summary>
+                  {[...visibleLines].map(([id, line]) => {
+                    const receipts = receiptsByLine.get(id) ?? [];
+                    return (
+                      <article key={id}>
+                        <h3>
+                          PO-{line.number} · {line.code} · {line.supplier}
+                        </h3>
+                        <p>
+                          Original delivery date {line.original_due} ·{" "}
+                          {line.revision
+                            ? "Schedule revision " + line.revision
+                            : "Original order schedule"}
+                        </p>
+                        {receipts.length > 0 ? (
+                          <ul>
+                            {receipts.map((r) => (
+                              <li key={r.id + r.batch}>
+                                GRN-{r.number} · {r.reference} · {r.delivery_on}{" "}
+                                · {r.warehouse_code} · Batch {r.batch} ·{" "}
+                                {r.accepted} {line.unit} accepted · {r.rejected}{" "}
+                                rejected{r.reason && " · " + r.reason}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>No goods receipt recorded for this line.</p>
+                        )}
+                      </article>
+                    );
+                  })}
+                </details>
+              )}
               {data.manager && (
                 <details>
                   <summary>Revise delivery dates</summary>

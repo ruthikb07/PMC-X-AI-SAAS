@@ -160,3 +160,7 @@ The [Android overdue review](android-overdue-review.png) shows the private inbox
 [Company portfolio](web-company-portfolio.png) compares current indicators for two managed projects in an isolated local acceptance account.
 
 [Portfolio schedule comparison](web-portfolio-schedule.png) shows both an empty schedule and dated evidence for a later finish.
+
+### Delivery performance
+
+The [purchase delivery screenshot](web-delivery-performance.png) shows how a manager can trace scheduled quantities to the order, revised dates, receipt and rejected batch quantity. Recorded on the optimized Edge build using local acceptance data.

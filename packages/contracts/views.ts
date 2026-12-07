@@ -161,6 +161,7 @@ export type ReceiptDraft = {
   lines: ReceiptLine[];
 };
 export type ScheduledDelivery = {
+  line_performance: "overdue" | "completed_late" | "completed_on_time" | "open";
   order_id: string;
   number: number;
   supplier: string;

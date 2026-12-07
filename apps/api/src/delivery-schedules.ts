@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Req,
 } from "@nestjs/common";
 import { createHash } from "node:crypto";
@@ -38,14 +39,18 @@ const schedule = z.strictObject({
 });
 export async function scheduledDeliveries(db: PoolClient, project: string) {
   const result = await db.query<ScheduledDelivery>(
-    "SELECT order_id,number,supplier,destination,material_id,code,unit,original_due::text,revision,due::text,quantity,fulfilled,accepted_by_due,late_accepted,outstanding,status FROM purchase_delivery_schedule_status WHERE project_id=$1 ORDER BY due,number,code",
+    "SELECT order_id,number,supplier,destination,material_id,code,unit,original_due::text,revision,due::text,quantity,fulfilled,accepted_by_due,late_accepted,outstanding,status,line_performance FROM purchase_delivery_performance WHERE project_id=$1 ORDER BY due,number,code",
     [project],
   );
   return result.rows;
 }
 @Controller("v1/projects/:p/delivery-schedules")
 export class DeliverySchedulesController {
-  @Get() async register(@Req() req: IncomingMessage, @Param("p") p: string) {
+  @Get() async register(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Query("includeReceipts") includeReceipts?: string,
+  ) {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
@@ -57,7 +62,24 @@ export class DeliverySchedulesController {
           [p],
         )
       ).rows;
-      return { manager: ac.role === "manager", rows, revisions };
+      const evidence =
+        includeReceipts === "true"
+          ? (
+              await db.query(
+                `SELECT h.id,h.number,h.order_id,l.material_id,h.reference,h.delivery_on::text,h.warehouse_code,l.batch,
+          l.accepted::text,l.rejected::text,l.reason FROM goods_receipts h
+          JOIN goods_receipt_lines l ON (l.project_id,l.receipt_id)=(h.project_id,h.id)
+          WHERE h.project_id=$1 ORDER BY h.delivery_on,h.number,l.material_id,l.batch`,
+                [p],
+              )
+            ).rows
+          : undefined;
+      return {
+        manager: ac.role === "manager",
+        rows,
+        revisions,
+        receipts: evidence,
+      };
     });
   }
   @Post() async save(

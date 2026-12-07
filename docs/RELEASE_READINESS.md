@@ -170,3 +170,7 @@ The company-level web view covers task, field report and stock counts for projec
 ### Portfolio schedule variance
 
 Office and API acceptance cover comparison of current scheduled project finish against the latest approved baseline. Earned-value reporting, actual completion variance and hosted performance validation remain open.
+
+### Procurement reporting
+
+Local database and office browser acceptance cover overdue and completed-late purchase order lines against the current recorded delivery schedule. Additional procurement analytics, hosted load testing and commercial acceptance remain open.

@@ -157,7 +157,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | O03 | Business intelligence | Health indicators | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | O04 | Business intelligence | Budget variance | 10 | Not started | Pending implementation |
 | O05 | Business intelligence | Schedule variance | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O06 | Business intelligence | Procurement analytics | 10 | Not started | Pending implementation |
+| O06 | Business intelligence | Procurement analytics | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O07 | Business intelligence | Contractor performance | 10 | Not started | Pending implementation |
 | O08 | Business intelligence | Financial forecasts | 10 | Not started | Pending implementation |
 | O09 | Business intelligence | Operational reports | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

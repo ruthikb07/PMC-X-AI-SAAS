@@ -439,3 +439,7 @@ Phase 10 now includes a company portfolio with live overdue task, pending report
 ### Portfolio schedule finish variance
 
 The company portfolio compares each currently managed project against its latest independently approved baseline. It shows the dated evidence or an explicit missing-baseline state. Edge verified an unchanged finish, a three-calendar-day acceleration and a two-day delay. Next is procurement delivery performance against approved delivery dates. [Evidence](docs/TEST_EVIDENCE.md).
+
+### Procurement delivery performance
+
+Migration 065 classifies each issued purchase order line by its accepted deliveries. The portfolio links overdue and completed-late counts to schedule revisions and original receipt records. PostgreSQL and optimized Edge acceptance passed. Next compare contractor valuations by currency with their source work orders and reviewed bills.

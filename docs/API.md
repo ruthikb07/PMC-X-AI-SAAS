@@ -459,3 +459,9 @@ Request `GET /v1/projects/:p/document-approvals?conditionalRoutes=true` for the 
 ### Portfolio schedule comparison
 
 Each managed project includes nullable `baseline_version`, `baseline_finish`, `forecast_finish` and `finish_variance_days`. The scheduled finish comes from the same deterministic activity-network calculation used by the project schedule. Variance is the scheduled finish minus the latest independently approved baseline finish in civil calendar days. A positive value means later. A missing approved baseline or schedule produces null variance. The source records for the company response share a database statement snapshot.
+
+### Procurement delivery performance
+
+The company portfolio includes `overdue_lines` and `completed_late_lines` for each project the current manager can view. Each count uses one issued purchase order and material pair as its unit. An open line counts as overdue if an outstanding scheduled quantity is past its UTC due date. A fully received line counts as completed late if any accepted quantity arrived after its applicable due date. A partial line with a late receipt can therefore move between categories as its outstanding quantities change. Rejected quantities do not fulfil demand.
+
+The project delivery schedule exposes `line_performance` on each tranche. Calculations use the latest recorded delivery schedule or the original order date when no revision exists. Request `?includeReceipts=true` for the matching goods receipt numbers, references, dates, warehouse codes, batches, accepted and rejected quantities and rejection reasons. The default register omits receipt details.

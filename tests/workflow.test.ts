@@ -1,4 +1,5 @@
 import { checkPdf } from "./pdf-documents.ts";
+import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
 import { checkPortfolio } from "./company-portfolio.ts";
 import { prepareEscalations } from "./review-escalations.ts";
 import {
@@ -72,7 +73,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "64",
+          "65",
         );
       },
     );
@@ -1181,6 +1182,24 @@ test(
                   outstanding: "0.500",
                 },
               ]);
+              const counts = async () => {
+                const portfolio = await companyPortfolio(client, company, a.id);
+                const row = portfolio.find((r) => r.id === project);
+                assert.ok(row);
+                return [row.overdue_lines, row.completed_late_lines];
+              };
+              assert.deepEqual(await counts(), [1, 0]);
+              const completion = randomUUID();
+              await client.query(
+                "INSERT INTO goods_receipt_lines(project_id,receipt_id,material_id,batch,accepted,rejected,reason) VALUES($1,$2,$3,'TEST',0.500,0,'')",
+                [project, completion, material.id],
+              );
+              await client.query(
+                `INSERT INTO goods_receipts(id,project_id,number,order_id,reference,warehouse_code,warehouse_revision,delivery_on,actor,operation,fingerprint)
+                VALUES($1,$2,3,$3,'HIST-FINAL','HIST',1,(now() AT TIME ZONE 'UTC')::date,$4,gen_random_uuid(),'fixture')`,
+                [completion, project, last.id, a.id],
+              );
+              assert.deepEqual(await counts(), [0, 1]);
             } finally {
               await client.query("ROLLBACK");
               client.release();
@@ -1322,6 +1341,30 @@ test(
             ]);
             assert.deepEqual(first, retry);
             await call(path, c.token, { ...body, reference: "different" }, 409);
+            const dated = site + "/delivery-schedules";
+            assert.equal((await call(dated, c.token)).receipts, undefined);
+            const sources = (
+              await call(dated + "?includeReceipts=true", c.token)
+            ).receipts;
+            assert.equal(sources.length, 2);
+            assert.ok(
+              sources.every(
+                (r: { order_id: string; id: string; reference: string }) =>
+                  r.id === first.id &&
+                  r.order_id === last.id &&
+                  r.reference === body.reference,
+              ),
+            );
+            const wrongProject = await call(
+              base + "/delivery-schedules?includeReceipts=true",
+              a.token,
+            );
+            assert.equal(
+              wrongProject.receipts.some(
+                (r: { id: string }) => r.id === first.id,
+              ),
+              false,
+            );
             await receiptTests.test(
               "material tests pin a delivered specification, preserve failed lab results and require independent review",
               async () => {

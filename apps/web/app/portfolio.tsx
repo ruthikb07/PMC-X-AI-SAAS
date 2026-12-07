@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Request } from "./rfqs";
+import type { DeliveryFilter } from "./delivery-schedules";
 
 type Signal = {
   id: string;
@@ -8,13 +9,16 @@ type Signal = {
   overdue: number;
   pending: number;
   shortages: number;
+  overdue_lines: number;
+  completed_late_lines: number;
   measured_at: string;
   baseline_version: number | null;
   baseline_finish: string | null;
   forecast_finish: string | null;
   finish_variance_days: number | null;
 };
-type Destination = "Overview" | "Reports" | "Reorder levels" | "Schedule";
+type Destination =
+  "Overview" | "Reports" | "Reorder levels" | "Schedule" | "Delivery schedule";
 function varianceLabel(days: number | null) {
   if (days === null) return "Finish variance unavailable";
   if (days === 0) return "On baseline";
@@ -27,9 +31,16 @@ function varianceLabel(days: number | null) {
   );
 }
 const indicators = [
-  ["overdue", "Overdue tasks", "Overview"],
-  ["pending", "Reports awaiting review", "Reports"],
-  ["shortages", "Low-stock alerts", "Reorder levels"],
+  ["overdue", "Overdue tasks", "Overview", undefined],
+  ["pending", "Reports awaiting review", "Reports", undefined],
+  ["shortages", "Low-stock alerts", "Reorder levels", undefined],
+  ["overdue_lines", "Overdue purchase lines", "Delivery schedule", "overdue"],
+  [
+    "completed_late_lines",
+    "Completed lines with late receipts",
+    "Delivery schedule",
+    "completed_late",
+  ],
 ] as const;
 export default function Portfolio({
   project,
@@ -38,7 +49,7 @@ export default function Portfolio({
 }: {
   project: string;
   request: Request;
-  open: (project: string, tab: Destination) => void;
+  open: (project: string, tab: Destination, filter?: DeliveryFilter) => void;
 }) {
   const [rows, setRows] = useState<Signal[] | null>(null);
   const [error, setError] = useState("");
@@ -93,12 +104,12 @@ export default function Portfolio({
             <article key={row.id} aria-label={row.name} className="task">
               <h3>{row.name}</h3>
               <div className="portfolio-indicators">
-                {indicators.map(([key, label, destination]) => (
+                {indicators.map(([key, label, destination, filter]) => (
                   <button
                     key={key}
                     aria-label={label + " · " + row[key]}
                     data-active={row[key] > 0}
-                    onClick={() => open(row.id, destination)}
+                    onClick={() => open(row.id, destination, filter)}
                   >
                     <span>{label}</span>
                     <strong>{row[key]}</strong>

@@ -310,3 +310,7 @@ Managers can compare overdue tasks, field reports awaiting a decision and wareho
 ### Schedule variance across managed projects
 
 Added baseline and current schedule finish dates with signed calendar-day variance to the company portfolio. The manager can open the individual schedule and see its independently reviewed baseline. No schema or dependency change.
+
+### Portfolio procurement reporting
+
+Introduced one classification per issued order and material across all scheduled deliveries. The project register filters matching lines and opens their receipt evidence. The initial browser run reached the correct project but could not locate the delivery filter by its exact accessible name. Added a visible, explicitly associated name and passed the full rerun.
