@@ -1,5 +1,5 @@
 # Next executable action
 
-Reconcile issued contractor work orders and purchase orders with the current approved project budget. Show original order references, totals by currency and uncommitted budget. Verify draft exclusion, exact arithmetic and project access.
+Implement a project expenditure register with dated, pinned evidence and cost codes, optional links to independently reviewed source invoices or contractor bills, independent posting and reversal, duplicate protection, and reconciled totals per currency.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

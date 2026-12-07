@@ -1085,6 +1085,13 @@ test(
           expectedRevision: 1,
         });
         assert.equal((await call(orders, a.token)).commitments.length, 0);
+        const budgetUrl = site + "/budgets";
+        const beforeIssue = (await call(budgetUrl, a.token)).commitments;
+        assert.ok(
+          beforeIssue.every((group: { orders: { kind: string }[] }) =>
+            group.orders.every((order) => order.kind !== "purchase_order"),
+          ),
+        );
         await call(approve(one.id), a.token, issue, 403);
         await invite("manager");
         await call(approve(one.id), b.token, issue, 403);
@@ -1139,6 +1146,23 @@ test(
           reason: "Remaining demand is too low",
         });
         const last = await call(orders, a.token, draft(remaining.offer));
+        const summary = (await call(budgetUrl, a.token)).commitments;
+        const inr = summary.find(
+          (group: { currency: string }) => group.currency === "INR",
+        );
+        assert.ok(inr);
+        assert.equal(inr.budget, null);
+        assert.equal(inr.balance, null);
+        const issuedPurchase = inr.orders.filter(
+          (order: { kind: string }) => order.kind === "purchase_order",
+        );
+        assert.equal(issuedPurchase.length, 1);
+        assert.equal(issuedPurchase[0].id, winner.id);
+        const original = (await call(orders, a.token)).orders.find(
+          (order: { id: string }) => order.id === winner.id,
+        );
+        assert.equal(issuedPurchase[0].amount, original.total);
+        assert.equal(issuedPurchase[0].counterparty, original.supplier);
         await orderTests.test(
           "dated purchase records distinguish overdue, on-time and late accepted quantities",
           async () => {

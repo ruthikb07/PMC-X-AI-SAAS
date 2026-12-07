@@ -495,3 +495,7 @@ The project-manager register supports cost-code revisions, retirement, exact cla
 ### Migration 072 · Project budget approval
 
 Managers propose allowances against specific cost-code revisions. A different manager can approve within a current currency ceiling delegated by the company owner. A returned revision preserves the previous approved budget. The two-account Edge workflow, database regression and cold restore passed locally. Continue with combined contractor and purchasing commitments against the approved budget. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Project budgets and issued order commitments
+
+Managers can reconcile an approved budget with issued contractor and purchase orders in each order currency. Original order references and counterparties identify the sources. An order in a foreign currency remains in its own group, and a draft leaves the budget balance unchanged. Continue with separately recognized expenditure supported by original project documents and independent review. [Evidence](docs/TEST_EVIDENCE.md).

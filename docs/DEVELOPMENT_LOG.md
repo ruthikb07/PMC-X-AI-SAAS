@@ -366,3 +366,7 @@ Managers can classify an approved BOQ line or remove its classification with a r
 ### Project budget revisions
 
 Migration 072 records cost-code allowances, delegated ceilings and independent decisions. Returning a revision leaves the previous approved total in force. Two Edge accounts exercised an over-limit refusal, owner delegation, approval and return. The restored database retained four proposal history rows.
+
+### Project commitment reconciliation
+
+The Budgets screen now reads issued purchase and contractor orders in the same database snapshot as the approved budget. The currency rows keep the original order values, including purchase freight and tax. The next commercial task is dated, evidence-backed actual expenditure with independent review and reversal.

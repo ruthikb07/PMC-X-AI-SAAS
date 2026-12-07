@@ -226,3 +226,7 @@ Approved BOQ classifications passed local concurrent API and office browser chec
 ### Budget approval
 
 The local office workflow passed independent budget authorization, refusal above the delegated ceiling and readback after recovery. Actual expenditure, cash flow and production financial acceptance remain open.
+
+### Committed costs
+
+The local manager workflow passed exact, currency-specific budget reconciliation against issued contractor and purchase orders. The negative balance is an overcommitment against the approved budget. Cash settlement, forecasts and native release acceptance remain open.

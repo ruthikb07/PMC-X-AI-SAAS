@@ -90,4 +90,24 @@ export async function checkBudgetBrowser(owner, manager) {
   await owner
     .getByRole("region", { name: "Project budget", exact: true })
     .screenshot({ path: "docs/design/web-project-budget.png" });
+  // Exercise the previous API contract while keeping the authenticated project's real budget.
+  const route = "**/v1/projects/*/budgets";
+  await owner.route(route, async (request) => {
+    const response = await request.fetch();
+    assert.equal(response.status(), 200);
+    const data = await response.json();
+    delete data.commitments;
+    await request.fulfill({ response, json: data });
+  });
+  try {
+    await button(owner, "Refresh budget").click();
+    await owner
+      .getByText(
+        "Issued order totals are unavailable from the current backend.",
+      )
+      .waitFor();
+    await owner.getByText("Revision 1 · INR 500.25", { exact: true }).waitFor();
+  } finally {
+    await owner.unroute(route);
+  }
 }

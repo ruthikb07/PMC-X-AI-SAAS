@@ -216,3 +216,7 @@ The manager’s saved classification retains the earlier earthworks label and th
 ### Project budget review
 
 The approved amount remains visible alongside the returned revision, its proposed change and the reviewer’s reason. [Budget review](web-project-budget.png).
+
+### Budget and order reconciliation
+
+The manager can expand a currency’s total to see the orders and counterparties that produced it. [Budget and issued orders](web-committed-orders.png).

@@ -549,3 +549,7 @@ The company owner posts reviewer, currency, ceiling, expectedRevision, reason an
 Post expectedRevision, currency, basis, lines and operation UUID to `/budgets`. Each line carries a cost code, its revision, and a nonnegative amount with up to two decimal places. Only one proposal can await review. Previously approved lines can retain their original amount and label after a code is retired. Approving a budget fixes its currency for subsequent revisions.
 
 A different manager posts decision (`approved` or `returned`), reason and operation UUID to `/budgets/:id/review`. The decision transaction checks current membership and approval authority. Identical retries recover their original receipt. Proposal, decision and grant revisions are append-only and included in the manager’s project export.
+
+### Budget commitment readback
+
+The manager budget register includes `commitments` in the same authorized project snapshot as its proposals. Each row identifies a currency, the approved budget revision and amount where available, total issued order value, the budget less that value, and source orders. Each order identifies its kind, ID, reference, counterparty, issue time and exact amount. Missing same-currency budgets yield null budget and balance values. Money travels as decimal strings. Purchase totals include freight and tax. Work orders use the frozen rounded line amounts.

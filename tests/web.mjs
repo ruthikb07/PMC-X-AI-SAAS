@@ -764,6 +764,10 @@ try {
     await page
       .getByText("No issued purchase commitments.", { exact: true })
       .waitFor();
+    await button("Budgets").click();
+    await page
+      .getByText("Budget R1 less issued orders · INR 393.23", { exact: true })
+      .waitFor();
     await reviewer
       .getByRole("button", { name: "Purchase orders", exact: true })
       .click();
@@ -780,6 +784,20 @@ try {
       .getByText("INR 6047.75 committed", { exact: true })
       .waitFor();
     await page.reload();
+    await button("Budgets").click();
+    const register = page.getByRole("region", {
+      name: "Issued order commitments",
+    });
+    await register
+      .getByText("Issued orders · INR 6154.77", { exact: true })
+      .waitFor();
+    await register
+      .getByText("Budget R1 less issued orders · INR -5654.52", { exact: true })
+      .waitFor();
+    await register.getByText("INR order details (2)", { exact: true }).click();
+    await register.getByText(/WO-001 · North Civil · INR 107.02/).waitFor();
+    await register.getByText(/PO-1 · Coastal Supply · INR 6047.75/).waitFor();
+    await register.screenshot({ path: "docs/design/web-committed-orders.png" });
     await button("Purchase orders").click();
     await page.getByRole("heading", { name: /PO-1.*issued/ }).waitFor();
     const purchaseSource = await page

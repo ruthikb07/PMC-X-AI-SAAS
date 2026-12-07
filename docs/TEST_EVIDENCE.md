@@ -747,3 +747,11 @@ Migration 072 passed fresh installation and replay. `node --env-file=.env --impo
 `node tests/web.mjs` passed with two authenticated Edge sessions. Approval of INR 500.25 failed at a ceiling of INR 500.00. The same reviewer approved after the owner raised the ceiling to INR 700.00. A returned INR 650.95 revision preserved the approved INR 500.25 and reported a change of INR 150.70 after reload. Root TypeScript, focused formatting and the optimized Next build passed. [Budget review screenshot](design/web-project-budget.png).
 
 `node --env-file=.env scripts/recovery-drill.mjs` restored a separate local copy and compared 136 public tables, 1,276 referenced evidence files and four budget proposal history rows.
+
+### Budget reconciliation against issued orders
+
+The optimized Edge acceptance suite (`node tests/web.mjs`) exercised two managers on local Firebase and PostgreSQL. An INR 500.25 approved budget had INR 393.23 remaining after issuing a work order for INR 107.02. Submitting a purchase order left that balance unchanged. Issuing the INR 6,047.75 purchase order raised the committed total to INR 6,154.77 and produced a balance of INR −5,654.52. The budget register showed the original contractor, supplier and order references. [Test result on screen](design/web-committed-orders.png).
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 87/87 in 101.1 seconds. The mixed-currency case issued a USD 24.69 work order against a project with an INR budget above the JavaScript safe integer limit. The INR balance retained every digit and USD displayed a missing budget. Returning a purchase order excluded it from committed costs. Access remained limited to project managers. No database migration was required.
+
+The final optimized Edge run also exercised a previous backend response without the commitments field. The budget and its review history stayed available, with an explicit unavailable status for order totals.

@@ -37,6 +37,21 @@ type Register = {
   managers: { id: string; name: string }[];
   limits: Limit[];
   proposals: Proposal[];
+  commitments?: {
+    currency: string;
+    budget_revision: number | null;
+    budget: string | null;
+    committed: string;
+    balance: string | null;
+    orders: {
+      id: string;
+      kind: "work_order" | "purchase_order";
+      reference: string;
+      counterparty: string;
+      issuedAt: string;
+      amount: string;
+    }[];
+  }[];
 };
 const currencies = ["INR", "AED", "USD", "GBP", "EUR"];
 const emptyLine = () => ({ code: "", revision: 0, name: "", amount: "" });
@@ -186,6 +201,56 @@ export default function ProjectBudgets({
                 approved.total
               : "No approved project budget."}
           </p>
+          <section aria-label="Issued order commitments">
+            <h3>Issued order commitments</h3>
+            {data.commitments === undefined && (
+              <p role="status">
+                Issued order totals are unavailable from the current backend.
+              </p>
+            )}
+            {data.commitments?.length === 0 && (
+              <p>No approved budget or issued orders for this project.</p>
+            )}
+            {data.commitments?.map((c) => (
+              <div key={c.currency}>
+                <p>
+                  Issued orders · {c.currency} {c.committed}
+                </p>
+                <p>
+                  {c.balance === null
+                    ? "No approved budget in " + c.currency
+                    : "Budget R" +
+                      c.budget_revision +
+                      " less issued orders · " +
+                      c.currency +
+                      " " +
+                      c.balance}
+                </p>
+                {c.orders.length > 0 && (
+                  <details>
+                    <summary>
+                      {c.currency} order details ({c.orders.length})
+                    </summary>
+                    <ul>
+                      {c.orders.map((order) => (
+                        <li key={order.kind + order.id}>
+                          {order.kind === "work_order"
+                            ? "Work order "
+                            : "Purchase order "}
+                          {order.reference} · {order.counterparty} ·{" "}
+                          {c.currency} {order.amount}
+                          {" · Issued "}
+                          <time dateTime={order.issuedAt}>
+                            {new Date(order.issuedAt).toLocaleDateString()}
+                          </time>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            ))}
+          </section>
           {!editor &&
             latest?.status !== "submitted" &&
             (data.codes.length || approved ? (

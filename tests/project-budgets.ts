@@ -220,6 +220,52 @@ export async function checkProjectBudgets(
   assert.equal(rows[0].total, "9007199254740998.19");
   assert.equal(rows[2].total, pending.total);
   assert.equal(rows[0].change_from_approved, "0.29");
+  const [commitments] = (await call(url, owner.token)).commitments;
+  assert.equal(commitments.budget, rows[0].total);
+  assert.equal(commitments.balance, rows[0].total);
+  assert.equal(commitments.committed, "0.00");
+  assert.deepEqual(commitments.orders, []);
+  // A USD order on a project budgeted in INR must retain its own currency.
+  const pack = await call(base + "/dimensions/packages", owner.token, {
+    name: "Lift installation",
+  });
+  const contractor = await call(base + "/contractors", owner.token, {
+    code: "INSTALL",
+    name: "Lift installer",
+    trade: "Installation",
+    active: true,
+    expectedRevision: 0,
+    operation: randomUUID(),
+  });
+  const line = { code: "DOOR", quantity: "2.000", rate: "12.3450" };
+  await call(base + "/boq", owner.token, {
+    currency: "USD",
+    expectedRevision: 0,
+    operation: randomUUID(),
+    items: [{ ...line, description: "Lift door", unit: "each" }],
+  });
+  await call(base + "/boq/1/approve", owner.token, {});
+  const order = await call(base + "/work-orders", owner.token, {
+    operation: randomUUID(),
+    reference: "WO-LIFT",
+    contractor: contractor.id,
+    contractorRevision: 1,
+    package: pack.id,
+    revision: 1,
+    scope: "Install doors",
+    lines: [line],
+  });
+  assert.deepEqual((await call(url, owner.token)).commitments, [commitments]);
+  await call(base + "/work-orders/" + order.id + "/decision", reviewer.token, {
+    decision: "issued",
+  });
+  const [local, imported] = (await call(url, owner.token)).commitments;
+  assert.deepEqual(local, commitments);
+  assert.equal(imported.currency, "USD");
+  assert.equal(imported.committed, "24.69");
+  assert.equal(imported.balance, null);
+  assert.equal(imported.budget_revision, null);
+  assert.equal(imported.orders[0].reference, "WO-LIFT");
   assert.equal(rows[0].previous_approved_revision, 1);
   assert.equal(rows[2].change_from_approved, null);
   assert.equal(
