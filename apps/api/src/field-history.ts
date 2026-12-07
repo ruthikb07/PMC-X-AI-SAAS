@@ -1,6 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import type { PoolClient } from "pg";
 import { z } from "zod";
+import { baselineHistory } from "./baseline-history.ts";
 
 const filter = z.strictObject({
   at: z.iso
@@ -67,5 +68,6 @@ export async function fieldHistory(
       coalesce((SELECT jsonb_agg(to_jsonb(e) ORDER BY e.submitted_at DESC,e.id) FROM entries e),'[]') AS reports`,
     [project, moment.cutoff, pageSize, (page - 1) * pageSize],
   );
-  return { at: moment.cutoff, page, pageSize, ...result };
+  const baselines = await baselineHistory(db, project, moment.cutoff);
+  return { at: moment.cutoff, page, pageSize, ...result, baselines };
 }

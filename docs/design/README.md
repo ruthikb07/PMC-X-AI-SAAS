@@ -180,3 +180,7 @@ The [invoice comparison](web-duplicate-invoice.png) shows two references, their 
 ### Project Time Machine for field work
 
 The [phone-width web view](web-field-history.png) preserves the distinction between submitted and approved quantities, work dates and review times.
+
+### Historical schedule baselines
+
+The manager returned to the first approved finish and expanded four frozen activity and calendar revisions. [Historical schedule](web-baseline-history.png).

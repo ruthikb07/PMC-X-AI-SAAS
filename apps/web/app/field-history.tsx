@@ -1,8 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Request } from "./rfqs";
+import {
+  HistoricalBaselines,
+  type HistoricalBaseline,
+} from "./historical-baselines";
 
 type Snapshot = {
+  baselines: HistoricalBaseline[];
   at: string;
   page: number;
   pageSize: number;
@@ -65,7 +70,7 @@ export default function FieldHistory({
   }, [project, query, request]);
   return (
     <section className="panel">
-      <h2>Recorded field progress</h2>
+      <h2>Recorded project history</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -100,6 +105,11 @@ export default function FieldHistory({
             Records through <time dateTime={data.at}>{data.at}</time>.
             Quantities follow the review decisions recorded by this time.
           </p>
+          <HistoricalBaselines
+            baselines={data.baselines}
+            viewAt={(at) => setQuery({ at, page: 1 })}
+          />
+          <h3>Field progress</h3>
           {!data.total && (
             <p>No field reports had been recorded by this time.</p>
           )}

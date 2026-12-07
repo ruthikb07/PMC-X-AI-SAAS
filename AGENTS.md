@@ -459,3 +459,7 @@ Managers can compare distinct current supplier invoice references with the same 
 ### Historical field progress
 
 Project Time Machine reconstructs recorded field submissions, independent decisions and approved quantities at a selected UTC instant. Original photographs remain project-protected. Field correction, historical paging and revocation passed in the database suite. A phone-width Edge run verified an original photograph and both sides of its report approval. Next extend historical reconstruction to approved schedule baselines.
+
+### Historical schedule baselines
+
+Project Time Machine reconstructs the approved schedule and frozen activity dates at the same UTC instant as field progress. The Edge scenario moved from the second approved finish to the first and recovered its four activities. The database regression passed 81/81. Handover warranties are next.

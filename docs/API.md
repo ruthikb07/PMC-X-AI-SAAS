@@ -491,3 +491,9 @@ The warning asks a manager to investigate. A common attachment may support legit
 `GET /v1/projects/:p/field-history` requires a current manager grant. Pass an optional UTC instant in `at` (up to six fractional digits) and a one-based `page`. A request without a cutoff uses database statement time. Future instants are rejected. Reuse the returned `at` when paging. Each response has up to 25 reports in descending submission-time order, with stable report ID ordering for ties. Task totals cover all reports at the cutoff.
 
 Reconstruction uses the recorded transaction timestamps of submissions and reviews. A report becomes effective at approval. A corrected quantity replaces its predecessor only once the correction is approved. The response includes the work date, separate recorded times, decision reason, actor IDs and report relationships visible at that time. Names are current display labels. An exact submission or decision instant is inclusive. The field screen links each report to its existing access-controlled original photograph.
+
+### Schedule baselines in historical snapshots
+
+The field-history response also returns `baselines` visible at the same UTC cutoff. Each proposal includes its frozen finish, submission reason, author and recorded submission time. The decision, reviewer, decision reason and review timestamp appear once the independent review falls within that cutoff. The highest approved revision at the cutoff is effective. Its `activities` contain the frozen activity and calendar revisions and planned dates. Revising live activities does not recalculate this historical schedule.
+
+In Project Time Machine, selecting a baseline submission or decision changes the cutoff for both the schedule and the reported field quantities. The selected time is inclusive. The field-history endpoint continues to require present project manager authority.

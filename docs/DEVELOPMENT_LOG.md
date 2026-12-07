@@ -330,3 +330,7 @@ Added a read-only comparison of submitted and matched claims to the invoice regi
 ### Point-in-time field progress
 
 Implemented a manager-only historical view from immutable reports, review records and correction links. A pending correction preserves the prior approved quantity. An approved correction takes effect at the decision timestamp. The page provides the same cutoff across task totals and report pages.
+
+### Historical schedule baselines
+
+Added historical schedule submissions, independent decisions, and frozen activity dates to the field history read transaction. Managers can select a recorded decision to reconstruct the schedule before a later approval.

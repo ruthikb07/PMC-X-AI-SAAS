@@ -3847,6 +3847,61 @@ test(
         assert.equal(pinned.revision, 3);
         assert.equal(pinned.duration, 4);
         assert.equal(pinned.calendar_revision, 2);
+        const historyUrl = base + "/field-history";
+        const { baselines: historic } = await call(historyUrl, a.token);
+        const [approvedBaseline, returnedBaseline] = historic;
+        assert.deepEqual(
+          [
+            approvedBaseline.version,
+            approvedBaseline.effective,
+            approvedBaseline.finish,
+            approvedBaseline.reviewer,
+          ],
+          [2, true, baseline.finish, baseline.reviewer],
+        );
+        assert.deepEqual(
+          [
+            returnedBaseline.status,
+            returnedBaseline.effective,
+            returnedBaseline.activities,
+          ],
+          ["returned", false, null],
+        );
+        const activityAtApproval = approvedBaseline.activities.find(
+          (activity: { code: string }) => activity.code === "BASE",
+        );
+        assert.deepEqual(
+          [
+            activityAtApproval.revision,
+            activityAtApproval.finish,
+            activityAtApproval.calendar_revision,
+          ],
+          [pinned.revision, pinned.earlyFinish, pinned.calendar_revision],
+        );
+        const baselineAt = async (at: string) =>
+          (await call(historyUrl + "?at=" + encodeURIComponent(at), a.token))
+            .baselines;
+        const beforeReview = await baselineAt(returnedBaseline.submitted_at);
+        assert.equal(beforeReview.length, 1);
+        assert.deepEqual(
+          [
+            beforeReview[0].status,
+            beforeReview[0].reviewer,
+            beforeReview[0].review_reason,
+            beforeReview[0].effective,
+          ],
+          ["submitted", null, null, false],
+        );
+        assert.deepEqual(
+          (await baselineAt(approvedBaseline.submitted_at)).map(
+            (b: { status: string }) => b.status,
+          ),
+          ["submitted", "returned"],
+        );
+        assert.deepEqual(
+          await baselineAt(approvedBaseline.reviewed_at),
+          historic,
+        );
         assert.equal(
           pinned.earlyFinish,
           current.dates.find((x: { code: string }) => x.code === "BASE")

@@ -190,3 +190,7 @@ Local acceptance covers exact-file, same-supplier and same-currency checks for d
 ### Historical field progress
 
 Local office and API acceptance covers reconstruction of recorded field quantities and decisions. Report time reflects stored transaction timestamps, while account names use current labels. Cross-domain reconstruction and production load validation remain open.
+
+### Historical schedule baselines
+
+Local API and web acceptance covers the approved schedule and its frozen activity dates at a recorded instant. Wider project reconstruction, production-volume performance and native acceptance remain open.

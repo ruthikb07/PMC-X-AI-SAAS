@@ -689,3 +689,7 @@ Two full `node tests/web.mjs` Edge runs passed. The final run checked the displa
 The full PostgreSQL/API, scheduling and outbox command passed 81/81 in 95.3 seconds. Coverage included an original approval of 2.125, a pending and approved correction to 1.375, future and malformed cutoffs, engineer and anonymous denial, revoked manager access, another company, and 26 same-instant records across a page boundary. The first broad run reached its 120-second limit after the historical scenario had passed. The final sequential run retained the original timeout.
 
 Optimized Edge passed `node tests/web.mjs`. At 390 pixels a manager navigated to the concrete submission instant, saw 0.000 m³ approved, retrieved the original photograph byte-for-byte and returned to 42.500 m³ approved. The optimized Next build passed. [Historical report](design/web-field-history.png).
+
+### Historical schedule baselines
+
+The full command `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 81/81 in 94.2 seconds. The schedule tests checked submitted, returned and approved versions at recorded instants and preserved a frozen activity after later edits. Optimized Edge passed `node tests/web.mjs`. The manager navigated from V2 (March 18) to V1 (March 16), reopened the approved activity dates and checked that the later version was absent. [Frozen dates](design/web-baseline-history.png).

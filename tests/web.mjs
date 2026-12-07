@@ -197,7 +197,7 @@ try {
     ),
   );
   await page
-    .getByRole("heading", { name: "Recorded field progress", exact: true })
+    .getByRole("heading", { name: "Recorded project history", exact: true })
     .locator("..")
     .screenshot({ path: "docs/design/web-field-history.png" });
   const [boqResponse] = await Promise.all([
@@ -1563,6 +1563,38 @@ try {
     await reviewer
       .getByText("Baseline V2 approved.", { exact: true })
       .waitFor();
+    await button("Project Time Machine").click();
+    const scheduleHistory = page.getByRole("region", {
+      name: "Historical schedule baseline",
+    });
+    await scheduleHistory
+      .getByText("Approved finish · 2027-03-18 · V2 · Extended pier sequence", {
+        exact: true,
+      })
+      .waitFor();
+    await scheduleHistory.getByText(/^Baseline decisions \(/).click();
+    const previousBaseline = scheduleHistory.getByRole("article", {
+      name: "Baseline V1",
+      exact: true,
+    });
+    await previousBaseline.getByRole("button", { name: /^Decision ·/ }).click();
+    await scheduleHistory
+      .getByText("Approved finish · 2027-03-16 · V1 · Pier sequence", {
+        exact: true,
+      })
+      .waitFor();
+    await scheduleHistory.getByText(/^Approved activity dates \(/).click();
+    await scheduleHistory
+      .getByRole("table", { name: "Frozen baseline activities" })
+      .waitFor();
+    assert.equal(
+      await scheduleHistory.getByText(/Extended pier sequence/).count(),
+      0,
+    );
+    await scheduleHistory.screenshot({
+      path: "docs/design/web-baseline-history.png",
+    });
+    await button("Schedule").click();
     await button("Refresh schedule").click();
     await scheduleComparison
       .getByText("Approved finish · 2027-03-18")
