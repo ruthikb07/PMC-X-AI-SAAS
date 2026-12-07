@@ -12,6 +12,7 @@ import DocumentApprovals from "./document-approvals";
 import WorkflowInbox from "./workflow-inbox";
 import Boq from "./boq";
 import CostCodes from "./cost-codes";
+import ProjectBudgets from "./project-budgets";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
@@ -161,6 +162,7 @@ const tabs = [
   "Activity",
   "Commercial",
   "Cost codes",
+  "Budgets",
   "Contractors",
   "Suppliers",
   "Enquiries",
@@ -216,6 +218,7 @@ const managerTabs = new Set<Tab>([
   "Rentals",
   "Commercial",
   "Cost codes",
+  "Budgets",
   "Contractors",
   "Suppliers",
   "Enquiries",
@@ -697,6 +700,9 @@ export default function Home() {
           )}
           {data && manager && tab === "Cost codes" && (
             <CostCodes key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Budgets" && (
+            <ProjectBudgets key={project} project={project} request={request} />
           )}
           {data && active && manager && tab === "Purchase orders" && (
             <PurchaseOrders

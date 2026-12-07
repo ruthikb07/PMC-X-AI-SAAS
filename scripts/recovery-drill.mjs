@@ -504,6 +504,14 @@ async function snapshot(connection, files) {
       receiptCapacity,
       digests,
       objects: refs.length,
+      budgetHistory: digests.project_budget_proposals
+        ? (
+            await pool.query(`SELECT b.project_id,b.revision,b.currency,b.total::text,b.lines,b.actor,
+           r.decision,r.reason,r.actor AS reviewer,a.reviewer AS delegate,a.revision AS limit_revision,a.ceiling::text
+           FROM project_budget_proposals b LEFT JOIN project_budget_reviews r ON r.proposal_id=b.id
+           LEFT JOIN budget_review_limits a ON a.id=r.limit_id ORDER BY b.project_id,b.revision`)
+          ).rows
+        : [],
       finalInspections: digests.final_inspection_appointments
         ? (
             await pool.query(`SELECT a.project_id,a.id,a.reference,a.inspector,a.package_id,a.area,a.due_on::text,
@@ -601,6 +609,7 @@ try {
   assert.deepEqual(after.pdfRevisions, before.pdfRevisions);
   assert.deepEqual(after.warrantySources, before.warrantySources);
   assert.deepEqual(after.finalInspections, before.finalInspections);
+  assert.deepEqual(after.budgetHistory, before.budgetHistory);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
   assert.deepEqual(after.submittalHistory, before.submittalHistory);
@@ -678,6 +687,7 @@ try {
       pdfRevisions: after.pdfRevisions.length,
       warrantySourceRevisions: after.warrantySources.length,
       finalInspectionHistoryRows: after.finalInspections.length,
+      budgetProposalHistoryRows: after.budgetHistory.length,
       candidateFiles: after.digests.document_candidates?.count ?? 0,
       candidateDecisions: after.digests.document_candidate_reviews?.count ?? 0,
       meetings: after.meetingHistory.length,

@@ -147,3 +147,9 @@ Issue the external certificate file in **Drawings**, then open **Certificates** 
 ### Classifying approved BOQ lines
 
 A project manager opens **Cost codes** to create a project code and description. Select an approved BOQ baseline and choose **Classify** beside a line. Assign a current active code or choose **Unclassified**, then record a reason. The register shows the approved total, classified and unclassified balances, and the amount assigned to each code. Select an earlier classification to recover its original code labels and amounts. Retiring a code preserves past assignments. Each approved BOQ revision begins with its own unclassified lines.
+
+### Project budgets
+
+In **Budgets**, a project manager enters proposed cost-code allowances, checks the total and submits the basis for review. The company owner sets each reviewer’s limit in the budget currency. A different project manager can return a proposal with a reason. Approval requires a current positive limit that covers the complete proposal. A zero limit removes that authority.
+
+The approved budget remains effective while a revision is under review or after it is returned. Each revision shows its cost-code allowances, preparer, reviewer, reason, and change from the earlier approved total. Approval preserves the ceiling used for that decision. Budget approval does not issue a purchase order or release funds.

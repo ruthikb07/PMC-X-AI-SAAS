@@ -491,3 +491,7 @@ Managers can register an externally issued certificate, record a correction or a
 ### Migration 071 · Approved BOQ cost classification
 
 The project-manager register supports cost-code revisions, retirement, exact classified and unclassified totals, and historical BOQ readback. PostgreSQL and the office browser verified that a classification change preserves the approved quantities, unit rates and original line amounts. Continue with project budget proposals and independent review. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 072 · Project budget approval
+
+Managers propose allowances against specific cost-code revisions. A different manager can approve within a current currency ceiling delegated by the company owner. A returned revision preserves the previous approved budget. The two-account Edge workflow, database regression and cold restore passed locally. Continue with combined contractor and purchasing commitments against the approved budget. [Test evidence](docs/TEST_EVIDENCE.md).

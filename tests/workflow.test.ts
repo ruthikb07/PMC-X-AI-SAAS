@@ -2,6 +2,7 @@ import { checkPdf } from "./pdf-documents.ts";
 import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
 import { checkCostCodes } from "./cost-codes.ts";
+import { checkProjectBudgets } from "./project-budgets.ts";
 import { checkCloseout } from "./handover-checklists.ts";
 import { checkFinalInspections } from "./final-inspections.ts";
 import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
@@ -85,7 +86,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "71",
+          "72",
         );
       },
     );
@@ -5324,6 +5325,10 @@ test(
     await runCase(
       "approved BOQ cost classifications retain precision and revisions under competing manager edits",
       () => checkCostCodes(call, env.WEB_ORIGIN, company, a, b, c, db),
+    );
+    await runCase(
+      "project budget revisions require a current independent authority and retain original approved allowances",
+      () => checkProjectBudgets(call, env.WEB_ORIGIN, company, a, b, c, db),
     );
     await runCase(
       "completion checks retain evidence and require independent review before closure",

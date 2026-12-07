@@ -539,3 +539,13 @@ Current project managers can read or write the cost register. `GET /v1/projects/
 `GET /v1/projects/:p/cost-codes/baselines/:b` reads the current classification of approved baseline b. Use the optional classification query parameter to retrieve a saved revision, or zero to read the initial unclassified baseline. Money fields are decimal strings in the approved BOQ currency. Totals sum the rounded amounts on the original approved lines.
 
 `POST /v1/projects/:p/cost-codes/classifications` accepts `boqRevision`, the current classification `expectedRevision`, `lineCode`, `costCode`, `costCodeRevision`, `reason` and an operation UUID. Both cost-code fields can be null to unassign a line. A successful edit records a new snapshot of the whole baseline and preserves every unaffected line. Stale edits and inactive or revised target codes return a conflict. An exact retry returns the original receipt.
+
+### Project budget register
+
+Current project managers use `GET /v1/projects/:p/budgets` to read their project’s proposals, decisions, current cost codes, eligible managers and authority history. A proposal includes its frozen lines, total, reviewer and authority revision. Where an earlier approved budget exists in the same currency, the register includes its revision and the signed difference in total. Money fields are decimal strings.
+
+The company owner posts reviewer, currency, ceiling, expectedRevision, reason and operation UUID to `/budgets/limits`. The reviewer must hold a current project manager grant. A zero ceiling disables approval in that currency. A prior approval retains the authority used at decision time.
+
+Post expectedRevision, currency, basis, lines and operation UUID to `/budgets`. Each line carries a cost code, its revision, and a nonnegative amount with up to two decimal places. Only one proposal can await review. Previously approved lines can retain their original amount and label after a code is retired. Approving a budget fixes its currency for subsequent revisions.
+
+A different manager posts decision (`approved` or `returned`), reason and operation UUID to `/budgets/:id/review`. The decision transaction checks current membership and approval authority. Identical retries recover their original receipt. Proposal, decision and grant revisions are append-only and included in the manager’s project export.

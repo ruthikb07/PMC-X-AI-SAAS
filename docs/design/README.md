@@ -212,3 +212,7 @@ The withdrawn certificate retains its two issuer revisions and the original with
 ### Cost-code history
 
 The manager’s saved classification retains the earlier earthworks label and the footing line’s approved amount. [Historical BOQ classification](web-cost-classification.png).
+
+### Project budget review
+
+The approved amount remains visible alongside the returned revision, its proposed change and the reviewer’s reason. [Budget review](web-project-budget.png).

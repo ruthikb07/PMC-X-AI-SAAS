@@ -362,3 +362,7 @@ Added immutable revisions and reasoned withdrawals for externally issued certifi
 ### Cost codes
 
 Managers can classify an approved BOQ line or remove its classification with a reason. Revisions preserve the exact BOQ amount, selected cost-code revision, author and prior allocations. The next financial workflow is a separately reviewed budget with allowances by cost code.
+
+### Project budget revisions
+
+Migration 072 records cost-code allowances, delegated ceilings and independent decisions. Returning a revision leaves the previous approved total in force. Two Edge accounts exercised an over-limit refusal, owner delegation, approval and return. The restored database retained four proposal history rows.
