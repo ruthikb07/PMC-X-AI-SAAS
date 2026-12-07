@@ -136,3 +136,5 @@ The [RFI history](web-rfi-history.png) shows the original drawing and the revise
 The [submittal package history](web-submittal-review.png) shows why the reviewer returned the original drawing and which files the reviewer accepted in the replacement package.
 
 [Recalled document transmittal](web-transmittal.png) shows the manager's archived issue, pinned document revisions and recipient acknowledgment after recall.
+
+[Issued meeting minutes](web-meeting-minutes.png) includes the field engineer's original assignment and the dated completion, reopening and reassignment history.

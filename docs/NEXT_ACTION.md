@@ -1,5 +1,5 @@
 # Next executable action
 
-Implement project meeting minutes with named attendees, decisions, assigned actions and due dates. Preserve issued minutes and verify action follow-up, authorization, historical readback and restore.
+Implement permission-scoped project document search with explicit current and superseded revisions, stable result pagination, exact private-file readback and web and native field verification.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

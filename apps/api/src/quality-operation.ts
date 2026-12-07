@@ -25,6 +25,8 @@ export async function qualityOperation(
     | "submittals"
     | "submittal_revisions"
     | "submittal_reviews"
+    | "meeting_minutes"
+    | "meeting_action_events"
     | "transmittals"
     | "transmittal_events",
   p: string,

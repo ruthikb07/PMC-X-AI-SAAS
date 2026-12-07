@@ -396,3 +396,14 @@ POST to `/:sub/reviews` with the expected package revision, operation UUID, find
 Choose `{kind:"documents", files:[{document, revision}]}` or `{kind:"submittal", submittal, packageRevision}` as the source. Issue freezes the file revisions and addressees in one transaction. Acknowledgment records an identified recipient's statement. The due date supports tracking. Recall stops subsequent recipient downloads through this transmittal and preserves earlier receipts.
 
 `GET /v1/projects/:p/transmittals/:id/files/:document` serves the pinned private bytes. A recalled transmittal returns HTTP 409 for field recipients. Managers retain access to the archived issue. Independently granted project-document access and previously downloaded copies have their own lifecycle.
+
+## Meeting minutes
+
+Active project members use `GET /v1/projects/:p/meetings` to read issued minutes, attendance, original assignments, current responsibility and ordered follow-up events. The manager also receives the eligible project members for issue and reassignment.
+
+| POST route under `/v1/projects/:p/meetings` | Request |
+|---|---|
+| Base route | Operation UUID, `reference`, `title`, `heldOn`, `minutes`, `decisions` (strings), `attendees` (distinct active project member IDs) and `actions` (description, owner ID, due date). The manager can issue a meeting with zero decisions or zero actions. |
+| `/actions/:id/events` | Operation UUID, `kind`, `expectedRevision` and `note`. Reassignment also requires `owner` and `due`. |
+
+Only the current action owner can `update` or `complete` an open action. A project manager can `reopen` a completed action or `reassign` an open action. The initial revision is zero. Stale accepted revisions return HTTP 409. Retrying the same operation and content returns its original ID. The attendance list, issued decisions, original owners and original deadlines survive later follow-up and access revocation.

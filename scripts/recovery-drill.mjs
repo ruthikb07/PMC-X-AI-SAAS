@@ -269,6 +269,17 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      meetingHistory: digests.meeting_minutes
+        ? (
+            await pool.query(`SELECT m.id,m.reference,m.issuer,m.held_on::text,m.minutes,m.decisions,
+        (SELECT jsonb_agg(jsonb_build_array(at.member_id,at.name) ORDER BY at.member_id) FROM meeting_attendees at WHERE at.meeting_id=m.id) attendees,
+        (SELECT jsonb_agg(jsonb_build_array(a.position,a.description,a.original_owner,a.original_name,a.original_due,a.owner,a.owner_name,a.due,a.revision,a.closed,
+          (SELECT jsonb_agg(jsonb_build_array(e.revision,e.kind,e.actor,e.actor_name,e.note,e.owner,e.due) ORDER BY e.revision)
+           FROM meeting_action_events e WHERE e.action_id=a.id)) ORDER BY a.position)
+         FROM meeting_action_register a WHERE a.meeting_id=m.id) actions
+        FROM meeting_minutes m ORDER BY m.id`)
+          ).rows
+        : [],
       transmittalHistory: digests.transmittals
         ? (
             await pool.query(`SELECT t.id,t.reference,t.actor,t.submittal_revision_id,t.acknowledge_by::text,
@@ -553,6 +564,7 @@ try {
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
+  assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
   assert.deepEqual(after.submittalHistory, before.submittalHistory);
   assert.deepEqual(after.rfiHistory, before.rfiHistory);
@@ -626,6 +638,9 @@ try {
       safetyObservations: after.digests.safety_observations?.count ?? 0,
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
+      meetings: after.meetingHistory.length,
+      meetingActions: after.digests.meeting_actions?.count ?? 0,
+      meetingFollowups: after.digests.meeting_action_events?.count ?? 0,
       transmittals: after.transmittalHistory.length,
       distributionFiles: after.digests.transmittal_files?.count ?? 0,
       distributionEvents: after.digests.transmittal_events?.count ?? 0,

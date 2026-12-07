@@ -112,3 +112,7 @@ The named reviewer opens the package and chooses **Accept package**, **Request r
 ## Distribute issued documents
 
 In **Transmittals**, a project manager selects current document revisions or an accepted submittal package, chooses the recipients, and sets the acknowledgment deadline. Recipients open the issued files and record their receipt. The register shows who acknowledged and when. A manager can recall the issue with a reason. Earlier receipts and issued revisions remain in the archive.
+
+## Meeting minutes and follow-up
+
+Managers use **Meetings** to issue the meeting reference, date, attendees, discussion and decisions. Each optional action has an owner and due date. The named owner can record progress and complete that action. A manager can reopen a completed action or change an open assignment with a reason. Expand the history to compare the original assignment with subsequent decisions.

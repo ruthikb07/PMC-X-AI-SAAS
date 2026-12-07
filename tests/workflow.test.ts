@@ -1,3 +1,4 @@
+import { checkMeetings } from "./meetings.ts";
 import { checkTransmittals } from "./transmittals.ts";
 import { checkSubmittals } from "./submittals.ts";
 import { checkInformationRequests } from "./information-requests.ts";
@@ -62,7 +63,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "57",
+          "58",
         );
       },
     );
@@ -3142,6 +3143,10 @@ test(
         await call(url, b.token, undefined, 404);
         assert.equal((await read(b.token, original.id)).status, 404);
       },
+    );
+    await t.test(
+      "issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment",
+      () => checkMeetings(call, db, company, a, b, c),
     );
     await t.test(
       "transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall",

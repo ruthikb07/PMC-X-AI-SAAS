@@ -395,3 +395,7 @@ A project team can submit several issued documents as one package for a named in
 ### Migration 057 · Document transmittals
 
 Managers can issue exact document revisions or an accepted package to named members. Edge verified a recipient opening both files and acknowledging them. Recall preserved the acknowledgment and withdrew subsequent recipient access through the transmittal. The restore drill matched 113 tables and 519 evidence objects. Native transmittal screens remain open. Next implement issued meeting minutes and their assigned actions. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 058 · Project meeting minutes
+
+Issued minutes retain attendance, decisions and original assignments. Only the assigned project member can report progress and complete an action. Managers can reopen or reassign with a reason. Two accounts verified the complete follow-up cycle in Edge. Cold recovery preserved the original and five follow-up events. The next document workflow is permission-scoped search across issued records. [Test evidence](docs/TEST_EVIDENCE.md).

@@ -7,6 +7,7 @@ import { inspectWork } from "./inspection-browser.mjs";
 import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkSnagWalkdown } from "./snag-browser.mjs";
 import { checkSafetyObservation } from "./safety-browser.mjs";
+import { checkMeeting } from "./meeting-browser.mjs";
 import { checkTransmittal } from "./transmittal-browser.mjs";
 import { checkSubmittal } from "./submittal-browser.mjs";
 import { checkRfi } from "./rfi-browser.mjs";
@@ -267,6 +268,7 @@ try {
     await checkRfi(page, engineerPage, path);
     await checkSubmittal(page, engineerPage, path);
     await checkTransmittal(page, engineerPage);
+    await checkMeeting(page, engineerPage);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();

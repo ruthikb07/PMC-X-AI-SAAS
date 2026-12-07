@@ -126,3 +126,7 @@ Local submittal review passed its web, API, database and recovery checks. Each d
 ### Document transmittals
 
 Internal project distribution passed local web, API, database and recovery checks. Mobile-native delivery and organization-external distribution remain open. Current web evidence covers receipt and recall for an accepted two-document package.
+
+### Meeting minutes
+
+Issued meeting minutes and action follow-up passed the local web, API and recovery checks. Native meeting entry and follow-up still require implementation and platform verification.

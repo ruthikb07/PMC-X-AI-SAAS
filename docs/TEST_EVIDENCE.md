@@ -569,3 +569,11 @@ After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 
 `node tests/web.mjs` passed on Edge. Two signed-in accounts issued package SUB-PIER R2, opened both original files and recorded a named receipt. Recall and its reason survived reload. The recipient's saved transmittal file URL returned 409, and the manager's copy matched the issued bytes. The history fit a 390-pixel viewport and the receipt form opened from the keyboard. [Recalled transmittal](design/web-transmittal.png).
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 113 tables and 519 evidence objects, including the issued transmittal, its recipient, both pinned files and the receipt and recall events. After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 using local Functions and private Storage.
+
+### Issued meeting minutes and action ownership
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 73/73 in 72.4 seconds. Migration 058 applied twice in a fresh database and once on the local application database. The workflow verifies invalid-member rollback, duplicate submissions, conflicting completion attempts (one HTTP 409), manager and assignee permissions, revocation, immutable attendance and deadlines, cross-project isolation and export. Root and web TypeScript checks, formatting and the optimized Next webpack build passed.
+
+`node tests/web.mjs` passed. In Edge, the manager issued two decisions and an action. The engineer recorded progress and completion. The manager reopened, reassigned and completed the action. The field account reloaded the issued minutes and saw the original owner, both deadlines, both attendees and five dated follow-ups. The history opened using the keyboard and fit a 390-pixel viewport. [Meeting history screenshot](design/web-meeting-minutes.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 117 tables and 540 evidence files against an independently booted copy, including the original meeting, the assigned action and its five events. After restarting local Functions, `node --import tsx --test tests/firebase.test.ts` passed 2/2.

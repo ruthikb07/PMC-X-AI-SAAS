@@ -266,3 +266,7 @@ Migration 056 adds immutable submittal identities, dated package revisions, pinn
 ### Document transmittals
 
 Migration 057 seals each distribution's instructions, addressees and document revisions in one transaction. Two-account web verification, exact file readback and restoration passed. Recall applies to this distribution channel. External delivery and native transmittal entry are open.
+
+### Meeting minutes and assigned actions
+
+Migration 058 freezes the meeting, attendee names and decisions on issue. New events record progress, completion, reopening or reassignment. Original and current responsibility remain separately available after revocation or reassignment. No new dependency was introduced.
