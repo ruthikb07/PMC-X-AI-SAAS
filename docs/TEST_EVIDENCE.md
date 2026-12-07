@@ -649,3 +649,11 @@ Migration 064 applied to a fresh and an existing database. `node --env-file=.env
 `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 80/80 in 83.8 seconds. Cases exercised the same manager in two companies, engineer-only membership, revocation, an overdue task completed by approved evidence, pending report clearance and replenishment of a low-stock item. `node tests/portfolio-browser.mjs` verified counts, navigation into a different project, 390-pixel layout and revocation on the optimized web build. The acceptance accounts contain synthetic construction data. [Portfolio screenshot](design/web-company-portfolio.png).
 
 `node --env-file=.env scripts/recovery-drill.mjs` verified 122 tables, 745 evidence objects, 17 candidate files and 19 document decisions. After correcting inherited output handles on Windows, the drill returned control to its PowerShell caller and the local Firebase launcher ran as the next command. `node --import tsx --test tests/firebase.test.ts` passed 2/2 on the restored local services. Simultaneous account registration by independent browser suites hit HTTP 429. The suites run sequentially for the full regression.
+
+### Portfolio schedule comparison
+
+The document-chain browser scenario and full office browser regression passed sequentially on the restored portfolio checkpoint. The broader regression used the repository fixtures in an isolated working directory.
+
+For the schedule comparison, `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 80/80 in 84.6 seconds. The source schedule and portfolio agreed on the approved revision, both dates and signed calendar-day difference after a revision. The API excluded a returned baseline. TypeScript, Prettier and the optimized web build passed.
+
+`node tests/portfolio-browser.mjs` passed on Edge against local Functions and PostgreSQL. With a weekday calendar, an independently reviewed Monday finish moved to Friday and then Wednesday. The portfolio showed three days earlier and two days later, retained the approved Monday date and opened the corresponding schedule. An empty project displayed missing evidence. The narrow layout and revocation checks also passed. [Portfolio comparison](design/web-portfolio-schedule.png).

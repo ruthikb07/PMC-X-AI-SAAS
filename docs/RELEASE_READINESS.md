@@ -166,3 +166,7 @@ Local office and database acceptance cover routing by issued history for project
 ### Company portfolio
 
 The company-level web view covers task, field report and stock counts for projects under the manager's active authority. Portfolio financial projections, schedule variance, hosted performance and native device acceptance remain open.
+
+### Portfolio schedule variance
+
+Office and API acceptance cover comparison of current scheduled project finish against the latest approved baseline. Earned-value reporting, actual completion variance and hosted performance validation remain open.

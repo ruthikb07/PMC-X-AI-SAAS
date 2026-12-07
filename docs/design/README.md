@@ -158,3 +158,5 @@ The [Android overdue review](android-overdue-review.png) shows the private inbox
 [Conditional document review](web-conditional-review.png) shows the second issue, its named reviewer and the archived route.
 
 [Company portfolio](web-company-portfolio.png) compares current indicators for two managed projects in an isolated local acceptance account.
+
+[Portfolio schedule comparison](web-portfolio-schedule.png) shows both an empty schedule and dated evidence for a later finish.

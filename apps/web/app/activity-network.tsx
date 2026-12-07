@@ -8,9 +8,10 @@ import ScheduleProgress from "./schedule-progress";
 import ScheduleDelays, { type DelayRevision } from "./schedule-delays";
 import ScheduleRecovery, { type RecoveryPlan } from "./schedule-recovery";
 import ScheduleScenarios from "./schedule-scenarios";
-import type {
-  ActivityInput,
-  ActivityDates,
+import {
+  calendarDayVariance,
+  type ActivityInput,
+  type ActivityDates,
 } from "../../../packages/contracts/critical-path";
 type Activity = ActivityInput & {
   revision: number;
@@ -67,7 +68,7 @@ export type ActivityNetworkData = {
 };
 type Data = ActivityNetworkData;
 function variance(planned: string, current: string) {
-  const days = (Date.parse(current) - Date.parse(planned)) / 86400000;
+  const days = calendarDayVariance(planned, current);
   return days === 0
     ? "On plan"
     : Math.abs(days) +

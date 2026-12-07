@@ -435,3 +435,7 @@ The owner can assign separate reviewers for initial issue and subsequent revisio
 ### Company portfolio and verified recovery
 
 Phase 10 now includes a company portfolio with live overdue task, pending report and warehouse shortage counts. The optimized web interface opens the source project and removes projects after access revocation. The database regression passed 80/80 and the restore matched 122 tables and 745 evidence objects. The next deliverable compares current schedule finishes to approved baselines. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Portfolio schedule finish variance
+
+The company portfolio compares each currently managed project against its latest independently approved baseline. It shows the dated evidence or an explicit missing-baseline state. Edge verified an unchanged finish, a three-calendar-day acceleration and a two-day delay. Next is procurement delivery performance against approved delivery dates. [Evidence](docs/TEST_EVIDENCE.md).

@@ -3598,6 +3598,14 @@ test(
           reason: "Planned start",
           networkHash: graph.networkHash,
         };
+        const finishIndicator = async () =>
+          (await call(base + "/portfolio", a.token)).find(
+            (row: { id: string }) => row.id === p,
+          );
+        const unapproved = await finishIndicator();
+        assert.equal(unapproved.baseline_version, null);
+        assert.equal(unapproved.finish_variance_days, null);
+        assert.equal(unapproved.forecast_finish, graph.finish);
         await call(submit, c.token, proposal, 404);
         await call(submit, b.token, proposal, 403);
         const [first, replay] = await Promise.all([
@@ -3675,6 +3683,14 @@ test(
         const baseline = after.baselines[0];
         assert.equal(baseline.finish, current.finish);
         assert.notEqual(after.finish, baseline.finish);
+        const indicator = await finishIndicator();
+        assert.equal(indicator.forecast_finish, after.finish);
+        assert.equal(indicator.baseline_version, baseline.version);
+        assert.equal(indicator.baseline_finish, baseline.finish);
+        assert.equal(
+          indicator.finish_variance_days,
+          (Date.parse(after.finish) - Date.parse(baseline.finish)) / 86400000,
+        );
         assert.equal(baseline.can_review, false);
         assert.equal(baseline.reviewer, "planning-reviewer");
         const pinned = baseline.activities.find(

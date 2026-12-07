@@ -24,6 +24,9 @@ export type ActivityDates = {
 };
 const millis = 86400000;
 const ordinal = (iso: string) => Date.parse(iso) / millis;
+export function calendarDayVariance(baseline: string, scheduled: string) {
+  return ordinal(scheduled) - ordinal(baseline);
+}
 const minDay = ordinal("0001-01-01"),
   maxDay = ordinal("9999-12-31");
 const iso = (day: number) => new Date(day * millis).toISOString().slice(0, 10);

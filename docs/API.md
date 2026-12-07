@@ -455,3 +455,7 @@ Request `GET /v1/projects/:p/document-approvals?conditionalRoutes=true` for the 
 ### Company portfolio
 
 `GET /v1/projects/:p/portfolio` requires current manager access to the selected project. It returns only projects in the same company where the caller is also an active manager. Every project in a response shares one database measurement time. `overdue` counts tasks due before the database's current date whose approved, nonsuperseded field quantities fall short of plan. `pending` counts submitted field reports awaiting a decision. `shortages` counts warehouse/material pairs with an active reorder alert. Counts have distinct units and are displayed separately. Recheck the source register for current decisions.
+
+### Portfolio schedule comparison
+
+Each managed project includes nullable `baseline_version`, `baseline_finish`, `forecast_finish` and `finish_variance_days`. The scheduled finish comes from the same deterministic activity-network calculation used by the project schedule. Variance is the scheduled finish minus the latest independently approved baseline finish in civil calendar days. A positive value means later. A missing approved baseline or schedule produces null variance. The source records for the company response share a database statement snapshot.

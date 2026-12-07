@@ -9,8 +9,23 @@ type Signal = {
   pending: number;
   shortages: number;
   measured_at: string;
+  baseline_version: number | null;
+  baseline_finish: string | null;
+  forecast_finish: string | null;
+  finish_variance_days: number | null;
 };
-type Destination = "Overview" | "Reports" | "Reorder levels";
+type Destination = "Overview" | "Reports" | "Reorder levels" | "Schedule";
+function varianceLabel(days: number | null) {
+  if (days === null) return "Finish variance unavailable";
+  if (days === 0) return "On baseline";
+  const magnitude = Math.abs(days);
+  return (
+    magnitude +
+    " calendar " +
+    (magnitude === 1 ? "day" : "days") +
+    (days > 0 ? " later" : " earlier")
+  );
+}
 const indicators = [
   ["overdue", "Overdue tasks", "Overview"],
   ["pending", "Reports awaiting review", "Reports"],
@@ -89,6 +104,26 @@ export default function Portfolio({
                     <strong>{row[key]}</strong>
                   </button>
                 ))}
+              </div>
+              <div className="split">
+                <p>
+                  {row.baseline_version
+                    ? "Baseline " +
+                      row.baseline_version +
+                      " · " +
+                      row.baseline_finish
+                    : "No approved baseline"}
+                  <br />
+                  {row.forecast_finish
+                    ? "Scheduled finish · " + row.forecast_finish
+                    : "No scheduled activities"}
+                </p>
+                <button
+                  className="quiet"
+                  onClick={() => open(row.id, "Schedule")}
+                >
+                  {varianceLabel(row.finish_variance_days)} · Open schedule
+                </button>
               </div>
             </article>
           ))}
