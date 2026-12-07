@@ -230,3 +230,7 @@ The local office workflow passed independent budget authorization, refusal above
 ### Committed costs
 
 The local manager workflow passed exact, currency-specific budget reconciliation against issued contractor and purchase orders. The negative balance is an overcommitment against the approved budget. Cash settlement, forecasts and native release acceptance remain open.
+
+### Actual expenditure and variance
+
+Local managers can record an incurred charge, independently post or reverse it, and inspect the resulting budget variance and original evidence. Local PostgreSQL, Edge and cold recovery passed. Cash settlement, forecasting and production financial acceptance have separate release gates.

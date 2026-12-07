@@ -553,3 +553,15 @@ A different manager posts decision (`approved` or `returned`), reason and operat
 ### Budget commitment readback
 
 The manager budget register includes `commitments` in the same authorized project snapshot as its proposals. Each row identifies a currency, the approved budget revision and amount where available, total issued order value, the budget less that value, and source orders. Each order identifies its kind, ID, reference, counterparty, issue time and exact amount. Missing same-currency budgets yield null budget and balance values. Money travels as decimal strings. Purchase totals include freight and tax. Work orders use the frozen rounded line amounts.
+
+### Actual expenditure register
+
+Project managers use `GET /v1/projects/:p/expenditures` to retrieve current cost codes and evidence documents, eligible invoice and bill sources, entries with their full decision histories, and recognized gross expenditure grouped by currency. Monetary values are decimal strings. A pending reversal continues to count until independently approved. A later loss of source eligibility appears on the entry and requires a human reconciliation decision.
+
+Post `operation` (UUID), `reference`, `incurredOn` (ISO date), `currency`, `amount`, `code`, `codeRevision`, `document`, `documentRevision`, `basis`, `sourceKind` and `sourceId` to the register. For a direct expense, set both source fields to null. The amount must be positive and the incurred date must be today or earlier in UTC. Supply an active cost-code revision and current issued evidence. A linked supplier invoice uses the exact document revision attached when it was matched. A linked source requires the full matched invoice amount or accepted contractor bill gross in its original currency. Each active project entry reserves its reference and linked source until returned or reversed.
+
+Post `operation`, `expectedVersion` (number of preceding events), `action` and `reason` to `/expenditures/:id/events`. The actions are `post`, `return`, `request_reversal`, `reverse` and `decline_reversal`. A different manager must review the submission and a different manager must decide the reversal request. Source eligibility is checked again when posting. Each write returns its immutable record ID and supports replay of an identical operation. The project export includes `expenditure_entries` and `expenditure_events`. Payment certification and settlement have their own workflows.
+
+### Recognized cost variance
+
+The manager budget response includes `variance.asOf` for its database snapshot and `variance.currencies` for the project to date. Each currency shows its effective approved budget, total posted expenditure and remaining allowance (budget minus actual). Cost-code lines retain each contributing expenditure reference, cost-code revision and supporting document revision. Unbudgeted expenditure contributes to the currency’s actual total. Missing allowances and currencies without a budget return null for the corresponding variance. A reversal request keeps the cost recognized until another manager approves the reversal.

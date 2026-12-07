@@ -9,7 +9,8 @@
 | WEB_ORIGIN | Exact origin used for cookies and origin checks. Default http://127.0.0.1:3210 |
 | API_PORT / API_LISTEN | API port and bind address. Defaults 4210 and loopback |
 | API_INTERNAL_ORIGIN | Next’s private API rewrite destination. Set at web build time when using a different host |
-| S3_BUCKET / S3_REGION / S3_ENDPOINT | Private evidence bucket, region and optional S3-compatible endpoint. Uses AWS credential provider chain. Never include credentials in client configuration |
+| COS_FIREBASE_BUCKET | Evidence bucket selected by the server. The local launcher supplies the demo bucket and emulator connection |
+| S3_BUCKET / S3_REGION / S3_ENDPOINT | Optional standalone S3 adapter. Uses the AWS credential provider chain when explicitly configured |
 | EVIDENCE_DIR | Local development evidence directory. Defaults to .local/evidence relative to API working directory |
 | EXPO_PUBLIC_API_URL / EXPO_PUBLIC_WEB_ORIGIN | Public API base for the device and optional canonical web origin. Values are visible in mobile bundles |
 
@@ -20,12 +21,18 @@ Stop the local Firebase Functions/Storage launcher and any standalone API before
 The drill verifies the identity of the dedicated Windows PostgreSQL cluster, pauses it to copy the database and evidence to a new directory under .local/backups, then brings the source database online. It starts a second copy on port 55439 with the same PostgreSQL binary and checks that this process uses the restore directory. It compares row counts and digests for every public-schema table, including identity and financial records. It verifies the SHA-256 digest of each referenced photograph and issued drawing in the copied evidence directory. Only digests and counts are used in the comparison. The restored copy shuts down at the end. The backup stays on the same host.
 To recover after loss, provision a clean host with the same PostgreSQL major version and compatible OS/architecture. Copy the selected cold cluster and evidence to **new, empty** destinations. Restore the service account’s filesystem permissions, the matching database credentials and Better Auth secret from separate protected storage. Start this copy with pg_ctl, point DATABASE_URL and EVIDENCE_DIR to the restored paths, verify migrations and evidence hashes, then run the workflow under an authorized pilot account. Preserve the failed deployment until cutover is approved. Secrets are deliberately excluded from this repo and backup script. Protect physical backups as sensitive databases and never share .local.
 
-## Deployment sequence for a future authorized environment
+## Local Firebase operations
+
+Run `pnpm local` in the repository root. After changing backend code, restart the dedicated Firebase launcher so its worker loads the new bundle. Check the feature endpoint through the web proxy after signing in as an authorized project member. To verify private original file access and recovery of a missing emulated object, run `node --import tsx --test tests/firebase.test.ts`. Keep the local evidence mirror with the database during backup.
+
+The owner selected local Firebase under D-014. A future hosted Firebase release requires an authorized project, a reachable private PostgreSQL database, a private Storage bucket, a secrets manager, restricted service identities and independent recovery and access tests. [Firebase architecture decision](decisions/002-firebase-and-execution.md)
+
+## Standalone API and S3 deployment alternative
 
 1. Provision private PostgreSQL and S3-compatible storage. Require TLS and private bucket policy. Define retention, key rotation, data region, monitoring and restore objectives with the owner.
 2. Install the frozen workspace with scripts disabled. Review the SBOM and target-specific build artifacts. Provide environment settings via a secret manager. Run `pnpm migrate` with a migration identity. Give the runtime account only required schema privileges. No runtime role should own tables or have permission to disable immutable-record triggers.
 3. Build the web with API_INTERNAL_ORIGIN set to the private API address. Start the Nest process from the repo root using the installed tsx runtime and injected environment (`node --import tsx apps/api/src/main.ts`). Run Next with `next start` in apps/web on the private listener used by the ingress. Configure WEB_ORIGIN to the single external HTTPS origin. Forward only through the approved ingress; route /v1 and /api/auth to the same backend.
-4. Smoke-test sign-in and revocation, separate company/project access, actual S3 put/get, backup/restore, browser and native acceptance, deployment-specific rate limits, file policy, credentials and logs. Stage signing separately. Current evidence covers the local filesystem adapter.
+4. Smoke-test sign-in and revocation, separate company/project access, actual S3 put/get, backup/restore, browser and native acceptance, deployment-specific rate limits, file policy, credentials and logs. Stage signing separately. Local evidence covers the filesystem adapter and the Firebase emulators. S3 requires its own acceptance run before selection.
 5. For hosted PostgreSQL use managed point-in-time recovery plus restricted versioned object backups. Test a point-in-time restore of both stores, including auth tables, audit and referenced object versions, before accepting production traffic. Schedule drills and monitor outcomes after the owner approves hosting.
 
 ## Open operational work

@@ -755,3 +755,15 @@ The optimized Edge acceptance suite (`node tests/web.mjs`) exercised two manager
 `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 87/87 in 101.1 seconds. The mixed-currency case issued a USD 24.69 work order against a project with an INR budget above the JavaScript safe integer limit. The INR balance retained every digit and USD displayed a missing budget. Returning a purchase order excluded it from committed costs. Access remained limited to project managers. No database migration was required.
 
 The final optimized Edge run also exercised a previous backend response without the commitments field. The budget and its review history stayed available, with an explicit unavailable status for order totals.
+
+### Actual expenditure in progress
+
+Migration 073 applied locally. The database, scheduling and outbox suite passed 88/88 in 160.2 seconds, including the manual expenditure case with independent posting and reversal. The latest contractor-linked case and the two-account web test on the updated Firebase worker still require a completed run.
+
+### Actual expenditure and budget variance
+
+Migration 073, cost recognition and project-to-date variance passed the local database, scheduling and outbox suite. `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 89/89 in 102.3 seconds. Two concurrent requests for the same accepted contractor bill gave one saved entry and one conflict. Tests also checked independent posting and reversal, case-insensitive reference reservation, project grants, pinned originals, exact decimal sums beyond the safe integer range and separate currencies. The variance test covered missing allowances, approved versus pending budget revisions, renamed cost codes and reversed charges.
+
+The optimized Next build and full Edge workflow (`node tests/web.mjs`) passed. A manager recorded a matched INR 747.81 invoice against a cost code with an approved INR 500.25 allowance. A second manager posted the cost, and the variance showed INR −247.56 with a link to the original invoice. The cost remained recognized while reversal awaited review. An independent reversal restored the allowance to INR 500.25. Both decisions survived reload and the original invoice bytes matched. The first browser runs identified a drawing register loading race and ambiguous accessible names on expenditure selectors. Both fixes were included in the passing build. [Expenditure history](design/web-expenditure-review.png) · [Budget variance](design/web-budget-variance.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` compared 138 public tables, 1,459 referenced evidence files, the expenditure entry, its three decisions and its resulting currency/code balance on a separately booted local database.

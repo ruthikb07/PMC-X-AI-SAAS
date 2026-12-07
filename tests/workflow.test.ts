@@ -3,6 +3,11 @@ import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
 import { checkCostCodes } from "./cost-codes.ts";
 import { checkProjectBudgets } from "./project-budgets.ts";
+import { checkBudgetVariance } from "./budget-variance.ts";
+import {
+  checkContractorExpenditure,
+  checkExpenditures,
+} from "./expenditures.ts";
 import { checkCloseout } from "./handover-checklists.ts";
 import { checkFinalInspections } from "./final-inspections.ts";
 import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
@@ -86,7 +91,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "72",
+          "73",
         );
       },
     );
@@ -4744,6 +4749,14 @@ test(
           [firstBill.retained, firstBill.deducted, firstBill.net],
           ["5.00", "2.25", "42.75"],
         );
+        await checkContractorExpenditure(
+          call,
+          env.WEB_ORIGIN,
+          base,
+          a,
+          c,
+          one.id,
+        );
         assert.equal(
           ledger.evidence.find(
             (row: { order_id: string }) => row.order_id === order.id,
@@ -5353,6 +5366,14 @@ test(
     await runCase(
       "project budget revisions require a current independent authority and retain original approved allowances",
       () => checkProjectBudgets(call, env.WEB_ORIGIN, company, a, b, c, db),
+    );
+    await runCase(
+      "budget variance reconciles approved revisions and recognized charges by cost code and currency",
+      () => checkBudgetVariance(call, company, a, b, c),
+    );
+    await runCase(
+      "recognized expenditure requires independent posting and preserves exact per-currency totals through reversal",
+      () => checkExpenditures(call, env.WEB_ORIGIN, company, a, b, c, db),
     );
     await runCase(
       "completion checks retain evidence and require independent review before closure",

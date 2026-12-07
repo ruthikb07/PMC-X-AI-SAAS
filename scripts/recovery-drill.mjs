@@ -504,6 +504,15 @@ async function snapshot(connection, files) {
       receiptCapacity,
       digests,
       objects: refs.length,
+      recognizedExpenditure: digests.expenditure_events
+        ? (
+            await pool.query(`SELECT project_id,currency,code,
+                 coalesce(sum(amount) FILTER (WHERE status IN ('posted','reversal_requested')),0.00)::text AS amount,
+                 count(*)::integer AS entries, count(*) FILTER (WHERE status='reversed')::integer AS reversed
+               FROM expenditure_register
+               GROUP BY project_id,currency,code ORDER BY project_id,currency,code`)
+          ).rows
+        : [],
       budgetHistory: digests.project_budget_proposals
         ? (
             await pool.query(`SELECT b.project_id,b.revision,b.currency,b.total::text,b.lines,b.actor,
@@ -610,6 +619,7 @@ try {
   assert.deepEqual(after.warrantySources, before.warrantySources);
   assert.deepEqual(after.finalInspections, before.finalInspections);
   assert.deepEqual(after.budgetHistory, before.budgetHistory);
+  assert.deepEqual(after.recognizedExpenditure, before.recognizedExpenditure);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
   assert.deepEqual(after.submittalHistory, before.submittalHistory);
@@ -688,6 +698,9 @@ try {
       warrantySourceRevisions: after.warrantySources.length,
       finalInspectionHistoryRows: after.finalInspections.length,
       budgetProposalHistoryRows: after.budgetHistory.length,
+      recognizedExpenditureGroups: after.recognizedExpenditure.length,
+      expenditureEntries: after.digests.expenditure_entries?.count ?? 0,
+      expenditureDecisions: after.digests.expenditure_events?.count ?? 0,
       candidateFiles: after.digests.document_candidates?.count ?? 0,
       candidateDecisions: after.digests.document_candidate_reviews?.count ?? 0,
       meetings: after.meetingHistory.length,

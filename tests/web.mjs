@@ -15,6 +15,7 @@ import { checkFinalWalkdown } from "./final-inspection-browser.mjs";
 import { checkCertificateBrowser } from "./certificate-browser.mjs";
 import { checkCostClassification } from "./cost-code-browser.mjs";
 import { checkBudgetBrowser } from "./project-budget-browser.mjs";
+import { checkExpenditureBrowser } from "./expenditure-browser.mjs";
 import { checkDocumentApprovalBrowser } from "./document-approval-browser.mjs";
 import { checkDocumentSearch } from "./document-search-browser.mjs";
 import { checkMeeting } from "./meeting-browser.mjs";
@@ -1381,6 +1382,7 @@ try {
     await page
       .getByText(/Supplier confirmed the second reference was a copy/)
       .waitFor();
+    await checkExpenditureBrowser(page, reviewer);
     await button("Calendars").click();
     await page.getByText("Manage calendars", { exact: true }).click();
     await fill("Calendar code", "SITE");

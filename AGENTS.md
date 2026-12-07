@@ -499,3 +499,11 @@ Managers propose allowances against specific cost-code revisions. A different ma
 ### Project budgets and issued order commitments
 
 Managers can reconcile an approved budget with issued contractor and purchase orders in each order currency. Original order references and counterparties identify the sources. An order in a foreign currency remains in its own group, and a draft leaves the budget balance unchanged. Continue with separately recognized expenditure supported by original project documents and independent review. [Evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 073 · Expenditure verification in progress
+
+The expenditure schema, manager API, web register and tests are in the worktree. The local regression passed 88/88. Resume with the updated Firebase worker, two-account browser acceptance, contractor source regression and recovery before marking E07 verified. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 073 · Actual expenditure and budget variance
+
+Independent expenditure posting, reversal and traceable budget variance passed on the office web app and PostgreSQL. Code-specific and unbudgeted costs remain in their original currencies. A separately booted copy recovered the ledger and original evidence. Native commercial and production release gates remain open. Continue with a versioned estimate at completion. [Evidence](docs/TEST_EVIDENCE.md).

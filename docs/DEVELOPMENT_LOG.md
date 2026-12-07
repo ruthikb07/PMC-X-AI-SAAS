@@ -370,3 +370,7 @@ Migration 072 records cost-code allowances, delegated ceilings and independent d
 ### Project commitment reconciliation
 
 The Budgets screen now reads issued purchase and contractor orders in the same database snapshot as the approved budget. The currency rows keep the original order values, including purchase freight and tax. The next commercial task is dated, evidence-backed actual expenditure with independent review and reversal.
+
+### Actual expenditure and budget variance
+
+Migration 073 adds immutable incurred cost entries and review events. The office app can trace a recognized amount to its invoice or contractor bill, code revision and original evidence. The approved budget less posted costs includes pending reversals until an independent manager accepts the correction. Next implement estimates at completion, preserving the reviewed assumptions and source amounts.

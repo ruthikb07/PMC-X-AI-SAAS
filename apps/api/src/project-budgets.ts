@@ -5,6 +5,7 @@ import { audit, identity, projectAccess, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { boqItem } from "./boq-import.ts";
 import { budgetCommitments } from "./budget-commitments.ts";
+import { budgetVariance } from "./budget-variance.ts";
 const currency = z.enum(["INR", "AED", "USD", "GBP", "EUR"]);
 const money = z.string().regex(/^[0-9]{1,24}(\.[0-9]{1,2})?$/);
 const version = z.int().min(0).max(2147483646);
@@ -88,6 +89,7 @@ export class ProjectBudgetsController {
         viewer: user.id,
         owner: access.owner_id === user.id,
         commitments: await budgetCommitments(db, p),
+        variance: await budgetVariance(db, p),
         proposals,
         managers,
         codes,

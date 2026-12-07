@@ -191,6 +191,8 @@ export class TransferController {
         "budget_review_limits",
         "project_budget_proposals",
         "project_budget_reviews",
+        "expenditure_entries",
+        "expenditure_events",
         "safety_observation_events",
         "safety_incident_events",
         "permit_appointments",

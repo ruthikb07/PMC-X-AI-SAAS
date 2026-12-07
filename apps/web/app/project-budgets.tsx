@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
+import { BudgetVariance, type Variance } from "./budget-variance";
 type Cost = { code: string; revision: number; name: string };
 type Line = Cost & { amount: string };
 type Proposal = {
@@ -37,6 +38,7 @@ type Register = {
   managers: { id: string; name: string }[];
   limits: Limit[];
   proposals: Proposal[];
+  variance?: Variance;
   commitments?: {
     currency: string;
     budget_revision: number | null;
@@ -251,6 +253,7 @@ export default function ProjectBudgets({
               </div>
             ))}
           </section>
+          <BudgetVariance project={project} report={data.variance} />
           {!editor &&
             latest?.status !== "submitted" &&
             (data.codes.length || approved ? (

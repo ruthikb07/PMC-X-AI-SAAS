@@ -41,6 +41,8 @@ export async function qualityOperation(
     | "budget_review_limits"
     | "project_budget_proposals"
     | "project_budget_reviews"
+    | "expenditure_entries"
+    | "expenditure_events"
     | "handover_check_events"
     | "handover_checklist_closures"
     | "transmittal_events",

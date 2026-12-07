@@ -153,3 +153,11 @@ A project manager opens **Cost codes** to create a project code and description.
 In **Budgets**, a project manager enters proposed cost-code allowances, checks the total and submits the basis for review. The company owner sets each reviewer’s limit in the budget currency. A different project manager can return a proposal with a reason. Approval requires a current positive limit that covers the complete proposal. A zero limit removes that authority.
 
 The approved budget remains effective while a revision is under review or after it is returned. Each revision shows its cost-code allowances, preparer, reviewer, reason, and change from the earlier approved total. Approval preserves the ceiling used for that decision. Budget approval does not issue a purchase order or release funds.
+
+### Record actual expenditure
+
+In **Expenditure**, select **Record expenditure**. Enter the external reference, date incurred and project cost code. For a matched supplier invoice, select the invoice to use its recorded currency, full amount and original evidence revision. For an accepted contractor bill, select the bill and attach the supporting issued document. For other incurred costs, enter the amount and currency and select an issued document. Explain the basis and submit.
+
+A second project manager opens the entry and selects **Post expenditure** or **Return expenditure**, then records a reason. Posting adds the amount to recognized costs in that currency. To correct a posted entry, select **Reverse posted expenditure** and record the reason. The amount remains recognized until another manager approves the reversal. Refresh the register to see the resulting total and decision history. Recording an incurred cost is separate from certifying or sending a payment.
+
+In **Budgets**, open **Budget variance** to compare the approved allowances with recognized costs by currency and cost code. Expand a cost-code row to inspect the charges and their original supporting documents. A negative amount shows how far recognized costs exceed the allowance. A missing budget or allowance is identified explicitly.

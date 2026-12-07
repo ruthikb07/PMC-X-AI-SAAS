@@ -8,7 +8,7 @@
 | Unified database | 16 | 9 | 0 | 5 | 0 | 2 |
 | Project management | 10 | 2 | 0 | 5 | 0 | 3 |
 | Planning | 10 | 9 | 0 | 1 | 0 | 0 |
-| Commercial | 16 | 6 | 0 | 3 | 0 | 7 |
+| Commercial | 16 | 7 | 0 | 3 | 0 | 6 |
 | Procurement | 9 | 8 | 0 | 1 | 0 | 0 |
 | Inventory | 12 | 12 | 0 | 0 | 0 | 0 |
 | Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
@@ -18,6 +18,6 @@
 | Documents | 12 | 9 | 0 | 3 | 0 | 0 |
 | Workflow engine | 8 | 0 | 0 | 8 | 0 | 0 |
 | Handover | 7 | 5 | 0 | 1 | 0 | 1 |
-| Business intelligence | 10 | 0 | 0 | 7 | 0 | 3 |
+| Business intelligence | 10 | 1 | 0 | 7 | 0 | 2 |
 | Advanced intelligence | 19 | 0 | 0 | 4 | 0 | 15 |
 | Platform and release | 27 | 8 | 0 | 11 | 1 | 7 |

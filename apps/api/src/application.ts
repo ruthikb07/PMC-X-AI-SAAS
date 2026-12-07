@@ -14,6 +14,7 @@ import { WorkflowInboxController } from "./workflow-inbox.ts";
 import { BoqController } from "./boq.ts";
 import { CostCodesController } from "./cost-codes.ts";
 import { ProjectBudgetsController } from "./project-budgets.ts";
+import { ExpendituresController } from "./expenditures.ts";
 import { MeasurementsController } from "./measurements.ts";
 import { ContractorsController, SuppliersController } from "./contractors.ts";
 import { WorkOrdersController } from "./work-orders.ts";
@@ -83,6 +84,7 @@ class InvalidInput implements ExceptionFilter {
     BoqController,
     CostCodesController,
     ProjectBudgetsController,
+    ExpendituresController,
     MeasurementsController,
     ContractorsController,
     SuppliersController,

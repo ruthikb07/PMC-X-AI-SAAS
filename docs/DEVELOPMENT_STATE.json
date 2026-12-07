@@ -1,13 +1,13 @@
 {
   "currentPhase": "4 · Cost and commercial management",
-  "currentTask": "Implement a project expenditure register with dated, pinned evidence and cost codes, optional links to independently reviewed source invoices or contractor bills, independent posting and reversal, duplicate protection, and reconciled totals per currency.",
-  "lastSuccessfulBuild": "Optimized Next build and type checks passed for order commitment reconciliation.",
-  "lastSuccessfulTestExecution": "87/87 tests passed in 101.1 seconds, including exact foreign-currency order handling. Edge verified draft exclusion, issue, original counterparties and overcommitment.",
+  "currentTask": "Implement revisioned project cost forecasts by code and currency. Freeze recognized costs, approved allowances, entered remaining-cost estimates, evidence and assumptions. Require independent review, retain incomplete estimates explicitly, and verify estimate-at-completion arithmetic and historical readback.",
+  "lastSuccessfulBuild": "Optimized Next build, root TypeScript and focused formatting passed for expenditure, revised drawings and budget variance.",
+  "lastSuccessfulTestExecution": "89/89 database, scheduling and outbox tests in 102.3 seconds. Two-account Edge verification and local cold recovery passed for expenditure and budget variance.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–072 applied locally. Fresh migration and replay passed. Cold restoration matched 136 public tables, 1,276 evidence files and four budget proposal history rows.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge. Verified private PDF issue, multi-page navigation, superseded revision downloads and actual page colors after page order changed. Two managers verified a returned document, corrected PDF and approved revision with matching bytes after reload. Three managers verified ordered review and policy revision pinning with exact issued-file readback. The private workflow inbox verified assignee-only delivery, unread filtering, persisted receipt, focused submission navigation and submitter outcome. Edge recovered the approved file and decision from an independent native reviewer. Edge verified oversight notification under the pinned policy and the original reviewers retained sole approval authority. Verified different first-issue and later-revision reviewers and issued-file history through Edge. Verified live company portfolio indicators, cross-project navigation, restricted project exclusion, live revocation and the 390-pixel layout. Edge verified on-baseline, earlier, later and missing-baseline schedule finishes with navigation to the approved schedule. Edge verified both portfolio delivery filters, split schedule dates and the exact receipt with its accepted and rejected quantities. Contractor valuations and independently reversed gross amounts matched the source order and bill in optimized Edge. The two source controls passed the 390-pixel layout check. The material supply brief showed a threshold breach, original PO and split delivery quantities, then cleared after replenishment in Edge. Managers traced matching invoice evidence across two references and inspected the retained review after returning one claim. Project Time Machine reconstructs field report submissions, decisions and replaced quantities at a requested UTC instant. Schedule history reconstructed both approved finishes and the earlier calendar and activity revisions. Asset warranty revisions and historical document readback passed at 390 pixels. Two-account Edge verified as-built submission, acceptance, manifest download, original drawings and receipt. Two-account Edge verified item return, resubmission, closure and original evidence readback. Two-account Edge verified final inspection scheduling, independent review and original photograph readback. Two-account Edge verified historical certificate originals and the issuer withdrawal notice at 390 pixels. Edge verified BOQ cost classification, correction and recovery of original line amounts and labels. Two-account Edge exercised over-limit refusal, approval and return with original budget and variance after reload. Edge verified issued contractor and purchase order totals against the approved budget.",
+  "migrationStatus": "001–073 applied. Cold recovery compared 138 public tables, 1,459 referenced evidence files and one expenditure with three decisions.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge. Verified private PDF issue, multi-page navigation, superseded revision downloads and actual page colors after page order changed. Two managers verified a returned document, corrected PDF and approved revision with matching bytes after reload. Three managers verified ordered review and policy revision pinning with exact issued-file readback. The private workflow inbox verified assignee-only delivery, unread filtering, persisted receipt, focused submission navigation and submitter outcome. Edge recovered the approved file and decision from an independent native reviewer. Edge verified oversight notification under the pinned policy and the original reviewers retained sole approval authority. Verified different first-issue and later-revision reviewers and issued-file history through Edge. Verified live company portfolio indicators, cross-project navigation, restricted project exclusion, live revocation and the 390-pixel layout. Edge verified on-baseline, earlier, later and missing-baseline schedule finishes with navigation to the approved schedule. Edge verified both portfolio delivery filters, split schedule dates and the exact receipt with its accepted and rejected quantities. Contractor valuations and independently reversed gross amounts matched the source order and bill in optimized Edge. The two source controls passed the 390-pixel layout check. The material supply brief showed a threshold breach, original PO and split delivery quantities, then cleared after replenishment in Edge. Managers traced matching invoice evidence across two references and inspected the retained review after returning one claim. Project Time Machine reconstructs field report submissions, decisions and replaced quantities at a requested UTC instant. Schedule history reconstructed both approved finishes and the earlier calendar and activity revisions. Asset warranty revisions and historical document readback passed at 390 pixels. Two-account Edge verified as-built submission, acceptance, manifest download, original drawings and receipt. Two-account Edge verified item return, resubmission, closure and original evidence readback. Two-account Edge verified final inspection scheduling, independent review and original photograph readback. Two-account Edge verified historical certificate originals and the issuer withdrawal notice at 390 pixels. Edge verified BOQ cost classification, correction and recovery of original line amounts and labels. Two-account Edge exercised over-limit refusal, approval and return with original budget and variance after reload. Edge verified issued contractor and purchase order totals against the approved budget. Two managers posted and reversed a matched supplier invoice and verified the resulting cost-code variance and original evidence on reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup. Document search opened current and superseded private image revisions and cleared results after access revocation. Verified two original PDF pages and revised first-page colors on the emulator display. Access revocation blocked the next private page. Android API 36 verified protected candidate PDF page colors, read receipt after force-stop, reasoned approval, office readback and revoked-session cleanup. API 36 verified the private overdue notification, deadline and pending submission. Android API 36 verified search, two warranty revisions, original PDF rendering and revoked sign-in after relaunch. API 36 verified the frozen final checklist, offline camera and force-stop recovery, one submitted inspection, independent review and revoked relaunch. API 36 verified certificate search, historical and withdrawal PDF pixels and revoked access across relaunch.",
   "ios": "Shared certificate code exported to iOS Hermes. Native iPhone/iPad execution requires macOS/Xcode.",
   "coverage": {
@@ -107,7 +107,9 @@
       "N05",
       "E03",
       "E05",
-      "E06"
+      "E06",
+      "E07",
+      "O04"
     ],
     "In progress": [
       "A02",
@@ -292,7 +294,9 @@
     "N02": "docs/TEST_EVIDENCE.md",
     "N05": "docs/TEST_EVIDENCE.md",
     "E03": "docs/TEST_EVIDENCE.md",
-    "E05": "docs/TEST_EVIDENCE.md"
+    "E05": "docs/TEST_EVIDENCE.md",
+    "E07": "docs/TEST_EVIDENCE.md",
+    "O04": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -752,7 +756,12 @@
     },
     {
       "id": "actual-expenditure",
-      "action": "Implement a project expenditure register with dated, pinned evidence and cost codes, optional links to independently reviewed source invoices or contractor bills, independent posting and reversal, duplicate protection, and reconciled totals per currency.",
+      "action": "Verify actual expenditure posting and reversal through two real web accounts and local Firebase, including invoice and contractor bill sources.",
+      "status": "verified"
+    },
+    {
+      "id": "cost-to-complete-forecast",
+      "action": "Implement revisioned project cost forecasts by code and currency. Freeze recognized costs, approved allowances, entered remaining-cost estimates, evidence and assumptions. Require independent review, retain incomplete estimates explicitly, and verify estimate-at-completion arithmetic and historical readback.",
       "status": "actionable"
     }
   ],
@@ -785,6 +794,7 @@
     "E03",
     "E05",
     "E06",
+    "E07",
     "E10",
     "E11",
     "F01",
@@ -845,6 +855,7 @@
     "N03",
     "N04",
     "N05",
+    "O04",
     "Q01",
     "Q02",
     "Q03",
@@ -882,7 +893,6 @@
     "D03",
     "E02",
     "E04",
-    "E07",
     "E08",
     "E09",
     "E12",
@@ -918,7 +928,6 @@
     "O01",
     "O02",
     "O03",
-    "O04",
     "O05",
     "O06",
     "O07",
@@ -969,7 +978,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "d12ccfd85f55ff13a9a117b117be85780d828037"
+    "parentAtRender": "50e6fd5b19d3e5cdc4a678987032d3a6cb6cad1e"
   },
-  "nextExecutableAction": "Implement a project expenditure register with dated, pinned evidence and cost codes, optional links to independently reviewed source invoices or contractor bills, independent posting and reversal, duplicate protection, and reconciled totals per currency."
+  "nextExecutableAction": "Implement revisioned project cost forecasts by code and currency. Freeze recognized costs, approved allowances, entered remaining-cost estimates, evidence and assumptions. Require independent review, retain incomplete estimates explicitly, and verify estimate-at-completion arithmetic and historical readback."
 }

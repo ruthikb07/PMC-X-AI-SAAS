@@ -220,3 +220,7 @@ The approved amount remains visible alongside the returned revision, its propose
 ### Budget and order reconciliation
 
 The manager can expand a currency’s total to see the orders and counterparties that produced it. [Budget and issued orders](web-committed-orders.png).
+
+### Actual costs
+
+The office manager can trace an over-budget code to the recognized expenditure and its supporting document, then reopen a reversed charge and both decisions. [Variance by code](web-budget-variance.png) · [Expenditure history](web-expenditure-review.png).

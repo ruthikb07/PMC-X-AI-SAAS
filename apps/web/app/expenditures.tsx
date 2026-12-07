@@ -1,0 +1,483 @@
+"use client";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Request } from "./rfqs";
+
+type SourceKind = "supplier_invoice" | "contractor_bill";
+type Source = {
+  kind: SourceKind;
+  id: string;
+  reference: string;
+  currency: string;
+  amount: string;
+  document: string | null;
+  documentRevision: number | null;
+};
+const statuses = {
+  submitted: "Submitted",
+  posted: "Posted",
+  returned: "Returned",
+  reversal_requested: "Reversal requested",
+  reversed: "Reversed",
+};
+const decisions = {
+  post: "Post expenditure",
+  return: "Return expenditure",
+  request_reversal: "Request reversal",
+  reverse: "Approve reversal",
+  decline_reversal: "Decline reversal",
+};
+type Event = {
+  action: keyof typeof decisions;
+  reason: string;
+  actor: string;
+  name: string;
+  at: string;
+};
+type Entry = {
+  id: string;
+  reference: string;
+  incurredOn: string;
+  currency: string;
+  amount: string;
+  code: string;
+  codeRevision: number;
+  codeName: string;
+  document: string;
+  documentRevision: number;
+  documentName: string;
+  sourceKind: SourceKind | null;
+  sourceId: string | null;
+  sourceReference: string | null;
+  sourceEligible: boolean;
+  basis: string;
+  actor: string;
+  preparer: string;
+  status: keyof typeof statuses;
+  events: Event[];
+};
+type Register = {
+  viewer: string;
+  codes: { code: string; revision: number; name: string }[];
+  documents: { id: string; revision: number; name: string }[];
+  entries: Entry[];
+  sources: Source[];
+  totals: { currency: string; amount: string }[];
+};
+const sourceNames = {
+  supplier_invoice: "Supplier invoice",
+  contractor_bill: "Contractor bill",
+};
+const docKey = (id: string, revision: number) => id + "/" + revision;
+const sourceKey = (s: Source) => s.kind + "/" + s.id;
+
+export default function Expenditures({
+  project,
+  request,
+}: {
+  project: string;
+  request: Request;
+}) {
+  const base = "/v1/projects/" + project,
+    url = base + "/expenditures";
+  const [data, setData] = useState<Register | null>(null);
+  const [editing, setEditing] = useState(false),
+    [selectedSource, setSource] = useState("");
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const retry = useRef<{ key: string; operation: string } | null>(null);
+  const working = useRef(false);
+  useEffect(() => {
+    let live = true;
+    request<Register>(url)
+      .then((value) => {
+        if (live) setData(value);
+      })
+      .catch((e) => {
+        if (live) setError(e.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [url, request]);
+
+  async function perform(
+    path?: string,
+    payload?: Record<string, unknown>,
+    message = "",
+  ) {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      if (path && payload) {
+        const key = JSON.stringify([path, payload]);
+        if (retry.current?.key !== key)
+          retry.current = { key, operation: crypto.randomUUID() };
+        await request(path, { ...payload, operation: retry.current.operation });
+        retry.current = null;
+        setNotice(message);
+      }
+      setEditing(false);
+      setSource("");
+      setData(await request<Register>(url));
+    } catch (e) {
+      if ([401, 403, 404].includes((e as { status?: number }).status ?? 0)) {
+        setData(null);
+        setEditing(false);
+        setSource("");
+      }
+      setError((e as Error).message);
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  }
+  const source = data?.sources.find((s) => sourceKey(s) === selectedSource);
+  const pinned =
+    source?.kind === "supplier_invoice" &&
+    source.document &&
+    source.documentRevision
+      ? { id: source.document, revision: source.documentRevision }
+      : null;
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!data) return;
+    const f = new FormData(e.currentTarget);
+    const code = data.codes.find((c) => c.code === f.get("code"));
+    const doc =
+      pinned ??
+      data.documents.find(
+        (d) => docKey(d.id, d.revision) === f.get("document"),
+      );
+    if (!code || !doc) return;
+    void perform(
+      url,
+      {
+        reference: f.get("reference"),
+        incurredOn: f.get("incurredOn"),
+        code: code.code,
+        codeRevision: code.revision,
+        document: doc.id,
+        documentRevision: doc.revision,
+        currency: source?.currency ?? f.get("currency"),
+        amount: source?.amount ?? f.get("amount"),
+        sourceKind: source?.kind ?? null,
+        sourceId: source?.id ?? null,
+        basis: f.get("basis"),
+      },
+      "Expenditure submitted for independent review.",
+    );
+  }
+  function decide(e: FormEvent<HTMLFormElement>, entry: Entry) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    void perform(
+      url + "/" + entry.id + "/events",
+      {
+        action: f.get("action"),
+        reason: f.get("reason"),
+        expectedVersion: entry.events.length,
+      },
+      "Expenditure decision recorded.",
+    );
+  }
+  return (
+    <section className="panel" aria-label="Actual expenditure">
+      <h2>Actual expenditure</h2>
+      <button disabled={busy} onClick={() => void perform()}>
+        Refresh expenditure
+      </button>
+      {notice && <p role="status">{notice}</p>}
+      {error && <p role="alert">{error}</p>}
+      {!data && !error && <p role="status">Loading expenditure…</p>}
+      {data && (
+        <>
+          <h3>Recognized costs</h3>
+          {data.totals.length === 0 && <p>No posted expenditure.</p>}
+          {data.totals.map((t) => (
+            <p key={t.currency}>
+              Recognized expenditure · {t.currency} {t.amount}
+            </p>
+          ))}
+          {!data.codes.length ? (
+            <p>Create an active cost code to record expenditure.</p>
+          ) : !data.documents.length &&
+            !data.sources.some(
+              (s) => s.kind === "supplier_invoice" && s.document,
+            ) ? (
+            <p>Issue a supporting document before recording expenditure.</p>
+          ) : (
+            !editing && (
+              <button onClick={() => setEditing(true)} disabled={busy}>
+                Record expenditure
+              </button>
+            )
+          )}
+          {editing && (
+            <form onSubmit={submit}>
+              <fieldset disabled={busy}>
+                <legend>Record expenditure</legend>
+                <label>
+                  Expenditure reference
+                  <input name="reference" required />
+                </label>
+                <label>
+                  Date incurred
+                  <input type="date" name="incurredOn" required />
+                </label>
+                <label>
+                  Cost code
+                  <select
+                    aria-label="Cost code"
+                    name="code"
+                    defaultValue=""
+                    required
+                  >
+                    <option value="" disabled>
+                      Select a cost code
+                    </option>
+                    {data.codes.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} · {c.name} · R{c.revision}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Commercial source
+                  <select
+                    aria-label="Commercial source"
+                    value={selectedSource}
+                    onChange={(e) => setSource(e.target.value)}
+                  >
+                    <option value="">Direct expenditure</option>
+                    {data.sources.map((s) => (
+                      <option key={sourceKey(s)} value={sourceKey(s)}>
+                        {sourceNames[s.kind]} · {s.reference} · {s.currency}{" "}
+                        {s.amount}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {source ? (
+                  <>
+                    <label>
+                      Currency
+                      <input value={source.currency} readOnly />
+                    </label>
+                    <label>
+                      Amount
+                      <input value={source.amount} readOnly />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <label>
+                      Currency
+                      <select
+                        aria-label="Currency"
+                        name="currency"
+                        defaultValue="INR"
+                      >
+                        {["INR", "AED", "USD", "GBP", "EUR"].map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Amount
+                      <input
+                        name="amount"
+                        inputMode="decimal"
+                        pattern="[0-9]+([.][0-9]{1,2})?"
+                        required
+                      />
+                    </label>
+                  </>
+                )}
+                {pinned ? (
+                  <p>
+                    <a
+                      href={
+                        base +
+                        "/documents/" +
+                        docKey(pinned.id, pinned.revision)
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Original supplier invoice · Revision {pinned.revision}
+                    </a>
+                  </p>
+                ) : (
+                  <label>
+                    Supporting document
+                    <select
+                      aria-label="Supporting document"
+                      name="document"
+                      defaultValue=""
+                      required
+                    >
+                      <option value="" disabled>
+                        Select issued evidence
+                      </option>
+                      {data.documents.map((d) => (
+                        <option
+                          key={docKey(d.id, d.revision)}
+                          value={docKey(d.id, d.revision)}
+                        >
+                          {d.name} · Revision {d.revision}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  Expenditure basis
+                  <textarea name="basis" required />
+                </label>
+                <button>Submit expenditure</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSource("");
+                    setEditing(false);
+                  }}
+                >
+                  Cancel
+                </button>
+              </fieldset>
+            </form>
+          )}
+          <h3>Expenditure history</h3>
+          {!data.entries.length && <p>No expenditure entries.</p>}
+          {data.entries.map((entry) => {
+            const pending = entry.status === "reversal_requested";
+            const requestEvent = [...entry.events]
+              .reverse()
+              .find((ev) => ev.action === "request_reversal");
+            const canReview =
+              (entry.status === "submitted" && entry.actor !== data.viewer) ||
+              (pending && requestEvent && requestEvent.actor !== data.viewer);
+            return (
+              <article key={entry.id} aria-label={entry.reference}>
+                <h3>
+                  {entry.reference} · {statuses[entry.status]}
+                </h3>
+                <p>
+                  {entry.currency} {entry.amount} · {entry.incurredOn} ·{" "}
+                  {entry.preparer}
+                </p>
+                <p>
+                  {entry.code} · {entry.codeName} · R{entry.codeRevision}
+                </p>
+                <p>{entry.basis}</p>
+                {entry.sourceKind && (
+                  <p>
+                    {sourceNames[entry.sourceKind]} · {entry.sourceReference}
+                  </p>
+                )}
+                {entry.sourceKind && !entry.sourceEligible && (
+                  <p role="status">
+                    Review the linked commercial record. Its eligibility has
+                    changed since submission.
+                  </p>
+                )}
+                <p>
+                  <a
+                    href={
+                      base +
+                      "/documents/" +
+                      docKey(entry.document, entry.documentRevision)
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {entry.documentName} · Revision {entry.documentRevision}
+                  </a>
+                </p>
+                {entry.events.length > 0 && (
+                  <ol>
+                    {entry.events.map((ev, i) => (
+                      <li key={i}>
+                        {decisions[ev.action]} · {ev.name} ·{" "}
+                        <time dateTime={ev.at}>
+                          {new Date(ev.at).toLocaleString()}
+                        </time>{" "}
+                        · {ev.reason}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {canReview && (
+                  <form onSubmit={(e) => decide(e, entry)}>
+                    <fieldset disabled={busy}>
+                      <legend>Review {entry.reference}</legend>
+                      <label>
+                        Decision
+                        <select
+                          aria-label="Decision"
+                          defaultValue=""
+                          name="action"
+                          required
+                        >
+                          <option value="" disabled>
+                            Select a decision
+                          </option>
+                          {(pending
+                            ? (["reverse", "decline_reversal"] as const)
+                            : (["post", "return"] as const)
+                          ).map((a) => (
+                            <option
+                              key={a}
+                              value={a}
+                              disabled={
+                                a === "post" &&
+                                !!entry.sourceKind &&
+                                !entry.sourceEligible
+                              }
+                            >
+                              {decisions[a]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Decision reason
+                        <textarea name="reason" required />
+                      </label>
+                      <button>Record decision</button>
+                    </fieldset>
+                  </form>
+                )}
+                {entry.status === "posted" && (
+                  <details>
+                    <summary>Reverse posted expenditure</summary>
+                    <form onSubmit={(e) => decide(e, entry)}>
+                      <fieldset disabled={busy}>
+                        <legend>Reverse {entry.reference}</legend>
+                        <input
+                          name="action"
+                          type="hidden"
+                          value="request_reversal"
+                        />
+                        <label>
+                          Reversal reason
+                          <textarea name="reason" required />
+                        </label>
+                        <button>Request reversal</button>
+                      </fieldset>
+                    </form>
+                  </details>
+                )}
+              </article>
+            );
+          })}
+        </>
+      )}
+    </section>
+  );
+}
