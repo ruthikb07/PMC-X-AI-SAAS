@@ -188,3 +188,7 @@ The manager returned to the first approved finish and expanded four frozen activ
 ### Asset warranties at handover
 
 An engineer views two revisions of the pump warranty, including the initially unspecified end date and the issuer’s later amendment. [Warranty register at phone width](web-handover-warranty.png).
+
+### Native warranty lookup
+
+The Android engineer searched for the pump and reopened its original coverage after an amendment. [Android warranty history](android-warranty-register.png).

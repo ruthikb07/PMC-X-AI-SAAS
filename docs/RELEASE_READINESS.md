@@ -198,3 +198,7 @@ Local API and web acceptance covers the approved schedule and its frozen activit
 ### Asset warranties at handover
 
 The local API and office browser passed warranty creation, revision and historical document retrieval. The cold restore recovered the linked documents. Date status reflects the dates recorded by the project manager. Contractual interpretation remains with the responsible people.
+
+### Native warranty lookup
+
+Read access to handover warranty history and original documents passed on the Android API 36 emulator. Native iOS verification and physical Android release acceptance remain open.

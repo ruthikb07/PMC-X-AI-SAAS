@@ -119,3 +119,7 @@ With the local services running, use `./scripts/start-android.ps1 -RefreshMetro`
 ### Overdue review notifications
 
 With the local worker and Metro running, `python tests/android_overdue_review.py` verifies the escalation recipient's API 36 inbox, elapsed deadline and restricted pending submission. [Device evidence](design/android-overdue-review.png).
+
+### Native warranty lookup
+
+From **Documents**, open **Open handover warranties**. Search for the asset or issuer and choose a warranty. Switch to a recorded revision to read its original coverage and open the pinned document. This screen needs a connection to validate current project access. Run `python tests/android_warranties.py` on the dedicated API 36 AVD after starting Metro.

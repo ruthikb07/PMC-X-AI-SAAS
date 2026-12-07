@@ -338,3 +338,7 @@ Added historical schedule submissions, independent decisions, and frozen activit
 ### Asset warranties at handover
 
 Added manager-maintained asset warranties, field read access, inclusive coverage dates, immutable revisions and project-team evidence links. Added a visible document issue receipt when a search filter hides the new document.
+
+### Native warranty lookup
+
+Added an online warranty lookup under Documents on the shared mobile application. Engineers can search by asset, issuer, code or location, read prior terms and open the pinned PDF or drawing. Backgrounding the screen clears its protected results.

@@ -701,3 +701,9 @@ The full command `node --env-file=.env --import tsx --test tests/workflow.test.t
 `node tests/web.mjs` passed against local Functions. A field engineer recovered original terms, a subsequently recorded expiry and the original source bytes after reload at 390 pixels. The first run exposed missing receipt feedback while a previous drawing search remained active. The final run checked the issue receipt under that filter. [Field readback](design/web-handover-warranty.png).
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 123 tables, 1,045 referenced files and both warranty source revisions on a separately started restore. After restarting local Firebase, `node --import tsx --test tests/firebase.test.ts` passed 2/2, including private file access and retry after an interrupted response.
+
+### Native warranty lookup
+
+`./scripts/start-android.ps1 -RefreshMetro` installed and opened the local development APK on the dedicated API 36 emulator. `python tests/android_warranties.py` passed. The engineer found the pump by asset name, read its two coverage revisions, opened the superseded original guarantee and matched the page color on the emulator display. Revocation and force-stop/relaunch returned the user to sign-in. [Android warranty history](design/android-warranty-register.png).
+
+Mobile TypeScript and repository Prettier passed. Offline Expo export with `--platform android --platform ios --max-workers 1` produced Hermes bundles with 804 Android modules and 806 iOS modules. Native iPhone and iPad runtime checks remain pending.
