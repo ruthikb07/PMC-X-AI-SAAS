@@ -1,8 +1,16 @@
 import { fromByteArray } from "base64-js";
 import { origin, type Session } from "./api";
 export async function originalPhoto(path: string, session: Session) {
-  const res = await fetch(origin + path, {
-    headers: { Authorization: "Bearer " + session.token },
+  return privateImage(origin + path, session.token);
+}
+export async function privateImage(
+  url: string,
+  token: string,
+  signal?: AbortSignal,
+) {
+  const res = await fetch(url, {
+    signal,
+    headers: { Authorization: "Bearer " + token },
     credentials: "omit",
     cache: "no-store",
   });

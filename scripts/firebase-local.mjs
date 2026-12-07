@@ -7,6 +7,7 @@ const java = join(root, ".local", "toolchains", "jdk-21");
 const env = {
   ...process.env,
   GCLOUD_PROJECT: project,
+  COS_PDF_RUNTIME: resolve(".local/pdf-renderer"),
   COS_FIREBASE_BUCKET: project + ".appspot.com",
   EVIDENCE_DIR: resolve(".local/evidence"),
   FIREBASE_EMULATORS_PATH: resolve(".local/toolchains/firebase-emulators"),

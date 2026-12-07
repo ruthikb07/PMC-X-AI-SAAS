@@ -7,6 +7,7 @@ export interface DocumentSearchPage {
     audience: "project" | "procurement";
     current_revision: number;
     media_type: string;
+    page_count: number | null;
   })[];
   next: string | null;
   asOf: string;

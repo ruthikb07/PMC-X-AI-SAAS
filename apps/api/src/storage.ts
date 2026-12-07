@@ -91,19 +91,19 @@ export async function saveDrawing(project: string, encoded: string) {
         fail(new BadRequestException("Image could not be decoded."));
       });
     });
-    return await writeImage(project, bytes, format);
+    return await writeDocumentBytes(project, bytes, format);
   } finally {
     validating--;
   }
 }
-async function writeImage(
+export async function writeDocumentBytes(
   project: string,
   clean: Buffer,
-  format: "jpeg" | "png",
+  format: "jpeg" | "png" | "pdf",
 ) {
-  const type = "image/" + format;
+  const type = format === "pdf" ? "application/pdf" : "image/" + format;
   const hash = createHash("sha256").update(clean).digest("hex");
-  const key = project + "/" + hash + (format === "jpeg" ? ".jpg" : ".png");
+  const key = project + "/" + hash + "." + (format === "jpeg" ? "jpg" : format);
   if (firebaseBucket) {
     const storedKey = "firebase/" + key;
     const file = storageBucket().file(storedKey);
@@ -162,14 +162,19 @@ export async function readPhoto(key: string) {
       const hash = createHash("sha256").update(data).digest("hex");
       if (
         !key.endsWith("/" + hash + ".jpg") &&
-        !key.endsWith("/" + hash + ".png")
+        !key.endsWith("/" + hash + ".png") &&
+        !key.endsWith("/" + hash + ".pdf")
       )
         throw Error("Evidence checksum mismatch.");
       await retryEvidenceTransport(() =>
         file.save(data, {
           resumable: false,
           metadata: {
-            contentType: key.endsWith(".png") ? "image/png" : "image/jpeg",
+            contentType: key.endsWith(".pdf")
+              ? "application/pdf"
+              : key.endsWith(".png")
+                ? "image/png"
+                : "image/jpeg",
             cacheControl: "private, no-store",
             metadata: { sha256: hash },
           },

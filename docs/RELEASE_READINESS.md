@@ -134,3 +134,7 @@ Issued meeting minutes and action follow-up passed the local web, API and recove
 ### Document search
 
 Metadata search and authenticated raster revision viewing passed on Edge and the Android API 36 emulator. The iOS Hermes export passed. Native iOS and signed physical-device acceptance remain open. Full-text extraction, OCR and PDF support remain separate work.
+
+### Private PDF viewing
+
+Local Edge and Android acceptance passed for private multi-page PDF revision viewing. Commercial release still requires least-privilege OS isolation of the renderer, representative high-detail and scanned sheet fidelity checks, concurrency/load tests and native iPhone/iPad acceptance. Current local limits are 4.5 MB, 500 pages and a 2,048-pixel preview edge. The original bytes remain available through authorized download. [Renderer decision](decisions/004-private-pdf-pages.md).

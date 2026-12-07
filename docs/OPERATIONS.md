@@ -39,3 +39,7 @@ For migration 011 onward the drill compares effective contractor work-order valu
 The Functions build generates its discovery manifest from the bundled SDK exports inside the ignored local output directory. Confirm readiness through the application health endpoint at `http://127.0.0.1:3210/v1/health`. A running emulator hub alone does not establish database or function availability.
 
 The migration 018 cold restore matched all 46 public tables and 54 referenced evidence files. For all five supplier offer revisions the drill independently recalculated the total and matched the pinned evidence digest on the restored database. Run `node --env-file=.env scripts/recovery-drill.mjs` with the local API writers stopped.
+
+### PDF processing
+
+Install the PDF worker during host provisioning with `node scripts/setup-pdf.mjs` and JDK 21. A host can also install from a directory of the five pinned JARs. Preserve the private original PDF together with the database revision and evidence backup. Page previews are regenerated from that original. For a deployment, provision the worker under a restricted OS identity with job and resource isolation, then verify its page and original endpoints under the deployment's actual grants. [Renderer setup and local limits](decisions/004-private-pdf-pages.md)

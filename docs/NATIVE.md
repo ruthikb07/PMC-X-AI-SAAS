@@ -107,3 +107,7 @@ The field register shows the time of the last server check. It refreshes when th
 ### Field document search
 
 With local Functions, the web service and the dedicated API 36 emulator running, execute `python tests/android_document_search.py`. The test creates its own project and two accounts, issues two raster revisions and an office-only procurement document, opens both drawing revisions in the field app, then revokes the test engineer's access. The field image must finish decoding. After the next search the document results must clear. The image shown in the acceptance capture is a generated PNG fixture.
+
+### Private PDF page viewing
+
+After setting up the PDF worker, run `./scripts/start-android.ps1 -RefreshMetro` and `python tests/android_pdf_pages.py`. The native verification creates two document revisions with different page orders, checks the displayed pixels, and confirms that a revoked member cannot request the next page. The web and mobile apps obtain the same page rendition through the authenticated API. iOS has a successful bundle export and still needs native runtime acceptance.

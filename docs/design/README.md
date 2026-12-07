@@ -140,3 +140,5 @@ The [submittal package history](web-submittal-review.png) shows why the reviewer
 [Issued meeting minutes](web-meeting-minutes.png) includes the field engineer's original assignment and the dated completion, reopening and reassignment history.
 
 [Web drawing search](web-document-search.png) and [Android field search](android-document-search.png) show the superseded drawing selection using private test fixtures.
+
+[Office PDF viewer](web-pdf-pages.png) and [Android PDF viewer](android-pdf-pages.png) show the original second page of a superseded two-sheet QA drawing. The later revision opens on the delivery bays sheet.

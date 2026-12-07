@@ -1,3 +1,4 @@
+import { checkPdf } from "./pdf-documents.ts";
 import { checkDocumentSearch } from "./document-search.ts";
 import { checkMeetings } from "./meetings.ts";
 import { checkTransmittals } from "./transmittals.ts";
@@ -64,7 +65,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "58",
+          "59",
         );
       },
     );
@@ -4905,6 +4906,10 @@ test(
         );
         await call(base + "/members/" + c.id + "/revoke", a.token, {});
       },
+    );
+    await t.test(
+      "private PDF revisions retain original bytes and render the requested page under current grants",
+      () => checkPdf(call, env.WEB_ORIGIN, company, a, b, c),
     );
     await t.test(
       "document search preserves pagination, scoped results, current status and historical bytes",

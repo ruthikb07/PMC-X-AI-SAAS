@@ -274,3 +274,7 @@ Migration 058 freezes the meeting, attendee names and decisions on issue. New ev
 ### Document search
 
 The existing API still serves the original drawing list for older callers. Web and native search now use an authorized keyset-paginated revision endpoint. The shared client discards out-of-order responses and clears results after access loss. A historical search result opens the precise revision and reports its current standing.
+
+### Private PDF viewing on web and Android
+
+Migration 059 introduced PDF page counts on document revisions. The original and the page endpoint share live project authorization. The original is delivered as a download. Clients request one page at a time and use the issued revision throughout. The Android viewer loads protected image bytes into memory. A delayed retry now succeeds even after a later revision is issued when its content matches the original request.

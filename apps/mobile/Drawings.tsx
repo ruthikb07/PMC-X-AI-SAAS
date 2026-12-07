@@ -1,12 +1,6 @@
+import DocumentPreview from "./DocumentPreview";
 import React, { useState } from "react";
-import {
-  Image,
-  Text,
-  View,
-  Pressable,
-  TextInput,
-  StyleSheet,
-} from "react-native";
+import { Text, View, Pressable, TextInput, StyleSheet } from "react-native";
 import {
   useDocumentSearch,
   initialDocumentFilters,
@@ -28,11 +22,9 @@ export default function Drawings({
   const [filters, setFilters] = useState<DocumentFilters>(
       initialDocumentFilters,
     ),
-    [opened, setOpened] = useState(""),
-    [imageState, setImageState] = useState("");
+    [opened, setOpened] = useState("");
   function choose(next: DocumentFilters) {
     setOpened("");
-    setImageState("");
     setFilters(next);
     void search.search(next);
   }
@@ -112,7 +104,6 @@ export default function Drawings({
                 " · " +
                 (r.current_revision === r.revision ? "Current" : "Superseded"),
               () => {
-                setImageState("");
                 setOpened(opened === path ? "" : path);
               },
             )}
@@ -121,22 +112,14 @@ export default function Drawings({
               {r.audience === "procurement" ? "Procurement" : "Project"}
             </Text>
             {opened === path && (
-              <>
-                <Image
-                  accessible
-                  accessibilityLabel={r.name}
-                  resizeMode="contain"
-                  style={{ height: 320 }}
-                  source={{
-                    uri: path,
-                    headers: { Authorization: "Bearer " + token },
-                    cache: "reload",
-                  }}
-                  onLoad={() => setImageState("Opened revision " + r.revision)}
-                  onError={() => setImageState("Unable to open this revision.")}
-                />
-                <Text style={s.label}>{imageState || "Opening revision…"}</Text>
-              </>
+              <DocumentPreview
+                key={path}
+                path={path}
+                token={token}
+                name={r.name}
+                revision={r.revision}
+                pages={r.page_count}
+              />
             )}
           </View>
         );

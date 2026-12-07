@@ -263,7 +263,7 @@ export class TransferController {
       ).rows;
       out.document_revisions = (
         await db.query(
-          "SELECT document_id,revision,digest,actor,issued_at,media_type FROM document_revisions WHERE project_id=$1 ORDER BY document_id,revision",
+          "SELECT document_id,revision,digest,actor,issued_at,media_type,page_count FROM document_revisions WHERE project_id=$1 ORDER BY document_id,revision",
           [p],
         )
       ).rows;

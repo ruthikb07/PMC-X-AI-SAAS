@@ -94,6 +94,9 @@ const nativeCrypto = {
   ],
 };
 components.push({ ...nativeCrypto, "bom-ref": nativeCrypto.purl });
+components.push(
+  ...JSON.parse(fs.readFileSync("tools/pdf-renderer/components.json", "utf8")),
+);
 fs.mkdirSync("docs/licenses", { recursive: true });
 fs.writeFileSync(
   "docs/licenses/sbom.cdx.json",

@@ -8,6 +8,7 @@ The current local backend is Firebase Functions with Cloud Storage for Firebase,
 
 ```powershell
 pnpm install --frozen-lockfile --ignore-scripts
+node scripts/setup-pdf.mjs
 pnpm local
 ```
 
@@ -120,3 +121,7 @@ Managers use **Meetings** to issue the meeting reference, date, attendees, discu
 ## Find a drawing revision
 
 Open **Drawings** on the web or **Documents** in the field app. Search by part of the drawing name, issuer name, or its complete SHA-256 digest. Select current or superseded revisions to narrow the results. Managers can also select procurement files. Opening a result retrieves that exact revision from private storage.
+
+## Private PDF sheets
+
+In **Drawings**, a project manager can issue an unencrypted PDF up to 4.5 MB and 500 pages. Use the existing name to issue a revised PDF. Select **View PDF** to navigate pages or **Download original PDF** to retrieve the issued bytes. Field teams use **Documents**, choose a revision and move between pages. Current and historical revisions keep their own page order. [Renderer setup](docs/decisions/004-private-pdf-pages.md)

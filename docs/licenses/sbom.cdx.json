@@ -20010,6 +20010,101 @@
         }
       ],
       "bom-ref": "pkg:maven/io.github.ronickg/openssl@3.3.2-1?type=aar"
+    },
+    {
+      "type": "library",
+      "group": "org.apache.pdfbox",
+      "name": "pdfbox",
+      "version": "3.0.8",
+      "purl": "pkg:maven/org.apache.pdfbox/pdfbox@3.0.8",
+      "bom-ref": "pkg:maven/org.apache.pdfbox/pdfbox@3.0.8",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bd59e4918285dbed5d5a5e922368b139b2d3eed3e7b1102e726bbc69041328c82175826b92f341885f17f22c7af8438f4c5e676f25b90a8c062d42b1d7e5a57c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.pdfbox",
+      "name": "pdfbox-io",
+      "version": "3.0.8",
+      "purl": "pkg:maven/org.apache.pdfbox/pdfbox-io@3.0.8",
+      "bom-ref": "pkg:maven/org.apache.pdfbox/pdfbox-io@3.0.8",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "659c72ecfa9743df09321ef594cb0e948cabff17d7aed01583f78ec344e2126e6c75506abc43bc36369c0692bf09ea9e81b956ea9a3e28af29dd5c86bae9ff7b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.pdfbox",
+      "name": "fontbox",
+      "version": "3.0.8",
+      "purl": "pkg:maven/org.apache.pdfbox/fontbox@3.0.8",
+      "bom-ref": "pkg:maven/org.apache.pdfbox/fontbox@3.0.8",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "fdc1a5bcb016280c561e20684db77cba126660872f6ad03440596b8817ed97452e80237e0c3e41f8914711dac96abb8da8d1f37014eef7a7433fff85aff953b7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.pdfbox",
+      "name": "jbig2-imageio",
+      "version": "3.0.5",
+      "purl": "pkg:maven/org.apache.pdfbox/jbig2-imageio@3.0.5",
+      "bom-ref": "pkg:maven/org.apache.pdfbox/jbig2-imageio@3.0.5",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c527df3dbe7069314c683f5ede8b01af21932bb5c7f413c13b4f5b60162e48ab779f074c636598705b52546387ad19414f81541fadabfcaeed13ce7eb3d23e8b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "commons-logging",
+      "name": "commons-logging",
+      "version": "1.4.0",
+      "purl": "pkg:maven/commons-logging/commons-logging@1.4.0",
+      "bom-ref": "pkg:maven/commons-logging/commons-logging@1.4.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5c333d925f81fdd09a80176ff15cd38381eb12e9ec2dac75f113d66006002175b33cdd9a0668100c5c6a49ae81f9f576909b89219a345a0075ed4683a997570a"
+        }
+      ]
     }
   ]
 }

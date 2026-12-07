@@ -58,7 +58,7 @@ export async function searchDocuments(
   ).rows[0].cutoff;
   const rows = (
     await db.query(
-      `SELECT d.id,d.name,d.audience,r.revision,r.digest,r.media_type,r.issued_at,u.name issuer,latest.revision current_revision
+      `SELECT d.id,d.name,d.audience,r.revision,r.digest,r.media_type,r.page_count,r.issued_at,u.name issuer,latest.revision current_revision
  FROM documents d
  JOIN LATERAL (SELECT revision FROM document_revisions WHERE document_id=d.id ORDER BY revision DESC LIMIT 1) latest ON true
  JOIN LATERAL (SELECT revision FROM document_revisions WHERE document_id=d.id AND issued_at<=$2 ORDER BY revision DESC LIMIT 1) at_search ON true

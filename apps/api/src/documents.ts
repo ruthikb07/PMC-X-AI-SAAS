@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -11,32 +12,45 @@ import {
   ConflictException,
   NotFoundException,
 } from "@nestjs/common";
+import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
-import { saveDrawing, readPhoto } from "./storage.ts";
+import { pdfWorker } from "./pdf-worker.ts";
+import { saveDrawing, readPhoto, writeDocumentBytes } from "./storage.ts";
 import { id } from "../../../packages/contracts/input.ts";
 import { searchDocuments } from "./document-search.ts";
-const issue = z.strictObject({
+const revisionNumber = z.coerce.number().int().positive().max(2147483647);
+const common = {
   name: z.string().trim().min(1).max(140),
   audience: z.enum(["project", "procurement"]).default("project"),
   expectedRevision: z.number().int().nonnegative(),
-  image: z
-    .string()
-    .min(12)
-    .max(6000000)
-    .regex(/^[A-Za-z0-9+/]+={0,2}$/),
-});
+};
+const encoded = z
+  .string()
+  .min(12)
+  .max(6000000)
+  .regex(/^[A-Za-z0-9+/]+={0,2}$/);
+const issue = z.union([
+  z.strictObject({ ...common, image: encoded }),
+  z.strictObject({ ...common, pdf: encoded }),
+]);
 @Controller("v1/projects/:p/documents")
 export class DocumentsController {
-  @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {
+  @Get() async list(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Query("includePdf") raw?: string,
+  ) {
+    const includePdf =
+      z.enum(["true", "false"]).optional().parse(raw) === "true";
     const u = await identity(req);
     return transaction(async (db) => {
       await projectAccess(db, p, u.id);
       return (
         await db.query(
-          "SELECT d.id,d.name,r.revision,r.digest,r.issued_at FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' ORDER BY d.name,r.revision DESC",
-          [p],
+          "SELECT d.id,d.name,r.revision,r.digest,r.issued_at,r.media_type,r.page_count FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' AND ($2 OR r.media_type<>'application/pdf') ORDER BY d.name,r.revision DESC",
+          [p, includePdf],
         )
       ).rows;
     });
@@ -74,21 +88,45 @@ export class DocumentsController {
       ).rows[0];
       const latest = (
         await db.query(
-          "SELECT revision,digest FROM document_revisions WHERE document_id=$1 ORDER BY revision DESC LIMIT 1",
+          "SELECT revision,digest,media_type FROM document_revisions WHERE document_id=$1 ORDER BY revision DESC LIMIT 1",
           [d.id],
         )
       ).rows[0];
       const revision = v.expectedRevision + 1;
-      const file = await saveDrawing(p, v.image);
-      if (latest?.revision === revision && latest.digest === file.hash)
-        return { id: d.id, revision };
-      if ((latest?.revision ?? 0) !== v.expectedRevision)
+      if ((latest?.revision ?? 0) !== v.expectedRevision) {
+        const prior = (
+          await db.query(
+            "SELECT digest,media_type FROM document_revisions WHERE document_id=$1 AND revision=$2",
+            [d.id, revision],
+          )
+        ).rows[0];
+        const bytes = Buffer.from("pdf" in v ? v.pdf : v.image, "base64");
+        if (
+          prior &&
+          (prior.media_type === "application/pdf") === "pdf" in v &&
+          prior.digest === createHash("sha256").update(bytes).digest("hex")
+        )
+          return { id: d.id, revision };
         throw new ConflictException(
           "Drawing has a newer issued revision. Refresh before issuing.",
         );
+      }
+      if (latest && (latest.media_type === "application/pdf") !== "pdf" in v)
+        throw new ConflictException(
+          "Use a new document name when changing between a PDF and a raster drawing.",
+        );
+      let file,
+        pages: number | null = null;
+      if ("pdf" in v) {
+        const bytes = Buffer.from(v.pdf, "base64");
+        pages = Number((await pdfWorker(bytes)).toString("ascii"));
+        if (!Number.isInteger(pages) || pages < 1 || pages > 500)
+          throw new BadRequestException("Invalid PDF page count.");
+        file = await writeDocumentBytes(p, bytes, "pdf");
+      } else file = await saveDrawing(p, v.image);
       await db.query(
-        "INSERT INTO document_revisions(project_id,document_id,revision,digest,object_key,media_type,actor) VALUES($1,$2,$3,$4,$5,$6,$7)",
-        [p, d.id, revision, file.hash, file.key, file.type, u.id],
+        "INSERT INTO document_revisions(project_id,document_id,revision,digest,object_key,media_type,actor,page_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
+        [p, d.id, revision, file.hash, file.key, file.type, u.id, pages],
       );
       await audit(
         db,
@@ -102,35 +140,59 @@ export class DocumentsController {
       return { id: d.id, revision };
     });
   }
-  @Get(":d/:r")
-  @Header("Cache-Control", "private, no-store")
-  async download(
-    @Req() req: IncomingMessage,
-    @Param("p") p: string,
-    @Param("d") d: string,
-    @Param("r") r: string,
+  private async authorizedRevision(
+    req: IncomingMessage,
+    p: string,
+    d: string,
+    r: string,
   ) {
     const u = await identity(req);
     id.parse(d);
-    const revision = z.coerce
-      .number()
-      .int()
-      .positive()
-      .max(2147483647)
-      .parse(r);
-    const file = await transaction(async (db) => {
+    const revision = revisionNumber.parse(r);
+    return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id);
       const row = (
         await db.query(
-          "SELECT object_key,media_type FROM document_revisions r JOIN documents d ON d.id=r.document_id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND (d.audience='project' OR $4)",
+          "SELECT r.object_key,r.media_type,r.page_count FROM document_revisions r JOIN documents d ON d.id=r.document_id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND (d.audience='project' OR $4)",
           [p, d, revision, ac.role === "manager"],
         )
       ).rows[0];
       if (!row) throw new NotFoundException();
       return row;
     });
+  }
+  @Get(":d/:r/pages/:page")
+  @Header("Cache-Control", "private, no-store")
+  async page(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("d") d: string,
+    @Param("r") r: string,
+    @Param("page") raw: string,
+  ) {
+    const file = await this.authorizedRevision(req, p, d, r),
+      page = revisionNumber.parse(raw);
+    if (file.media_type !== "application/pdf" || page > file.page_count)
+      throw new NotFoundException("Page unavailable.");
+    return new StreamableFile(
+      await pdfWorker(await readPhoto(file.object_key), page),
+      { type: "image/png" },
+    );
+  }
+  @Get(":d/:r")
+  @Header("Cache-Control", "private, no-store")
+  @Header("X-Content-Type-Options", "nosniff")
+  async download(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("d") d: string,
+    @Param("r") r: string,
+  ) {
+    const file = await this.authorizedRevision(req, p, d, r);
     return new StreamableFile(await readPhoto(file.object_key), {
       type: file.media_type,
+      disposition:
+        file.media_type === "application/pdf" ? "attachment" : undefined,
     });
   }
 }

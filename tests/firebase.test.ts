@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { createServer, request as httpRequest } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
@@ -226,5 +226,49 @@ test("Firebase HTTP function persists a revision and serves its exact bytes only
       ).json()
     ).document_revisions.length,
     1,
+  );
+  const pdf = await readFile("tests/fixtures/coordination-sheets.pdf"),
+    pdfDigest = createHash("sha256").update(pdf).digest("hex");
+  const packet = await (
+    await json(
+      docs,
+      {
+        name: "Coordination PDF",
+        expectedRevision: 0,
+        pdf: pdf.toString("base64"),
+      },
+      manager,
+    )
+  ).json();
+  const pdfUrl = docs + "/" + packet.id + "/1",
+    objectUrl =
+      storage +
+      "/" +
+      encodeURIComponent("firebase/" + project.id + "/" + pdfDigest + ".pdf");
+  assert.equal((await fetch(objectUrl + "?alt=media")).status, 403);
+  assert.ok(
+    (await fetch(objectUrl, { method: "DELETE", headers: emulatorOwner })).ok,
+  );
+  const restoredPdf = await json(pdfUrl, undefined, manager);
+  assert.equal(restoredPdf.headers.get("content-type"), "application/pdf");
+  assert.deepEqual(Buffer.from(await restoredPdf.arrayBuffer()), pdf);
+  const metaPdf = await (
+    await fetch(objectUrl, { headers: emulatorOwner })
+  ).json();
+  assert.equal(metaPdf.contentType, "application/pdf");
+  assert.equal(metaPdf.metadata.sha256, pdfDigest);
+  assert.equal(
+    (
+      await fetch(base + pdfUrl + "/pages/1", {
+        headers: { Authorization: "Bearer " + outsider },
+      })
+    ).status,
+    404,
+  );
+  assert.equal(
+    (await json(pdfUrl + "/pages/2", undefined, manager)).headers.get(
+      "content-type",
+    ),
+    "image/png",
   );
 });

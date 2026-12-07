@@ -7,6 +7,7 @@ import { inspectWork } from "./inspection-browser.mjs";
 import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkSnagWalkdown } from "./snag-browser.mjs";
 import { checkSafetyObservation } from "./safety-browser.mjs";
+import { checkPdfPages } from "./pdf-browser.mjs";
 import { checkDocumentSearch } from "./document-search-browser.mjs";
 import { checkMeeting } from "./meeting-browser.mjs";
 import { checkTransmittal } from "./transmittal-browser.mjs";
@@ -271,6 +272,7 @@ try {
     await checkTransmittal(page, engineerPage);
     await checkMeeting(page, engineerPage);
     await checkDocumentSearch(page, engineerPage, path);
+    await checkPdfPages(page, engineerPage);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();

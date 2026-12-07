@@ -499,6 +499,11 @@ async function snapshot(connection, files) {
       receiptCapacity,
       digests,
       objects: refs.length,
+      pdfRevisions: (
+        await pool.query(
+          "SELECT document_id,revision,digest FROM document_revisions WHERE media_type='application/pdf' ORDER BY document_id,revision",
+        )
+      ).rows,
       valuations,
       offers,
       commitments,
@@ -564,6 +569,7 @@ try {
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
+  assert.deepEqual(after.pdfRevisions, before.pdfRevisions);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
   assert.deepEqual(after.submittalHistory, before.submittalHistory);
@@ -638,6 +644,7 @@ try {
       safetyObservations: after.digests.safety_observations?.count ?? 0,
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
+      pdfRevisions: after.pdfRevisions.length,
       meetings: after.meetingHistory.length,
       meetingActions: after.digests.meeting_actions?.count ?? 0,
       meetingFollowups: after.digests.meeting_action_events?.count ?? 0,

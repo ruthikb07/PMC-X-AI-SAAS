@@ -250,6 +250,8 @@ export class TransmittalsController {
     });
     return new StreamableFile(await readPhoto(file.object_key), {
       type: file.media_type,
+      disposition:
+        file.media_type === "application/pdf" ? "attachment" : undefined,
     });
   }
 }

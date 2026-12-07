@@ -5,6 +5,7 @@ import type {
   RevisionScope,
   DocumentAudience,
 } from "../../../packages/contracts/document-search";
+import PdfPages from "./pdf-pages";
 import { readImage } from "./read-image";
 import type { Drawing } from "../../../packages/contracts/views";
 export default function Drawings({
@@ -20,7 +21,7 @@ export default function Drawings({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function reload() {
-    const res = await fetch(base, { cache: "no-store" });
+    const res = await fetch(base + "?includePdf=true", { cache: "no-store" });
     if (!res.ok) {
       setRows([]);
       throw Error("Cannot load drawing register.");
@@ -39,12 +40,21 @@ export default function Drawings({
       const fields = new FormData(form),
         file = fields.get("file") as File,
         name = String(fields.get("name")).trim();
-      const image = await readImage(file);
+      const isPdf =
+        file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      const bytes = await readImage(
+        file,
+        isPdf ? "Choose a PDF up to 4.5 MB." : undefined,
+      );
       const expectedRevision = rows.find((r) => r.name === name)?.revision ?? 0;
       const res = await fetch(base, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, image, expectedRevision }),
+        body: JSON.stringify({
+          name,
+          [isPdf ? "pdf" : "image"]: bytes,
+          expectedRevision,
+        }),
       });
       if (!res.ok) throw Error((await res.json()).message ?? "Issue failed.");
       form.reset();
@@ -125,13 +135,21 @@ export default function Drawings({
               {r.issuer} · {new Date(r.issued_at).toLocaleDateString()} ·{" "}
               {r.audience === "procurement" ? "Procurement" : "Project"}
             </p>
-            <a
-              target="_blank"
-              rel="noreferrer"
-              href={base + "/" + r.id + "/" + r.revision}
-            >
-              Open drawing ↗
-            </a>
+            {r.media_type === "application/pdf" && r.page_count ? (
+              <PdfPages
+                path={base + "/" + r.id + "/" + r.revision}
+                name={r.name}
+                pages={r.page_count}
+              />
+            ) : (
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={base + "/" + r.id + "/" + r.revision}
+              >
+                Open drawing ↗
+              </a>
+            )}
           </article>
         ))}
         {search.page?.next && (
@@ -159,12 +177,12 @@ export default function Drawings({
               ))}
             </datalist>
             <label>
-              JPEG or PNG file
+              PDF, JPEG or PNG file
               <input
                 required
                 type="file"
                 name="file"
-                accept="image/jpeg,image/png"
+                accept="application/pdf,image/jpeg,image/png"
               />
             </label>
             <p>Use an existing drawing name to issue its next revision.</p>

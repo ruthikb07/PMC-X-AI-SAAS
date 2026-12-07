@@ -403,3 +403,7 @@ Issued minutes retain attendance, decisions and original assignments. Only the a
 ### Project document search
 
 The web and native drawing registers search by name, issuer or SHA-256 digest. Results distinguish current and superseded revisions. The API enforces project membership and procurement scope on every page. Android API 36 opened both revisions and cleared results after revocation. Edge and both Hermes builds passed. Search uses the existing revision tables. Next add private multi-page PDF viewing. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 059 · Private PDF revisions
+
+Web and Android now navigate the same authenticated PDF page previews. A manager issues a PDF through the existing document register. Each revision preserves its original file, digest and page count. Edge and the Android API 36 emulator displayed the reversed page order of a new revision, and revocation blocked access to further pages. Cold recovery matched 117 tables, 657 evidence files and eight PDF revisions. Java worker setup, dependencies and limits are in [ADR 004](docs/decisions/004-private-pdf-pages.md). Next implement pre-issue document approval. Native iPhone/iPad verification remains open.
