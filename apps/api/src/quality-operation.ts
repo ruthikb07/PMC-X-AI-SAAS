@@ -21,7 +21,10 @@ export async function qualityOperation(
     | "work_permits"
     | "permit_decisions"
     | "information_requests"
-    | "information_request_events",
+    | "information_request_events"
+    | "submittals"
+    | "submittal_revisions"
+    | "submittal_reviews",
   p: string,
   user: string,
   key: string,

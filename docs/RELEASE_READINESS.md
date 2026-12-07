@@ -120,3 +120,5 @@ Work permit requests, human issue and holder acknowledgment passed the local off
 The Android API 36 holder workflow passed. Pinned permit evidence, online acknowledgment, offline unavailability, office revocation, field suspension and revoked-session cleanup have device evidence. Native iPhone and iPad testing still needs macOS/Xcode.
 
 RFI intake, assignment, answers and independent closure passed the local API, database, browser and restore gates. The web record preserves both the drawing that prompted the question and the revision cited in the answer.
+
+Local submittal review passed its web, API, database and recovery checks. Each decision applies to the specific submitted package revision. Document transmittals and recipient acknowledgment remain open.

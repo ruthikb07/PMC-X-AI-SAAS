@@ -387,3 +387,7 @@ Android API 36 opened the original issued evidence, acknowledged the permit as t
 ### Migration 055 · Requests for information
 
 A field member opens a project clarification with a named respondent, due date and optional issued drawing. The app preserves the original question and any returned answers. Edge verified independent closure and both original drawing revisions after reload. The disposable suite passed 70/70. Cold recovery matched 105 tables, 477 evidence objects and four RFI events. The next phase 9 workflow is document submittal packages and independent review. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 056 · Revisioned submittal packages
+
+A project team can submit several issued documents as one package for a named independent manager. Each submitted revision preserves the complete file selection, due date and its review finding. The API and Edge verified the superseded-file check, revision request, resubmission and acceptance. The 71-test suite and cold restore passed. Continue with transmittals for controlled distribution and individual acknowledgment. [Test evidence](docs/TEST_EVIDENCE.md).

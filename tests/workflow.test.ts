@@ -1,3 +1,4 @@
+import { checkSubmittals } from "./submittals.ts";
 import { checkInformationRequests } from "./information-requests.ts";
 import { workPermitAcceptance } from "./work-permits.ts";
 import test from "node:test";
@@ -60,7 +61,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "55",
+          "56",
         );
       },
     );
@@ -3140,6 +3141,10 @@ test(
         await call(url, b.token, undefined, 404);
         assert.equal((await read(b.token, original.id)).status, 404);
       },
+    );
+    await t.test(
+      "submittals freeze multi-document packages and require independent review of the current revision",
+      () => checkSubmittals(call, db, company, a, b, c),
     );
     await t.test(
       "RFIs retain original scope and evidence through reassignment and independent closure",

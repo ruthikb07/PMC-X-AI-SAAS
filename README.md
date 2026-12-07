@@ -102,3 +102,9 @@ The named holder opens the issued permit, checks the exact evidence revision and
 Open **RFIs → Open RFI** to ask for clarification. Identify the location and work package, choose the person responsible for answering, and enter a response due date. Attach the drawing revision that prompted the question. Record the reported cost and schedule impacts as unknown, possible or none reported.
 
 The assigned respondent selects **Submit answer** and can cite an issued document revision. The requester or another authorized manager can **Return answer** to ask for clarification or **Close RFI** with a reason. Expand **RFI history** to read the original question, assignments, responses and review decisions. Each evidence link opens the revision cited at the time.
+
+## Document submittals
+
+Open **Submittals → Submit a package**. Enter a project reference, package title and category. Select the work package, reviewing manager and review due date. Describe what needs review and select each issued document. The app stores the revision of each selected file.
+
+The named reviewer opens the package and chooses **Accept package**, **Request revision** or **Reject package**, then records a finding. If a newer drawing has been issued since submission, request a revision before accepting the package. On resubmission, select the full set of documents for the replacement package, including any unchanged sheets. Open an earlier package revision to inspect its original files, reviewer and finding.

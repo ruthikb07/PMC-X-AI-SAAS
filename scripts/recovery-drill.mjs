@@ -269,6 +269,17 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      submittalHistory: digests.submittals
+        ? (
+            await pool.query(`SELECT s.id,s.reference,s.package_id,s.status,s.superseded_files,v.revision,
+            v.actor,v.reviewer,v.due::text,v.particulars,v.file_count,f.document_id,f.document_revision,r.digest,
+            a.actor decision_actor,a.decision,a.finding
+          FROM submittal_register s JOIN submittal_revisions v ON v.submittal_id=s.id
+          JOIN submittal_files f ON f.revision_id=v.id JOIN document_revisions r
+          ON (r.document_id,r.revision)=(f.document_id,f.document_revision)
+          LEFT JOIN submittal_reviews a ON a.revision_id=v.id ORDER BY s.id,v.revision,f.document_id`)
+          ).rows
+        : [],
       rfiHistory: digests.information_requests
         ? (
             await pool.query(`SELECT r.id,r.reference,r.question,r.actor requester,r.respondent,r.responsible,r.due_on::text,
@@ -530,6 +541,7 @@ try {
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
+  assert.deepEqual(after.submittalHistory, before.submittalHistory);
   assert.deepEqual(after.rfiHistory, before.rfiHistory);
   assert.deepEqual(after.permitHistory, before.permitHistory);
   assert.deepEqual(after.incidentHistory, before.incidentHistory);
@@ -601,6 +613,8 @@ try {
       safetyObservations: after.digests.safety_observations?.count ?? 0,
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
+      submittalHistoryRows: after.submittalHistory.length,
+      submittedPackages: after.digests.submittals?.count ?? 0,
       rfiHistoryRows: after.rfiHistory.length,
       informationRequests: after.digests.information_requests?.count ?? 0,
       permitHistoryRows: after.permitHistory.length,

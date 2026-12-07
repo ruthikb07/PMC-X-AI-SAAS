@@ -258,3 +258,7 @@ The installed API 36 field app reads the shared authorized register, current val
 ### Project RFIs
 
 Migration 055 adds immutable field questions, reassignment and answer history. Respondents can cite a different issued revision from the one attached to the original question. The requester or a separate manager reviews the response. Project exports and the restore drill cover the full record. No new third-party dependency was introduced.
+
+### Document submittal review
+
+Migration 056 adds immutable submittal identities, dated package revisions, pinned files and independent manager decisions. A full replacement revision is available after a revision request, loss of the pending reviewer, or supersession of accepted evidence. The previous package and its actual decision remain accessible. The design uses existing project roles and document storage.

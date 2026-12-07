@@ -132,3 +132,5 @@ The [work permit decision history](web-work-permit.png) records the named issuer
 The [Android holder view](android-work-permit.png) shows the original scope, pinned evidence and issuer-revocation hold as read back by the field engineer.
 
 The [RFI history](web-rfi-history.png) shows the original drawing and the revised answer evidence retained after independent closure.
+
+The [submittal package history](web-submittal-review.png) shows why the reviewer returned the original drawing and which files the reviewer accepted in the replacement package.

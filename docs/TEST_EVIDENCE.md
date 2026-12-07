@@ -552,3 +552,12 @@ The post-restore Edge regression passed again, including the 390-pixel permit hi
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 105 tables and 477 evidence objects in a separately started restore. The original RFI, its cost and schedule indicators, four response and review events, and the pinned drawing digests matched.
 After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 against the local emulators.
+
+### Submittal packages and independent review
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 71/71 in 68.9 seconds. Migration 056 applied twice in a disposable database and once locally. The new scenario verified atomic multi-file submission, rollback on an inaccessible or invalid file, project-scoped references, denial of self-review, superseded document protection, complete resubmission, conflicting concurrent decisions and recovery from a revoked reviewer appointment. Original submitted file lists, reviews and the exported historical records remained immutable.
+
+`node tests/web.mjs` passed on the optimized local build. An engineer submitted the pier drawing and product sheet together. The office requested revision when the drawing was superseded. A different account resubmitted the revised drawing with the unchanged sheet. The manager accepted the new package. Reload retained both packages, the return reason and acceptance. Three authenticated evidence downloads matched their original bytes. Historical detail fit 390 pixels and supported keyboard expansion. [Submittal screenshot](design/web-submittal-review.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 109 tables and 498 evidence objects in a separately started restore. Four file associations retained the correct original document and digest across both package revisions, with the reviewer identity and finding for each.
+After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 against the local emulators.

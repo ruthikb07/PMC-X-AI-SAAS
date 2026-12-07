@@ -59,6 +59,22 @@
 ) {
   color: #ffce8e;
 }
+.submittal-files {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.submittal-files label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.4rem;
+}
+.submittal-files input[type="checkbox"] {
+  width: 1.25rem;
+  min-height: 1.25rem;
+}
 .record-actions {
   display: flex;
   flex-wrap: wrap;

@@ -15,7 +15,7 @@
 | Workforce and equipment | 8 | 8 | 0 | 0 | 0 | 0 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
 | Quality and safety | 10 | 10 | 0 | 0 | 0 | 0 |
-| Documents | 12 | 3 | 0 | 3 | 0 | 6 |
+| Documents | 12 | 4 | 0 | 3 | 0 | 5 |
 | Workflow engine | 8 | 0 | 0 | 3 | 0 | 5 |
 | Handover | 7 | 1 | 0 | 0 | 0 | 6 |
 | Business intelligence | 10 | 0 | 0 | 3 | 0 | 7 |
