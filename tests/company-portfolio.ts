@@ -44,6 +44,13 @@ export async function checkPortfolio(
   await grant(site, field, "engineer");
   await call(path(restricted) + "/portfolio", manager.token, undefined, 403);
   await call(path(anchor) + "/portfolio", field.token, undefined, 404);
+  const risk = path(site) + "/material-risk";
+  await call(risk, field.token, undefined, 403);
+  await call(risk, "", undefined, 401);
+  await call(path(restricted) + "/material-risk", field.token, undefined, 404);
+  const empty = await call(risk, manager.token);
+  assert.deepEqual([empty.evaluated_policies, empty.findings], [0, []]);
+  assert.ok(Number.isFinite(Date.parse(empty.measured_at)));
   const portfolio = () => call(path(anchor) + "/portfolio", manager.token);
   const rows = await portfolio();
   assert.deepEqual(
@@ -98,6 +105,7 @@ export async function checkPortfolio(
     (await portfolio()).map((r: { id: string }) => r.id),
     [anchor],
   );
+  await call(risk, manager.token, undefined, 404);
   for (const id of [anchor, restricted, outside])
     await call(
       path(id) + "/members/" + manager.id + "/revoke",
@@ -106,4 +114,55 @@ export async function checkPortfolio(
     );
   await call(path(site) + "/members/" + field.id + "/revoke", owner.token, {});
   await call(path(anchor) + "/portfolio", manager.token, undefined, 404);
+  const material = await call(path(outside) + "/materials", owner.token, {
+    operation: randomUUID(),
+    expectedRevision: 0,
+    code: "PIPE",
+    name: "Drain pipe",
+    category: "Drainage",
+    specification: "100 mm",
+    unit: "m",
+    active: true,
+  });
+  await call(path(outside) + "/receiving/warehouses", owner.token, {
+    operation: randomUUID(),
+    expectedRevision: 0,
+    code: "YARD",
+    name: "Pipe yard",
+    location: "East",
+    active: true,
+  });
+  const setting = {
+    operation: randomUUID(),
+    expectedRevision: 0,
+    warehouse: "YARD",
+    warehouseRevision: 1,
+    material: material.id,
+    minimum: "0.000",
+    target: "2.000",
+    enabled: true,
+    reason: "Maintain repair stock",
+  };
+  await call(path(outside) + "/reorder", owner.token, setting);
+  const outsideRisk = path(outside) + "/material-risk";
+  const alert = await call(outsideRisk, owner.token);
+  assert.equal(alert.evaluated_policies, 1);
+  assert.deepEqual(
+    [
+      alert.findings[0].signal,
+      alert.findings[0].warehouses[0].on_hand,
+      alert.findings[0].deliveries,
+    ],
+    ["no_open_order", "0.000", []],
+  );
+  assert.deepEqual((await call(risk, owner.token)).findings, []);
+  await call(outsideRisk, manager.token, undefined, 404);
+  await call(path(outside) + "/reorder", owner.token, {
+    ...setting,
+    operation: randomUUID(),
+    expectedRevision: 1,
+    enabled: false,
+  });
+  const disabled = await call(outsideRisk, owner.token);
+  assert.deepEqual([disabled.evaluated_policies, disabled.findings], [0, []]);
 }

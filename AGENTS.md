@@ -447,3 +447,7 @@ Migration 065 classifies each issued purchase order line by its accepted deliver
 ### Contractor valuations
 
 The portfolio groups effective accepted gross and independently reversed gross by project contractor and currency. Office drill-downs open the source order and its bill decisions. PostgreSQL and two optimized Edge regressions passed. Phase 11 begins with evidence-grounded material supply risk.
+
+### Material supply risk intelligence
+
+Phase 11 now includes a manager-only, read-only replenishment brief. A stock threshold breach shows the warehouse policy and current issued order evidence for the material. The database and Edge suites verified safe readback, rescheduling and clearance. The capabilities and limits are in [ADR 006](docs/decisions/006-evidence-based-risk.md). Next detect possible duplicate supplier invoice claims using identical original evidence across different references.

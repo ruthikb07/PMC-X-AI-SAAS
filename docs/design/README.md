@@ -168,3 +168,7 @@ The [purchase delivery screenshot](web-delivery-performance.png) shows how a man
 ### Contractor valuations
 
 The [contractor valuation card](web-contractor-valuations.png) shows the gross value removed by review and links to the original issued order and bill decisions. The acceptance fixture uses INR.
+
+### Material supply brief
+
+The [warehouse and delivery brief](web-material-risk.png) shows the original stock unit, threshold, order references, delivery dates and the quantity still due. Its expanded rule explains the limits of drawing warehouse conclusions from a project-wide order.

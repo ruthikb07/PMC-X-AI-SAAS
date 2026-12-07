@@ -178,3 +178,7 @@ Local database and office browser acceptance cover overdue and completed-late pu
 ### Contractor valuations
 
 Local office and API acceptance covers effective and reversed gross valuations. Broader contractor performance comparisons, production volumes, payments and commercial reviewer acceptance remain open.
+
+### Material supply intelligence
+
+Local acceptance covers a deterministic, read-only warehouse replenishment rule with access control, purchase evidence, source dates and explicit uncertainty. The manager can inspect the source registers and see an alert clear after a real inventory movement. Historical demand forecasts, calibrated risk predictions, inference of work-package readiness and native acceptance of this office brief remain open.

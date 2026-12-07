@@ -15,6 +15,7 @@ import type { IncomingMessage } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { companyPortfolio } from "./company-portfolio.ts";
+import { materialRiskBrief } from "./material-risk.ts";
 import { sql } from "drizzle-orm";
 import { insertTask } from "./transfer.ts";
 import { pool } from "./config.ts";
@@ -372,6 +373,15 @@ export class PilotController {
     });
     return new StreamableFile(await readPhoto(key), {
       type: key.endsWith(".png") ? "image/png" : "image/jpeg",
+    });
+  }
+  @Get("projects/:p/material-risk")
+  @Header("Cache-Control", "private, no-store")
+  async materialRisk(@Req() req: IncomingMessage, @Param("p") project: string) {
+    const user = await identity(req);
+    return transaction(async (db) => {
+      await projectAccess(db, project, user.id, true);
+      return materialRiskBrief(db, project);
     });
   }
   @Get("projects/:p/portfolio")

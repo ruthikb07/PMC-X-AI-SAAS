@@ -1,5 +1,6 @@
 import { checkPdf } from "./pdf-documents.ts";
 import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
+import { materialRiskBrief } from "../apps/api/src/material-risk.ts";
 import { checkPortfolio } from "./company-portfolio.ts";
 import { prepareEscalations } from "./review-escalations.ts";
 import {
@@ -1189,6 +1190,48 @@ test(
                 return [row.overdue_lines, row.completed_late_lines];
               };
               assert.deepEqual(await counts(), [1, 0]);
+              await client.query(
+                `INSERT INTO warehouse_reorder_levels(id,project_id,warehouse_code,warehouse_revision,material_id,revision,minimum,target,enabled,reason,actor,operation,fingerprint)
+                VALUES(gen_random_uuid(),$1,'HIST',1,$2,1,1.500,5,true,'Delivery buffer',$3,gen_random_uuid(),'fixture')`,
+                [project, material.id, a.id],
+              );
+              const brief = await materialRiskBrief(client, project);
+              assert.equal(brief.findings.length, 1);
+              const [finding] = brief.findings;
+              assert.equal(finding.signal, "overdue_supply");
+              assert.equal(finding.material_id, material.id);
+              assert.deepEqual(
+                [finding.warehouses[0].on_hand, finding.warehouses[0].minimum],
+                ["1.500", "1.500"],
+              );
+              const overdue = finding.deliveries.find(
+                (d: { order_id: string }) => d.order_id === last.id,
+              );
+              assert.deepEqual(
+                [overdue.status, overdue.outstanding, overdue.revision],
+                ["overdue", "0.500", 1],
+              );
+              await client.query("SAVEPOINT revised_delivery");
+              await client.query(
+                `INSERT INTO delivery_schedules(project_id,order_id,material_id,revision,tranches,reason,actor,operation,fingerprint)
+                VALUES($1,$2,$3,2,jsonb_build_array(jsonb_build_object('due',(now() AT TIME ZONE 'UTC')::date+1,'quantity','2.000')),'Supplier revised the delivery date',$4,gen_random_uuid(),'fixture')`,
+                [project, last.id, material.id, a.id],
+              );
+              const [rescheduled] = (await materialRiskBrief(client, project))
+                .findings;
+              assert.equal(rescheduled.signal, "scheduled_supply");
+              const outstanding = rescheduled.deliveries.find(
+                (d: { order_id: string }) => d.order_id === last.id,
+              );
+              assert.deepEqual(
+                [
+                  outstanding.status,
+                  outstanding.outstanding,
+                  outstanding.revision,
+                ],
+                ["upcoming", "0.500", 2],
+              );
+              await client.query("ROLLBACK TO SAVEPOINT revised_delivery");
               const completion = randomUUID();
               await client.query(
                 "INSERT INTO goods_receipt_lines(project_id,receipt_id,material_id,batch,accepted,rejected,reason) VALUES($1,$2,$3,'TEST',0.500,0,'')",
@@ -1200,6 +1243,10 @@ test(
                 [completion, project, last.id, a.id],
               );
               assert.deepEqual(await counts(), [0, 1]);
+              assert.deepEqual(
+                (await materialRiskBrief(client, project)).findings,
+                [],
+              );
             } finally {
               await client.query("ROLLBACK");
               client.release();

@@ -471,3 +471,11 @@ The project delivery schedule exposes `line_performance` on each tranche. Calcul
 Each managed project includes a `contractor_valuations` array. Groups use the permanent contractor ID and the currency of the BOQ revision pinned by each issued work order. The numeric strings `accepted_gross` and `reversed_gross` sum each accepted bill's current-period gross once. The reversed amount is the positive magnitude removed by independently approved reversals. Pending and declined reversal requests leave the bill in the effective total. Submitted and returned bills contribute to neither figure. These figures represent reviewed work valuations before withholding. Payments have a separate meaning.
 
 Each group lists its source orders with their IDs, references, original contractor names and contract revisions. The web portfolio opens the selected order's terms or its accepted and reversed bill decisions, with independent reviewer and allocation evidence. Managers can inspect only projects under their current company and project grants.
+
+### Project material supply risk
+
+`GET /v1/projects/:p/material-risk` requires an active manager grant on that project. The response carries the UTC evaluation timestamp, rule version, number of enabled policies evaluated, findings and interpretation limits. Quantities are PostgreSQL decimal strings in the material's stock unit.
+
+Rule `material-replenishment.v1` groups warehouses at or below their configured reorder point by material ID. For the same project and material it inspects outstanding tranches on issued purchase orders. Findings distinguish overdue supply, open supply due today or later, and the absence of an open order. A finding identifies each affected warehouse, its policy revision, on-hand quantity, threshold and target. Each matching delivery identifies the PO, supplier, destination, schedule revision, due date and outstanding quantity. All evidence is read in one statement. If no enabled policy applies, the brief reports zero coverage.
+
+The rule describes current recorded supply. Work-package allocation, future consumption, arrival dates and effects on the project finish require additional evidence. The endpoint is read-only.

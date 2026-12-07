@@ -1114,6 +1114,47 @@ try {
       .getByRole("heading", { name: "Warehouse reorder alerts", exact: true })
       .locator("..")
       .screenshot({ path: "docs/design/web-reorder-alerts.png" });
+    await button("Material supply risk").click();
+    const riskFinding = page.getByRole("article", {
+      name: "CEM-53",
+      exact: true,
+    });
+    await riskFinding
+      .getByRole("heading", {
+        name: "CEM-53 · Outstanding supply is scheduled",
+      })
+      .waitFor();
+    await riskFinding
+      .getByText(
+        /GATE.*4\.125 bag on hand.*Reorder point 4\.125.*Policy revision 1/,
+      )
+      .waitFor();
+    await riskFinding
+      .getByText(
+        /PO-1.*Coastal Supply.*1\.500 bag outstanding.*due today.*Schedule revision 1/,
+      )
+      .waitFor();
+    await riskFinding
+      .getByText(/PO-1.*Coastal Supply.*11\.750 bag outstanding.*upcoming/)
+      .waitFor();
+    await page.getByText("Rule and limitations", { exact: true }).click();
+    await page
+      .getByText(
+        /Warehouse and work-package allocations require field confirmation/,
+      )
+      .waitFor();
+    await page
+      .getByRole("heading", {
+        name: "Warehouse stock and incoming deliveries",
+        level: 2,
+        exact: true,
+      })
+      .locator("../..")
+      .screenshot({ path: "docs/design/web-material-risk.png" });
+    await button("Inspect issued deliveries").click();
+    await page.getByRole("table", { name: "Dated deliveries" }).waitFor();
+    await button("Material supply risk").click();
+    await button("Inspect reorder levels").click();
     await button("Open material requisitions").click();
     await button("New requisition").waitFor();
     await button("Supplier invoices").click();
@@ -1587,6 +1628,12 @@ try {
     await button("Reorder levels").click();
     await page
       .getByText("No warehouses are at or below a configured reorder point.", {
+        exact: true,
+      })
+      .waitFor();
+    await button("Material supply risk").click();
+    await page
+      .getByText("Stock is above every configured reorder point.", {
         exact: true,
       })
       .waitFor();

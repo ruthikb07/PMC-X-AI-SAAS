@@ -318,3 +318,7 @@ Introduced one classification per issued order and material across all scheduled
 ### Contractor valuation reporting
 
 The project portfolio groups accepted running-account bill values by contractor and BOQ currency. A project manager can open the corresponding issued orders or their reviewed bills. Pending reversal requests preserve the original valuation until an independent reviewer records a reversal. Source names and order terms remain tied to the contractor revision at issue.
+
+### Material replenishment evidence
+
+Added a project manager brief that correlates low warehouse stock with the same material on open project deliveries. It distinguishes overdue, scheduled and absent supply, gives the timestamp and cites the policy and order evidence. A transfer or receipt that restores the buffer removes the observation on refresh. The rule, its scope and interpretation limits are documented in [ADR 006](decisions/006-evidence-based-risk.md).

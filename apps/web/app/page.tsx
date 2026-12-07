@@ -15,6 +15,7 @@ import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
 import DeliverySchedules, { type DeliveryFilter } from "./delivery-schedules";
+import MaterialRisk from "./material-risk";
 import ProjectCalendars from "./project-calendars";
 import ActivityNetwork from "./activity-network";
 import Attendance from "./attendance";
@@ -192,10 +193,12 @@ const tabs = [
   "Reorder levels",
   "Requisitions",
   "Company portfolio",
+  "Material supply risk",
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
   "Company portfolio",
+  "Material supply risk",
   "Workflow inbox",
   "Document approvals",
   "Productivity",
@@ -501,6 +504,17 @@ export default function Home() {
               Create a company and project, or join a project with an
               invitation.
             </p>
+          )}
+          {data && manager && tab === "Material supply risk" && (
+            <MaterialRisk
+              key={project}
+              project={project}
+              request={request}
+              open={(target) => {
+                setDeliveryFilter("all");
+                setTab(target);
+              }}
+            />
           )}
           {data && manager && tab === "Company portfolio" && (
             <Portfolio
