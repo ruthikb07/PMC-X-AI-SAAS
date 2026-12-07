@@ -19,6 +19,7 @@ export default function Drawings({
   const search = useDocumentSearch(base);
   const [rows, setRows] = useState<Drawing[]>([]),
     [error, setError] = useState(""),
+    [issued, setIssued] = useState(""),
     [busy, setBusy] = useState(false);
   async function reload() {
     const res = await fetch(base + "?includePdf=true", { cache: "no-store" });
@@ -34,6 +35,7 @@ export default function Drawings({
   async function issue(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
+    setIssued("");
     setError("");
     const form = e.currentTarget;
     try {
@@ -57,6 +59,8 @@ export default function Drawings({
         }),
       });
       if (!res.ok) throw Error((await res.json()).message ?? "Issue failed.");
+      const result = (await res.json()) as { revision: number };
+      setIssued(name + " · Revision " + result.revision + " issued.");
       form.reset();
       await Promise.all([reload(), search.refresh()]);
     } catch (e) {
@@ -187,6 +191,7 @@ export default function Drawings({
             </label>
             <p>Use an existing drawing name to issue its next revision.</p>
             <button disabled={busy}>Issue revision</button>
+            {issued && <p role="status">{issued}</p>}
           </form>
         </section>
       )}

@@ -148,7 +148,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | N01 | Handover | Completion checks | 12 | Not started | Pending implementation |
 | N02 | Handover | Final inspections | 12 | Not started | Pending implementation |
 | N03 | Handover | Snag rectification | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| N04 | Handover | Warranties | 12 | Not started | Pending implementation |
+| N04 | Handover | Warranties | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N05 | Handover | Certificates | 12 | Not started | Pending implementation |
 | N06 | Handover | Handover documentation | 12 | Not started | Pending implementation |
 | N07 | Handover | Archival | 12 | Not started | Pending implementation |

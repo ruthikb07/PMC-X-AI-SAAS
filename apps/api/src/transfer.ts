@@ -177,6 +177,7 @@ export class TransferController {
         "snag_lists",
         "snag_items",
         "snag_closures",
+        "warranty_revisions",
         "safety_observation_events",
         "safety_incident_events",
         "permit_appointments",

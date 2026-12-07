@@ -334,3 +334,7 @@ Implemented a manager-only historical view from immutable reports, review record
 ### Historical schedule baselines
 
 Added historical schedule submissions, independent decisions, and frozen activity dates to the field history read transaction. Managers can select a recorded decision to reconstruct the schedule before a later approval.
+
+### Asset warranties at handover
+
+Added manager-maintained asset warranties, field read access, inclusive coverage dates, immutable revisions and project-team evidence links. Added a visible document issue receipt when a search filter hides the new document.

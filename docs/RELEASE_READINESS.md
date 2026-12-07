@@ -194,3 +194,7 @@ Local office and API acceptance covers reconstruction of recorded field quantiti
 ### Historical schedule baselines
 
 Local API and web acceptance covers the approved schedule and its frozen activity dates at a recorded instant. Wider project reconstruction, production-volume performance and native acceptance remain open.
+
+### Asset warranties at handover
+
+The local API and office browser passed warranty creation, revision and historical document retrieval. The cold restore recovered the linked documents. Date status reflects the dates recorded by the project manager. Contractual interpretation remains with the responsible people.

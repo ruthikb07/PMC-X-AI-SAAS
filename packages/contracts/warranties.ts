@@ -1,0 +1,24 @@
+export type Warranty = {
+  code: string;
+  revision: number;
+  current: boolean;
+  asset: string;
+  issuer: string;
+  issuer_reference: string;
+  location_id: string | null;
+  location: string | null;
+  starts_on: string;
+  ends_on: string | null;
+  date_status: string;
+  coverage: string;
+  claim_instructions: string;
+  document_id: string;
+  document_revision: number;
+  document_pages: number | null;
+  document_name: string;
+  latest_document_revision: number;
+  reason: string;
+  archived: boolean;
+  author: string;
+  recorded_at: string;
+};

@@ -463,3 +463,7 @@ Project Time Machine reconstructs recorded field submissions, independent decisi
 ### Historical schedule baselines
 
 Project Time Machine reconstructs the approved schedule and frozen activity dates at the same UTC instant as field progress. The Edge scenario moved from the second approved finish to the first and recovered its four activities. The database regression passed 81/81. Handover warranties are next.
+
+### Asset warranties at handover
+
+Migration 066 preserves each asset warranty, its terms and the exact project document revision. A manager recorded an unknown expiry and later recorded the issuer’s confirmed date. A field engineer read both versions. The cold restore matched 123 tables, 1,045 files and both warranty source revisions. Native field verification follows.

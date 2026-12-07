@@ -41,3 +41,7 @@
 ### Resolved · Cold restore held the PowerShell output stream
 
 A migration 064 cold restore finished both data checks and stopped the temporary cluster, but the next launcher command in the same PowerShell script did not run. The source PostgreSQL server inherited an output handle through pg_ctl. The drill now detaches server starts from the calling streams and still writes PostgreSQL startup diagnostics to each data directory's recovery-run.log. A second cold restore returned control and the same shell proceeded to launch the Firebase emulators.
+
+### Asset warranties at handover
+
+When an active drawing search excluded a newly issued agreement, a successful issue reset the form without a visible confirmation. The issuing form now displays the returned revision. Edge checked the receipt and the original document in the field engineer’s account.

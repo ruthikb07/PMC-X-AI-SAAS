@@ -184,3 +184,7 @@ The [phone-width web view](web-field-history.png) preserves the distinction betw
 ### Historical schedule baselines
 
 The manager returned to the first approved finish and expanded four frozen activity and calendar revisions. [Historical schedule](web-baseline-history.png).
+
+### Asset warranties at handover
+
+An engineer views two revisions of the pump warranty, including the initially unspecified end date and the issuer’s later amendment. [Warranty register at phone width](web-handover-warranty.png).

@@ -1,4 +1,5 @@
 import { checkPdf } from "./pdf-documents.ts";
+import { checkWarranties } from "./handover-warranties.ts";
 import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
 import { materialRiskBrief } from "../apps/api/src/material-risk.ts";
 import { fieldHistory } from "../apps/api/src/field-history.ts";
@@ -75,7 +76,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "65",
+          "66",
         );
       },
     );
@@ -5302,6 +5303,10 @@ test(
     await t.test(
       "document search preserves pagination, scoped results, current status and historical bytes",
       () => checkDocumentSearch(call, env.WEB_ORIGIN, company, a, b, c),
+    );
+    await t.test(
+      "warranties retain original terms, enforce member access and serialize revisions",
+      () => checkWarranties(call, env.WEB_ORIGIN, company, a, b, c, db),
     );
     await t.test(
       "drawing issue, exact original, retry, prior revision and access",

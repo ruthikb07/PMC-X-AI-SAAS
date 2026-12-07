@@ -26,6 +26,7 @@ import MaterialTests from "./material-tests";
 import Nonconformances from "./nonconformances";
 import CorrectiveActions from "./corrective-actions";
 import SnagLists from "./snag-lists";
+import Warranties from "./warranties";
 import SafetyObservations from "./safety-observations";
 import Submittals from "./submittals";
 import Transmittals from "./transmittals";
@@ -176,6 +177,7 @@ const tabs = [
   "Non-conformances",
   "Corrective actions",
   "Snag lists",
+  "Warranties",
   "Safety observations",
   "Incident reports",
   "Work permits",
@@ -831,6 +833,15 @@ export default function Home() {
           )}
           {data && tab === "Snag lists" && (
             <SnagLists key={project} project={project} request={request} />
+          )}
+          {data && tab === "Warranties" && (
+            <Warranties
+              key={project}
+              project={project}
+              request={request}
+              manager={data.role === "manager"}
+              locations={data.locations}
+            />
           )}
           {data && tab === "Field defects" && (
             <Defects

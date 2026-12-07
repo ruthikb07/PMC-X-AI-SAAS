@@ -693,3 +693,11 @@ Optimized Edge passed `node tests/web.mjs`. At 390 pixels a manager navigated to
 ### Historical schedule baselines
 
 The full command `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 81/81 in 94.2 seconds. The schedule tests checked submitted, returned and approved versions at recorded instants and preserved a frozen activity after later edits. Optimized Edge passed `node tests/web.mjs`. The manager navigated from V2 (March 18) to V1 (March 16), reopened the approved activity dates and checked that the later version was absent. [Frozen dates](design/web-baseline-history.png).
+
+### Asset warranties at handover
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 82/82 in 92.4 seconds. A disposable database accepted migration 066 and replay. Coverage included a concurrent edit, safe retry, invalid dates, private and foreign source rejection, inclusive start/end dates, archive, reactivation, audit, export and revoked access. The optimized Next build and root TypeScript passed.
+
+`node tests/web.mjs` passed against local Functions. A field engineer recovered original terms, a subsequently recorded expiry and the original source bytes after reload at 390 pixels. The first run exposed missing receipt feedback while a previous drawing search remained active. The final run checked the issue receipt under that filter. [Field readback](design/web-handover-warranty.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 123 tables, 1,045 referenced files and both warranty source revisions on a separately started restore. After restarting local Firebase, `node --import tsx --test tests/firebase.test.ts` passed 2/2, including private file access and retry after an interrupted response.

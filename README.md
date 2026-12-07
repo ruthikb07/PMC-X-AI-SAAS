@@ -43,6 +43,8 @@ Start the API and web first for `test:web`. Edge must be installed. Select anoth
 
 ## User guides
 
+In **Warranties**, a project manager can record coverage for an asset, the issuer, claim instructions and the supporting project document revision. Leave the end date empty when the agreement omits it. Use **Revise** to record amended terms, archive an entry or reactivate it. Project members can open **Recorded revisions** to inspect earlier terms and retrieve the document used for each entry.
+
 [Plant and equipment guide](docs/EQUIPMENT_GUIDE.md) covers machine registration, shift reporting, downtime, service scheduling and corrections.
 
 ## Repository

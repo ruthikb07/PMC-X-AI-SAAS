@@ -504,6 +504,17 @@ async function snapshot(connection, files) {
       receiptCapacity,
       digests,
       objects: refs.length,
+      warrantySources: digests.warranty_revisions
+        ? (
+            await pool.query(
+              `SELECT w.project_id,w.code,w.revision,w.starts_on::text,w.ends_on::text,w.archived,
+          w.document_id,w.document_revision,r.digest
+         FROM warranty_revisions w JOIN document_revisions r
+           ON (r.project_id,r.document_id,r.revision)=(w.project_id,w.document_id,w.document_revision)
+         ORDER BY w.project_id,w.code,w.revision`,
+            )
+          ).rows
+        : [],
       pdfRevisions: (
         await pool.query(
           "SELECT document_id,revision,digest FROM document_revisions WHERE media_type='application/pdf' ORDER BY document_id,revision",
@@ -575,6 +586,7 @@ try {
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
   assert.deepEqual(after.pdfRevisions, before.pdfRevisions);
+  assert.deepEqual(after.warrantySources, before.warrantySources);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
   assert.deepEqual(after.submittalHistory, before.submittalHistory);
@@ -650,6 +662,7 @@ try {
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
       pdfRevisions: after.pdfRevisions.length,
+      warrantySourceRevisions: after.warrantySources.length,
       candidateFiles: after.digests.document_candidates?.count ?? 0,
       candidateDecisions: after.digests.document_candidate_reviews?.count ?? 0,
       meetings: after.meetingHistory.length,
