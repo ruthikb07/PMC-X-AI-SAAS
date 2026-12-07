@@ -4,6 +4,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  Header,
   NotFoundException,
   Param,
   Post,
@@ -21,7 +22,7 @@ import {
 } from "../../../packages/contracts/snag-lists.ts";
 import { identity, projectAccess, transaction, audit } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
-import { readPhoto } from "./storage.ts";
+import { readPhoto, saveDrawing } from "./storage.ts";
 
 async function lockWalkdown(db: PoolClient, project: string, list: string) {
   const result = await db.query(
@@ -82,7 +83,7 @@ export class SnagListsController {
       const events = (
         await db.query(
           `SELECT e.item_id,e.revision,e.action,e.reason,e.recorded_at,u.name author,o.name owner,e.due_on::text due,
-    e.document_id,e.document_revision,d.name document_name FROM snag_item_events e JOIN snag_item_register i ON i.id=e.item_id
+    e.document_id,e.document_revision,e.photo_hash,d.name document_name FROM snag_item_events e JOIN snag_item_register i ON i.id=e.item_id
     JOIN "user" u ON u.id=e.actor LEFT JOIN "user" o ON o.id=e.assignee LEFT JOIN documents d ON d.id=e.document_id
     WHERE i.project_id=$1 AND ($3 OR i.responsible=$2) ORDER BY e.item_id,e.revision`,
           scope,
@@ -234,10 +235,11 @@ export class SnagListsController {
         throw new ForbiddenException(
           "A different manager must inspect the repair.",
         );
+      const file = "photo" in v ? await saveDrawing(p, v.photo) : null;
       const row = (
         await db.query(
-          `INSERT INTO snag_item_events(project_id,item_id,revision,action,reason,assignee,due_on,document_id,document_revision,actor,operation,fingerprint)
-   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+          `INSERT INTO snag_item_events(project_id,item_id,revision,action,reason,assignee,due_on,document_id,document_revision,actor,operation,fingerprint,photo_key,photo_hash)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
           [
             p,
             item,
@@ -246,11 +248,13 @@ export class SnagListsController {
             v.reason,
             v.action === "assigned" ? v.assignee : null,
             v.action === "assigned" ? v.due : null,
-            v.action === "repaired" ? v.document : null,
-            v.action === "repaired" ? v.documentRevision : null,
+            "document" in v ? v.document : null,
+            "documentRevision" in v ? v.documentRevision : null,
             u.id,
             v.operation,
             op.fingerprint,
+            file?.key,
+            file?.hash,
           ],
         )
       ).rows[0];
@@ -297,22 +301,32 @@ export class SnagListsController {
       return row;
     });
   }
-  @Get("items/:item/photo") async original(
+  @Get(["items/:item/photo", "items/:item/events/:revision/photo"])
+  @Header("Cache-Control", "private, no-store")
+  async original(
     @Req() req: IncomingMessage,
     @Param("p") p: string,
     @Param("item") item: string,
+    @Param("revision") revision?: string,
   ) {
     const u = await identity(req);
     id.parse(item);
+    if (
+      revision !== undefined &&
+      (!/^[1-9][0-9]{0,9}$/.test(revision) || Number(revision) > 2147483647)
+    )
+      throw new NotFoundException();
     const key = await transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id);
       const row = (
         await db.query(
-          "SELECT d.photo_key FROM snag_item_register i JOIN field_defects d ON d.id=i.defect_id WHERE i.project_id=$1 AND i.id=$2 AND ($3 OR i.responsible=$4)",
-          [p, item, ac.role === "manager", u.id],
+          `SELECT CASE WHEN $5::integer IS NULL THEN d.photo_key ELSE e.photo_key END photo_key FROM snag_item_register i
+           JOIN field_defects d ON d.id=i.defect_id LEFT JOIN snag_item_events e ON e.item_id=i.id AND e.revision=$5
+           WHERE i.project_id=$1 AND i.id=$2 AND ($3 OR i.responsible=$4)`,
+          [p, item, ac.role === "manager", u.id, revision ?? null],
         )
       ).rows[0];
-      if (!row) throw new NotFoundException();
+      if (!row?.photo_key) throw new NotFoundException();
       return row.photo_key as string;
     });
     return new StreamableFile(await readPhoto(key), {

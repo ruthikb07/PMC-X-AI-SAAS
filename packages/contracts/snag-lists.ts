@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { id } from "./input.ts";
+import { id, report } from "./input.ts";
 const reason = z.string().trim().min(1).max(2000);
 const assignment = {
   assignee: z.string().trim().min(1).max(128),
@@ -24,7 +24,7 @@ const event = {
   reason,
   expectedRevision: z.int().min(0).max(2147483646),
 };
-export const snagEvent = z.discriminatedUnion("action", [
+export const snagEvent = z.union([
   z.strictObject({ ...event, action: z.literal("assigned"), ...assignment }),
   z.strictObject({
     ...event,
@@ -33,6 +33,11 @@ export const snagEvent = z.discriminatedUnion("action", [
     documentRevision: z.int().positive(),
   }),
   z.strictObject({ ...event, action: z.enum(["verified", "returned"]) }),
+  z.strictObject({
+    ...event,
+    action: z.literal("repaired"),
+    photo: report.shape.photo,
+  }),
 ]);
 export const snagClosure = z.strictObject({
   operation: id,
@@ -99,5 +104,6 @@ export type SnagRegister = {
     document_id: string | null;
     document_name: string | null;
     document_revision: number | null;
+    photo_hash: string | null;
   }[];
 };

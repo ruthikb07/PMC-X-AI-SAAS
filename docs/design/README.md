@@ -118,3 +118,5 @@ The [Android defect detail](android-field-defect.png) shows a photographed obser
 The [corrective action history](web-corrective-action.png) shows the original laboratory finding, recurrence criterion, named owner, returned work and independent effectiveness decision. Each evidence link opens its issued document revision.
 
 The [closed snag walkdown](web-snag-walkdown.png) shows the original defect, named repair owner, inspection return, resubmission, independent verification and final list closure. The two repair submissions retain links to the issued evidence revision.
+
+The [Android snag repair](android-snag-repair.png) shows a synchronized field photograph and its independent office verification on the API 36 emulator.

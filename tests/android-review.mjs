@@ -13,7 +13,29 @@ try {
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await button("Sign in").click();
-  if (workflow === "defect") {
+  if (workflow === "snag") {
+    await button("Snag lists").click();
+    const list = page.getByRole("article", { name: "SN-ANDROID", exact: true });
+    const item = list.getByRole("region", { name: "Podium edge", exact: true });
+    await item.getByText("Repair history (2)", { exact: true }).click();
+    const href = await item
+      .getByRole("link", { name: "Repair photograph · R1" })
+      .getAttribute("href");
+    const file = await page.request.get(new URL(href, page.url()).href);
+    if (file.status() !== 200 || !(await file.body()).length)
+      throw Error("Native repair photograph unavailable.");
+    await item.getByRole("button", { name: "Verify repair" }).click();
+    await item
+      .getByLabel("Inspection finding")
+      .fill("Inspected the repaired corner");
+    await item.getByRole("button", { name: "Save repair record" }).click();
+    await list.getByRole("button", { name: "Close walkdown" }).click();
+    await list
+      .getByLabel("Closure finding")
+      .fill("Field repair and photograph checked");
+    await list.getByRole("button", { name: "Confirm closure" }).click();
+    await list.getByRole("heading", { name: "SN-ANDROID · Closed" }).waitFor();
+  } else if (workflow === "defect") {
     await button("Field defects").click();
     const defect = page.getByRole("article", { name: "Podium chip" });
     await defect.getByText("Edge damaged near joint").waitFor();

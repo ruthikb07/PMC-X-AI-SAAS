@@ -83,3 +83,9 @@ The Android inspection scenario is `python tests/android_inspections.py` on the 
 On Today, choose **Open field defects**. Open the register online once to cache project locations and work packages. Choose **Report a defect**, enter the observed condition and severity, select the location and work package, and take a photograph. Wait for **Draft saved on device** before closing the app. Drafts appear by title and can be reopened independently. The observation day uses the device time zone when the draft starts.
 
 Choose **Queue defect** to freeze the report for delivery. Today shows its synchronization state. Use **Retry synchronization** after reconnecting if delivery is still pending. Reopen the record online to see the office's assignment and original photograph. The offline register retains observations made by the signed-in person. Confirmed project access loss clears device data. Run `python tests/android_defects.py` on the dedicated API 36 emulator to exercise the camera, offline restart, office assignment and revocation.
+
+### Snag repair evidence
+
+From Today, choose **Open snag repairs** while online to load your assignments. Select an item and check its original condition, work instruction and due date. Describe the repair, then capture a photograph or select an issued evidence revision. Wait for **Draft saved on device** before closing the app. **Queue snag repair** freezes the evidence and item revision for delivery. Today displays the synchronization state.
+
+After reconnection, reopen the item to see the manager’s decision and the submitted repair photograph. A returned item can receive a new repair submission. If the assignment or revision has changed, refresh and review the conflict before discarding the superseded draft. After reassignment, local cleanup is available without reopening the former assignment. Revocation of project membership clears device data. A manager can verify or return the repair on the web register.

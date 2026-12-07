@@ -5,6 +5,7 @@ import * as Crypto from "expo-crypto";
 import type { AttendanceDraft } from "../../packages/contracts/attendance";
 import type { InspectionDraft } from "./inspection-draft";
 import type { DefectDraft } from "./Defects";
+import type { SnagRepairDraft } from "./snag-repair";
 import type {
   RequisitionDraft,
   ReceiptDraft,
@@ -73,7 +74,13 @@ export const receiptKey = "goods-receipt";
 export const attendancePrefix = "attendance:";
 export const inspectionPrefix = "inspection:";
 export const defectPrefix = "defect:";
+export const snagPrefix = "snag-repair:";
 export function queuedWorkflow(key: string) {
+  if (key.startsWith(snagPrefix))
+    return {
+      path: "/snag-lists/items/" + key.slice(snagPrefix.length) + "/events",
+      label: "Snag repair",
+    };
   if (key.startsWith(defectPrefix))
     return { path: "/defects", label: "Defect" };
   if (key.startsWith(inspectionPrefix))
@@ -96,7 +103,8 @@ export type WorkflowDraft =
   | ReceiptDraft
   | AttendanceDraft
   | InspectionDraft
-  | DefectDraft;
+  | DefectDraft
+  | SnagRepairDraft;
 export async function discardObservation(
   owner: string,
   project: string,

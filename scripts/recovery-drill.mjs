@@ -78,6 +78,12 @@ async function snapshot(connection, files) {
           .digest("hex"),
       };
     }
+    const hasRepairPhotos =
+      (
+        await pool.query(
+          "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='snag_item_events' AND column_name='photo_hash'",
+        )
+      ).rowCount === 1;
     const refs = (
       await pool.query(
         "SELECT photo_key AS key,photo_hash AS hash FROM reports UNION SELECT object_key,digest FROM document_revisions" +
@@ -86,6 +92,9 @@ async function snapshot(connection, files) {
             : "") +
           (digests.field_defects
             ? " UNION SELECT photo_key,photo_hash FROM field_defects"
+            : "") +
+          (hasRepairPhotos
+            ? " UNION SELECT photo_key,photo_hash FROM snag_item_events WHERE photo_key IS NOT NULL"
             : ""),
       )
     ).rows;
@@ -258,7 +267,8 @@ async function snapshot(connection, files) {
         ? (
             await pool.query(`SELECT l.id,l.reference,l.walked_on::text,l.location_id,l.package_id,i.id item_id,i.instruction,
           i.status,i.revision,i.responsible,i.current_due::text,d.photo_hash,
-          e.revision event_revision,e.action,e.reason,e.actor,e.document_revision,r.digest repair_digest,
+          e.revision event_revision,e.action,e.reason,e.actor,e.document_revision,${hasRepairPhotos ? "coalesce(e.photo_hash,r.digest)" : "r.digest"} repair_digest,
+          ${hasRepairPhotos ? "e.photo_hash" : "NULL::text"} repair_photo_hash,
           c.actor closed_by,c.item_count,c.reason closure_reason
           FROM snag_lists l LEFT JOIN snag_item_register i ON i.list_id=l.id LEFT JOIN field_defects d ON d.id=i.defect_id
           LEFT JOIN snag_item_events e ON e.item_id=i.id LEFT JOIN document_revisions r ON (r.document_id,r.revision)=(e.document_id,e.document_revision)
@@ -537,6 +547,9 @@ try {
       correctiveHistoryRows: after.correctiveActions.length,
       snagLists: after.digests.snag_lists?.count ?? 0,
       snagHistoryRows: after.snagHistory.length,
+      snagRepairPhotographs: after.snagHistory.filter(
+        (row) => row.repair_photo_hash,
+      ).length,
       nonconformanceHistoryRows: after.nonconformances.length,
       inspectionDecisions: after.digests.inspection_reviews?.count ?? 0,
       decisions: after.digests.reviews.count,

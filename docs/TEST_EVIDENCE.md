@@ -475,3 +475,15 @@ The optimized two-account Edge workflow opened SN-NORTH for the North pier and S
 The unchanged full Edge rerun passed. `node --env-file=.env scripts/recovery-drill.mjs` matched all 96 tables and 330 evidence objects on a separately booted restore. The closed walkdown retained its scope, original photograph digest, owner, four decision events, repair evidence digests and closure finding.
 
 After restart, `node --import tsx --test tests/firebase.test.ts` passed 1/1 for project-private evidence storage and retrieval through the local Firebase function.
+
+### Native snag repair evidence
+
+`python tests/android_snags.py` passed on the dedicated Android API 36 emulator. A camera repair survived force-stop and offline relaunch, remained queued with no server events while disconnected, then delivered once. A separate manager inspected the exact submitted photograph in Edge, verified the repair and closed the walkdown. The field app reopened the submitted photograph and showed the named decision. A second offline entry conflicted after a change to the assignment revision. Losing that assignment removed the item from the active list; the engineer discarded the superseded entry. Project revocation cleared the device and it remained signed out after relaunch.
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed all 63 tests at the migration 051 checkpoint. Two simultaneous identical photo submissions produced one event; changed photos under the same operation conflicted. Source and repair evidence have independent authenticated routes. Mixed evidence, malformed photos and inaccessible evidence revisions were rejected. The project export preserved the digest and omitted the private storage key. After extending the queue test, `node --import tsx --test tests/outbox.test.ts` passed 5/5, including frozen revision, photograph and issued-document alternatives. Root, web and mobile TypeScript checks passed. `next build --webpack` and offline Expo exports for Android and iOS passed.
+
+The expanded Android run exercised reassignment before the queued entry could reach the service. The app kept the session and the other item’s encrypted draft. That draft subsequently reached the server once with its original note, document ID and revision. The acceptance harness now force-stops and reopens offline before queueing each reassignment scenario. An earlier run missed the queued state. A separate rerun uncovered an encoding error in the Python accessibility labels, which was corrected before the passing run.
+
+The final migration 051 regression passed 64/64 in 77.8 seconds. The cold recovery drill matched 96 tables and 338 evidence objects. All 15 snag lists, 23 history rows and three repair photograph digests matched the original database and stored bytes.
+
+After the cold restore, the private Firebase Storage regression passed 1/1 through the restarted local Functions emulator. The web proxy returned HTTP 200 for health and 401 for an anonymous workspace request.

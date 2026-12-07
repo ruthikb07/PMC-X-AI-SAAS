@@ -222,3 +222,7 @@ Corrective plans address a recorded non-conformance and preserve the underlying 
 ### Migration 050 · Snag walkdowns
 
 Added walkdowns scoped to one location and work package. Managers link the original photographed defects, give each item a rectification instruction and assign its owner. Owners submit an issued repair-evidence revision. Another manager returns or verifies the repair. The list lock serializes item admission, repair decisions and final closure. The original assignment, reassignments, review history and closure are exported. No new third-party dependency was adopted.
+
+### Migration 051 · Native snag repair evidence
+
+Added revision-specific repair photograph storage and retrieval. An issued document revision and a newly captured photograph are mutually exclusive evidence sources for one repair event. Current membership, assignment, expected revision and operation identity are checked before storing the photo. The mobile app caches assigned items in the existing encrypted database, preserves the original item revision and exposes readback and conflict handling. Original-defect and repair photographs have distinct authenticated routes. No package was added.

@@ -14,6 +14,9 @@ import * as Crypto from "expo-crypto";
 import { captureFieldPhoto } from "./field-photo";
 import Inspections from "./Inspections";
 import Defects from "./Defects";
+import SnagRepairs from "./SnagRepairs";
+import { repairPayload, assignedSnags } from "./snag-repair";
+import type { SnagRegister } from "../../packages/contracts/snag-lists";
 import { inspectionPayload } from "./inspection-draft";
 import NetInfo from "@react-native-community/netinfo";
 import type {
@@ -44,6 +47,7 @@ type Page =
   | "Attendance"
   | "Inspections"
   | "Defects"
+  | "Snag repairs"
   | "Receiving"
   | "Batch history";
 const today = () => {
@@ -251,7 +255,9 @@ function FieldApp() {
             ss,
             row.task.startsWith(store.inspectionPrefix)
               ? inspectionPayload(draft)
-              : draft,
+              : row.task.startsWith(store.snagPrefix)
+                ? repairPayload(draft)
+                : draft,
           );
           await store.delivered(ss.owner, row.project, row.task);
           if (valid(ss)) setMessage(workflow.label + " synchronized.");
@@ -262,6 +268,40 @@ function FieldApp() {
             throw Error("Session expired. Sign in again.");
           }
           if ([403, 404].includes(status)) {
+            if (row.task.startsWith(store.snagPrefix)) {
+              try {
+                const { data } = await api<SnagRegister>(
+                  "/v1/projects/" + row.project + "/snag-lists",
+                  ss,
+                );
+                if (!valid(ss)) return;
+                await cacheProjectSnapshot(
+                  ss,
+                  row.project,
+                  row.project + ":snag-repairs",
+                  assignedSnags(data),
+                  false,
+                );
+                await store.transition(
+                  ss.owner,
+                  row.project,
+                  row.task,
+                  "queued",
+                  "conflict",
+                  "Assignment changed. Refresh snag repairs before continuing.",
+                );
+                continue;
+              } catch (check) {
+                if (
+                  ![401, 403, 404].includes(
+                    (check as { status: number }).status,
+                  )
+                ) {
+                  setMessage("Waiting to check snag assignment.");
+                  break;
+                }
+              }
+            }
             await clear(ss);
             throw Error("Project access changed. Sign in again.");
           }
@@ -331,11 +371,12 @@ function FieldApp() {
     project: string,
     key: string,
     data: unknown,
+    onlySelected = true,
   ) {
     const write = writes.current
       .catch(() => {})
       .then(async () => {
-        if (valid(ss) && selected.current === project)
+        if (valid(ss) && (!onlySelected || selected.current === project))
           await store.cache(ss.owner, key, data);
       });
     writes.current = write;
@@ -542,6 +583,11 @@ function FieldApp() {
                 <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
                 <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
                 {overview && (
+                  <Btn onPress={() => setPage("Snag repairs")}>
+                    Open snag repairs
+                  </Btn>
+                )}
+                {overview && (
                   <Btn onPress={() => setPage("Defects")}>
                     Open field defects
                   </Btn>
@@ -604,6 +650,7 @@ function FieldApp() {
                     {r.state === "conflict" &&
                       !r.task.startsWith(store.attendancePrefix) &&
                       !r.task.startsWith(store.defectPrefix) &&
+                      !r.task.startsWith(store.snagPrefix) &&
                       !r.task.startsWith(store.inspectionPrefix) && (
                         <Btn
                           onPress={safely(async () => {
@@ -628,6 +675,13 @@ function FieldApp() {
                           })}
                         >
                           Reopen as draft
+                        </Btn>
+                      )}
+                    {r.state === "conflict" &&
+                      r.task.startsWith(store.snagPrefix) &&
+                      r.project === project?.id && (
+                        <Btn onPress={() => setPage("Snag repairs")}>
+                          Review snag conflict
                         </Btn>
                       )}
                     {r.state === "conflict" &&
@@ -699,6 +753,27 @@ function FieldApp() {
                 }
                 onQueued={safely(() => finishQueued(session))}
                 onDenied={() => clear(session)}
+              />
+            )}
+            {page === "Snag repairs" && project && overview && (
+              <SnagRepairs
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                save={(d, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.snagPrefix + d.item,
+                    d,
+                    queue,
+                  )
+                }
+                cache={(key, data) =>
+                  cacheProjectSnapshot(session, project.id, key, data)
+                }
+                onDenied={() => clear(session)}
+                onQueued={safely(() => finishQueued(session))}
               />
             )}
             {page === "Defects" && project && overview && (

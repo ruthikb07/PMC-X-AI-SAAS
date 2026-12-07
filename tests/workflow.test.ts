@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "50",
+          "51",
         );
       },
     );
@@ -7306,11 +7306,67 @@ test(
             });
             await call(detail + "/photo", b.token, undefined, 404);
             await call(events, b.token, repair, 404);
-            await call(events, a.token, {
-              ...repair,
+            const photoRepair = {
+              action: "repaired",
+              reason: "Refinished the corner",
+              photo: imageFixture("png", 128),
               expectedRevision: 3,
               operation: randomUUID(),
+            };
+            await call(
+              events,
+              a.token,
+              { ...photoRepair, document: doc.id, documentRevision: 1 },
+              400,
+            );
+            await call(
+              events,
+              a.token,
+              {
+                ...photoRepair,
+                photo: Buffer.from("invalid").toString("base64"),
+              },
+              400,
+            );
+            const submissions = await Promise.all([
+              call(events, a.token, photoRepair),
+              call(events, a.token, photoRepair),
+            ]);
+            assert.deepEqual(submissions[0], submissions[1]);
+            await call(
+              events,
+              a.token,
+              { ...photoRepair, photo: imageFixture("png", 129) },
+              409,
+            );
+            const repairBytes = detail + "/events/4/photo";
+            await call(repairBytes, b.token, undefined, 404);
+            await call(repairBytes, c.token, undefined, 404);
+            await call(detail + "/events/1/photo", a.token, undefined, 404);
+            const downloaded = await fetch(env.WEB_ORIGIN + repairBytes, {
+              headers: { Authorization: "Bearer " + coordinator.token },
             });
+            assert.equal(downloaded.status, 200);
+            assert.match(
+              downloaded.headers.get("cache-control") ?? "",
+              /no-store/,
+            );
+            assert.equal(
+              Buffer.from(await downloaded.arrayBuffer()).toString("base64"),
+              photoRepair.photo,
+            );
+            const exportedRepair = (
+              await call(base + "/export", a.token)
+            ).snag_item_events.find(
+              (r: { id: string }) => r.id === submissions[0].id,
+            );
+            assert.equal(
+              exportedRepair.photo_hash,
+              createHash("sha256")
+                .update(Buffer.from(photoRepair.photo, "base64"))
+                .digest("hex"),
+            );
+            assert.ok(!("photo_key" in exportedRepair));
             const verify = {
               action: "verified",
               reason: "Inspected finished edge",

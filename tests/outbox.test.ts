@@ -18,6 +18,67 @@ import { randomUUID } from "node:crypto";
 import { imageFixture } from "./image.mjs";
 import { fieldDay } from "../packages/contracts/field-day.ts";
 import { defectInput } from "../packages/contracts/defects.ts";
+import { repairPayload } from "../apps/mobile/snag-repair.ts";
+
+test("queued snag repairs keep the assigned item, original revision and exactly one evidence source", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const draft = {
+      item: randomUUID(),
+      operation: randomUUID(),
+      expectedRevision: 2,
+      reason: "Repaired edge",
+      photo: imageFixture("png", 131),
+      document: "",
+      documentRevision: 0,
+    };
+    const key = "snag-repair:" + draft.item;
+    db.prepare(sql.saveDraft).run("field", "site", key, JSON.stringify(draft));
+    db.prepare(sql.changeState).run(
+      "queued",
+      "",
+      "field",
+      "site",
+      key,
+      "draft",
+    );
+    db.prepare(sql.saveDraft).run(
+      "field",
+      "site",
+      key,
+      JSON.stringify({ ...draft, expectedRevision: 7 }),
+    );
+    const queued = JSON.parse(
+      String(db.prepare(sql.listDrafts).get("field")?.body),
+    );
+    assert.deepEqual(repairPayload(queued), {
+      operation: draft.operation,
+      expectedRevision: 2,
+      reason: draft.reason,
+      action: "repaired",
+      photo: draft.photo,
+    });
+    const document = randomUUID();
+    assert.throws(() =>
+      repairPayload({ ...queued, document, documentRevision: 1 }),
+    );
+    assert.throws(() => repairPayload({ ...queued, photo: "" }));
+    assert.deepEqual(
+      repairPayload({ ...queued, photo: "", document, documentRevision: 3 }),
+      {
+        operation: draft.operation,
+        expectedRevision: 2,
+        reason: draft.reason,
+        action: "repaired",
+        document,
+        documentRevision: 3,
+      },
+    );
+  } finally {
+    db.close();
+  }
+});
 
 test("defect observations retain the device civil day and offset through queued delivery", () => {
   const now = new Date("2026-12-06T20:00:00Z");

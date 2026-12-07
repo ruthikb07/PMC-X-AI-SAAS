@@ -351,3 +351,9 @@ Managers can plan corrective work against the original non-conformance and defin
 ### Migration 050 · Snag lists and rectification
 
 The project walkdown register links location- and package-specific photographed defects to assigned repairs. Closing a walkdown requires a recorded independent check of every item. A race between admitting another item and closing the list cannot produce a closed list with outstanding work. The two-account browser workflow preserved both repair submissions and the original photo after reload. Continue with native field repair capture and offline replay. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 051 · Native snag repairs
+
+On Android API 36 a repair photograph survived force-stop and offline queueing, synchronized once, and reopened after independent verification and walkdown closure in Edge. Migration 051 preserves the exact photograph or issued document revision for each implementation event. The device detects stale assignments and supports controlled discard. Both mobile Hermes exports passed. Native iPhone and iPad testing is still pending. [Test evidence](docs/TEST_EVIDENCE.md).
+
+The expanded Android run preserved an unrelated draft during reassignment. The 64-test regression and cold restore of three original repair photographs passed. Continue with project safety observations and accountable human follow-up.

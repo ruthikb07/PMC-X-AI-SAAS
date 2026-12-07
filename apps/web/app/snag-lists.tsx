@@ -361,6 +361,22 @@ export default function SnagLists({
                                   {e.document_revision}
                                 </a>
                               )}
+                              {e.photo_hash && (
+                                <a
+                                  href={
+                                    url +
+                                    "/items/" +
+                                    i.id +
+                                    "/events/" +
+                                    e.revision +
+                                    "/photo"
+                                  }
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  Repair photograph · R{e.revision}
+                                </a>
+                              )}
                             </div>
                           ))}
                       </details>
