@@ -45,6 +45,7 @@ export const inspectionInput = z.strictObject({
       "At least one check must be assessed.",
     ),
   photo: report.shape.photo,
+  finalAppointment: id.optional(),
   previous: id.nullable().default(null),
 });
 export const inspectionReview = z.strictObject({
@@ -58,6 +59,7 @@ export type Checklist = {
   items: string[];
 };
 export type InspectionRecord = {
+  final_appointment_id?: string | null;
   id: string;
   code: string;
   template_revision: number;
@@ -79,8 +81,34 @@ export type InspectionRecord = {
   reviewer: string | null;
 };
 export type InspectionRegister = {
+  appointments?: FinalInspection[];
   manager: boolean;
   templates: Checklist[];
   packages: { id: string; name: string }[];
   records: InspectionRecord[];
+};
+export type FinalInspection = {
+  id: string;
+  reference: string;
+  area: string;
+  instruction: string;
+  due_on: string;
+  code: string;
+  template_revision: number;
+  template_name: string;
+  items: string[];
+  package_id: string;
+  work_package: string;
+  inspector: string;
+  inspector_name: string;
+  assigned_to_me: boolean;
+  issuer: string;
+  issued_at: string;
+  cancellation: string | null;
+  cancelled_at: string | null;
+  inspection_id: string | null;
+  work_date: string | null;
+  review_reason: string | null;
+  status:
+    "cancelled" | "scheduled" | "recorded" | "returned" | "awaiting_review";
 };

@@ -515,3 +515,11 @@ Create an as-built submission through the existing submittal endpoints with cate
 `GET /v1/projects/:p/handover-checklists` returns the package lists, ordered item history, visible document choices and the viewer's project role. `POST` on that route issues an immutable checklist with a reference, title, work package, due date and 1–40 distinct item descriptions. Only managers can issue or close lists.
 
 Post to `/:list/items` under that route with the one-based item number, expected revision, action, reason and operation UUID. Project members can submit the current revision of a project-team document. A different manager can return or verify it. A manager can reopen a verified item before list closure. On `/:list/close`, send the closure reason and operation UUID. The transaction locks the list and requires a current document for every verified item. Both evidence and decisions survive a return, reopening or later drawing revision. An exact operation retry returns the recorded ID.
+
+### Final inspection appointments
+
+`GET /v1/projects/:p/final-inspections` lists the manager’s project appointments or a field member’s own assignments. The inspection register also returns this list in `appointments`. Each appointment includes its original checklist, work package, area, assigned inspector, due date, instructions and current disposition.
+
+A project manager can post `reference`, `inspector`, `code`, `revision`, `package`, `area`, `due`, `instruction` and an operation UUID to this endpoint. The checklist must be current when the appointment is issued. To withdraw an unused appointment, post a reason and operation UUID to `/:id/cancel`. A submitted observation prevents cancellation.
+
+The appointed inspector submits to the existing `/inspections` endpoint with `finalAppointment` set to the appointment ID. The checklist, work package and area must match the issued appointment. Use the existing review endpoint for independent review and the original observation ID in `previous` for a reinspection. Field observations and review history retain the appointment through reinspection.

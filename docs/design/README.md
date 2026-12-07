@@ -200,3 +200,7 @@ The addressed engineer downloaded the manifest and acknowledged both original fi
 ### Completion checklist review
 
 The field engineer recovered the original submission, request for a serial number, corrected evidence and independent verification after the manager closed the list. [Completion review](web-completion-checklist.png).
+
+### Final inspection evidence
+
+The web appointment shows the independent review and links to the original observation. The native register shows the inspector’s reviewed assignment. [Office](web-final-inspection.png) · [Android API 36](android-final-inspection.png).

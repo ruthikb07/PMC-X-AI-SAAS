@@ -2,13 +2,19 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   Checklist,
+  FinalInspection,
   InspectionRecord,
   InspectionRegister,
 } from "../../../packages/contracts/inspections";
 import type { Request } from "./rfqs";
 import { readImage } from "./read-image";
+import { FinalInspections } from "./final-inspections";
 
-type Draft = { checklist: Checklist; previous?: InspectionRecord };
+type Draft = {
+  checklist: Checklist;
+  previous?: InspectionRecord;
+  appointment?: FinalInspection;
+};
 const labels = {
   pass: "Passed",
   fail: "Failed",
@@ -18,9 +24,11 @@ const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 export default function Inspections({
   project,
   request,
+  members,
 }: {
   project: string;
   request: Request;
+  members: { id: string; name: string }[];
 }) {
   const url = "/v1/projects/" + project + "/inspections";
   const [data, setData] = useState<InspectionRegister | null>(null),
@@ -57,6 +65,7 @@ export default function Inspections({
         pending.current = null;
       }
       setNotice(message ?? "Inspection register refreshed.");
+      return true;
     } catch (e) {
       if ([401, 403, 404].includes((e as { status?: number }).status ?? 0)) {
         setData(null);
@@ -64,6 +73,7 @@ export default function Inspections({
         setDraft(null);
       }
       setError((e as Error).message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -99,7 +109,13 @@ export default function Inspections({
       await save(url, {
         code: checklist.code,
         templateRevision: checklist.revision,
-        package: previous?.package_id ?? text(f, "package"),
+        package:
+          previous?.package_id ??
+          draft.appointment?.package_id ??
+          text(f, "package"),
+        ...(draft.appointment
+          ? { finalAppointment: draft.appointment.id }
+          : {}),
         day: text(f, "day"),
         area: text(f, "area"),
         previous: previous?.id ?? null,
@@ -134,6 +150,33 @@ export default function Inspections({
       {!data && !error && <p role="status">Loading inspections…</p>}
       {data && (
         <>
+          {!editor && !draft && (
+            <FinalInspections
+              register={data}
+              members={members}
+              busy={busy}
+              save={(path, body) =>
+                run(async () => {
+                  await save(
+                    "/v1/projects/" + project + "/final-inspections" + path,
+                    body,
+                  );
+                  return "Final inspection appointment saved.";
+                })
+              }
+              start={(a) =>
+                setDraft({
+                  checklist: {
+                    code: a.code,
+                    revision: a.template_revision,
+                    name: a.template_name,
+                    items: a.items,
+                  },
+                  appointment: a,
+                })
+              }
+            />
+          )}
           <h3>Issued checklists</h3>
           {data.manager && !editor && !draft && (
             <button disabled={busy} onClick={() => setEditor("new")}>
@@ -233,6 +276,12 @@ export default function Inspections({
                     {draft.previous.work_package} · Follow up the original
                     checklist. Reviewer’s reason: {draft.previous.reason}
                   </p>
+                ) : draft.appointment ? (
+                  <p>
+                    Final inspection {draft.appointment.reference} ·{" "}
+                    {draft.appointment.work_package} ·{" "}
+                    {draft.appointment.instruction}
+                  </p>
                 ) : (
                   <label>
                     Inspection work package
@@ -259,8 +308,10 @@ export default function Inspections({
                   Inspection area
                   <input
                     name="area"
-                    defaultValue={draft.previous?.area}
-                    readOnly={!!draft.previous}
+                    defaultValue={
+                      draft.previous?.area ?? draft.appointment?.area
+                    }
+                    readOnly={!!draft.previous || !!draft.appointment}
                     required
                     maxLength={240}
                   />
@@ -309,6 +360,7 @@ export default function Inspections({
           {data.records.map((r) => (
             <article
               key={r.id}
+              id={"inspection-" + r.id}
               aria-label={r.area + " inspection " + r.work_date}
             >
               <h4>

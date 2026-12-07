@@ -45,3 +45,7 @@ A migration 064 cold restore finished both data checks and stopped the temporary
 ### Asset warranties at handover
 
 When an active drawing search excluded a newly issued agreement, a successful issue reset the form without a visible confirmation. The issuing form now displays the returned revision. Edge checked the receipt and the original document in the field engineer’s account.
+
+### Open · Firebase Functions stream warning
+
+One local Functions worker printed `MaxListenersExceededWarning` for a PassThrough error event during the migration 069 browser regression. The regression and private storage checks passed. Capture a warning stack and reproduce under repeated storage operations before attributing it to a component or confirming a leak.

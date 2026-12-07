@@ -504,6 +504,19 @@ async function snapshot(connection, files) {
       receiptCapacity,
       digests,
       objects: refs.length,
+      finalInspections: digests.final_inspection_appointments
+        ? (
+            await pool.query(`SELECT a.project_id,a.id,a.reference,a.inspector,a.package_id,a.area,a.due_on::text,
+             a.code,a.template_revision,t.items,c.reason AS cancellation,
+             q.id AS observation,q.previous_id,q.photo_hash,r.decision,r.reason AS review_reason
+           FROM final_inspection_appointments a JOIN inspection_templates t
+             ON (t.project_id,t.code,t.revision)=(a.project_id,a.code,a.template_revision)
+           LEFT JOIN final_inspection_cancellations c ON c.appointment_id=a.id
+           LEFT JOIN quality_inspections q ON q.final_appointment_id=a.id
+           LEFT JOIN inspection_reviews r ON r.inspection_id=q.id
+           ORDER BY a.project_id,a.id,q.id`)
+          ).rows
+        : [],
       warrantySources: digests.warranty_revisions
         ? (
             await pool.query(
@@ -587,6 +600,7 @@ try {
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
   assert.deepEqual(after.pdfRevisions, before.pdfRevisions);
   assert.deepEqual(after.warrantySources, before.warrantySources);
+  assert.deepEqual(after.finalInspections, before.finalInspections);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
   assert.deepEqual(after.submittalHistory, before.submittalHistory);
@@ -663,6 +677,7 @@ try {
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
       pdfRevisions: after.pdfRevisions.length,
       warrantySourceRevisions: after.warrantySources.length,
+      finalInspectionHistoryRows: after.finalInspections.length,
       candidateFiles: after.digests.document_candidates?.count ?? 0,
       candidateDecisions: after.digests.document_candidate_reviews?.count ?? 0,
       meetings: after.meetingHistory.length,

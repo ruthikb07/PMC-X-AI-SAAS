@@ -22,6 +22,7 @@ import {
 } from "../../../packages/contracts/inspections.ts";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
 import { saveDrawing, readPhoto } from "./storage.ts";
+import { finalAppointments } from "./final-inspections.ts";
 
 async function latest(db: PoolClient, p: string, code: string) {
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,44))", [
@@ -79,7 +80,7 @@ export class InspectionsController {
       ).rows;
       const records = (
         await db.query(
-          `SELECT q.id,q.code,q.template_revision,t.name,t.items,q.package_id,k.name work_package,q.work_date::text,q.area,q.outcomes,q.notes,q.photo_hash,q.previous_id,
+          `SELECT q.id,q.final_appointment_id,q.code,q.template_revision,t.name,t.items,q.package_id,k.name work_package,q.work_date::text,q.area,q.outcomes,q.notes,q.photo_hash,q.previous_id,
     u.name author,q.actor=$2 own,v.decision,v.reason,r.name reviewer,next.id follow_up FROM quality_inspections q
     JOIN inspection_templates t ON (t.project_id,t.code,t.revision)=(q.project_id,q.code,q.template_revision)
     JOIN packages k ON (k.project_id,k.id)=(q.project_id,q.package_id) JOIN "user" u ON u.id=q.actor
@@ -89,7 +90,13 @@ export class InspectionsController {
           [p, user.id, manager],
         )
       ).rows;
-      return { manager, templates, packages, records };
+      return {
+        manager,
+        templates,
+        packages,
+        records,
+        appointments: await finalAppointments(db, p, user.id, manager),
+      };
     });
   }
   @Post("templates") async publish(
@@ -186,6 +193,28 @@ export class InspectionsController {
             "This inspection already has a follow-up.",
           );
         items = source.items;
+      } else if (v.finalAppointment) {
+        const pinned = (
+          await db.query(
+            `SELECT t.items,a.inspector,a.code,a.template_revision,a.area,a.package_id
+          FROM final_inspection_appointments a JOIN inspection_templates t ON (t.project_id,t.code,t.revision)=(a.project_id,a.code,a.template_revision)
+          WHERE a.id=$2 AND a.project_id=$1 AND NOT EXISTS(SELECT 1 FROM final_inspection_cancellations c WHERE c.appointment_id=a.id)
+          AND NOT EXISTS(SELECT 1 FROM quality_inspections q WHERE q.final_appointment_id=a.id) FOR UPDATE OF a`,
+            [p, v.finalAppointment],
+          )
+        ).rows[0];
+        if (
+          !pinned ||
+          pinned.inspector !== user.id ||
+          pinned.code !== v.code ||
+          pinned.template_revision !== v.templateRevision ||
+          pinned.area !== v.area ||
+          pinned.package_id !== v.package
+        )
+          throw new ConflictException(
+            "Refresh your final inspection appointments. The selected assignment or inspection scope is unavailable.",
+          );
+        items = pinned.items;
       } else if (!current || current.revision !== v.templateRevision)
         throw new ConflictException(
           "The checklist changed. Refresh and observe the current items.",
@@ -206,8 +235,8 @@ export class InspectionsController {
       const file = await saveDrawing(p, v.photo);
       const row = (
         await db.query(
-          `INSERT INTO quality_inspections(project_id,code,template_revision,package_id,work_date,area,outcomes,notes,photo_key,photo_hash,previous_id,actor,operation,fingerprint)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
+          `INSERT INTO quality_inspections(project_id,code,template_revision,package_id,work_date,area,outcomes,notes,photo_key,photo_hash,previous_id,actor,operation,fingerprint,final_appointment_id)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
           [
             p,
             v.code,
@@ -223,6 +252,7 @@ export class InspectionsController {
             user.id,
             v.operation,
             fp,
+            v.finalAppointment ?? null,
           ],
         )
       ).rows[0];

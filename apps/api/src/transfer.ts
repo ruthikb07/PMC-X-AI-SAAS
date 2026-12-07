@@ -181,6 +181,8 @@ export class TransferController {
         "handover_checklists",
         "handover_check_events",
         "handover_checklist_closures",
+        "final_inspection_appointments",
+        "final_inspection_cancellations",
         "safety_observation_events",
         "safety_incident_events",
         "permit_appointments",
@@ -238,7 +240,7 @@ export class TransferController {
       ).rows;
       out.quality_inspections = (
         await db.query(
-          "SELECT id,code,template_revision,package_id,work_date::text,area,outcomes,notes,photo_hash,previous_id,actor,submitted_at FROM quality_inspections WHERE project_id=$1 ORDER BY submitted_at,id",
+          "SELECT id,code,template_revision,package_id,work_date::text,area,outcomes,notes,photo_hash,previous_id,final_appointment_id,actor,submitted_at FROM quality_inspections WHERE project_id=$1 ORDER BY submitted_at,id",
           [p],
         )
       ).rows;

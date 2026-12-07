@@ -210,3 +210,7 @@ Approved as-built pack issue, protected downloads, acknowledgment and recall pas
 ### Completion checklist review
 
 Package completion checklists passed on local PostgreSQL and web. A closure records the named manager’s decision for the listed package and evidence. Final project archival, native checklist acceptance and release-environment checks remain open.
+
+### Final inspections
+
+Scheduling and independent review passed locally on PostgreSQL and Edge. The Android API 36 development app recovered the frozen checklist and camera draft offline. A recorded review identifies the reviewer and the field evidence. Statutory certification, physical Android release acceptance and native iPhone/iPad acceptance remain open.

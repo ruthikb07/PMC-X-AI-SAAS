@@ -479,3 +479,7 @@ Migration 067 supports as-built submittals and handover transmittals. Two accoun
 ### Completion checklist review
 
 Migration 068 added immutable package completion checklists and item decisions. A manager cannot close a list until a separate person has verified each submission and the cited revisions remain current. The API passed the two-manager race and the office and field accounts recovered all four item events after reload. Final inspection appointments are next.
+
+### Migration 069 · Appointed final inspections
+
+Managers issue a final inspection against a frozen checklist, work package, area and inspector. Local PostgreSQL, independent Edge accounts and the API 36 emulator verified the workflow. Android recovered the original photograph and questions offline after a later checklist revision. Native iPhone and iPad execution remains open. Next is recording externally issued handover certificates and their original evidence. [Test evidence](docs/TEST_EVIDENCE.md).

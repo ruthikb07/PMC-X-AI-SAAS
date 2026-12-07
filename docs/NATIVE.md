@@ -123,3 +123,7 @@ With the local worker and Metro running, `python tests/android_overdue_review.py
 ### Native warranty lookup
 
 From **Documents**, open **Open handover warranties**. Search for the asset or issuer and choose a warranty. Switch to a recorded revision to read its original coverage and open the pinned document. This screen needs a connection to validate current project access. Run `python tests/android_warranties.py` on the dedicated API 36 AVD after starting Metro.
+
+### Appointed final inspections
+
+Start the local backend and Metro with the dedicated Construction OS API 36 emulator. Run `python tests/android_final_inspections.py` to exercise the assigned inspection, camera capture, encrypted offline draft, force-stop recovery, synchronization and reviewed result. The scenario registers synthetic users in a new local project and temporarily disconnects the emulator from port 3210.

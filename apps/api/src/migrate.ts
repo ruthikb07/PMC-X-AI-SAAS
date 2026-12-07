@@ -81,6 +81,7 @@ try {
     "066_handover_warranties.sql",
     "067_as_built_handover.sql",
     "068_handover_checklists.sql",
+    "069_final_inspection_appointments.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

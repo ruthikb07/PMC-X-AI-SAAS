@@ -391,6 +391,44 @@ test("native inspections freeze original questions offline and distinguish stale
       manager: false,
     };
     assert.equal(staleObservation(d, r), true);
+    const appointment = {
+      id: randomUUID(),
+      reference: "FI-01",
+      area: d.area,
+      instruction: "Inspect finish",
+      due_on: d.day,
+      code: t.code,
+      template_revision: 1,
+      template_name: t.name,
+      items: t.items,
+      package_id: d.package,
+      work_package: "Concrete",
+      inspector: "field",
+      inspector_name: "Observer",
+      assigned_to_me: true,
+      issuer: "Manager",
+      issued_at: "2026-11-18T08:00:00Z",
+      cancellation: null,
+      cancelled_at: null,
+      inspection_id: null,
+      work_date: null,
+      review_reason: null,
+      status: "scheduled" as const,
+    };
+    const appointed = { ...d, finalAppointment: appointment.id };
+    assert.equal(staleObservation(appointed, r), true);
+    r.appointments = [appointment];
+    assert.equal(staleObservation(appointed, r), false);
+    assert.equal(inspectionPayload(appointed).finalAppointment, appointment.id);
+    assert.equal(inspectionPayload(appointed).templateRevision, 1);
+    assert.equal(
+      staleObservation({ ...appointed, area: "Different pier" }, r),
+      true,
+    );
+    r.appointments = [{ ...appointment, assigned_to_me: false }];
+    assert.equal(staleObservation(appointed, r), true);
+    r.appointments = [{ ...appointment, status: "cancelled" }];
+    assert.equal(staleObservation(appointed, r), true);
     const source: InspectionRecord = {
       id: randomUUID(),
       code: t.code,

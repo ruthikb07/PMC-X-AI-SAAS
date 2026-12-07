@@ -135,3 +135,7 @@ In **Submittals**, select **As-built handover documentation**, add the final pro
 ### Package completion checklists
 
 In **Completion checks**, a project manager issues a checklist for a work package and enters the required evidence items. A project member attaches an issued document revision to each item. A different manager can verify the evidence or return it with a reason. If a source changes before closure, reopen the verified item or return the pending submission, then attach and review the new revision. Once all items are verified, a manager can close the checklist. Open **Item history** to see who submitted or reviewed each revision and retrieve the original file.
+
+### Final inspection appointments
+
+In **Inspections**, a project manager selects the work package, area, inspector, due date and checklist revision. The appointed inspector opens the appointment on web or in the field app, records each outcome and supplies a photograph. Later checklist edits preserve the original questions. A different manager reviews the observation and may return it for reinspection. The appointment links to the latest observation, and earlier reports keep their photographs and review decisions. A manager can cancel an unused appointment with a reason.

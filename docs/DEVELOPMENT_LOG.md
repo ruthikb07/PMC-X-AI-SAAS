@@ -350,3 +350,7 @@ Added an as-built category to independently reviewed submittals and a handover p
 ### Completion checklist review
 
 Added package-specific completion checklists, per-item document submission and independent review, reasoned reopening, and a closure transaction that rechecks the evidence revisions. Closed lists retain their event and document history.
+
+### Final inspections at handover
+
+Managers can issue or cancel an appointment for a specific work package, area, inspector and checklist revision. Web and Android now retain the assigned questions through offline capture, review and reinspection. Migration 069 links the original and follow-up observations to the same appointment. Database, Edge and Android checks are recorded in the test evidence.

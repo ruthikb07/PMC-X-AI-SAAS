@@ -782,7 +782,12 @@ export default function Home() {
             <Attendance key={project} project={project} request={request} />
           )}
           {data && tab === "Inspections" && (
-            <Inspections key={project} project={project} request={request} />
+            <Inspections
+              key={project}
+              project={project}
+              request={request}
+              members={data.members}
+            />
           )}
           {data && tab === "Material tests" && (
             <MaterialTests key={project} project={project} request={request} />

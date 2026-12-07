@@ -70,6 +70,9 @@ export default function Inspections(props: Props) {
         await callbacks.current.cache(key, {
           ...data,
           manager: false,
+          appointments: (data.appointments ?? []).filter(
+            (a) => a.assigned_to_me,
+          ),
           records: data.records.filter((r) => r.own),
         });
         if (live) {
@@ -183,6 +186,51 @@ export default function Inspections(props: Props) {
               {"Inspect " + t.name + " · R" + t.revision}
             </Btn>
           ))}
+          {(register.appointments ?? [])
+            .filter((a) => a.assigned_to_me)
+            .map((a) => (
+              <View key={a.id} style={s.card}>
+                <Text style={s.sub}>{"Final inspection " + a.reference}</Text>
+                <Text style={s.text}>
+                  {a.work_package + " · " + a.area + " · Due " + a.due_on}
+                </Text>
+                <Text style={s.text}>{a.instruction}</Text>
+                <Text style={s.label}>
+                  {a.cancellation ??
+                    a.review_reason ??
+                    a.status.replace("_", " ")}
+                </Text>
+                {a.status === "scheduled" && (
+                  <Btn
+                    onPress={() => {
+                      select("");
+                      setEditor({
+                        ...newObservation(
+                          {
+                            code: a.code,
+                            revision: a.template_revision,
+                            name: a.template_name,
+                            items: a.items,
+                          },
+                          Crypto.randomUUID(),
+                          today(),
+                        ),
+                        finalAppointment: a.id,
+                        package: a.package_id,
+                        area: a.area,
+                      });
+                    }}
+                  >
+                    {"Inspect appointment " + a.reference}
+                  </Btn>
+                )}
+                {a.inspection_id && (
+                  <Btn onPress={() => select(a.inspection_id!)}>
+                    {"Open observation " + a.reference}
+                  </Btn>
+                )}
+              </View>
+            ))}
           <Text style={s.sub}>
             {fresh ? "Field observations" : "Your saved observations"}
           </Text>
@@ -364,6 +412,7 @@ function InspectionEditor({
               "Choose the inspected work package"}
           </Text>
           {!draft.previous &&
+            !draft.finalAppointment &&
             register.packages.map((p) => (
               <Btn
                 key={p.id}
@@ -378,7 +427,8 @@ function InspectionEditor({
             value={draft.day}
             change={(day) => edit({ day })}
           />
-          {!draft.previous && (
+          {!!draft.finalAppointment && <Text style={s.text}>{draft.area}</Text>}
+          {!draft.previous && !draft.finalAppointment && (
             <Input
               label="Inspection area"
               value={draft.area}
