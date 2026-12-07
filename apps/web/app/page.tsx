@@ -1,4 +1,5 @@
 "use client";
+import Portfolio from "./portfolio";
 import {
   useState,
   useEffect,
@@ -190,9 +191,11 @@ const tabs = [
   "Stock",
   "Reorder levels",
   "Requisitions",
+  "Company portfolio",
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
+  "Company portfolio",
   "Workflow inbox",
   "Document approvals",
   "Productivity",
@@ -475,7 +478,11 @@ export default function Home() {
         </header>
         <main>
           <div className="heading">
-            <p className="kicker">{active?.name ?? "Company administration"}</p>
+            <p className="kicker">
+              {tab === "Company portfolio"
+                ? active?.company
+                : (active?.name ?? "Company administration")}
+            </p>
             <h1>{tab === "Overview" ? "Project overview" : tab}</h1>
           </div>
           {error && <p role="alert">{error}</p>}
@@ -484,6 +491,17 @@ export default function Home() {
               Create a company and project, or join a project with an
               invitation.
             </p>
+          )}
+          {data && manager && tab === "Company portfolio" && (
+            <Portfolio
+              key={project}
+              project={project}
+              request={request}
+              open={(id, target) => {
+                setTab(target);
+                void select(id);
+              }}
+            />
           )}
           {data && tab === "Overview" && (
             <>

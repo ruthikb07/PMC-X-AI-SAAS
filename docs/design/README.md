@@ -156,3 +156,5 @@ The [submittal package history](web-submittal-review.png) shows why the reviewer
 The [Android overdue review](android-overdue-review.png) shows the private inbox and the deadline received on the API 36 emulator.
 
 [Conditional document review](web-conditional-review.png) shows the second issue, its named reviewer and the archived route.
+
+[Company portfolio](web-company-portfolio.png) compares current indicators for two managed projects in an isolated local acceptance account.

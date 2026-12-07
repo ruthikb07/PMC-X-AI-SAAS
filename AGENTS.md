@@ -431,3 +431,7 @@ Project owners can choose an elapsed-time deadline and a manager to notify when 
 ### Migration 064 · Conditional document approval
 
 The owner can assign separate reviewers for initial issue and subsequent revisions. PostgreSQL checks the issued record and keeps each submission on its original route through review. Local Edge and API tests passed. Phase 10 begins with a company portfolio of actionable project indicators. [Evidence](docs/TEST_EVIDENCE.md).
+
+### Company portfolio and verified recovery
+
+Phase 10 now includes a company portfolio with live overdue task, pending report and warehouse shortage counts. The optimized web interface opens the source project and removes projects after access revocation. The database regression passed 80/80 and the restore matched 122 tables and 745 evidence objects. The next deliverable compares current schedule finishes to approved baselines. [Test evidence](docs/TEST_EVIDENCE.md).

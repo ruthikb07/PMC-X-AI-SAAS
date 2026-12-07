@@ -451,3 +451,7 @@ Assignments return their UTC deadline in `due_at`. Updated inbox clients send `i
 When saving an approval policy, owners can set `route` to `initial`, `revision` or `default`. An omitted route means `default`. Each route and audience has its own revision sequence. The latest nonempty matching override takes precedence over the audience default. Saving an empty override restores inheritance. A submission uses the exact name and audience's issued revision count at the time of submission. Returned attempts before publication still use the initial route. Existing assignments keep their pinned policy ID, deadlines and ordered steps.
 
 Request `GET /v1/projects/:p/document-approvals?conditionalRoutes=true` for the complete policy history. Without the flag the policy list contains only audience defaults. A stale or mismatched chain returns HTTP 409. The review history exposes `policy_route` for each pinned chain.
+
+### Company portfolio
+
+`GET /v1/projects/:p/portfolio` requires current manager access to the selected project. It returns only projects in the same company where the caller is also an active manager. Every project in a response shares one database measurement time. `overdue` counts tasks due before the database's current date whose approved, nonsuperseded field quantities fall short of plan. `pending` counts submitted field reports awaiting a decision. `shortages` counts warehouse/material pairs with an active reorder alert. Counts have distinct units and are displayed separately. Recheck the source register for current decisions.

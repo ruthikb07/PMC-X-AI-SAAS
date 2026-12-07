@@ -1,34 +1,12 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { origin, account, post } from "./office-browser.mjs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 
-const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
 const screenshotDir = process.env.SCREENSHOT_DIR ?? "docs/design";
-assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const btn = (scope, name) => scope.getByRole("button", { name, exact: true });
-async function post(context, path, data) {
-  const response = await context.request.post(origin + path, {
-    headers: { Origin: origin },
-    data,
-  });
-  assert.ok(response.ok(), path + " returned " + response.status());
-  return response.json();
-}
-async function account(name) {
-  const context = await browser.newContext({
-      viewport: { width: 1200, height: 920 },
-    }),
-    email = randomBytes(12).toString("hex") + "@example.test";
-  await post(context, "/api/auth/sign-up/email", {
-    name,
-    email,
-    password: randomBytes(24).toString("hex"),
-  });
-  return { context, email, page: await context.newPage() };
-}
 async function register(page) {
   await page.goto(origin);
   await btn(page, "Document approvals").click();
@@ -48,9 +26,9 @@ async function savePolicy(page) {
   );
 }
 try {
-  const owner = await account("Office manager"),
-    first = await account("Technical reviewer"),
-    last = await account("Issue controller");
+  const owner = await account(browser, "Office manager"),
+    first = await account(browser, "Technical reviewer"),
+    last = await account(browser, "Issue controller");
   const company = await post(owner.context, "/v1/companies", {
     name: "Document policy QA",
   });

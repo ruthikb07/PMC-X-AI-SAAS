@@ -1,4 +1,5 @@
 import { checkPdf } from "./pdf-documents.ts";
+import { checkPortfolio } from "./company-portfolio.ts";
 import { prepareEscalations } from "./review-escalations.ts";
 import {
   checkConditionalRoutes,
@@ -184,6 +185,10 @@ test(
         await call("/v1/join", b.token, { code }, 404);
         await call(base + "/invitations", b.token, { email: c.email }, 403);
       },
+    );
+    await t.test(
+      "company portfolio follows current manager grants and approved project facts",
+      () => checkPortfolio(call, a, b, c),
     );
     const verifyEscalations = await prepareEscalations(
       call,
@@ -2690,6 +2695,11 @@ test(
                       r.warehouse_code === warehouse,
                   );
                 assert.equal((await level()).suggested, "2.500");
+                const portfolioAlertCount = async () =>
+                  (await call(site + "/portfolio", a.token)).find(
+                    (row: { id: string }) => site === "/v1/projects/" + row.id,
+                  ).shortages;
+                assert.equal(await portfolioAlertCount(), 1);
                 assert.equal((await call(path, c.token)).history.length, 0);
                 assert.equal(
                   (await call(site, c.token)).reorderAlerts.length,
@@ -2721,6 +2731,7 @@ test(
                   ["1.000", true, "1.500"],
                 );
                 await seed("Z", "0.001");
+                assert.equal(await portfolioAlertCount(), 0);
                 r = await level();
                 assert.deepEqual(
                   [r.on_hand, r.alert, r.suggested],

@@ -83,6 +83,31 @@
 .record-actions:empty {
   display: none;
 }
+.portfolio-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.5rem;
+}
+.portfolio-indicators button {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  text-align: left;
+}
+.portfolio-indicators button strong {
+  font-size: 1.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.portfolio-indicators button[data-active="true"] strong {
+  color: var(--accent);
+}
+.portfolio-indicators button:hover {
+  border-color: var(--accent);
+}
 .safety-entry details {
   border-top: 1px solid var(--line);
   padding-top: 0.65rem;

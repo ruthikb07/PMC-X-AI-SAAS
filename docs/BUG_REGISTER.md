@@ -37,3 +37,7 @@
 | B21 | The local Storage emulator aborted an evidence upload connection while the daily report regression was submitting a photograph. The API returned HTTP 500. | Retry transient transport failures once on content-addressed Firebase operations. A real dropped-response upload test verified original private bytes. The full web suite and two Storage tests passed. |
 
 | B22 | A successful Android permit refresh after a disconnected launch left the earlier connectivity warning above current server data. | Clear the connectivity warning when the refresh succeeds for the selected signed-in project. Android acceptance checked the warning was absent on reconnect, then verified suspension and access revocation. |
+
+### Resolved · Cold restore held the PowerShell output stream
+
+A migration 064 cold restore finished both data checks and stopped the temporary cluster, but the next launcher command in the same PowerShell script did not run. The source PostgreSQL server inherited an output handle through pg_ctl. The drill now detaches server starts from the calling streams and still writes PostgreSQL startup diagnostics to each data directory's recovery-run.log. A second cold restore returned control and the same shell proceeded to launch the Firebase emulators.

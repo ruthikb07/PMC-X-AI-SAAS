@@ -162,3 +162,7 @@ Local acceptance covers elapsed-time deadlines, private in-app escalation on web
 ### Conditional document routes
 
 Local office and database acceptance cover routing by issued history for project-team and procurement policy configuration. General conditional workflows for other modules and release-environment acceptance remain open.
+
+### Company portfolio
+
+The company-level web view covers task, field report and stock counts for projects under the manager's active authority. Portfolio financial projections, schedule variance, hosted performance and native device acceptance remain open.

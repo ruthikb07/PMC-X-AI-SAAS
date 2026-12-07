@@ -1,5 +1,5 @@
 # Next executable action
 
-Build the company portfolio control tower from currently authorized manager projects. Show overdue tasks, field reports awaiting review and warehouse reorder alerts with navigation to source records. Verify company isolation, role changes, revocation and updated counts.
+Show schedule finish variance against the latest independently approved baseline for managed projects, with the forecast and baseline finish dates, version, explicit missing evidence and drill-down to the source schedule.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

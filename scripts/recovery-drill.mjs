@@ -35,7 +35,9 @@ const ctl = resolve(
 function run(dir, ...args) {
   const r = spawnSync(ctl, ["-D", dir, "-w", ...args], {
     windowsHide: true,
-    stdio: "inherit",
+    // The restarted source server outlives the drill. Keep it off the caller's
+    // pipes so PowerShell can observe completion and start the next service.
+    stdio: args.includes("start") ? "ignore" : "inherit",
   });
   if (r.error || r.status !== 0)
     throw Error("pg_ctl failed. See PostgreSQL log.");

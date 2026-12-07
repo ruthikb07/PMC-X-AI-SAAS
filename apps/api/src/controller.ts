@@ -373,6 +373,41 @@ export class PilotController {
       type: key.endsWith(".png") ? "image/png" : "image/jpeg",
     });
   }
+  @Get("projects/:p/portfolio")
+  @Header("Cache-Control", "private, no-store")
+  async portfolio(@Req() req: IncomingMessage, @Param("p") project: string) {
+    const user = await identity(req);
+    return transaction(async (db) => {
+      const access = await projectAccess(db, project, user.id, true);
+      return (
+        await db.query(
+          `WITH visible AS MATERIALIZED (
+          SELECT p.id,p.name FROM projects p JOIN members m ON m.project_id=p.id
+          WHERE p.company_id=$1 AND m.user_id=$2 AND m.role='manager' AND m.revoked_at IS NULL
+        ), approved AS (
+          SELECT r.project_id,r.task_id,sum(r.quantity) AS quantity
+          FROM effective_field_reports r JOIN visible v ON v.id=r.project_id GROUP BY r.project_id,r.task_id
+        ), due_work AS (
+          SELECT t.project_id,count(*)::int AS overdue FROM tasks t JOIN visible v ON v.id=t.project_id
+          LEFT JOIN approved a ON a.task_id=t.id AND a.project_id=t.project_id
+          WHERE t.due<CURRENT_DATE AND coalesce(a.quantity,0)<t.planned GROUP BY t.project_id
+        ), reports_waiting AS (
+          SELECT r.project_id,count(*)::int AS pending FROM reports r JOIN visible v ON v.id=r.project_id
+          WHERE NOT EXISTS(SELECT 1 FROM reviews d WHERE d.report_id=r.id)
+          AND NOT EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id) GROUP BY r.project_id
+        ), low_stock AS (
+          SELECT s.project_id,count(*)::int AS shortages FROM warehouse_reorder_status s
+          JOIN visible v ON v.id=s.project_id WHERE s.alert GROUP BY s.project_id
+        )
+        SELECT v.id,v.name,coalesce(d.overdue,0) AS overdue,coalesce(r.pending,0) AS pending,
+          coalesce(s.shortages,0) AS shortages,statement_timestamp() AS measured_at
+        FROM visible v LEFT JOIN due_work d ON d.project_id=v.id LEFT JOIN reports_waiting r ON r.project_id=v.id
+        LEFT JOIN low_stock s ON s.project_id=v.id ORDER BY v.name,v.id`,
+          [access.company_id, user.id],
+        )
+      ).rows;
+    });
+  }
   @Get("projects/:p") async overview(
     @Req() req: IncomingMessage,
     @Param("p") p: string,

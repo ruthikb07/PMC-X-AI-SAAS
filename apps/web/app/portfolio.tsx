@@ -1,0 +1,99 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { Request } from "./rfqs";
+
+type Signal = {
+  id: string;
+  name: string;
+  overdue: number;
+  pending: number;
+  shortages: number;
+  measured_at: string;
+};
+type Destination = "Overview" | "Reports" | "Reorder levels";
+const indicators = [
+  ["overdue", "Overdue tasks", "Overview"],
+  ["pending", "Reports awaiting review", "Reports"],
+  ["shortages", "Low-stock alerts", "Reorder levels"],
+] as const;
+export default function Portfolio({
+  project,
+  request,
+  open,
+}: {
+  project: string;
+  request: Request;
+  open: (project: string, tab: Destination) => void;
+}) {
+  const [rows, setRows] = useState<Signal[] | null>(null);
+  const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let current = true;
+    let sequence = 0;
+    async function load() {
+      const version = ++sequence;
+      try {
+        const result = await request<Signal[]>(
+          "/v1/projects/" + project + "/portfolio",
+        );
+        if (current && version === sequence) {
+          setRows(result);
+          setError("");
+        }
+      } catch (e) {
+        if (current && version === sequence) {
+          setRows(null);
+          setError((e as Error).message);
+        }
+      }
+    }
+    void load();
+    const timer = setInterval(load, 30000);
+    window.addEventListener("focus", load);
+    return () => {
+      current = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", load);
+    };
+  }, [project, request, refresh]);
+  return (
+    <section className="panel">
+      <div className="section-head">
+        <h2>Projects under management</h2>
+        <button className="quiet" onClick={() => setRefresh((n) => n + 1)}>
+          Refresh portfolio
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {!error && !rows && <p role="status">Loading project indicators…</p>}
+      {rows && rows.length === 0 && <p>No managed projects in this company.</p>}
+      {rows && rows.length > 0 && (
+        <>
+          <p>
+            Updated {new Date(rows[0].measured_at).toLocaleString()}. Open an
+            indicator to inspect its project records.
+          </p>
+          {rows.map((row) => (
+            <article key={row.id} aria-label={row.name} className="task">
+              <h3>{row.name}</h3>
+              <div className="portfolio-indicators">
+                {indicators.map(([key, label, destination]) => (
+                  <button
+                    key={key}
+                    aria-label={label + " · " + row[key]}
+                    data-active={row[key] > 0}
+                    onClick={() => open(row.id, destination)}
+                  >
+                    <span>{label}</span>
+                    <strong>{row[key]}</strong>
+                  </button>
+                ))}
+              </div>
+            </article>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}

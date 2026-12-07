@@ -1,13 +1,13 @@
 {
   "currentPhase": "10 · Business intelligence",
-  "currentTask": "Build the company portfolio control tower from currently authorized manager projects. Show overdue tasks, field reports awaiting review and warehouse reorder alerts with navigation to source records. Verify company isolation, role changes, revocation and updated counts.",
+  "currentTask": "Show schedule finish variance against the latest independently approved baseline for managed projects, with the forecast and baseline finish dates, version, explicit missing evidence and drill-down to the source schedule.",
   "lastSuccessfulBuild": "Optimized Next.js webpack, root/web/mobile TypeScript and both Hermes exports passed (803 Android modules and 805 iOS modules).",
-  "lastSuccessfulTestExecution": "79/79 regression checks in 79.8 seconds. Three-account conditional routing in optimized Edge, private Firebase tests 2/2, source formatting and all three TypeScript checks passed.",
+  "lastSuccessfulTestExecution": "80/80 regression checks. Optimized Edge portfolio passed persisted counts, project drill-down, narrow layout and revocation. Cold restore matched 122 tables and 745 evidence objects. The two Firebase integration tests passed after restart.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–064 applied locally. Clean migration replay and application to the existing local database passed. The last cold restore covered 063.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge. Verified private PDF issue, multi-page navigation, superseded revision downloads and actual page colors after page order changed. Two managers verified a returned document, corrected PDF and approved revision with matching bytes after reload. Three managers verified ordered review and policy revision pinning with exact issued-file readback. The private workflow inbox verified assignee-only delivery, unread filtering, persisted receipt, focused submission navigation and submitter outcome. Edge recovered the approved file and decision from an independent native reviewer. Edge verified oversight notification under the pinned policy and the original reviewers retained sole approval authority. Verified different first-issue and later-revision reviewers and issued-file history through Edge.",
+  "migrationStatus": "001–064 applied. Migration 064 was restored and verified against the source. Portfolio uses existing records.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge. Verified private PDF issue, multi-page navigation, superseded revision downloads and actual page colors after page order changed. Two managers verified a returned document, corrected PDF and approved revision with matching bytes after reload. Three managers verified ordered review and policy revision pinning with exact issued-file readback. The private workflow inbox verified assignee-only delivery, unread filtering, persisted receipt, focused submission navigation and submitter outcome. Edge recovered the approved file and decision from an independent native reviewer. Edge verified oversight notification under the pinned policy and the original reviewers retained sole approval authority. Verified different first-issue and later-revision reviewers and issued-file history through Edge. Verified live company portfolio indicators, cross-project navigation, restricted project exclusion, live revocation and the 390-pixel layout.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup. Document search opened current and superseded private image revisions and cleared results after access revocation. Verified two original PDF pages and revised first-page colors on the emulator display. Access revocation blocked the next private page. Android API 36 verified protected candidate PDF page colors, read receipt after force-stop, reasoned approval, office readback and revoked-session cleanup. API 36 verified the private overdue notification, deadline and pending submission.",
   "ios": "iOS Hermes export passed with document review deadlines and overdue notifications. Native iPhone and iPad verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -158,7 +158,8 @@
       "A09",
       "M07",
       "M05",
-      "M04"
+      "M04",
+      "O02"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -264,7 +265,8 @@
     "A09": "docs/TEST_EVIDENCE.md",
     "M07": "docs/TEST_EVIDENCE.md",
     "M05": "docs/TEST_EVIDENCE.md",
-    "M04": "docs/TEST_EVIDENCE.md"
+    "M04": "docs/TEST_EVIDENCE.md",
+    "O02": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -639,8 +641,13 @@
     },
     {
       "id": "company-portfolio",
-      "status": "actionable",
+      "status": "verified",
       "action": "Build the company portfolio control tower from currently authorized manager projects. Show overdue tasks, field reports awaiting review and warehouse reorder alerts with navigation to source records. Verify company isolation, role changes, revocation and updated counts."
+    },
+    {
+      "id": "portfolio-schedule-variance",
+      "status": "actionable",
+      "action": "Show schedule finish variance against the latest independently approved baseline for managed projects, with the forecast and baseline finish dates, version, explicit missing evidence and drill-down to the source schedule."
     }
   ],
   "completedRequirements": [
@@ -856,7 +863,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "9f2028b2103416898f4d5ec49be9294c1faeda27"
+    "parentAtRender": "49c7b18498624752d9aff32d9cb76bf0848c501a"
   },
-  "nextExecutableAction": "Build the company portfolio control tower from currently authorized manager projects. Show overdue tasks, field reports awaiting review and warehouse reorder alerts with navigation to source records. Verify company isolation, role changes, revocation and updated counts."
+  "nextExecutableAction": "Show schedule finish variance against the latest independently approved baseline for managed projects, with the forecast and baseline finish dates, version, explicit missing evidence and drill-down to the source schedule."
 }

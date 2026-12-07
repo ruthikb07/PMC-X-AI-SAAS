@@ -302,3 +302,7 @@ Migration 063 stamps each assignment with its deadline under the pinned policy r
 ### Initial-issue and revision review routes
 
 Migration 064 gives each audience a default route and optional first-issue and later-revision overrides. The office submission form resolves the route as the manager enters the drawing name. Pending records and issued history retain the exact original route and reviewers.
+
+### Company portfolio
+
+Managers can compare overdue tasks, field reports awaiting a decision and warehouse reorder alerts across their managed projects in the selected company. Opening an indicator selects the project and its corresponding office register. The API calculates all indicators in one query from persisted task, report, approval and stock records. The portfolio adds no tables or new dependencies.
