@@ -427,3 +427,7 @@ A manager on the Android API 36 emulator inspected an unpublished two-page PDF, 
 ### Migration 063 · Overdue document reviews
 
 Project owners can choose an elapsed-time deadline and a manager to notify when a drawing review runs late. The local worker recovered a missed deadline exactly once after restart. The alert reached Edge and the Android emulator while approval stayed with the assigned reviewer. Continue with different review routes for initial issue and subsequent revisions. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 064 · Conditional document approval
+
+The owner can assign separate reviewers for initial issue and subsequent revisions. PostgreSQL checks the issued record and keeps each submission on its original route through review. Local Edge and API tests passed. Phase 10 begins with a company portfolio of actionable project indicators. [Evidence](docs/TEST_EVIDENCE.md).

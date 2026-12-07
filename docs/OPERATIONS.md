@@ -47,3 +47,5 @@ Install the PDF worker during host provisioning with `node scripts/setup-pdf.mjs
 ### Local review deadline worker
 
 The local Firebase launcher starts the PostgreSQL deadline worker and stops it when the emulator exits. The worker polls every 15 seconds and drains batches of 100 faster while a backlog exists. Starting the local services again resumes outstanding deadlines. Overdue events and read receipts survive restart. The job needs access to the same project database as Functions. The local poller runs when this launcher is active. A hosted environment still needs a supervised worker and monitoring before this feature can be released there.
+
+When updating a local Functions build with a schema change, apply migrations and restart the project emulator launcher so the serving worker loads the matching bundle. Confirm an authorized feature request against the new schema after restart. The health endpoint only checks database connectivity.

@@ -15,3 +15,7 @@ This slice covers document publication. General-purpose conditional workflow rul
 ### Subsequent deadline decision
 
 Migration 063 adds an optional elapsed-minute allowance to a policy. The database records the deadline from the time each step is assigned. A single overdue notice is delivered to the named manager after the deadline if the step remains outstanding and the manager retains project access. This decision keeps weekends and holidays within elapsed time. The policy editor explicitly labels the unit. The escalation changes notification delivery only.
+
+### Routing by issue history
+
+Migration 064 distinguishes a series with no issued file from one with an issued revision. An owner can override the default review chain independently for each condition and document audience. Saving an empty override restores the latest audience default. PostgreSQL resolves the condition from persisted issues under the series lock and also guards direct publication. A returned submission remains on the initial route until the drawing is issued. Existing chains migrate as defaults and keep their IDs.

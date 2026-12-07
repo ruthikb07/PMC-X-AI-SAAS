@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Req,
+  Query,
   StreamableFile,
 } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
@@ -36,13 +37,13 @@ async function candidateRows(
   return (
     await db.query(
       `SELECT c.id,c.name,c.audience,c.attempt,c.base_revision,c.note,c.digest,c.media_type,c.page_count,c.submitted_at,
-     writer.name AS author,checker.name AS reviewer,v.reason,v.reviewed_at,v.policy_revision,r.document_id,r.revision,
+     writer.name AS author,checker.name AS reviewer,v.reason,v.reviewed_at,v.policy_revision,policy.route_kind AS policy_route,r.document_id,r.revision,
      COALESCE(v.final_outcome,CASE WHEN EXISTS(SELECT 1 FROM document_candidates n WHERE n.project_id=c.project_id AND n.name=c.name AND n.audience=c.audience AND n.attempt>c.attempt) THEN 'superseded' ELSE 'pending' END) AS status,
      COALESCE(v.next_reviewer=$2,false) AS assigned,
      (SELECT json_agg(json_build_object('name',u.name,'outcome',s.outcome,'reason',s.reason,'at',s.reviewed_at) ORDER BY x.pos)
        FROM unnest(v.reviewers) WITH ORDINALITY x(person,pos) JOIN "user" u ON u.id=x.person LEFT JOIN document_candidate_reviews s ON s.candidate_id=c.id AND s.step=x.pos) AS steps
      FROM document_candidates c JOIN "user" writer ON writer.id=c.actor JOIN "user" checker ON checker.id=c.reviewer
-     JOIN document_review_progress v ON v.id=c.id LEFT JOIN document_revisions r ON r.approval_candidate_id=c.id
+     JOIN document_review_progress v ON v.id=c.id LEFT JOIN document_review_chains policy ON policy.id=c.chain_id LEFT JOIN document_revisions r ON r.approval_candidate_id=c.id
      WHERE c.project_id=$1 AND ($3::uuid IS NULL OR c.id=$3) ORDER BY c.submitted_at DESC,c.id`,
       [p, user, candidate],
     )
@@ -68,6 +69,7 @@ const submit = z
     "Choose the project policy or an independent reviewer.",
   );
 const policy = z.strictObject({
+  route: z.enum(["default", "initial", "revision"]).optional(),
   audience: z.enum(["project", "procurement"]),
   expectedRevision: z.number().int().nonnegative(),
   reviewers: z.array(z.string().min(1).max(200)).max(12),
@@ -86,7 +88,11 @@ const review = z.strictObject({
 export class DocumentApprovalsController {
   @Get()
   @Header("Cache-Control", "private, no-store")
-  async register(@Req() req: IncomingMessage, @Param("p") p: string) {
+  async register(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Query("conditionalRoutes") conditionalRoutes?: string,
+  ) {
     const u = await identity(req);
     return transaction(async (db) => {
       const access = await projectAccess(db, p, u.id, true);
@@ -106,11 +112,11 @@ export class DocumentApprovalsController {
       ).rows;
       const policies = (
         await db.query(
-          `SELECT p.id,p.audience,p.revision,p.reviewers,p.reason,p.recorded_at,owner.name AS author,
+          `SELECT p.id,p.audience,p.route_kind,p.revision,p.reviewers,p.reason,p.recorded_at,owner.name AS author,
          p.deadline_minutes,p.escalation_recipient,recipient.name AS escalation_name,
          ARRAY(SELECT u.name FROM unnest(p.reviewers) WITH ORDINALITY step(person,pos) JOIN "user" u ON u.id=step.person ORDER BY step.pos) AS names
-         FROM document_review_chains p JOIN "user" owner ON owner.id=p.actor LEFT JOIN "user" recipient ON recipient.id=p.escalation_recipient WHERE p.project_id=$1 ORDER BY p.audience,p.revision DESC`,
-          [p],
+         FROM document_review_chains p JOIN "user" owner ON owner.id=p.actor LEFT JOIN "user" recipient ON recipient.id=p.escalation_recipient WHERE p.project_id=$1 AND ($2 OR p.route_kind='default') ORDER BY p.audience,p.route_kind,p.revision DESC`,
+          [p, conditionalRoutes === "true"],
         )
       ).rows;
       return {
@@ -148,8 +154,8 @@ export class DocumentApprovalsController {
       if (retry.existing) return retry.existing;
       const row = (
         await db.query(
-          `INSERT INTO document_review_chains(project_id,audience,revision,reviewers,reason,actor,operation,fingerprint,deadline_minutes,escalation_recipient)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+          `INSERT INTO document_review_chains(project_id,audience,revision,reviewers,reason,actor,operation,fingerprint,deadline_minutes,escalation_recipient,route_kind)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
           [
             p,
             v.audience,
@@ -161,6 +167,7 @@ export class DocumentApprovalsController {
             retry.fingerprint,
             v.deadlineMinutes ?? null,
             v.escalationRecipient ?? null,
+            v.route ?? "default",
           ],
         )
       ).rows[0];

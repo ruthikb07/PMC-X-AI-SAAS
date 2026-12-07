@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
+const screenshotDir = process.env.SCREENSHOT_DIR ?? "docs/design";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const btn = (scope, name) => scope.getByRole("button", { name, exact: true });
@@ -30,6 +32,20 @@ async function account(name) {
 async function register(page) {
   await page.goto(origin);
   await btn(page, "Document approvals").click();
+}
+async function savePolicy(page) {
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        r.url().endsWith("/document-approvals/policies"),
+    ),
+    btn(page, "Save policy revision").click(),
+  ]);
+  assert.ok(
+    response.ok(),
+    "Saving review policy returned HTTP " + response.status(),
+  );
 }
 try {
   const owner = await account("Office manager"),
@@ -71,7 +87,7 @@ try {
   await page
     .getByLabel("Policy change reason")
     .fill("Technical check before issue control");
-  await btn(page, "Save policy revision").click();
+  await savePolicy(page);
   await page
     .getByText("Technical reviewer → Issue controller", { exact: false })
     .first()
@@ -95,7 +111,7 @@ try {
   await page
     .getByLabel("Policy change reason")
     .fill("New submissions go to issue control");
-  await btn(page, "Save policy revision").click();
+  await savePolicy(page);
   await page.getByText("Policy revision 2", { exact: true }).first().waitFor();
   await btn(page, "Workflow inbox").click();
   await page.getByText("No document review notifications.").waitFor();
@@ -108,7 +124,9 @@ try {
   await late.waitFor({ timeout: 1000 });
   assert.equal(await late.count(), 1);
   await late.getByText(/Review deadline/).waitFor();
-  await late.screenshot({ path: "docs/design/web-overdue-document.png" });
+  await late.screenshot({
+    path: join(screenshotDir, "web-overdue-document.png"),
+  });
   await btn(late, "Open submission").click();
   await card(page).getByText("Awaiting review", { exact: true }).waitFor();
   assert.equal(await btn(card(page), "Record decision").count(), 0);
@@ -125,7 +143,9 @@ try {
     });
     await notice.getByText("Your review is due.").waitFor();
     if (i === 0) {
-      await notice.screenshot({ path: "docs/design/web-workflow-inbox.png" });
+      await notice.screenshot({
+        path: join(screenshotDir, "web-workflow-inbox.png"),
+      });
       await btn(notice, "Mark as read").click();
       await notice.getByText(/Step 1 · Read$/).waitFor();
       await user.page.getByLabel("Unread only").check();
@@ -176,9 +196,75 @@ try {
     .getAttribute("href");
   const response = await owner.context.request.get(new URL(href, origin).href);
   assert.deepEqual(await response.body(), await readFile(fixture));
-  await entry.screenshot({ path: "docs/design/web-document-chain.png" });
+  await entry.screenshot({
+    path: join(screenshotDir, "web-document-chain.png"),
+  });
+  await page.getByText("Review policy", { exact: true }).click();
+  async function configure(route, reviewer) {
+    await page.getByLabel("Apply policy to").selectOption(route);
+    await btn(page, "Add review step").click();
+    await page
+      .getByLabel("Reviewer for step 1")
+      .selectOption({ label: reviewer });
+    await page
+      .getByLabel("Policy change reason")
+      .fill("Assign " + route + " responsibility");
+    await savePolicy(page);
+    await page
+      .getByText("Office manager · Assign " + route + " responsibility", {
+        exact: false,
+      })
+      .waitFor();
+  }
+  await configure("initial", "Technical reviewer");
+  await configure("revision", "Issue controller");
+  const routed = "Fire door schedule";
+  for (const [index, user] of [first, last].entries()) {
+    const expected = index ? "Issue controller" : "Technical reviewer";
+    await register(page);
+    await page.getByLabel("Document name", { exact: true }).fill(routed);
+    const form = page
+      .locator("form")
+      .filter({ has: page.getByLabel("Candidate file") });
+    await form.getByRole("listitem").filter({ hasText: expected }).waitFor();
+    await form.getByLabel("Submission note").fill("Review the door schedule");
+    await form
+      .getByLabel("Candidate file")
+      .setInputFiles(
+        index ? "tests/fixtures/coordination-sheets-r2.pdf" : fixture,
+      );
+    await btn(form, "Submit for review").click();
+    const label = routed + " submission " + (index + 1);
+    await page
+      .getByRole("article", { name: label, exact: true })
+      .getByText("Awaiting review", { exact: true })
+      .waitFor();
+    await register(user.page);
+    const pending = user.page.getByRole("article", {
+      name: label,
+      exact: true,
+    });
+    await pending
+      .getByLabel("Decision", { exact: true })
+      .selectOption("approve");
+    await pending
+      .getByLabel("Decision reason")
+      .fill("Accepted the scheduled door revision");
+    await btn(pending, "Record decision").click();
+    await pending.getByText("Issued", { exact: true }).waitFor();
+    await pending
+      .getByText(
+        "Submitted under policy revision 1 · " +
+          (index ? "Subsequent revisions" : "First issue"),
+      )
+      .waitFor();
+    if (index)
+      await pending.screenshot({
+        path: join(screenshotDir, "web-conditional-review.png"),
+      });
+  }
   console.log(
-    "PASS: three manager sessions, owner policy revision, ordered decisions, pinned route and exact issued PDF.",
+    "PASS: three manager sessions, ordered issuance, deadlines, first issue and subsequent revision routes.",
   );
 } finally {
   await browser.close();

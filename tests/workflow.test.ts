@@ -1,6 +1,7 @@
 import { checkPdf } from "./pdf-documents.ts";
 import { prepareEscalations } from "./review-escalations.ts";
 import {
+  checkConditionalRoutes,
   checkDocumentApprovals,
   checkDocumentChains,
 } from "./document-approvals.ts";
@@ -70,7 +71,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "63",
+          "64",
         );
       },
     );
@@ -4923,6 +4924,10 @@ test(
     await t.test(
       "owner-defined review chains pin reviewer order and issue only after the final independent decision",
       () => checkDocumentChains(call, company, a, b, c),
+    );
+    await t.test(
+      "document approval resolves first issue and revision from issued history and pins the selected steps",
+      () => checkConditionalRoutes(call, company, a, b, c),
     );
     await t.test(
       "private candidates publish the accepted version exactly once after independent review",

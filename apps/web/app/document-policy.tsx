@@ -1,7 +1,14 @@
 "use client";
 import { useState, type FormEvent } from "react";
 export type Manager = { id: string; name: string };
+export const routeLabels = {
+  default: "Audience default",
+  initial: "First issue",
+  revision: "Subsequent revisions",
+};
+type Route = keyof typeof routeLabels;
 export type Policy = {
+  route_kind: Route;
   id: string;
   audience: string;
   revision: number;
@@ -25,7 +32,10 @@ export default function DocumentPolicy({
   save: (body: unknown) => Promise<void>;
 }) {
   const [scope, setScope] = useState("project");
-  const history = policies.filter((p) => p.audience === scope);
+  const [route, setRoute] = useState<Route>("default");
+  const history = policies.filter(
+    (p) => p.audience === scope && p.route_kind === route,
+  );
   return (
     <details className="safety-entry">
       <summary>Review policy</summary>
@@ -40,7 +50,23 @@ export default function DocumentPolicy({
           <option value="procurement">Procurement managers</option>
         </select>
       </label>
-      {history.length === 0 && (
+      <label>
+        Apply policy to
+        <select
+          value={route}
+          onChange={(e) => setRoute(e.target.value as Route)}
+        >
+          {Object.entries(routeLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {history.length === 0 && route !== "default" && (
+        <p>This route uses the audience default.</p>
+      )}
+      {history.length === 0 && route === "default" && (
         <p>Managers may select an independent reviewer for each submission.</p>
       )}
       {history.map((p) => (
@@ -48,7 +74,9 @@ export default function DocumentPolicy({
           <strong>Policy revision {p.revision}</strong> ·{" "}
           {p.names.length
             ? p.names.join(" → ")
-            : "Reviewer selected per submission"}
+            : route === "default"
+              ? "Reviewer selected per submission"
+              : "Uses audience default"}
           <br />
           {p.author} · {p.reason}
           {p.deadline_minutes && (
@@ -62,7 +90,8 @@ export default function DocumentPolicy({
       ))}
       {owner && (
         <PolicyEditor
-          key={scope + "-" + history[0]?.revision}
+          key={scope + route + "-" + history[0]?.revision}
+          route={route}
           scope={scope}
           current={history[0]}
           managers={managers}
@@ -73,12 +102,14 @@ export default function DocumentPolicy({
   );
 }
 function PolicyEditor({
+  route,
   scope,
   current,
   managers,
   save,
 }: {
   scope: string;
+  route: Route;
   current?: Policy;
   managers: Manager[];
   save: (body: unknown) => Promise<void>;
@@ -97,6 +128,7 @@ function PolicyEditor({
       await save({
         operation: crypto.randomUUID(),
         audience: scope,
+        route,
         expectedRevision: current?.revision ?? 0,
         reviewers: steps,
         reason: fields.get("reason"),
@@ -118,8 +150,10 @@ function PolicyEditor({
       <h3>Configure review order</h3>
       <p>
         The policy applies to new submissions for this audience. Each reviewer
-        must be a different manager from the submitter. Removing all steps
-        restores individual reviewer selection.
+        must be a different manager from the submitter.{" "}
+        {route === "default"
+          ? "Removing all steps restores individual reviewer selection."
+          : "Removing all steps restores the audience default for this route."}
       </p>
       {steps.map((person, i) => (
         <label key={i}>

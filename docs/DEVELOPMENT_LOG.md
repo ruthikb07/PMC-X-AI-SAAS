@@ -298,3 +298,7 @@ The native app opens the authenticated inbox from Today. Submission detail ident
 ### Policy deadlines and overdue delivery
 
 Migration 063 stamps each assignment with its deadline under the pinned policy revision. The local launcher polls for overdue assignments and issues one private notice per candidate step. Publication and decision authority stay with the existing reviewer. Untimed policies continue to work after migration.
+
+### Initial-issue and revision review routes
+
+Migration 064 gives each audience a default route and optional first-issue and later-revision overrides. The office submission form resolves the route as the manager enters the drawing name. Pending records and issued history retain the exact original route and reviewers.

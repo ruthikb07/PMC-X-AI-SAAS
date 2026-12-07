@@ -33,6 +33,7 @@ export type DocumentCandidate = {
   reason: string | null;
   revision: number | null;
   document_id: string | null;
+  policy_route: "initial" | "revision" | "default" | null;
   policy_revision: number | null;
   steps: {
     name: string;

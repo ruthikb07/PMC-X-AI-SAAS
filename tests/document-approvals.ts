@@ -239,6 +239,166 @@ export async function checkDocumentChains(
     [first.id, last.id],
   );
 }
+export async function checkConditionalRoutes(
+  call: Call,
+  company: string,
+  owner: Account,
+  checker: Account,
+  issuer: Account,
+) {
+  const project = await call(
+    "/v1/companies/" + company + "/projects",
+    owner.token,
+    { name: "Conditional drawing review" },
+  );
+  const base = "/v1/projects/" + project.id,
+    url = base + "/document-approvals";
+  for (const person of [checker, issuer]) {
+    const inv = await call(base + "/invitations", owner.token, {
+      email: person.email,
+      role: "manager",
+    });
+    await call("/v1/join", person.token, { code: inv.code });
+  }
+  const policy = (
+    route: string,
+    reviewers: string[],
+    expectedRevision = 0,
+  ) => ({
+    audience: "project",
+    route,
+    reviewers,
+    expectedRevision,
+    operation: randomUUID(),
+    reason: "Allocate drawing review",
+  });
+  const initial = policy("initial", [checker.id]);
+  await call(url + "/policies", checker.token, initial, 403);
+  const revise = await call(
+    url + "/policies",
+    owner.token,
+    policy("revision", [issuer.id]),
+  );
+  // A revision-only rule also applies to a series that started with direct issue.
+  const original = {
+    name: "Direct original",
+    image: imageFixture("png", 41),
+    expectedRevision: 0,
+  };
+  await call(base + "/documents", owner.token, original);
+  await call(
+    base + "/documents",
+    owner.token,
+    { ...original, image: imageFixture("png", 42), expectedRevision: 1 },
+    409,
+  );
+  const first = await call(url + "/policies", owner.token, initial);
+  assert.deepEqual(await call(url + "/policies", owner.token, initial), first);
+  await call(
+    url + "/policies",
+    owner.token,
+    policy("initial", [issuer.id]),
+    409,
+  );
+  assert.equal((await call(url, owner.token)).policies.length, 0);
+  assert.equal(
+    (await call(url + "?conditionalRoutes=true", owner.token)).policies.length,
+    2,
+  );
+  const drawing = {
+    name: "Riser detail",
+    image: imageFixture("png", 127),
+    expectedRevision: 0,
+  };
+  const submit = (
+    chain: string,
+    attempt: number,
+    revision: number,
+    status = 201,
+  ) =>
+    call(
+      url,
+      owner.token,
+      {
+        ...drawing,
+        expectedRevision: revision,
+        expectedAttempt: attempt,
+        operation: randomUUID(),
+        chain,
+        note: "Check the riser",
+      },
+      status,
+    );
+  const review = (id: string, person: Account, outcome: string, status = 201) =>
+    call(
+      url + "/" + id + "/review",
+      person.token,
+      {
+        operation: randomUUID(),
+        outcome,
+        reason: "Reviewed the riser detail",
+      },
+      status,
+    );
+  await call(base + "/documents", owner.token, drawing, 409);
+  await call(base + "/documents", owner.token, {
+    ...drawing,
+    audience: "procurement",
+  });
+  await submit(revise.id, 0, 0, 409);
+  const returned = await submit(first.id, 0, 0);
+  await review(returned.id, checker, "revise");
+  await submit(revise.id, 1, 0, 409);
+  const candidate = await submit(first.id, 1, 0);
+  const fallback = await call(
+    url + "/policies",
+    owner.token,
+    policy("default", [issuer.id, checker.id]),
+  );
+  await call(url + "/policies", owner.token, policy("initial", [], 1));
+  await review(candidate.id, issuer, "approve", 403);
+  await review(candidate.id, checker, "approve");
+  await submit(first.id, 2, 1, 409);
+  await submit(fallback.id, 2, 1, 409);
+  const updated = await submit(revise.id, 2, 1);
+  await call(url + "/policies", owner.token, policy("revision", [], 1));
+  await review(updated.id, issuer, "approve");
+  const last = await submit(fallback.id, 3, 2);
+  const records = (await call(url + "?conditionalRoutes=true", owner.token))
+    .candidates;
+  for (const [id, route, revision] of [
+    [candidate.id, "initial", 1],
+    [updated.id, "revision", 2],
+    [last.id, "default", null],
+  ]) {
+    const row = records.find((c: any) => c.id === id);
+    assert.equal(row.policy_route, route);
+    assert.equal(row.revision, revision);
+  }
+  await call(
+    url,
+    owner.token,
+    {
+      ...drawing,
+      name: "New series",
+      expectedAttempt: 0,
+      note: "Fallback",
+      chain: first.id,
+      operation: randomUUID(),
+    },
+    409,
+  );
+  await call(url, owner.token, {
+    ...drawing,
+    name: "New series",
+    expectedAttempt: 0,
+    note: "Fallback",
+    chain: fallback.id,
+    operation: randomUUID(),
+  });
+  await call(base + "/members/" + checker.id + "/revoke", owner.token, {});
+  await call(base + "/members/" + issuer.id + "/revoke", owner.token, {});
+}
 export async function checkDocumentApprovals(
   call: Call,
   origin: string,

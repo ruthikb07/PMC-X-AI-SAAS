@@ -140,7 +140,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | M01 | Workflow engine | Custom approval chains | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M02 | Workflow engine | Role-based approvals | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | M03 | Workflow engine | Financial limits | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| M04 | Workflow engine | Conditional transitions | 9 | Not started | Pending implementation |
+| M04 | Workflow engine | Conditional transitions | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M05 | Workflow engine | Escalations | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M06 | Workflow engine | Mandatory evidence | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | M07 | Workflow engine | Notifications | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

@@ -2,7 +2,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import { readImage } from "./read-image";
-import DocumentPolicy, { type Manager, type Policy } from "./document-policy";
+import DocumentPolicy, {
+  routeLabels,
+  type Manager,
+  type Policy,
+} from "./document-policy";
 import {
   reviewStatus as statusLabel,
   type DocumentCandidate as Candidate,
@@ -32,7 +36,21 @@ export default function DocumentApprovals({
   const [data, setData] = useState<Register | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const policy = data?.policies.find((p) => p.audience === audience);
+  const [documentName, setDocumentName] = useState("");
+  const register = base + "?conditionalRoutes=true";
+  const issuedRevision =
+    data?.issued.find(
+      (d) => d.audience === audience && d.name === documentName.trim(),
+    )?.revision ?? 0;
+  const route = issuedRevision ? "revision" : "initial";
+  const matching = data?.policies.find(
+    (p) => p.audience === audience && p.route_kind === route,
+  );
+  const policy = matching?.reviewers.length
+    ? matching
+    : data?.policies.find(
+        (p) => p.audience === audience && p.route_kind === "default",
+      );
   useEffect(() => {
     if (
       selectedCandidate &&
@@ -49,7 +67,7 @@ export default function DocumentApprovals({
     policy?.reviewers.some((id) => !data?.reviewers.some((r) => r.id === id));
   useEffect(() => {
     let current = true;
-    request<Register>(base)
+    request<Register>(register)
       .then((r) => {
         if (current) setData(r);
       })
@@ -59,7 +77,7 @@ export default function DocumentApprovals({
     return () => {
       current = false;
     };
-  }, [base, request]);
+  }, [register, request]);
   async function act(event: FormEvent<HTMLFormElement>, candidate?: Candidate) {
     event.preventDefault();
     if (!data || busy) return;
@@ -100,11 +118,12 @@ export default function DocumentApprovals({
         });
       }
       form.reset();
+      if (!candidate) setDocumentName("");
     } catch (e) {
       setError((e as Error).message);
     } finally {
       try {
-        setData(await request<Register>(base));
+        setData(await request<Register>(register));
       } catch (e) {
         setData(null);
         setError((e as Error).message);
@@ -128,7 +147,7 @@ export default function DocumentApprovals({
                 await request(base + "/policies", body);
               } finally {
                 try {
-                  setData(await request<Register>(base));
+                  setData(await request<Register>(register));
                 } catch (e) {
                   setData(null);
                   setError((e as Error).message);
@@ -150,7 +169,13 @@ export default function DocumentApprovals({
             <form onSubmit={(e) => void act(e)}>
               <label>
                 Document name
-                <input name="name" maxLength={140} required />
+                <input
+                  name="name"
+                  value={documentName}
+                  onChange={(e) => setDocumentName(e.target.value)}
+                  maxLength={140}
+                  required
+                />
               </label>
               <label>
                 Audience
@@ -166,7 +191,8 @@ export default function DocumentApprovals({
               </label>
               {fixed ? (
                 <div>
-                  <strong>Policy revision {policy?.revision}</strong>
+                  <strong>Policy revision {policy?.revision}</strong> ·{" "}
+                  {policy && routeLabels[policy.route_kind]}
                   <ol>
                     {policy?.names.map((n, i) => (
                       <li key={i}>{n}</li>
@@ -242,7 +268,12 @@ export default function DocumentApprovals({
               <p>{c.note}</p>
               {c.policy_revision !== null && (
                 <>
-                  <p>Submitted under policy revision {c.policy_revision}</p>
+                  <p>
+                    Submitted under policy revision {c.policy_revision}
+                    {c.policy_route &&
+                      c.policy_route !== "default" &&
+                      " · " + routeLabels[c.policy_route]}
+                  </p>
                   <ol aria-label="Review steps">
                     {c.steps.map((s, i) => (
                       <li key={i}>

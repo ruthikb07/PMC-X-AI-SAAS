@@ -445,3 +445,9 @@ Use `unread=true` to filter, `limit` from 1 to 100 to size a page, and the retur
 An owner may include `deadlineMinutes` (1–525600) and `escalationRecipient` (an active project manager) when saving an ordered policy. Supply both fields together. The same elapsed-time allowance starts anew when each step is assigned. Previously submitted candidates keep their policy revision. Omitting both fields leaves the new policy untimed.
 
 Assignments return their UTC deadline in `due_at`. Updated inbox clients send `includeOverdue=true` to receive the `overdue` event. Each overdue event identifies the original candidate, step and due time. The recipient may inspect the submission under their existing manager access. Only the assigned reviewer can decide.
+
+### Conditional document approval routes
+
+When saving an approval policy, owners can set `route` to `initial`, `revision` or `default`. An omitted route means `default`. Each route and audience has its own revision sequence. The latest nonempty matching override takes precedence over the audience default. Saving an empty override restores inheritance. A submission uses the exact name and audience's issued revision count at the time of submission. Returned attempts before publication still use the initial route. Existing assignments keep their pinned policy ID, deadlines and ordered steps.
+
+Request `GET /v1/projects/:p/document-approvals?conditionalRoutes=true` for the complete policy history. Without the flag the policy list contains only audience defaults. A stale or mismatched chain returns HTTP 409. The review history exposes `policy_route` for each pinned chain.
