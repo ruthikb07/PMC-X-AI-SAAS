@@ -4,6 +4,7 @@ import {
   Get,
   Post,
   Param,
+  Query,
   Req,
   StreamableFile,
   Header,
@@ -16,6 +17,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { companyPortfolio } from "./company-portfolio.ts";
 import { materialRiskBrief } from "./material-risk.ts";
+import { fieldHistory } from "./field-history.ts";
 import { sql } from "drizzle-orm";
 import { insertTask } from "./transfer.ts";
 import { pool } from "./config.ts";
@@ -373,6 +375,20 @@ export class PilotController {
     });
     return new StreamableFile(await readPhoto(key), {
       type: key.endsWith(".png") ? "image/png" : "image/jpeg",
+    });
+  }
+  @Get("projects/:p/field-history")
+  @Header("Cache-Control", "private, no-store")
+  async fieldHistory(
+    @Req() req: IncomingMessage,
+    @Param("p") project: string,
+    @Query() query: unknown,
+  ) {
+    const user = await identity(req);
+    return transaction(async (db) => {
+      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      await projectAccess(db, project, user.id, true);
+      return fieldHistory(db, project, query);
     });
   }
   @Get("projects/:p/material-risk")

@@ -164,6 +164,42 @@ try {
   );
   await button("Activity").click();
   await page.getByText("report approved", { exact: true }).waitFor();
+  await button("Project Time Machine").click();
+  const approvedHistory = page.getByRole("article", {
+    name: "Place pile cap concrete · approved",
+    exact: true,
+  });
+  await approvedHistory.getByText("Evidence and decision times").click();
+  await approvedHistory.getByRole("button", { name: /^Submission/ }).click();
+  const pendingHistory = page.getByRole("article", {
+    name: "Place pile cap concrete · submitted",
+    exact: true,
+  });
+  await pendingHistory.waitFor();
+  const historyTable = page.getByRole("table", {
+    name: "Approved field quantities at snapshot",
+  });
+  await historyTable.getByText("0.000 m³", { exact: true }).waitFor();
+  const historyPhoto = await pendingHistory
+    .getByRole("link", { name: "Original site photograph" })
+    .getAttribute("href");
+  const historyBytes = await page.request.get(
+    new URL(historyPhoto, origin).href,
+  );
+  assert.equal(historyBytes.status(), 200);
+  assert.equal((await historyBytes.body()).toString("base64"), photo);
+  await button("View latest").click();
+  await approvedHistory.waitFor();
+  await historyTable.getByText("42.500 m³", { exact: true }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page
+    .getByRole("heading", { name: "Recorded field progress", exact: true })
+    .locator("..")
+    .screenshot({ path: "docs/design/web-field-history.png" });
   const [boqResponse] = await Promise.all([
     page.waitForResponse(
       (r) =>

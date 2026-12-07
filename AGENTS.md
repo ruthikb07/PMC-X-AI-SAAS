@@ -455,3 +455,7 @@ Phase 11 now includes a manager-only, read-only replenishment brief. A stock thr
 ### Supplier invoice discrepancy detection
 
 Managers can compare distinct current supplier invoice references with the same positive amount, currency and original document digest. An independent return clears the warning while preserving the records. Database and browser regressions passed. Next verify the field progress time machine.
+
+### Historical field progress
+
+Project Time Machine reconstructs recorded field submissions, independent decisions and approved quantities at a selected UTC instant. Original photographs remain project-protected. Field correction, historical paging and revocation passed in the database suite. A phone-width Edge run verified an original photograph and both sides of its report approval. Next extend historical reconstruction to approved schedule baselines.

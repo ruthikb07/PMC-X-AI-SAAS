@@ -186,3 +186,7 @@ Local acceptance covers a deterministic, read-only warehouse replenishment rule 
 ### Duplicate invoice evidence
 
 Local acceptance covers exact-file, same-supplier and same-currency checks for different positive-value references within one project. Rescans, edited documents, alleged fraud and payment decisions require separate review.
+
+### Historical field progress
+
+Local office and API acceptance covers reconstruction of recorded field quantities and decisions. Report time reflects stored transaction timestamps, while account names use current labels. Cross-domain reconstruction and production load validation remain open.

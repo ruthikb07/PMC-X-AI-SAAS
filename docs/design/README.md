@@ -176,3 +176,7 @@ The [warehouse and delivery brief](web-material-risk.png) shows the original sto
 ### Supplier invoice evidence
 
 The [invoice comparison](web-duplicate-invoice.png) shows two references, their current review states and the fingerprint of the original attachment.
+
+### Project Time Machine for field work
+
+The [phone-width web view](web-field-history.png) preserves the distinction between submitted and approved quantities, work dates and review times.

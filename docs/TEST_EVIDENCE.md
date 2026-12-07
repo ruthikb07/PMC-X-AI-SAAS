@@ -683,3 +683,9 @@ The final `node --env-file=.env --import tsx --test tests/workflow.test.ts tests
 The full command `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 80/80 in 93.4 seconds. Coverage included separate attachments with identical bytes, a later document revision, different currencies, different totals, zero amounts, project visibility and clearance on return. One earlier run overlapped the browser and exceeded the existing 120-second limit. The sequential rerun retained the limit.
 
 Two full `node tests/web.mjs` Edge runs passed. The final run checked the displayed SHA-256 against the submitted file, opened the linked claim, recorded an independent return and verified clearance and the original reason. The optimized web build passed. [Evidence comparison](design/web-duplicate-invoice.png).
+
+### Historical field progress
+
+The full PostgreSQL/API, scheduling and outbox command passed 81/81 in 95.3 seconds. Coverage included an original approval of 2.125, a pending and approved correction to 1.375, future and malformed cutoffs, engineer and anonymous denial, revoked manager access, another company, and 26 same-instant records across a page boundary. The first broad run reached its 120-second limit after the historical scenario had passed. The final sequential run retained the original timeout.
+
+Optimized Edge passed `node tests/web.mjs`. At 390 pixels a manager navigated to the concrete submission instant, saw 0.000 m³ approved, retrieved the original photograph byte-for-byte and returned to 42.500 m³ approved. The optimized Next build passed. [Historical report](design/web-field-history.png).

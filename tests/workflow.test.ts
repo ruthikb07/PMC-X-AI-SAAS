@@ -1,6 +1,7 @@
 import { checkPdf } from "./pdf-documents.ts";
 import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
 import { materialRiskBrief } from "../apps/api/src/material-risk.ts";
+import { fieldHistory } from "../apps/api/src/field-history.ts";
 import { checkPortfolio } from "./company-portfolio.ts";
 import { prepareEscalations } from "./review-escalations.ts";
 import {
@@ -4716,6 +4717,97 @@ test(
         });
         const view = await call(base, a.token);
         assert.equal(view.tasks[0].approved, "1.375");
+        await correctionTest.test(
+          "historical field quantities follow the recorded review and replacement instants",
+          async () => {
+            const endpoint = base + "/field-history";
+            const snapshot = (at: string) =>
+              call(endpoint + "?at=" + encodeURIComponent(at), a.token);
+            const latest = await call(endpoint, a.token);
+            const find = (snap: typeof latest, id: string) =>
+              snap.reports.find((r: { id: string }) => r.id === id);
+            const original = find(latest, reportId),
+              replacement = find(latest, corrected);
+            assert.deepEqual(
+              [original.status, original.replaced_by, original.replaced_at],
+              ["superseded", corrected, replacement.reviewed_at],
+            );
+            assert.deepEqual(
+              [replacement.status, replacement.corrects],
+              ["approved", reportId],
+            );
+            const first = await snapshot(original.submitted_at);
+            assert.deepEqual(
+              [
+                find(first, reportId).status,
+                find(first, reportId).reviewer,
+                first.tasks.find((t: { id: string }) => t.id === task_id)
+                  .approved,
+              ],
+              ["submitted", null, "0.000"],
+            );
+            assert.equal(find(first, corrected), undefined);
+            const prior = await snapshot(replacement.submitted_at);
+            assert.deepEqual(
+              [
+                find(prior, reportId).status,
+                find(prior, reportId).replaced_by,
+                find(prior, corrected).status,
+              ],
+              ["approved", null, "submitted"],
+            );
+            assert.equal(
+              prior.tasks.find((t: { id: string }) => t.id === task_id)
+                .approved,
+              "2.125",
+            );
+            assert.deepEqual(
+              (await snapshot(replacement.reviewed_at)).tasks,
+              latest.tasks,
+            );
+            assert.equal((await snapshot("2000-01-01T00:00:00Z")).total, 0);
+            await call(
+              endpoint + "?at=2999-01-01T00:00:00Z",
+              a.token,
+              undefined,
+              400,
+            );
+            await call(endpoint + "?at=invalid", a.token, undefined, 400);
+            await call(endpoint, b.token, undefined, 403);
+            await call(endpoint, "", undefined, 401);
+            const client = await db.connect();
+            try {
+              await client.query("BEGIN");
+              // Twenty-six entries share an instant so the stable ID tie-break crosses the page boundary.
+              await client.query(
+                `INSERT INTO reports(project_id,task_id,actor,work_date,quantity,notes,photo_key,photo_hash,operation,fingerprint,created_at)
+                SELECT project_id,task_id,actor,work_date,quantity,'Pagination fixture',photo_key,photo_hash,gen_random_uuid(),fingerprint,now()
+                FROM reports CROSS JOIN generate_series(1,26) WHERE id=$1`,
+                [reportId],
+              );
+              const page1 = await fieldHistory(client, p, { page: 1 });
+              const page2 = await fieldHistory(client, p, {
+                at: page1.at,
+                page: 2,
+              });
+              assert.equal(page1.total, latest.total + 26);
+              assert.deepEqual(page1.tasks, page2.tasks);
+              assert.equal(page1.reports.length, 25);
+              const ids = [...page1.reports, ...page2.reports].map(
+                (report) => report.id,
+              );
+              assert.equal(new Set(ids).size, page1.total);
+              assert.equal(
+                page1.tasks.find((task: { id: string }) => task.id === task_id)
+                  .approved,
+                "1.375",
+              );
+            } finally {
+              await client.query("ROLLBACK");
+              client.release();
+            }
+          },
+        );
         await correctionTest.test(
           "scheduled progress counts each task once and uses approved replacement evidence",
           async () => {

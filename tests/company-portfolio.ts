@@ -96,6 +96,15 @@ export async function checkPortfolio(
     reason: "Checked installation",
   });
   assert.deepEqual(await counts(), [0, 0, 0]);
+  const history = path(site) + "/field-history";
+  const recorded = await call(history, manager.token);
+  assert.equal(recorded.reports[0].id, report.id);
+  assert.equal(recorded.reports[0].reason, "Checked installation");
+  const emptyHistory = await call(
+    path(outside) + "/field-history",
+    owner.token,
+  );
+  assert.deepEqual([emptyHistory.tasks, emptyHistory.reports], [[], []]);
   await call(
     path(site) + "/members/" + manager.id + "/revoke",
     owner.token,
@@ -106,6 +115,12 @@ export async function checkPortfolio(
     [anchor],
   );
   await call(risk, manager.token, undefined, 404);
+  await call(
+    history + "?at=" + encodeURIComponent(recorded.at),
+    manager.token,
+    undefined,
+    404,
+  );
   for (const id of [anchor, restricted, outside])
     await call(
       path(id) + "/members/" + manager.id + "/revoke",

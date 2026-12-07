@@ -326,3 +326,7 @@ Added a project manager brief that correlates low warehouse stock with the same 
 ### Supplier invoice discrepancy detection
 
 Added a read-only comparison of submitted and matched claims to the invoice register. It reads the original attachment revision for each invoice and exposes the check time, fingerprint and links to independent decisions.
+
+### Point-in-time field progress
+
+Implemented a manager-only historical view from immutable reports, review records and correction links. A pending correction preserves the prior approved quantity. An approved correction takes effect at the decision timestamp. The page provides the same cutoff across task totals and report pages.

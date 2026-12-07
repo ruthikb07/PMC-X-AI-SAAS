@@ -485,3 +485,9 @@ The rule describes current recorded supply. Work-package allocation, future cons
 The manager-only supplier invoice register returns `duplicateEvidence` from the same database snapshot as invoice reviews and reconciled balances. It groups the latest revision of each distinct supplier reference within the project by supplier, currency, exact positive stated total and SHA-256 digest of the original pinned document revision. Returned claims leave the group. Groups of two or more include the evaluation time and links to each invoice record and purchase-order number. A later file revision cannot change the evidence on a submitted invoice.
 
 The warning asks a manager to investigate. A common attachment may support legitimate separate invoices, and rescanning a copy changes its digest. The existing independent review and payment controls retain their own rules.
+
+### Historical field progress
+
+`GET /v1/projects/:p/field-history` requires a current manager grant. Pass an optional UTC instant in `at` (up to six fractional digits) and a one-based `page`. A request without a cutoff uses database statement time. Future instants are rejected. Reuse the returned `at` when paging. Each response has up to 25 reports in descending submission-time order, with stable report ID ordering for ties. Task totals cover all reports at the cutoff.
+
+Reconstruction uses the recorded transaction timestamps of submissions and reviews. A report becomes effective at approval. A corrected quantity replaces its predecessor only once the correction is approved. The response includes the work date, separate recorded times, decision reason, actor IDs and report relationships visible at that time. Names are current display labels. An exact submission or decision instant is inclusive. The field screen links each report to its existing access-controlled original photograph.

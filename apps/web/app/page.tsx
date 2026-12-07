@@ -16,6 +16,7 @@ import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
 import DeliverySchedules, { type DeliveryFilter } from "./delivery-schedules";
 import MaterialRisk from "./material-risk";
+import FieldHistory from "./field-history";
 import ProjectCalendars from "./project-calendars";
 import ActivityNetwork from "./activity-network";
 import Attendance from "./attendance";
@@ -194,9 +195,11 @@ const tabs = [
   "Requisitions",
   "Company portfolio",
   "Material supply risk",
+  "Project Time Machine",
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
+  "Project Time Machine",
   "Company portfolio",
   "Material supply risk",
   "Workflow inbox",
@@ -504,6 +507,9 @@ export default function Home() {
               Create a company and project, or join a project with an
               invitation.
             </p>
+          )}
+          {data && manager && tab === "Project Time Machine" && (
+            <FieldHistory key={project} project={project} request={request} />
           )}
           {data && manager && tab === "Material supply risk" && (
             <MaterialRisk
