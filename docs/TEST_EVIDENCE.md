@@ -778,3 +778,11 @@ The authorized USB device reported model SM-S938B, ABI arm64-v8a and API level 3
 Migration 074 applied locally. The database, scheduling and outbox suite passed 90/90 in 104.5 seconds, including incomplete estimates, independent review, currency isolation, stale approvals and historical readback. Root, mobile and web TypeScript checks and the optimized Next.js build passed. The refreshed Firebase worker required authentication on the new route.
 
 The full Edge workflow passed with `node tests/web.mjs`. Two accounts submitted and approved an INR forecast and reloaded it after reversing an expense. INR 747.81 recognized plus INR 80.30 remaining still produced INR 828.11. The test checked both original order references and INR 6,154.77 committed, and matched the supporting file bytes. [Reviewed forecast](design/web-cost-forecast.png).
+
+### Phase 4 · Contractor variation orders
+
+Migration 075 applied cleanly to the local PostgreSQL database (`pnpm migrate`) and passed fresh migration replay. `pnpm lint` (Prettier) and `pnpm typecheck` (root, `@cos/mobile`, `@cos/web`) passed. `pnpm test` passed `91/91` tests (`tests/workflow.test.ts`, `tests/outbox.test.ts`, `tests/critical-path.test.ts`), covering prospective rate pricing, piecewise `contract_value_at` / `contract_pricing_legs` across reversed bills, owner-delegated currency approval ceilings, stale document revisions, concurrent review conflicts, BOQ quantity ceilings, commitment reconciliation, original order preservation, and project isolation.
+
+`pnpm test:firebase` passed `2/2` against rebuilt local Firebase Functions and Storage emulators. The optimized Next.js production build (`node node_modules/next/dist/bin/next build --webpack apps/web`) and full Edge workflow (`pnpm test:web`) passed, exercising delegated approval ceilings, preview, submission, independent review, exact supporting document bytes, and updated work-order commitment totals (`INR 108.14 committed`) after reload. [Contractor variation](design/web-contractor-variation.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` verified a cold backup and separate restore across migrations `001–075`, matching all `143` public-schema table digests and `1,539` referenced evidence objects.

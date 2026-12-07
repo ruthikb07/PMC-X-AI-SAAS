@@ -301,9 +301,10 @@ export class PilotController {
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
       // Serialize field corrections with the commercial decisions that rely on them.
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+        [p],
+      );
       if (
         !(
           await db.query(

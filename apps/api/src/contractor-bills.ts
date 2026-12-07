@@ -44,7 +44,9 @@ const review = z
     "Give a reason for returning a bill.",
   );
 const lock = (db: PoolClient, p: string) =>
-  db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [p]);
+  db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))", [
+    p,
+  ]);
 // An accepted allocation consumes both its source measurement (across all
 // orders) and its contracted line (across all bills on this order).
 const candidates = `WITH accepted AS (
@@ -55,10 +57,10 @@ const candidates = `WITH accepted AS (
 ), order_totals AS (
   SELECT order_id,code,sum(quantity) booked FROM accepted GROUP BY order_id,code
 ) SELECT o.id order_id,m.id measurement,m.report_id,m.item_code code,m.unit,m.particulars,t.name task,
-  r.work_date::text work_date,l.rate,l.quantity order_quantity,coalesce(ot.booked,0) prior_quantity,
+  r.work_date::text work_date,l.version variation_version,l.rate,l.quantity order_quantity,coalesce(ot.booked,0) prior_quantity,
   m.quantity-coalesce(st.booked,0) evidence_remaining,l.quantity-coalesce(ot.booked,0) line_remaining
   FROM work_orders o JOIN work_order_decisions d ON (d.project_id,d.order_id)=(o.project_id,o.id) AND d.decision='issued'
-  JOIN work_order_lines l ON (l.project_id,l.order_id)=(o.project_id,o.id)
+  JOIN effective_work_order_lines l ON (l.project_id,l.order_id)=(o.project_id,o.id)
   JOIN measurements m ON (m.project_id,m.item_code,m.unit)=(l.project_id,l.code,l.unit)
   JOIN measurement_reviews v ON (v.project_id,v.measurement_id)=(m.project_id,m.id) AND v.decision='approved'
   JOIN reports r ON (r.project_id,r.id)=(m.project_id,m.report_id)
@@ -101,8 +103,10 @@ async function valueClaim(
     entered AS (SELECT e.*,input.quantity, sum(input.quantity) OVER (PARTITION BY e.code ORDER BY e.measurement) running
     FROM eligible e JOIN jsonb_to_recordset($3::jsonb) input(measurement uuid,quantity numeric) ON input.measurement=e.measurement
     WHERE e.order_id=$2 AND input.quantity<=e.evidence_remaining),
-    priced AS (SELECT *,round((prior_quantity+running)*rate,2)-round((prior_quantity+running-quantity)*rate,2) amount FROM entered)
-    SELECT measurement,code,quantity::numeric(15,3)::text quantity,rate::text rate,amount::text amount,sum(amount) OVER()::text gross,
+    priced AS (SELECT *,contract_value_at($1,$2,code,prior_quantity+running)
+      -contract_value_at($1,$2,code,prior_quantity+running-quantity) amount,
+      contract_pricing_legs($1,$2,code,prior_quantity+running-quantity,prior_quantity+running) AS legs FROM entered)
+    SELECT measurement,code,variation_version,legs,quantity::numeric(15,3)::text quantity,legs->-1->>'rate' rate,amount::text amount,sum(amount) OVER()::text gross,
     running<=line_remaining within_order FROM priced ORDER BY code,measurement`,
       [p, order, JSON.stringify(allocations)],
     )
@@ -140,6 +144,11 @@ export class ContractorBillsController {
         ...amounts,
         previous: value.history.previous,
         current: value.gross,
+        allocations: value.rows.map((row) => ({
+          measurement: row.measurement,
+          code: row.code,
+          pricingLegs: row.legs,
+        })),
         token: value.token,
       };
     });
@@ -173,6 +182,8 @@ export class ContractorBillsController {
         b.actor=$2 own,author.name preparer,reviewer.name reviewer,v.reason,coalesce(v.decision,'submitted') status,b.recorded_at,
         jsonb_agg(jsonb_build_object('measurement',m.id,'report',m.report_id,'code',a.code,'quantity',a.quantity::text,
         'unit',m.unit,'rate',a.rate::text,'amount',a.amount::text,'particulars',m.particulars,
+        'pricingLegs',coalesce(a.pricing_legs,jsonb_build_array(jsonb_build_object(
+          'quantity',a.quantity::text,'rate',a.rate::text,'amount',a.amount::text))),
         'superseded',EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=m.report_id)) ORDER BY a.code,m.id) allocations
         FROM contractor_bills b JOIN contractor_bill_allocations a ON (a.project_id,a.bill_id)=(b.project_id,b.id)
         JOIN contractor_bill_withholdings w ON (w.project_id,w.bill_id)=(b.project_id,b.id)
@@ -254,14 +265,14 @@ export class ContractorBillsController {
         );
       const id = randomUUID();
       await db.query(
-        `INSERT INTO contractor_bill_allocations(project_id,order_id,bill_id,measurement_id,code,quantity,rate,amount)
-        SELECT $1,$2,$3,measurement,code,quantity,rate,amount FROM jsonb_to_recordset($4::jsonb)
-        row(measurement uuid,code text,quantity numeric,rate numeric,amount numeric)`,
+        `INSERT INTO contractor_bill_allocations(project_id,order_id,bill_id,measurement_id,code,quantity,rate,amount,pricing_legs)
+        SELECT $1,$2,$3,measurement,code,quantity,rate,amount,legs FROM jsonb_to_recordset($4::jsonb)
+        row(measurement uuid,code text,quantity numeric,rate numeric,amount numeric,legs jsonb)`,
         [p, input.order, id, JSON.stringify(rows)],
       );
       await db.query(
-        `INSERT INTO contractor_bills(id,project_id,order_id,reference,allocation_note,prior_bill_count,previous_gross,current_gross,actor,operation,fingerprint,history_token)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        `INSERT INTO contractor_bills(id,project_id,order_id,reference,allocation_note,prior_bill_count,previous_gross,current_gross,actor,operation,fingerprint,history_token,variation_version)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
         [
           id,
           p,
@@ -275,6 +286,7 @@ export class ContractorBillsController {
           operation,
           fingerprint,
           history.history_token,
+          rows[0].variation_version,
         ],
       );
       await audit(
@@ -352,6 +364,7 @@ export class ContractorBillsController {
           allocations as Allocation[],
         );
         if (
+          priced.rows[0].variation_version !== bill.variation_version ||
           priced.history.count !== bill.prior_bill_count ||
           priced.history.previous !== bill.previous_gross ||
           (bill.history_token !== null &&

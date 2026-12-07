@@ -63,9 +63,10 @@ export class BillReconciliationController {
       v = reversal.parse(body);
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, user.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+        [p],
+      );
       const old = (
         await db.query(
           "SELECT * FROM contractor_bill_reversals WHERE project_id=$1 AND requester=$2 AND operation=$3",
@@ -118,9 +119,10 @@ export class BillReconciliationController {
       v = review.parse(body);
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, user.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+        [p],
+      );
       const request = (
         await db.query(
           "SELECT requester FROM contractor_bill_reversals WHERE id=$1 AND project_id=$2 AND bill_id=$3",

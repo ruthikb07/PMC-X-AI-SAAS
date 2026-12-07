@@ -238,3 +238,8 @@ Local managers can record an incurred charge, independently post or reverse it, 
 ### Reviewed forecasts
 
 Two project managers exercised forecast preparation and historical readback against the local Firebase backend. The database suite covered independent review and stale inputs. Verification covers the local office workflow. Production financial acceptance remains open.
+
+
+### Contractor variation orders
+
+Migration 075 verifies evidence-backed contractor variation orders on local PostgreSQL, Firebase Functions/Storage, and Edge (`91/91` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–075` cold recovery across 143 tables and 1,539 evidence objects). Approved variations preserve original work-order terms, adjust commitments and BOQ availability, and apply piecewise prospective rates on subsequent valuations. Payment certification, disbursements, and production financial acceptance remain open.

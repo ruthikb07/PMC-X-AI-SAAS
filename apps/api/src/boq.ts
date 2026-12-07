@@ -132,9 +132,10 @@ export class BoqController {
       const hash = createHash("sha256")
         .update(JSON.stringify(source ? { input, source } : input))
         .digest("hex");
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
-        project,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+        [project],
+      );
       const previous = (
         await db.query(
           "SELECT id,revision,fingerprint,author FROM boq_versions WHERE project_id=$1 AND operation=$2",
@@ -199,9 +200,10 @@ export class BoqController {
       revision = z.coerce.number().int().positive().max(2147483647).parse(r);
     return transaction(async (db) => {
       const access = await projectAccess(db, project, actor.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
-        project,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+        [project],
+      );
       const previous = (
         await db.query(
           "SELECT revision,approved_by FROM boq_approvals WHERE project_id=$1 AND revision=$2",

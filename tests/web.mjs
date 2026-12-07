@@ -1,3 +1,4 @@
+import { checkVariationBrowser } from "./variation-browser.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -2637,6 +2638,7 @@ try {
     await page
       .getByText("Gross adjustment · INR -107.02", { exact: true })
       .waitFor();
+    await checkVariationBrowser(page, reviewer);
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);

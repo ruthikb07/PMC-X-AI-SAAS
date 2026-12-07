@@ -44,6 +44,28 @@ function BillWithholding({
     </div>
   );
 }
+type PricingLeg = { quantity: string; rate: string; amount: string };
+function AppliedRates({
+  code,
+  unit,
+  currency,
+  legs,
+}: {
+  code: string;
+  unit: string;
+  currency: string;
+  legs: PricingLeg[];
+}) {
+  return (
+    <ul aria-label={"Applied rates for " + code}>
+      {legs.map((leg, index) => (
+        <li key={index}>
+          {leg.quantity} {unit} at {leg.rate} · {currency} {leg.amount}
+        </li>
+      ))}
+    </ul>
+  );
+}
 type Bill = NetAmounts & {
   id: string;
   reference: string;
@@ -65,6 +87,7 @@ type Bill = NetAmounts & {
     unit: string;
     rate: string;
     amount: string;
+    pricingLegs?: PricingLeg[];
     particulars: string;
     superseded: boolean;
   }[];
@@ -100,6 +123,11 @@ type Register = {
   bills: Bill[];
 };
 type Preview = NetAmounts & {
+  allocations?: {
+    measurement: string;
+    code: string;
+    pricingLegs: PricingLeg[];
+  }[];
   previous: string;
   current: string;
   token: string;
@@ -293,6 +321,22 @@ export default function ContractorBills({
                       Current gross · {selected.currency} {preview.current}
                     </p>
                   )}
+                  {preview?.allocations
+                    ?.filter((a) => a.pricingLegs.length > 1)
+                    .map((a) => (
+                      <section key={a.measurement}>
+                        <h4>{a.code} applied rates</h4>
+                        <AppliedRates
+                          code={a.code}
+                          unit={
+                            sources.find((s) => s.measurement === a.measurement)
+                              ?.unit ?? ""
+                          }
+                          currency={selected.currency}
+                          legs={a.pricingLegs}
+                        />
+                      </section>
+                    ))}
                   {preview && (
                     <BillWithholding
                       value={preview}
@@ -372,7 +416,18 @@ export default function ContractorBills({
                           <td>
                             {a.quantity} {a.unit}
                           </td>
-                          <td>{a.rate}</td>
+                          <td>
+                            {a.pricingLegs && a.pricingLegs.length > 1 ? (
+                              <AppliedRates
+                                code={a.code}
+                                unit={a.unit}
+                                currency={contract?.currency ?? ""}
+                                legs={a.pricingLegs}
+                              />
+                            ) : (
+                              (a.pricingLegs?.[0]?.rate ?? a.rate)
+                            )}
+                          </td>
                           <td>{a.amount}</td>
                         </tr>
                       ))}

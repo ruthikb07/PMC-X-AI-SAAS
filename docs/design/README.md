@@ -224,3 +224,7 @@ The manager can expand a currency’s total to see the orders and counterparties
 ### Actual costs
 
 The office manager can trace an over-budget code to the recognized expenditure and its supporting document, then reopen a reversed charge and both decisions. [Variance by code](web-budget-variance.png) · [Expenditure history](web-expenditure-review.png).
+
+### Contractor variations
+
+The manager configures an approval ceiling, previews a prospective rate change against issued work-order terms, and reviews the submitted variation alongside its supporting document. [Contractor variation](web-contractor-variation.png).

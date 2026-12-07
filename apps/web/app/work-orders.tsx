@@ -27,6 +27,8 @@ type Order = {
   reason: string | null;
   boq_revision: number;
   total: string;
+  effective_total?: string;
+  variation_version?: number;
   currency: string;
   lines: {
     code: string;
@@ -35,6 +37,9 @@ type Order = {
     rate: string;
     quantity: string;
     amount: string;
+    effectiveQuantity?: string;
+    effectiveRate?: string;
+    effectiveAmount?: string;
   }[];
 };
 type Ledger = {
@@ -415,10 +420,17 @@ export default function WorkOrders({
                     <tr>
                       {[
                         "BOQ item",
-                        "Quantity",
+                        o.variation_version ? "Issued quantity" : "Quantity",
                         "Unit",
-                        "Contract rate",
-                        "Amount",
+                        o.variation_version ? "Issued rate" : "Contract rate",
+                        o.variation_version ? "Issued amount" : "Amount",
+                        ...(o.variation_version
+                          ? [
+                              "Current quantity",
+                              "Current rate",
+                              "Current amount",
+                            ]
+                          : []),
                       ].map((label) => (
                         <th key={label}>{label}</th>
                       ))}
@@ -434,14 +446,28 @@ export default function WorkOrders({
                         <td>{l.unit}</td>
                         <td>{l.rate}</td>
                         <td>{l.amount}</td>
+                        {!!o.variation_version && (
+                          <>
+                            <td>{l.effectiveQuantity}</td>
+                            <td>{l.effectiveRate}</td>
+                            <td>{l.effectiveAmount}</td>
+                          </>
+                        )}
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
               <p>
-                Order total · {o.currency} {o.total}
+                {o.variation_version ? "Issued order total" : "Order total"} ·{" "}
+                {o.currency} {o.total}
               </p>
+              {!!o.variation_version && (
+                <p>
+                  Current commitment · {o.currency} {o.effective_total} ·
+                  Variation revision {o.variation_version}
+                </p>
+              )}
               {o.reason && <p>{o.reason}</p>}
               {o.status === "draft" && (
                 <details>

@@ -49,6 +49,7 @@ import PurchaseOrders from "./purchase-orders";
 import QuotationRequests from "./rfqs";
 import ProjectDirectory from "./contractors";
 import WorkOrders from "./work-orders";
+import Variations from "./variations";
 import ContractorBills from "./contractor-bills";
 import Retention from "./retention";
 import Materials from "./materials";
@@ -173,6 +174,7 @@ const tabs = [
   "Purchase orders",
   "Supplier invoices",
   "Work orders",
+  "Variation orders",
   "Contractor bills",
   "Retention",
   "Measurements",
@@ -231,6 +233,7 @@ const managerTabs = new Set<Tab>([
   "Purchase orders",
   "Supplier invoices",
   "Work orders",
+  "Variation orders",
   "Contractor bills",
   "Retention",
 ]);
@@ -770,6 +773,9 @@ export default function Home() {
               overview={data}
               request={request}
             />
+          )}
+          {data && manager && tab === "Variation orders" && (
+            <Variations key={project} project={project} request={request} />
           )}
           {data && manager && tab === "Contractor bills" && (
             <ContractorBills

@@ -1,3 +1,4 @@
+import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPdf } from "./pdf-documents.ts";
 import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
@@ -92,7 +93,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "74",
+          "75",
         );
       },
     );
@@ -5371,6 +5372,10 @@ test(
     await runCase(
       "budget variance reconciles approved revisions and recognized charges by cost code and currency",
       () => checkBudgetVariance(call, company, a, b, c),
+    );
+    await runCase(
+      "contract variations preserve accepted amounts and price only remaining work at the new rate",
+      () => checkContractorVariations(call, company, a, b, c),
     );
     await runCase(
       "cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals",

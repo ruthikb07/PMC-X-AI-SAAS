@@ -5,7 +5,7 @@ export const commitmentSql = `WITH issued AS (
         c.name AS counterparty, d.decided_at AS issued_at, sum(l.amount) AS amount
       FROM work_orders w
       JOIN work_order_decisions d ON (d.project_id,d.order_id)=(w.project_id,w.id)
-      JOIN work_order_lines l ON (l.project_id,l.order_id)=(w.project_id,w.id)
+      JOIN effective_work_order_lines l ON (l.project_id,l.order_id)=(w.project_id,w.id)
       JOIN boq_versions b ON (b.project_id,b.revision)=(w.project_id,w.boq_revision)
       JOIN contractor_revisions c ON (c.project_id,c.contractor_id,c.revision)=
         (w.project_id,w.contractor_id,w.contractor_revision)

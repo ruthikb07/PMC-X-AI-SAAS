@@ -36,7 +36,9 @@ const decision = z
     "Give a reason when returning a measurement.",
   );
 const lock = (db: PoolClient, p: string) =>
-  db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [p]);
+  db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))", [
+    p,
+  ]);
 
 // Both submission and approval use the live report and baseline under the same
 // project lock as report corrections and BOQ approvals. A corrected report

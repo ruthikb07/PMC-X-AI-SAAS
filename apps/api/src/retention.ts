@@ -124,9 +124,10 @@ export class RetentionController {
       v = input.parse(body);
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, user.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+        [p],
+      );
       const old = (
         await db.query(
           `SELECT id,(bill_id=$4 AND restores IS NOT DISTINCT FROM $5::uuid AND amount=$6 AND document_id=$7 AND revision=$8 AND reason=$9) same
@@ -187,9 +188,10 @@ export class RetentionController {
       id = z.uuid().parse(raw);
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, user.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+        [p],
+      );
       const row = (
         await db.query(
           "SELECT requester,bill_id bill,restores,amount,document_id document,revision FROM retention_requests WHERE project_id=$1 AND id=$2",

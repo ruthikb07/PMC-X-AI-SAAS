@@ -514,3 +514,8 @@ Independent expenditure posting, reversal and traceable budget variance passed o
 ### Reviewed cost forecasts
 
 Migration 074 and two managers on the web verified currency-specific estimates at completion, independent approval and the original source figures after reversal of an expense. The next Phase 4 task is contractor variation orders. Web and Android remain the active targets under D-015.
+
+
+### Contractor variation orders
+
+Migration 075 adds evidence-backed contractor variation orders, owner-delegated currency approval ceilings, prospective piecewise rate pricing, and commitment reconciliation (`E09` verified locally; `91/91` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–075` cold recovery). Next queued task: standardize advisory lock UUID casting and clean up the web workspace navigation shell.

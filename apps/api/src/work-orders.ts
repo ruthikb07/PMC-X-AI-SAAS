@@ -60,7 +60,10 @@ const decision = z
 // The other writers of these records take one of these locks. Always acquire
 // the BOQ lock first so an issue sees a consistent baseline and contractor.
 async function lockTerms(db: PoolClient, p: string) {
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,5))", [p]);
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+    [p],
+  );
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,7))", [p]);
 }
 async function checkTerms(
@@ -90,7 +93,7 @@ async function checkTerms(
     throw new ConflictException("Use the currently approved BOQ.");
 }
 const availableItems = `WITH committed AS (
-  SELECT l.code,l.unit,sum(l.quantity) AS committed FROM work_order_lines l
+  SELECT l.code,l.unit,sum(l.quantity) AS committed FROM effective_work_order_lines l
   JOIN work_order_decisions d USING(project_id,order_id) WHERE l.project_id=$1 AND d.decision='issued' GROUP BY l.code,l.unit
 ), baseline AS (
   SELECT b.revision,b.currency,jsonb_array_elements(b.items) item FROM boq_versions b
@@ -120,9 +123,12 @@ export class WorkOrdersController {
           `SELECT o.id,o.reference,o.scope,o.boq_revision,b.currency,c.name contractor,o.contractor_revision,
         o.retention_percent,o.retention_cap,o.deduction_percent,o.deduction_basis,
         pkg.name package,coalesce(d.decision,'draft') status,d.reason,o.recorded_at,d.decided_at,
-        sum(l.amount)::text total,jsonb_agg(jsonb_build_object('code',l.code,'description',l.description,'unit',l.unit,
-        'quantity',l.quantity::text,'rate',l.rate::text,'amount',l.amount::text) ORDER BY l.code) lines
+        sum(l.amount)::text total,sum(e.amount)::text effective_total,max(e.version) variation_version,
+        jsonb_agg(jsonb_build_object('code',l.code,'description',l.description,'unit',l.unit,
+        'quantity',l.quantity::text,'rate',l.rate::text,'amount',l.amount::text,'effectiveQuantity',e.quantity::text,
+        'effectiveRate',e.rate::text,'effectiveAmount',e.amount::text) ORDER BY l.code) lines
         FROM work_orders o JOIN work_order_lines l ON (l.project_id,l.order_id)=(o.project_id,o.id)
+        JOIN effective_work_order_lines e ON (e.project_id,e.order_id,e.code)=(l.project_id,l.order_id,l.code)
         JOIN boq_versions b ON (b.project_id,b.revision)=(o.project_id,o.boq_revision)
         JOIN contractor_revisions c ON (c.project_id,c.contractor_id,c.revision)=(o.project_id,o.contractor_id,o.contractor_revision)
         JOIN packages pkg ON (pkg.project_id,pkg.id)=(o.project_id,o.package_id)
@@ -134,7 +140,7 @@ export class WorkOrdersController {
       const totals = (
         await db.query(
           `SELECT b.currency,sum(l.amount)::text amount FROM work_order_decisions d
-        JOIN work_order_lines l USING(project_id,order_id) JOIN work_orders o ON o.id=d.order_id
+        JOIN effective_work_order_lines l USING(project_id,order_id) JOIN work_orders o ON o.id=d.order_id
         JOIN boq_versions b ON (b.project_id,b.revision)=(o.project_id,o.boq_revision)
         WHERE d.project_id=$1 AND d.decision='issued' GROUP BY b.currency`,
           [p],

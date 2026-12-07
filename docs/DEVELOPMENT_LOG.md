@@ -378,3 +378,8 @@ Migration 073 adds immutable incurred cost entries and review events. The office
 ### Reviewed project cost forecasts
 
 Added immutable forecast submissions and decisions. Preparers pin the financial basis, cost-code assumptions, evidence revision and order references. The local database and optimized web acceptance runs passed. Contractor variation orders are next.
+
+
+### Contractor variation orders
+
+Migration 075 adds evidence-backed contractor variation orders against issued work orders, owner-delegated currency approval ceilings, prospective piecewise pricing on subsequent running-account bills, and commitment reconciliation. Local database (`91/91`), Firebase (`2/2`), optimized Edge, and cold recovery (`143` tables, `1,539` objects) checks passed.
