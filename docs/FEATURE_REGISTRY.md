@@ -17,7 +17,7 @@
 | Quality and safety | 10 | 10 | 0 | 0 | 0 | 0 |
 | Documents | 12 | 9 | 0 | 3 | 0 | 0 |
 | Workflow engine | 8 | 0 | 0 | 8 | 0 | 0 |
-| Handover | 7 | 2 | 0 | 1 | 0 | 4 |
+| Handover | 7 | 3 | 0 | 1 | 0 | 3 |
 | Business intelligence | 10 | 0 | 0 | 7 | 0 | 3 |
 | Advanced intelligence | 19 | 0 | 0 | 4 | 0 | 15 |
 | Platform and release | 27 | 8 | 0 | 11 | 1 | 7 |

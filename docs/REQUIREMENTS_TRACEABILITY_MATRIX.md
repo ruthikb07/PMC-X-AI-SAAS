@@ -145,7 +145,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | M06 | Workflow engine | Mandatory evidence | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | M07 | Workflow engine | Notifications | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M08 | Workflow engine | Visual workflow configuration | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| N01 | Handover | Completion checks | 12 | Not started | Pending implementation |
+| N01 | Handover | Completion checks | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N02 | Handover | Final inspections | 12 | Not started | Pending implementation |
 | N03 | Handover | Snag rectification | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N04 | Handover | Warranties | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

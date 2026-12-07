@@ -1,5 +1,5 @@
 # Next executable action
 
-Issue package-specific completion checklists, submit pinned evidence for each item, require independent review and close only when all items are verified with current evidence. Verify historical readback, concurrency and authorization.
+Schedule final inspections against a frozen checklist, work package, location and appointed inspector. Verify field capture, independent return and reinspection, cancellation of unused appointments, and web plus native evidence.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

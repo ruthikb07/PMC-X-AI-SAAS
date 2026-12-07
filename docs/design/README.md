@@ -196,3 +196,7 @@ The Android engineer searched for the pump and reopened its original coverage af
 ### As-built pack distribution
 
 The addressed engineer downloaded the manifest and acknowledged both original files. [As-built handover receipt](web-as-built-pack.png).
+
+### Completion checklist review
+
+The field engineer recovered the original submission, request for a serial number, corrected evidence and independent verification after the manager closed the list. [Completion review](web-completion-checklist.png).

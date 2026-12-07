@@ -131,3 +131,7 @@ In **Drawings**, a project manager can issue an unencrypted PDF up to 4.5 MB and
 ### Approved as-built handover packs
 
 In **Submittals**, select **As-built handover documentation**, add the final project document revisions and assign a reviewing manager. After acceptance, open **Transmittals**, choose **As-built handover**, select the accepted package and address it to the handover recipients. Each recipient can download the manifest, retrieve the exact originals and acknowledge receipt. If a replacement is required, recall the original distribution and issue a new reviewed pack.
+
+### Package completion checklists
+
+In **Completion checks**, a project manager issues a checklist for a work package and enters the required evidence items. A project member attaches an issued document revision to each item. A different manager can verify the evidence or return it with a reason. If a source changes before closure, reopen the verified item or return the pending submission, then attach and review the new revision. Once all items are verified, a manager can close the checklist. Open **Item history** to see who submitted or reviewed each revision and retrieve the original file.

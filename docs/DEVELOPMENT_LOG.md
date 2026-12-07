@@ -346,3 +346,7 @@ Added an online warranty lookup under Documents on the shared mobile application
 ### As-built pack distribution
 
 Added an as-built category to independently reviewed submittals and a handover purpose to controlled transmittals. Each recipient receives the exact files and can download a manifest containing the review decision, sources and hashes.
+
+### Completion checklist review
+
+Added package-specific completion checklists, per-item document submission and independent review, reasoned reopening, and a closure transaction that rechecks the evidence revisions. Closed lists retain their event and document history.

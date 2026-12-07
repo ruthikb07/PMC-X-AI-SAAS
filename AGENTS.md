@@ -475,3 +475,7 @@ Android API 36 displayed the current and historical guarantee terms, rendered th
 ### As-built pack distribution
 
 Migration 067 supports as-built submittals and handover transmittals. Two accounts verified the independently accepted package, original downloads, file hashes and acknowledgment in Edge. The next task is package completion checklists.
+
+### Completion checklist review
+
+Migration 068 added immutable package completion checklists and item decisions. A manager cannot close a list until a separate person has verified each submission and the cited revisions remain current. The API passed the two-manager race and the office and field accounts recovered all four item events after reload. Final inspection appointments are next.

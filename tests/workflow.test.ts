@@ -1,5 +1,6 @@
 import { checkPdf } from "./pdf-documents.ts";
 import { checkWarranties } from "./handover-warranties.ts";
+import { checkCloseout } from "./handover-checklists.ts";
 import { companyPortfolio } from "../apps/api/src/company-portfolio.ts";
 import { materialRiskBrief } from "../apps/api/src/material-risk.ts";
 import { fieldHistory } from "../apps/api/src/field-history.ts";
@@ -76,7 +77,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "67",
+          "68",
         );
       },
     );
@@ -5307,6 +5308,10 @@ test(
     await t.test(
       "warranties retain original terms, enforce member access and serialize revisions",
       () => checkWarranties(call, env.WEB_ORIGIN, company, a, b, c, db),
+    );
+    await t.test(
+      "completion checks retain evidence and require independent review before closure",
+      () => checkCloseout(call, db, company, a, b, c),
     );
     await t.test(
       "drawing issue, exact original, retry, prior revision and access",

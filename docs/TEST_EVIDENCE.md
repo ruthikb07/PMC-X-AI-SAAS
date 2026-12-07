@@ -713,3 +713,9 @@ Mobile TypeScript and repository Prettier passed. Offline Expo export with `--pl
 `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 82/82 in 89.2 seconds, with fresh migration and replay. The transmittal scenario rejected unreviewed, superseded and wrong-category sources, preserved original bytes after a later issue, denied an unaddressed user and blocked the recipient after recall. The manager retained the recall reason.
 
 `node tests/web.mjs` passed against the optimized local application. A field engineer submitted two drawings, a manager accepted them, then the engineer downloaded the JSON manifest and both files. The test compared the two original byte sequences and SHA-256 digests, then recorded a receipt. An earlier run identified an inaccessible purpose selector. Restoring its accessible label passed the existing ordinary transmittal regression and the new as-built workflow. [Recipient receipt](design/web-as-built-pack.png).
+
+### Completion checklist review
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 83/83 in 94.6 seconds. Fresh migration/replay, retries, private evidence rejection, reviewer independence, a competing verification, stale-revision closure denial, reopening, final closure and restricted readback were exercised on PostgreSQL.
+
+The optimized Next build passed. `node tests/web.mjs` passed against local Firebase using two Edge accounts. A field engineer corrected a returned submission, a manager verified and closed the list, then the engineer recovered four events and the original attachment after reload. The first browser run stopped while the earlier Inspections page was loading. The unchanged regression passed on retry. [Completed checklist](design/web-completion-checklist.png).
