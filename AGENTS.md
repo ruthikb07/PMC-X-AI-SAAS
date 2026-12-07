@@ -383,3 +383,7 @@ A permit links a named holder, site scope, hazards, controls, validity window an
 ### Native work permit verification
 
 Android API 36 opened the original issued evidence, acknowledged the permit as the named holder and confirmed its active state with the server. Offline relaunch displayed no live permit. After reconnect the device showed the issuer revocation, retained the two named decisions, suspended the permit and cleared data after project access ended. The iOS Hermes export passed. Continue with project RFIs and independent closure. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 055 · Requests for information
+
+A field member opens a project clarification with a named respondent, due date and optional issued drawing. The app preserves the original question and any returned answers. Edge verified independent closure and both original drawing revisions after reload. The disposable suite passed 70/70. Cold recovery matched 105 tables, 477 evidence objects and four RFI events. The next phase 9 workflow is document submittal packages and independent review. [Test evidence](docs/TEST_EVIDENCE.md).

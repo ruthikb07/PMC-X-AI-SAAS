@@ -130,3 +130,5 @@ The [incident investigation history](web-incident-investigation.png) shows a nea
 The [work permit decision history](web-work-permit.png) records the named issuer, holder acknowledgment and pinned document after the owner revoked the issuing appointment.
 
 The [Android holder view](android-work-permit.png) shows the original scope, pinned evidence and issuer-revocation hold as read back by the field engineer.
+
+The [RFI history](web-rfi-history.png) shows the original drawing and the revised answer evidence retained after independent closure.

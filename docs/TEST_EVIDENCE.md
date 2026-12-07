@@ -543,3 +543,12 @@ The post-restore Edge regression passed again, including the 390-pixel permit hi
 `python -u tests/android_permits.py` passed on the dedicated API 36 x86_64 emulator. A named field holder opened the pinned decision evidence and acknowledged a real issued permit. The API retained exactly the issue and acknowledgment. With the app force-stopped and its API route removed, the offline relaunch showed no permit data. The owner revoked issuer authority. After reconnect Android displayed the hold, showed the earlier decisions and accepted a reasoned suspension. Revoking project membership cleared the device session, including after relaunch. The first screenshot exposed a stale connectivity warning above a successful live refresh. The corrected device rerun asserted its absence. [Android permit screenshot](design/android-work-permit.png).
 
 `expo export --platform android --platform ios --max-workers 1` produced Android and iOS Hermes bundles (799 and 801 modules). The native iPhone and iPad runtime gate remains open.
+
+### Project RFIs and drawing history
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed all 70 tests in 65.4 seconds. Fresh migrations 001–055 applied twice. The RFI scenario checked project and respondent visibility, duplicate and changed submissions, assignment to another active member, stale evidence, returned answers, self-review denial, independent closure, immutable persisted events and the project export.
+
+`node tests/web.mjs` passed on the optimized local build. Ravi Kumar asked which detail applied at the north pier, referencing the first issued drawing. Asha Shah answered against revision two. Ravi returned the answer, then closed the RFI after the resubmission identified the detail. Reload retained the original and all four events. Authenticated downloads of both revisions matched the submitted bytes. The history fit a 390-pixel viewport and responded to keyboard expansion. The first run found that the optional document picker lacked a stable accessible name. Both pickers now expose the visible label explicitly. [RFI history screenshot](design/web-rfi-history.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 105 tables and 477 evidence objects in a separately started restore. The original RFI, its cost and schedule indicators, four response and review events, and the pinned drawing digests matched.
+After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 against the local emulators.

@@ -368,3 +368,11 @@ The company owner posts a named member, permit type, active flag, reason, operat
 Post an operation UUID, expected permit revision, action and finding to `/:permit/decisions`. Issue and decline require a currently appointed issuer independent of both requester and holder. Issue pins a second evidence reference. The named holder acknowledges the issued permit. The register reports active only inside the approved window with valid authority, holder membership and evidence. An issuer, holder or manager can record suspension or closure. Suspension ends the authorization. Further work requires a new request. Closing, declining or withdrawing a record preserves all prior decisions.
 
 Revocation, membership interruption and document supersession place existing authorizations on hold. Reappointing an issuer or inviting a revoked member back cannot reactivate an earlier permit. Access and status are evaluated by the server on each request. Project exports include permit requests, all appointment revisions and decisions.
+
+### Requests for information
+
+The RFI register is available at `/v1/projects/:p/rfis`. GET returns requests and their visible history. Managers see the project register. Other project members see their own questions and questions currently assigned to them.
+
+POST a reference, subject, question, location, work package, respondent, response due date, cost and schedule impact indicators, and operation UUID. The requester and respondent must be different active members. An optional source specifies a document UUID and current issued revision. Its recorded revision stays fixed when a newer drawing is issued.
+
+POST to `/:rfi/events` with an operation UUID, expected revision and action. A manager can reassign open or returned questions with a new respondent, due date and reason. The current respondent can submit an answer with optional issued evidence. The requester or a manager independent of the answer can return it or close the RFI with a reason. Closure preserves the original question, all responses and their evidence. The impact indicators record a participant's assessment. Each budget or schedule change requires its own authorized workflow.

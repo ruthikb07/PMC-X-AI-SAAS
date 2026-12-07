@@ -96,3 +96,9 @@ The company owner opens **Work permits → Issuing authorities → Appoint an is
 A project member selects **Request a permit**, names the holder, identifies the work package and location, and records the work, hazards, controls and validity window. Attach the current issued project document. A named issuer for that permit type opens the request, reviews the evidence and records an issue or decline decision. The issuer must be a different person from both the requester and the holder.
 
 The named holder opens the issued permit, checks the exact evidence revision and records an acknowledgment. The register shows **Scheduled** before the window opens and **Active** within the window. Read the time of the last server check. **On hold** identifies a change to the holder, issuing authority or supporting document. Inspect **Decision history** for the original record. Once suspended or closed, further authorization requires a new request.
+
+## Requests for information
+
+Open **RFIs → Open RFI** to ask for clarification. Identify the location and work package, choose the person responsible for answering, and enter a response due date. Attach the drawing revision that prompted the question. Record the reported cost and schedule impacts as unknown, possible or none reported.
+
+The assigned respondent selects **Submit answer** and can cite an issued document revision. The requester or another authorized manager can **Return answer** to ask for clarification or **Close RFI** with a reason. Expand **RFI history** to read the original question, assignments, responses and review decisions. Each evidence link opens the revision cited at the time.

@@ -1,3 +1,4 @@
+import { checkInformationRequests } from "./information-requests.ts";
 import { workPermitAcceptance } from "./work-permits.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -59,7 +60,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "54",
+          "55",
         );
       },
     );
@@ -3139,6 +3140,10 @@ test(
         await call(url, b.token, undefined, 404);
         assert.equal((await read(b.token, original.id)).status, 404);
       },
+    );
+    await t.test(
+      "RFIs retain original scope and evidence through reassignment and independent closure",
+      () => checkInformationRequests(call, db, company, a, b, c),
     );
     await t.test(
       "work permits require independent authority, current evidence and holder acknowledgment",

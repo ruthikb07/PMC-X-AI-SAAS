@@ -118,3 +118,5 @@ The Android API 36 incident workflow passed offline capture, synchronization, co
 Work permit requests, human issue and holder acknowledgment passed the local office and database gates. The permit lost effective authority after issuer revocation, and the historical decisions survived restore. Native field permit handling remains the next verification target.
 
 The Android API 36 holder workflow passed. Pinned permit evidence, online acknowledgment, offline unavailability, office revocation, field suspension and revoked-session cleanup have device evidence. Native iPhone and iPad testing still needs macOS/Xcode.
+
+RFI intake, assignment, answers and independent closure passed the local API, database, browser and restore gates. The web record preserves both the drawing that prompted the question and the revision cited in the answer.

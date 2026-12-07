@@ -59,12 +59,12 @@
 ) {
   color: #ffce8e;
 }
-.permit-actions {
+.record-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.permit-actions:empty {
+.record-actions:empty {
   display: none;
 }
 .safety-entry details {

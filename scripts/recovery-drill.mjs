@@ -269,6 +269,17 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      rfiHistory: digests.information_requests
+        ? (
+            await pool.query(`SELECT r.id,r.reference,r.question,r.actor requester,r.respondent,r.responsible,r.due_on::text,
+            r.status,r.cost_impact,r.schedule_impact,src.digest question_digest,e.revision,e.action,e.note,
+            e.actor event_author,e.respondent assigned_to,e.response_due::text,proof.digest answer_digest
+          FROM information_request_register r LEFT JOIN document_revisions src
+          ON (src.document_id,src.revision)=(r.document_id,r.document_revision)
+          LEFT JOIN information_request_events e ON e.request_id=r.id LEFT JOIN document_revisions proof
+          ON (proof.document_id,proof.revision)=(e.document_id,e.document_revision) ORDER BY r.id,e.revision`)
+          ).rows
+        : [],
       permitHistory: digests.work_permits
         ? (
             await pool.query(`SELECT w.id,w.reference,w.actor,w.holder,w.valid_from,w.valid_until,req.digest request_digest,
@@ -519,6 +530,7 @@ try {
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
+  assert.deepEqual(after.rfiHistory, before.rfiHistory);
   assert.deepEqual(after.permitHistory, before.permitHistory);
   assert.deepEqual(after.incidentHistory, before.incidentHistory);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
@@ -589,6 +601,8 @@ try {
       safetyObservations: after.digests.safety_observations?.count ?? 0,
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
+      rfiHistoryRows: after.rfiHistory.length,
+      informationRequests: after.digests.information_requests?.count ?? 0,
       permitHistoryRows: after.permitHistory.length,
       workPermits: after.digests.work_permits?.count ?? 0,
       investigationHistoryRows: after.incidentHistory.length,

@@ -1,13 +1,13 @@
 {
   "currentPhase": "9 · Documents and workflows",
-  "currentTask": "Implement project RFIs with a named respondent, due date, immutable question, answers and issued document revisions. Verify reassignment, returns and independent closure through the API and the office web register.",
-  "lastSuccessfulBuild": "Android and iOS Hermes exports passed with live work permits. Root, web and mobile TypeScript checks passed. Optimized Next web build passed with the work permit register.",
-  "lastSuccessfulTestExecution": "Android API 36 holder acknowledgment, offline relaunch, authority-loss readback, suspension and revoked-session cleanup passed, including the stale-warning regression. Database, API and outbox suite 69/69. Private Storage 2/2.",
+  "currentTask": "Implement revisioned project submittal packages with multiple pinned documents, a named independent manager and dated review. Verify revision requests, resubmission, superseded evidence, competing decisions, history after reload and cold restore.",
+  "lastSuccessfulBuild": "Optimized Next web build and root/web TypeScript passed with RFIs. Android and iOS Hermes bundles passed with work permits.",
+  "lastSuccessfulTestExecution": "70/70 database, API, outbox and planning tests. Two-account Edge RFI clarification, return and closure passed with exact R1 and R2 readback. Cold recovery matched 105 tables and 477 evidence objects.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001 through 054 applied locally and twice in a disposable database. Cold restore matched 103 tables, 432 objects and both permit decisions with original evidence digests.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload.",
+  "migrationStatus": "001 through 055 applied locally and twice in a fresh test database. Cold recovery compared the original RFI and its four decision events, with document digests.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup.",
   "ios": "iOS Hermes export passed with native work permit readback and holder decisions. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -93,7 +93,8 @@
       "K07",
       "K08",
       "K09",
-      "K10"
+      "K10",
+      "L05"
     ],
     "In progress": [
       "A02",
@@ -237,7 +238,8 @@
     "K07": "docs/TEST_EVIDENCE.md",
     "K08": "docs/TEST_EVIDENCE.md",
     "K09": "docs/TEST_EVIDENCE.md",
-    "K10": "docs/TEST_EVIDENCE.md"
+    "K10": "docs/TEST_EVIDENCE.md",
+    "L05": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -552,8 +554,13 @@
     },
     {
       "id": "information-requests",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement project RFIs with a named respondent, due date, immutable question, answers and issued document revisions. Verify reassignment, returns and independent closure through the API and the office web register."
+    },
+    {
+      "id": "document-submittals",
+      "status": "actionable",
+      "action": "Implement revisioned project submittal packages with multiple pinned documents, a named independent manager and dated review. Verify revision requests, resubmission, superseded evidence, competing decisions, history after reload and cold restore."
     }
   ],
   "completedRequirements": [
@@ -630,6 +637,7 @@
     "K10",
     "L02",
     "L03",
+    "L05",
     "N03",
     "Q01",
     "Q02",
@@ -693,7 +701,6 @@
     "J09",
     "L01",
     "L04",
-    "L05",
     "L06",
     "L07",
     "L08",
@@ -769,7 +776,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "31e1009c39dacbea8bb38ff6f1c9c412655ea09a"
+    "parentAtRender": "463b3aa04a5b665d40ed9a6c233b3924a15bcce9"
   },
-  "nextExecutableAction": "Implement project RFIs with a named respondent, due date, immutable question, answers and issued document revisions. Verify reassignment, returns and independent closure through the API and the office web register."
+  "nextExecutableAction": "Implement revisioned project submittal packages with multiple pinned documents, a named independent manager and dated review. Verify revision requests, resubmission, superseded evidence, competing decisions, history after reload and cold restore."
 }

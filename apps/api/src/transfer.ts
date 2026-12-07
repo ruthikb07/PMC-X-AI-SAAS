@@ -181,6 +181,8 @@ export class TransferController {
         "permit_appointments",
         "work_permits",
         "permit_decisions",
+        "information_requests",
+        "information_request_events",
         "inspection_reviews",
         "goods_receipts",
         "goods_receipt_lines",

@@ -254,3 +254,7 @@ Migration 054 adds immutable issuer appointments, permit requests and decisions.
 ### Native work permits
 
 The installed API 36 field app reads the shared authorized register, current validity window, pinned evidence and decisions. The holder can acknowledge or suspend online with a finding. Confirmed decisions use operation UUIDs and expected revisions. The device clears live status on connectivity loss and rechecks on return to the app. A stale shell connectivity warning seen after restoring the API route was fixed.
+
+### Project RFIs
+
+Migration 055 adds immutable field questions, reassignment and answer history. Respondents can cite a different issued revision from the one attached to the original question. The requester or a separate manager reviews the response. Project exports and the restore drill cover the full record. No new third-party dependency was introduced.
