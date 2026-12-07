@@ -238,3 +238,7 @@ Added mobile reporting through the existing project safety API. Each draft uses 
 ### Migration 053 · Incidents and near misses
 
 Added an incident register with project-specific references and original site evidence. The incident remains distinct from a prior hazard observation. Investigation appointments, findings, issued evidence, returns and independent reviews are append-only. The field reporter, assigned investigator and project managers have scoped access. Export and recovery cover the original incident and the investigation history. The web register uses the same local timestamp handling as safety observations. No third-party dependency was added.
+
+### Private evidence transport recovery
+
+The observed upload interruption during the post-restore web regression resulted in a bounded transport retry for private, content-addressed Firebase writes and reads. The dedicated Storage test aborts the first acknowledgement from the loopback emulator after the bytes were accepted. Permission failures remain immediately visible.

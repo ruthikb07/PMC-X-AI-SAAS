@@ -369,3 +369,5 @@ Android API 36 verified two distinct offline hazard reports, one with a camera p
 ### Migration 053 · Incident investigations
 
 The local office workflow records an incident or near miss, optional source observation, original photograph, assigned investigator, findings and independent review. Edge preserved the original report and five investigation events after reload. The 67-test regression and cold restore passed. The isolated review of the newly added 390-pixel and keyboard checks remains pending. Continue with native incident capture and investigation readback. [Test evidence](docs/TEST_EVIDENCE.md).
+
+The post-restore incident browser rerun passed at 390 pixels and with keyboard-only history navigation. A separate interrupted Storage upload uncovered during regression was repaired and tested against the local emulator. The full Edge suite and 2/2 private Storage tests passed. The active task remains native incident reporting.

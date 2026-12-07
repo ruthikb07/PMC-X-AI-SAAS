@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { createHash } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import {
   S3Client,
   PutObjectCommand,
@@ -33,6 +34,29 @@ const s3 = bucket
   : null;
 const root = resolve(process.env.EVIDENCE_DIR ?? ".local/evidence");
 let validating = 0;
+// All calls through this helper read or write the same content-addressed object.
+export async function retryEvidenceTransport<T>(
+  send: () => Promise<T>,
+): Promise<T> {
+  const isTransient = (error: unknown) =>
+    ["ECONNABORTED", "ECONNRESET", "EPIPE", "ETIMEDOUT"].includes(
+      (error as NodeJS.ErrnoException | null)?.code ?? "",
+    );
+  try {
+    return await send();
+  } catch (error) {
+    if (!isTransient(error)) throw error;
+  }
+  await delay(150);
+  try {
+    return await send();
+  } catch (error) {
+    if (!isTransient(error)) throw error;
+    throw new ServiceUnavailableException(
+      "Evidence storage is temporarily unavailable. Retry the same operation.",
+    );
+  }
+}
 export async function saveDrawing(project: string, encoded: string) {
   if (validating >= 4)
     throw new ServiceUnavailableException(
@@ -83,14 +107,16 @@ async function writeImage(
   if (firebaseBucket) {
     const storedKey = "firebase/" + key;
     const file = storageBucket().file(storedKey);
-    await file.save(clean, {
-      resumable: false,
-      metadata: {
-        contentType: type,
-        cacheControl: "private, no-store",
-        metadata: { sha256: hash },
-      },
-    });
+    await retryEvidenceTransport(() =>
+      file.save(clean, {
+        resumable: false,
+        metadata: {
+          contentType: type,
+          cacheControl: "private, no-store",
+          metadata: { sha256: hash },
+        },
+      }),
+    );
     if (process.env.FIREBASE_STORAGE_EMULATOR_HOST)
       await writeLocal(storedKey, clean);
     return { key: storedKey, hash, type };
@@ -125,7 +151,7 @@ export async function readPhoto(key: string) {
   if (key.startsWith("firebase/")) {
     const file = storageBucket().file(key);
     try {
-      return (await file.download())[0];
+      return (await retryEvidenceTransport(() => file.download()))[0];
     } catch (e) {
       if (
         !process.env.FIREBASE_STORAGE_EMULATOR_HOST ||
@@ -139,14 +165,16 @@ export async function readPhoto(key: string) {
         !key.endsWith("/" + hash + ".png")
       )
         throw Error("Evidence checksum mismatch.");
-      await file.save(data, {
-        resumable: false,
-        metadata: {
-          contentType: key.endsWith(".png") ? "image/png" : "image/jpeg",
-          cacheControl: "private, no-store",
-          metadata: { sha256: hash },
-        },
-      });
+      await retryEvidenceTransport(() =>
+        file.save(data, {
+          resumable: false,
+          metadata: {
+            contentType: key.endsWith(".png") ? "image/png" : "image/jpeg",
+            cacheControl: "private, no-store",
+            metadata: { sha256: hash },
+          },
+        }),
+      );
       return data;
     }
   }

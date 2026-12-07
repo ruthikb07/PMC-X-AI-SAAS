@@ -2,10 +2,111 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
+import { createServer, request as httpRequest } from "node:http";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { once } from "node:events";
 import { imageFixture } from "./image.mjs";
 const base =
   "http://127.0.0.1:5001/demo-construction-os/us-central1/construction";
 const storage = "http://127.0.0.1:9199/v0/b/demo-construction-os.appspot.com/o";
+test("an interrupted Firebase upload response can replay the identical private object", async () => {
+  const project = randomUUID(),
+    input = imageFixture("png", 143);
+  const bytes = Buffer.from(input, "base64"),
+    hash = createHash("sha256").update(bytes).digest("hex");
+  const key = "firebase/" + project + "/" + hash + ".png";
+  let uploads = 0,
+    lostAcknowledgement = false;
+  const proxy = createServer((req, res) => {
+    const target = new URL(req.url ?? "/", "http://127.0.0.1:9199");
+    if (
+      target.origin !== "http://127.0.0.1:9199" ||
+      target.searchParams.get("name") !== key ||
+      req.method !== "POST"
+    ) {
+      res.writeHead(400).end();
+      return;
+    }
+    const attempt = ++uploads;
+    const forwarded = httpRequest(
+      target,
+      { method: "POST", headers: { ...req.headers, host: target.host } },
+      (upstream) => {
+        if (attempt === 1 && upstream.statusCode === 200) {
+          // The emulator has accepted the bytes. Lose the first response on its way back to the caller.
+          upstream.resume();
+          upstream.once("end", () => {
+            lostAcknowledgement = true;
+            res.destroy();
+          });
+        } else {
+          res.writeHead(upstream.statusCode ?? 500, upstream.headers);
+          upstream.pipe(res);
+        }
+      },
+    );
+    forwarded.once("error", () => res.destroy());
+    req.pipe(forwarded);
+  });
+  proxy.listen(0, "127.0.0.1");
+  await once(proxy, "listening");
+  const address = proxy.address();
+  assert.ok(address && typeof address !== "string");
+  const directory = await mkdtemp(join(tmpdir(), "cos-evidence-retry-"));
+  const localEnv = {
+    FIREBASE_STORAGE_EMULATOR_HOST: "127.0.0.1:" + address.port,
+    COS_FIREBASE_BUCKET: "demo-construction-os.appspot.com",
+    GCLOUD_PROJECT: "demo-construction-os",
+    EVIDENCE_DIR: directory,
+  };
+  const old = new Map(Object.keys(localEnv).map((k) => [k, process.env[k]]));
+  const direct = storage + "/" + encodeURIComponent(key),
+    headers = { Authorization: "Bearer owner" };
+  try {
+    Object.assign(process.env, localEnv);
+    const { saveDrawing, retryEvidenceTransport } =
+      await import("../apps/api/src/storage.ts");
+    const result = await saveDrawing(project, input);
+    assert.equal(lostAcknowledgement, true);
+    assert.ok(uploads >= 2);
+    assert.equal(result.key, key);
+    assert.equal(result.hash, hash);
+    const recovered = await fetch(direct + "?alt=media", { headers });
+    assert.equal(recovered.status, 200);
+    assert.deepEqual(Buffer.from(await recovered.arrayBuffer()), bytes);
+    assert.equal((await fetch(direct + "?alt=media")).status, 403);
+    let calls = 0;
+    await assert.rejects(
+      retryEvidenceTransport(async () => {
+        calls++;
+        throw Object.assign(Error("Interrupted"), { code: "ECONNABORTED" });
+      }),
+      (error: unknown) =>
+        (error as { getStatus?: () => number }).getStatus?.() === 503,
+    );
+    assert.equal(calls, 2);
+    calls = 0;
+    const denied = Object.assign(Error("Denied"), { code: 403 });
+    await assert.rejects(
+      retryEvidenceTransport(async () => {
+        calls++;
+        throw denied;
+      }),
+      (error) => error === denied,
+    );
+    assert.equal(calls, 1);
+  } finally {
+    for (const [k, v] of old) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    await new Promise<void>((resolve) => proxy.close(() => resolve()));
+    await rm(directory, { recursive: true, force: true });
+    await fetch(direct, { method: "DELETE", headers });
+  }
+});
 test("Firebase HTTP function persists a revision and serves its exact bytes only after project authorization", async () => {
   const nonce = randomUUID();
   const json = async (path: string, data?: unknown, token?: string) => {
