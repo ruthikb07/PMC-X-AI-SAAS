@@ -3016,6 +3016,24 @@ test(
         );
         const reg = await call(url, a.token);
         assert.equal(reg.records.length, 2);
+        assert.ok(
+          reg.records.every((row: { own: boolean }) => row.own === false),
+        );
+        assert.ok(
+          (await call(url, b.token)).records.every(
+            (row: { own: boolean }) => row.own,
+          ),
+        );
+        await call(
+          url,
+          b.token,
+          {
+            ...input,
+            operation: randomUUID(),
+            observedAt: "2025-10-04T00:10:00+16:00",
+          },
+          400,
+        );
         assert.equal(
           reg.records.find((r: { id: string }) => r.id === original.id)
             .observed_offset_minutes,

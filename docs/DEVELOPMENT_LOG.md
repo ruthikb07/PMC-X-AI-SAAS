@@ -230,3 +230,7 @@ Added revision-specific repair photograph storage and retrieval. An issued docum
 ### Migration 052 · Safety observations
 
 Added project-scoped observation capture and follow-up to PostgreSQL, the shared API and the web client. Photographs are optional so a field user can report a hazard without approaching it. A manager assigns work, an accountable responder pins evidence and another manager reviews the response. The project export preserves observations, digests and decisions. Reporting and review use existing project roles. The workflow does not grant permit authority. No dependency was added.
+
+### Native safety observation capture
+
+Added mobile reporting through the existing project safety API. Each draft uses its own operation ID and the account-scoped encrypted outbox. Queuing freezes the original local observation time, UTC offset, site details and optional photo. The field register exposes follow-up decisions and authorized original photograph retrieval. Migration 052 remains current.

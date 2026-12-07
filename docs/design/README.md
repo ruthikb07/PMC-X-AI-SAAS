@@ -122,3 +122,5 @@ The [closed snag walkdown](web-snag-walkdown.png) shows the original defect, nam
 The [Android snag repair](android-snag-repair.png) shows a synchronized field photograph and its independent office verification on the API 36 emulator.
 
 The [safety observation history](web-safety-observation.png) shows the reported hazard, site context, immediate action, assigned responder, issued evidence and independent review after reload.
+
+The [native safety observation](android-safety-observation.png) shows the Android field report after synchronization, the local observation time, manager assignment and original private camera image.

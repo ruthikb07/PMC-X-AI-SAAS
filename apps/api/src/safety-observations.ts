@@ -16,6 +16,7 @@ import type { IncomingMessage } from "node:http";
 import { id } from "../../../packages/contracts/input.ts";
 import {
   safetyObservation,
+  observationOffsetMinutes,
   safetyFollowUp,
 } from "../../../packages/contracts/safety-observations.ts";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
@@ -34,7 +35,7 @@ export class SafetyObservationsController {
       const records = (
         await db.query(
           `SELECT s.id,s.hazard,s.severity,s.immediate_action,s.observed_at,s.observed_offset_minutes,
-        s.photo_hash,s.revision,s.status,s.responsible=$2 mine,s.due_on::text,s.last_actor<>$2 AND $3 AND s.status='responded' can_review,
+        s.photo_hash,s.revision,s.status,s.actor=$2 own,s.responsible=$2 mine,s.due_on::text,s.last_actor<>$2 AND $3 AND s.status='responded' can_review,
         l.name location,k.name work_package,u.name observer,a.name owner
         FROM safety_observation_register s JOIN locations l ON l.id=s.location_id JOIN packages k ON k.id=s.package_id
         JOIN "user" u ON u.id=s.actor LEFT JOIN "user" a ON a.id=s.responsible
@@ -116,11 +117,7 @@ export class SafetyObservationsController {
           "Check the observation time, project location and work package.",
         );
       const photo = v.photo ? await saveDrawing(p, v.photo) : null;
-      const offset = v.observedAt.slice(-6);
-      const offsetMinutes = v.observedAt.endsWith("Z")
-        ? 0
-        : (offset[0] === "-" ? -1 : 1) *
-          (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4, 6)));
+      const offsetMinutes = observationOffsetMinutes(v.observedAt);
       const row = (
         await db.query(
           `INSERT INTO safety_observations(project_id,location_id,package_id,observed_at,observed_offset_minutes,

@@ -4,11 +4,25 @@ import { id, report } from "./input.ts";
 const description = z.string().trim().min(1).max(2000);
 const severity = z.enum(["low", "moderate", "high", "critical"]);
 
+export function observationOffsetMinutes(timestamp: string) {
+  if (timestamp.endsWith("Z")) return 0;
+  const offset = timestamp.slice(-6);
+  return (
+    (offset[0] === "-" ? -1 : 1) *
+    (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4, 6)))
+  );
+}
+
 export const safetyObservation = z.strictObject({
   operation: id,
   location: id,
   package: id,
-  observedAt: z.iso.datetime({ offset: true }),
+  observedAt: z.iso
+    .datetime({ offset: true })
+    .refine(
+      (value) => Math.abs(observationOffsetMinutes(value)) <= 840,
+      "Observation offset must be between UTC-14:00 and UTC+14:00.",
+    ),
   hazard: description,
   severity,
   immediateAction: description,
@@ -55,6 +69,7 @@ export type SafetyRegister = {
     revision: number;
     status: "reported" | SafetyAction;
     mine: boolean | null;
+    own: boolean;
     due_on: string | null;
     can_review: boolean;
     location: string;

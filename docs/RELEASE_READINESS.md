@@ -106,3 +106,5 @@ Snag lists and rectification have local database, API and two-account web eviden
 Migration 051 adds private photographed repair submissions and native offline drafts. Android API 36 passed camera, force-stop, replay, conflict handling and readback of a closed walkdown. Both mobile bundles exported. Physical Android and native iPhone/iPad acceptance are still open.
 
 Safety observations and human follow-up review passed local web, database and recovery acceptance. An original photograph is optional. Work permits, incident handling and native mobile safety reporting remain open.
+
+Android API 36 passed offline field hazard reporting and assignment readback. The latest mobile source exported for iOS and Android. Physical Android, native iPhone/iPad and production signing remain open.

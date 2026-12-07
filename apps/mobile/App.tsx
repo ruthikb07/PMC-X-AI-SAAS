@@ -14,6 +14,7 @@ import * as Crypto from "expo-crypto";
 import { captureFieldPhoto } from "./field-photo";
 import Inspections from "./Inspections";
 import Defects from "./Defects";
+import SafetyObservations from "./SafetyObservations";
 import SnagRepairs from "./SnagRepairs";
 import { repairPayload, assignedSnags } from "./snag-repair";
 import type { SnagRegister } from "../../packages/contracts/snag-lists";
@@ -47,6 +48,7 @@ type Page =
   | "Attendance"
   | "Inspections"
   | "Defects"
+  | "Safety observations"
   | "Snag repairs"
   | "Receiving"
   | "Batch history";
@@ -59,6 +61,8 @@ const today = () => {
   ].join("-");
 };
 function draftLabel(row: store.Saved, overview: Overview | null) {
+  if (row.task.startsWith(store.safetyPrefix))
+    return "Hazard " + (JSON.parse(row.body).hazard || "Untitled");
   if (row.task.startsWith(store.defectPrefix))
     return "Defect " + (JSON.parse(row.body).title || "Untitled");
   if (row.task.startsWith(store.inspectionPrefix)) {
@@ -588,6 +592,11 @@ function FieldApp() {
                   </Btn>
                 )}
                 {overview && (
+                  <Btn onPress={() => setPage("Safety observations")}>
+                    Open safety observations
+                  </Btn>
+                )}
+                {overview && (
                   <Btn onPress={() => setPage("Defects")}>
                     Open field defects
                   </Btn>
@@ -650,6 +659,7 @@ function FieldApp() {
                     {r.state === "conflict" &&
                       !r.task.startsWith(store.attendancePrefix) &&
                       !r.task.startsWith(store.defectPrefix) &&
+                      !r.task.startsWith(store.safetyPrefix) &&
                       !r.task.startsWith(store.snagPrefix) &&
                       !r.task.startsWith(store.inspectionPrefix) && (
                         <Btn
@@ -682,6 +692,13 @@ function FieldApp() {
                       r.project === project?.id && (
                         <Btn onPress={() => setPage("Snag repairs")}>
                           Review snag conflict
+                        </Btn>
+                      )}
+                    {r.state === "conflict" &&
+                      r.task.startsWith(store.safetyPrefix) &&
+                      r.project === project?.id && (
+                        <Btn onPress={() => setPage("Safety observations")}>
+                          Review safety conflict
                         </Btn>
                       )}
                     {r.state === "conflict" &&
@@ -765,6 +782,27 @@ function FieldApp() {
                     session,
                     project.id,
                     store.snagPrefix + d.item,
+                    d,
+                    queue,
+                  )
+                }
+                cache={(key, data) =>
+                  cacheProjectSnapshot(session, project.id, key, data)
+                }
+                onDenied={() => clear(session)}
+                onQueued={safely(() => finishQueued(session))}
+              />
+            )}
+            {page === "Safety observations" && project && overview && (
+              <SafetyObservations
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                save={(d, queue) =>
+                  saveWorkflowDraft(
+                    session,
+                    project.id,
+                    store.safetyPrefix + d.operation,
                     d,
                     queue,
                   )

@@ -361,3 +361,7 @@ The expanded Android run preserved an unrelated draft during reassignment. The 6
 ### Migration 052 · Project safety observations
 
 The office can assign an observation and review a response backed by an issued document. Field users can report a hazard with its location, work package, observation time and immediate action. PostgreSQL, local Firebase and two-account Edge tests verified the recorded decisions. Cold restore matched 98 tables and 352 evidence files. Continue with native mobile safety capture and offline synchronization. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Native safety observations
+
+Android API 36 verified two distinct offline hazard reports, one with a camera photograph and one without. After reconnect, each report was delivered once with its original timestamp and UTC offset. The engineer read back the manager's assignment. Revocation cleared the session, and a manager's offline register retained only personally reported or assigned items. Both Hermes exports passed. Continue with separate incident and near-miss reporting and investigation. [Test evidence](docs/TEST_EVIDENCE.md).

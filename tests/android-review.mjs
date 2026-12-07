@@ -13,7 +13,23 @@ try {
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await button("Sign in").click();
-  if (workflow === "snag") {
+  if (workflow === "safety") {
+    await button("Safety observations").click();
+    const observation = page.getByRole("article", {
+      name: "Loose access gate",
+      exact: true,
+    });
+    await observation.getByRole("button", { name: "Assign follow-up" }).click();
+    await observation
+      .getByLabel("Response owner", { exact: true })
+      .selectOption({ label: "Native QA engineer" });
+    await observation
+      .getByLabel("Follow-up note")
+      .fill("Supervisor to inspect the reported gate");
+    await observation.getByLabel("Response due").fill("2099-02-01");
+    await observation.getByRole("button", { name: "Save follow-up" }).click();
+    await observation.getByText("Follow-up history (1)").waitFor();
+  } else if (workflow === "snag") {
     await button("Snag lists").click();
     const list = page.getByRole("article", { name: "SN-ANDROID", exact: true });
     const item = list.getByRole("region", { name: "Podium edge", exact: true });

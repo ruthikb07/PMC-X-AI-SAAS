@@ -19,6 +19,119 @@ import { imageFixture } from "./image.mjs";
 import { fieldDay } from "../packages/contracts/field-day.ts";
 import { defectInput } from "../packages/contracts/defects.ts";
 import { repairPayload } from "../apps/mobile/snag-repair.ts";
+import {
+  observedTime,
+  safetyPayload,
+  fieldSafetyRegister,
+} from "../apps/mobile/safety-draft.ts";
+import type { SafetyRegister } from "../packages/contracts/safety-observations.ts";
+
+test("offline safety reporting preserves local observation time, optional evidence and restricted cache", () => {
+  const instant = new Date("2026-11-19T18:45:00Z"),
+    at = observedTime(instant, 330);
+  assert.equal(at, "2026-11-20T00:15:00+05:30");
+  assert.equal(observedTime(instant, -210), "2026-11-19T15:15:00-03:30");
+  const draft = {
+    operation: randomUUID(),
+    location: randomUUID(),
+    package: randomUUID(),
+    hazard: "Open access gate",
+    severity: "high" as const,
+    immediateAction: "Reported to site manager",
+    observedAt: at,
+  };
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const key = "safety-observation:" + draft.operation,
+      payload = safetyPayload(draft, instant.valueOf());
+    assert.equal("photo" in payload, false);
+    db.prepare(sql.saveDraft).run(
+      "engineer",
+      "site",
+      key,
+      JSON.stringify(payload),
+    );
+    db.prepare(sql.changeState).run(
+      "queued",
+      "",
+      "engineer",
+      "site",
+      key,
+      "draft",
+    );
+    db.prepare(sql.saveDraft).run(
+      "engineer",
+      "site",
+      key,
+      JSON.stringify({ ...draft, photo: imageFixture("png", 138) }),
+    );
+    const saved = db.prepare(sql.listDrafts).get("engineer");
+    assert.deepEqual(JSON.parse(String(saved?.body)), payload);
+    assert.throws(() => safetyPayload(draft, instant.valueOf() - 1), /future/);
+    assert.throws(
+      () =>
+        safetyPayload({ ...draft, observedAt: "2026-11-20T00:15:00+14:01" }),
+      /UTC offset/,
+    );
+  } finally {
+    db.close();
+  }
+  const record = {
+    id: "mine",
+    mine: true,
+    own: false,
+    hazard: "Loose gate",
+    severity: "high",
+    immediate_action: "Reported",
+    observed_at: at,
+    observed_offset_minutes: 330,
+    photo_hash: null,
+    revision: 1,
+    status: "assigned",
+    due_on: null,
+    can_review: false,
+    location: "Podium",
+    work_package: "Concrete",
+    observer: "Engineer",
+    owner: "Manager",
+  } as const;
+  const event = {
+    observation_id: "mine",
+    revision: 1,
+    action: "assigned",
+    note: "Inspect gate",
+    recorded_at: at,
+    due_on: null,
+    author: "Lead",
+    owner: "Manager",
+    document_id: null,
+    document_revision: null,
+    document_name: null,
+  } as const;
+  const register: SafetyRegister = {
+    manager: true,
+    records: [
+      record,
+      { ...record, id: "reported", mine: false, own: true },
+      { ...record, id: "other", mine: false },
+    ],
+    events: [event, { ...event, observation_id: "other" }],
+    members: [{ id: "admin", name: "Manager" }],
+    documents: [{ id: "memo", name: "Site memo", revision: 1 }],
+    locations: [],
+    packages: [],
+  };
+  const snapshot = fieldSafetyRegister(register);
+  assert.deepEqual(
+    snapshot.records.map((r) => r.id),
+    ["mine", "reported"],
+  );
+  assert.deepEqual(snapshot.events, [event]);
+  assert.deepEqual(snapshot.members, []);
+  assert.deepEqual(snapshot.documents, []);
+  assert.equal(snapshot.manager, false);
+});
 
 test("queued snag repairs keep the assigned item, original revision and exactly one evidence source", () => {
   const db = new DatabaseSync(":memory:");
