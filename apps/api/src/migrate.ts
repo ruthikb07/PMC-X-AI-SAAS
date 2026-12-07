@@ -65,6 +65,7 @@ try {
     "050_snag_lists.sql",
     "051_snag_repair_photos.sql",
     "052_safety_observations.sql",
+    "053_safety_incidents.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

@@ -1,13 +1,13 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Implement incident and near-miss reporting, preserving the original occurrence, actual impact and immediate response. Support an optional related observation, investigator appointment, evidence-linked findings, corrective action and independent review. Verify project and source visibility, retry and concurrency, browser readback and restore.",
-  "lastSuccessfulBuild": "Root, web and mobile TypeScript checks and Android/iOS Hermes exports passed with native field safety observations. The optimized Next build remains verified at 652c319.",
-  "lastSuccessfulTestExecution": "66/66 integration, scheduling and outbox tests passed. Android API 36 passed offline safety reports with and without photos, time and offset, independent web assignment, access revocation and restricted manager cache.",
+  "currentTask": "Implement native incident and near-miss capture with offline drafts, optional camera evidence and a project-visible prior observation. Verify occurrence time, retries, scoped investigator readback, assignment changes and access revocation. Complete pending 390-pixel/keyboard Edge and post-restore private Storage checks when desktop approval is available.",
+  "lastSuccessfulBuild": "Optimized Next web build and root and web TypeScript checks passed with incident reports. Both mobile Hermes exports passed at beeb0eb.",
+  "lastSuccessfulTestExecution": "67/67 database, API, outbox and scheduling tests and the two-account desktop Edge workflow passed. The cold recovery drill matched incident details and all five decisions. Pending narrow-screen/keyboard rerun and post-restore Storage test.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001 through 052 applied locally and twice to a disposable database. Cold restore matched 98 tables and 368 evidence objects, including seven safety observations and eleven joined history rows.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence.",
+  "migrationStatus": "001 through 053 applied locally and twice to a fresh database. Cold restore matched 100 tables and 384 evidence objects, including the incident and five investigation history rows.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore narrow-screen/keyboard acceptance pending.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots.",
   "ios": "Hermes export passed with native safety observations, snag repairs and earlier field workflows. iPhone and iPad native acceptance requires a macOS/Xcode runner.",
   "coverage": {
@@ -90,7 +90,8 @@
       "K05",
       "K06",
       "N03",
-      "K07"
+      "K07",
+      "K08"
     ],
     "In progress": [
       "A02",
@@ -231,7 +232,8 @@
     "K05": "docs/TEST_EVIDENCE.md",
     "K06": "docs/TEST_EVIDENCE.md",
     "N03": "docs/TEST_EVIDENCE.md",
-    "K07": "docs/TEST_EVIDENCE.md"
+    "K07": "docs/TEST_EVIDENCE.md",
+    "K08": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -526,8 +528,13 @@
     },
     {
       "id": "safety-incidents",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement incident and near-miss reporting, preserving the original occurrence, actual impact and immediate response. Support an optional related observation, investigator appointment, evidence-linked findings, corrective action and independent review. Verify project and source visibility, retry and concurrency, browser readback and restore."
+    },
+    {
+      "id": "native-safety-incidents",
+      "status": "actionable",
+      "action": "Implement native incident and near-miss capture with offline drafts, optional camera evidence and a project-visible prior observation. Verify occurrence time, retries, scoped investigator readback, assignment changes and access revocation. Complete pending 390-pixel/keyboard Edge and post-restore private Storage checks when desktop approval is available."
     }
   ],
   "completedRequirements": [
@@ -599,6 +606,7 @@
     "K05",
     "K06",
     "K07",
+    "K08",
     "L02",
     "L03",
     "N03",
@@ -662,7 +670,6 @@
     "J06",
     "J07",
     "J09",
-    "K08",
     "K09",
     "K10",
     "L01",
@@ -743,7 +750,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "652c319a7b40bf30787ed8834a90fe512d099006"
+    "parentAtRender": "beeb0eba34272a8e87cace24701d8dc8b7034d2b"
   },
-  "nextExecutableAction": "Implement incident and near-miss reporting, preserving the original occurrence, actual impact and immediate response. Support an optional related observation, investigator appointment, evidence-linked findings, corrective action and independent review. Verify project and source visibility, retry and concurrency, browser readback and restore."
+  "nextExecutableAction": "Implement native incident and near-miss capture with offline drafts, optional camera evidence and a project-visible prior observation. Verify occurrence time, retries, scoped investigator readback, assignment changes and access revocation. Complete pending 390-pixel/keyboard Edge and post-restore private Storage checks when desktop approval is available."
 }

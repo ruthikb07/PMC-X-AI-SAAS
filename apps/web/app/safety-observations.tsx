@@ -5,6 +5,7 @@ import type {
   SafetyRegister,
 } from "../../../packages/contracts/safety-observations";
 import type { Request } from "./rfqs";
+import { select, localDateTime, offsetText, siteTimestamp } from "./site-form";
 import { readImage } from "./read-image";
 
 type Editor =
@@ -16,18 +17,6 @@ const labels = {
   returned: "Returned",
   reviewed: "Follow-up reviewed",
 };
-function localDateTime(date: Date, offset: number) {
-  return new Date(date.getTime() + offset * 60000).toISOString().slice(0, 16);
-}
-function offsetText(offset: number) {
-  const absolute = Math.abs(offset);
-  return (
-    (offset < 0 ? "-" : "+") +
-    String(Math.floor(absolute / 60)).padStart(2, "0") +
-    ":" +
-    String(absolute % 60).padStart(2, "0")
-  );
-}
 export default function SafetyObservations({
   project,
   request,
@@ -73,19 +62,12 @@ export default function SafetyObservations({
         let body: Record<string, unknown>,
           endpoint = url;
         if (editor.kind === "report") {
-          const time = value("time"),
-            entered = new Date(time);
-          if (
-            !Number.isFinite(entered.getTime()) ||
-            localDateTime(entered, -entered.getTimezoneOffset()) !== time
-          )
-            throw Error("Enter a valid local observation time.");
           const photo = form.get("photo") as File | null;
           body = {
             hazard: value("hazard"),
             immediateAction: value("immediateAction"),
             severity: value("severity"),
-            observedAt: time + ":00" + offsetText(-entered.getTimezoneOffset()),
+            observedAt: siteTimestamp(value("time")),
             location: value("location"),
             package: value("package"),
             ...(photo?.size ? { photo: await readImage(photo) } : {}),
@@ -134,27 +116,6 @@ export default function SafetyObservations({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     void update(new FormData(e.currentTarget));
-  }
-  function select(
-    label: string,
-    name: string,
-    options: { id: string; name: string }[],
-  ) {
-    return (
-      <label>
-        {label}
-        <select aria-label={label} name={name} required defaultValue="">
-          <option value="" disabled>
-            Choose an option
-          </option>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.name}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
   }
   const now = new Date(),
     localNow = localDateTime(now, -now.getTimezoneOffset());

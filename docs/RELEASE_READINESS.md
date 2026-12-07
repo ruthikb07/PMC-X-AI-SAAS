@@ -108,3 +108,5 @@ Migration 051 adds private photographed repair submissions and native offline dr
 Safety observations and human follow-up review passed local web, database and recovery acceptance. An original photograph is optional. Work permits, incident handling and native mobile safety reporting remain open.
 
 Android API 36 passed offline field hazard reporting and assignment readback. The latest mobile source exported for iOS and Android. Physical Android, native iPhone/iPad and production signing remain open.
+
+Web incident intake, investigation and independent review passed local two-account Edge and database acceptance. The incident history and private evidence survived a cold restore. Native incident entry, narrow-screen and keyboard acceptance checks, work permits and external filings remain open.

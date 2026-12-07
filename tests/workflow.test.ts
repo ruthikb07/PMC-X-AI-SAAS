@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "52",
+          "53",
         );
       },
     );
@@ -119,7 +119,9 @@ test(
         fetch(env.WEB_ORIGIN + "/api/auth/sign-up/email", registration);
       let res = await signup();
       if (res.status === 429) {
-        const seconds = Number(res.headers.get("retry-after"));
+        const seconds = Number(
+          res.headers.get("retry-after") ?? res.headers.get("x-retry-after"),
+        );
         assert.ok(
           seconds > 0 && seconds <= 60,
           "Expected a bounded registration retry interval",
@@ -3135,6 +3137,208 @@ test(
         await call(site + "/members/" + b.id + "/revoke", a.token, {});
         await call(url, b.token, undefined, 404);
         assert.equal((await read(b.token, original.id)).status, 404);
+      },
+    );
+    await t.test(
+      "incident intake and investigations preserve source visibility, independent review and original evidence",
+      async () => {
+        const site =
+          "/v1/projects/" +
+          (
+            await call("/v1/companies/" + company + "/projects", a.token, {
+              name: "Incident acceptance",
+            })
+          ).id;
+        const invite = await call(site + "/invitations", a.token, {
+          email: b.email,
+        });
+        await call("/v1/join", b.token, { code: invite.code });
+        const location = (
+          await call(site + "/dimensions/locations", a.token, {
+            name: "North approach",
+          })
+        ).id;
+        const workPackage = (
+          await call(site + "/dimensions/packages", a.token, {
+            name: "Temporary access",
+          })
+        ).id;
+        const earlier = {
+          operation: randomUUID(),
+          hazard: "Gate latch sticking",
+          severity: "high",
+          observedAt: "2025-04-02T08:10:00+05:30",
+          immediateAction: "Reported to supervisor",
+          location,
+          package: workPackage,
+        };
+        const observation = await call(
+          site + "/safety-observations",
+          a.token,
+          earlier,
+        );
+        const url = site + "/safety-incidents",
+          photo = imageFixture("png", 141);
+        const incident = {
+          operation: randomUUID(),
+          reference: "NM-014",
+          category: "near_miss",
+          observedAt: "2025-04-02T10:30:00+05:30",
+          account: "Gate opened unexpectedly",
+          actualImpact: "No contact with personnel",
+          immediateAction: "Supervisor isolated the approach",
+          photo,
+          observation: observation.id,
+          location,
+          package: workPackage,
+        };
+        await call(url, b.token, incident, 400);
+        await call(
+          url,
+          a.token,
+          { ...incident, observedAt: "2025-04-02T07:10:00+05:30" },
+          400,
+        );
+        await call(url, a.token, { ...incident, package: package_id }, 400);
+        const [original, retry] = await Promise.all([
+          call(url, a.token, incident),
+          call(url, a.token, incident),
+        ]);
+        assert.deepEqual(original, retry);
+        await call(
+          url,
+          a.token,
+          { ...incident, actualImpact: "Different report" },
+          409,
+        );
+        await call(
+          url,
+          a.token,
+          { ...incident, operation: randomUUID(), reference: "nm-014" },
+          409,
+        );
+        assert.equal((await call(url, b.token)).incidents.length, 0);
+        const img = (token: string) =>
+          fetch(env.WEB_ORIGIN + url + "/" + original.id + "/photo", {
+            headers: { Authorization: "Bearer " + token },
+          });
+        assert.equal((await img(b.token)).status, 404);
+        await call(url, c.token, undefined, 404);
+        const originalBytes = await img(a.token);
+        assert.equal(originalBytes.status, 200);
+        assert.deepEqual(
+          Buffer.from(await originalBytes.arrayBuffer()),
+          Buffer.from(photo, "base64"),
+        );
+        const events = url + "/" + original.id + "/events",
+          assign = {
+            action: "assigned",
+            operation: randomUUID(),
+            expectedRevision: 0,
+            note: "Interview gate crew",
+            investigator: b.id,
+            due: "2025-04-05",
+          };
+        await call(events, b.token, assign, 403);
+        await call(events, a.token, { ...assign, due: "2025-04-01" }, 400);
+        await call(events, a.token, assign);
+        const assigned = (await call(url, b.token)).incidents[0];
+        assert.equal(assigned.mine, true);
+        assert.equal(assigned.observation_id, null);
+        assert.equal(assigned.related_hazard, null);
+        const doc = await call(site + "/documents", a.token, {
+          name: "Interview and inspection record",
+          image: photo,
+          expectedRevision: 0,
+        });
+        const findings = {
+          operation: randomUUID(),
+          action: "investigated",
+          expectedRevision: 1,
+          findings: "Latch did not engage",
+          correctiveAction: "Replace latch and review the opening check",
+          document: doc.id,
+          documentRevision: 1,
+        };
+        await call(events, a.token, findings, 403);
+        await call(events, b.token, { ...findings, documentRevision: 2 }, 400);
+        await call(events, b.token, findings);
+        await call(events, a.token, {
+          operation: randomUUID(),
+          action: "returned",
+          expectedRevision: 2,
+          note: "Include the second witness account",
+        });
+        await call(events, b.token, {
+          ...findings,
+          operation: randomUUID(),
+          expectedRevision: 3,
+          findings: "Both witnesses described the unlatched gate",
+        });
+        const review = {
+          operation: randomUUID(),
+          action: "reviewed",
+          expectedRevision: 4,
+          note: "Checked both witness accounts against the issued record",
+        };
+        await call(events, b.token, review, 403);
+        const decide = (body: object) =>
+          fetch(env.WEB_ORIGIN + events, {
+            method: "POST",
+            headers: {
+              Origin: env.WEB_ORIGIN,
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + a.token,
+            },
+            body: JSON.stringify(body),
+          });
+        const decisions = await Promise.all([
+          decide(review),
+          decide({ ...review, operation: randomUUID() }),
+        ]);
+        assert.deepEqual(decisions.map((r) => r.status).sort(), [201, 409]);
+        const r = await call(url, a.token);
+        assert.equal(r.incidents[0].status, "reviewed");
+        assert.equal(r.incidents[0].related_hazard, earlier.hazard);
+        assert.deepEqual(
+          r.events.map((e: { action: string }) => e.action),
+          ["assigned", "investigated", "returned", "investigated", "reviewed"],
+        );
+        const second = await call(url, b.token, {
+          ...incident,
+          operation: randomUUID(),
+          reference: "PD-015",
+          category: "property_damage",
+          photo: undefined,
+          observation: undefined,
+        });
+        const secondEvents = url + "/" + second.id + "/events";
+        await call(secondEvents, a.token, {
+          ...assign,
+          investigator: a.id,
+          operation: randomUUID(),
+        });
+        await call(secondEvents, a.token, {
+          ...findings,
+          operation: randomUUID(),
+        });
+        await call(
+          secondEvents,
+          a.token,
+          { ...review, operation: randomUUID(), expectedRevision: 2 },
+          403,
+        );
+        await assert.rejects(
+          db.query("DELETE FROM safety_incident_events WHERE incident_id=$1", [
+            original.id,
+          ]),
+        );
+        const exported = await call(site + "/export", a.token);
+        assert.equal(exported.safety_incidents.length, 2);
+        assert.equal(exported.safety_incident_events.length, 7);
+        assert.ok(!("photo_key" in exported.safety_incidents[0]));
+        await call(site + "/members/" + b.id + "/revoke", a.token, {});
+        assert.equal((await img(b.token)).status, 404);
       },
     );
     await t.test(

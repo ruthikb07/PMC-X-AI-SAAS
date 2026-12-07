@@ -14,7 +14,9 @@ export async function qualityOperation(
     | "snag_item_events"
     | "snag_closures"
     | "safety_observations"
-    | "safety_observation_events",
+    | "safety_observation_events"
+    | "safety_incidents"
+    | "safety_incident_events",
   p: string,
   user: string,
   key: string,

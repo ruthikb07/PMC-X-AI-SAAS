@@ -234,3 +234,7 @@ Added project-scoped observation capture and follow-up to PostgreSQL, the shared
 ### Native safety observation capture
 
 Added mobile reporting through the existing project safety API. Each draft uses its own operation ID and the account-scoped encrypted outbox. Queuing freezes the original local observation time, UTC offset, site details and optional photo. The field register exposes follow-up decisions and authorized original photograph retrieval. Migration 052 remains current.
+
+### Migration 053 · Incidents and near misses
+
+Added an incident register with project-specific references and original site evidence. The incident remains distinct from a prior hazard observation. Investigation appointments, findings, issued evidence, returns and independent reviews are append-only. The field reporter, assigned investigator and project managers have scoped access. Export and recovery cover the original incident and the investigation history. The web register uses the same local timestamp handling as safety observations. No third-party dependency was added.

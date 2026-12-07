@@ -365,3 +365,7 @@ The office can assign an observation and review a response backed by an issued d
 ### Native safety observations
 
 Android API 36 verified two distinct offline hazard reports, one with a camera photograph and one without. After reconnect, each report was delivered once with its original timestamp and UTC offset. The engineer read back the manager's assignment. Revocation cleared the session, and a manager's offline register retained only personally reported or assigned items. Both Hermes exports passed. Continue with separate incident and near-miss reporting and investigation. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 053 · Incident investigations
+
+The local office workflow records an incident or near miss, optional source observation, original photograph, assigned investigator, findings and independent review. Edge preserved the original report and five investigation events after reload. The 67-test regression and cold restore passed. The isolated review of the newly added 390-pixel and keyboard checks remains pending. Continue with native incident capture and investigation readback. [Test evidence](docs/TEST_EVIDENCE.md).

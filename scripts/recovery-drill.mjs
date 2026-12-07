@@ -96,6 +96,9 @@ async function snapshot(connection, files) {
           (digests.safety_observations
             ? " UNION SELECT photo_key,photo_hash FROM safety_observations WHERE photo_key IS NOT NULL"
             : "") +
+          (digests.safety_incidents
+            ? " UNION SELECT photo_key,photo_hash FROM safety_incidents WHERE photo_key IS NOT NULL"
+            : "") +
           (hasRepairPhotos
             ? " UNION SELECT photo_key,photo_hash FROM snag_item_events WHERE photo_key IS NOT NULL"
             : ""),
@@ -266,6 +269,16 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      incidentHistory: digests.safety_incidents
+        ? (
+            await pool.query(`SELECT i.id,i.reference,i.category,i.account,i.actual_impact,i.immediate_action,i.photo_hash,
+            i.occurred_at,i.offset_minutes,i.location_id,i.package_id,i.observation_id,o.hazard,i.status,i.responsible,i.due_on::text,
+            e.revision,e.action,e.note,e.findings,e.corrective_action,e.actor,e.document_revision,r.digest
+          FROM safety_incident_register i LEFT JOIN safety_observations o ON o.id=i.observation_id
+          LEFT JOIN safety_incident_events e ON e.incident_id=i.id LEFT JOIN document_revisions r ON
+          (r.document_id,r.revision)=(e.document_id,e.document_revision) ORDER BY i.id,e.revision`)
+          ).rows
+        : [],
       safetyHistory: digests.safety_observations
         ? (
             await pool.query(`SELECT s.id,s.hazard,s.severity,s.observed_at,s.observed_offset_minutes,s.immediate_action,
@@ -495,6 +508,7 @@ try {
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
+  assert.deepEqual(after.incidentHistory, before.incidentHistory);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -562,6 +576,8 @@ try {
       snagLists: after.digests.snag_lists?.count ?? 0,
       safetyObservations: after.digests.safety_observations?.count ?? 0,
       safetyHistoryRows: after.safetyHistory.length,
+      safetyIncidents: after.digests.safety_incidents?.count ?? 0,
+      investigationHistoryRows: after.incidentHistory.length,
       snagHistoryRows: after.snagHistory.length,
       snagRepairPhotographs: after.snagHistory.filter(
         (row) => row.repair_photo_hash,

@@ -31,3 +31,5 @@
 | B18 | The first Edge defect run could not select severity by its exact accessible name because the enclosing label also contained the option text. | The three project selectors now derive their accessible names from their visible captions. The two-account browser scenario used the same exact severity selector and reached independent closure. |
 
 | B19 | The earlier Next development process timed out twice waiting for the empty BOQ currency control. One run overlapped a heavily loaded database regression. | The full optimized regression passed and a fresh Next development process enabled the control on three consecutive visits. The full test now checks the authorized BOQ response before interacting with the form. Original cause undetermined. |
+
+| B20 | The test account helper failed when a rate-limited registration returned the pinned Better Auth version’s X-Retry-After header. | Both local registration test helpers now read either supported retry header and retain the bounded wait. The unchanged application rate limit was active during the passing full regression. |

@@ -21,7 +21,9 @@ test("Firebase HTTP function persists a revision and serves its exact bytes only
       });
     let res = await send();
     if (path === "/api/auth/sign-up/email" && res.status === 429) {
-      const seconds = Number(res.headers.get("retry-after"));
+      const seconds = Number(
+        res.headers.get("retry-after") ?? res.headers.get("x-retry-after"),
+      );
       assert.ok(
         seconds > 0 && seconds <= 60,
         "Expected a bounded registration retry interval",

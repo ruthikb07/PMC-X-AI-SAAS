@@ -124,3 +124,5 @@ The [Android snag repair](android-snag-repair.png) shows a synchronized field ph
 The [safety observation history](web-safety-observation.png) shows the reported hazard, site context, immediate action, assigned responder, issued evidence and independent review after reload.
 
 The [native safety observation](android-safety-observation.png) shows the Android field report after synchronization, the local observation time, manager assignment and original private camera image.
+
+The [incident investigation history](web-incident-investigation.png) shows a near miss linked to an earlier hazard report, the assigned investigator, both findings, the returned submission, pinned evidence and independent review after reload.
