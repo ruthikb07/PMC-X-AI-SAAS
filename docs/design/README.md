@@ -172,3 +172,7 @@ The [contractor valuation card](web-contractor-valuations.png) shows the gross v
 ### Material supply brief
 
 The [warehouse and delivery brief](web-material-risk.png) shows the original stock unit, threshold, order references, delivery dates and the quantity still due. Its expanded rule explains the limits of drawing warehouse conclusions from a project-wide order.
+
+### Supplier invoice evidence
+
+The [invoice comparison](web-duplicate-invoice.png) shows two references, their current review states and the fingerprint of the original attachment.

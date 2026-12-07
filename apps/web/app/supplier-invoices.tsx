@@ -92,6 +92,20 @@ type ReconciledLine = {
   rounding_difference: string;
 };
 type Register = {
+  duplicateEvidence: {
+    supplier_code: string;
+    currency: string;
+    amount: string;
+    digest: string;
+    evaluated_at: string;
+    claims: {
+      id: string;
+      reference: string;
+      revision: number;
+      order_number: number;
+      status: string;
+    }[];
+  }[];
   orders: Order[];
   receipts: Lot[];
   invoices: Invoice[];
@@ -145,6 +159,11 @@ export default function SupplierInvoices({
   }, [url, request]);
   const offered = data?.orders.filter((o) => o.order_id === order) ?? [],
     lots = data?.receipts.filter((l) => l.order_id === order) ?? [];
+  const flaggedClaims = new Set(
+    data?.duplicateEvidence.flatMap((group) =>
+      group.claims.map((claim) => claim.id),
+    ),
+  );
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!data || busy) return;
@@ -231,6 +250,71 @@ export default function SupplierInvoices({
       </button>
       {data && (
         <>
+          <section
+            aria-label="Potential duplicate claims"
+            id="invoice-evidence-check"
+          >
+            <h3>Potential duplicate claims</h3>
+            {!data.duplicateEvidence.length && (
+              <p>
+                No current invoice references share the same original file,
+                supplier, currency and positive total.
+              </p>
+            )}
+            {data.duplicateEvidence.length > 0 && (
+              <p>
+                Compare the claims before review. One attachment can
+                legitimately cover several invoices.
+              </p>
+            )}
+            {data.duplicateEvidence.map((group) => (
+              <article
+                className="task"
+                key={[
+                  group.supplier_code,
+                  group.currency,
+                  group.amount,
+                  group.digest,
+                ].join("/")}
+              >
+                <h4>
+                  {group.supplier_code} · {group.currency} {group.amount} per
+                  claim
+                </h4>
+                <p>
+                  {group.claims.length} references share identical original file
+                  bytes.
+                </p>
+                <ul>
+                  {group.claims.map((claim) => (
+                    <li key={claim.id}>
+                      <a href={"#invoice-" + claim.id}>
+                        {claim.reference} · Revision {claim.revision} · PO-
+                        {claim.order_number} · {claim.status}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <details>
+                  <summary>Evidence match details</summary>
+                  <p>
+                    Checked{" "}
+                    <time dateTime={group.evaluated_at}>
+                      {new Date(group.evaluated_at).toLocaleString()}
+                    </time>
+                    . Each listed reference uses an original attachment with
+                    this SHA-256 digest.
+                  </p>
+                  <code style={{ overflowWrap: "anywhere" }}>
+                    {group.digest}
+                  </code>
+                  <p>
+                    Rescanned or edited copies may have different file bytes.
+                  </p>
+                </details>
+              </article>
+            ))}
+          </section>
           <h3>Record an invoice</h3>
           {data.orders.length === 0 ? (
             <p>Issue a purchase order to record its supplier invoice.</p>
@@ -432,6 +516,13 @@ export default function SupplierInvoices({
               <h4>
                 {i.reference} · Revision {i.revision} · {i.status}
               </h4>
+              {flaggedClaims.has(i.id) && (
+                <p>
+                  <a href="#invoice-evidence-check">
+                    Compare claims sharing this invoice evidence
+                  </a>
+                </p>
+              )}
               <p>
                 PO-{i.number} · {i.issued_on} · Recorded by {i.author}
               </p>

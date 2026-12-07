@@ -19,5 +19,5 @@
 | Workflow engine | 8 | 0 | 0 | 8 | 0 | 0 |
 | Handover | 7 | 1 | 0 | 0 | 0 | 6 |
 | Business intelligence | 10 | 0 | 0 | 7 | 0 | 3 |
-| Advanced intelligence | 19 | 0 | 0 | 2 | 0 | 17 |
+| Advanced intelligence | 19 | 0 | 0 | 3 | 0 | 16 |
 | Platform and release | 27 | 8 | 0 | 11 | 1 | 7 |

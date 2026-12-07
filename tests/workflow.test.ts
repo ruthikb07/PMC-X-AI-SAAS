@@ -1820,11 +1820,63 @@ test(
                   409,
                 );
                 await call(review(initial.id), a.token, match, 403);
+                const evidenceCopy = await call(site + "/documents", a.token, {
+                  audience: "procurement",
+                  name: "Delivery desk copy",
+                  expectedRevision: 0,
+                  image: imageFixture("png", 57),
+                });
+                assert.notEqual(evidenceCopy.id, evidence.id);
                 const rival = await call(endpoint, a.token, {
                   ...data,
+                  document: evidenceCopy.id,
                   operation: randomUUID(),
                   reference: "INV-52",
                 });
+                await call(site + "/documents", a.token, {
+                  audience: "procurement",
+                  name: "Delivery desk copy",
+                  expectedRevision: 1,
+                  image: imageFixture("png", 59),
+                });
+                const controls = [
+                  {
+                    reference: "INV-DIFFERENT-FILE",
+                    document: evidenceCopy.id,
+                    documentRevision: 2,
+                  },
+                  { reference: "INV-DIFFERENT-CURRENCY", currency: "USD" },
+                  { reference: "INV-DIFFERENT-CENT", statedTotal: "2.49" },
+                  { reference: "INV-ZERO-A", statedTotal: "0.00" },
+                  { reference: "INV-ZERO-B", statedTotal: "0.00" },
+                ];
+                for (const control of controls)
+                  await call(endpoint, a.token, {
+                    ...data,
+                    ...control,
+                    operation: randomUUID(),
+                  });
+                const groups = (await call(endpoint, b.token))
+                  .duplicateEvidence;
+                assert.equal(groups.length, 1);
+                assert.ok(Number.isFinite(Date.parse(groups[0].evaluated_at)));
+                assert.equal(groups[0].amount, "2.48");
+                assert.equal(groups[0].currency, "INR");
+                assert.equal(
+                  groups[0].digest,
+                  createHash("sha256")
+                    .update(Buffer.from(imageFixture("png", 57), "base64"))
+                    .digest("hex"),
+                );
+                assert.deepEqual(
+                  groups[0].claims.map((claim: { id: string }) => claim.id),
+                  [initial.id, rival.id],
+                );
+                assert.deepEqual(
+                  (await call(base + "/supplier-invoices", a.token))
+                    .duplicateEvidence,
+                  [],
+                );
                 const responses = await Promise.all(
                   [initial, rival].map((i) =>
                     fetch(env.WEB_ORIGIN + review(i.id), {
@@ -1862,6 +1914,10 @@ test(
                   "0.100",
                 );
                 await call(review(blocked.id), b.token, returned);
+                assert.deepEqual(
+                  (await call(endpoint, b.token)).duplicateEvidence,
+                  [],
+                );
                 const correction = await call(endpoint, a.token, {
                   ...data,
                   reference: blocked === initial ? "INV-51" : "INV-52",
@@ -1887,6 +1943,7 @@ test(
                   (i: { id: string }) => i.id === correction.id,
                 );
                 assert.equal(diff.revision, 2);
+                assert.deepEqual(view.duplicateEvidence, []);
                 assert.equal(diff.total_difference, "5.79");
                 assert.equal(diff.lines[0].unallocated, "0.250");
                 assert.equal(diff.excess_tax, "1.01");

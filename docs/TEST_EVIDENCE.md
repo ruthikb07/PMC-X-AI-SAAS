@@ -677,3 +677,9 @@ The full optimized Edge workflow passed against local Firebase Functions and Pos
 `node --import tsx --test tests/firebase.test.ts` passed 2/2 after the local emulator restart, including private byte recovery and project-scoped access. The optimized Next build with TypeScript, root TypeScript and Prettier passed. No schema, dependency, external model or hosted infrastructure was added.
 
 The final `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` run passed 80/80 in 86.8 seconds. Cases covered unauthorized engineer, anonymous and revoked accounts, same-owner cross-company scope, zero policies, no open supply, disabled thresholds and exact decimal comparisons. A historical line had 0.500 overdue. Rescheduling its outstanding quantity for tomorrow changed the finding to scheduled supply under revision two. In the original schedule scenario a final receipt cleared the finding. Mobile TypeScript also passed.
+
+### Supplier invoice discrepancy detection
+
+The full command `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 80/80 in 93.4 seconds. Coverage included separate attachments with identical bytes, a later document revision, different currencies, different totals, zero amounts, project visibility and clearance on return. One earlier run overlapped the browser and exceeded the existing 120-second limit. The sequential rerun retained the limit.
+
+Two full `node tests/web.mjs` Edge runs passed. The final run checked the displayed SHA-256 against the submitted file, opened the linked claim, recorded an independent return and verified clearance and the original reason. The optimized web build passed. [Evidence comparison](design/web-duplicate-invoice.png).

@@ -182,3 +182,7 @@ Local office and API acceptance covers effective and reversed gross valuations. 
 ### Material supply intelligence
 
 Local acceptance covers a deterministic, read-only warehouse replenishment rule with access control, purchase evidence, source dates and explicit uncertainty. The manager can inspect the source registers and see an alert clear after a real inventory movement. Historical demand forecasts, calibrated risk predictions, inference of work-package readiness and native acceptance of this office brief remain open.
+
+### Duplicate invoice evidence
+
+Local acceptance covers exact-file, same-supplier and same-currency checks for different positive-value references within one project. Rescans, edited documents, alleged fraud and payment decisions require separate review.

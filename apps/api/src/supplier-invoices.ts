@@ -4,6 +4,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  Header,
   NotFoundException,
   Param,
   Post,
@@ -57,7 +58,9 @@ const review = z.strictObject({
 const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,27))";
 @Controller("v1/projects/:p/supplier-invoices")
 export class SupplierInvoicesController {
-  @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {
+  @Get()
+  @Header("Cache-Control", "private, no-store")
+  async list(@Req() req: IncomingMessage, @Param("p") p: string) {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
@@ -101,7 +104,36 @@ export class SupplierInvoicesController {
           [p],
         )
       ).rows;
-      return { orders, receipts, invoices, reconciliation, reconciledLines };
+      const duplicateEvidence = (
+        await db.query(
+          `WITH current_claims AS (
+            SELECT DISTINCT ON (supplier_id,upper(trim(reference))) *
+            FROM supplier_invoices WHERE project_id=$1
+            ORDER BY supplier_id,upper(trim(reference)),revision DESC
+          )
+          SELECT s.code supplier_code,i.currency,i.stated_total::text amount,d.digest,transaction_timestamp() AS evaluated_at,
+            jsonb_agg(jsonb_build_object('id',i.id,'reference',i.reference,'revision',i.revision,
+              'order_number',p.number,'status',coalesce(r.decision,'submitted'))
+              ORDER BY upper(trim(i.reference)),i.id) claims
+          FROM current_claims i
+          JOIN suppliers s ON (s.project_id,s.id)=(i.project_id,i.supplier_id)
+          JOIN document_revisions d ON (d.project_id,d.document_id,d.revision)=(i.project_id,i.document_id,i.document_revision)
+          JOIN purchase_orders p ON (p.project_id,p.id)=(i.project_id,i.order_id)
+          LEFT JOIN supplier_invoice_reviews r ON (r.project_id,r.invoice_id)=(i.project_id,i.id)
+          WHERE i.stated_total>0 AND r.decision IS DISTINCT FROM 'returned'
+          GROUP BY s.code,i.currency,i.stated_total,d.digest HAVING count(*)>1
+          ORDER BY s.code,i.currency,i.stated_total DESC,d.digest`,
+          [p],
+        )
+      ).rows;
+      return {
+        orders,
+        receipts,
+        invoices,
+        reconciliation,
+        reconciledLines,
+        duplicateEvidence,
+      };
     });
   }
   @Post() async capture(

@@ -451,3 +451,7 @@ The portfolio groups effective accepted gross and independently reversed gross b
 ### Material supply risk intelligence
 
 Phase 11 now includes a manager-only, read-only replenishment brief. A stock threshold breach shows the warehouse policy and current issued order evidence for the material. The database and Edge suites verified safe readback, rescheduling and clearance. The capabilities and limits are in [ADR 006](docs/decisions/006-evidence-based-risk.md). Next detect possible duplicate supplier invoice claims using identical original evidence across different references.
+
+### Supplier invoice discrepancy detection
+
+Managers can compare distinct current supplier invoice references with the same positive amount, currency and original document digest. An independent return clears the warning while preserving the records. Database and browser regressions passed. Next verify the field progress time machine.

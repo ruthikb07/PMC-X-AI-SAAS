@@ -322,3 +322,7 @@ The project portfolio groups accepted running-account bill values by contractor 
 ### Material replenishment evidence
 
 Added a project manager brief that correlates low warehouse stock with the same material on open project deliveries. It distinguishes overdue, scheduled and absent supply, gives the timestamp and cites the policy and order evidence. A transfer or receipt that restores the buffer removes the observation on refresh. The rule, its scope and interpretation limits are documented in [ADR 006](decisions/006-evidence-based-risk.md).
+
+### Supplier invoice discrepancy detection
+
+Added a read-only comparison of submitted and matched claims to the invoice register. It reads the original attachment revision for each invoice and exposes the check time, fingerprint and links to independent decisions.

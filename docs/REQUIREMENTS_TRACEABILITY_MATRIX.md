@@ -174,7 +174,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | P10 | Advanced intelligence | Project Time Machine | 11 | Not started | Pending implementation |
 | P11 | Advanced intelligence | Dependency intelligence | 11 | Not started | Pending implementation |
 | P12 | Advanced intelligence | Readiness intelligence | 11 | Not started | Pending implementation |
-| P13 | Advanced intelligence | Financial discrepancies | 11 | Not started | Pending implementation |
+| P13 | Advanced intelligence | Financial discrepancies | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P14 | Advanced intelligence | Predictive risk | 11 | Not started | Pending implementation |
 | P15 | Advanced intelligence | What-if simulation | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P16 | Advanced intelligence | Historical comparisons | 11 | Not started | Pending implementation |

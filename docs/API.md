@@ -479,3 +479,9 @@ Each group lists its source orders with their IDs, references, original contract
 Rule `material-replenishment.v1` groups warehouses at or below their configured reorder point by material ID. For the same project and material it inspects outstanding tranches on issued purchase orders. Findings distinguish overdue supply, open supply due today or later, and the absence of an open order. A finding identifies each affected warehouse, its policy revision, on-hand quantity, threshold and target. Each matching delivery identifies the PO, supplier, destination, schedule revision, due date and outstanding quantity. All evidence is read in one statement. If no enabled policy applies, the brief reports zero coverage.
 
 The rule describes current recorded supply. Work-package allocation, future consumption, arrival dates and effects on the project finish require additional evidence. The endpoint is read-only.
+
+### Supplier invoice evidence comparison
+
+The manager-only supplier invoice register returns `duplicateEvidence` from the same database snapshot as invoice reviews and reconciled balances. It groups the latest revision of each distinct supplier reference within the project by supplier, currency, exact positive stated total and SHA-256 digest of the original pinned document revision. Returned claims leave the group. Groups of two or more include the evaluation time and links to each invoice record and purchase-order number. A later file revision cannot change the evidence on a submitted invoice.
+
+The warning asks a manager to investigate. A common attachment may support legitimate separate invoices, and rescanning a copy changes its digest. The existing independent review and payment controls retain their own rules.

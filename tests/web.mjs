@@ -1,6 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { imageFixture } from "./image.mjs";
 import { inspectWork } from "./inspection-browser.mjs";
@@ -1241,6 +1241,78 @@ try {
     });
     await invoiceLink.click();
     assert.ok(page.url().includes("#invoice-"));
+    await fill("Supplier invoice reference", "CS-COPY-52");
+    await fill("Invoice date", new Date().toISOString().slice(0, 10));
+    await fill("Invoiced quantity · CEM-53", "2.500");
+    await fill("Invoice unit rate · CEM-53", "299.1250");
+    await fill("Allocate GRN-1 · LOT-01 · 4.250 bag available", "2.500");
+    await fill("Supplier stated total", "747.81");
+    await page.getByLabel("Original invoice (JPEG or PNG)").setInputFiles({
+      name: "delivery-office-copy.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(imageFixture("png", 93), "base64"),
+    });
+    await button("Submit invoice").click();
+    const duplicatePanel = page.getByRole("region", {
+      name: "Potential duplicate claims",
+    });
+    await duplicatePanel
+      .getByText("2 references share identical original file bytes.")
+      .waitFor();
+    await duplicatePanel
+      .getByRole("link", { name: "CS-INV-52 · Revision 1 · PO-1 · matched" })
+      .waitFor();
+    await duplicatePanel
+      .getByText("Evidence match details", { exact: true })
+      .click();
+    await duplicatePanel
+      .getByText(
+        createHash("sha256")
+          .update(Buffer.from(imageFixture("png", 93), "base64"))
+          .digest("hex"),
+        { exact: true },
+      )
+      .waitFor();
+    await duplicatePanel.screenshot({
+      path: "docs/design/web-duplicate-invoice.png",
+    });
+    await duplicatePanel
+      .getByRole("link", { name: "CS-COPY-52 · Revision 1 · PO-1 · submitted" })
+      .click();
+    const claim = page.locator("article").filter({
+      has: page.getByRole("heading", {
+        name: "CS-COPY-52 · Revision 1 · submitted",
+        exact: true,
+      }),
+    });
+    assert.equal(
+      new URL(page.url()).hash,
+      "#" + (await claim.getAttribute("id")),
+    );
+    await reviewer.getByRole("button", { name: "Refresh invoices" }).click();
+    const toReview = reviewer.locator("article").filter({
+      has: reviewer.getByRole("heading", {
+        name: "CS-COPY-52 · Revision 1 · submitted",
+        exact: true,
+      }),
+    });
+    await toReview.getByLabel("Invoice decision").selectOption("returned");
+    await toReview
+      .getByLabel("Invoice review reason")
+      .fill(
+        "Compared both originals. Supplier confirmed the second reference was a copy.",
+      );
+    await toReview
+      .getByRole("button", { name: "Record invoice review" })
+      .click();
+    await reviewer
+      .getByRole("heading", { name: "CS-COPY-52 · Revision 1 · returned" })
+      .waitFor();
+    await button("Refresh invoices").click();
+    await duplicatePanel.getByText(/No current invoice references/).waitFor();
+    await page
+      .getByText(/Supplier confirmed the second reference was a copy/)
+      .waitFor();
     await button("Calendars").click();
     await page.getByText("Manage calendars", { exact: true }).click();
     await fill("Calendar code", "SITE");
