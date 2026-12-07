@@ -35,3 +35,5 @@
 | B20 | The test account helper failed when a rate-limited registration returned the pinned Better Auth version’s X-Retry-After header. | Both local registration test helpers now read either supported retry header and retain the bounded wait. The unchanged application rate limit was active during the passing full regression. |
 
 | B21 | The local Storage emulator aborted an evidence upload connection while the daily report regression was submitting a photograph. The API returned HTTP 500. | Retry transient transport failures once on content-addressed Firebase operations. A real dropped-response upload test verified original private bytes. The full web suite and two Storage tests passed. |
+
+| B22 | A successful Android permit refresh after a disconnected launch left the earlier connectivity warning above current server data. | Clear the connectivity warning when the refresh succeeds for the selected signed-in project. Android acceptance checked the warning was absent on reconnect, then verified suspension and access revocation. |

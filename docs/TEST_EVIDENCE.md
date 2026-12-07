@@ -537,3 +537,9 @@ The full regression command `node --env-file=.env --import tsx --test tests/work
 `node --env-file=.env scripts/recovery-drill.mjs` matched 103 tables and 432 evidence objects from a separately booted copy. It compared the permit request, holder, window, both decisions, issuer appointment revision and document digests across clusters.
 
 The post-restore Edge regression passed again, including the 390-pixel permit history and keyboard-only expansion. Private Storage passed 2/2. An expanded database rerun separately denied an issuer of the wrong permit type, a requester and a distinct named holder, and passed all 69 tests in 71.3 seconds.
+
+### Android holder workflow
+
+`python -u tests/android_permits.py` passed on the dedicated API 36 x86_64 emulator. A named field holder opened the pinned decision evidence and acknowledged a real issued permit. The API retained exactly the issue and acknowledgment. With the app force-stopped and its API route removed, the offline relaunch showed no permit data. The owner revoked issuer authority. After reconnect Android displayed the hold, showed the earlier decisions and accepted a reasoned suspension. Revoking project membership cleared the device session, including after relaunch. The first screenshot exposed a stale connectivity warning above a successful live refresh. The corrected device rerun asserted its absence. [Android permit screenshot](design/android-work-permit.png).
+
+`expo export --platform android --platform ios --max-workers 1` produced Android and iOS Hermes bundles (799 and 801 modules). The native iPhone and iPad runtime gate remains open.

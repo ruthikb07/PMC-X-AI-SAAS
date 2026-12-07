@@ -88,3 +88,11 @@ Open **Snag lists** and choose **Open walkdown**. Enter the reference, project l
 The current owner selects **Submit repair** and attaches an issued project document revision. A different manager inspects the repair, records a finding, and either verifies it or returns it for further work. Managers may reassign pending repairs. The register retains the original photograph and each evidence revision. Once every item is verified, a manager records the closure finding. Closed lists remain available for readback.
 
 On Android, **Today → Open snag repairs** shows the current user's assigned items. Save a camera image or select an issued evidence revision before queueing the repair. The field device retains the submission revision across offline relaunch and shows the manager’s verification after synchronization. [Native instructions](docs/NATIVE.md)
+
+## Work permits
+
+The company owner opens **Work permits → Issuing authorities → Appoint an issuer**. Select an active project member, enter the permit type used on site and record the reason for the appointment. To end an appointment, select **Revoke appointment** beside the name and type.
+
+A project member selects **Request a permit**, names the holder, identifies the work package and location, and records the work, hazards, controls and validity window. Attach the current issued project document. A named issuer for that permit type opens the request, reviews the evidence and records an issue or decline decision. The issuer must be a different person from both the requester and the holder.
+
+The named holder opens the issued permit, checks the exact evidence revision and records an acknowledgment. The register shows **Scheduled** before the window opens and **Active** within the window. Read the time of the last server check. **On hold** identifies a change to the holder, issuing authority or supporting document. Inspect **Decision history** for the original record. Once suspended or closed, further authorization requires a new request.

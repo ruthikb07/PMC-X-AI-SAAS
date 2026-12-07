@@ -97,3 +97,9 @@ From Today, open Safety observations while connected to load the project’s loc
 ### Field incident reports
 
 Open Incident reports while connected to load the project locations, work packages and permitted prior observations. Choose Report an incident. Record the reference, category, occurrence time and offset, actual impact and immediate response. A photograph and a related observation are optional. The observation picker filters by location, work package and chronology. After the draft-save confirmation, the device can be force-stopped or taken offline. Queue the report and check Synchronization on Today. If the office has already used the reference, Review incident conflict preserves the original entry. Copy it for correction, choose a new reference, and discard the superseded local entry after checking the result. The Android test entry point is `python tests/android_incidents.py`.
+
+### Work permits
+
+From Today, select **Open work permits** while connected. Open the permit reference to read its validity window, recorded hazards, controls, decisions and linked evidence. Select an evidence button to view the pinned image. An eligible holder selects **Acknowledge permit**, enters a finding and confirms the decision. Other available actions depend on the holder, requester or manager's role and the recorded status.
+
+The field register shows the time of the last server check. It refreshes when the app returns to the foreground and clears the displayed register on loss of connectivity. A decision must reach the server while the current role, revision, appointment and permit window are valid. Android acceptance uses `python -u tests/android_permits.py` on the dedicated API 36 emulator.

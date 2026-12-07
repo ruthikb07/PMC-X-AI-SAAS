@@ -379,3 +379,7 @@ The dedicated API 36 emulator recovered a photographed near miss offline after a
 ### Migration 054 · Human-issued work permits
 
 A permit links a named holder, site scope, hazards, controls, validity window and issued evidence. Only an owner-appointed issuer independent of requester and holder may issue it. The field holder acknowledges it. Revoking the issuer, interrupting membership or superseding evidence removes effective authority. A later appointment cannot revive an old permit. The local API, PostgreSQL and two-account Edge workflow passed, and the cold restore retained both decisions. Continue with native permit readback and field actions. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Native work permit verification
+
+Android API 36 opened the original issued evidence, acknowledged the permit as the named holder and confirmed its active state with the server. Offline relaunch displayed no live permit. After reconnect the device showed the issuer revocation, retained the two named decisions, suspended the permit and cleared data after project access ended. The iOS Hermes export passed. Continue with project RFIs and independent closure. [Test evidence](docs/TEST_EVIDENCE.md).

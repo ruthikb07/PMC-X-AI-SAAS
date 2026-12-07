@@ -9,6 +9,7 @@ export async function api<T>(
   path: string,
   session: Session | null,
   body?: unknown,
+  signal?: AbortSignal,
 ) {
   if (
     !origin ||
@@ -27,6 +28,7 @@ export async function api<T>(
       ...(session ? { Authorization: "Bearer " + session.token } : {}),
     },
     credentials: "omit",
+    signal,
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
     throw Error(serviceUnavailable);

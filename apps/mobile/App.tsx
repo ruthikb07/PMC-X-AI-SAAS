@@ -15,6 +15,7 @@ import { captureFieldPhoto } from "./field-photo";
 import Inspections from "./Inspections";
 import Defects from "./Defects";
 import SafetyObservations from "./SafetyObservations";
+import WorkPermits from "./WorkPermits";
 import Incidents from "./Incidents";
 import SnagRepairs from "./SnagRepairs";
 import { repairPayload, assignedSnags } from "./snag-repair";
@@ -50,6 +51,7 @@ type Page =
   | "Inspections"
   | "Defects"
   | "Safety observations"
+  | "Work permits"
   | "Incidents"
   | "Snag repairs"
   | "Receiving"
@@ -596,6 +598,11 @@ function FieldApp() {
                   </Btn>
                 )}
                 {overview && (
+                  <Btn onPress={() => setPage("Work permits")}>
+                    Open work permits
+                  </Btn>
+                )}
+                {overview && (
                   <Btn onPress={() => setPage("Incidents")}>
                     Open incident reports
                   </Btn>
@@ -808,6 +815,20 @@ function FieldApp() {
                 }
                 onDenied={() => clear(session)}
                 onQueued={safely(() => finishQueued(session))}
+              />
+            )}
+            {page === "Work permits" && project && overview && (
+              <WorkPermits
+                key={session.owner + project.id}
+                project={project.id}
+                session={session}
+                onConnected={() => {
+                  if (valid(session) && selected.current === project.id)
+                    setMessage((previous) =>
+                      previous === serviceUnavailable ? "" : previous,
+                    );
+                }}
+                onDenied={() => clear(session)}
               />
             )}
             {page === "Incidents" && project && overview && (

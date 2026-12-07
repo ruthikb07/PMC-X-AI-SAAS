@@ -250,3 +250,7 @@ Added the incident register, near-miss and incident capture, optional camera and
 ### Project work permits
 
 Migration 054 adds immutable issuer appointments, permit requests and decisions. The local Firebase API, office web register and project export use PostgreSQL membership, evidence revisions and permit dates to derive effective status. Appointment revisions and membership generations prevent stale authority from reviving after revocation. The owner can appoint an active project member for a named permit type. Human issue and holder acknowledgment are distinct. Native field acceptance follows.
+
+### Native work permits
+
+The installed API 36 field app reads the shared authorized register, current validity window, pinned evidence and decisions. The holder can acknowledge or suspend online with a finding. Confirmed decisions use operation UUIDs and expected revisions. The device clears live status on connectivity loss and rechecks on return to the app. A stale shell connectivity warning seen after restoring the API route was fixed.

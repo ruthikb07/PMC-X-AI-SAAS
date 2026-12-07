@@ -116,3 +116,5 @@ The follow-up incident browser run verified narrow-screen layout and keyboard ex
 The Android API 36 incident workflow passed offline capture, synchronization, conflict correction, assignment readback and revoked-session cleanup. iPhone and iPad native runtime acceptance and physical Android release-device testing remain open.
 
 Work permit requests, human issue and holder acknowledgment passed the local office and database gates. The permit lost effective authority after issuer revocation, and the historical decisions survived restore. Native field permit handling remains the next verification target.
+
+The Android API 36 holder workflow passed. Pinned permit evidence, online acknowledgment, offline unavailability, office revocation, field suspension and revoked-session cleanup have device evidence. Native iPhone and iPad testing still needs macOS/Xcode.

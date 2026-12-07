@@ -1,15 +1,15 @@
 {
-  "currentPhase": "8 · Quality and safety",
-  "currentTask": "Bring the work permit register and holder decisions to native field users. Verify the issued evidence, acknowledgement, loss of issuing authority, offline behavior and revocation on Android, and export both mobile bundles.",
-  "lastSuccessfulBuild": "Optimized Next web build passed with work permits. Root and web TypeScript passed. Android and iOS Hermes exports passed at the native incident milestone.",
-  "lastSuccessfulTestExecution": "69/69 database, API, outbox and scheduling tests. The two-account Edge permit workflow passed. Cold recovery matched 103 tables and 432 evidence objects.",
+  "currentPhase": "9 · Documents and workflows",
+  "currentTask": "Implement project RFIs with a named respondent, due date, immutable question, answers and issued document revisions. Verify reassignment, returns and independent closure through the API and the office web register.",
+  "lastSuccessfulBuild": "Android and iOS Hermes exports passed with live work permits. Root, web and mobile TypeScript checks passed. Optimized Next web build passed with the work permit register.",
+  "lastSuccessfulTestExecution": "Android API 36 holder acknowledgment, offline relaunch, authority-loss readback, suspension and revoked-session cleanup passed, including the stale-warning regression. Database, API and outbox suite 69/69. Private Storage 2/2.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001 through 054 applied locally and twice in a disposable database. Cold restore matched 103 tables, 432 objects and both permit decisions with original evidence digests.",
   "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup.",
-  "ios": "The iOS Hermes export passed with incident and near-miss reporting. iPhone and iPad native acceptance requires a macOS/Xcode runner.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup.",
+  "ios": "iOS Hermes export passed with native work permit readback and holder decisions. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
   "coverage": {
     "Verified": [
       "A01",
@@ -547,8 +547,13 @@
     },
     {
       "id": "native-work-permits",
-      "status": "actionable",
+      "status": "verified",
       "action": "Bring the work permit register and holder decisions to native field users. Verify the issued evidence, acknowledgement, loss of issuing authority, offline behavior and revocation on Android, and export both mobile bundles."
+    },
+    {
+      "id": "information-requests",
+      "status": "actionable",
+      "action": "Implement project RFIs with a named respondent, due date, immutable question, answers and issued document revisions. Verify reassignment, returns and independent closure through the API and the office web register."
     }
   ],
   "completedRequirements": [
@@ -764,7 +769,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "47c8dd45c4454281282132f24e4c4b3b7f121185"
+    "parentAtRender": "31e1009c39dacbea8bb38ff6f1c9c412655ea09a"
   },
-  "nextExecutableAction": "Bring the work permit register and holder decisions to native field users. Verify the issued evidence, acknowledgement, loss of issuing authority, offline behavior and revocation on Android, and export both mobile bundles."
+  "nextExecutableAction": "Implement project RFIs with a named respondent, due date, immutable question, answers and issued document revisions. Verify reassignment, returns and independent closure through the API and the office web register."
 }
