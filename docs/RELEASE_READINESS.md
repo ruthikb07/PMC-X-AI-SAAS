@@ -202,3 +202,7 @@ The local API and office browser passed warranty creation, revision and historic
 ### Native warranty lookup
 
 Read access to handover warranty history and original documents passed on the Android API 36 emulator. Native iOS verification and physical Android release acceptance remain open.
+
+### As-built pack distribution
+
+Approved as-built pack issue, protected downloads, acknowledgment and recall passed locally. The manifest and each original can be downloaded individually. Release-environment authorization and native device acceptance for this distribution workflow remain open.

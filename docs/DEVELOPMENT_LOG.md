@@ -342,3 +342,7 @@ Added manager-maintained asset warranties, field read access, inclusive coverage
 ### Native warranty lookup
 
 Added an online warranty lookup under Documents on the shared mobile application. Engineers can search by asset, issuer, code or location, read prior terms and open the pinned PDF or drawing. Backgrounding the screen clears its protected results.
+
+### As-built pack distribution
+
+Added an as-built category to independently reviewed submittals and a handover purpose to controlled transmittals. Each recipient receives the exact files and can download a manifest containing the review decision, sources and hashes.

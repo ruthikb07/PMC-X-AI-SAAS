@@ -10,6 +10,7 @@ import { select } from "./site-form";
 
 const categories: Record<SubmittalCategory, string> = {
   shop_drawing: "Shop drawing",
+  as_built: "As-built handover documentation",
   product_data: "Product data",
   material_sample: "Material sample",
   method_statement: "Method statement",

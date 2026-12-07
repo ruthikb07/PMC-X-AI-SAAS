@@ -86,7 +86,7 @@ export class TransmittalsController {
           "SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' GROUP BY d.id ORDER BY d.name,d.id",
         ),
         packages: await options(
-          "SELECT id,reference,title,revision FROM submittal_register WHERE project_id=$1 AND status='accepted' AND NOT superseded_files ORDER BY reference,id",
+          "SELECT id,reference,title,revision,category FROM submittal_register WHERE project_id=$1 AND status='accepted' AND NOT superseded_files ORDER BY reference,id",
         ),
       };
     });
@@ -219,6 +219,63 @@ export class TransmittalsController {
       ).rows[0];
       await audit(db, ac.company_id, p, u.id, "transmittal." + action, t);
       return row;
+    });
+  }
+  @Get(":transmittal/as-built-manifest")
+  @Header(
+    "Content-Disposition",
+    'attachment; filename="as-built-manifest.json"',
+  )
+  async manifest(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("transmittal") t: string,
+  ) {
+    id.parse(t);
+    const user = await identity(req);
+    return transaction(async (db) => {
+      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      const { role } = await projectAccess(db, p, user.id),
+        manager = role === "manager";
+      const record = (
+        await db.query(
+          `SELECT t.id,t.reference,t.subject,t.instruction,t.issued_at,t.actor AS issuer_id,
+        s.reference AS package_reference,s.title AS package_title, r.revision AS package_revision,r.actor AS submitted_by,
+        v.actor AS reviewed_by,v.decision,v.finding,v.reviewed_at, e.recorded_at AS recalled_at,e.note AS recall_reason
+        FROM transmittals t JOIN submittal_revisions r ON r.id=t.submittal_revision_id JOIN submittals s ON s.id=r.submittal_id
+        JOIN submittal_reviews v ON v.revision_id=r.id AND v.decision='accepted'
+        LEFT JOIN transmittal_events e ON e.transmittal_id=t.id AND e.action='recalled'
+        WHERE ${visible} AND t.id=$4 AND t.purpose='as_built'`,
+          [p, user.id, manager, t],
+        )
+      ).rows[0];
+      if (!record) throw new NotFoundException("As-built pack unavailable.");
+      if (record.recalled_at && !manager)
+        throw new ConflictException("This handover pack was recalled.");
+      const files = (
+        await db.query(
+          `SELECT d.id AS document_id,d.name,f.document_revision AS revision,r.media_type,r.digest AS sha256
+         FROM transmittal_files f JOIN documents d ON d.id=f.document_id
+         JOIN document_revisions r ON (r.document_id,r.revision)=(f.document_id,f.document_revision)
+         WHERE f.project_id=$1 AND f.transmittal_id=$2 ORDER BY d.name,d.id`,
+          [p, t],
+        )
+      ).rows;
+      return {
+        schemaVersion: 1,
+        project: p,
+        ...record,
+        files: files.map((f) => ({
+          ...f,
+          download:
+            "/v1/projects/" +
+            p +
+            "/transmittals/" +
+            t +
+            "/files/" +
+            f.document_id,
+        })),
+      };
     });
   }
   @Get(":transmittal/files/:document")

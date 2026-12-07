@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { imageFixture } from "./image.mjs";
 type Account = { id: string; token: string; email: string };
@@ -186,7 +186,122 @@ export async function checkTransmittals(
   const exp = await call(base + "/export", owner.token);
   assert.equal(exp.transmittals.length, 2);
   assert.equal(exp.transmittal_events.length, 2);
+  const issueHandover = {
+    ...fromPackage,
+    operation: randomUUID(),
+    reference: "AB-01",
+    purpose: "as_built",
+  };
+  await call(
+    url,
+    owner.token,
+    {
+      ...issueHandover,
+      source: {
+        kind: "documents",
+        files: [{ document: first.document, revision: 3 }],
+      },
+    },
+    409,
+  );
+  await call(url, field.token, issueHandover, 403);
+  const orig = await issueDoc(206, 3);
+  const proposal = {
+    reviewer: owner.id,
+    due: "2027-05-10",
+    particulars: "Installed pump and routing",
+    files: [orig],
+    title: "Installed pump records",
+    package: pkg,
+    operation: randomUUID(),
+  };
+  const ordinary = await call(base + "/submittals", field.token, {
+    ...proposal,
+    reference: "ORD",
+    category: "shop_drawing",
+  });
+  const approve = {
+    expectedRevision: 1,
+    decision: "accepted",
+    finding: "Checked recorded installation",
+    operation: randomUUID(),
+  };
+  await call(
+    base + "/submittals/" + ordinary.id + "/reviews",
+    owner.token,
+    approve,
+  );
+  await call(
+    url,
+    owner.token,
+    {
+      ...issueHandover,
+      source: { kind: "submittal", submittal: ordinary.id, packageRevision: 1 },
+    },
+    409,
+  );
+  const asBuilt = await call(base + "/submittals", field.token, {
+    ...proposal,
+    reference: "AS-BUILT-01",
+    category: "as_built",
+    operation: randomUUID(),
+  });
+  const packetRequest = {
+    ...issueHandover,
+    source: { kind: "submittal", submittal: asBuilt.id, packageRevision: 1 },
+  };
+  await call(url, owner.token, packetRequest, 409);
+  await call(base + "/submittals/" + asBuilt.id + "/reviews", owner.token, {
+    ...approve,
+    operation: randomUUID(),
+  });
+  const issued = await call(url, owner.token, packetRequest);
+  assert.deepEqual(await call(url, owner.token, packetRequest), issued);
+  const handover = url + "/" + issued.id,
+    manifestPath = handover + "/as-built-manifest";
+  const manifest = await call(manifestPath, field.token);
+  assert.equal(manifest.reviewed_by, owner.id);
+  assert.equal(manifest.submitted_by, field.id);
+  assert.equal(manifest.finding, approve.finding);
+  assert.equal(manifest.package_reference, "AS-BUILT-01");
+  const digest = createHash("sha256")
+    .update(Buffer.from(imageFixture("png", 206), "base64"))
+    .digest("hex");
+  assert.equal(manifest.files.length, 1);
+  assert.equal(manifest.files[0].sha256, digest);
+  await call(manifestPath, other.token, undefined, 404);
+  await call(manifestPath, "", undefined, 401);
+  await issueDoc(207, 4);
+  assert.deepEqual(await call(manifestPath, field.token), manifest);
+  const originalFile = await get(manifest.files[0].download, field);
+  assert.equal(originalFile.status, 200);
+  assert.equal(
+    createHash("sha256")
+      .update(Buffer.from(await originalFile.arrayBuffer()))
+      .digest("hex"),
+    digest,
+  );
+  await call(
+    url,
+    owner.token,
+    { ...packetRequest, reference: "AB-02", operation: randomUUID() },
+    409,
+  );
+  await call(handover + "/acknowledgments", field.token, {
+    note: "Archived as-built pack",
+    operation: randomUUID(),
+  });
+  await call(handover + "/recall", owner.token, {
+    reason: "Superseded handover pack",
+    operation: randomUUID(),
+  });
+  await call(manifestPath, field.token, undefined, 409);
+  assert.equal(
+    (await call(manifestPath, owner.token)).recall_reason,
+    "Superseded handover pack",
+  );
   await call(base + "/members/" + field.id + "/revoke", owner.token, {});
+  await call(manifestPath, field.token, undefined, 404);
   await call(url, field.token, undefined, 404);
   assert.equal((await get(packetFile, field)).status, 404);
 }

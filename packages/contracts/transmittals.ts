@@ -6,7 +6,7 @@ export const issueTransmittal = z.strictObject({
   operation: id,
   reference: z.string().trim().min(1).max(80),
   subject: z.string().trim().min(1).max(160),
-  purpose: z.enum(["information", "coordination", "record"]),
+  purpose: z.enum(["information", "coordination", "record", "as_built"]),
   instruction: reason,
   acknowledgeBy: z.iso.date(),
   source: z.discriminatedUnion("kind", [
@@ -47,6 +47,7 @@ export interface TransmittalRegister {
   members: { id: string; name: string }[];
   documents: { id: string; name: string; revision: number }[];
   packages: {
+    category: string;
     id: string;
     reference: string;
     title: string;

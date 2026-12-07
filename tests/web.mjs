@@ -9,6 +9,7 @@ import { checkSnagWalkdown } from "./snag-browser.mjs";
 import { checkSafetyObservation } from "./safety-browser.mjs";
 import { checkPdfPages } from "./pdf-browser.mjs";
 import { checkWarrantyBrowser } from "./warranty-browser.mjs";
+import { checkAsBuiltPack } from "./as-built-browser.mjs";
 import { checkDocumentApprovalBrowser } from "./document-approval-browser.mjs";
 import { checkDocumentSearch } from "./document-search-browser.mjs";
 import { checkMeeting } from "./meeting-browser.mjs";
@@ -308,6 +309,7 @@ try {
     await checkRfi(page, engineerPage, path);
     await checkSubmittal(page, engineerPage, path);
     await checkTransmittal(page, engineerPage);
+    await checkAsBuiltPack(page, engineerPage);
     await checkMeeting(page, engineerPage);
     await checkDocumentSearch(page, engineerPage, path);
     await checkPdfPages(page, engineerPage);

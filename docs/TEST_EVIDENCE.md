@@ -707,3 +707,9 @@ The full command `node --env-file=.env --import tsx --test tests/workflow.test.t
 `./scripts/start-android.ps1 -RefreshMetro` installed and opened the local development APK on the dedicated API 36 emulator. `python tests/android_warranties.py` passed. The engineer found the pump by asset name, read its two coverage revisions, opened the superseded original guarantee and matched the page color on the emulator display. Revocation and force-stop/relaunch returned the user to sign-in. [Android warranty history](design/android-warranty-register.png).
 
 Mobile TypeScript and repository Prettier passed. Offline Expo export with `--platform android --platform ios --max-workers 1` produced Hermes bundles with 804 Android modules and 806 iOS modules. Native iPhone and iPad runtime checks remain pending.
+
+### As-built pack distribution
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 82/82 in 89.2 seconds, with fresh migration and replay. The transmittal scenario rejected unreviewed, superseded and wrong-category sources, preserved original bytes after a later issue, denied an unaddressed user and blocked the recipient after recall. The manager retained the recall reason.
+
+`node tests/web.mjs` passed against the optimized local application. A field engineer submitted two drawings, a manager accepted them, then the engineer downloaded the JSON manifest and both files. The test compared the two original byte sequences and SHA-256 digests, then recorded a receipt. An earlier run identified an inaccessible purpose selector. Restoring its accessible label passed the existing ordinary transmittal regression and the new as-built workflow. [Recipient receipt](design/web-as-built-pack.png).

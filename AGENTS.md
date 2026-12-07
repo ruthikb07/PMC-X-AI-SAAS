@@ -471,3 +471,7 @@ Migration 066 preserves each asset warranty, its terms and the exact project doc
 ### Native warranty lookup
 
 Android API 36 displayed the current and historical guarantee terms, rendered the original PDF page after a newer revision was issued, and returned to sign-in after permission revocation and relaunch. Both Hermes exports passed. Native iPhone and iPad acceptance remains open. The next task is approved as-built handover packs.
+
+### As-built pack distribution
+
+Migration 067 supports as-built submittals and handover transmittals. Two accounts verified the independently accepted package, original downloads, file hashes and acknowledgment in Edge. The next task is package completion checklists.

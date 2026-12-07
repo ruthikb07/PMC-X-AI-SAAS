@@ -17,6 +17,7 @@ export default function Transmittals({
   const [data, setData] = useState<TransmittalRegister | null>(null),
     [editor, edit] = useState<Editor | null>(null),
     [source, setSource] = useState("documents"),
+    [purpose, setPurpose] = useState(""),
     [error, fail] = useState(""),
     [message, say] = useState(""),
     [busy, setBusy] = useState(false);
@@ -48,6 +49,7 @@ export default function Transmittals({
     retry.current = null;
     edit(action);
     setSource("documents");
+    setPurpose("");
     fail("");
     say("");
   }
@@ -166,11 +168,36 @@ export default function Transmittals({
                     Subject
                     <input name="subject" maxLength={160} required />
                   </label>
-                  {select("Purpose", "purpose", [
-                    { id: "information", name: "For information" },
-                    { id: "coordination", name: "For coordination" },
-                    { id: "record", name: "For the record" },
-                  ])}
+                  <label>
+                    Purpose
+                    <select
+                      name="purpose"
+                      aria-label="Purpose"
+                      required
+                      value={purpose}
+                      onChange={(e) => {
+                        setPurpose(e.target.value);
+                        if (e.target.value === "as_built")
+                          setSource("submittal");
+                      }}
+                    >
+                      <option value="" disabled>
+                        Choose an option
+                      </option>
+                      <option value="information">For information</option>
+                      <option value="coordination">For coordination</option>
+                      <option value="record">For the record</option>
+                      <option value="as_built">As-built handover</option>
+                    </select>
+                  </label>
+                  {purpose === "as_built" &&
+                    !data.packages.some((p) => p.category === "as_built") && (
+                      <p>
+                        Submit an as-built package in Submittals and have a
+                        separate manager accept its current revisions before
+                        issuing it here.
+                      </p>
+                    )}
                   <label>
                     Instructions
                     <textarea name="instruction" required maxLength={2000} />
@@ -183,6 +210,7 @@ export default function Transmittals({
                     Document source
                     <select
                       aria-label="Document source"
+                      disabled={purpose === "as_built"}
                       value={source}
                       onChange={(e) => setSource(e.target.value)}
                     >
@@ -215,11 +243,16 @@ export default function Transmittals({
                     select(
                       "Accepted package",
                       "package",
-                      data.packages.map((p) => ({
-                        id: p.id + "/" + p.revision,
-                        name:
-                          p.reference + " · " + p.title + " · R" + p.revision,
-                      })),
+                      data.packages
+                        .filter(
+                          (p) =>
+                            purpose !== "as_built" || p.category === "as_built",
+                        )
+                        .map((p) => ({
+                          id: p.id + "/" + p.revision,
+                          name:
+                            p.reference + " · " + p.title + " · R" + p.revision,
+                        })),
                     )
                   )}
                   <fieldset className="submittal-files">
@@ -270,7 +303,8 @@ export default function Transmittals({
                 {t.reference} · {t.subject}
               </h3>
               <p>
-                {t.recalled_at ? "Recalled" : "Issued"} · For {t.purpose} ·{" "}
+                {t.recalled_at ? "Recalled" : "Issued"} · For{" "}
+                {t.purpose === "as_built" ? "as-built handover" : t.purpose} ·{" "}
                 {t.acknowledged_count} of {t.recipient_count} acknowledged
               </p>
               <p>
@@ -290,6 +324,11 @@ export default function Transmittals({
                 </p>
               )}
               <h4>Issued files</h4>
+              {t.purpose === "as_built" && (!t.recalled_at || data.manager) && (
+                <a href={url + "/" + t.id + "/as-built-manifest"} download>
+                  Download as-built manifest
+                </a>
+              )}
               <ul>
                 {data.files
                   .filter((f) => f.transmittal_id === t.id)

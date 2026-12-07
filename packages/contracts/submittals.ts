@@ -21,6 +21,7 @@ export const newSubmittal = submittalPackage.extend({
   title: z.string().trim().min(1).max(160),
   category: z.enum([
     "shop_drawing",
+    "as_built",
     "product_data",
     "material_sample",
     "method_statement",

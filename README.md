@@ -127,3 +127,7 @@ Open **Drawings** on the web or **Documents** in the field app. Search by part o
 ## Private PDF sheets
 
 In **Drawings**, a project manager can issue an unencrypted PDF up to 4.5 MB and 500 pages. Use the existing name to issue a revised PDF. Select **View PDF** to navigate pages or **Download original PDF** to retrieve the issued bytes. Field teams use **Documents**, choose a revision and move between pages. Current and historical revisions keep their own page order. [Renderer setup](docs/decisions/004-private-pdf-pages.md)
+
+### Approved as-built handover packs
+
+In **Submittals**, select **As-built handover documentation**, add the final project document revisions and assign a reviewing manager. After acceptance, open **Transmittals**, choose **As-built handover**, select the accepted package and address it to the handover recipients. Each recipient can download the manifest, retrieve the exact originals and acknowledge receipt. If a replacement is required, recall the original distribution and issue a new reviewed pack.

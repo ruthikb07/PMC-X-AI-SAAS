@@ -192,3 +192,7 @@ An engineer views two revisions of the pump warranty, including the initially un
 ### Native warranty lookup
 
 The Android engineer searched for the pump and reopened its original coverage after an amendment. [Android warranty history](android-warranty-register.png).
+
+### As-built pack distribution
+
+The addressed engineer downloaded the manifest and acknowledged both original files. [As-built handover receipt](web-as-built-pack.png).
