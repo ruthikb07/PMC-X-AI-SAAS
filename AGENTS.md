@@ -519,3 +519,8 @@ Migration 074 and two managers on the web verified currency-specific estimates a
 ### Contractor variation orders
 
 Migration 075 adds evidence-backed contractor variation orders, owner-delegated currency approval ceilings, prospective piecewise rate pricing, and commitment reconciliation (`E09` verified locally; `91/91` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–075` cold recovery). Next queued task: standardize advisory lock UUID casting and clean up the web workspace navigation shell.
+
+
+### Advisory lock standardization and web shell
+
+Standardized `pg_advisory_xact_lock(hashtextextended(...))` UUID parameters across `apps/api/src` (`::uuid::text`) with uppercase/lowercase concurrency tests (`92/92` core tests), fixed all 54 sidebar tab icons, grouped web navigation into collapsible domain sections, added `?project=...&tab=...` URL persistence, and switched feature views in `apps/web/app/page.tsx` to `next/dynamic` (`next build` + `tests/web.mjs` passed). Next queued task: contractor payment certification (`E12`).

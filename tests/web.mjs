@@ -153,10 +153,23 @@ try {
   await button("Reports").click();
   await button("Record decision").click();
   await page.getByText("approved", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Reports", exact: true }).waitFor();
   await submit("Install starter bars", "280", "Grid B · first delivery fixed");
   await button("Overview").click();
   await page.reload();
   await page.getByText("42.5 / 120 m³", { exact: true }).waitFor();
+  const sidebarIcons = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("nav button")).map((btn) => ({
+      label: btn.textContent?.trim() ?? "",
+      icon: btn.querySelector("i")?.textContent?.trim() ?? "",
+    })),
+  );
+  assert.equal(sidebarIcons.length, 54);
+  assert.ok(
+    sidebarIcons.every((entry) => entry.icon && entry.icon !== "undefined"),
+    "Every sidebar button must render a valid icon",
+  );
   await mkdir("docs/design", { recursive: true });
   await page.screenshot({
     path: "docs/design/web-overview.png",
@@ -172,6 +185,9 @@ try {
     "Horizontal overflow",
   );
   await button("Activity").click();
+  await page.getByText("report approved", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Activity", exact: true }).waitFor();
   await page.getByText("report approved", { exact: true }).waitFor();
   await button("Project Time Machine").click();
   const approvedHistory = page.getByRole("article", {
@@ -1171,6 +1187,12 @@ try {
       .getByText("Quantity to reach target · 4.375 bag", { exact: true })
       .waitFor();
     await page.reload();
+    await page
+      .getByText("4.125 bag on hand · Reorder point 4.125 · Target 8.500", {
+        exact: true,
+      })
+      .waitFor();
+    await button("Overview").click();
     await page.getByRole("heading", { name: "Low warehouse stock" }).waitFor();
     await button("Review reorder alerts").click();
     await page

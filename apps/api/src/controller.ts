@@ -240,9 +240,10 @@ export class PilotController {
         ).rowCount
       )
         throw new ForbiddenException("Assigned engineer required.");
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
-        u.id + v.operation,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1 || $2::uuid::text,0))",
+        [u.id, v.operation],
+      );
       const old = (
         await db.query(
           "SELECT id,fingerprint FROM reports WHERE actor=$1 AND operation=$2",

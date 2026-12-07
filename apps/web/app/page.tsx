@@ -1,5 +1,5 @@
 "use client";
-import Portfolio from "./portfolio";
+import dynamic from "next/dynamic";
 import {
   useState,
   useEffect,
@@ -7,60 +7,86 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import Drawings from "./drawings";
-import DocumentApprovals from "./document-approvals";
-import WorkflowInbox from "./workflow-inbox";
-import Boq from "./boq";
-import CostCodes from "./cost-codes";
-import ProjectBudgets from "./project-budgets";
-import Expenditures from "./expenditures";
-import CostForecasts from "./cost-forecasts";
-import Receiving from "./receiving";
-import StockDispatches from "./stock-dispatches";
-import Reorder from "./reorder";
-import DeliverySchedules, { type DeliveryFilter } from "./delivery-schedules";
-import MaterialRisk from "./material-risk";
-import FieldHistory from "./field-history";
-import ProjectCalendars from "./project-calendars";
-import ActivityNetwork from "./activity-network";
-import Attendance from "./attendance";
-import Productivity from "./productivity";
-import Inspections from "./inspections";
-import MaterialTests from "./material-tests";
-import Nonconformances from "./nonconformances";
-import CorrectiveActions from "./corrective-actions";
-import SnagLists from "./snag-lists";
-import Warranties from "./warranties";
-import Certificates from "./certificates";
-import HandoverChecklists from "./handover-checklists";
-import SafetyObservations from "./safety-observations";
-import Submittals from "./submittals";
-import Transmittals from "./transmittals";
-import Meetings from "./meetings";
-import InformationRequests from "./information-requests";
-import WorkPermits from "./work-permits";
-import Incidents from "./incidents";
-import Defects from "./defects";
-import Equipment from "./equipment";
-import Maintenance from "./maintenance";
-import Rentals from "./rentals";
-import SupplierInvoices from "./supplier-invoices";
-import PurchaseOrders from "./purchase-orders";
-import QuotationRequests from "./rfqs";
-import ProjectDirectory from "./contractors";
-import WorkOrders from "./work-orders";
-import Variations from "./variations";
-import ContractorBills from "./contractor-bills";
-import Retention from "./retention";
-import Materials from "./materials";
-import Requisitions from "./requisitions";
-import Measurements from "./measurements";
+import type { DeliveryFilter } from "./delivery-schedules";
 import type {
   Workspace,
   Overview,
   Named,
   Report,
 } from "../../../packages/contracts/views";
+
+const loading = () => <p role="status">Loading module…</p>;
+const Portfolio = dynamic(() => import("./portfolio"), { loading });
+const Drawings = dynamic(() => import("./drawings"), { loading });
+const DocumentApprovals = dynamic(() => import("./document-approvals"), {
+  loading,
+});
+const WorkflowInbox = dynamic(() => import("./workflow-inbox"), { loading });
+const Boq = dynamic(() => import("./boq"), { loading });
+const CostCodes = dynamic(() => import("./cost-codes"), { loading });
+const ProjectBudgets = dynamic(() => import("./project-budgets"), { loading });
+const Expenditures = dynamic(() => import("./expenditures"), { loading });
+const CostForecasts = dynamic(() => import("./cost-forecasts"), { loading });
+const Receiving = dynamic(() => import("./receiving"), { loading });
+const StockDispatches = dynamic(() => import("./stock-dispatches"), {
+  loading,
+});
+const Reorder = dynamic(() => import("./reorder"), { loading });
+const DeliverySchedules = dynamic(() => import("./delivery-schedules"), {
+  loading,
+});
+const MaterialRisk = dynamic(() => import("./material-risk"), { loading });
+const FieldHistory = dynamic(() => import("./field-history"), { loading });
+const ProjectCalendars = dynamic(() => import("./project-calendars"), {
+  loading,
+});
+const ActivityNetwork = dynamic(() => import("./activity-network"), {
+  loading,
+});
+const Attendance = dynamic(() => import("./attendance"), { loading });
+const Productivity = dynamic(() => import("./productivity"), { loading });
+const Inspections = dynamic(() => import("./inspections"), { loading });
+const MaterialTests = dynamic(() => import("./material-tests"), { loading });
+const Nonconformances = dynamic(() => import("./nonconformances"), { loading });
+const CorrectiveActions = dynamic(() => import("./corrective-actions"), {
+  loading,
+});
+const SnagLists = dynamic(() => import("./snag-lists"), { loading });
+const Warranties = dynamic(() => import("./warranties"), { loading });
+const Certificates = dynamic(() => import("./certificates"), { loading });
+const HandoverChecklists = dynamic(() => import("./handover-checklists"), {
+  loading,
+});
+const SafetyObservations = dynamic(() => import("./safety-observations"), {
+  loading,
+});
+const Submittals = dynamic(() => import("./submittals"), { loading });
+const Transmittals = dynamic(() => import("./transmittals"), { loading });
+const Meetings = dynamic(() => import("./meetings"), { loading });
+const InformationRequests = dynamic(() => import("./information-requests"), {
+  loading,
+});
+const WorkPermits = dynamic(() => import("./work-permits"), { loading });
+const Incidents = dynamic(() => import("./incidents"), { loading });
+const Defects = dynamic(() => import("./defects"), { loading });
+const Equipment = dynamic(() => import("./equipment"), { loading });
+const Maintenance = dynamic(() => import("./maintenance"), { loading });
+const Rentals = dynamic(() => import("./rentals"), { loading });
+const SupplierInvoices = dynamic(() => import("./supplier-invoices"), {
+  loading,
+});
+const PurchaseOrders = dynamic(() => import("./purchase-orders"), { loading });
+const QuotationRequests = dynamic(() => import("./rfqs"), { loading });
+const ProjectDirectory = dynamic(() => import("./contractors"), { loading });
+const WorkOrders = dynamic(() => import("./work-orders"), { loading });
+const Variations = dynamic(() => import("./variations"), { loading });
+const ContractorBills = dynamic(() => import("./contractor-bills"), {
+  loading,
+});
+const Retention = dynamic(() => import("./retention"), { loading });
+const Materials = dynamic(() => import("./materials"), { loading });
+const Requisitions = dynamic(() => import("./requisitions"), { loading });
+const Measurements = dynamic(() => import("./measurements"), { loading });
 type Fields = Record<string, string>;
 async function request<T>(url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -214,6 +240,173 @@ const tabs = [
   "Project Time Machine",
 ] as const;
 type Tab = (typeof tabs)[number];
+const tabIcons: Record<Tab, string> = {
+  Overview: "◫",
+  "Company portfolio": "◈",
+  "Material supply risk": "▲",
+  "Project Time Machine": "◷",
+  Activity: "≣",
+  "Project setup": "⚙",
+  Reports: "▤",
+  Calendars: "▦",
+  Schedule: "⊢",
+  Attendance: "◎",
+  Productivity: "◔",
+  Equipment: "⚒",
+  Maintenance: "✦",
+  Rentals: "◪",
+  Commercial: "₹",
+  "Cost codes": "#",
+  Budgets: "◩",
+  Expenditure: "↗",
+  "Cost forecasts": "∿",
+  Contractors: "▤",
+  "Work orders": "▣",
+  "Variation orders": "±",
+  Measurements: "⌗",
+  "Contractor bills": "◳",
+  Retention: "◲",
+  Suppliers: "◇",
+  Materials: "◰",
+  Requisitions: "◱",
+  Enquiries: "?",
+  "Purchase orders": "▤",
+  "Delivery schedule": "◷",
+  Receiving: "↙",
+  Stock: "▦",
+  "Reorder levels": "▽",
+  "Supplier invoices": "◳",
+  Inspections: "✓",
+  "Material tests": "⚗",
+  "Non-conformances": "!",
+  "Corrective actions": "↻",
+  "Field defects": "◆",
+  "Snag lists": "☑",
+  "Safety observations": "⚑",
+  "Incident reports": "⚠",
+  "Work permits": "⛨",
+  Drawings: "▧",
+  "Workflow inbox": "✉",
+  "Document approvals": "✍",
+  RFIs: "?",
+  Submittals: "▥",
+  Transmittals: "⇄",
+  Meetings: "◫",
+  "Completion checks": "✔",
+  Warranties: "❖",
+  Certificates: "★",
+};
+const navGroups: { label: string; items: readonly Tab[] }[] = [
+  {
+    label: "Control Tower & AI",
+    items: [
+      "Overview",
+      "Company portfolio",
+      "Material supply risk",
+      "Project Time Machine",
+      "Activity",
+    ],
+  },
+  {
+    label: "Work & Planning",
+    items: [
+      "Project setup",
+      "Reports",
+      "Calendars",
+      "Schedule",
+      "Attendance",
+      "Productivity",
+      "Equipment",
+      "Maintenance",
+      "Rentals",
+    ],
+  },
+  {
+    label: "Commercial",
+    items: [
+      "Commercial",
+      "Cost codes",
+      "Budgets",
+      "Expenditure",
+      "Cost forecasts",
+      "Contractors",
+      "Work orders",
+      "Variation orders",
+      "Measurements",
+      "Contractor bills",
+      "Retention",
+    ],
+  },
+  {
+    label: "Procurement & Inventory",
+    items: [
+      "Suppliers",
+      "Materials",
+      "Requisitions",
+      "Enquiries",
+      "Purchase orders",
+      "Delivery schedule",
+      "Receiving",
+      "Stock",
+      "Reorder levels",
+      "Supplier invoices",
+    ],
+  },
+  {
+    label: "Quality & HSE",
+    items: [
+      "Inspections",
+      "Material tests",
+      "Non-conformances",
+      "Corrective actions",
+      "Field defects",
+      "Snag lists",
+      "Safety observations",
+      "Incident reports",
+      "Work permits",
+    ],
+  },
+  {
+    label: "Documents",
+    items: [
+      "Drawings",
+      "Workflow inbox",
+      "Document approvals",
+      "RFIs",
+      "Submittals",
+      "Transmittals",
+      "Meetings",
+    ],
+  },
+  {
+    label: "Handover",
+    items: ["Completion checks", "Warranties", "Certificates"],
+  },
+];
+function readUrlState(): { project: string; tab: Tab } {
+  const params = new URLSearchParams(window.location.search);
+  const rawProject = params.get("project") ?? "";
+  const rawTab = params.get("tab") ?? "";
+  const tab = (tabs as readonly string[]).includes(rawTab)
+    ? (rawTab as Tab)
+    : "Overview";
+  return { project: rawProject, tab };
+}
+function syncUrl(nextProject: string, nextTab: Tab, mode: "push" | "replace") {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (nextProject) url.searchParams.set("project", nextProject);
+  else url.searchParams.delete("project");
+  if (nextProject || nextTab !== "Overview")
+    url.searchParams.set("tab", nextTab);
+  else url.searchParams.delete("tab");
+  const next = url.pathname + url.search + url.hash;
+  const current =
+    window.location.pathname + window.location.search + window.location.hash;
+  if (next === current) return;
+  if (mode === "push") window.history.pushState(null, "", next);
+  else window.history.replaceState(null, "", next);
+}
 const managerTabs = new Set<Tab>([
   "Project Time Machine",
   "Company portfolio",
@@ -252,13 +445,23 @@ export default function Home() {
     [error, setError] = useState(""),
     [code, setCode] = useState("");
   const generation = useRef(0),
-    selected = useRef("");
+    selected = useRef(""),
+    tabRef = useRef<Tab>("Overview"),
+    wsRef = useRef<Workspace | null>(null),
+    dataRef = useRef<Overview | null>(null);
   const [deliveryFilter, setDeliveryFilter] = useState<DeliveryFilter>("all");
   const [valuationOrder, setValuationOrder] = useState("");
+  function navigateTab(nextTab: Tab, mode: "push" | "replace" = "push") {
+    tabRef.current = nextTab;
+    setTab(nextTab);
+    syncUrl(selected.current, nextTab, mode);
+  }
   async function select(
     id: string,
     filter: DeliveryFilter = "all",
     order = "",
+    historyMode: "push" | "replace" = "replace",
+    targetTab?: Tab,
   ) {
     setValuationOrder(order);
     setDeliveryFilter(filter);
@@ -266,38 +469,85 @@ export default function Home() {
     selected.current = id;
     setProject(id);
     setInboxCandidate(null);
+    dataRef.current = null;
     setData(null);
     setCode("");
     setError("");
+    const requestedTab = targetTab ?? tabRef.current;
+    if (targetTab) {
+      tabRef.current = targetTab;
+      setTab(targetTab);
+    }
+    syncUrl(id, requestedTab, historyMode);
     if (!id) return;
     try {
       const d = await request<Overview>("/v1/projects/" + id);
       if (gen === generation.current) {
+        dataRef.current = d;
         setData(d);
-        if (d.role !== "manager")
-          setTab((t) => (managerTabs.has(t) ? "Overview" : t));
+        if (d.role !== "manager" && managerTabs.has(tabRef.current)) {
+          tabRef.current = "Overview";
+          setTab("Overview");
+          syncUrl(id, "Overview", "replace");
+        }
       }
     } catch (e) {
       if (gen === generation.current) setError((e as Error).message);
     }
   }
-  async function load(preferred?: string) {
+  async function load(
+    preferred?: string,
+    preferredTab?: Tab,
+    historyMode: "push" | "replace" = "replace",
+  ) {
     const w = await request<Workspace>("/v1/workspace");
+    wsRef.current = w;
     setWs(w);
-    await select(
-      preferred ??
-        (w.projects.some((p) => p.id === selected.current)
-          ? selected.current
-          : w.projects[0]?.id) ??
-        "",
-    );
+    const chosen =
+      (preferred && w.projects.some((p) => p.id === preferred)
+        ? preferred
+        : undefined) ??
+      (w.projects.some((p) => p.id === selected.current)
+        ? selected.current
+        : w.projects[0]?.id) ??
+      "";
+    await select(chosen, "all", "", historyMode, preferredTab);
   }
   useEffect(() => {
-    load()
+    const initial = readUrlState();
+    tabRef.current = initial.tab;
+    setTab(initial.tab);
+    load(initial.project || undefined, initial.tab, "replace")
       .catch((e) => {
         if (e.status !== 401) setError(e.message);
       })
       .finally(() => setBusy(false));
+    function onPopState() {
+      const state = readUrlState();
+      setDefectSource(null);
+      setInboxCandidate(null);
+      setDeliveryFilter("all");
+      setValuationOrder("");
+      const workspace = wsRef.current;
+      if (!workspace) return;
+      const validProject =
+        state.project && workspace.projects.some((p) => p.id === state.project)
+          ? state.project
+          : (workspace.projects[0]?.id ?? "");
+      if (validProject !== selected.current) {
+        void select(validProject, "all", "", "replace", state.tab);
+        return;
+      }
+      const isManager = dataRef.current?.role === "manager";
+      const safeTab =
+        !isManager && managerTabs.has(state.tab) ? "Overview" : state.tab;
+      tabRef.current = safeTab;
+      setTab(safeTab);
+      if (safeTab !== state.tab || validProject !== state.project)
+        syncUrl(validProject, safeTab, "replace");
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
   const base = "/v1/projects/" + project;
   function accessError(id: string, e: unknown) {
@@ -307,18 +557,24 @@ export default function Home() {
       ++generation.current;
       selected.current = "";
       setProject("");
+      dataRef.current = null;
       setData(null);
       setCode("");
+      tabRef.current = "Overview";
       setTab("Overview");
-      if (status === 401) setWs(null);
-      else
-        setWs(
-          (previous) =>
-            previous && {
-              ...previous,
-              projects: previous.projects.filter((p) => p.id !== id),
-            },
-        );
+      syncUrl("", "Overview", "replace");
+      if (status === 401) {
+        wsRef.current = null;
+        setWs(null);
+      } else
+        setWs((previous) => {
+          const updated = previous && {
+            ...previous,
+            projects: previous.projects.filter((p) => p.id !== id),
+          };
+          wsRef.current = updated;
+          return updated;
+        });
     }
     setError((e as Error).message);
   }
@@ -326,7 +582,10 @@ export default function Home() {
     const id = project;
     try {
       const d = await request<Overview>(base);
-      if (selected.current === id) setData(d);
+      if (selected.current === id) {
+        dataRef.current = d;
+        setData(d);
+      }
     } catch (e) {
       accessError(id, e);
       throw e;
@@ -342,7 +601,10 @@ export default function Home() {
     const update = async () => {
       try {
         const d = await request<Overview>("/v1/projects/" + project);
-        if (active && selected.current === project) setData(d);
+        if (active && selected.current === project) {
+          dataRef.current = d;
+          setData(d);
+        }
       } catch (e) {
         if (active) accessError(project, e);
       }
@@ -448,27 +710,36 @@ export default function Home() {
       <aside>
         {badge}
         <div className="rail-label">Workspace</div>
-        <nav>
-          {tabs
-            .filter((t) => manager || !managerTabs.has(t))
-            .map((t) => (
-              <button
-                key={t}
-                aria-current={tab === t ? "page" : undefined}
-                onClick={() => {
-                  setDefectSource(null);
-                  setInboxCandidate(null);
-                  setTab(t);
-                  setDeliveryFilter("all");
-                  setValuationOrder("");
-                }}
-              >
-                <i aria-hidden="true">
-                  {["◫", "▤", "▧", "⚙", "◷", "≣", "⊢"][tabs.indexOf(t)]}
-                </i>
-                {t}
-              </button>
-            ))}
+        <nav aria-label="Workspace modules">
+          {navGroups.map((group) => {
+            const visible = group.items.filter(
+              (t) => manager || !managerTabs.has(t),
+            );
+            if (!visible.length) return null;
+            return (
+              <details key={group.label} open className="nav-group">
+                <summary>{group.label}</summary>
+                <div className="nav-items">
+                  {visible.map((t) => (
+                    <button
+                      key={t}
+                      aria-current={tab === t ? "page" : undefined}
+                      onClick={() => {
+                        setDefectSource(null);
+                        setInboxCandidate(null);
+                        navigateTab(t, "push");
+                        setDeliveryFilter("all");
+                        setValuationOrder("");
+                      }}
+                    >
+                      <i aria-hidden="true">{tabIcons[t]}</i>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            );
+          })}
         </nav>
         <div className="profile">
           <strong>{ws.user.name}</strong>
@@ -480,8 +751,13 @@ export default function Home() {
                 await request("/api/auth/sign-out", {});
                 ++generation.current;
                 selected.current = "";
+                dataRef.current = null;
                 setData(null);
+                wsRef.current = null;
                 setWs(null);
+                tabRef.current = "Overview";
+                setTab("Overview");
+                syncUrl("", "Overview", "replace");
               } catch (e) {
                 setError((e as Error).message);
               }
@@ -502,7 +778,7 @@ export default function Home() {
               <select
                 aria-label="Project"
                 value={project}
-                onChange={(e) => void select(e.target.value)}
+                onChange={(e) => void select(e.target.value, "all", "", "push")}
               >
                 {ws.projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -539,7 +815,7 @@ export default function Home() {
               request={request}
               open={(target) => {
                 setDeliveryFilter("all");
-                setTab(target);
+                navigateTab(target, "push");
               }}
             />
           )}
@@ -549,12 +825,10 @@ export default function Home() {
               project={project}
               request={request}
               open={(id, target, filter) => {
-                setTab(target);
-                void select(id, filter);
+                void select(id, filter, "", "push", target);
               }}
               openOrder={(id, target, order) => {
-                setTab(target);
-                void select(id, "all", order);
+                void select(id, "all", order, "push", target);
               }}
             />
           )}
@@ -628,7 +902,7 @@ export default function Home() {
                         </p>
                         <button
                           className="quiet"
-                          onClick={() => setTab("Reports")}
+                          onClick={() => navigateTab("Reports", "push")}
                         >
                           Open report →
                         </button>
@@ -650,7 +924,7 @@ export default function Home() {
                   Reorder point {a.minimum}
                 </p>
               ))}
-              <button onClick={() => setTab("Reorder levels")}>
+              <button onClick={() => navigateTab("Reorder levels", "push")}>
                 Review reorder alerts
               </button>
             </section>
@@ -660,7 +934,7 @@ export default function Home() {
               key={project}
               project={project}
               request={request}
-              onRequisition={() => setTab("Requisitions")}
+              onRequisition={() => navigateTab("Requisitions", "push")}
               onChange={refresh}
             />
           )}
@@ -689,7 +963,7 @@ export default function Home() {
               request={request}
               open={(id) => {
                 setInboxCandidate(id);
-                setTab("Document approvals");
+                navigateTab("Document approvals", "push");
               }}
             />
           )}
@@ -793,7 +1067,7 @@ export default function Home() {
               key={project}
               project={project}
               request={request}
-              onSchedule={() => setTab("Delivery schedule")}
+              onSchedule={() => navigateTab("Delivery schedule", "push")}
             />
           )}
           {data && tab === "Calendars" && (
@@ -906,7 +1180,7 @@ export default function Home() {
               request={request}
               onOpenCase={(id) => {
                 setDefectSource({ project, id });
-                setTab("Non-conformances");
+                navigateTab("Non-conformances", "push");
               }}
             />
           )}
@@ -983,8 +1257,7 @@ export default function Home() {
                         "/v1/companies/" + v.company + "/projects",
                         { name: v.name },
                       );
-                      await load(p.id);
-                      setTab("Project setup");
+                      await load(p.id, "Project setup", "push");
                     }}
                   >
                     <Choice
@@ -1002,7 +1275,7 @@ export default function Home() {
                   label="Accept invitation"
                   submit={async (v) => {
                     const p = await request<Named>("/v1/join", v);
-                    await load(p.id);
+                    await load(p.id, "Overview", "push");
                   }}
                 >
                   <Field name="code" label="Invitation code" />

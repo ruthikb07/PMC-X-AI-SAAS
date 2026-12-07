@@ -84,9 +84,10 @@ export class ReorderController {
         .digest("hex");
     return transaction(async (db) => {
       const access = await projectAccess(db, p, actor.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,20))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,20))",
+        [p],
+      );
       const prior = (
         await db.query(
           "SELECT id,revision,fingerprint FROM warehouse_reorder_levels WHERE project_id=$1 AND actor=$2 AND operation=$3",

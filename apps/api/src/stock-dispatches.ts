@@ -89,9 +89,10 @@ export class StockDispatchController {
     const digest = createHash("sha256").update(JSON.stringify(v)).digest("hex");
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,20))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,20))",
+        [p],
+      );
       const prior = (
         await db.query(
           "SELECT id,number,fingerprint FROM stock_dispatches WHERE project_id=$1 AND actor=$2 AND operation=$3",

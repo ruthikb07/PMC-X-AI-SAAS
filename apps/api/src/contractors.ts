@@ -79,10 +79,10 @@ abstract class ProjectDirectory {
       .digest("hex");
     return transaction(async (db) => {
       const access = await projectAccess(db, p, user.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,$2))", [
-        p,
-        this.kind === "supplier" ? 16 : 7,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,$2))",
+        [p, this.kind === "supplier" ? 16 : 7],
+      );
       const replay = (
         await db.query(
           `SELECT ${this.kind}_id AS id,revision,fingerprint FROM ${this.kind}_revisions WHERE project_id=$1 AND actor=$2 AND operation=$3`,

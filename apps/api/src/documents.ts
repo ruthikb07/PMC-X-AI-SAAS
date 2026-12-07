@@ -89,9 +89,10 @@ export class DocumentsController {
       v = issue.parse(b);
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,1))", [
-        p + v.name,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2,1))",
+        [p, v.name],
+      );
       const d = (
         await db.query(
           "INSERT INTO documents(project_id,name,audience) VALUES($1,$2,$3) ON CONFLICT(project_id,name,audience) DO UPDATE SET name=excluded.name RETURNING id",

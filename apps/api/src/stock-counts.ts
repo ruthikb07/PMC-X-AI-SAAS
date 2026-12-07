@@ -32,7 +32,8 @@ const review = z.strictObject({
   decision: z.enum(["approved", "rejected"]),
   reason: z.string().trim().min(1).max(600),
 });
-const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,20))";
+const lock =
+  "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,20))";
 @Controller("v1/projects/:p/stock-counts")
 export class StockCountController {
   @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {

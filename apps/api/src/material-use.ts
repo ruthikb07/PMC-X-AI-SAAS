@@ -47,7 +47,8 @@ const returnSlip = z.strictObject({
   reference: z.string().trim().min(1).max(140),
   reason: z.string().trim().min(1).max(600),
 });
-const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,20))";
+const lock =
+  "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,20))";
 
 @Controller("v1/projects/:p/material-use")
 export class MaterialUseController {

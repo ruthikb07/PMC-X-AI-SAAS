@@ -93,9 +93,10 @@ export class DeliverySchedulesController {
     const hash = createHash("sha256").update(JSON.stringify(v)).digest("hex");
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,29))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,29))",
+        [p],
+      );
       const prior = (
         await db.query(
           "SELECT id,revision,fingerprint FROM delivery_schedules WHERE project_id=$1 AND actor=$2 AND operation=$3",

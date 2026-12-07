@@ -73,9 +73,10 @@ export class TransferController {
       const hash = createHash("sha256")
         .update(JSON.stringify(v.tasks))
         .digest("hex");
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,2))", [
-        p + v.operation,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2::uuid::text,2))",
+        [p, v.operation],
+      );
       const existing = (
         await db.query(
           "SELECT fingerprint,task_ids FROM task_imports WHERE project_id=$1 AND operation=$2",

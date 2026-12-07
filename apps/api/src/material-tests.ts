@@ -29,9 +29,10 @@ async function retry(
   operation: string,
   content: unknown,
 ) {
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,45))", [
-    p + actor + operation,
-  ]);
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2 || $3::uuid::text,45))",
+    [p, actor, operation],
+  );
   const fingerprint = createHash("sha256")
     .update(JSON.stringify(content))
     .digest("hex");

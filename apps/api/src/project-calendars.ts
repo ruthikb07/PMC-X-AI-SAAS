@@ -107,9 +107,10 @@ export class ProjectCalendarsController {
       .digest("hex");
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,30))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,30))",
+        [p],
+      );
       const prior = (
         await db.query(
           "SELECT code,revision,fingerprint FROM project_calendars WHERE project_id=$1 AND actor=$2 AND operation=$3",

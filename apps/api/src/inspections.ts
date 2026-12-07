@@ -25,9 +25,10 @@ import { saveDrawing, readPhoto } from "./storage.ts";
 import { finalAppointments } from "./final-inspections.ts";
 
 async function latest(db: PoolClient, p: string, code: string) {
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,44))", [
-    p + code,
-  ]);
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2,44))",
+    [p, code],
+  );
   return (
     await db.query(
       "SELECT revision,items FROM inspection_templates WHERE project_id=$1 AND code=$2 ORDER BY revision DESC LIMIT 1",

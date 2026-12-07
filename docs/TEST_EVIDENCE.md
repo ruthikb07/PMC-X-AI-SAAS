@@ -786,3 +786,11 @@ Migration 075 applied cleanly to the local PostgreSQL database (`pnpm migrate`) 
 `pnpm test:firebase` passed `2/2` against rebuilt local Firebase Functions and Storage emulators. The optimized Next.js production build (`node node_modules/next/dist/bin/next build --webpack apps/web`) and full Edge workflow (`pnpm test:web`) passed, exercising delegated approval ceilings, preview, submission, independent review, exact supporting document bytes, and updated work-order commitment totals (`INR 108.14 committed`) after reload. [Contractor variation](design/web-contractor-variation.png).
 
 `node --env-file=.env scripts/recovery-drill.mjs` verified a cold backup and separate restore across migrations `001–075`, matching all `143` public-schema table digests and `1,539` referenced evidence objects.
+
+### Advisory lock standardization and web shell
+
+Standardized every `pg_advisory_xact_lock(hashtextextended(...))` call across `apps/api/src` (17 standalone project locks across 15 files and 8 composite locks matching SQL trigger expressions) to cast UUID arguments with `::uuid::text`. Added an uppercase vs. lowercase UUID concurrency test in `tests/workflow.test.ts` covering PostgreSQL hash equivalence, concurrent serialization on `materials`, `documents`, and `cost-codes` (`[201, 409]`), and operation replay.
+
+Refactored `apps/web/app/page.tsx` and `apps/web/app/style.css` to define explicit icons for all 54 sidebar tabs, organize navigation into 7 collapsible `<details open>` domain sections, synchronize active `project` and `tab` query parameters via History API + `popstate`, and load all 48 module views via top-level `next/dynamic` imports.
+
+Verification executed: `pnpm lint` (Prettier) and `pnpm typecheck` passed; `pnpm test` passed `92/92` tests (`workflow.test.ts`, `outbox.test.ts`, `critical-path.test.ts`); `node node_modules/next/dist/bin/next build --webpack apps/web` produced an optimized static `/` bundle (`Route (app) ○ / Static`); and `pnpm test:web` passed, confirming 54 non-empty sidebar icons (`undefined` count 0), URL reload persistence across `Reports`, `Overview`, `Activity`, and `Reorder levels`, and zero horizontal overflow at `390px`.

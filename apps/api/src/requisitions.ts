@@ -43,7 +43,8 @@ const review = z
     (v) => v.decision === "approved" || v.reason.length > 0,
     "Explain the correction needed.",
   );
-const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,14))";
+const lock =
+  "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,14))";
 @Controller("v1/projects/:p/requisitions")
 export class RequisitionsController {
   @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {

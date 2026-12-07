@@ -64,7 +64,10 @@ async function lockTerms(db: PoolClient, p: string) {
     "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
     [p],
   );
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,7))", [p]);
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,7))",
+    [p],
+  );
 }
 async function checkTerms(
   db: PoolClient,

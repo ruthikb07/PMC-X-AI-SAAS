@@ -56,9 +56,10 @@ export async function qualityOperation(
   key: string,
   body: unknown,
 ) {
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,46))", [
-    p + user + key,
-  ]);
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2 || $3::uuid::text,46))",
+    [p, user, key],
+  );
   const fingerprint = createHash("sha256")
     .update(JSON.stringify(body))
     .digest("hex");

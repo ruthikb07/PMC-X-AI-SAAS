@@ -8498,6 +8498,119 @@ test(
         await call(base + "/members/" + b.id + "/revoke", a.token, {});
       },
     );
+    await runCase(
+      "uppercase and lowercase project UUIDs serialize on the same advisory lock key",
+      async () => {
+        const lower = randomUUID().toLowerCase(),
+          upper = lower.toUpperCase();
+        const hashes = await db.query(
+          `SELECT hashtextextended($1::uuid::text,14)=hashtextextended($2::uuid::text,14) AS standalone,
+            hashtextextended($1::uuid::text || $3,1)=hashtextextended($2::uuid::text || $3,1) AS composite,
+            hashtextextended($1::uuid::text || $4 || $5::uuid::text,46)=hashtextextended($2::uuid::text || $4 || $6::uuid::text,46) AS operation`,
+          [lower, upper, "Sheet-A", a.id, lower, upper],
+        );
+        assert.deepEqual(hashes.rows[0], {
+          standalone: true,
+          composite: true,
+          operation: true,
+        });
+        const scoped = await call(
+          "/v1/companies/" + company + "/projects",
+          a.token,
+          {
+            name: "Canonical lock casing",
+          },
+        );
+        const lowerId = scoped.id.toLowerCase(),
+          upperId = scoped.id.toUpperCase();
+        const matBody = (op: string) => ({
+          operation: op,
+          code: "LOCK-01",
+          name: "Canonical steel",
+          category: "Steel",
+          unit: "kg",
+          specification: "Grade 500",
+          active: true,
+          expectedRevision: 0,
+        });
+        const matResults = await Promise.allSettled([
+          call(
+            "/v1/projects/" + upperId + "/materials",
+            a.token,
+            matBody(randomUUID().toUpperCase()),
+          ),
+          call(
+            "/v1/projects/" + lowerId + "/materials",
+            a.token,
+            matBody(randomUUID().toLowerCase()),
+          ),
+        ]);
+        const matStatuses = matResults.map((r) =>
+          r.status === "fulfilled" ? 201 : r.reason.actual,
+        );
+        assert.deepEqual(matStatuses.sort(), [201, 409]);
+
+        const docBody = (op: string, img: string) => ({
+          name: "Lock-Sheet",
+          audience: "project",
+          expectedRevision: 0,
+          image: img,
+        });
+        const docResults = await Promise.allSettled([
+          call(
+            "/v1/projects/" + upperId + "/documents",
+            a.token,
+            docBody(randomUUID(), photo),
+          ),
+          call(
+            "/v1/projects/" + lowerId + "/documents",
+            a.token,
+            docBody(randomUUID(), imageFixture("png", 73)),
+          ),
+        ]);
+        const docStatuses = docResults.map((r) =>
+          r.status === "fulfilled" ? 201 : r.reason.actual,
+        );
+        assert.deepEqual(docStatuses.sort(), [201, 409]);
+
+        const opFirst = randomUUID().toUpperCase(),
+          opSecond = randomUUID().toLowerCase();
+        const ccBody = (op: string) => ({
+          operation: op,
+          code: "CC-LOCK",
+          name: "Lock Cost Code",
+          description: "Canonical UUID lock check",
+          active: true,
+          expectedRevision: 0,
+        });
+        const ccResults = await Promise.allSettled([
+          call(
+            "/v1/projects/" + upperId + "/cost-codes",
+            a.token,
+            ccBody(opFirst),
+          ),
+          call(
+            "/v1/projects/" + lowerId + "/cost-codes",
+            a.token,
+            ccBody(opSecond),
+          ),
+        ]);
+        const ccStatuses = ccResults.map((r) =>
+          r.status === "fulfilled" ? 201 : r.reason.actual,
+        );
+        assert.deepEqual(ccStatuses.sort(), [201, 409]);
+        const wonOp = ccResults[0].status === "fulfilled" ? opFirst : opSecond;
+        const wonResult = (
+          ccResults[0].status === "fulfilled" ? ccResults[0] : ccResults[1]
+        ) as PromiseFulfilledResult<unknown>;
+        const replay = await call(
+          "/v1/projects/" + lowerId + "/cost-codes",
+          a.token,
+          ccBody(wonOp),
+        );
+        assert.deepEqual(replay, wonResult.value);
+      },
+    );
     await runCase("session revocation denies subsequent requests", async () => {
       await call("/api/auth/sign-out", b.token, {}, 200);
       await call(base, b.token, undefined, 401);

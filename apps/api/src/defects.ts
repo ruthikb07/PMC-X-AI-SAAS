@@ -61,9 +61,10 @@ export class DefectsController {
       .digest("hex");
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, user.id);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,47))", [
-        p + user.id + v.operation,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2 || $3::uuid::text,47))",
+        [p, user.id, v.operation],
+      );
       const old = (
         await db.query(
           "SELECT id,fingerprint FROM field_defects WHERE project_id=$1 AND actor=$2 AND operation=$3",

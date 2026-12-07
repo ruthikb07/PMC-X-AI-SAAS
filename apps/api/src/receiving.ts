@@ -62,7 +62,8 @@ const receipt = z.strictObject({
 });
 const hash = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");
-const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,20))";
+const lock =
+  "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,20))";
 @Controller("v1/projects/:p/receiving")
 export class ReceivingController {
   @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {

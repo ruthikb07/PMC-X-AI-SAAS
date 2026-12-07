@@ -91,12 +91,14 @@ export class QuotationRequestsController {
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
       // Material and supplier writers take these same locks. Keep this order for combined changes.
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,14))", [
-        p,
-      ]);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,16))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,14))",
+        [p],
+      );
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,16))",
+        [p],
+      );
       const prior = (
         await db.query(
           "SELECT id,number,fingerprint FROM quotation_requests WHERE project_id=$1 AND issuer=$2 AND operation=$3",

@@ -383,3 +383,8 @@ Added immutable forecast submissions and decisions. Preparers pin the financial 
 ### Contractor variation orders
 
 Migration 075 adds evidence-backed contractor variation orders against issued work orders, owner-delegated currency approval ceilings, prospective piecewise pricing on subsequent running-account bills, and commitment reconciliation. Local database (`91/91`), Firebase (`2/2`), optimized Edge, and cold recovery (`143` tables, `1,539` objects) checks passed.
+
+
+### Advisory lock standardization and web shell
+
+Standardized `pg_advisory_xact_lock(hashtextextended(...))` UUID arguments across `apps/api/src` (`::uuid::text`), added concurrency serialization verification (`92/92` core tests), fixed missing sidebar icons for all 54 tabs, grouped sidebar sections, added `?project=...&tab=...` URL reload/history sync, and converted module imports in `apps/web/app/page.tsx` to `next/dynamic` (`next build` + `tests/web.mjs` passed). Next queued task: contractor payment certification (`E12`).

@@ -36,13 +36,14 @@ const review = z.strictObject({
 });
 const fingerprint = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");
-const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,19))";
+const lock =
+  "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,19))";
 async function lockOffer(db: PoolClient, p: string, offer: string) {
   for (const seed of [14, 16, 18, 19])
-    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,$2))", [
-      p,
-      seed,
-    ]);
+    await db.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,$2))",
+      [p, seed],
+    );
   // Document issuance locks this same row before adding a source revision.
   await db.query(
     "SELECT d.id FROM documents d JOIN supplier_offers o ON o.document_id=d.id WHERE o.project_id=$1 AND o.id=$2 FOR SHARE OF d",

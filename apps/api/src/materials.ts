@@ -82,9 +82,10 @@ export class MaterialsController {
         .digest("hex");
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,14))", [
-        p,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,14))",
+        [p],
+      );
       const retry = (
         await db.query(
           "SELECT material_id id,revision,fingerprint FROM material_revisions WHERE project_id=$1 AND actor=$2 AND operation=$3",

@@ -55,7 +55,8 @@ const review = z.strictObject({
   decision: z.enum(["matched", "returned"]),
   reason: z.string().trim().min(1).max(1500),
 });
-const lock = "SELECT pg_advisory_xact_lock(hashtextextended($1,27))";
+const lock =
+  "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,27))";
 @Controller("v1/projects/:p/supplier-invoices")
 export class SupplierInvoicesController {
   @Get()

@@ -237,9 +237,10 @@ export class CostForecastsController {
         v,
       );
       if (op.existing) return op.existing;
-      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,74))", [
-        p + v.currency,
-      ]);
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2,74))",
+        [p, v.currency],
+      );
       const {
         rows: [latest],
       } = await db.query(
