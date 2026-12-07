@@ -262,3 +262,7 @@ Migration 055 adds immutable field questions, reassignment and answer history. R
 ### Document submittal review
 
 Migration 056 adds immutable submittal identities, dated package revisions, pinned files and independent manager decisions. A full replacement revision is available after a revision request, loss of the pending reviewer, or supersession of accepted evidence. The previous package and its actual decision remain accessible. The design uses existing project roles and document storage.
+
+### Document transmittals
+
+Migration 057 seals each distribution's instructions, addressees and document revisions in one transaction. Two-account web verification, exact file readback and restoration passed. Recall applies to this distribution channel. External delivery and native transmittal entry are open.

@@ -382,3 +382,17 @@ POST to `/:rfi/events` with an operation UUID, expected revision and action. A m
 GET `/v1/projects/:p/submittals` for the project register, revisions, attached document digests and recorded findings. Managers see the project register. Other active members see packages they opened, currently submitted or are appointed to review. POST a reference, title, category, work package, independent reviewing manager, due date, particulars, operation UUID and one to fifty distinct project documents with their issued revisions. All files and the first package revision are committed together.
 
 POST to `/:sub/reviews` with the expected package revision, operation UUID, finding and decision (`accepted`, `revise` or `rejected`). Only the named active project manager may review that revision. Acceptance requires every cited file to remain current. POST a complete replacement file selection, reviewer, due date, particulars, operation UUID and expected revision to `/:sub/revisions`. Resubmission is available after a revision request, if a pending reviewer loses authority, or if an accepted package's evidence becomes superseded. Earlier decisions and exact files remain readable in history. A rejected package is final.
+
+## Project document transmittals
+
+`GET /v1/projects/:p/transmittals` returns the project register for managers. Other active members see transmittals addressed to them, their own receipt history and the aggregate acknowledgment count. Manager options include active members, current project documents and eligible accepted submittals.
+
+| POST route under `/v1/projects/:p/transmittals` | Body in addition to the operation UUID |
+|---|---|
+| Base route | `reference`, `subject`, `instruction`, `purpose` (information, coordination or record), `acknowledgeBy` (calendar date), `recipients` and `source` |
+| `/:id/acknowledgments` | Recipient's receipt `note` |
+| `/:id/recall` | Manager's `reason` |
+
+Choose `{kind:"documents", files:[{document, revision}]}` or `{kind:"submittal", submittal, packageRevision}` as the source. Issue freezes the file revisions and addressees in one transaction. Acknowledgment records an identified recipient's statement. The due date supports tracking. Recall stops subsequent recipient downloads through this transmittal and preserves earlier receipts.
+
+`GET /v1/projects/:p/transmittals/:id/files/:document` serves the pinned private bytes. A recalled transmittal returns HTTP 409 for field recipients. Managers retain access to the archived issue. Independently granted project-document access and previously downloaded copies have their own lifecycle.

@@ -269,6 +269,18 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      transmittalHistory: digests.transmittals
+        ? (
+            await pool.query(`SELECT t.id,t.reference,t.actor,t.submittal_revision_id,t.acknowledge_by::text,
+          (SELECT jsonb_agg(jsonb_build_array(f.document_id,f.document_revision,r.digest) ORDER BY f.document_id)
+           FROM transmittal_files f JOIN document_revisions r ON (r.document_id,r.revision)=(f.document_id,f.document_revision)
+           WHERE f.transmittal_id=t.id) files,
+          (SELECT jsonb_agg(m.member_id ORDER BY m.member_id) FROM transmittal_recipients m WHERE m.transmittal_id=t.id) recipients,
+          (SELECT jsonb_agg(jsonb_build_array(e.action,e.actor,e.note,e.recorded_at) ORDER BY e.recorded_at,e.id)
+           FROM transmittal_events e WHERE e.transmittal_id=t.id) history
+          FROM transmittals t ORDER BY t.id`)
+          ).rows
+        : [],
       submittalHistory: digests.submittals
         ? (
             await pool.query(`SELECT s.id,s.reference,s.package_id,s.status,s.superseded_files,v.revision,
@@ -541,6 +553,7 @@ try {
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
+  assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
   assert.deepEqual(after.submittalHistory, before.submittalHistory);
   assert.deepEqual(after.rfiHistory, before.rfiHistory);
   assert.deepEqual(after.permitHistory, before.permitHistory);
@@ -613,6 +626,9 @@ try {
       safetyObservations: after.digests.safety_observations?.count ?? 0,
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
+      transmittals: after.transmittalHistory.length,
+      distributionFiles: after.digests.transmittal_files?.count ?? 0,
+      distributionEvents: after.digests.transmittal_events?.count ?? 0,
       submittalHistoryRows: after.submittalHistory.length,
       submittedPackages: after.digests.submittals?.count ?? 0,
       rfiHistoryRows: after.rfiHistory.length,

@@ -122,3 +122,7 @@ The Android API 36 holder workflow passed. Pinned permit evidence, online acknow
 RFI intake, assignment, answers and independent closure passed the local API, database, browser and restore gates. The web record preserves both the drawing that prompted the question and the revision cited in the answer.
 
 Local submittal review passed its web, API, database and recovery checks. Each decision applies to the specific submitted package revision. Document transmittals and recipient acknowledgment remain open.
+
+### Document transmittals
+
+Internal project distribution passed local web, API, database and recovery checks. Mobile-native delivery and organization-external distribution remain open. Current web evidence covers receipt and recall for an accepted two-document package.

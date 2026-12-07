@@ -391,3 +391,7 @@ A field member opens a project clarification with a named respondent, due date a
 ### Migration 056 · Revisioned submittal packages
 
 A project team can submit several issued documents as one package for a named independent manager. Each submitted revision preserves the complete file selection, due date and its review finding. The API and Edge verified the superseded-file check, revision request, resubmission and acceptance. The 71-test suite and cold restore passed. Continue with transmittals for controlled distribution and individual acknowledgment. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 057 · Document transmittals
+
+Managers can issue exact document revisions or an accepted package to named members. Edge verified a recipient opening both files and acknowledging them. Recall preserved the acknowledgment and withdrew subsequent recipient access through the transmittal. The restore drill matched 113 tables and 519 evidence objects. Native transmittal screens remain open. Next implement issued meeting minutes and their assigned actions. [Test evidence](docs/TEST_EVIDENCE.md).

@@ -108,3 +108,7 @@ The assigned respondent selects **Submit answer** and can cite an issued documen
 Open **Submittals → Submit a package**. Enter a project reference, package title and category. Select the work package, reviewing manager and review due date. Describe what needs review and select each issued document. The app stores the revision of each selected file.
 
 The named reviewer opens the package and chooses **Accept package**, **Request revision** or **Reject package**, then records a finding. If a newer drawing has been issued since submission, request a revision before accepting the package. On resubmission, select the full set of documents for the replacement package, including any unchanged sheets. Open an earlier package revision to inspect its original files, reviewer and finding.
+
+## Distribute issued documents
+
+In **Transmittals**, a project manager selects current document revisions or an accepted submittal package, chooses the recipients, and sets the acknowledgment deadline. Recipients open the issued files and record their receipt. The register shows who acknowledged and when. A manager can recall the issue with a reason. Earlier receipts and issued revisions remain in the archive.

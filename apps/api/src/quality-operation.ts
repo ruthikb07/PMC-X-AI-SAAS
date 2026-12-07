@@ -24,7 +24,9 @@ export async function qualityOperation(
     | "information_request_events"
     | "submittals"
     | "submittal_revisions"
-    | "submittal_reviews",
+    | "submittal_reviews"
+    | "transmittals"
+    | "transmittal_events",
   p: string,
   user: string,
   key: string,

@@ -561,3 +561,11 @@ After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 
 
 `node --env-file=.env scripts/recovery-drill.mjs` matched 109 tables and 498 evidence objects in a separately started restore. Four file associations retained the correct original document and digest across both package revisions, with the reviewer identity and finding for each.
 After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 against the local emulators.
+
+### Document transmittals
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 72/72 in 65.5 seconds. Migration 057 ran in the fresh database and on the local application database. Tests covered project-scoped addressees, direct file selection, complete accepted packages, atomic rollback, frozen files, duplicate requests, revocation, recipient-specific visibility, recall and manager archive access. Root and web TypeScript checks and the optimized Next.js webpack build passed.
+
+`node tests/web.mjs` passed on Edge. Two signed-in accounts issued package SUB-PIER R2, opened both original files and recorded a named receipt. Recall and its reason survived reload. The recipient's saved transmittal file URL returned 409, and the manager's copy matched the issued bytes. The history fit a 390-pixel viewport and the receipt form opened from the keyboard. [Recalled transmittal](design/web-transmittal.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 113 tables and 519 evidence objects, including the issued transmittal, its recipient, both pinned files and the receipt and recall events. After the restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2 using local Functions and private Storage.

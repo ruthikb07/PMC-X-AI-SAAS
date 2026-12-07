@@ -23,6 +23,7 @@ import CorrectiveActions from "./corrective-actions";
 import SnagLists from "./snag-lists";
 import SafetyObservations from "./safety-observations";
 import Submittals from "./submittals";
+import Transmittals from "./transmittals";
 import InformationRequests from "./information-requests";
 import WorkPermits from "./work-permits";
 import Incidents from "./incidents";
@@ -174,6 +175,7 @@ const tabs = [
   "Work permits",
   "RFIs",
   "Submittals",
+  "Transmittals",
   "Field defects",
   "Productivity",
   "Equipment",
@@ -712,6 +714,9 @@ export default function Home() {
               project={project}
               request={request}
             />
+          )}
+          {data && tab === "Transmittals" && (
+            <Transmittals key={project} project={project} request={request} />
           )}
           {data && tab === "Submittals" && (
             <Submittals key={project} project={project} request={request} />

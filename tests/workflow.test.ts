@@ -1,3 +1,4 @@
+import { checkTransmittals } from "./transmittals.ts";
 import { checkSubmittals } from "./submittals.ts";
 import { checkInformationRequests } from "./information-requests.ts";
 import { workPermitAcceptance } from "./work-permits.ts";
@@ -61,7 +62,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "56",
+          "57",
         );
       },
     );
@@ -3141,6 +3142,10 @@ test(
         await call(url, b.token, undefined, 404);
         assert.equal((await read(b.token, original.id)).status, 404);
       },
+    );
+    await t.test(
+      "transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall",
+      () => checkTransmittals(call, db, env.WEB_ORIGIN, company, a, b, c),
     );
     await t.test(
       "submittals freeze multi-document packages and require independent review of the current revision",

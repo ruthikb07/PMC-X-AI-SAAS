@@ -1,13 +1,13 @@
 {
   "currentPhase": "9 · Documents and workflows",
-  "currentTask": "Implement a project transmittal that freezes recipient identities and exact document revisions from selected issued files or an accepted submittal package. Verify scoped readback, explicit acknowledgment, recall and immutable distribution history.",
-  "lastSuccessfulBuild": "Optimized Next build and root/web TypeScript passed for multi-document submittals. Android and iOS Hermes bundles passed at the work permit milestone.",
-  "lastSuccessfulTestExecution": "71/71 database, API, outbox and scheduling tests. Full two-account Edge suite passed with package resubmission and independent review. Cold restore matched 109 tables and 498 evidence objects.",
+  "currentTask": "Implement project meeting minutes with named attendees, decisions, assigned actions and due dates. Preserve issued minutes and verify action follow-up, authorization, historical readback and restore.",
+  "lastSuccessfulBuild": "Root and web TypeScript checks and the optimized Next.js build passed for document transmittals. Both native Hermes bundles passed at the work permit milestone.",
+  "lastSuccessfulTestExecution": "72/72 regression tests, full Edge workflow and cold restore of 113 tables and 519 evidence objects passed. Both Firebase integration tests passed after restart.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001 through 056 applied locally and twice in a fresh test database. Cold restore retained both submittal revisions, their named reviews and four document revision links.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes.",
+  "migrationStatus": "001 through 057 applied locally. Fresh database migration and reapplication passed. Cold restore retained the named recipient, both pinned files, receipt and recall.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup.",
   "ios": "iOS Hermes export passed with native work permit readback and holder decisions. Native iPhone and iPad acceptance requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -95,7 +95,8 @@
       "K09",
       "K10",
       "L05",
-      "L06"
+      "L06",
+      "L07"
     ],
     "In progress": [
       "A02",
@@ -241,7 +242,9 @@
     "K09": "docs/TEST_EVIDENCE.md",
     "K10": "docs/TEST_EVIDENCE.md",
     "L05": "docs/TEST_EVIDENCE.md",
-    "L06": "docs/TEST_EVIDENCE.md"
+    "L06": "docs/TEST_EVIDENCE.md",
+    "L07": "docs/TEST_EVIDENCE.md",
+    "L11": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -566,8 +569,13 @@
     },
     {
       "id": "document-transmittals",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement a project transmittal that freezes recipient identities and exact document revisions from selected issued files or an accepted submittal package. Verify scoped readback, explicit acknowledgment, recall and immutable distribution history."
+    },
+    {
+      "id": "meeting-minutes",
+      "status": "actionable",
+      "action": "Implement project meeting minutes with named attendees, decisions, assigned actions and due dates. Preserve issued minutes and verify action follow-up, authorization, historical readback and restore."
     }
   ],
   "completedRequirements": [
@@ -646,6 +654,7 @@
     "L03",
     "L05",
     "L06",
+    "L07",
     "N03",
     "Q01",
     "Q02",
@@ -709,7 +718,6 @@
     "J09",
     "L01",
     "L04",
-    "L07",
     "L08",
     "L09",
     "L10",
@@ -783,7 +791,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "2e6b9b9f8b6be645cb9bb11bb01d46ef26228ae0"
+    "parentAtRender": "eac6542639d74e9a0f85bee02b7ac50c8be1aede"
   },
-  "nextExecutableAction": "Implement a project transmittal that freezes recipient identities and exact document revisions from selected issued files or an accepted submittal package. Verify scoped readback, explicit acknowledgment, recall and immutable distribution history."
+  "nextExecutableAction": "Implement project meeting minutes with named attendees, decisions, assigned actions and due dates. Preserve issued minutes and verify action follow-up, authorization, historical readback and restore."
 }
