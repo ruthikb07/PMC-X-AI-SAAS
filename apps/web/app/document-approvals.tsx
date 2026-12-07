@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import { readImage } from "./read-image";
+import DocumentPolicy, { type Manager, type Policy } from "./document-policy";
 type Candidate = {
   id: string;
   name: string;
@@ -16,9 +17,20 @@ type Candidate = {
   reason: string | null;
   revision: number | null;
   document_id: string | null;
+  policy_revision: number | null;
+  steps: {
+    name: string;
+    outcome: string | null;
+    reason: string | null;
+    at: string | null;
+  }[];
 };
 type Register = {
   reviewers: { id: string; name: string }[];
+  managers: Manager[];
+  policies: Policy[];
+  viewer: string;
+  owner: boolean;
   candidates: Candidate[];
   issued: { name: string; audience: string; revision: number }[];
 };
@@ -37,9 +49,15 @@ export default function DocumentApprovals({
   request: Request;
 }) {
   const base = "/v1/projects/" + project + "/document-approvals";
+  const [audience, setAudience] = useState("project");
   const [data, setData] = useState<Register | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const policy = data?.policies.find((p) => p.audience === audience);
+  const fixed = Boolean(policy?.reviewers.length);
+  const unavailable =
+    fixed &&
+    policy?.reviewers.some((id) => !data?.reviewers.some((r) => r.id === id));
   useEffect(() => {
     let current = true;
     request<Register>(base)
@@ -77,7 +95,7 @@ export default function DocumentApprovals({
           operation: crypto.randomUUID(),
           name,
           audience,
-          reviewer: f.get("reviewer"),
+          ...(fixed ? { chain: policy?.id } : { reviewer: f.get("reviewer") }),
           note: f.get("note"),
           expectedAttempt:
             data.candidates.find(
@@ -112,6 +130,23 @@ export default function DocumentApprovals({
         !error && <p role="status">Loading submissions…</p>
       ) : (
         <>
+          <DocumentPolicy
+            policies={data.policies}
+            managers={data.managers}
+            owner={data.owner}
+            save={async (body) => {
+              try {
+                await request(base + "/policies", body);
+              } finally {
+                try {
+                  setData(await request<Register>(base));
+                } catch (e) {
+                  setData(null);
+                  setError((e as Error).message);
+                }
+              }
+            }}
+          />
           <h3>Submit for independent review</h3>
           <p>
             Submitting a document places this name and audience under review for
@@ -130,29 +165,52 @@ export default function DocumentApprovals({
               </label>
               <label>
                 Audience
-                <select aria-label="Audience" name="audience">
+                <select
+                  aria-label="Audience"
+                  name="audience"
+                  value={audience}
+                  onChange={(e) => setAudience(e.target.value)}
+                >
                   <option value="project">Project team</option>
                   <option value="procurement">Procurement managers</option>
                 </select>
               </label>
-              <label>
-                Independent reviewer
-                <select
-                  aria-label="Independent reviewer"
-                  name="reviewer"
-                  required
-                  defaultValue=""
-                >
-                  <option value="" disabled>
-                    Select a manager
-                  </option>
-                  {data.reviewers.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
+              {fixed ? (
+                <div>
+                  <strong>Policy revision {policy?.revision}</strong>
+                  <ol>
+                    {policy?.names.map((n, i) => (
+                      <li key={i}>{n}</li>
+                    ))}
+                  </ol>
+                  {unavailable && (
+                    <p role="status">
+                      {policy?.reviewers.includes(data.viewer)
+                        ? "A manager outside this review chain must submit the file."
+                        : "A reviewer has lost project access. The owner must revise the policy before submission."}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <label>
+                  Independent reviewer
+                  <select
+                    aria-label="Independent reviewer"
+                    name="reviewer"
+                    required
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Select a manager
                     </option>
-                  ))}
-                </select>
-              </label>
+                    {data.reviewers.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Submission note
                 <textarea name="note" maxLength={2000} required />
@@ -166,7 +224,7 @@ export default function DocumentApprovals({
                   required
                 />
               </label>
-              <button disabled={busy}>Submit for review</button>
+              <button disabled={busy || unavailable}>Submit for review</button>
             </form>
           )}
           <h3>Submission history</h3>
@@ -191,6 +249,24 @@ export default function DocumentApprovals({
                 Submitted by {c.author} for {c.reviewer}
               </p>
               <p>{c.note}</p>
+              {c.policy_revision !== null && (
+                <>
+                  <p>Submitted under policy revision {c.policy_revision}</p>
+                  <ol aria-label="Review steps">
+                    {c.steps.map((s, i) => (
+                      <li key={i}>
+                        <strong>{s.name}</strong> ·{" "}
+                        {s.outcome === "approve"
+                          ? "Approved"
+                          : s.outcome
+                            ? statusLabel[s.outcome]
+                            : "No decision"}
+                        {s.reason && <p>{s.reason}</p>}
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
               <a href={base + "/" + c.id + "/file"} download>
                 Download submitted file
               </a>
@@ -225,7 +301,11 @@ export default function DocumentApprovals({
                       </option>
                       <option value="revise">Request changes</option>
                       <option value="reject">Reject</option>
-                      <option value="approve">Approve and issue</option>
+                      <option value="approve">
+                        {c.steps.filter((s) => !s.outcome).length > 1
+                          ? "Approve this step"
+                          : "Approve and issue"}
+                      </option>
                     </select>
                   </label>
                   <label>

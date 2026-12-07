@@ -1,0 +1,13 @@
+# Ordered document approval policies
+
+## Decision
+
+Construction OS stores immutable, project-scoped document review policy revisions. The organization owner selects an ordered list of active project managers for each document audience. A candidate stores the selected policy revision. Reviewers can only act at the next step, and the last approval publishes the candidate atomically.
+
+## Rationale
+
+Pinned policy revisions preserve the meaning of an in-flight submission when an owner changes future responsibilities. Database locks serialize policy changes, candidate submissions, reviewer decisions and direct document issue. The existing one-reviewer route remains available when an audience has no configured policy.
+
+## Limits
+
+This slice covers document publication. General-purpose conditional workflow rules, escalation timers, notification delivery and mobile review remain separate requirements.

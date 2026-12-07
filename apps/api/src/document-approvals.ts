@@ -29,13 +29,26 @@ const fields = {
   ...documentFields,
   expectedAttempt: z.number().int().nonnegative(),
   operation: id,
-  reviewer: z.string().min(1).max(200),
+  reviewer: z.string().min(1).max(200).optional(),
+  chain: id.optional(),
   note,
 };
-const submit = z.union([
-  z.strictObject({ ...fields, image: encodedDocument }),
-  z.strictObject({ ...fields, pdf: encodedDocument }),
-]);
+const submit = z
+  .union([
+    z.strictObject({ ...fields, image: encodedDocument }),
+    z.strictObject({ ...fields, pdf: encodedDocument }),
+  ])
+  .refine(
+    (v) => Boolean(v.reviewer) !== Boolean(v.chain),
+    "Choose the project policy or an independent reviewer.",
+  );
+const policy = z.strictObject({
+  audience: z.enum(["project", "procurement"]),
+  expectedRevision: z.number().int().nonnegative(),
+  reviewers: z.array(z.string().min(1).max(200)).max(12),
+  operation: id,
+  reason: note,
+});
 const review = z.strictObject({
   operation: id,
   outcome: z.enum(["approve", "revise", "reject"]),
@@ -49,21 +62,24 @@ export class DocumentApprovalsController {
   async register(@Req() req: IncomingMessage, @Param("p") p: string) {
     const u = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id, true);
+      const access = await projectAccess(db, p, u.id, true);
       const reviewers = (
         await db.query(
           `SELECT m.user_id AS id,u.name FROM members m JOIN "user" u ON u.id=m.user_id
-    WHERE m.project_id=$1 AND m.role='manager' AND m.revoked_at IS NULL AND m.user_id<>$2 ORDER BY u.name,m.user_id`,
-          [p, u.id],
+    WHERE m.project_id=$1 AND m.role='manager' AND m.revoked_at IS NULL ORDER BY u.name,m.user_id`,
+          [p],
         )
       ).rows;
       const candidates = (
         await db.query(
           `SELECT c.id,c.name,c.audience,c.attempt,c.base_revision,c.note,c.digest,c.media_type,c.page_count,c.submitted_at,
-     writer.name AS author,checker.name AS reviewer,v.reason,v.reviewed_at,r.document_id,r.revision,
-     COALESCE(v.outcome,CASE WHEN EXISTS(SELECT 1 FROM document_candidates n WHERE n.project_id=c.project_id AND n.name=c.name AND n.audience=c.audience AND n.attempt>c.attempt) THEN 'superseded' ELSE 'pending' END) AS status,
-     c.reviewer=$2 AS assigned FROM document_candidates c JOIN "user" writer ON writer.id=c.actor JOIN "user" checker ON checker.id=c.reviewer
-     LEFT JOIN document_candidate_reviews v ON v.candidate_id=c.id LEFT JOIN document_revisions r ON r.approval_candidate_id=c.id
+     writer.name AS author,checker.name AS reviewer,v.reason,v.reviewed_at,v.policy_revision,r.document_id,r.revision,
+     COALESCE(v.final_outcome,CASE WHEN EXISTS(SELECT 1 FROM document_candidates n WHERE n.project_id=c.project_id AND n.name=c.name AND n.audience=c.audience AND n.attempt>c.attempt) THEN 'superseded' ELSE 'pending' END) AS status,
+     COALESCE(v.next_reviewer=$2,false) AS assigned,
+     (SELECT json_agg(json_build_object('name',u.name,'outcome',s.outcome,'reason',s.reason,'at',s.reviewed_at) ORDER BY x.pos)
+       FROM unnest(v.reviewers) WITH ORDINALITY x(person,pos) JOIN "user" u ON u.id=x.person LEFT JOIN document_candidate_reviews s ON s.candidate_id=c.id AND s.step=x.pos) AS steps
+     FROM document_candidates c JOIN "user" writer ON writer.id=c.actor JOIN "user" checker ON checker.id=c.reviewer
+     JOIN document_review_progress v ON v.id=c.id LEFT JOIN document_revisions r ON r.approval_candidate_id=c.id
      WHERE c.project_id=$1 ORDER BY c.submitted_at DESC,c.id`,
           [p, u.id],
         )
@@ -74,7 +90,73 @@ export class DocumentApprovalsController {
           [p],
         )
       ).rows;
-      return { reviewers, candidates, issued };
+      const policies = (
+        await db.query(
+          `SELECT p.id,p.audience,p.revision,p.reviewers,p.reason,p.recorded_at,owner.name AS author,
+         ARRAY(SELECT u.name FROM unnest(p.reviewers) WITH ORDINALITY step(person,pos) JOIN "user" u ON u.id=step.person ORDER BY step.pos) AS names
+         FROM document_review_chains p JOIN "user" owner ON owner.id=p.actor WHERE p.project_id=$1 ORDER BY p.audience,p.revision DESC`,
+          [p],
+        )
+      ).rows;
+      return {
+        reviewers: reviewers.filter((r) => r.id !== u.id),
+        managers: reviewers,
+        owner: access.owner_id === u.id,
+        viewer: u.id,
+        policies,
+        candidates,
+        issued,
+      };
+    });
+  }
+  @Post("policies")
+  async configure(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() body: unknown,
+  ) {
+    const u = await identity(req),
+      v = policy.parse(body);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const access = await projectAccess(db, p, u.id, true);
+      if (access.owner_id !== u.id)
+        throw new ForbiddenException("Organization owner access required.");
+      const retry = await qualityOperation(
+        db,
+        "document_review_chains",
+        p,
+        u.id,
+        v.operation,
+        v,
+      );
+      if (retry.existing) return retry.existing;
+      const row = (
+        await db.query(
+          `INSERT INTO document_review_chains(project_id,audience,revision,reviewers,reason,actor,operation,fingerprint)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+          [
+            p,
+            v.audience,
+            v.expectedRevision + 1,
+            v.reviewers,
+            v.reason,
+            u.id,
+            v.operation,
+            retry.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        access.company_id,
+        p,
+        u.id,
+        "document.approval-policy",
+        row.id,
+        v.expectedRevision + 1,
+      );
+      return row;
     });
   }
   @Post()
@@ -101,12 +183,12 @@ export class DocumentApprovalsController {
         throw new ForbiddenException(
           "Select a different project manager to review this file.",
         );
-      await projectAccess(db, p, v.reviewer, true);
+      if (v.reviewer) await projectAccess(db, p, v.reviewer, true);
       const file = await storeDocument(p, v);
       const row = (
         await db.query(
-          `INSERT INTO document_candidates(project_id,name,audience,attempt,base_revision,actor,reviewer,note,object_key,digest,media_type,page_count,operation,fingerprint)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
+          `INSERT INTO document_candidates(project_id,name,audience,attempt,base_revision,actor,reviewer,note,object_key,digest,media_type,page_count,operation,fingerprint,chain_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
           [
             p,
             v.name,
@@ -122,6 +204,7 @@ export class DocumentApprovalsController {
             file.pages,
             v.operation,
             retry.fingerprint,
+            v.chain ?? null,
           ],
         )
       ).rows[0];
@@ -190,10 +273,6 @@ export class DocumentApprovalsController {
         )
       ).rows[0];
       if (!item) throw new NotFoundException();
-      if (item.reviewer !== u.id)
-        throw new ForbiddenException(
-          "The assigned independent reviewer must decide.",
-        );
       const result = (
         await db.query(
           `INSERT INTO document_candidate_reviews(project_id,candidate_id,actor,outcome,reason,operation,fingerprint)
@@ -224,16 +303,17 @@ export class DocumentApprovalsController {
             [candidate],
           )
         ).rows[0];
-        await audit(
-          db,
-          access.company_id,
-          p,
-          u.id,
-          "document.issued",
-          published.document_id,
-          published.revision,
-          { candidate },
-        );
+        if (published)
+          await audit(
+            db,
+            access.company_id,
+            p,
+            u.id,
+            "document.issued",
+            published.document_id,
+            published.revision,
+            { candidate },
+          );
       }
       return result;
     });

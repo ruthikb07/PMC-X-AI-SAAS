@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { imageFixture } from "./image.mjs";
 type Account = { id: string; token: string; email: string };
 type Call = (
   path: string,
@@ -8,6 +9,183 @@ type Call = (
   body?: unknown,
   status?: number,
 ) => Promise<any>;
+export async function checkDocumentChains(
+  call: Call,
+  company: string,
+  owner: Account,
+  first: Account,
+  last: Account,
+) {
+  const project = (
+    await call("/v1/companies/" + company + "/projects", owner.token, {
+      name: "Ordered issue",
+    })
+  ).id;
+  const base = "/v1/projects/" + project,
+    url = base + "/document-approvals",
+    policies = url + "/policies",
+    docs = base + "/documents";
+  for (const person of [first, last]) {
+    const invitation = await call(base + "/invitations", owner.token, {
+      email: person.email,
+      role: "manager",
+    });
+    await call("/v1/join", person.token, { code: invitation.code });
+  }
+  const makePolicy = (expectedRevision: number, reviewers: string[]) => ({
+    operation: randomUUID(),
+    audience: "project",
+    reason: "Set drawing review responsibilities",
+    expectedRevision,
+    reviewers,
+  });
+  const image = imageFixture("png", 88),
+    submission = {
+      name: "Footing detail",
+      expectedRevision: 0,
+      expectedAttempt: 0,
+      note: "Check construction detail",
+      image,
+    };
+  const legacy = await call(url, owner.token, {
+    ...submission,
+    name: "Existing issue",
+    reviewer: first.id,
+    operation: randomUUID(),
+  });
+  const policy = makePolicy(0, [first.id, last.id]);
+  await call(policies, first.token, policy, 403);
+  await call(policies, owner.token, makePolicy(0, [first.id, first.id]), 400);
+  const rev1 = await call(policies, owner.token, policy);
+  assert.deepEqual(await call(policies, owner.token, policy), rev1);
+  await call(policies, owner.token, makePolicy(0, [last.id]), 409);
+  await call(
+    docs,
+    owner.token,
+    { name: "Direct attempt", expectedRevision: 0, image },
+    409,
+  );
+  await call(docs, owner.token, {
+    name: "Private procurement",
+    expectedRevision: 0,
+    audience: "procurement",
+    image,
+  });
+  await call(
+    url,
+    owner.token,
+    { ...submission, reviewer: first.id, operation: randomUUID() },
+    409,
+  );
+  await call(
+    url,
+    first.token,
+    { ...submission, chain: rev1.id, operation: randomUUID() },
+    403,
+  );
+  const doc = await call(url, owner.token, {
+    ...submission,
+    chain: rev1.id,
+    operation: randomUUID(),
+  });
+  const decide = (
+    id: string,
+    user: Account,
+    outcome = "approve",
+    code = randomUUID(),
+    expected = 201,
+  ) =>
+    call(
+      url + "/" + id + "/review",
+      user.token,
+      { operation: code, outcome, reason: "Reviewed pinned sheet" },
+      expected,
+    );
+  await decide(legacy.id, first);
+  await decide(doc.id, last, "approve", randomUUID(), 403);
+  const rev2 = await call(
+    policies,
+    owner.token,
+    makePolicy(1, [last.id, first.id]),
+  );
+  const code = randomUUID(),
+    one = await decide(doc.id, first, "approve", code);
+  assert.deepEqual(await decide(doc.id, first, "approve", code), one);
+  const history = async (id: string) =>
+    (await call(url, owner.token)).candidates.find((c: any) => c.id === id);
+  const mid = await history(doc.id);
+  assert.equal(mid.policy_revision, 1);
+  assert.equal(mid.status, "pending");
+  assert.equal(mid.document_id, null);
+  assert.deepEqual(
+    mid.steps.map((s: any) => s.outcome),
+    ["approve", null],
+  );
+  await call(
+    url,
+    owner.token,
+    {
+      ...submission,
+      expectedAttempt: 1,
+      chain: rev2.id,
+      operation: randomUUID(),
+    },
+    409,
+  );
+  await decide(doc.id, last);
+  assert.equal((await history(doc.id)).revision, 1);
+  const revise = {
+    ...submission,
+    expectedAttempt: 1,
+    expectedRevision: 1,
+    operation: randomUUID(),
+  };
+  await call(url, owner.token, { ...revise, chain: rev1.id }, 409);
+  const second = await call(url, owner.token, { ...revise, chain: rev2.id });
+  await decide(second.id, last, "revise");
+  await decide(second.id, first, "approve", randomUUID(), 409);
+  assert.equal((await history(second.id)).document_id, null);
+  const third = await call(url, owner.token, {
+    ...revise,
+    chain: rev2.id,
+    expectedAttempt: 2,
+    operation: randomUUID(),
+  });
+  await decide(third.id, last);
+  await call(base + "/members/" + first.id + "/revoke", owner.token, {});
+  await decide(third.id, first, "approve", randomUUID(), 404);
+  const rev3 = await call(policies, owner.token, makePolicy(2, [last.id]));
+  const replacement = await call(url, owner.token, {
+    ...revise,
+    chain: rev3.id,
+    expectedAttempt: 3,
+    operation: randomUUID(),
+  });
+  await decide(replacement.id, last);
+  assert.equal((await history(third.id)).status, "superseded");
+  assert.equal((await history(replacement.id)).revision, 2);
+  await call(policies, owner.token, makePolicy(3, []));
+  await call(docs, owner.token, {
+    name: "Uncontrolled series",
+    expectedRevision: 0,
+    image,
+  });
+  await call(
+    docs,
+    owner.token,
+    { name: submission.name, expectedRevision: 2, image },
+    409,
+  );
+  const backup = await call(base + "/export", owner.token);
+  assert.equal(backup.document_review_chains.length, 4);
+  assert.deepEqual(
+    backup.document_candidate_reviews
+      .filter((r: any) => r.candidate_id === doc.id)
+      .sort((a: any, b: any) => a.step - b.step)
+      .map((r: any) => r.actor),
+    [first.id, last.id],
+  );
+}
 export async function checkDocumentApprovals(
   call: Call,
   origin: string,

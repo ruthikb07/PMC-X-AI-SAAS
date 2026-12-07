@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright-core";
+
+const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
+assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
+const browser = await chromium.launch({ channel: "msedge", headless: true });
+const btn = (scope, name) => scope.getByRole("button", { name, exact: true });
+async function post(context, path, data) {
+  const response = await context.request.post(origin + path, {
+    headers: { Origin: origin },
+    data,
+  });
+  assert.ok(response.ok(), path + " returned " + response.status());
+  return response.json();
+}
+async function account(name) {
+  const context = await browser.newContext({
+      viewport: { width: 1200, height: 920 },
+    }),
+    email = randomBytes(12).toString("hex") + "@example.test";
+  await post(context, "/api/auth/sign-up/email", {
+    name,
+    email,
+    password: randomBytes(24).toString("hex"),
+  });
+  return { context, email, page: await context.newPage() };
+}
+async function register(page) {
+  await page.goto(origin);
+  await btn(page, "Document approvals").click();
+}
+try {
+  const owner = await account("Office manager"),
+    first = await account("Technical reviewer"),
+    last = await account("Issue controller");
+  const company = await post(owner.context, "/v1/companies", {
+    name: "Document policy QA",
+  });
+  const project = await post(
+    owner.context,
+    "/v1/companies/" + company.id + "/projects",
+    { name: "Facade works" },
+  );
+  const base = "/v1/projects/" + project.id;
+  for (const user of [first, last]) {
+    const invite = await post(owner.context, base + "/invitations", {
+      email: user.email,
+      role: "manager",
+    });
+    await post(user.context, "/v1/join", { code: invite.code });
+  }
+  const page = owner.page;
+  await register(page);
+  await page.getByText("Review policy", { exact: true }).click();
+  for (const [i, label] of [
+    "Technical reviewer",
+    "Issue controller",
+  ].entries()) {
+    await btn(page, "Add review step").click();
+    await page
+      .getByLabel("Reviewer for step " + (i + 1), { exact: true })
+      .selectOption({ label });
+  }
+  await page
+    .getByLabel("Policy change reason")
+    .fill("Technical check before issue control");
+  await btn(page, "Save policy revision").click();
+  await page
+    .getByText("Technical reviewer → Issue controller", { exact: false })
+    .first()
+    .waitFor();
+  const name = "Curtain wall connection",
+    fixture = "tests/fixtures/coordination-sheets.pdf";
+  const card = (p) =>
+    p.getByRole("article", { name: name + " submission 1", exact: true });
+  await page.getByLabel("Document name", { exact: true }).fill(name);
+  await page
+    .getByLabel("Submission note")
+    .fill("Check the connection before issuing.");
+  await page.getByLabel("Candidate file").setInputFiles(fixture);
+  await btn(page, "Submit for review").click();
+  await card(page).getByText("Awaiting review", { exact: true }).waitFor();
+  await btn(page, "Remove last step").click();
+  await page
+    .getByLabel("Reviewer for step 1")
+    .selectOption({ label: "Issue controller" });
+  await page
+    .getByLabel("Policy change reason")
+    .fill("New submissions go to issue control");
+  await btn(page, "Save policy revision").click();
+  await page.getByText("Policy revision 2", { exact: true }).first().waitFor();
+  await register(last.page);
+  await card(last.page).waitFor();
+  assert.equal(await btn(card(last.page), "Record decision").count(), 0);
+  for (const [i, user] of [first, last].entries()) {
+    await register(user.page);
+    const entry = card(user.page);
+    await entry.getByLabel("Decision", { exact: true }).selectOption("approve");
+    await entry
+      .getByLabel("Decision reason")
+      .fill(i ? "Issue release confirmed" : "Connection detail checked");
+    await btn(entry, "Record decision").click();
+    await entry
+      .getByText(i ? "Issued" : "Review decision · Connection detail checked", {
+        exact: true,
+      })
+      .waitFor();
+    if (!i)
+      assert.equal(
+        await entry
+          .getByRole("link", { name: /Download issued revision/ })
+          .count(),
+        0,
+      );
+  }
+  await register(page);
+  const entry = card(page);
+  await entry.getByText("Submitted under policy revision 1").waitFor();
+  const steps = entry
+    .getByRole("list", { name: "Review steps" })
+    .getByRole("listitem");
+  assert.match(await steps.nth(0).innerText(), /Technical reviewer.*Approved/s);
+  assert.match(await steps.nth(1).innerText(), /Issue controller.*Approved/s);
+  const href = await entry
+    .getByRole("link", { name: "Download issued revision 1" })
+    .getAttribute("href");
+  const response = await owner.context.request.get(new URL(href, origin).href);
+  assert.deepEqual(await response.body(), await readFile(fixture));
+  await entry.screenshot({ path: "docs/design/web-document-chain.png" });
+  console.log(
+    "PASS: three manager sessions, owner policy revision, ordered decisions, pinned route and exact issued PDF.",
+  );
+} finally {
+  await browser.close();
+}

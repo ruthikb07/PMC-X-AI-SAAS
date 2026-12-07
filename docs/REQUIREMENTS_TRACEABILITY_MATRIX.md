@@ -137,14 +137,14 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | L10 | Documents | PDF viewing | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L11 | Documents | Controlled distribution | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L12 | Documents | Superseded document protection | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| M01 | Workflow engine | Custom approval chains | 9 | Not started | Pending implementation |
+| M01 | Workflow engine | Custom approval chains | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M02 | Workflow engine | Role-based approvals | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | M03 | Workflow engine | Financial limits | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | M04 | Workflow engine | Conditional transitions | 9 | Not started | Pending implementation |
 | M05 | Workflow engine | Escalations | 9 | Not started | Pending implementation |
 | M06 | Workflow engine | Mandatory evidence | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | M07 | Workflow engine | Notifications | 9 | Not started | Pending implementation |
-| M08 | Workflow engine | Visual workflow configuration | 9 | Not started | Pending implementation |
+| M08 | Workflow engine | Visual workflow configuration | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N01 | Handover | Completion checks | 12 | Not started | Pending implementation |
 | N02 | Handover | Final inspections | 12 | Not started | Pending implementation |
 | N03 | Handover | Snag rectification | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

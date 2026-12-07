@@ -122,6 +122,7 @@ export class TransferController {
         "reviews",
         "replacements",
         "documents",
+        "document_review_chains",
         "boq_versions",
         "boq_approvals",
         "measurements",
@@ -269,13 +270,13 @@ export class TransferController {
       ).rows;
       out.document_candidates = (
         await db.query(
-          "SELECT id,name,audience,attempt,base_revision,actor,reviewer,note,digest,media_type,page_count,submitted_at FROM document_candidates WHERE project_id=$1 ORDER BY name,audience,attempt",
+          "SELECT id,name,audience,attempt,base_revision,actor,reviewer,note,digest,media_type,page_count,submitted_at,chain_id FROM document_candidates WHERE project_id=$1 ORDER BY name,audience,attempt",
           [p],
         )
       ).rows;
       out.document_candidate_reviews = (
         await db.query(
-          "SELECT id,candidate_id,actor,outcome,reason,reviewed_at FROM document_candidate_reviews WHERE project_id=$1 ORDER BY reviewed_at,id",
+          "SELECT id,candidate_id,step,actor,outcome,reason,reviewed_at FROM document_candidate_reviews WHERE project_id=$1 ORDER BY reviewed_at,id",
           [p],
         )
       ).rows;

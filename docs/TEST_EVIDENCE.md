@@ -605,3 +605,11 @@ Root and web TypeScript checks and an optimized Next.js webpack build passed. Th
 In the optimized Edge build, a manager submitted a PDF and a different manager downloaded it, requested changes and approved the corrected submission. Reload preserved both decisions and the published PDF matched the corrected original. The first browser run could not identify the decision selector by its exact accessible name. Explicit control labels resolved it. [Approval record](design/web-document-approval.png).
 
 The full Edge regression passed. The separate cold restore matched 119 table digests and 701 evidence objects, including references from three document submissions and two review decisions.
+
+### Ordered document approval chains
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 77/77 in 83.2 seconds. Migration 061 applied twice on a fresh PostgreSQL database and once on the local application. Tests verified owner-only configuration, stale revisions, duplicate reviewers, procurement separation, direct issue denial, ordered steps, idempotent retries, intermediate decisions, returned submissions and recovery from reviewer revocation. A previously submitted single-reviewer candidate completed after the policy changed.
+
+`node tests/document-chain-browser.mjs` passed on the optimized Next.js build against local Firebase. Three independent Edge sessions verified the owner’s policy change, a drawing pinned to the first policy and no issue after the first step. The final reviewer issued the file. Downloaded bytes matched the original after reload. Root and web TypeScript checks passed. [Ordered decisions](design/web-document-chain.png).
+
+The cold recovery drill matched 120 table digests and 704 evidence objects from an independently booted copy, including four document candidates, four decisions and 17 issued PDF revisions.

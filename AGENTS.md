@@ -411,3 +411,7 @@ Web and Android now navigate the same authenticated PDF page previews. A manager
 ### Migration 060 · Document approval before issue
 
 Office managers can enroll a document series in independent review. Pending and rejected submissions stay private to project managers. The named reviewer’s approval publishes the submitted bytes exactly once. The local API regression verified single issue under concurrent review, access revocation and preservation of returned submissions. See [current test evidence](docs/TEST_EVIDENCE.md) and [the execution queue](docs/NEXT_ACTION.md).
+
+### Migration 061 · Ordered document review
+
+Owners can set a review order for project or procurement documents. Submitted files retain their assigned policy revision when an owner changes the order. Three managers verified the office workflow in Edge, including final-file readback. [Evidence](docs/TEST_EVIDENCE.md) and [policy decision](docs/decisions/005-ordered-document-approval.md).

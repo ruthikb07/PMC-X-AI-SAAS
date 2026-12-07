@@ -142,3 +142,7 @@ Local Edge and Android acceptance passed for private multi-page PDF revision vie
 ### Pre-issue document review
 
 Local API and office web evidence covers a single independent review step. Series enroll by exact name and audience on a manager’s first submission for review. Multi-step policies, dedicated mobile review and release-environment acceptance remain open.
+
+### Ordered document review
+
+Owner-configured document chains passed local database and three-account office web acceptance. Release gates still include native iOS verification, production infrastructure and broader workflow coverage.

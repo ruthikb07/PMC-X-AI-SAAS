@@ -282,3 +282,7 @@ Migration 059 introduced PDF page counts on document revisions. The original and
 ### Document approval before issue
 
 Migration 060 records each private submission separately from issued revisions. A manager selects a different active manager, who can return, reject or approve that file. A database trigger publishes the reviewed bytes atomically with an approval, using the same document identity consumed by drawings, transmittals and field readers. Existing issued series keep their direct-issue procedure until enrolled by a manager. Once enrolled, later revisions require approval for that name and audience. No new dependencies.
+
+### Ordered review policies
+
+Migration 061 introduces immutable audience-specific policies and step decisions. An owner can enable ordered reviews or return future submissions to individual reviewer selection. An existing submission remains pinned. The register, file publication and export include the resulting history. The general workflow engine still needs notification delivery, conditions and escalations.

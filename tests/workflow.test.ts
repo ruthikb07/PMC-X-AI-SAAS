@@ -1,5 +1,8 @@
 import { checkPdf } from "./pdf-documents.ts";
-import { checkDocumentApprovals } from "./document-approvals.ts";
+import {
+  checkDocumentApprovals,
+  checkDocumentChains,
+} from "./document-approvals.ts";
 import { checkDocumentSearch } from "./document-search.ts";
 import { checkMeetings } from "./meetings.ts";
 import { checkTransmittals } from "./transmittals.ts";
@@ -66,7 +69,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "60",
+          "61",
         );
       },
     );
@@ -4907,6 +4910,10 @@ test(
         );
         await call(base + "/members/" + c.id + "/revoke", a.token, {});
       },
+    );
+    await t.test(
+      "owner-defined review chains pin reviewer order and issue only after the final independent decision",
+      () => checkDocumentChains(call, company, a, b, c),
     );
     await t.test(
       "private candidates publish the accepted version exactly once after independent review",
