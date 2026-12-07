@@ -87,6 +87,9 @@ async function snapshot(connection, files) {
     const refs = (
       await pool.query(
         "SELECT photo_key AS key,photo_hash AS hash FROM reports UNION SELECT object_key,digest FROM document_revisions" +
+          (digests.document_candidates
+            ? " UNION SELECT object_key,digest FROM document_candidates"
+            : "") +
           (digests.quality_inspections
             ? " UNION SELECT photo_key,photo_hash FROM quality_inspections"
             : "") +
@@ -645,6 +648,8 @@ try {
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
       pdfRevisions: after.pdfRevisions.length,
+      candidateFiles: after.digests.document_candidates?.count ?? 0,
+      candidateDecisions: after.digests.document_candidate_reviews?.count ?? 0,
       meetings: after.meetingHistory.length,
       meetingActions: after.digests.meeting_actions?.count ?? 0,
       meetingFollowups: after.digests.meeting_action_events?.count ?? 0,

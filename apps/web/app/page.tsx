@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import Drawings from "./drawings";
+import DocumentApprovals from "./document-approvals";
 import Boq from "./boq";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
@@ -176,6 +177,7 @@ const tabs = [
   "Work permits",
   "RFIs",
   "Submittals",
+  "Document approvals",
   "Transmittals",
   "Meetings",
   "Field defects",
@@ -189,6 +191,7 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number];
 const managerTabs = new Set<Tab>([
+  "Document approvals",
   "Productivity",
   "Rentals",
   "Commercial",
@@ -598,6 +601,13 @@ export default function Home() {
                 <p>No daily reports yet.</p>
               )}
             </section>
+          )}
+          {data && manager && tab === "Document approvals" && (
+            <DocumentApprovals
+              key={project}
+              project={project}
+              request={request}
+            />
           )}
           {data && tab === "Drawings" && (
             <Drawings key={project} project={project} manager={manager} />

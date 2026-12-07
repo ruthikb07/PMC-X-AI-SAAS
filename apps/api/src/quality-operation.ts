@@ -26,6 +26,8 @@ export async function qualityOperation(
     | "submittal_revisions"
     | "submittal_reviews"
     | "meeting_minutes"
+    | "document_candidates"
+    | "document_candidate_reviews"
     | "meeting_action_events"
     | "transmittals"
     | "transmittal_events",

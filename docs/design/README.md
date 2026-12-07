@@ -142,3 +142,5 @@ The [submittal package history](web-submittal-review.png) shows why the reviewer
 [Web drawing search](web-document-search.png) and [Android field search](android-document-search.png) show the superseded drawing selection using private test fixtures.
 
 [Office PDF viewer](web-pdf-pages.png) and [Android PDF viewer](android-pdf-pages.png) show the original second page of a superseded two-sheet QA drawing. The later revision opens on the delivery bays sheet.
+
+[Reviewed document issue](web-document-approval.png) shows the submission, named participants, decision reason and both private downloads after publication and reload.

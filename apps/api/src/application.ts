@@ -9,6 +9,7 @@ import { auth, webOrigin } from "./config.ts";
 import { PilotController } from "./controller.ts";
 import { TransferController } from "./transfer.ts";
 import { DocumentsController } from "./documents.ts";
+import { DocumentApprovalsController } from "./document-approvals.ts";
 import { BoqController } from "./boq.ts";
 import { MeasurementsController } from "./measurements.ts";
 import { ContractorsController, SuppliersController } from "./contractors.ts";
@@ -69,6 +70,7 @@ class InvalidInput implements ExceptionFilter {
   controllers: [
     PilotController,
     DocumentsController,
+    DocumentApprovalsController,
     TransferController,
     BoqController,
     MeasurementsController,

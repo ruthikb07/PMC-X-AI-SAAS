@@ -21,20 +21,32 @@ import { saveDrawing, readPhoto, writeDocumentBytes } from "./storage.ts";
 import { id } from "../../../packages/contracts/input.ts";
 import { searchDocuments } from "./document-search.ts";
 const revisionNumber = z.coerce.number().int().positive().max(2147483647);
-const common = {
+export const documentFields = {
   name: z.string().trim().min(1).max(140),
   audience: z.enum(["project", "procurement"]).default("project"),
   expectedRevision: z.number().int().nonnegative(),
 };
-const encoded = z
+export const encodedDocument = z
   .string()
   .min(12)
   .max(6000000)
   .regex(/^[A-Za-z0-9+/]+={0,2}$/);
 const issue = z.union([
-  z.strictObject({ ...common, image: encoded }),
-  z.strictObject({ ...common, pdf: encoded }),
+  z.strictObject({ ...documentFields, image: encodedDocument }),
+  z.strictObject({ ...documentFields, pdf: encodedDocument }),
 ]);
+export async function storeDocument(
+  project: string,
+  input: { pdf: string } | { image: string },
+) {
+  if ("image" in input)
+    return { ...(await saveDrawing(project, input.image)), pages: null };
+  const bytes = Buffer.from(input.pdf, "base64");
+  const pages = Number((await pdfWorker(bytes)).toString("ascii"));
+  if (!Number.isInteger(pages) || pages < 1 || pages > 500)
+    throw new BadRequestException("Invalid PDF page count.");
+  return { ...(await writeDocumentBytes(project, bytes, "pdf")), pages };
+}
 @Controller("v1/projects/:p/documents")
 export class DocumentsController {
   @Get() async list(
@@ -115,18 +127,10 @@ export class DocumentsController {
         throw new ConflictException(
           "Use a new document name when changing between a PDF and a raster drawing.",
         );
-      let file,
-        pages: number | null = null;
-      if ("pdf" in v) {
-        const bytes = Buffer.from(v.pdf, "base64");
-        pages = Number((await pdfWorker(bytes)).toString("ascii"));
-        if (!Number.isInteger(pages) || pages < 1 || pages > 500)
-          throw new BadRequestException("Invalid PDF page count.");
-        file = await writeDocumentBytes(p, bytes, "pdf");
-      } else file = await saveDrawing(p, v.image);
+      const file = await storeDocument(p, v);
       await db.query(
         "INSERT INTO document_revisions(project_id,document_id,revision,digest,object_key,media_type,actor,page_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
-        [p, d.id, revision, file.hash, file.key, file.type, u.id, pages],
+        [p, d.id, revision, file.hash, file.key, file.type, u.id, file.pages],
       );
       await audit(
         db,

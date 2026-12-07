@@ -1,13 +1,13 @@
 {
   "currentPhase": "9 · Documents and workflows",
-  "currentTask": "Implement pre-issue document approval with immutable candidate files, named independent reviewers, revision requests, and atomic publication of accepted files. Verify that pending and rejected candidates stay out of the issued register and that competing reviews cannot issue twice.",
+  "currentTask": "Implement versioned, owner-configured multi-step document approval chains. Pin the selected chain at submission, require each assigned reviewer in order, and publish only after the last independent decision. Preserve the existing one-reviewer route and issued history.",
   "lastSuccessfulBuild": "Optimized Next.js webpack, root/web/mobile TypeScript, five-library Java 21 PDF worker, Android (801 modules) and iOS (803 modules) Hermes exports passed.",
-  "lastSuccessfulTestExecution": "75/75 regression tests, full Edge suite and independent Android API 36 PDF viewer passed. Cold restore matched 117 tables, 657 evidence files and eight PDF revisions. Post-restart Firebase Storage passed 2/2.",
+  "lastSuccessfulTestExecution": "76/76 API, database and calculation regressions. Two-account Edge document review, return, resubmission, issuance and exact PDF readback passed. Local Firebase regression passed 2/2. Full Edge regression passed. Cold restore matched 119 tables, 701 evidence objects, three candidate records and two decisions.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001–059 applied locally. Fresh migration and replay passed. Eight PDF revisions and all original object digests matched across the cold restore.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge. Verified private PDF issue, multi-page navigation, superseded revision downloads and actual page colors after page order changed.",
+  "migrationStatus": "001–060 applied locally. Fresh migration and replay passed.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge. Verified private PDF issue, multi-page navigation, superseded revision downloads and actual page colors after page order changed. Two managers verified a returned document, corrected PDF and approved revision with matching bytes after reload.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup. Document search opened current and superseded private image revisions and cleared results after access revocation. Verified two original PDF pages and revised first-page colors on the emulator display. Access revocation blocked the next private page.",
   "ios": "iOS Hermes export passed with private multi-page PDF viewing. Native iPhone and iPad verification requires an authorized macOS/Xcode runner.",
   "coverage": {
@@ -99,7 +99,8 @@
       "L07",
       "L08",
       "L09",
-      "L10"
+      "L10",
+      "L04"
     ],
     "In progress": [
       "A02",
@@ -250,7 +251,8 @@
     "L11": "docs/TEST_EVIDENCE.md",
     "L08": "docs/TEST_EVIDENCE.md",
     "L09": "docs/TEST_EVIDENCE.md",
-    "L10": "docs/TEST_EVIDENCE.md"
+    "L10": "docs/TEST_EVIDENCE.md",
+    "L04": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -595,8 +597,13 @@
     },
     {
       "id": "document-issue-approval",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement pre-issue document approval with immutable candidate files, named independent reviewers, revision requests, and atomic publication of accepted files. Verify that pending and rejected candidates stay out of the issued register and that competing reviews cannot issue twice."
+    },
+    {
+      "id": "document-approval-chains",
+      "status": "actionable",
+      "action": "Implement versioned, owner-configured multi-step document approval chains. Pin the selected chain at submission, require each assigned reviewer in order, and publish only after the last independent decision. Preserve the existing one-reviewer route and issued history."
     }
   ],
   "completedRequirements": [
@@ -673,6 +680,7 @@
     "K10",
     "L02",
     "L03",
+    "L04",
     "L05",
     "L06",
     "L07",
@@ -741,7 +749,6 @@
     "J07",
     "J09",
     "L01",
-    "L04",
     "L11",
     "L12",
     "M01",
@@ -812,7 +819,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "29e7ce6a6261d5564c696bda648137f69898dd84"
+    "parentAtRender": "093988465fa96f80b15de69748bee257aee572db"
   },
-  "nextExecutableAction": "Implement pre-issue document approval with immutable candidate files, named independent reviewers, revision requests, and atomic publication of accepted files. Verify that pending and rejected candidates stay out of the issued register and that competing reviews cannot issue twice."
+  "nextExecutableAction": "Implement versioned, owner-configured multi-step document approval chains. Pin the selected chain at submission, require each assigned reviewer in order, and publish only after the last independent decision. Preserve the existing one-reviewer route and issued history."
 }

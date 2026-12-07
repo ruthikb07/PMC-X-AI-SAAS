@@ -1,4 +1,5 @@
 import { checkPdf } from "./pdf-documents.ts";
+import { checkDocumentApprovals } from "./document-approvals.ts";
 import { checkDocumentSearch } from "./document-search.ts";
 import { checkMeetings } from "./meetings.ts";
 import { checkTransmittals } from "./transmittals.ts";
@@ -65,7 +66,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "59",
+          "60",
         );
       },
     );
@@ -4906,6 +4907,10 @@ test(
         );
         await call(base + "/members/" + c.id + "/revoke", a.token, {});
       },
+    );
+    await t.test(
+      "private candidates publish the accepted version exactly once after independent review",
+      () => checkDocumentApprovals(call, env.WEB_ORIGIN, company, a, b, c),
     );
     await t.test(
       "private PDF revisions retain original bytes and render the requested page under current grants",

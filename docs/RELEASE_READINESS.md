@@ -138,3 +138,7 @@ Metadata search and authenticated raster revision viewing passed on Edge and the
 ### Private PDF viewing
 
 Local Edge and Android acceptance passed for private multi-page PDF revision viewing. Commercial release still requires least-privilege OS isolation of the renderer, representative high-detail and scanned sheet fidelity checks, concurrency/load tests and native iPhone/iPad acceptance. Current local limits are 4.5 MB, 500 pages and a 2,048-pixel preview edge. The original bytes remain available through authorized download. [Renderer decision](decisions/004-private-pdf-pages.md).
+
+### Pre-issue document review
+
+Local API and office web evidence covers a single independent review step. Series enroll by exact name and audience on a manager’s first submission for review. Multi-step policies, dedicated mobile review and release-environment acceptance remain open.

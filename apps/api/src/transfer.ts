@@ -263,7 +263,19 @@ export class TransferController {
       ).rows;
       out.document_revisions = (
         await db.query(
-          "SELECT document_id,revision,digest,actor,issued_at,media_type,page_count FROM document_revisions WHERE project_id=$1 ORDER BY document_id,revision",
+          "SELECT document_id,revision,digest,actor,issued_at,media_type,page_count,approval_candidate_id FROM document_revisions WHERE project_id=$1 ORDER BY document_id,revision",
+          [p],
+        )
+      ).rows;
+      out.document_candidates = (
+        await db.query(
+          "SELECT id,name,audience,attempt,base_revision,actor,reviewer,note,digest,media_type,page_count,submitted_at FROM document_candidates WHERE project_id=$1 ORDER BY name,audience,attempt",
+          [p],
+        )
+      ).rows;
+      out.document_candidate_reviews = (
+        await db.query(
+          "SELECT id,candidate_id,actor,outcome,reason,reviewed_at FROM document_candidate_reviews WHERE project_id=$1 ORDER BY reviewed_at,id",
           [p],
         )
       ).rows;

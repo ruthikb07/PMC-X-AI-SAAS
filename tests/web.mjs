@@ -8,6 +8,7 @@ import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkSnagWalkdown } from "./snag-browser.mjs";
 import { checkSafetyObservation } from "./safety-browser.mjs";
 import { checkPdfPages } from "./pdf-browser.mjs";
+import { checkDocumentApprovalBrowser } from "./document-approval-browser.mjs";
 import { checkDocumentSearch } from "./document-search-browser.mjs";
 import { checkMeeting } from "./meeting-browser.mjs";
 import { checkTransmittal } from "./transmittal-browser.mjs";
@@ -497,6 +498,7 @@ try {
       .getByRole("button", { name: "Work orders", exact: true })
       .click();
     await reviewer.getByText("INR 107.02 committed", { exact: true }).waitFor();
+    await checkDocumentApprovalBrowser(page, reviewer);
     await reviewer
       .getByRole("button", { name: "Requisitions", exact: true })
       .click();

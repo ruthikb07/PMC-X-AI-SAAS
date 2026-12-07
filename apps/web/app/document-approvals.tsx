@@ -1,0 +1,244 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import type { Request } from "./rfqs";
+import { readImage } from "./read-image";
+type Candidate = {
+  id: string;
+  name: string;
+  audience: string;
+  attempt: number;
+  base_revision: number;
+  note: string;
+  author: string;
+  reviewer: string;
+  assigned: boolean;
+  status: string;
+  reason: string | null;
+  revision: number | null;
+  document_id: string | null;
+};
+type Register = {
+  reviewers: { id: string; name: string }[];
+  candidates: Candidate[];
+  issued: { name: string; audience: string; revision: number }[];
+};
+const statusLabel: Record<string, string> = {
+  approve: "Issued",
+  revise: "Changes requested",
+  reject: "Rejected",
+  pending: "Awaiting review",
+  superseded: "Superseded submission",
+};
+export default function DocumentApprovals({
+  project,
+  request,
+}: {
+  project: string;
+  request: Request;
+}) {
+  const base = "/v1/projects/" + project + "/document-approvals";
+  const [data, setData] = useState<Register | null>(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let current = true;
+    request<Register>(base)
+      .then((r) => {
+        if (current) setData(r);
+      })
+      .catch((e) => {
+        if (current) setError(e.message);
+      });
+    return () => {
+      current = false;
+    };
+  }, [base, request]);
+  async function act(event: FormEvent<HTMLFormElement>, candidate?: Candidate) {
+    event.preventDefault();
+    if (!data || busy) return;
+    const form = event.currentTarget,
+      f = new FormData(form);
+    setBusy(true);
+    setError("");
+    try {
+      if (candidate) {
+        await request(base + "/" + candidate.id + "/review", {
+          operation: crypto.randomUUID(),
+          outcome: f.get("outcome"),
+          reason: f.get("reason"),
+        });
+      } else {
+        const name = String(f.get("name")).trim(),
+          audience = String(f.get("audience")),
+          file = f.get("file") as File;
+        const pdf =
+          file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+        await request(base, {
+          operation: crypto.randomUUID(),
+          name,
+          audience,
+          reviewer: f.get("reviewer"),
+          note: f.get("note"),
+          expectedAttempt:
+            data.candidates.find(
+              (c) => c.name === name && c.audience === audience,
+            )?.attempt ?? 0,
+          expectedRevision:
+            data.issued.find((c) => c.name === name && c.audience === audience)
+              ?.revision ?? 0,
+          [pdf ? "pdf" : "image"]: await readImage(
+            file,
+            pdf ? "Choose a PDF up to 4.5 MB." : undefined,
+          ),
+        });
+      }
+      form.reset();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      try {
+        setData(await request<Register>(base));
+      } catch (e) {
+        setData(null);
+        setError((e as Error).message);
+      }
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel boq safety-register">
+      {error && <p role="alert">{error}</p>}
+      {!data ? (
+        !error && <p role="status">Loading submissions…</p>
+      ) : (
+        <>
+          <h3>Submit for independent review</h3>
+          <p>
+            Submitting a document places this name and audience under review for
+            every future revision.
+          </p>
+          {data.reviewers.length === 0 ? (
+            <p>
+              A second project manager is required. The organization owner can
+              invite one in Project setup.
+            </p>
+          ) : (
+            <form onSubmit={(e) => void act(e)}>
+              <label>
+                Document name
+                <input name="name" maxLength={140} required />
+              </label>
+              <label>
+                Audience
+                <select aria-label="Audience" name="audience">
+                  <option value="project">Project team</option>
+                  <option value="procurement">Procurement managers</option>
+                </select>
+              </label>
+              <label>
+                Independent reviewer
+                <select
+                  aria-label="Independent reviewer"
+                  name="reviewer"
+                  required
+                  defaultValue=""
+                >
+                  <option value="" disabled>
+                    Select a manager
+                  </option>
+                  {data.reviewers.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Submission note
+                <textarea name="note" maxLength={2000} required />
+              </label>
+              <label>
+                Candidate file
+                <input
+                  name="file"
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png"
+                  required
+                />
+              </label>
+              <button disabled={busy}>Submit for review</button>
+            </form>
+          )}
+          <h3>Submission history</h3>
+          {!data.candidates.length && <p>No documents submitted for review.</p>}
+          {data.candidates.map((c) => (
+            <article
+              className="safety-entry"
+              key={c.id}
+              aria-label={c.name + " submission " + c.attempt}
+            >
+              <h4>
+                {c.name} · Submission {c.attempt}
+              </h4>
+              <strong>{statusLabel[c.status]}</strong>
+              <p>
+                {c.audience === "project"
+                  ? "Project team"
+                  : "Procurement managers"}{" "}
+                · Proposed revision {c.base_revision + 1}
+              </p>
+              <p>
+                Submitted by {c.author} for {c.reviewer}
+              </p>
+              <p>{c.note}</p>
+              <a href={base + "/" + c.id + "/file"} download>
+                Download submitted file
+              </a>
+              {c.reason && <p>Review decision · {c.reason}</p>}
+              {c.document_id && (
+                <a
+                  href={
+                    "/v1/projects/" +
+                    project +
+                    "/documents/" +
+                    c.document_id +
+                    "/" +
+                    c.revision
+                  }
+                  download
+                >
+                  Download issued revision {c.revision}
+                </a>
+              )}
+              {c.assigned && c.status === "pending" && (
+                <form onSubmit={(e) => void act(e, c)}>
+                  <label>
+                    Decision
+                    <select
+                      aria-label="Decision"
+                      name="outcome"
+                      required
+                      defaultValue=""
+                    >
+                      <option value="" disabled>
+                        Select a decision
+                      </option>
+                      <option value="revise">Request changes</option>
+                      <option value="reject">Reject</option>
+                      <option value="approve">Approve and issue</option>
+                    </select>
+                  </label>
+                  <label>
+                    Decision reason
+                    <textarea name="reason" maxLength={2000} required />
+                  </label>
+                  <button disabled={busy}>Record decision</button>
+                </form>
+              )}
+            </article>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}

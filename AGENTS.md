@@ -407,3 +407,7 @@ The web and native drawing registers search by name, issuer or SHA-256 digest. R
 ### Migration 059 · Private PDF revisions
 
 Web and Android now navigate the same authenticated PDF page previews. A manager issues a PDF through the existing document register. Each revision preserves its original file, digest and page count. Edge and the Android API 36 emulator displayed the reversed page order of a new revision, and revocation blocked access to further pages. Cold recovery matched 117 tables, 657 evidence files and eight PDF revisions. Java worker setup, dependencies and limits are in [ADR 004](docs/decisions/004-private-pdf-pages.md). Next implement pre-issue document approval. Native iPhone/iPad verification remains open.
+
+### Migration 060 · Document approval before issue
+
+Office managers can enroll a document series in independent review. Pending and rejected submissions stay private to project managers. The named reviewer’s approval publishes the submitted bytes exactly once. The local API regression verified single issue under concurrent review, access revocation and preservation of returned submissions. See [current test evidence](docs/TEST_EVIDENCE.md) and [the execution queue](docs/NEXT_ACTION.md).

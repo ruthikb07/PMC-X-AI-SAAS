@@ -278,3 +278,7 @@ The existing API still serves the original drawing list for older callers. Web a
 ### Private PDF viewing on web and Android
 
 Migration 059 introduced PDF page counts on document revisions. The original and the page endpoint share live project authorization. The original is delivered as a download. Clients request one page at a time and use the issued revision throughout. The Android viewer loads protected image bytes into memory. A delayed retry now succeeds even after a later revision is issued when its content matches the original request.
+
+### Document approval before issue
+
+Migration 060 records each private submission separately from issued revisions. A manager selects a different active manager, who can return, reject or approve that file. A database trigger publishes the reviewed bytes atomically with an approval, using the same document identity consumed by drawings, transmittals and field readers. Existing issued series keep their direct-issue procedure until enrolled by a manager. Once enrolled, later revisions require approval for that name and audience. No new dependencies.

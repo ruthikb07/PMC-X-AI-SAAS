@@ -72,6 +72,7 @@ try {
     "057_transmittals.sql",
     "058_meeting_minutes.sql",
     "059_pdf_documents.sql",
+    "060_document_approvals.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),
