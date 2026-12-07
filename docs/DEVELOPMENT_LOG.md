@@ -374,3 +374,7 @@ The Budgets screen now reads issued purchase and contractor orders in the same d
 ### Actual expenditure and budget variance
 
 Migration 073 adds immutable incurred cost entries and review events. The office app can trace a recognized amount to its invoice or contractor bill, code revision and original evidence. The approved budget less posted costs includes pending reversals until an independent manager accepts the correction. Next implement estimates at completion, preserving the reviewed assumptions and source amounts.
+
+### Reviewed project cost forecasts
+
+Added immutable forecast submissions and decisions. Preparers pin the financial basis, cost-code assumptions, evidence revision and order references. The local database and optimized web acceptance runs passed. Contractor variation orders are next.

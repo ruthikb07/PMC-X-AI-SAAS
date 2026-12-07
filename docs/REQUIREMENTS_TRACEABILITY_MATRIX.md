@@ -60,7 +60,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | E05 | Commercial | Budgets | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E06 | Commercial | Committed costs | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E07 | Commercial | Actual expenditure | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| E08 | Commercial | Forecast costs | 4 | Not started | Pending implementation |
+| E08 | Commercial | Forecast costs | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E09 | Commercial | Variation orders | 4 | Not started | Pending implementation |
 | E10 | Commercial | Measurement books | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E11 | Commercial | Contractor RA bills | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

@@ -1,8 +1,6 @@
 import type { PoolClient } from "pg";
 
-export async function budgetVariance(db: PoolClient, project: string) {
-  const { rows } = await db.query(
-    `WITH approved AS (
+export const varianceSql = `WITH approved AS (
       SELECT b.currency,b.revision,b.lines,b.total
       FROM project_budget_proposals b JOIN project_budget_reviews r
         ON (r.project_id,r.proposal_id)=(b.project_id,b.id)
@@ -36,8 +34,9 @@ export async function budgetVariance(db: PoolClient, project: string) {
       FROM lines l LEFT JOIN approved a USING(currency) GROUP BY l.currency,a.revision,a.total
     )
     SELECT transaction_timestamp() AS "asOf",
-      coalesce(jsonb_agg(to_jsonb(c) ORDER BY c.currency),'[]'::jsonb) AS currencies FROM currencies c`,
-    [project],
-  );
+      coalesce(jsonb_agg(to_jsonb(c) ORDER BY c.currency),'[]'::jsonb) AS currencies FROM currencies c`;
+
+export async function budgetVariance(db: PoolClient, project: string) {
+  const { rows } = await db.query(varianceSql, [project]);
   return rows[0];
 }

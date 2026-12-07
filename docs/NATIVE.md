@@ -32,7 +32,15 @@ adb -s $phoneSerial shell am start -W -n com.constructionos.field/.MainActivity
 
 If Metro is stopped, run `node ../../node_modules/expo/bin/cli start --localhost --port 8081` in `apps/mobile` with the same API URL set. Re-establish both reverse mappings after reconnecting the phone.
 
-### Development emulator
+### Choosing a project on the phone
+
+Open **Account**. If your company and project are listed above **Invitation code**, tap the project name.
+
+To start your own project, sign into the [local web app](http://127.0.0.1:3210) on the laptop with the email shown in **Account**. Choose **Create company**, or select a company you already own, then **Create project**. The creator receives project manager access automatically. Relaunch the Android app and select the project in **Account**.
+
+To join another manager's project, give them the email shown in **Account**. In the web app they select the project, open **Project setup**, enter your email under **Invite project member** and choose **Create invitation**. Enter the code they share privately, then tap **Join project**. Each code is bound to the invited email, can be used once and expires after 48 hours.
+
+### Starting the emulator
 
 With the local backend and web running, launch the dedicated x86_64 emulator app from the repository root with `. ./scripts/start-android.ps1`. Use `-Rebuild` after a native dependency or Expo configuration change. The script checks the API, connects the emulator to Metro and the local Firebase-backed API, installs the APK and opens the field app. Run the native workflow with `python tests/android_field.py`. The workflow creates isolated QA accounts in the local service.
 

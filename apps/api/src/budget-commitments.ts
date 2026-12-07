@@ -1,9 +1,6 @@
 import type { PoolClient } from "pg";
 
-// The caller has authorized a project manager and opened a repeatable-read transaction.
-export async function budgetCommitments(db: PoolClient, project: string) {
-  const result = await db.query(
-    `WITH issued AS (
+export const commitmentSql = `WITH issued AS (
       SELECT b.currency, 'work_order' AS kind, w.id, w.reference,
         c.name AS counterparty, d.decided_at AS issued_at, sum(l.amount) AS amount
       FROM work_orders w
@@ -34,8 +31,9 @@ export async function budgetCommitments(db: PoolClient, project: string) {
     SELECT currency,b.revision AS budget_revision,b.total::text AS budget,
       coalesce(t.amount,0.00)::text AS committed,
       (b.total-coalesce(t.amount,0.00))::text AS balance,coalesce(t.orders,'[]'::jsonb) AS orders
-    FROM budget b FULL JOIN totals t USING(currency) ORDER BY currency`,
-    [project],
-  );
-  return result.rows;
+    FROM budget b FULL JOIN totals t USING(currency) ORDER BY currency`;
+
+export async function budgetCommitments(db: PoolClient, project: string) {
+  const { rows } = await db.query(commitmentSql, [project]);
+  return rows;
 }

@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { checkBudgetVarianceBrowser } from "./budget-variance-browser.mjs";
+import {
+  checkForecastReview,
+  checkHistoricalForecast,
+} from "./cost-forecast-browser.mjs";
 import { imageFixture } from "./image.mjs";
 
 export async function checkExpenditureBrowser(owner, reviewer) {
@@ -52,6 +56,7 @@ export async function checkExpenditureBrowser(owner, reviewer) {
   const total = "Recognized expenditure · INR 747.81";
   await reviewer.getByText(total, { exact: true }).waitFor();
   await checkBudgetVarianceBrowser(reviewer, true);
+  await checkForecastReview(owner, reviewer);
   await button(owner, "Refresh expenditure").click();
   await status(owner, "Posted");
   await article(owner)
@@ -90,4 +95,5 @@ export async function checkExpenditureBrowser(owner, reviewer) {
     path: "docs/design/web-expenditure-review.png",
   });
   await checkBudgetVarianceBrowser(owner, false);
+  await checkHistoricalForecast(owner);
 }

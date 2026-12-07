@@ -4,6 +4,7 @@ import { checkCertificates } from "./certificates.ts";
 import { checkCostCodes } from "./cost-codes.ts";
 import { checkProjectBudgets } from "./project-budgets.ts";
 import { checkBudgetVariance } from "./budget-variance.ts";
+import { checkCostForecasts } from "./cost-forecasts.ts";
 import {
   checkContractorExpenditure,
   checkExpenditures,
@@ -91,7 +92,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "73",
+          "74",
         );
       },
     );
@@ -5370,6 +5371,10 @@ test(
     await runCase(
       "budget variance reconciles approved revisions and recognized charges by cost code and currency",
       () => checkBudgetVariance(call, company, a, b, c),
+    );
+    await runCase(
+      "cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals",
+      () => checkCostForecasts(call, company, a, b, c),
     );
     await runCase(
       "recognized expenditure requires independent posting and preserves exact per-currency totals through reversal",

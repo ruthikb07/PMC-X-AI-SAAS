@@ -565,3 +565,9 @@ Post `operation`, `expectedVersion` (number of preceding events), `action` and `
 ### Recognized cost variance
 
 The manager budget response includes `variance.asOf` for its database snapshot and `variance.currencies` for the project to date. Each currency shows its effective approved budget, total posted expenditure and remaining allowance (budget minus actual). Cost-code lines retain each contributing expenditure reference, cost-code revision and supporting document revision. Unbudgeted expenditure contributes to the currency’s actual total. Missing allowances and currencies without a budget return null for the corresponding variance. A reversal request keeps the cost recognized until another manager approves the reversal.
+
+### Reviewed cost forecasts
+
+A project manager reads `GET /v1/projects/:p/cost-forecasts` for the currency-specific budget, recognized expenditure, issued orders, cost codes, eligible evidence revisions and forecast history. Submit to the same route with the register's basis key, expected currency revision, operation UUID, supporting document revision, assumptions and an inclusive remaining estimate for each cost line. A null remaining estimate leaves the total forecast unknown. An explicit zero means the preparer expects no further cost for that line.
+
+A different project manager posts an operation UUID, decision and reason to `/:id/review` under the same route. Approval checks the current financial basis and evidence revision. Return and resubmit if the inputs changed. Historical revisions retain the amounts, original order references and supporting document from submission. The estimate at completion adds recognized costs and the entered remaining costs once. Issued orders are shown separately for reconciliation.

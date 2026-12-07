@@ -234,3 +234,7 @@ The local manager workflow passed exact, currency-specific budget reconciliation
 ### Actual expenditure and variance
 
 Local managers can record an incurred charge, independently post or reverse it, and inspect the resulting budget variance and original evidence. Local PostgreSQL, Edge and cold recovery passed. Cash settlement, forecasting and production financial acceptance have separate release gates.
+
+### Reviewed forecasts
+
+Two project managers exercised forecast preparation and historical readback against the local Firebase backend. The database suite covered independent review and stale inputs. Verification covers the local office workflow. Production financial acceptance remains open.

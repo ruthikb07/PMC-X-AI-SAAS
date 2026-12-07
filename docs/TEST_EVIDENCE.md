@@ -772,3 +772,9 @@ The optimized Next build and full Edge workflow (`node tests/web.mjs`) passed. A
 Built the debug APK offline with `:app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=3 --offline`. Gradle completed in 3m 56s. Build Tools 37.0.0 `apksigner verify` passed, and the archive contained `lib/arm64-v8a/libreactnative.so`. Local artifact: `.local/artifacts/construction-os-s25-arm64-debug.apk`. SHA-256: `5B2E39A98BE6718FC0802E55CB405C7F2F9988F798006DB9C5CEE192EB18129A`.
 
 The authorized USB device reported model SM-S938B, ABI arm64-v8a and API level 37. Serial-targeted `adb install -r` returned Success and `pm path com.constructionos.field` returned the installed base APK. A cold launch returned OK. UI Automator subsequently read **Field sign in**, **Email**, **Password**, **Sign in** and **Register account** from the app. A phone-side HTTP probe received 200 and the expected health and packager responses on USB-reversed ports 3210 and 8081. Verification ended at sign-in. A signed-in physical-device field workflow and release signing remain open.
+
+### Phase 4 · Reviewed cost forecasts
+
+Migration 074 applied locally. The database, scheduling and outbox suite passed 90/90 in 104.5 seconds, including incomplete estimates, independent review, currency isolation, stale approvals and historical readback. Root, mobile and web TypeScript checks and the optimized Next.js build passed. The refreshed Firebase worker required authentication on the new route.
+
+The full Edge workflow passed with `node tests/web.mjs`. Two accounts submitted and approved an INR forecast and reloaded it after reversing an expense. INR 747.81 recognized plus INR 80.30 remaining still produced INR 828.11. The test checked both original order references and INR 6,154.77 committed, and matched the supporting file bytes. [Reviewed forecast](design/web-cost-forecast.png).

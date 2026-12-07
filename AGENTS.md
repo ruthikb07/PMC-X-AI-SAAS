@@ -510,3 +510,7 @@ The expenditure schema, manager API, web register and tests are in the worktree.
 ### Migration 073 · Actual expenditure and budget variance
 
 Independent expenditure posting, reversal and traceable budget variance passed on the office web app and PostgreSQL. Code-specific and unbudgeted costs remain in their original currencies. A separately booted copy recovered the ledger and original evidence. Native commercial and production release gates remain open. Continue with a versioned estimate at completion. [Evidence](docs/TEST_EVIDENCE.md).
+
+### Reviewed cost forecasts
+
+Migration 074 and two managers on the web verified currency-specific estimates at completion, independent approval and the original source figures after reversal of an expense. The next Phase 4 task is contractor variation orders. Web and Android remain the active targets under D-015.

@@ -193,6 +193,8 @@ export class TransferController {
         "project_budget_reviews",
         "expenditure_entries",
         "expenditure_events",
+        "cost_forecasts",
+        "cost_forecast_reviews",
         "safety_observation_events",
         "safety_incident_events",
         "permit_appointments",

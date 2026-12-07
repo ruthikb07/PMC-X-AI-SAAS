@@ -14,6 +14,7 @@ import Boq from "./boq";
 import CostCodes from "./cost-codes";
 import ProjectBudgets from "./project-budgets";
 import Expenditures from "./expenditures";
+import CostForecasts from "./cost-forecasts";
 import Receiving from "./receiving";
 import StockDispatches from "./stock-dispatches";
 import Reorder from "./reorder";
@@ -165,6 +166,7 @@ const tabs = [
   "Cost codes",
   "Budgets",
   "Expenditure",
+  "Cost forecasts",
   "Contractors",
   "Suppliers",
   "Enquiries",
@@ -222,6 +224,7 @@ const managerTabs = new Set<Tab>([
   "Cost codes",
   "Budgets",
   "Expenditure",
+  "Cost forecasts",
   "Contractors",
   "Suppliers",
   "Enquiries",
@@ -709,6 +712,9 @@ export default function Home() {
           )}
           {data && manager && tab === "Expenditure" && (
             <Expenditures key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Cost forecasts" && (
+            <CostForecasts key={project} project={project} request={request} />
           )}
           {data && active && manager && tab === "Purchase orders" && (
             <PurchaseOrders
