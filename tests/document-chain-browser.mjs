@@ -63,6 +63,11 @@ try {
       .getByLabel("Reviewer for step " + (i + 1), { exact: true })
       .selectOption({ label });
   }
+  await page.getByLabel("Notify a manager when a review is overdue").check();
+  await page.getByLabel("Minutes allowed per step").fill("1");
+  await page
+    .getByLabel("Escalation recipient")
+    .selectOption({ label: "Office manager" });
   await page
     .getByLabel("Policy change reason")
     .fill("Technical check before issue control");
@@ -83,6 +88,7 @@ try {
   await btn(page, "Submit for review").click();
   await card(page).getByText("Awaiting review", { exact: true }).waitFor();
   await btn(page, "Remove last step").click();
+  await page.getByLabel("Notify a manager when a review is overdue").uncheck();
   await page
     .getByLabel("Reviewer for step 1")
     .selectOption({ label: "Issue controller" });
@@ -91,6 +97,21 @@ try {
     .fill("New submissions go to issue control");
   await btn(page, "Save policy revision").click();
   await page.getByText("Policy revision 2", { exact: true }).first().waitFor();
+  await btn(page, "Workflow inbox").click();
+  await page.getByText("No document review notifications.").waitFor();
+  const late = page.getByRole("article", { name: "Review overdue · " + name });
+  const until = Date.now() + 100000;
+  while (!(await late.count()) && Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await btn(page, "Refresh inbox").click();
+  }
+  await late.waitFor({ timeout: 1000 });
+  assert.equal(await late.count(), 1);
+  await late.getByText(/Review deadline/).waitFor();
+  await late.screenshot({ path: "docs/design/web-overdue-document.png" });
+  await btn(late, "Open submission").click();
+  await card(page).getByText("Awaiting review", { exact: true }).waitFor();
+  assert.equal(await btn(card(page), "Record decision").count(), 0);
   await register(last.page);
   await card(last.page).waitFor();
   assert.equal(await btn(card(last.page), "Record decision").count(), 0);

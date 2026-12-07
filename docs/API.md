@@ -439,3 +439,9 @@ Use `unread=true` to filter, `limit` from 1 to 100 to size a page, and the retur
 ### Private submission detail and preview
 
 `GET /v1/projects/:p/document-approvals/:candidate/detail` returns one exact candidate, the pinned steps, current decision status and whether the signed-in manager is assigned. `GET /v1/projects/:p/document-approvals/:candidate/file/pages/:page` renders one PDF page as a private PNG. Both endpoints require current manager access. Original raster and PDF bytes remain available from the candidate file endpoint. Inspection of a pending submission does not publish it.
+
+### Document review deadlines
+
+An owner may include `deadlineMinutes` (1–525600) and `escalationRecipient` (an active project manager) when saving an ordered policy. Supply both fields together. The same elapsed-time allowance starts anew when each step is assigned. Previously submitted candidates keep their policy revision. Omitting both fields leaves the new policy untimed.
+
+Assignments return their UTC deadline in `due_at`. Updated inbox clients send `includeOverdue=true` to receive the `overdue` event. Each overdue event identifies the original candidate, step and due time. The recipient may inspect the submission under their existing manager access. Only the assigned reviewer can decide.

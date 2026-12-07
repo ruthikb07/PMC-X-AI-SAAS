@@ -59,7 +59,10 @@ export default function ReviewInbox({
   async function load(filter: boolean, before?: string) {
     await run(async (current) => {
       const result = await api<InboxPage>(
-        inbox + "?unread=" + filter + (before ? "&before=" + before : ""),
+        inbox +
+          "?includeOverdue=true&unread=" +
+          filter +
+          (before ? "&before=" + before : ""),
         session,
       );
       if (current()) {
@@ -213,6 +216,11 @@ export default function ReviewInbox({
           {rows.map((row) => (
             <View key={row.id} style={s.card}>
               <Text style={s.sub}>{noticeTitles[row.event]}</Text>
+              {row.due_at && (
+                <Text style={s.label}>
+                  Review deadline · {new Date(row.due_at).toLocaleString()}
+                </Text>
+              )}
               <Text style={s.text}>{row.name}</Text>
               <Text style={s.label}>
                 Submission {row.attempt} · Step {row.step} ·{" "}

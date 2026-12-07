@@ -4,13 +4,15 @@ export type Notice = {
   name: string;
   attempt: number;
   step: number;
-  event: "assigned" | "approve" | "reject" | "revise";
+  event: "assigned" | "approve" | "reject" | "revise" | "overdue";
+  due_at: string | null;
   delivered_at: string;
   read_at: string | null;
   actionable: boolean;
 };
 export type InboxPage = { items: Notice[]; next: string | null };
 export const noticeTitles = {
+  overdue: "Review overdue",
   assigned: "Review requested",
   approve: "Document issued",
   reject: "Submission rejected",

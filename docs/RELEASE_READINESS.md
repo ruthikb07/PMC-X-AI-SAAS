@@ -154,3 +154,7 @@ The web inbox has local acceptance for document review assignments and outcomes.
 ### Mobile document review
 
 The document notification and review flow passed on the Android API 36 emulator and optimized web application with local Firebase. Both platform JavaScript exports passed. Native iPhone/iPad execution, remote push and signed release builds remain open.
+
+### Deadlines for document review
+
+Local acceptance covers elapsed-time deadlines, private in-app escalation on web and Android, independent review authority and missed delivery recovery after a local service restart. Remote push, production worker operations, native iPhone/iPad and escalation policies outside document review remain open.

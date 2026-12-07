@@ -19,6 +19,7 @@ const sequence = z
 const list = z.strictObject({
   before: sequence.optional(),
   unread: z.enum(["true", "false"]).default("false"),
+  includeOverdue: z.enum(["true", "false"]).default("false"),
   limit: z.coerce.number().int().min(1).max(100).default(30),
 });
 @Controller("v1/projects/:p/workflow-inbox")
@@ -36,19 +37,20 @@ export class WorkflowInboxController {
       await projectAccess(db, p, user.id, true);
       const items = (
         await db.query(
-          `SELECT n.id,n.candidate_id,c.name,c.audience,c.attempt,n.step,n.event,n.delivered_at,r.read_at,
+          `SELECT n.id,n.candidate_id,c.name,c.audience,c.attempt,n.step,n.event,n.delivered_at,n.due_at,r.read_at,
     (n.event='assigned' AND v.next_reviewer=n.recipient AND v.reviewed_steps+1=n.step AND NOT EXISTS(
       SELECT 1 FROM document_candidates later WHERE later.project_id=c.project_id AND later.name=c.name AND later.audience=c.audience AND later.attempt>c.attempt)) IS TRUE AS actionable
     FROM document_review_notifications n JOIN document_candidates c ON c.id=n.candidate_id
     JOIN document_review_progress v ON v.id=c.id LEFT JOIN document_review_receipts r ON r.notification_id=n.id
     WHERE n.project_id=$1 AND n.recipient=$2 AND ($3::bigint IS NULL OR n.id<$3) AND (NOT $4 OR r.read_at IS NULL)
-    ORDER BY n.id DESC LIMIT $5`,
+    AND ($6 OR n.event<>'overdue') ORDER BY n.id DESC LIMIT $5`,
           [
             p,
             user.id,
             query.before ?? null,
             query.unread === "true",
             query.limit + 1,
+            query.includeOverdue === "true",
           ],
         )
       ).rows;

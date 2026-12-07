@@ -71,6 +71,8 @@ const policy = z.strictObject({
   audience: z.enum(["project", "procurement"]),
   expectedRevision: z.number().int().nonnegative(),
   reviewers: z.array(z.string().min(1).max(200)).max(12),
+  deadlineMinutes: z.number().int().min(1).max(525600).optional(),
+  escalationRecipient: z.string().min(1).max(200).optional(),
   operation: id,
   reason: note,
 });
@@ -105,8 +107,9 @@ export class DocumentApprovalsController {
       const policies = (
         await db.query(
           `SELECT p.id,p.audience,p.revision,p.reviewers,p.reason,p.recorded_at,owner.name AS author,
+         p.deadline_minutes,p.escalation_recipient,recipient.name AS escalation_name,
          ARRAY(SELECT u.name FROM unnest(p.reviewers) WITH ORDINALITY step(person,pos) JOIN "user" u ON u.id=step.person ORDER BY step.pos) AS names
-         FROM document_review_chains p JOIN "user" owner ON owner.id=p.actor WHERE p.project_id=$1 ORDER BY p.audience,p.revision DESC`,
+         FROM document_review_chains p JOIN "user" owner ON owner.id=p.actor LEFT JOIN "user" recipient ON recipient.id=p.escalation_recipient WHERE p.project_id=$1 ORDER BY p.audience,p.revision DESC`,
           [p],
         )
       ).rows;
@@ -145,8 +148,8 @@ export class DocumentApprovalsController {
       if (retry.existing) return retry.existing;
       const row = (
         await db.query(
-          `INSERT INTO document_review_chains(project_id,audience,revision,reviewers,reason,actor,operation,fingerprint)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+          `INSERT INTO document_review_chains(project_id,audience,revision,reviewers,reason,actor,operation,fingerprint,deadline_minutes,escalation_recipient)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
           [
             p,
             v.audience,
@@ -156,6 +159,8 @@ export class DocumentApprovalsController {
             u.id,
             v.operation,
             retry.fingerprint,
+            v.deadlineMinutes ?? null,
+            v.escalationRecipient ?? null,
           ],
         )
       ).rows[0];

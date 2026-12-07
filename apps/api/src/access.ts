@@ -57,9 +57,10 @@ export async function projectAccess(
   return row as { company_id: string; role: string; owner_id: string };
 }
 export async function lockMembership(db: PoolClient, project: string) {
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,9))", [
-    id.parse(project),
-  ]);
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,9))",
+    [id.parse(project)],
+  );
 }
 export async function audit(
   db: PoolClient,

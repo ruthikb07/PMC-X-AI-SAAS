@@ -1,6 +1,7 @@
 import { spawn, execFileSync } from "node:child_process";
 import { resolve, delimiter, join } from "node:path";
 import { existsSync } from "node:fs";
+import { runReviewEscalations } from "./review-escalations.mjs";
 const root = resolve(".");
 const project = "demo-construction-os";
 const java = join(root, ".local", "toolchains", "jdk-21");
@@ -42,6 +43,10 @@ const run = spawn(
   ],
   { env, stdio: "inherit", windowsHide: true },
 );
-run.on("exit", (code) => {
+const workerStop = new AbortController();
+const worker = runReviewEscalations(env.DATABASE_URL, workerStop.signal);
+run.on("exit", async (code) => {
+  workerStop.abort();
+  await worker;
   process.exitCode = code ?? 1;
 });

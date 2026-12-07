@@ -11,3 +11,7 @@ Pinned policy revisions preserve the meaning of an in-flight submission when an 
 ## Limits
 
 This slice covers document publication. General-purpose conditional workflow rules, escalation timers, notification delivery and mobile review remain separate requirements.
+
+### Subsequent deadline decision
+
+Migration 063 adds an optional elapsed-minute allowance to a policy. The database records the deadline from the time each step is assigned. A single overdue notice is delivered to the named manager after the deadline if the step remains outstanding and the manager retains project access. This decision keeps weekends and holidays within elapsed time. The policy editor explicitly labels the unit. The escalation changes notification delivery only.

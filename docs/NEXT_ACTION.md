@@ -1,5 +1,5 @@
 # Next executable action
 
-Implement owner-configured document review deadlines and escalations with a pinned interval and escalation recipient per policy revision. Deliver an overdue notification once through a resumable local worker. Verify timing, concurrent workers, closed submissions, revocation and visibility without granting any additional approval authority.
+Allow project owners to configure distinct document approval chains for first issue and subsequent revisions. Resolve the route against issued history at submission, preserve the existing fallback and pinned pending assignments, and verify both routes and access controls through PostgreSQL and the office UI.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

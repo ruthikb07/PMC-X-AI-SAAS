@@ -28,7 +28,10 @@ export default function WorkflowInbox({
       setBusy(true);
       setError("");
       try {
-        const q = new URLSearchParams({ unread: String(unread) });
+        const q = new URLSearchParams({
+          unread: String(unread),
+          includeOverdue: "true",
+        });
         if (before) q.set("before", before);
         const page = await request<Result>(base + "?" + q);
         if (run !== generation.current) return;
@@ -129,6 +132,14 @@ export default function WorkflowInbox({
               {n.actionable
                 ? "Your review is due."
                 : "This step is no longer awaiting your review."}
+            </p>
+          )}
+          {n.due_at && (
+            <p>
+              Review deadline ·{" "}
+              <time dateTime={n.due_at}>
+                {new Date(n.due_at).toLocaleString()}
+              </time>
             </p>
           )}
           <div className="record-actions">

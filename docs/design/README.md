@@ -150,3 +150,7 @@ The [submittal package history](web-submittal-review.png) shows why the reviewer
 [Private workflow inbox](web-workflow-inbox.png) shows a pending review assignment and its read controls in the manager’s office interface.
 
 [Native candidate review](android-review-inbox.png) shows the second page of an unpublished PDF and the current reviewer’s decision controls on Android API 36.
+
+[Overdue document review](web-overdue-document.png) shows the deadline, arrival time and link to the original pending submission.
+
+The [Android overdue review](android-overdue-review.png) shows the private inbox and the deadline received on the API 36 emulator.

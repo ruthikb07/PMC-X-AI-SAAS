@@ -43,3 +43,7 @@ The migration 018 cold restore matched all 46 public tables and 54 referenced ev
 ### PDF processing
 
 Install the PDF worker during host provisioning with `node scripts/setup-pdf.mjs` and JDK 21. A host can also install from a directory of the five pinned JARs. Preserve the private original PDF together with the database revision and evidence backup. Page previews are regenerated from that original. For a deployment, provision the worker under a restricted OS identity with job and resource isolation, then verify its page and original endpoints under the deployment's actual grants. [Renderer setup and local limits](decisions/004-private-pdf-pages.md)
+
+### Local review deadline worker
+
+The local Firebase launcher starts the PostgreSQL deadline worker and stops it when the emulator exits. The worker polls every 15 seconds and drains batches of 100 faster while a backlog exists. Starting the local services again resumes outstanding deadlines. Overdue events and read receipts survive restart. The job needs access to the same project database as Functions. The local poller runs when this launcher is active. A hosted environment still needs a supervised worker and monitoring before this feature can be released there.

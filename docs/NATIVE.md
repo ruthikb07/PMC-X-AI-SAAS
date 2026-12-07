@@ -115,3 +115,7 @@ After setting up the PDF worker, run `./scripts/start-android.ps1 -RefreshMetro`
 ### Manager review inbox
 
 With the local services running, use `./scripts/start-android.ps1 -RefreshMetro` followed by `python tests/android_review_inbox.py`. This uses the dedicated API 36 emulator and synthetic project accounts. The secondary Edge session reads the manager’s issued file through the office inbox. Run on macOS and authorized iPhone/iPad hardware before claiming native iOS acceptance.
+
+### Overdue review notifications
+
+With the local worker and Metro running, `python tests/android_overdue_review.py` verifies the escalation recipient's API 36 inbox, elapsed deadline and restricted pending submission. [Device evidence](design/android-overdue-review.png).

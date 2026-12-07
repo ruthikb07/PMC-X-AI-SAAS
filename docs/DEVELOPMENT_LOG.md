@@ -294,3 +294,7 @@ Migration 062 delivers assignments, final decisions and read receipts in Postgre
 ### Native manager document review
 
 The native app opens the authenticated inbox from Today. Submission detail identifies the current review step. Managers can inspect protected image or PDF pages and record a reasoned approval, rejection or revision request. Candidate bytes are loaded into memory. Read receipts and review decisions persist on the shared backend. Web and mobile consume shared inbox and candidate types.
+
+### Policy deadlines and overdue delivery
+
+Migration 063 stamps each assignment with its deadline under the pinned policy revision. The local launcher polls for overdue assignments and issues one private notice per candidate step. Publication and decision authority stay with the existing reviewer. Untimed policies continue to work after migration.

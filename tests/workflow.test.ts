@@ -1,4 +1,5 @@
 import { checkPdf } from "./pdf-documents.ts";
+import { prepareEscalations } from "./review-escalations.ts";
 import {
   checkDocumentApprovals,
   checkDocumentChains,
@@ -69,7 +70,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "62",
+          "63",
         );
       },
     );
@@ -182,6 +183,14 @@ test(
         await call("/v1/join", b.token, { code }, 404);
         await call(base + "/invitations", b.token, { email: c.email }, 403);
       },
+    );
+    const verifyEscalations = await prepareEscalations(
+      call,
+      db,
+      company,
+      a,
+      b,
+      c,
     );
     await t.test(
       "working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays",
@@ -7953,6 +7962,10 @@ test(
           ]),
         );
       },
+    );
+    await t.test(
+      "overdue review delivery survives lock contention, policy changes and worker retries",
+      verifyEscalations,
     );
     await t.test(
       "atomic import, retry, export and membership revocation",

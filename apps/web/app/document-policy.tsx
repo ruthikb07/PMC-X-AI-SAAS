@@ -9,6 +9,9 @@ export type Policy = {
   names: string[];
   reason: string;
   author: string;
+  deadline_minutes: number | null;
+  escalation_recipient: string | null;
+  escalation_name: string | null;
 };
 export default function DocumentPolicy({
   policies,
@@ -48,6 +51,13 @@ export default function DocumentPolicy({
             : "Reviewer selected per submission"}
           <br />
           {p.author} · {p.reason}
+          {p.deadline_minutes && (
+            <>
+              <br />
+              Each step has {p.deadline_minutes} minutes. Overdue notices go to{" "}
+              {p.escalation_name}.
+            </>
+          )}
         </p>
       ))}
       {owner && (
@@ -74,6 +84,7 @@ function PolicyEditor({
   save: (body: unknown) => Promise<void>;
 }) {
   const [steps, setSteps] = useState<string[]>(current?.reviewers ?? []),
+    [timed, setTimed] = useState(Boolean(current?.deadline_minutes)),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function record(e: FormEvent<HTMLFormElement>) {
@@ -81,13 +92,20 @@ function PolicyEditor({
     if (busy) return;
     setBusy(true);
     setError("");
+    const fields = new FormData(e.currentTarget);
     try {
       await save({
         operation: crypto.randomUUID(),
         audience: scope,
         expectedRevision: current?.revision ?? 0,
         reviewers: steps,
-        reason: new FormData(e.currentTarget).get("reason"),
+        reason: fields.get("reason"),
+        ...(steps.length && timed
+          ? {
+              deadlineMinutes: Number(fields.get("minutes")),
+              escalationRecipient: fields.get("recipient"),
+            }
+          : {}),
       });
     } catch (e) {
       setError((e as Error).message);
@@ -152,6 +170,54 @@ function PolicyEditor({
           </button>
         )}
       </div>
+      {steps.length > 0 && (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              checked={timed}
+              onChange={(e) => setTimed(e.target.checked)}
+            />
+            Notify a manager when a review is overdue
+          </label>
+          {timed && (
+            <>
+              <label>
+                Minutes allowed per step
+                <input
+                  name="minutes"
+                  type="number"
+                  required
+                  min={1}
+                  max={525600}
+                  step={1}
+                  defaultValue={current?.deadline_minutes ?? 1440}
+                />
+              </label>
+              <label>
+                Escalation recipient
+                <select
+                  aria-label="Escalation recipient"
+                  name="recipient"
+                  defaultValue={
+                    managers.some((m) => m.id === current?.escalation_recipient)
+                      ? (current?.escalation_recipient ?? "")
+                      : ""
+                  }
+                  required
+                >
+                  <option value="">Select a manager</option>
+                  {managers.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+        </>
+      )}
       <label>
         Policy change reason
         <textarea name="reason" maxLength={2000} required />
