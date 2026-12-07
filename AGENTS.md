@@ -375,3 +375,7 @@ The post-restore incident browser rerun passed at 390 pixels and with keyboard-o
 ### Android incident intake and investigation readback
 
 The dedicated API 36 emulator recovered a photographed near miss offline after a force-stop. Reconnection preserved its location-linked observation, original photograph, timestamp and offset. A conflicting report could be corrected without replacing the office record. The engineer read the manager's assignment and reassignment, then lost device access after revocation and relaunch. Both mobile Hermes bundles exported. The next local safety workflow is work permits with explicit human issuing authority. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 054 · Human-issued work permits
+
+A permit links a named holder, site scope, hazards, controls, validity window and issued evidence. Only an owner-appointed issuer independent of requester and holder may issue it. The field holder acknowledges it. Revoking the issuer, interrupting membership or superseding evidence removes effective authority. A later appointment cannot revive an old permit. The local API, PostgreSQL and two-account Edge workflow passed, and the cold restore retained both decisions. Continue with native permit readback and field actions. [Test evidence](docs/TEST_EVIDENCE.md).

@@ -246,3 +246,7 @@ The observed upload interruption during the post-restore web regression resulted
 ### Native incident intake
 
 Added the incident register, near-miss and incident capture, optional camera and prior observation selection, immutable outbox delivery, correction by copy, and investigation readback to the native app. Personal field snapshots exclude office-only incidents and linked observations; the online register retains the viewer’s current project permissions. The safety and incident editors share the encrypted draft write and queue controls. The backend uses migration 053; no new table or dependency was required.
+
+### Project work permits
+
+Migration 054 adds immutable issuer appointments, permit requests and decisions. The local Firebase API, office web register and project export use PostgreSQL membership, evidence revisions and permit dates to derive effective status. Appointment revisions and membership generations prevent stale authority from reviving after revocation. The owner can appoint an active project member for a named permit type. Human issue and holder acknowledgment are distinct. Native field acceptance follows.

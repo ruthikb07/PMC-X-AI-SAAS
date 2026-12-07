@@ -269,6 +269,17 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      permitHistory: digests.work_permits
+        ? (
+            await pool.query(`SELECT w.id,w.reference,w.actor,w.holder,w.valid_from,w.valid_until,req.digest request_digest,
+            e.revision,e.action,e.actor decision_actor,e.finding,a.revision appointment_revision,
+            a.member_id appointed_issuer,proof.digest decision_digest
+          FROM work_permits w JOIN document_revisions req ON (req.document_id,req.revision)=(w.document_id,w.document_revision)
+          LEFT JOIN permit_decisions e ON e.permit_id=w.id LEFT JOIN permit_appointments a ON a.id=e.appointment_id
+          LEFT JOIN document_revisions proof ON (proof.document_id,proof.revision)=(e.document_id,e.document_revision)
+          ORDER BY w.id,e.revision`)
+          ).rows
+        : [],
       incidentHistory: digests.safety_incidents
         ? (
             await pool.query(`SELECT i.id,i.reference,i.category,i.account,i.actual_impact,i.immediate_action,i.photo_hash,
@@ -508,6 +519,7 @@ try {
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
   assert.deepEqual(after.safetyHistory, before.safetyHistory);
+  assert.deepEqual(after.permitHistory, before.permitHistory);
   assert.deepEqual(after.incidentHistory, before.incidentHistory);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
@@ -577,6 +589,8 @@ try {
       safetyObservations: after.digests.safety_observations?.count ?? 0,
       safetyHistoryRows: after.safetyHistory.length,
       safetyIncidents: after.digests.safety_incidents?.count ?? 0,
+      permitHistoryRows: after.permitHistory.length,
+      workPermits: after.digests.work_permits?.count ?? 0,
       investigationHistoryRows: after.incidentHistory.length,
       snagHistoryRows: after.snagHistory.length,
       snagRepairPhotographs: after.snagHistory.filter(

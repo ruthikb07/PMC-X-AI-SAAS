@@ -123,8 +123,8 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | K06 | Quality and safety | Snag lists | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K07 | Quality and safety | Safety observations | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K08 | Quality and safety | Incident reports | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| K09 | Quality and safety | Work permits | 8 | Not started | Pending implementation |
-| K10 | Quality and safety | Authorized approvals | 8 | Not started | Pending implementation |
+| K09 | Quality and safety | Work permits | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| K10 | Quality and safety | Authorized approvals | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L01 | Documents | Document repository | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | L02 | Documents | Drawings | 9 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | L03 | Documents | Revision control | 9 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

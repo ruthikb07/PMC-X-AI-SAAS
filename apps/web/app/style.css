@@ -42,6 +42,31 @@
 .safety-severity[data-severity="critical"] {
   color: #ffabb0;
 }
+.permit-state {
+  justify-self: start;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+.permit-state[data-state="active"] {
+  color: var(--accent);
+}
+.permit-state:is(
+  [data-state="authority_lapsed"],
+  [data-state="holder_unavailable"],
+  [data-state="evidence_superseded"],
+  [data-state="suspended"]
+) {
+  color: #ffce8e;
+}
+.permit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.permit-actions:empty {
+  display: none;
+}
 .safety-entry details {
   border-top: 1px solid var(--line);
   padding-top: 0.65rem;

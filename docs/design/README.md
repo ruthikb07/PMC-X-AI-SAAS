@@ -126,3 +126,5 @@ The [safety observation history](web-safety-observation.png) shows the reported 
 The [native safety observation](android-safety-observation.png) shows the Android field report after synchronization, the local observation time, manager assignment and original private camera image.
 
 The [incident investigation history](web-incident-investigation.png) shows a near miss linked to an earlier hazard report, the assigned investigator, both findings, the returned submission, pinned evidence and independent review after reload.
+
+The [work permit decision history](web-work-permit.png) records the named issuer, holder acknowledgment and pinned document after the owner revoked the issuing appointment.

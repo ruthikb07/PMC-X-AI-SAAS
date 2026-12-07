@@ -28,6 +28,8 @@ export async function transaction<T>(fn: (db: PoolClient) => Promise<T>) {
   } catch (e) {
     await db.query("ROLLBACK");
     const code = (e as { code?: string }).code;
+    if (code === "P0403") throw new ForbiddenException((e as Error).message);
+    if (code === "P0409") throw new ConflictException((e as Error).message);
     if (code === "23505") throw new ConflictException("Record already exists.");
     if (["23503", "23514", "22003", "22008"].includes(code ?? ""))
       throw new BadRequestException("Invalid project relationship or value.");

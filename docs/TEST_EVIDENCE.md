@@ -527,3 +527,13 @@ The Storage test drops a successful upload response between the SDK and the real
 Expo exported both Hermes bundles (Android 797 modules, iOS 799 modules). Native iPhone and iPad execution still requires an authorized macOS/Xcode environment.
 
 The full regression command `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 68/68 in 58.9 seconds, including fresh database migration replay and incident evidence visibility.
+
+### Human-issued work permits
+
+`node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 69/69 in 62.4 seconds. Migration 054 applied twice in the disposable migration sequence and once to the working database. The permit scenario exercised owner-only appointments, authority scoped to the project and permit type, denial of requester/holder self-issue, duplicate and competing decisions, future and expired windows, outdated documents, revocation followed by reappointment, and removal followed by rejoining for issuers and holders. The export retained requests, appointments and immutable decision records. The initial run left the shared field test account enrolled in the permit fixture. The acceptance now explicitly removes that membership and verifies the holder interruption.
+
+`node tests/web.mjs` passed against the optimized Next build on local Firebase. Separate browser accounts requested, issued and acknowledged PTW-NORTH. Removing the issuer placed the permit on hold. Reload retained both named decisions, the original issuer appointment revision and readable pinned evidence. [Permit screenshot](design/web-work-permit.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` matched 103 tables and 432 evidence objects from a separately booted copy. It compared the permit request, holder, window, both decisions, issuer appointment revision and document digests across clusters.
+
+The post-restore Edge regression passed again, including the 390-pixel permit history and keyboard-only expansion. Private Storage passed 2/2. An expanded database rerun separately denied an issuer of the wrong permit type, a requester and a distinct named holder, and passed all 69 tests in 71.3 seconds.

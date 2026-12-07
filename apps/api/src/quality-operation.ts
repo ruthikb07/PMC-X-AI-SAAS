@@ -16,7 +16,10 @@ export async function qualityOperation(
     | "safety_observations"
     | "safety_observation_events"
     | "safety_incidents"
-    | "safety_incident_events",
+    | "safety_incident_events"
+    | "permit_appointments"
+    | "work_permits"
+    | "permit_decisions",
   p: string,
   user: string,
   key: string,
