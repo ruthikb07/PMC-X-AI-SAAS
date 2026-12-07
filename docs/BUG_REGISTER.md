@@ -49,3 +49,7 @@ When an active drawing search excluded a newly issued agreement, a successful is
 ### Open · Firebase Functions stream warning
 
 One local Functions worker printed `MaxListenersExceededWarning` for a PassThrough error event during the migration 069 browser regression. The regression and private storage checks passed. Capture a warning stack and reproduce under repeated storage operations before attributing it to a component or confirming a leak.
+
+### Drawing revision loading race
+
+An optimized Edge run reached **Issue revision** before the manager’s revision list loaded. Submitting a second lift certificate sent expected revision zero and the API correctly denied the stale request. The form now disables issuance until the revision list loads and provides a retry if that request fails. The regression holds the list request while search results are already visible, checks the disabled button, then releases the request and issues revision two.

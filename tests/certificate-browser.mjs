@@ -7,6 +7,23 @@ export async function checkCertificateBrowser(manager, field) {
     manager.getByLabel(name, { exact: true }).fill(value);
   const bytes = (seed) => Buffer.from(imageFixture("png", seed), "base64");
   async function issue(name, seed, revision) {
+    // On re-entry the search results can arrive before the revision register.
+    // Hold only the register request to exercise the ordering deterministically.
+    const pattern = /\/documents\?includePdf=true$/;
+    let release;
+    if (revision === 2) {
+      const hold = new Promise((resolve) => {
+        release = resolve;
+      });
+      await manager.route(
+        pattern,
+        async (route) => {
+          await hold;
+          await route.continue();
+        },
+        { times: 1 },
+      );
+    }
     await button(manager, "Drawings").click();
     await fill("Drawing name", name);
     await manager.getByLabel("JPEG or PNG file").setInputFiles({
@@ -14,6 +31,16 @@ export async function checkCertificateBrowser(manager, field) {
       mimeType: "image/png",
       buffer: bytes(seed),
     });
+    if (release) {
+      try {
+        assert.equal(
+          await button(manager, "Issue revision").isDisabled(),
+          true,
+        );
+      } finally {
+        release();
+      }
+    }
     await button(manager, "Issue revision").click();
     await manager
       .getByText(name + " · Revision " + revision + " issued.", { exact: true })

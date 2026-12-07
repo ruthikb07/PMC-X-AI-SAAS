@@ -17,14 +17,14 @@ export default function Drawings({
 }) {
   const base = "/v1/projects/" + project + "/documents";
   const search = useDocumentSearch(base);
-  const [rows, setRows] = useState<Drawing[]>([]),
+  const [rows, setRows] = useState<Drawing[] | null>(null),
     [error, setError] = useState(""),
     [issued, setIssued] = useState(""),
     [busy, setBusy] = useState(false);
   async function reload() {
     const res = await fetch(base + "?includePdf=true", { cache: "no-store" });
     if (!res.ok) {
-      setRows([]);
+      setRows(null);
       throw Error("Cannot load drawing register.");
     }
     setRows(await res.json());
@@ -34,6 +34,7 @@ export default function Drawings({
   }, [base, manager]);
   async function issue(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!rows || busy) return;
     setBusy(true);
     setIssued("");
     setError("");
@@ -176,7 +177,7 @@ export default function Drawings({
               />
             </label>
             <datalist id="drawing-names">
-              {Array.from(new Set(rows.map((x) => x.name))).map((n) => (
+              {Array.from(new Set(rows?.map((x) => x.name))).map((n) => (
                 <option key={n}>{n}</option>
               ))}
             </datalist>
@@ -190,7 +191,21 @@ export default function Drawings({
               />
             </label>
             <p>Use an existing drawing name to issue its next revision.</p>
-            <button disabled={busy}>Issue revision</button>
+            <button disabled={busy || rows === null}>Issue revision</button>
+            {rows === null && !error && (
+              <p role="status">Loading issued revisions…</p>
+            )}
+            {rows === null && error && (
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  void reload().catch((e) => setError(e.message));
+                }}
+              >
+                Reload issued revisions
+              </button>
+            )}
             {issued && <p role="status">{issued}</p>}
           </form>
         </section>
