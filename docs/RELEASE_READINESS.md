@@ -112,3 +112,5 @@ Android API 36 passed offline field hazard reporting and assignment readback. Th
 Web incident intake, investigation and independent review passed local two-account Edge and database acceptance. The incident history and private evidence survived a cold restore. Native incident entry, narrow-screen and keyboard acceptance checks, work permits and external filings remain open.
 
 The follow-up incident browser run verified narrow-screen layout and keyboard expansion. The complete desktop suite passed on the restored local services with bounded retries for interrupted private evidence transfers.
+
+The Android API 36 incident workflow passed offline capture, synchronization, conflict correction, assignment readback and revoked-session cleanup. iPhone and iPad native runtime acceptance and physical Android release-device testing remain open.

@@ -1,3 +1,4 @@
+import { useFieldDraft } from "./use-field-draft";
 import { useEffect, useRef, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { randomUUID } from "expo-crypto";
@@ -260,40 +261,9 @@ function SafetyEditor({
   fresh: boolean;
   back: () => void;
 }) {
-  const [d, setDraft] = useState(initial),
-    latest = useRef(initial),
-    write = useRef(Promise.resolve()),
-    working = useRef(false);
-  const [busy, setBusy] = useState(false),
-    [confirm, setConfirm] = useState(false),
-    [msg, say] = useState(row?.message || (row ? "Draft saved on device" : ""));
-  const locked = !!row && row.state !== "draft";
-  async function edit(patch: Partial<SafetyDraft>) {
-    const next = { ...latest.current, ...patch };
-    latest.current = next;
-    setDraft(next);
-    say("Saving draft…");
-    write.current = save(next, false);
-    await write.current;
-    if (latest.current === next) say("Draft saved on device");
-  }
-  function change(patch: Partial<SafetyDraft>) {
-    if (!working.current && !locked)
-      void edit(patch).catch((e) => say(e.message));
-  }
-  async function run(fn: () => Promise<void>) {
-    if (working.current) return;
-    working.current = true;
-    setBusy(true);
-    try {
-      await fn();
-    } catch (e) {
-      say((e as Error).message);
-    } finally {
-      working.current = false;
-      setBusy(false);
-    }
-  }
+  const { d, latest, write, busy, locked, msg, edit, change, run } =
+    useFieldDraft(initial, row, save);
+  const [confirm, setConfirm] = useState(false);
   return (
     <View style={s.card}>
       <Btn
@@ -312,7 +282,7 @@ function SafetyEditor({
           <Text style={s.sub}>{d.hazard}</Text>
           <Text style={s.text}>{d.immediateAction}</Text>
           <Text style={s.label}>{d.severity + " · " + d.observedAt}</Text>
-          {fresh && row.state === "conflict" && (
+          {fresh && row?.state === "conflict" && (
             <Btn
               disabled={busy}
               onPress={() =>

@@ -519,3 +519,11 @@ Cold recovery matched 100 tables and 384 evidence objects from a separately boot
 The post-restore 390-pixel and keyboard checks passed in Edge: the full incident history fit the viewport, Enter collapsed it and a second Enter exposed the original evidence links. Later in that run, an unrelated daily report received HTTP 500 when local Storage aborted the upload connection with ECONNABORTED. A content-addressed evidence read or write now retries a transient socket failure once and reports HTTP 503 on repeated transport failure. Permission and validation failures propagate immediately.
 
 The Storage test drops a successful upload response between the SDK and the real loopback emulator. Replaying the upload retains the original object key and exact original bytes, with anonymous access denied. The bounded-retry test also verified two attempts on persistent socket failure and one attempt on an authorization failure. After reloading Firebase, the full `node tests/web.mjs` suite, including the new responsive and keyboard checks, passed; `node --import tsx --test tests/firebase.test.ts` passed 2/2.
+
+### Android incident intake and investigation readback
+
+`python -u tests/android_incidents.py` passed on the installed API 36 x86_64 emulator. The field engineer captured a near miss, linked a prior observation, force-stopped the app and recovered the encrypted draft offline. Reconnection delivered the photographed incident once. The API confirmed its timestamp, offset and original file digest. A second queued incident encountered an office reference collision. A corrected copy synchronized under its own reference and left the office report intact. The manager assigned an investigator in Edge. Android reopened the photograph and displayed the subsequent assignment change. After revocation the device reported cleanup and showed sign-in after relaunch. [Android screenshot](design/android-incident-report.png).
+
+Expo exported both Hermes bundles (Android 797 modules, iOS 799 modules). Native iPhone and iPad execution still requires an authorized macOS/Xcode environment.
+
+The full regression command `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 68/68 in 58.9 seconds, including fresh database migration replay and incident evidence visibility.

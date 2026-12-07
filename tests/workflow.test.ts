@@ -3244,8 +3244,28 @@ test(
         await call(events, a.token, assign);
         const assigned = (await call(url, b.token)).incidents[0];
         assert.equal(assigned.mine, true);
+        assert.equal(assigned.own, false);
         assert.equal(assigned.observation_id, null);
         assert.equal(assigned.related_hazard, null);
+        const officeRegister = await call(url, a.token);
+        assert.equal(officeRegister.incidents[0].own, true);
+        assert.equal(
+          officeRegister.observations.find(
+            (o: { id: string }) => o.id === observation.id,
+          ).field_visible,
+          true,
+        );
+        const fieldSource = await call(site + "/safety-observations", b.token, {
+          ...earlier,
+          operation: randomUUID(),
+          hazard: "Field gate observation",
+        });
+        const sourceFlags = (await call(url, a.token)).observations;
+        assert.equal(
+          sourceFlags.find((o: { id: string }) => o.id === fieldSource.id)
+            .field_visible,
+          false,
+        );
         const doc = await call(site + "/documents", a.token, {
           name: "Interview and inspection record",
           image: photo,

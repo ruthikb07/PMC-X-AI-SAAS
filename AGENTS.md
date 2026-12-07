@@ -371,3 +371,7 @@ Android API 36 verified two distinct offline hazard reports, one with a camera p
 The local office workflow records an incident or near miss, optional source observation, original photograph, assigned investigator, findings and independent review. Edge preserved the original report and five investigation events after reload. The 67-test regression and cold restore passed. The isolated review of the newly added 390-pixel and keyboard checks remains pending. Continue with native incident capture and investigation readback. [Test evidence](docs/TEST_EVIDENCE.md).
 
 The post-restore incident browser rerun passed at 390 pixels and with keyboard-only history navigation. A separate interrupted Storage upload uncovered during regression was repaired and tested against the local emulator. The full Edge suite and 2/2 private Storage tests passed. The active task remains native incident reporting.
+
+### Android incident intake and investigation readback
+
+The dedicated API 36 emulator recovered a photographed near miss offline after a force-stop. Reconnection preserved its location-linked observation, original photograph, timestamp and offset. A conflicting report could be corrected without replacing the office record. The engineer read the manager's assignment and reassignment, then lost device access after revocation and relaunch. Both mobile Hermes bundles exported. The next local safety workflow is work permits with explicit human issuing authority. [Test evidence](docs/TEST_EVIDENCE.md).

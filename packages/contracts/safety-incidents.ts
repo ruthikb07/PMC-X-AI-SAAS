@@ -61,6 +61,7 @@ export type IncidentRegister = {
     location_id: string;
     package_id: string;
     observed_at: string;
+    field_visible: boolean;
   }[];
   incidents: {
     id: string;
@@ -80,6 +81,7 @@ export type IncidentRegister = {
     status: "reported" | IncidentAction;
     revision: number;
     mine: boolean | null;
+    own: boolean;
     can_review: boolean;
     observation_id: string | null;
     related_hazard: string | null;

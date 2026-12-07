@@ -36,7 +36,7 @@ export class SafetyIncidentsController {
         await db.query(
           `SELECT i.id,i.reference,i.category,i.account,i.actual_impact,i.immediate_action,i.photo_hash,
         i.occurred_at,i.offset_minutes,l.name location,k.name work_package,u.name reporter,a.name investigator,i.due_on::text,
-        i.status,i.revision,i.responsible=$2 mine,$3 AND i.status='investigated' AND i.last_actor<>$2 can_review,
+        i.status,i.revision,i.actor=$2 own,i.responsible=$2 mine,$3 AND i.status='investigated' AND i.last_actor<>$2 can_review,
         o.id observation_id,o.hazard related_hazard
         FROM safety_incident_register i JOIN locations l ON l.id=i.location_id JOIN packages k ON k.id=i.package_id
         JOIN "user" u ON u.id=i.actor LEFT JOIN "user" a ON a.id=i.responsible
@@ -58,7 +58,7 @@ export class SafetyIncidentsController {
       const options = async (sql: string) => (await db.query(sql, [p])).rows;
       const observations = (
         await db.query(
-          "SELECT id,hazard,location_id,package_id,observed_at FROM safety_observation_register WHERE project_id=$1 AND ($3 OR actor=$2 OR responsible=$2) ORDER BY observed_at DESC,id",
+          "SELECT id,hazard,location_id,package_id,observed_at,actor=$2 OR coalesce(responsible=$2,false) field_visible FROM safety_observation_register WHERE project_id=$1 AND ($3 OR actor=$2 OR responsible=$2) ORDER BY observed_at DESC,id",
           scope,
         )
       ).rows;

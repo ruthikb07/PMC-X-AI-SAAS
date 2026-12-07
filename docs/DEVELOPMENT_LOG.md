@@ -242,3 +242,7 @@ Added an incident register with project-specific references and original site ev
 ### Private evidence transport recovery
 
 The observed upload interruption during the post-restore web regression resulted in a bounded transport retry for private, content-addressed Firebase writes and reads. The dedicated Storage test aborts the first acknowledgement from the loopback emulator after the bytes were accepted. Permission failures remain immediately visible.
+
+### Native incident intake
+
+Added the incident register, near-miss and incident capture, optional camera and prior observation selection, immutable outbox delivery, correction by copy, and investigation readback to the native app. Personal field snapshots exclude office-only incidents and linked observations; the online register retains the viewer’s current project permissions. The safety and incident editors share the encrypted draft write and queue controls. The backend uses migration 053; no new table or dependency was required.

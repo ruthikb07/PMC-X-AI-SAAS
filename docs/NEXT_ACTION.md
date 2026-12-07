@@ -1,5 +1,5 @@
 # Next executable action
 
-Implement native incident and near-miss capture with offline drafts, optional camera evidence and a project-visible prior observation. Verify occurrence time, retries, scoped investigator readback, assignment changes and access revocation.
+Implement project work permit requests, named human issuer appointments and independent decisions with pinned evidence. Verify revocation, validity windows, project isolation, concurrent decisions and office readback.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

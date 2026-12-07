@@ -1,15 +1,15 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Implement native incident and near-miss capture with offline drafts, optional camera evidence and a project-visible prior observation. Verify occurrence time, retries, scoped investigator readback, assignment changes and access revocation.",
-  "lastSuccessfulBuild": "Optimized Next web build and root and web TypeScript checks passed with incident reports. Both mobile Hermes exports passed at beeb0eb.",
-  "lastSuccessfulTestExecution": "67/67 database, API, outbox and scheduling tests. Full Edge workflow including 390-pixel layout and keyboard controls passed after cold restore. Private Firebase Storage passed 2/2, including recovery from a lost upload acknowledgement.",
+  "currentTask": "Implement project work permit requests, named human issuer appointments and independent decisions with pinned evidence. Verify revocation, validity windows, project isolation, concurrent decisions and office readback.",
+  "lastSuccessfulBuild": "Android and iOS Hermes exports passed with incident reporting. Root, mobile and web TypeScript checks passed.",
+  "lastSuccessfulTestExecution": "68/68 database, API, outbox and scheduling tests passed in 58.9 seconds. Android API 36 incident capture, conflict correction, investigation readback and revocation passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
   "migrationStatus": "001 through 053 applied locally and twice to a fresh database. Cold restore matched 100 tables and 384 evidence objects, including the incident and five investigation history rows.",
   "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed.",
-  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots.",
-  "ios": "Hermes export passed with native safety observations, snag repairs and earlier field workflows. iPhone and iPad native acceptance requires a macOS/Xcode runner.",
+  "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup.",
+  "ios": "The iOS Hermes export passed with incident and near-miss reporting. iPhone and iPad native acceptance requires a macOS/Xcode runner.",
   "coverage": {
     "Verified": [
       "A01",
@@ -533,8 +533,13 @@
     },
     {
       "id": "native-safety-incidents",
-      "status": "actionable",
+      "status": "verified",
       "action": "Implement native incident and near-miss capture with offline drafts, optional camera evidence and a project-visible prior observation. Verify occurrence time, retries, scoped investigator readback, assignment changes and access revocation."
+    },
+    {
+      "id": "work-permits",
+      "status": "actionable",
+      "action": "Implement project work permit requests, named human issuer appointments and independent decisions with pinned evidence. Verify revocation, validity windows, project isolation, concurrent decisions and office readback."
     }
   ],
   "completedRequirements": [
@@ -750,7 +755,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "ebe7f57e68b8c9f960a51da046a5de50c238d76c"
+    "parentAtRender": "249c27329659e162a446dd6fa313b9ae72d9d9fa"
   },
-  "nextExecutableAction": "Implement native incident and near-miss capture with offline drafts, optional camera evidence and a project-visible prior observation. Verify occurrence time, retries, scoped investigator readback, assignment changes and access revocation."
+  "nextExecutableAction": "Implement project work permit requests, named human issuer appointments and independent decisions with pinned evidence. Verify revocation, validity windows, project isolation, concurrent decisions and office readback."
 }

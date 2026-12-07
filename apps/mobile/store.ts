@@ -7,6 +7,7 @@ import type { InspectionDraft } from "./inspection-draft";
 import type { DefectDraft } from "./Defects";
 import type { SnagRepairDraft } from "./snag-repair";
 import type { SafetyDraft } from "./safety-draft";
+import type { IncidentDraft } from "./incident-draft";
 import type {
   RequisitionDraft,
   ReceiptDraft,
@@ -77,7 +78,10 @@ export const inspectionPrefix = "inspection:";
 export const defectPrefix = "defect:";
 export const snagPrefix = "snag-repair:";
 export const safetyPrefix = "safety-observation:";
+export const incidentPrefix = "safety-incident:";
 export function queuedWorkflow(key: string) {
+  if (key.startsWith(incidentPrefix))
+    return { path: "/safety-incidents", label: "Incident report" };
   if (key.startsWith(safetyPrefix))
     return { path: "/safety-observations", label: "Safety observation" };
   if (key.startsWith(snagPrefix))
@@ -109,6 +113,7 @@ export type WorkflowDraft =
   | InspectionDraft
   | DefectDraft
   | SafetyDraft
+  | IncidentDraft
   | SnagRepairDraft;
 export async function discardObservation(
   owner: string,

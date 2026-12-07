@@ -93,3 +93,7 @@ After reconnection, reopen the item to see the manager’s decision and the subm
 ### Safety observations
 
 From Today, open Safety observations while connected to load the project’s locations and work packages. Use Report a hazard, enter the condition and immediate action, select severity and the site context, and check the observation timestamp and UTC offset. A photograph is optional. Wait for “Draft saved on device” before closing the app. Queued reports appear under Synchronization on Today. Reopen the register after synchronization to see office assignments and follow-up history. Run `python tests/android_safety.py` against the dedicated API 36 emulator for the native acceptance scenario.
+
+### Field incident reports
+
+Open Incident reports while connected to load the project locations, work packages and permitted prior observations. Choose Report an incident. Record the reference, category, occurrence time and offset, actual impact and immediate response. A photograph and a related observation are optional. The observation picker filters by location, work package and chronology. After the draft-save confirmation, the device can be force-stopped or taken offline. Queue the report and check Synchronization on Today. If the office has already used the reference, Review incident conflict preserves the original entry. Copy it for correction, choose a new reference, and discard the superseded local entry after checking the result. The Android test entry point is `python tests/android_incidents.py`.

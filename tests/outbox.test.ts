@@ -20,6 +20,110 @@ import { fieldDay } from "../packages/contracts/field-day.ts";
 import { defectInput } from "../packages/contracts/defects.ts";
 import { repairPayload } from "../apps/mobile/snag-repair.ts";
 import {
+  eligibleIncidentSources,
+  fieldIncidentRegister,
+  incidentPayload,
+} from "../apps/mobile/incident-draft.ts";
+import type { IncidentRegister } from "../packages/contracts/safety-incidents.ts";
+
+test("native incident intake filters related hazards and keeps office-only data out of field storage", () => {
+  const location = randomUUID(),
+    pkg = randomUUID(),
+    source = randomUUID();
+  const draft = {
+    reference: "NM-014",
+    category: "near_miss" as const,
+    operation: randomUUID(),
+    location,
+    package: pkg,
+    observation: source,
+    observedAt: "2025-11-20T09:00:00+05:30",
+    account: "Gate moved",
+    actualImpact: "No injury",
+    immediateAction: "Reported",
+  };
+  const prior = {
+    id: source,
+    hazard: "Gate latch",
+    location_id: location,
+    package_id: pkg,
+    observed_at: "2025-11-20T08:00:00+05:30",
+    field_visible: true,
+  };
+  const privateSource = {
+    ...prior,
+    id: randomUUID(),
+    hazard: "Restricted observation",
+    field_visible: false,
+  };
+  const incident = {
+    id: randomUUID(),
+    reference: draft.reference,
+    category: draft.category,
+    account: draft.account,
+    actual_impact: draft.actualImpact,
+    immediate_action: draft.immediateAction,
+    photo_hash: null,
+    occurred_at: draft.observedAt,
+    offset_minutes: 330,
+    location: "Podium",
+    work_package: "Concrete",
+    reporter: "Engineer",
+    investigator: null,
+    due_on: null,
+    status: "reported" as const,
+    revision: 0,
+    mine: false,
+    own: true,
+    can_review: false,
+    observation_id: privateSource.id,
+    related_hazard: privateSource.hazard,
+  };
+  const unseen = { ...incident, id: randomUUID(), own: false };
+  const register: IncidentRegister = {
+    manager: true,
+    incidents: [incident, unseen],
+    events: [],
+    observations: [
+      prior,
+      privateSource,
+      { ...prior, id: randomUUID(), observed_at: "2025-11-20T09:01:00+05:30" },
+      { ...prior, id: randomUUID(), location_id: randomUUID() },
+    ],
+    locations: [],
+    packages: [],
+    members: [{ id: "office", name: "Manager" }],
+    documents: [{ id: "memo", name: "Office memo", revision: 1 }],
+  };
+  const snapshot = fieldIncidentRegister(register);
+  assert.deepEqual(snapshot.incidents, [
+    { ...incident, observation_id: null, related_hazard: null },
+  ]);
+  assert.deepEqual(snapshot.members, []);
+  assert.deepEqual(snapshot.documents, []);
+  assert.deepEqual(
+    eligibleIncidentSources(snapshot, draft).map((o) => o.id),
+    [source],
+  );
+  assert.deepEqual(incidentPayload(draft, snapshot), draft);
+  assert.throws(
+    () =>
+      incidentPayload({ ...draft, observation: privateSource.id }, snapshot),
+    /available prior observation/,
+  );
+  assert.throws(
+    () => incidentPayload(draft, snapshot, Date.parse(draft.observedAt) - 1),
+    /future/,
+  );
+  assert.deepEqual(
+    incidentPayload(
+      { ...draft, observation: undefined, photo: imageFixture("png", 141) },
+      snapshot,
+    ).photo,
+    imageFixture("png", 141),
+  );
+});
+import {
   observedTime,
   safetyPayload,
   fieldSafetyRegister,

@@ -13,7 +13,37 @@ try {
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await button("Sign in").click();
-  if (workflow === "safety") {
+  if (workflow === "incident") {
+    await button("Incident reports").click();
+    const incident = page.getByRole("article", {
+      name: "NM-FIELD",
+      exact: true,
+    });
+    await incident
+      .getByText("Prior observation · Gate latch observation")
+      .waitFor();
+    const link = await incident
+      .getByRole("link", { name: "Original incident photograph" })
+      .getAttribute("href");
+    if (
+      (await page.request.get(new URL(link, page.url()).href)).status() !== 200
+    )
+      throw Error("Office cannot open the incident photograph.");
+    await incident
+      .getByRole("button", { name: "Appoint investigator" })
+      .click();
+    await incident
+      .getByLabel("Investigator", { exact: true })
+      .selectOption({ label: "Native QA engineer" });
+    await incident
+      .getByLabel("Decision note")
+      .fill("Obtain the gate crew account");
+    await incident.getByLabel("Investigation due").fill("2099-02-01");
+    await incident
+      .getByRole("button", { name: "Save investigation record" })
+      .click();
+    await incident.getByText("Investigation history (1)").waitFor();
+  } else if (workflow === "safety") {
     await button("Safety observations").click();
     const observation = page.getByRole("article", {
       name: "Loose access gate",
