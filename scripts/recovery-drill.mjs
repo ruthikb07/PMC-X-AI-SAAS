@@ -93,6 +93,9 @@ async function snapshot(connection, files) {
           (digests.field_defects
             ? " UNION SELECT photo_key,photo_hash FROM field_defects"
             : "") +
+          (digests.safety_observations
+            ? " UNION SELECT photo_key,photo_hash FROM safety_observations WHERE photo_key IS NOT NULL"
+            : "") +
           (hasRepairPhotos
             ? " UNION SELECT photo_key,photo_hash FROM snag_item_events WHERE photo_key IS NOT NULL"
             : ""),
@@ -263,6 +266,16 @@ async function snapshot(connection, files) {
     return {
       dir,
       networks,
+      safetyHistory: digests.safety_observations
+        ? (
+            await pool.query(`SELECT s.id,s.hazard,s.severity,s.observed_at,s.observed_offset_minutes,s.immediate_action,
+              s.location_id,s.package_id,s.actor,s.photo_hash,s.status,s.responsible,s.due_on::text,
+              e.revision,e.action,e.note,e.actor follow_up_actor,e.assignee,e.document_revision,r.digest response_digest
+            FROM safety_observation_register s LEFT JOIN safety_observation_events e ON e.observation_id=s.id
+            LEFT JOIN document_revisions r ON (r.document_id,r.revision)=(e.document_id,e.document_revision)
+            ORDER BY s.id,e.revision`)
+          ).rows
+        : [],
       snagHistory: digests.snag_lists
         ? (
             await pool.query(`SELECT l.id,l.reference,l.walked_on::text,l.location_id,l.package_id,i.id item_id,i.instruction,
@@ -481,6 +494,7 @@ try {
   assert.deepEqual(after.nonconformances, before.nonconformances);
   assert.deepEqual(after.correctiveActions, before.correctiveActions);
   assert.deepEqual(after.snagHistory, before.snagHistory);
+  assert.deepEqual(after.safetyHistory, before.safetyHistory);
   assert.deepEqual(after.serviceRecords, before.serviceRecords);
   assert.deepEqual(after.rentalRecords, before.rentalRecords);
   for (const day of after.equipment)
@@ -546,6 +560,8 @@ try {
       correctivePlans: after.digests.corrective_actions?.count ?? 0,
       correctiveHistoryRows: after.correctiveActions.length,
       snagLists: after.digests.snag_lists?.count ?? 0,
+      safetyObservations: after.digests.safety_observations?.count ?? 0,
+      safetyHistoryRows: after.safetyHistory.length,
       snagHistoryRows: after.snagHistory.length,
       snagRepairPhotographs: after.snagHistory.filter(
         (row) => row.repair_photo_hash,

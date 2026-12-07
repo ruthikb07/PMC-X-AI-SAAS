@@ -176,6 +176,7 @@ export class TransferController {
         "snag_lists",
         "snag_items",
         "snag_closures",
+        "safety_observation_events",
         "inspection_reviews",
         "goods_receipts",
         "goods_receipt_lines",
@@ -221,6 +222,12 @@ export class TransferController {
       out.field_defects = (
         await db.query(
           "SELECT id,title,description,severity,observed_on::text,offset_minutes,location_id,package_id,photo_hash,actor,reported_at FROM field_defects WHERE project_id=$1 ORDER BY reported_at,id",
+          [p],
+        )
+      ).rows;
+      out.safety_observations = (
+        await db.query(
+          "SELECT id,location_id,package_id,observed_at,observed_offset_minutes,hazard,severity,immediate_action,photo_hash,actor,recorded_at FROM safety_observations WHERE project_id=$1 ORDER BY observed_at,id",
           [p],
         )
       ).rows;

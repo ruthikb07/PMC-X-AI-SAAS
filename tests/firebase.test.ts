@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { imageFixture } from "./image.mjs";
 const base =
   "http://127.0.0.1:5001/demo-construction-os/us-central1/construction";
@@ -8,15 +9,27 @@ const storage = "http://127.0.0.1:9199/v0/b/demo-construction-os.appspot.com/o";
 test("Firebase HTTP function persists a revision and serves its exact bytes only after project authorization", async () => {
   const nonce = randomUUID();
   const json = async (path: string, data?: unknown, token?: string) => {
-    const res = await fetch(base + path, {
-      method: data === undefined ? "GET" : "POST",
-      headers: {
-        Origin: "http://127.0.0.1:3210",
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: "Bearer " + token } : {}),
-      },
-      body: data === undefined ? undefined : JSON.stringify(data),
-    });
+    const send = () =>
+      fetch(base + path, {
+        method: data === undefined ? "GET" : "POST",
+        headers: {
+          Origin: "http://127.0.0.1:3210",
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+        },
+        body: data === undefined ? undefined : JSON.stringify(data),
+      });
+    let res = await send();
+    if (path === "/api/auth/sign-up/email" && res.status === 429) {
+      const seconds = Number(res.headers.get("retry-after"));
+      assert.ok(
+        seconds > 0 && seconds <= 60,
+        "Expected a bounded registration retry interval",
+      );
+      await res.arrayBuffer();
+      await delay(seconds * 1000 + 250);
+      res = await send();
+    }
     assert.ok(
       res.ok,
       path +

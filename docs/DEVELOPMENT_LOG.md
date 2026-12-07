@@ -226,3 +226,7 @@ Added walkdowns scoped to one location and work package. Managers link the origi
 ### Migration 051 · Native snag repair evidence
 
 Added revision-specific repair photograph storage and retrieval. An issued document revision and a newly captured photograph are mutually exclusive evidence sources for one repair event. Current membership, assignment, expected revision and operation identity are checked before storing the photo. The mobile app caches assigned items in the existing encrypted database, preserves the original item revision and exposes readback and conflict handling. Original-defect and repair photographs have distinct authenticated routes. No package was added.
+
+### Migration 052 · Safety observations
+
+Added project-scoped observation capture and follow-up to PostgreSQL, the shared API and the web client. Photographs are optional so a field user can report a hazard without approaching it. A manager assigns work, an accountable responder pins evidence and another manager reviews the response. The project export preserves observations, digests and decisions. Reporting and review use existing project roles. The workflow does not grant permit authority. No dependency was added.

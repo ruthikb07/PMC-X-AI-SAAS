@@ -1,5 +1,5 @@
 # Next executable action
 
-Implement safety observation capture, triage, assignment, evidence-linked response and independent review. Verify access, immutable history, concurrent decisions, retained photographs and persisted web readback. Follow with native offline capture. Work release and permit decisions remain separate.
+Add native safety observation reporting with optional camera evidence, preserved observation time and local offset, encrypted offline drafts and single delivery on reconnect. Verify engineer readback of assigned follow-up, original evidence, access revocation, Android force-stop and both Hermes exports.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

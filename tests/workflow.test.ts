@@ -58,7 +58,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "51",
+          "52",
         );
       },
     );
@@ -2938,6 +2938,187 @@ test(
       due: "2026-12-12",
     };
     const task_id = (await call(base + "/tasks", a.token, task)).id;
+    await t.test(
+      "safety observations retain field evidence and require independent, versioned follow-up",
+      async () => {
+        const site =
+          "/v1/projects/" +
+          (
+            await call("/v1/companies/" + company + "/projects", a.token, {
+              name: "Safety observation acceptance",
+            })
+          ).id;
+        const invite = await call(site + "/invitations", a.token, {
+          email: b.email,
+        });
+        await call("/v1/join", b.token, { code: invite.code });
+        const location = (
+          await call(site + "/dimensions/locations", a.token, {
+            name: "East access",
+          })
+        ).id;
+        const pkg = (
+          await call(site + "/dimensions/packages", a.token, {
+            name: "Access works",
+          })
+        ).id;
+        const url = site + "/safety-observations",
+          photo = imageFixture("png", 139);
+        const input = {
+          operation: randomUUID(),
+          hazard: "Loose access gate",
+          immediateAction: "Reported to shift supervisor",
+          severity: "high",
+          observedAt: "2025-10-04T00:10:00+05:30",
+          location,
+          package: pkg,
+          photo,
+        };
+        const [original, replay] = await Promise.all([
+          call(url, b.token, input),
+          call(url, b.token, input),
+        ]);
+        assert.deepEqual(original, replay);
+        await call(url, b.token, { ...input, severity: "low" }, 409);
+        await call(
+          url,
+          b.token,
+          { ...input, operation: randomUUID(), location: location_id },
+          400,
+        );
+        await call(
+          url,
+          b.token,
+          {
+            ...input,
+            operation: randomUUID(),
+            observedAt: "2099-01-01T00:00:00Z",
+          },
+          400,
+        );
+        const report = await call(url, b.token, {
+          ...input,
+          photo: undefined,
+          operation: randomUUID(),
+          hazard: "Lighting unavailable",
+        });
+        const read = (token: string, item: string) =>
+          fetch(env.WEB_ORIGIN + url + "/" + item + "/photo", {
+            headers: { Authorization: "Bearer " + token },
+          });
+        assert.equal((await read(b.token, report.id)).status, 404);
+        assert.equal((await read(c.token, original.id)).status, 404);
+        const bytes = await read(b.token, original.id);
+        assert.equal(bytes.status, 200);
+        assert.deepEqual(
+          Buffer.from(await bytes.arrayBuffer()),
+          Buffer.from(photo, "base64"),
+        );
+        const reg = await call(url, a.token);
+        assert.equal(reg.records.length, 2);
+        assert.equal(
+          reg.records.find((r: { id: string }) => r.id === original.id)
+            .observed_offset_minutes,
+          330,
+        );
+        const events = url + "/" + original.id + "/events";
+        const assign = {
+          operation: randomUUID(),
+          action: "assigned",
+          expectedRevision: 0,
+          note: "Inspect reported gate",
+          assignee: b.id,
+          due: "2025-10-04",
+        };
+        await call(events, b.token, assign, 403);
+        await call(events, a.token, { ...assign, due: "2025-10-03" }, 400);
+        await call(events, a.token, assign);
+        const doc = await call(site + "/documents", a.token, {
+          name: "Response record",
+          image: photo,
+          expectedRevision: 0,
+        });
+        const respond = {
+          operation: randomUUID(),
+          action: "responded",
+          expectedRevision: 1,
+          note: "Submitted supervisor follow-up",
+          document: doc.id,
+          documentRevision: 1,
+        };
+        await call(events, a.token, respond, 403);
+        await call(events, b.token, { ...respond, documentRevision: 2 }, 400);
+        await call(events, b.token, respond);
+        await call(events, a.token, {
+          operation: randomUUID(),
+          action: "returned",
+          expectedRevision: 2,
+          note: "Record the second access point",
+        });
+        await call(events, b.token, {
+          ...respond,
+          operation: randomUUID(),
+          expectedRevision: 3,
+          note: "Both access points documented",
+        });
+        const review = {
+          operation: randomUUID(),
+          action: "reviewed",
+          expectedRevision: 4,
+          note: "Follow-up reviewed with supervisor",
+        };
+        await call(events, b.token, review, 403);
+        const decisions = await Promise.all(
+          [
+            review,
+            { ...review, action: "returned", operation: randomUUID() },
+          ].map((body) =>
+            fetch(env.WEB_ORIGIN + events, {
+              method: "POST",
+              headers: {
+                Origin: env.WEB_ORIGIN,
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + a.token,
+              },
+              body: JSON.stringify(body),
+            }),
+          ),
+        );
+        assert.deepEqual(decisions.map((r) => r.status).sort(), [201, 409]);
+        const history = (await call(url, b.token)).events;
+        assert.deepEqual(
+          history.map((e: { revision: number }) => e.revision),
+          [1, 2, 3, 4, 5],
+        );
+        assert.equal(history[3].document_revision, 1);
+        const ownEvent = url + "/" + report.id + "/events";
+        await call(ownEvent, a.token, {
+          ...assign,
+          assignee: a.id,
+          operation: randomUUID(),
+        });
+        await call(ownEvent, a.token, { ...respond, operation: randomUUID() });
+        await call(
+          ownEvent,
+          a.token,
+          { ...review, expectedRevision: 2, operation: randomUUID() },
+          403,
+        );
+        await assert.rejects(
+          db.query(
+            "DELETE FROM safety_observation_events WHERE observation_id=$1",
+            [original.id],
+          ),
+        );
+        const exported = await call(site + "/export", a.token);
+        assert.equal(exported.safety_observations.length, 2);
+        assert.ok(!("photo_key" in exported.safety_observations[0]));
+        assert.equal(exported.safety_observation_events.length, 7);
+        await call(site + "/members/" + b.id + "/revoke", a.token, {});
+        await call(url, b.token, undefined, 404);
+        assert.equal((await read(b.token, original.id)).status, 404);
+      },
+    );
     await t.test(
       "published activity dependencies preserve calendar versions, reject races and expose driving work to project members",
       async () => {

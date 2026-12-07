@@ -120,3 +120,5 @@ The [corrective action history](web-corrective-action.png) shows the original la
 The [closed snag walkdown](web-snag-walkdown.png) shows the original defect, named repair owner, inspection return, resubmission, independent verification and final list closure. The two repair submissions retain links to the issued evidence revision.
 
 The [Android snag repair](android-snag-repair.png) shows a synchronized field photograph and its independent office verification on the API 36 emulator.
+
+The [safety observation history](web-safety-observation.png) shows the reported hazard, site context, immediate action, assigned responder, issued evidence and independent review after reload.

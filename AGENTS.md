@@ -357,3 +357,7 @@ The project walkdown register links location- and package-specific photographed 
 On Android API 36 a repair photograph survived force-stop and offline queueing, synchronized once, and reopened after independent verification and walkdown closure in Edge. Migration 051 preserves the exact photograph or issued document revision for each implementation event. The device detects stale assignments and supports controlled discard. Both mobile Hermes exports passed. Native iPhone and iPad testing is still pending. [Test evidence](docs/TEST_EVIDENCE.md).
 
 The expanded Android run preserved an unrelated draft during reassignment. The 64-test regression and cold restore of three original repair photographs passed. Continue with project safety observations and accountable human follow-up.
+
+### Migration 052 · Project safety observations
+
+The office can assign an observation and review a response backed by an issued document. Field users can report a hazard with its location, work package, observation time and immediate action. PostgreSQL, local Firebase and two-account Edge tests verified the recorded decisions. Cold restore matched 98 tables and 352 evidence files. Continue with native mobile safety capture and offline synchronization. [Test evidence](docs/TEST_EVIDENCE.md).

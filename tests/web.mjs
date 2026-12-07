@@ -6,6 +6,7 @@ import { imageFixture } from "./image.mjs";
 import { inspectWork } from "./inspection-browser.mjs";
 import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkSnagWalkdown } from "./snag-browser.mjs";
+import { checkSafetyObservation } from "./safety-browser.mjs";
 import { checkMaterialTest } from "./material-test-browser.mjs";
 import { checkNonconformance } from "./nonconformance-browser.mjs";
 import { checkCorrectiveAction } from "./corrective-browser.mjs";
@@ -255,6 +256,7 @@ try {
     await inspectWork(page, engineerPage);
     await checkFieldDefect(page, engineerPage);
     await checkSnagWalkdown(page, engineerPage);
+    await checkSafetyObservation(page, engineerPage);
     await engineerPage
       .getByRole("button", { name: "Measurements", exact: true })
       .click();

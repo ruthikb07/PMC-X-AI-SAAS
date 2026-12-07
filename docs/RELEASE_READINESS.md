@@ -104,3 +104,5 @@ The local project register tracks corrective work against a recorded non-conform
 Snag lists and rectification have local database, API and two-account web evidence. The owner can submit an issued project-visible document revision. Field capture of a new repair photograph directly from a native snag form remains open. Walkdown closure applies only to its listed items. Project handover and safety authorization require separate decisions.
 
 Migration 051 adds private photographed repair submissions and native offline drafts. Android API 36 passed camera, force-stop, replay, conflict handling and readback of a closed walkdown. Both mobile bundles exported. Physical Android and native iPhone/iPad acceptance are still open.
+
+Safety observations and human follow-up review passed local web, database and recovery acceptance. An original photograph is optional. Work permits, incident handling and native mobile safety reporting remain open.

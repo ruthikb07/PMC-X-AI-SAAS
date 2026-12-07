@@ -12,7 +12,9 @@ export async function qualityOperation(
     | "snag_lists"
     | "snag_items"
     | "snag_item_events"
-    | "snag_closures",
+    | "snag_closures"
+    | "safety_observations"
+    | "safety_observation_events",
   p: string,
   user: string,
   key: string,

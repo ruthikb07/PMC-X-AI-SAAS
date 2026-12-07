@@ -1,13 +1,13 @@
 {
   "currentPhase": "8 · Quality and safety",
-  "currentTask": "Implement safety observation capture, triage, assignment, evidence-linked response and independent review. Verify access, immutable history, concurrent decisions, retained photographs and persisted web readback. Follow with native offline capture. Work release and permit decisions remain separate.",
-  "lastSuccessfulBuild": "Optimized Next web build, root/web/mobile type checks and Android/iOS Hermes exports passed for native snag repairs.",
-  "lastSuccessfulTestExecution": "64/64 database, API, scheduling and outbox tests passed. Android API 36 passed expanded offline reassignment, document submission, revocation and independent manager review in Edge.",
+  "currentTask": "Add native safety observation reporting with optional camera evidence, preserved observation time and local offset, encrypted offline drafts and single delivery on reconnect. Verify engineer readback of assigned follow-up, original evidence, access revocation, Android force-stop and both Hermes exports.",
+  "lastSuccessfulBuild": "Optimized Next web build and root and web TypeScript checks passed with safety observations. Android and iOS Hermes bundles passed at 1025d2b.",
+  "lastSuccessfulTestExecution": "65/65 database, API, scheduling and outbox tests, full two-account Edge acceptance, a cold restore, and 1/1 private Firebase Storage tests passed.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "001 through 051 applied locally and twice to a disposable database. A cold restore matched 96 tables and 338 evidence objects, including 23 snag history rows and three original repair photographs.",
-  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown.",
+  "migrationStatus": "001 through 052 applied locally and twice to a disposable database. Cold restore matched 98 tables and 352 evidence files, including the safety observation and its three follow-up events.",
+  "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch.",
   "ios": "Hermes export passed with native snag repairs and earlier field workflows. Native iPhone and iPad acceptance requires a macOS/Xcode runner.",
   "coverage": {
@@ -89,7 +89,8 @@
       "K04",
       "K05",
       "K06",
-      "N03"
+      "N03",
+      "K07"
     ],
     "In progress": [
       "A02",
@@ -229,7 +230,8 @@
     "K04": "docs/TEST_EVIDENCE.md",
     "K05": "docs/TEST_EVIDENCE.md",
     "K06": "docs/TEST_EVIDENCE.md",
-    "N03": "docs/TEST_EVIDENCE.md"
+    "N03": "docs/TEST_EVIDENCE.md",
+    "K07": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -515,7 +517,12 @@
     {
       "id": "safety-observations",
       "action": "Implement safety observation capture, triage, assignment, evidence-linked response and independent review. Verify access, immutable history, concurrent decisions, retained photographs and persisted web readback. Follow with native offline capture. Work release and permit decisions remain separate.",
-      "status": "actionable"
+      "status": "verified"
+    },
+    {
+      "id": "native-safety-observations",
+      "status": "actionable",
+      "action": "Add native safety observation reporting with optional camera evidence, preserved observation time and local offset, encrypted offline drafts and single delivery on reconnect. Verify engineer readback of assigned follow-up, original evidence, access revocation, Android force-stop and both Hermes exports."
     }
   ],
   "completedRequirements": [
@@ -586,6 +593,7 @@
     "K04",
     "K05",
     "K06",
+    "K07",
     "L02",
     "L03",
     "N03",
@@ -649,7 +657,6 @@
     "J06",
     "J07",
     "J09",
-    "K07",
     "K08",
     "K09",
     "K10",
@@ -731,7 +738,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "68aca513f49cc74d8e367652680c5f2653469f8f"
+    "parentAtRender": "1025d2bed6f59af076786c59045c57577aa9f9a1"
   },
-  "nextExecutableAction": "Implement safety observation capture, triage, assignment, evidence-linked response and independent review. Verify access, immutable history, concurrent decisions, retained photographs and persisted web readback. Follow with native offline capture. Work release and permit decisions remain separate."
+  "nextExecutableAction": "Add native safety observation reporting with optional camera evidence, preserved observation time and local offset, encrypted offline drafts and single delivery on reconnect. Verify engineer readback of assigned follow-up, original evidence, access revocation, Android force-stop and both Hermes exports."
 }
