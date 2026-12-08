@@ -1,5 +1,10 @@
 export type Named = { id: string; name: string };
-export type Project = Named & { company: string; role: "manager" | "engineer" };
+export type Project = Named & {
+  company: string;
+  companyId?: string;
+  role: "manager" | "engineer";
+  archived?: boolean;
+};
 export type Workspace = {
   user: Named & { email: string };
   companies: Named[];
@@ -31,6 +36,10 @@ export type Report = {
 export type Overview = {
   role: "manager" | "engineer";
   companyOwner: boolean;
+  companyId?: string;
+  archived?: boolean;
+  archiveReason?: string | null;
+  archivedAt?: string | null;
   reorderAlerts?: {
     warehouse_code: string;
     code: string;

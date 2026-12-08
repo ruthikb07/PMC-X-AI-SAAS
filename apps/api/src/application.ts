@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { Module, Catch, ArgumentsHost, ExceptionFilter } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
+import { NestFactory, APP_GUARD } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { ZodError } from "zod";
 import { toNodeHandler } from "better-auth/node";
@@ -31,6 +31,12 @@ import { ContractorPerformanceController } from "./contractor-performance.ts";
 import { ExportsController } from "./exports.ts";
 import { ControlTowerController } from "./control-tower.ts";
 import { ProjectIntelligenceController } from "./project-intelligence.ts";
+import {
+  ArchivalGuard,
+  EnterpriseController,
+  ExternalIntegrationController,
+  HandoverPackagesController,
+} from "./handover-enterprise.ts";
 import { CostForecastsController } from "./cost-forecasts.ts";
 import { ExpendituresController } from "./expenditures.ts";
 import { MeasurementsController } from "./measurements.ts";
@@ -119,6 +125,9 @@ class InvalidInput implements ExceptionFilter {
     ContractorPerformanceController,
     ControlTowerController,
     ProjectIntelligenceController,
+    HandoverPackagesController,
+    EnterpriseController,
+    ExternalIntegrationController,
     ExportsController,
     CostForecastsController,
     MeasurementsController,
@@ -168,6 +177,7 @@ class InvalidInput implements ExceptionFilter {
     SupplierInvoicesController,
     MaterialUseController,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ArchivalGuard }],
 })
 class PilotModule {}
 export async function createApplication() {

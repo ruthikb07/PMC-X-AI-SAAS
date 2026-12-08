@@ -18,6 +18,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { companyPortfolio } from "./company-portfolio.ts";
 import { materialRiskBrief } from "./material-risk.ts";
 import { fieldHistory } from "./field-history.ts";
+import { assertCompanyEntitlement } from "./handover-enterprise.ts";
 import { sql } from "drizzle-orm";
 import { insertTask } from "./transfer.ts";
 import { pool } from "./config.ts";
@@ -45,7 +46,7 @@ export class PilotController {
       sql`SELECT id,name FROM companies WHERE owner_id=${u.id} ORDER BY name,id`,
     );
     const projects = await db.execute(
-      sql`SELECT p.id,p.name,m.role,c.name AS company FROM projects p JOIN companies c ON c.id=p.company_id JOIN members m ON m.project_id=p.id WHERE m.user_id=${u.id} AND m.revoked_at IS NULL ORDER BY p.name,p.id`,
+      sql`SELECT p.id,p.name,m.role,c.id AS "companyId",c.name AS company,coalesce(a.archived,false) AS archived FROM projects p JOIN companies c ON c.id=p.company_id JOIN members m ON m.project_id=p.id LEFT JOIN current_project_archive_state a ON a.project_id=p.id WHERE m.user_id=${u.id} AND m.revoked_at IS NULL ORDER BY p.name,p.id`,
     );
     return {
       user: { id: u.id, name: u.name, email: u.email },
@@ -88,6 +89,20 @@ export class PilotController {
         ).rowCount
       )
         throw new NotFoundException();
+      await assertCompanyEntitlement(db, company, "core");
+      const ent = (
+        await db.query(
+          `SELECT max_active_projects,
+                  (SELECT count(*)::int FROM projects p LEFT JOIN current_project_archive_state a ON a.project_id=p.id WHERE p.company_id=$1 AND NOT coalesce(a.archived,false)) AS active_count
+           FROM current_organization_entitlements WHERE company_id=$1`,
+          [company],
+        )
+      ).rows[0];
+      if (ent && Number(ent.active_count) >= Number(ent.max_active_projects)) {
+        throw new ForbiddenException(
+          `Active project quota (${ent.max_active_projects}) reached for organization plan.`,
+        );
+      }
       const row = (
         await db.query(
           "INSERT INTO projects(company_id,name) VALUES($1,$2) RETURNING id,name",
@@ -438,9 +453,19 @@ export class PilotController {
     WHERE r.project_id=$1 AND ($2 OR r.actor=$3) ORDER BY r.created_at DESC,r.id`,
         [p, manager, u.id],
       );
+      const archiveState = (
+        await db.query(
+          "SELECT archived,reason,recorded_at::text FROM current_project_archive_state WHERE project_id=$1",
+          [p],
+        )
+      ).rows[0];
       return {
         role: ac.role,
         companyOwner: ac.owner_id === u.id,
+        companyId: ac.company_id,
+        archived: Boolean(archiveState?.archived),
+        archiveReason: archiveState?.reason ?? null,
+        archivedAt: archiveState?.recorded_at ?? null,
         reorderAlerts: await rows(
           "SELECT warehouse_code,code,on_hand::text,minimum::text,suggested::text,unit FROM warehouse_reorder_status WHERE project_id=$1 AND alert ORDER BY warehouse_code,code",
         ),

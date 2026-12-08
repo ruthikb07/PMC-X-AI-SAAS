@@ -1,5 +1,5 @@
 # Next executable action
 
-Complete N06-N07 handover package and project archival, A08 organization settings, A09 notifications, A11 entitlements, A13 configurable master data, and Q16 versioned external APIs/webhooks.
+Complete Q17, Q19-Q21, Q24-Q25 security, authz/MFA/recovery, concurrency latency benchmark, SBOM & advisory audit, and isolated cold restore verification.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

@@ -767,6 +767,15 @@ try {
       verifiedAiSimulations:
         after.digests.ai_commercial_simulations?.count ?? 0,
       verifiedAiLogs: after.digests.ai_intelligence_logs?.count ?? 0,
+      verifiedHandoverPackages: after.digests.handover_packages?.count ?? 0,
+      verifiedProjectArchiveEvents:
+        after.digests.project_archive_events?.count ?? 0,
+      verifiedOrganizationSettings:
+        after.digests.organization_settings_revisions?.count ?? 0,
+      verifiedOrganizationMasterData:
+        after.digests.organization_master_data_revisions?.count ?? 0,
+      verifiedEnterpriseNotifications:
+        after.digests.enterprise_notifications?.count ?? 0,
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,

@@ -5,6 +5,7 @@ import { checkPhase6SchedulingLifecycle } from "./phase6-scheduling.ts";
 import { checkPhase9DocumentsWorkflowLifecycle } from "./phase9-documents-workflow.ts";
 import { checkPhase10ControlTower } from "./phase10-control-tower.ts";
 import { checkPhase11Intelligence } from "./phase11-ai-intelligence.ts";
+import { checkPhase12HandoverEnterprise } from "./phase12-handover-enterprise.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -105,7 +106,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "88",
+          "89",
         );
       },
     );
@@ -8743,6 +8744,22 @@ test(
           call,
           db,
           { owner: a, manager: p11Mgr, engineer: p11Eng, outsider: c },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const p12Mgr = await account("p12-mgr-" + suffix);
+        const p12Eng = await account("p12-eng-" + suffix);
+        const p12Out = await account("p12-out-" + suffix);
+        await checkPhase12HandoverEnterprise(
+          call,
+          env.WEB_ORIGIN,
+          db,
+          { owner: a, manager: p12Mgr, engineer: p12Eng, outsider: p12Out },
           company,
         );
       },

@@ -21,6 +21,14 @@ const ControlTower = dynamic(() => import("./control-tower"), { loading });
 const ProjectIntelligence = dynamic(() => import("./project-intelligence"), {
   loading,
 });
+const HandoverPackages = dynamic(
+  () => import("./handover-enterprise").then((m) => m.HandoverPackagesPanel),
+  { loading },
+);
+const EnterpriseAdmin = dynamic(
+  () => import("./handover-enterprise").then((m) => m.EnterpriseAdminPanel),
+  { loading },
+);
 const Drawings = dynamic(() => import("./drawings"), { loading });
 const DocumentApprovals = dynamic(() => import("./document-approvals"), {
   loading,
@@ -260,6 +268,7 @@ const tabs = [
   "Warranties",
   "Certificates",
   "Completion checks",
+  "Handover packages",
   "Safety observations",
   "Incident reports",
   "Work permits",
@@ -280,6 +289,7 @@ const tabs = [
   "Company portfolio",
   "Control tower",
   "AI intelligence",
+  "Enterprise & webhooks",
   "Material supply risk",
   "Project Time Machine",
 ] as const;
@@ -289,6 +299,7 @@ const tabIcons: Record<Tab, string> = {
   "Company portfolio": "◈",
   "Control tower": "⊞",
   "AI intelligence": "✧",
+  "Enterprise & webhooks": "⚙",
   "Material supply risk": "▲",
   "Project Time Machine": "◷",
   Activity: "≣",
@@ -353,6 +364,7 @@ const tabIcons: Record<Tab, string> = {
   "Completion checks": "✔",
   Warranties: "❖",
   Certificates: "★",
+  "Handover packages": "▣",
 };
 const navGroups: { label: string; items: readonly Tab[] }[] = [
   {
@@ -362,6 +374,7 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
       "Company portfolio",
       "Control tower",
       "AI intelligence",
+      "Enterprise & webhooks",
       "Material supply risk",
       "Project Time Machine",
       "Activity",
@@ -452,7 +465,12 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
   },
   {
     label: "Handover",
-    items: ["Completion checks", "Warranties", "Certificates"],
+    items: [
+      "Completion checks",
+      "Warranties",
+      "Certificates",
+      "Handover packages",
+    ],
   },
 ];
 function readUrlState(): { project: string; tab: Tab } {
@@ -883,6 +901,12 @@ export default function Home() {
             </p>
             <h1>{tab === "Overview" ? "Project overview" : tab}</h1>
           </div>
+          {data?.archived && (
+            <p role="status">
+              <strong>Project archived (read-only):</strong>{" "}
+              {data.archiveReason ?? "All project writes are locked."}
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
           {!project && (
             <p>
@@ -933,6 +957,13 @@ export default function Home() {
               project={project}
               manager={manager}
               tasks={data.tasks}
+              request={request}
+            />
+          )}
+          {data && data.companyId && tab === "Enterprise & webhooks" && (
+            <EnterpriseAdmin
+              key={data.companyId}
+              companyId={data.companyId}
               request={request}
             />
           )}
@@ -1335,6 +1366,14 @@ export default function Home() {
               project={project}
               packages={data.packages}
               request={request}
+            />
+          )}
+          {data && tab === "Handover packages" && (
+            <HandoverPackages
+              key={project}
+              project={project}
+              request={request}
+              onArchiveChanged={refresh}
             />
           )}
           {data && tab === "Field defects" && (

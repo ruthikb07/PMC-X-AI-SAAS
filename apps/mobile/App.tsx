@@ -613,6 +613,12 @@ function FieldApp() {
             )}
             {page === "Today" && (
               <>
+                {overview?.archived && (
+                  <Text style={s.notice}>
+                    Archived project · Read-only (
+                    {overview.archiveReason ?? "Locked"})
+                  </Text>
+                )}
                 <Text style={s.sub}>Assigned work</Text>
                 <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
                 <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
@@ -1032,7 +1038,7 @@ function FieldApp() {
                       {Number(t.approved)} / {Number(t.planned)} {t.unit}{" "}
                       approved
                     </Text>
-                    {overview.role === "engineer" && (
+                    {overview.role === "engineer" && !overview.archived && (
                       <Btn onPress={safely(() => edit(t))}>Record progress</Btn>
                     )}
                   </View>

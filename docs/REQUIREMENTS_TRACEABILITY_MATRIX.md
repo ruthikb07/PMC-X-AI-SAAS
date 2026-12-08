@@ -11,12 +11,12 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | A05 | Core SaaS | Role permissions | 1 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A06 | Core SaaS | Project authorization | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A07 | Core SaaS | Tenant isolation | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A08 | Core SaaS | Organization settings | 1 | Not started | Pending implementation |
-| A09 | Core SaaS | Notifications | 1 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| A08 | Core SaaS | Organization settings | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| A09 | Core SaaS | Notifications | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A10 | Core SaaS | Audit history | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A11 | Core SaaS | Entitlements | 1 | Not started | Pending implementation |
+| A11 | Core SaaS | Entitlements | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A12 | Core SaaS | Backup and restore | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A13 | Core SaaS | Configurable master data | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A13 | Core SaaS | Configurable master data | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B01 | Unified database | Projects | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B02 | Unified database | Locations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B03 | Unified database | Work packages | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
@@ -150,8 +150,8 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | N03 | Handover | Snag rectification | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N04 | Handover | Warranties | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N05 | Handover | Certificates | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| N06 | Handover | Handover documentation | 12 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| N07 | Handover | Archival | 12 | Not started | Pending implementation |
+| N06 | Handover | Handover documentation | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| N07 | Handover | Archival | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O01 | Business intelligence | Executive dashboards | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O02 | Business intelligence | Multi-project control tower | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O03 | Business intelligence | Health indicators | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -196,7 +196,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q13 | Platform and release | Original accessible design system and field theme | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q14 | Platform and release | Firebase HTTP backend locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
 | Q15 | Platform and release | Firebase private Storage locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
-| Q16 | Platform and release | Versioned integrations and webhooks | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q16 | Platform and release | Versioned integrations and webhooks | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q17 | Platform and release | Production security hardening and deployment | 14 | Not started | Pending implementation |
 | Q18 | Platform and release | Final independent audit | 14 | Not started | Pending implementation |
 | Q19 | Platform and release | Domain and user validation | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

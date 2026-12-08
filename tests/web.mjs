@@ -10,6 +10,7 @@ import { checkPhase6Browser } from "./phase6-browser.mjs";
 import { checkPhase9Browser } from "./phase9-browser.mjs";
 import { checkPhase10Browser } from "./phase10-browser.mjs";
 import { checkPhase11Browser } from "./phase11-browser.mjs";
+import { checkPhase12Browser } from "./phase12-browser.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -177,7 +178,7 @@ try {
       icon: btn.querySelector("i")?.textContent?.trim() ?? "",
     })),
   );
-  assert.equal(sidebarIcons.length, 68);
+  assert.equal(sidebarIcons.length, 70);
   assert.ok(
     sidebarIcons.every((entry) => entry.icon && entry.icon !== "undefined"),
     "Every sidebar button must render a valid icon",
@@ -2685,15 +2686,28 @@ try {
     await checkPhase9Browser(page, reviewer);
     await checkPhase10Browser(page);
     await checkPhase11Browser(page);
+    await checkPhase12Browser(page);
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);
     await drawingSession
+      .getByRole("heading", { name: "Project overview", exact: true })
+      .waitFor();
+    await drawingSession
       .getByRole("button", { name: "Drawings", exact: true })
       .click();
-    await drawingSession
-      .getByRole("heading", { name: "Issue drawing", exact: true })
-      .waitFor();
+    try {
+      await drawingSession
+        .getByRole("heading", { name: "Issue drawing", exact: true })
+        .waitFor();
+    } catch (err) {
+      console.log(
+        "DRAWING_SESSION_DEBUG:",
+        drawingSession.url(),
+        (await drawingSession.locator("body").innerText()).slice(0, 1500),
+      );
+      throw err;
+    }
     await button("Refresh members").click();
     await page.getByText("Ravi Kumar · manager", { exact: true }).waitFor();
     const access = page.locator("details").filter({
