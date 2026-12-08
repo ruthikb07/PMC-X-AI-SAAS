@@ -1,3 +1,4 @@
+import { checkBudgetCashFlow } from "./cash-flow.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
@@ -265,6 +266,7 @@ export async function checkProjectBudgets(
   assert.equal(imported.committed, "24.69");
   assert.equal(imported.balance, null);
   assert.equal(imported.budget_revision, null);
+  await checkBudgetCashFlow(call, base, owner.token, "USD");
   assert.equal(imported.orders[0].reference, "WO-LIFT");
   assert.equal(rows[0].previous_approved_revision, 1);
   assert.equal(rows[2].change_from_approved, null);

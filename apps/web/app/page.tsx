@@ -24,6 +24,7 @@ const DocumentApprovals = dynamic(() => import("./document-approvals"), {
 const WorkflowInbox = dynamic(() => import("./workflow-inbox"), { loading });
 const Boq = dynamic(() => import("./boq"), { loading });
 const CostCodes = dynamic(() => import("./cost-codes"), { loading });
+const CashFlow = dynamic(() => import("./cash-flow"), { loading });
 const ProjectBudgets = dynamic(() => import("./project-budgets"), { loading });
 const Expenditures = dynamic(() => import("./expenditures"), { loading });
 const CostForecasts = dynamic(() => import("./cost-forecasts"), { loading });
@@ -210,6 +211,7 @@ const tabs = [
   "Contractor bills",
   "Payment certification",
   "Payment tracking",
+  "Cash flow",
   "Retention",
   "Measurements",
   "Materials",
@@ -275,6 +277,7 @@ const tabIcons: Record<Tab, string> = {
   "Contractor bills": "◳",
   "Payment certification": "☑",
   "Payment tracking": "⇥",
+  "Cash flow": "⇄",
   Retention: "◲",
   Suppliers: "◇",
   Materials: "◰",
@@ -346,6 +349,7 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
       "Contractor bills",
       "Payment certification",
       "Payment tracking",
+      "Cash flow",
       "Retention",
     ],
   },
@@ -442,6 +446,7 @@ const managerTabs = new Set<Tab>([
   "Contractor bills",
   "Payment certification",
   "Payment tracking",
+  "Cash flow",
   "Retention",
 ]);
 export default function Home() {
@@ -1079,6 +1084,9 @@ export default function Home() {
               project={project}
               request={request}
             />
+          )}
+          {data && manager && tab === "Cash flow" && (
+            <CashFlow key={project} project={project} request={request} />
           )}
           {data && manager && tab === "Payment tracking" && (
             <PaymentDisbursements

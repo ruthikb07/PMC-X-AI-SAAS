@@ -1,3 +1,7 @@
+import {
+  renderCommercialWorkbook,
+  type DisbursementWorkbookRow,
+} from "../apps/api/src/export-excel.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { inflateRawSync, inflateSync } from "node:zlib";
@@ -106,6 +110,13 @@ export async function checkExports(
           rate: "50",
           unit: "m²",
         },
+        {
+          code: "RESERVE",
+          description: "Precision reserve",
+          unit: "kg",
+          quantity: "100000000001",
+          rate: "90071.9925",
+        },
       ],
     });
     await create("/boq/1/approve", {});
@@ -135,6 +146,17 @@ export async function checkExports(
     });
     await create("/work-orders/" + order.id + "/decision", {
       decision: "issued",
+    });
+
+    await create("/work-orders", {
+      operation: randomUUID(),
+      reference: "WO-PENDING-ONLY",
+      contractor: contractor.id,
+      contractorRevision: 1,
+      package: pack.id,
+      revision: 1,
+      scope: "Draft reserve order",
+      lines: [{ code: "RESERVE", quantity: "0.001", rate: "90071.9925" }],
     });
 
     const report = await call(base + "/reports", field.token, {
@@ -375,6 +397,15 @@ export async function checkExports(
       "'=Granite Floor Slab\nPolished Finish",
     );
 
+    const reserve = boqSheet.getRow(3);
+    assert.equal(
+      reserve.getCell(1).value,
+      "RESERVE",
+      "Draft orders must not hide an approved BOQ line",
+    );
+    assert.equal(reserve.getCell(8).value, "");
+
+    assert.equal(reserve.getCell(7).value, "9007199250090071.99");
     const mbSheet = wb.getWorksheet("Measurement Book (MB)")!;
     assert.deepEqual((mbSheet.getRow(1).values as unknown[]).slice(1), [
       "Item Code",
@@ -412,6 +443,41 @@ export async function checkExports(
     assert.equal(dispSheet.getRow(2).getCell(6).value, "'=UTR-EXP-01");
     assert.equal(dispSheet.getRow(2).getCell(13).value, "'+HDFC Escrow batch");
     assert.equal(dispSheet.getRow(3).getCell(12).value, 40);
+
+    const precisionTranche: DisbursementWorkbookRow = {
+      certificateReference: "Precision fixture",
+      certificateNumber: 1,
+      contractor: "Cladding",
+      trancheNumber: 1,
+      paymentMode: "transfer",
+      instrumentReference: "A",
+      disbursedOn: "2026-12-08",
+      dueDate: null,
+      settledOn: "2026-12-08",
+      status: "cleared",
+      currency: "INR",
+      amount: "9007199254740993.47",
+      accountNote: "",
+      preparer: "Maker",
+      clearedByName: "Reviewer",
+    };
+    const precision = new ExcelJS.Workbook();
+    const file = await renderCommercialWorkbook({
+      projectName: "Precision",
+      summary: [],
+      boqVariations: [],
+      measurementBook: [],
+      certificates: [],
+      disbursements: [
+        precisionTranche,
+        { ...precisionTranche, amount: "0.54", trancheNumber: 2 },
+      ],
+    });
+    await precision.xlsx.load(file as any);
+    const paid = precision.getWorksheet("Disbursements & UTRs")!;
+    assert.equal(paid.getCell("L2").value, "9007199254740993.47");
+    assert.equal(paid.getCell("L3").value, 0.54);
+    assert.equal(paid.getCell("L4").value, "9007199254740994.01");
 
     // Verify audit log rows and zero ledger mutation
     const auditRows = (

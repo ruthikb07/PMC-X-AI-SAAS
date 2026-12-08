@@ -2,7 +2,7 @@
 
 **Version:** 0.3.0, autonomous local development  
 **Initialized:** 2026-12-06  
-**Status:** Local web and Android emulator field reporting verified. BOQ imports, baselines and measurement reviews have local database and browser evidence. Native iPhone and iPad verification and commercial release remain open. [Current evidence](docs/TEST_EVIDENCE.md).  
+**Status:** Phase 4 commercial work includes variation orders, payment certification, disbursements, exports and verified project cash outflows. Android project onboarding passed on the emulator. The physical S25 signed-in workflow remains open and iOS is deferred. [Current evidence](docs/TEST_EVIDENCE.md).
 **Working name:** Construction OS (not an approved brand).
 
 This file is the persistent operating memory for all coding assistants and developers working on this independent product. Put it at the root of the new repository. Read it, `PDR.md` (the canonical PRD), and relevant research/decision files at the beginning of each work session. Treat the actual code, migrations, runtime evidence and approved decisions as authoritative for implementation status. This file is not automatically synchronized by an AI product: update and commit it as part of the work described below.
@@ -539,3 +539,7 @@ Migration 077 delivers contractor payment tracking and disbursement ledger (`H07
 ### Formatted PDF and Excel exports (O10)
 
 Added pure-Node `pdfkit@0.21.0` formatted IPC PDFs (`GET /v1/projects/:p/payment-certificates/:id/export.pdf`) and `exceljs@4.4.0` 5-sheet Commercial & Measurement Book Excel workbooks (`GET /v1/projects/:p/exports/commercial.xlsx`) with RBAC, watermarks, zero-margin `Page X of Y` footers, formula-character neutralization, per-currency totals, SHA-256 `audit()` entries, and authenticated UI downloads (`95/95` core tests, `2/2` Firebase tests, `tests/web.mjs`, `001–077` cold recovery). Next queued task: cash flow (`E14`).
+
+### 2026-12-08 · Project cash outflows and Android onboarding
+
+Reconciled this checkout with the owner's changes at 5d16c30. Local Edge and PostgreSQL verified the monthly outbound report, including commitments, due dates, cleared tranches and underlying evidence. The workbook now includes purchase commitments, preserves approved lines with draft orders and retains exact large monetary amounts. The API 36 emulator verified the first-time owner's project refresh and the invitee's separate redemption path. Migration 077 remains current. Full cash flow still requires incoming receipts. The next commercial task is BOQ unit rate analysis. [Evidence](docs/TEST_EVIDENCE.md) · [Current queue](docs/NEXT_ACTION.md).

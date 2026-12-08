@@ -228,3 +228,7 @@ The office manager can trace an over-budget code to the recognized expenditure a
 ### Contractor variations
 
 The manager configures an approval ceiling, previews a prospective rate change against issued work-order terms, and reviews the submitted variation alongside its supporting document. [Contractor variation](web-contractor-variation.png).
+
+### Monthly project cash outflows
+
+The manager can trace a monthly settlement to its original evidence, while project totals retain outstanding amounts without an assigned payment date. [Cash flow and settlement evidence](web-cash-flow.png).

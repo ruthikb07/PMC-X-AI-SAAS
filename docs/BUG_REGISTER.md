@@ -53,3 +53,13 @@ One local Functions worker printed `MaxListenersExceededWarning` for a PassThrou
 ### Drawing revision loading race
 
 An optimized Edge run reached **Issue revision** before the manager’s revision list loaded. Submitting a second lift certificate sent expected revision zero and the API correctly denied the stale request. The form now disables issuance until the revision list loads and provides a retry if that request fails. The regression holds the list request while search results are already visible, checks the disabled button, then releases the request and issues revision two.
+
+### Commercial workbook reconciliation and decimal precision
+
+The pre-fix XLSX writer converted database decimals to JavaScript numbers and added monetary totals with floating point. A workbook round trip read 9007199254740994 for a tranche of 9007199254740993.47. The writer now preserves values above Excel's 15 significant digits as exact text and totals certificates and disbursements in integer cents. The regression recovers 9007199254740993.47 and the correct total of 9007199254740994.01 after a second tranche of 0.54.
+
+The BOQ query previously discarded an approved item if it matched only an unissued order. The corrected join retains the approved item with empty order fields. The commercial summary now reads the same issued contractor and purchase order commitment query as the budget register. Regression coverage lives in `tests/exports.ts` and `tests/export-browser.mjs`.
+
+### Development-mode navigation observation
+
+One Edge run against the Next development server at 5d16c30 plus the cash-flow changes stayed on Activity after clicking Project Time Machine immediately after reload. The complete optimized build passed the transition. Reproduce against the development server with delayed workspace loading before attributing the behavior to a component.

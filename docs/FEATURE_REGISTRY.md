@@ -8,7 +8,7 @@
 | Unified database | 16 | 9 | 0 | 5 | 0 | 2 |
 | Project management | 10 | 2 | 0 | 5 | 0 | 3 |
 | Planning | 10 | 9 | 0 | 1 | 0 | 0 |
-| Commercial | 16 | 10 | 0 | 3 | 0 | 3 |
+| Commercial | 16 | 10 | 0 | 4 | 0 | 2 |
 | Procurement | 9 | 8 | 0 | 1 | 0 | 0 |
 | Inventory | 12 | 12 | 0 | 0 | 0 | 0 |
 | Contractors | 8 | 5 | 0 | 2 | 0 | 1 |

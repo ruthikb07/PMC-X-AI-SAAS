@@ -1,3 +1,4 @@
+import { checkCashSettlement, checkCashFlowSourceDates } from "./cash-flow.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
@@ -27,6 +28,7 @@ export async function checkPaymentDisbursements(
   const base = "/v1/projects/" + project.id;
   const url = base + "/payment-disbursements";
 
+  await call(base + "/cash-flow", reviewer.token, undefined, 404);
   await call(url, reviewer.token, undefined, 404);
   for (const [user, role] of [
     [reviewer, "manager"],
@@ -39,6 +41,7 @@ export async function checkPaymentDisbursements(
     await call("/v1/join", user.token, { code: invitation.code });
   }
   await call(url, field.token, undefined, 403);
+  await call(base + "/cash-flow", field.token, undefined, 403);
 
   try {
     const create = (path: string, data: object, token = owner.token) =>
@@ -168,6 +171,13 @@ export async function checkPaymentDisbursements(
       note: "Chiller certificate",
     });
 
+    await checkCashSettlement(call, base, owner.token, {
+      certified: "0.00",
+      scheduled: "0.00",
+      cleared: "0.00",
+      outstanding: "0.00",
+      unscheduled: "0.00",
+    });
     // Uncertified certificate cannot accept disbursements (409)
     await call(
       url,
@@ -282,6 +292,19 @@ export async function checkPaymentDisbursements(
     assert.equal(reg1.reconciliation.byCurrency[0].pastDueInFlight, "40.00");
     assert.equal(reg1.reconciliation.byCurrency[0].outstandingPayable, "52.00");
 
+    const pendingCash = await checkCashSettlement(call, base, reviewer.token, {
+      certified: "92.00",
+      scheduled: "40.00",
+      cleared: "0.00",
+      outstanding: "92.00",
+      unscheduled: "52.00",
+    });
+    assert.deepEqual(
+      pendingCash.sources
+        .filter((s) => s.kind === "scheduled_tranche")
+        .map((s) => [s.date, s.id, s.amount]),
+      [["2026-12-03", t1.id, "40.00"]],
+    );
     // Mode-scoped duplicate guard: CHEQUE "chq-1001" blocked (409), DD "CHQ-1001" allowed (201)
     await call(
       url,
@@ -367,6 +390,13 @@ export async function checkPaymentDisbursements(
       action: "request_void",
       reason: "Test void request check",
       expectedVersion: 1,
+    });
+    await checkCashSettlement(call, base, reviewer.token, {
+      certified: "92.00",
+      scheduled: "0.00",
+      cleared: "40.00",
+      outstanding: "52.00",
+      unscheduled: "52.00",
     });
     const duringVoidReq = await call(url, owner.token);
     assert.equal(
@@ -529,6 +559,21 @@ export async function checkPaymentDisbursements(
       ),
     );
 
+    await checkCashSettlement(call, base, owner.token, {
+      certified: "92.00",
+      scheduled: "0.00",
+      cleared: "40.00",
+      outstanding: "52.00",
+      unscheduled: "52.00",
+    });
+    await checkCashFlowSourceDates(
+      call,
+      base,
+      owner.token,
+      cert.id,
+      t1.id,
+      doc.id,
+    );
     // Non-duplication with expenditures & /export parity
     const exp = await call(base + "/expenditures", owner.token);
     assert.equal(
@@ -541,5 +586,6 @@ export async function checkPaymentDisbursements(
   } finally {
     await call(base + "/members/" + field.id + "/revoke", owner.token, {});
     await call(base + "/members/" + reviewer.id + "/revoke", owner.token, {});
+    await call(base + "/cash-flow", reviewer.token, undefined, 404);
   }
 }

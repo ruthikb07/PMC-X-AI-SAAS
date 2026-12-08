@@ -243,3 +243,10 @@ Two project managers exercised forecast preparation and historical readback agai
 ### Contractor variation orders
 
 Migration 075 verifies evidence-backed contractor variation orders on local PostgreSQL, Firebase Functions/Storage, and Edge (`91/91` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–075` cold recovery across 143 tables and 1,539 evidence objects). Approved variations preserve original work-order terms, adjust commitments and BOQ availability, and apply piecewise prospective rates on subsequent valuations. Payment certification, disbursements, and production financial acceptance remain open.
+### Financial workflow and release review after migration 077
+
+The local office application includes contractor variation orders, independent payment certification, settlement tracking, IPC PDFs and commercial workbooks. Migrations 076 and 077 supersede the older open items for local certificate and settlement workflows above. Production financial acceptance still requires domain review. Current evidence and the requirements register carry the detailed status.
+
+The highest coverage gaps are advanced intelligence (15 of 19 requirements unstarted), configurable workflows (eight partially implemented), and platform release (19 of 27 requirements still open). Concrete gaps include company settings, entitlements, site instructions and issue management. Android has emulator workflow evidence and a physical S25 installation. A signed-in physical-device field workflow, signed release build and operational load testing are still open. The owner deferred iOS builds and tests under D-015.
+
+The locally verified cash report covers project outflows. Customer receipts and net cash flow remain open under E14. At this checkpoint 103 requirements have local verification, 64 are in progress, 36 are unstarted and one is blocked. The Android owner and invitee onboarding paths passed on API 36. The physical S25 was absent from ADB during this run.

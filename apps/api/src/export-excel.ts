@@ -107,8 +107,13 @@ function safeText(value: string | null | undefined): string {
   return /^\s*[=+\-@\t\r]/.test(normalized) ? `'${normalized}` : normalized;
 }
 
-const num = (value: string | null | undefined): number | null =>
-  value === null || value === undefined || value === "" ? null : Number(value);
+// Excel retains 15 significant decimal digits in a numeric cell. Preserve the
+// original decimal as text when a workbook number would change ledger values.
+function num(value: string | null | undefined): number | string | null {
+  if (value == null || value === "") return null;
+  const digits = value.replace(/[-.]/g, "").replace(/^0+|0+$/g, "");
+  return digits.length > 15 ? value : Number(value);
+}
 
 function styleAndFitSheet(
   sheet: ExcelJS.Worksheet,
@@ -145,8 +150,20 @@ function styleAndFitSheet(
   });
 }
 
-function addCents(a: number, b: number) {
-  return Math.round(a * 100 + b * 100) / 100;
+function cents(value: string): bigint {
+  const [whole, fraction = ""] = value.replace(/^-/, "").split(".");
+  const amount = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
+  return value.startsWith("-") ? -amount : amount;
+}
+
+function totalCell(value: bigint) {
+  const amount = value < 0n ? -value : value;
+  return num(
+    (value < 0n ? "-" : "") +
+      (amount / 100n).toString() +
+      "." +
+      (amount % 100n).toString().padStart(2, "0"),
+  );
 }
 
 export async function renderCommercialWorkbook(
@@ -318,11 +335,11 @@ export async function renderCommercialWorkbook(
   const certTotalsByCurrency = new Map<
     string,
     {
-      gross: number;
-      tax: number;
-      recoveries: number;
-      withheld: number;
-      net: number;
+      gross: bigint;
+      tax: bigint;
+      recoveries: bigint;
+      withheld: bigint;
+      net: bigint;
     }
   >();
   for (const r of data.certificates) {
@@ -353,17 +370,17 @@ export async function renderCommercialWorkbook(
     ]);
     if (r.status === "certified" || r.status === "void_requested") {
       const acc = certTotalsByCurrency.get(r.currency) ?? {
-        gross: 0,
-        tax: 0,
-        recoveries: 0,
-        withheld: 0,
-        net: 0,
+        gross: 0n,
+        tax: 0n,
+        recoveries: 0n,
+        withheld: 0n,
+        net: 0n,
       };
-      acc.gross = addCents(acc.gross, Number(r.grossCertified));
-      acc.tax = addCents(acc.tax, Number(r.taxAmount));
-      acc.recoveries = addCents(acc.recoveries, Number(r.totalRecoveries));
-      acc.withheld = addCents(acc.withheld, Number(r.withheldAmount));
-      acc.net = addCents(acc.net, Number(r.netPayable));
+      acc.gross += cents(r.grossCertified);
+      acc.tax += cents(r.taxAmount);
+      acc.recoveries += cents(r.totalRecoveries);
+      acc.withheld += cents(r.withheldAmount);
+      acc.net += cents(r.netPayable);
       certTotalsByCurrency.set(r.currency, acc);
     }
   }
@@ -376,19 +393,19 @@ export async function renderCommercialWorkbook(
       null,
       null,
       safeText(currency),
-      tot.gross,
+      totalCell(tot.gross),
       null,
-      tot.tax,
-      addCents(tot.gross, tot.tax),
-      null,
-      null,
+      totalCell(tot.tax),
+      totalCell(tot.gross + tot.tax),
       null,
       null,
       null,
       null,
-      tot.recoveries,
-      tot.withheld,
-      tot.net,
+      null,
+      null,
+      totalCell(tot.recoveries),
+      totalCell(tot.withheld),
+      totalCell(tot.net),
       null,
       null,
       null,
@@ -431,7 +448,7 @@ export async function renderCommercialWorkbook(
     "Preparer",
     "Verified By",
   ]);
-  const dispTotalsByCurrency = new Map<string, number>();
+  const dispTotalsByCurrency = new Map<string, bigint>();
   for (const r of data.disbursements) {
     dispSheet.addRow([
       safeText(r.certificateReference),
@@ -453,7 +470,7 @@ export async function renderCommercialWorkbook(
     if (r.status !== "returned" && r.status !== "voided") {
       dispTotalsByCurrency.set(
         r.currency,
-        addCents(dispTotalsByCurrency.get(r.currency) ?? 0, Number(r.amount)),
+        (dispTotalsByCurrency.get(r.currency) ?? 0n) + cents(r.amount),
       );
     }
   }
@@ -470,7 +487,7 @@ export async function renderCommercialWorkbook(
       null,
       null,
       safeText(currency),
-      tot,
+      totalCell(tot),
       null,
       null,
       null,

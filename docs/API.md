@@ -575,3 +575,15 @@ A different project manager posts an operation UUID, decision and reason to `/:i
 ### Contractor variation orders
 
 Current project managers use `GET /v1/projects/:p/variations` to read issued work orders with original and effective line terms, issued project documents, variation submissions, review decisions, and delegated currency limits. `POST /v1/projects/:p/variations/preview` calculates prospective line deltas against the current approved BOQ, accepted valuations, and `expectedVersion`, returning a `quoteToken`. `POST /v1/projects/:p/variations` submits a variation pinned to an issued document revision and `operation` UUID. The company owner configures per-manager currency increase ceilings at `POST /v1/projects/:p/variations/limits`, and a different project manager records `approved` or `returned` at `POST /v1/projects/:p/variations/:id/review`. Approved variations preserve original `work_order_lines`, update `effective_work_order_lines` and budget commitments, and apply new rates prospectively to unbilled quantities in `contractor-bills`.
+
+### Certificates, disbursements and exports
+
+Project managers read and prepare interim payment certificates at `/v1/projects/:p/payment-certificates`. Preview the valuation with `POST /preview` under that route. The owner delegates certification limits with `POST /limits`. An independent reviewer records decisions through `POST /:id/events`. Payment tracking uses `/v1/projects/:p/payment-disbursements`; a separate reviewer records clearance and the bank settlement date through `POST /:id/events`. These workflows record human decisions and observed settlements.
+
+Authorized managers can download an IPC from `GET /v1/projects/:p/payment-certificates/:id/export.pdf` and the commercial workbook from `GET /v1/projects/:p/exports/commercial.xlsx`. The workbook's issued commitments include purchase and contractor orders. Decimal values beyond Excel's 15 significant digits appear as exact text. The export audit retains a digest of the bytes delivered.
+
+### Monthly cash flow
+
+`GET /v1/projects/:p/cash-flow` requires a current project manager grant. Optional `currency`, `from` and `to` parameters filter by currency and inclusive calendar month (`YYYY-MM`). The response includes a snapshot timestamp, project-to-date totals per currency, monthly rows and source references. Filtering months narrows dated activity. Budgets and undated payables remain visible with a null date. No exchange rate is assumed.
+
+Contractor commitments use the issue date and approved variations use the review date. Purchase commitments are allocated over the current delivery schedule, with freight and tax on the original delivery date. These dates show when supply is expected. Recorded payment due dates supply the payment schedule; independent bank settlement dates determine the cleared amounts. Each monetary stage has its own column. Unscheduled outstanding is certified net payable less cleared amounts and dated pending payments. The report covers outbound project cash.

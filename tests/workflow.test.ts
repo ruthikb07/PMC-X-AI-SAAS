@@ -1,3 +1,4 @@
+import { checkScheduledOrderCashFlow } from "./cash-flow.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -1761,6 +1762,14 @@ test(
                   ],
                 });
                 assert.equal(amended.revision, 2);
+                await checkScheduledOrderCashFlow(
+                  call,
+                  site,
+                  a.token,
+                  last.id,
+                  date,
+                  future,
+                );
                 const history = await call(url, c.token);
                 assert.equal(history.revisions.length, 2);
                 assert.equal(history.revisions[1].reason, change.reason);

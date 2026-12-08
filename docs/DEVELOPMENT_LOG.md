@@ -403,3 +403,6 @@ Migration 077 implements contractor payment tracking and disbursement ledger (`H
 ### Formatted PDF and Excel exports (O10)
 
 Added pure-Node `pdfkit@0.21.0` formatted IPC PDF exports (`/payment-certificates/:id/export.pdf`) and `exceljs@4.4.0` 5-sheet Commercial & Measurement Book `.xlsx` workbook exports (`/exports/commercial.xlsx`) with formula-injection neutralization, per-currency totals, draft/non-certified watermarks, safe `Page X of Y` footers, and writable `REPEATABLE READ` SHA-256 `audit()` logging, plus authenticated UI downloads on Commercial, Payment certification, and Payment tracking. Verified with `pnpm sbom`, `pnpm firebase:build`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (`95/95`), `pnpm test:firebase` (`2/2`), `pnpm test:web`, and cold recovery (`148` tables, `1,711` objects). Next queued task: cash flow (`E14`).
+### 2026-12-08 · Commercial ledger and project onboarding
+
+Continued from the owner's 5d16c30 export checkpoint. Added a manager-only monthly cash outflow register, corrected three XLSX reconciliation defects, and made project discovery and invitations explicit in the Android Account screen. Core 95/95, Firebase 2/2, optimized Edge and Android emulator onboarding passed. No migration or dependency change. E14 remains partially implemented pending customer inflows. Continue with BOQ rate analysis (E02).

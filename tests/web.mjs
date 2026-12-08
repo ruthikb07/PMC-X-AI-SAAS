@@ -168,7 +168,7 @@ try {
       icon: btn.querySelector("i")?.textContent?.trim() ?? "",
     })),
   );
-  assert.equal(sidebarIcons.length, 56);
+  assert.equal(sidebarIcons.length, 57);
   assert.ok(
     sidebarIcons.every((entry) => entry.icon && entry.icon !== "undefined"),
     "Every sidebar button must render a valid icon",

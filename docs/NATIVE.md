@@ -36,7 +36,7 @@ If Metro is stopped, run `node ../../node_modules/expo/bin/cli start --localhost
 
 Open **Account**. If your company and project are listed above **Invitation code**, tap the project name.
 
-To start your own project, sign into the [local web app](http://127.0.0.1:3210) on the laptop with the email shown in **Account**. Choose **Create company**, or select a company you already own, then **Create project**. The creator receives project manager access automatically. Relaunch the Android app and select the project in **Account**.
+To start your own project, sign into the [local web app](http://127.0.0.1:3210) on the laptop with the email shown in **Account**. Choose **Create company**, or select a company you already own, then **Create project**. The creator receives project manager access automatically. On Android, tap **Refresh projects** in **Account** and select the project.
 
 To join another manager's project, give them the email shown in **Account**. In the web app they select the project, open **Project setup**, enter your email under **Invite project member** and choose **Create invitation**. Enter the code they share privately, then tap **Join project**. Each code is bound to the invited email, can be used once and expires after 48 hours.
 

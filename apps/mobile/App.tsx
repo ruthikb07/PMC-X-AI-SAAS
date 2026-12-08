@@ -229,6 +229,7 @@ function FieldApp() {
       setProject(null);
       setOverview(null);
       setDraft(null);
+      setPage("Account");
     }
   }
   function safely(fn: () => Promise<void>) {
@@ -562,6 +563,12 @@ function FieldApp() {
             {page === "Account" && (
               <>
                 <Text style={s.text}>{ws?.user.email}</Text>
+                {ws?.projects.length === 0 && (
+                  <Text style={s.text}>
+                    To start your own project, sign in to the web app with this
+                    email and create a project. Then refresh your projects here.
+                  </Text>
+                )}
                 {ws?.projects.map((p) => (
                   <Btn
                     key={p.id}
@@ -573,10 +580,21 @@ function FieldApp() {
                     {p.company + " / " + p.name}
                   </Btn>
                 ))}
+                <Btn
+                  disabled={!online || working}
+                  onPress={safely(() => load(session))}
+                >
+                  Refresh projects
+                </Btn>
+                <Text style={s.text}>
+                  Joining someone else’s project? Ask its manager to create an
+                  invitation for the email shown above.
+                </Text>
                 <Input label="Invitation code" value={code} change={setCode} />
                 <Btn
+                  disabled={!online || working || !code.trim()}
                   onPress={safely(async () => {
-                    await api("/v1/join", session, { code });
+                    await api("/v1/join", session, { code: code.trim() });
                     setCode("");
                     await load(session);
                   })}

@@ -1,3 +1,4 @@
+import { commitmentSql } from "./budget-commitments.ts";
 import {
   Controller,
   Get,
@@ -151,14 +152,8 @@ export class ExportsController {
 
       const summary = (
         await db.query(
-          `WITH commits AS (
-            SELECT b.currency, coalesce(sum(e.amount),0)::numeric(32,2) AS issued_commitment
-            FROM work_orders o
-            JOIN work_order_decisions d ON (d.project_id,d.order_id)=(o.project_id,o.id) AND d.decision='issued'
-            JOIN boq_versions b ON (b.project_id,b.revision)=(o.project_id,o.boq_revision)
-            JOIN effective_work_order_lines e ON (e.project_id,e.order_id)=(o.project_id,o.id)
-            WHERE o.project_id=$1
-            GROUP BY b.currency
+          `WITH register AS (${commitmentSql}), commits AS (
+            SELECT currency, committed AS issued_commitment FROM register
           ), uncert AS (
             SELECT currency, count(*)::int AS uncertified_bills, coalesce(sum(current_gross),0)::numeric(32,2) AS uncertified_gross
             FROM eligible_certification_bills WHERE project_id=$1 GROUP BY currency
@@ -174,7 +169,7 @@ export class ExportsController {
             SELECT currency FROM commits UNION SELECT currency FROM uncert UNION SELECT currency FROM cert
           )
           SELECT cur.currency,
-            coalesce(cm.issued_commitment,0)::text AS "issuedCommitment",
+            coalesce(cm.issued_commitment,'0.00') AS "issuedCommitment",
             coalesce(uc.uncertified_bills,0) AS "uncertifiedBills",
             coalesce(uc.uncertified_gross,0)::text AS "uncertifiedGross",
             coalesce(ct.certified_count,0) AS "certifiedCount",
@@ -206,20 +201,24 @@ export class ExportsController {
           )
           SELECT b.code, b.description, b.unit, b.currency,
             b.qty::text AS "boqQty", b.rate::text AS "boqRate", b.amount::text AS "boqAmount",
-            o.reference AS "orderReference",
-            ol.quantity::text AS "issuedQty",
-            eff.quantity::text AS "effectiveQty",
-            eff.rate::text AS "effectiveRate",
-            eff.amount::text AS "effectiveAmount",
-            (eff.quantity - ol.quantity)::numeric(15,3)::text AS "qtyDelta",
-            (eff.amount - ol.amount)::numeric(32,2)::text AS "amountDelta"
+            issued.reference AS "orderReference",
+            issued.issued_qty::text AS "issuedQty",
+            issued.quantity::text AS "effectiveQty",
+            issued.rate::text AS "effectiveRate",
+            issued.amount::text AS "effectiveAmount",
+            (issued.quantity - issued.issued_qty)::numeric(15,3)::text AS "qtyDelta",
+            (issued.amount - issued.original_amount)::numeric(32,2)::text AS "amountDelta"
           FROM approved_boq b
-          LEFT JOIN work_order_lines ol ON (ol.project_id,ol.code,ol.unit)=(b.project_id,b.code,b.unit)
-          LEFT JOIN work_orders o ON (o.project_id,o.id)=(ol.project_id,ol.order_id)
-          LEFT JOIN work_order_decisions d ON (d.project_id,d.order_id)=(o.project_id,o.id) AND d.decision='issued'
-          LEFT JOIN effective_work_order_lines eff ON (eff.project_id,eff.order_id,eff.code)=(ol.project_id,ol.order_id,ol.code)
-          WHERE ol.order_id IS NULL OR d.decision='issued'
-          ORDER BY b.code, o.reference NULLS LAST`,
+          LEFT JOIN (
+            SELECT ol.project_id, ol.code, ol.unit, original.currency, o.reference, ol.quantity AS issued_qty,
+              eff.quantity, eff.rate, eff.amount, ol.amount AS original_amount
+            FROM work_order_lines ol JOIN work_orders o ON (o.project_id,o.id)=(ol.project_id,ol.order_id)
+            JOIN work_order_decisions d ON (d.project_id,d.order_id)=(o.project_id,o.id) AND d.decision='issued'
+            JOIN boq_versions original ON (original.project_id,original.revision)=(o.project_id,o.boq_revision)
+            JOIN effective_work_order_lines eff ON (eff.project_id,eff.order_id,eff.code)=(ol.project_id,ol.order_id,ol.code)
+            WHERE ol.project_id=$1
+          ) issued ON (issued.project_id,issued.code,issued.unit,issued.currency)=(b.project_id,b.code,b.unit,b.currency)
+          ORDER BY b.code, issued.reference NULLS LAST`,
           [p],
         )
       ).rows;

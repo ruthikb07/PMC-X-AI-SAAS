@@ -118,4 +118,35 @@ export async function checkPaymentDisbursementBrowser(owner, reviewer) {
     path: "docs/design/web-payment-disbursement.png",
     fullPage: true,
   });
+  await btn(owner, "Cash flow").click();
+  await label(owner, "Cash flow currency").selectOption("INR");
+  await label(owner, "From month").fill("2026-12");
+  await label(owner, "Through month").fill("2026-12");
+  await btn(owner, "Apply filters").click();
+  const monthly = owner.getByRole("table", { name: "Monthly cash flow" });
+  const december = monthly.getByRole("row").filter({ hasText: "2026-12" });
+  await december.getByRole("cell", { name: "25.00", exact: true }).waitFor();
+  await btn(december, "Show sources for 2026-12 INR").click();
+  const evidence = owner.getByRole("link", {
+    name: "UTR-20261208-001 evidence revision 2",
+  });
+  const source = await owner.request.get(
+    new URL(await evidence.getAttribute("href"), owner.url()).href,
+  );
+  assert.equal(source.status(), 200);
+  assert.deepEqual(await source.body(), await file.body());
+  await owner.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await owner.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+    0,
+  );
+  await owner.setViewportSize({ width: 1440, height: 920 });
+  await owner.screenshot({
+    path: "docs/design/web-cash-flow.png",
+    fullPage: true,
+  });
 }
