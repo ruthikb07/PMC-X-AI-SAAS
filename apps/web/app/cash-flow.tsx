@@ -10,6 +10,9 @@ type Period = {
   certified: string;
   scheduled: string;
   cleared: string;
+  received: string;
+  expectedCollections: string;
+  netCleared: string;
 };
 type Totals = Omit<Period, "month"> & {
   budget: string | null;
@@ -27,6 +30,8 @@ const sourceLabels = {
   certificate: "Certified payable",
   scheduled_tranche: "Scheduled payment",
   cleared_tranche: "Cleared payment",
+  expected_collection: "Outstanding customer invoice",
+  customer_receipt: "Cleared customer receipt",
   undated_payable: "Payable without a due date",
 };
 type Source = {
@@ -52,6 +57,9 @@ function ProjectTotals({ row }: { row: Totals }) {
     ["Committed", row.committed],
     ["Certified payable", row.certified],
     ["Cleared payments", row.cleared],
+    ["Cleared customer receipts", row.received],
+    ["Net cleared cash", row.netCleared],
+    ["Outstanding customer invoices", row.expectedCollections],
     ["Outstanding payable", row.outstanding],
     ["Scheduled against outstanding", row.scheduled],
     ["Outstanding without due dates", row.unscheduled],
@@ -209,7 +217,9 @@ export default function CashFlow({
             <p>
               Commitments use order issue, variation approval and planned
               delivery dates. Scheduled payments use recorded due dates. Cleared
-              payments use settlement dates.
+              cash uses bank settlement dates. Outstanding customer invoices use
+              their due dates. Net cleared cash is customer receipts less
+              cleared contractor payments.
             </p>
             {report.periods.length ? (
               <div
@@ -228,6 +238,9 @@ export default function CashFlow({
                         "Certified payable",
                         "Scheduled payments",
                         "Cleared payments",
+                        "Expected collections",
+                        "Cleared receipts",
+                        "Net cleared cash",
                         "Sources",
                       ].map((h) => (
                         <th key={h} scope="col">
@@ -245,6 +258,9 @@ export default function CashFlow({
                         <td>{row.certified}</td>
                         <td>{row.scheduled}</td>
                         <td>{row.cleared}</td>
+                        <td>{row.expectedCollections}</td>
+                        <td>{row.received}</td>
+                        <td>{row.netCleared}</td>
                         <td>
                           <button
                             type="button"

@@ -202,6 +202,8 @@ export class TransferController {
         "project_customers",
         "customer_invoices",
         "customer_invoice_events",
+        "customer_receipts",
+        "customer_receipt_events",
         "cost_forecast_reviews",
         "payment_certification_limits",
         "payment_certificates",

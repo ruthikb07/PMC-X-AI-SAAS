@@ -42,6 +42,8 @@ export async function qualityOperation(
     | "project_customers"
     | "customer_invoices"
     | "customer_invoice_events"
+    | "customer_receipts"
+    | "customer_receipt_events"
     | "budget_review_limits"
     | "project_budget_proposals"
     | "project_budget_reviews"

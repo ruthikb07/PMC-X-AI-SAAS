@@ -240,3 +240,7 @@ The Commercial screen keeps the resource breakdown with the selected approved BO
 ### Customer invoice corrections
 
 The receivables register retains the returned invoice beside the posted correction, with the reviewer, reason, original document revision and per-currency totals. [Customer invoice history](web-receivables.png).
+
+### Customer receipt review
+
+[Customer receipt register after independent clearance](web-customer-receipts.png). The Edge scenario verified the original evidence bytes and monthly cash-flow entry.

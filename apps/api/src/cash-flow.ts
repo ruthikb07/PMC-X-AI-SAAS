@@ -82,6 +82,10 @@ WITH budget AS (
   UNION ALL SELECT 'undated_payable',c.id,c.reference,c.currency,c.net_payable-coalesce(t.amount,0),NULL,
     c.document_id,c.document_revision,'unscheduled'
     FROM certs c LEFT JOIN dated_or_paid t ON t.certificate_id=c.id WHERE c.net_payable>coalesce(t.amount,0)
+  UNION ALL SELECT 'expected_collection',id,reference,currency,outstanding,due_on,document_id,document_revision,'expected'
+    FROM customer_invoice_balances WHERE project_id=$1 AND outstanding>0
+  UNION ALL SELECT 'customer_receipt',id,reference,currency,amount,settled_on,document_id,document_revision,'received'
+    FROM customer_receipt_register WHERE project_id=$1 AND status IN ('cleared','void_requested')
 ), selected AS (
   SELECT * FROM entries WHERE $2::text IS NULL OR currency=$2
 ), displayed AS (
@@ -90,6 +94,9 @@ WITH budget AS (
     ($4::text IS NULL OR day<(($4||'-01')::date+interval '1 month')))
 ), summary AS (
   SELECT currency,max(amount) FILTER(WHERE stage='budget')::text AS budget,
+    coalesce(sum(amount) FILTER(WHERE stage='expected'),0.00)::text AS "expectedCollections",
+    coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)::text AS received,
+    (coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)-coalesce(sum(amount) FILTER(WHERE stage='cleared'),0.00))::text AS "netCleared",
     (SELECT revision FROM budget b WHERE b.currency=e.currency) AS "budgetRevision",
     coalesce(sum(amount) FILTER(WHERE stage='committed'),0.00)::text AS committed,
     coalesce(sum(amount) FILTER(WHERE stage='certified'),0.00)::text AS certified,
@@ -100,6 +107,9 @@ WITH budget AS (
   FROM selected e GROUP BY currency
 ), months AS (
   SELECT to_char(day,'YYYY-MM') AS month,currency,
+    coalesce(sum(amount) FILTER(WHERE stage='expected'),0.00)::text AS "expectedCollections",
+    coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)::text AS received,
+    (coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)-coalesce(sum(amount) FILTER(WHERE stage='cleared'),0.00))::text AS "netCleared",
     coalesce(sum(amount) FILTER(WHERE stage='committed'),0.00)::text AS committed,
     coalesce(sum(amount) FILTER(WHERE stage='certified'),0.00)::text AS certified,
     coalesce(sum(amount) FILTER(WHERE stage='scheduled'),0.00)::text AS scheduled,

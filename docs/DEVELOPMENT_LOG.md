@@ -414,3 +414,7 @@ Added manager-only immutable rate analyses pinned to approved BOQ lines under mi
 ### 2026-12-08 · Customer receivables register
 
 Migration 079 adds project customers, submitted invoices, corrections and immutable independent decisions. The manager register separates posted net, tax and gross by currency and exports both invoice revisions and decisions. Browser and PostgreSQL acceptance and a cold restore passed. The next Phase 4 task is customer receipt clearance, allocation and settlement reconciliation.
+
+### Customer receipts and Antigravity handoff · 2026-12-08
+
+Migration 080 and the API and web flows now record allocations and independently reviewed clearance. The local database and Edge evidence is recorded in TEST_EVIDENCE.md. A cold restore through 080 is pending. The owner will use twelve sequential prompts for the remaining Phase 4 work through Phase 15, then return the changes for independent Codex verification.

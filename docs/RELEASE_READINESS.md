@@ -258,3 +258,7 @@ Project managers can trace a calculated unit rate to its priced inputs and origi
 ### Customer receivables
 
 Local web acceptance covers customer registration, issue and due dates, pinned evidence, independent posting and reviewed corrections. Migration 079 passed the database regression and cold restore. Customer receipt allocation, cleared incoming cash and project profitability remain open. This register does not recognize revenue from unverified payments.
+
+### Customer receipt clearance
+
+Local PostgreSQL and two-manager Edge evidence cover the partial receipt workflow. Financial reconciliation and profitability remain open. Release review still requires a restore check through migration 080 and acceptance of the complete commercial scope.

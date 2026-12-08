@@ -551,3 +551,7 @@ Project managers can now record or revise a resource breakdown for one unit of a
 ### Migration 079 · Customer receivables
 
 Project managers can register a customer, submit an invoice, independently post or return it, and correct a returned or independently reversed invoice. Gross receivables retain the net amount and tax in the invoice currency. Two managers verified both revisions and the original supporting bytes after reload. The next commercial slice links cleared customer receipts to posted invoices. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 080 · Customer receipt clearance
+
+Office users can allocate a bank receipt to posted invoices and a different manager can clear it. The local browser workflow verified a partial receipt and its effect on contractor-settlement cash flow. Migration 080 cold restore is the next verification step. The owner requested an Antigravity handoff for the remainder of master Phases 4–15. Use the [phase prompts](docs/handoffs/ANTIGRAVITY_PHASE_PROMPTS.md) and preserve a separate checkpoint for each phase.

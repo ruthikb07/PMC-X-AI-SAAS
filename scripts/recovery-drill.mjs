@@ -530,6 +530,18 @@ async function snapshot(connection, files) {
                GROUP BY project_id,currency,code ORDER BY project_id,currency,code`)
           ).rows
         : [],
+      collectionBalances: digests.customer_receipt_events
+        ? (
+            await pool.query(`SELECT project_id,id,currency,gross,pending,cleared,outstanding,available
+          FROM customer_invoice_balances ORDER BY project_id,id`)
+          ).rows
+        : [],
+      clearedCollections: digests.customer_receipt_events
+        ? (
+            await pool.query(`SELECT project_id,currency,settled_on::text,sum(amount)::text AS received FROM customer_receipt_register
+          WHERE status IN ('cleared','void_requested') GROUP BY project_id,currency,settled_on ORDER BY project_id,currency,settled_on`)
+          ).rows
+        : [],
       billedCustomers: digests.customer_invoice_events
         ? (
             await pool.query(`SELECT i.project_id,i.customer_id,i.currency,count(*)::int AS posted,
@@ -645,6 +657,8 @@ try {
   assert.deepEqual(after.finalInspections, before.finalInspections);
   assert.deepEqual(after.budgetHistory, before.budgetHistory);
   assert.deepEqual(after.billedCustomers, before.billedCustomers);
+  assert.deepEqual(after.collectionBalances, before.collectionBalances);
+  assert.deepEqual(after.clearedCollections, before.clearedCollections);
   assert.deepEqual(after.recognizedExpenditure, before.recognizedExpenditure);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
@@ -671,6 +685,8 @@ try {
       verifiedCustomerInvoiceDecisions:
         after.digests.customer_invoice_events?.count ?? 0,
       verifiedPostedCustomerBalances: after.billedCustomers.length,
+      verifiedCustomerReceipts: after.digests.customer_receipts?.count ?? 0,
+      verifiedReceiptClearanceGroups: after.clearedCollections.length,
       verifiedObjects: after.objects,
       verifiedSupplierOfferRevisions: after.offers.length,
       projectCurrencyCommitments: after.commitments.length,

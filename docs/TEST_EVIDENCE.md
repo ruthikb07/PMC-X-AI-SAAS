@@ -852,3 +852,9 @@ After restart, `node --import tsx --test tests/firebase.test.ts` passed 2/2. The
 - `node --env-file=.env scripts/recovery-drill.mjs` compared a separately started restore with the source. All 152 table digests and 1,828 referenced evidence objects matched. The restored ledger retained two invoice revisions, two review decisions and one posted customer balance. After service restart `node --import tsx --test tests/firebase.test.ts` passed 2/2.
 
 The first screenshot exposed clipped commercial controls. Following the layout repair, the rebuilt optimized web app passed the complete Edge regression again. At 390px the full invoice heading and both action buttons fit inside their visible containers. The final screenshot was taken from this run. The web root and health returned HTTP 200 and the signed-out invoice API returned HTTP 401.
+
+### 2026-12-08 · Customer receipt clearance
+
+Migration 080 adds the receipt ledger, invoice allocations and independent review history. `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 97/97 in the initial local run. The optimized web build passed. The complete Edge regression (`node ../../tests/web.mjs` from `.local/cashflow-edge`) passed. Its two-manager scenario cleared INR 400.25, recovered INR 661.75 outstanding after reload, reconciled INR 375.25 net after a contractor settlement and retrieved the original private evidence bytes. [Receipt register](design/web-customer-receipts.png).
+
+The last completed cold restore covers migration 079. The updated recovery drill includes receipt balances and awaits a coordinated cold restore through 080.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { imageFixture } from "./image.mjs";
+import { checkCustomerReceipts } from "./customer-receipts.ts";
 type Account = { id: string; email: string; token: string };
 type Call = (
   path: string,
@@ -204,6 +205,19 @@ export async function checkReceivables(
     db.query("DELETE FROM customer_invoice_events WHERE invoice_id=$1", [
       second.id,
     ]),
+  );
+  await checkCustomerReceipts(
+    call,
+    origin,
+    base,
+    owner.token,
+    reviewer.token,
+    field.token,
+    customer.id,
+    usd.id,
+    doc.id,
+    form,
+    db,
   );
   for (const a of [field, reviewer]) {
     await call(base + "/members/" + a.id + "/revoke", owner.token, {});
