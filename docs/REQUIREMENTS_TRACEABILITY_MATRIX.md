@@ -161,7 +161,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | O07 | Business intelligence | Contractor performance | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O08 | Business intelligence | Financial forecasts | 10 | Not started | Pending implementation |
 | O09 | Business intelligence | Operational reports | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| O10 | Business intelligence | Excel and PDF exports | 10 | Not started | Pending implementation |
+| O10 | Business intelligence | Excel and PDF exports | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P01 | Advanced intelligence | AI project manager | 11 | Not started | Pending implementation |
 | P02 | Advanced intelligence | AI planning assistant | 11 | Not started | Pending implementation |
 | P03 | Advanced intelligence | AI commercial assistant | 11 | Not started | Pending implementation |

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import BoqImport from "./boq-import";
+import { downloadExport } from "./export-download";
 type Line = {
   code: string;
   description: string;
@@ -127,7 +128,23 @@ export default function Boq({
   }
   return (
     <section className="panel boq">
-      <h2>Bill of quantities</h2>
+      <div className="bar">
+        <h2>Bill of quantities</h2>
+        <button
+          type="button"
+          className="quiet"
+          disabled={busy}
+          onClick={() => {
+            setError("");
+            void downloadExport(
+              "/v1/projects/" + project + "/exports/commercial.xlsx",
+              "commercial-ledger.xlsx",
+            ).catch((e) => setError((e as Error).message));
+          }}
+        >
+          Download Commercial Workbook (.xlsx)
+        </button>
+      </div>
       <p>
         {baseline
           ? `Approved baseline · Revision ${baseline.revision} · ${baseline.currency} ${baseline.total}`

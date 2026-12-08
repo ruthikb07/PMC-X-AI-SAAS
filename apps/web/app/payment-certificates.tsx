@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { downloadExport } from "./export-download";
 import type { Request } from "./rfqs";
 
 type EligibleBill = {
@@ -461,6 +462,21 @@ export default function PaymentCertificates({
           onClick={() => {
             setError("");
             setMessage("");
+            void downloadExport(
+              base + "/exports/commercial.xlsx",
+              "commercial-ledger.xlsx",
+            ).catch((err) => setError((err as Error).message));
+          }}
+        >
+          Download Commercial Workbook (.xlsx)
+        </button>
+        <button
+          type="button"
+          className="quiet"
+          disabled={busy}
+          onClick={() => {
+            setError("");
+            setMessage("");
             void refresh().catch((err) => setError(err.message));
           }}
         >
@@ -871,7 +887,25 @@ export default function PaymentCertificates({
                       >
                         {c.reference} supporting evidence
                       </a>{" "}
-                      ({c.documentName} · R{c.documentRevision})
+                      ({c.documentName} · R{c.documentRevision}){" "}
+                      <button
+                        type="button"
+                        className="quiet"
+                        disabled={busy}
+                        onClick={() => {
+                          setError("");
+                          setMessage("");
+                          void downloadExport(
+                            base +
+                              "/payment-certificates/" +
+                              c.id +
+                              "/export.pdf",
+                            c.reference + ".pdf",
+                          ).catch((err) => setError((err as Error).message));
+                        }}
+                      >
+                        Download IPC PDF
+                      </button>
                     </p>
                     <Breakdown currency={c.currency} row={c} />
                     {c.events.length > 0 && (

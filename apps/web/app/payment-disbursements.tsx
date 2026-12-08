@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { downloadExport } from "./export-download";
 import type { Request } from "./rfqs";
 
 type Balance = {
@@ -232,6 +233,21 @@ export default function PaymentDisbursements({
           onClick={() => {
             setError("");
             setMessage("");
+            void downloadExport(
+              base + "/exports/commercial.xlsx",
+              "commercial-ledger.xlsx",
+            ).catch((err) => setError((err as Error).message));
+          }}
+        >
+          Download Commercial Workbook (.xlsx)
+        </button>
+        <button
+          type="button"
+          className="quiet"
+          disabled={busy}
+          onClick={() => {
+            setError("");
+            setMessage("");
             void refresh().catch((err) => setError(err.message));
           }}
         >
@@ -305,6 +321,7 @@ export default function PaymentDisbursements({
                         "Pending",
                         "Cleared paid",
                         "Outstanding",
+                        "IPC PDF",
                       ].map((h) => (
                         <th scope="col" key={h}>
                           {h}
@@ -333,6 +350,28 @@ export default function PaymentDisbursements({
                           <strong>
                             {b.currency} {b.outstandingPayable}
                           </strong>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="quiet"
+                            disabled={busy}
+                            onClick={() => {
+                              setError("");
+                              setMessage("");
+                              void downloadExport(
+                                base +
+                                  "/payment-certificates/" +
+                                  b.certificateId +
+                                  "/export.pdf",
+                                b.certificateReference + ".pdf",
+                              ).catch((err) =>
+                                setError((err as Error).message),
+                              );
+                            }}
+                          >
+                            Download IPC PDF
+                          </button>
                         </td>
                       </tr>
                     ))}

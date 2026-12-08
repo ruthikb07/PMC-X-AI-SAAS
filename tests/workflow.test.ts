@@ -1,6 +1,7 @@
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
+import { checkExports } from "./exports.ts";
 import { checkPdf } from "./pdf-documents.ts";
 import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
@@ -5386,6 +5387,10 @@ test(
     await runCase(
       "payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control",
       () => checkPaymentDisbursements(call, company, a, b, c, db),
+    );
+    await runCase(
+      "formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals",
+      () => checkExports(call, env.WEB_ORIGIN, company, a, b, c, db),
     );
     await runCase(
       "cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals",

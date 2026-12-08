@@ -1,6 +1,7 @@
 import { checkVariationBrowser } from "./variation-browser.mjs";
 import { checkPaymentCertificationBrowser } from "./payment-certificate-browser.mjs";
 import { checkPaymentDisbursementBrowser } from "./payment-disbursement-browser.mjs";
+import { checkExportBrowser } from "./export-browser.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -2665,6 +2666,7 @@ try {
     await checkVariationBrowser(page, reviewer);
     await checkPaymentCertificationBrowser(page, reviewer);
     await checkPaymentDisbursementBrowser(page, reviewer);
+    await checkExportBrowser(page);
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);

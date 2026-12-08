@@ -18,6 +18,6 @@
 | Documents | 12 | 9 | 0 | 3 | 0 | 0 |
 | Workflow engine | 8 | 0 | 0 | 8 | 0 | 0 |
 | Handover | 7 | 5 | 0 | 1 | 0 | 1 |
-| Business intelligence | 10 | 1 | 0 | 7 | 0 | 2 |
+| Business intelligence | 10 | 2 | 0 | 7 | 0 | 1 |
 | Advanced intelligence | 19 | 0 | 0 | 4 | 0 | 15 |
 | Platform and release | 27 | 8 | 0 | 11 | 1 | 7 |

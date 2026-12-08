@@ -10,9 +10,11 @@
     "better-auth": "1.7.29",
     "csv-parse": "7.0.3",
     "drizzle-orm": "0.45.4",
+    "exceljs": "4.4.0",
     "firebase-admin": "14.5.1",
     "firebase-functions": "7.4.0",
     "jpeg-js": "0.4.4",
+    "pdfkit": "0.21.0",
     "pg": "8.23.1",
     "pngjs": "7.0.0",
     "reflect-metadata": "0.2.2",
@@ -20,6 +22,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/pdfkit": "0.17.7",
     "@types/pngjs": "6.0.5"
   }
 }

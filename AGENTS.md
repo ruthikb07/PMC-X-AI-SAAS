@@ -534,3 +534,8 @@ Migration 076 delivers contractor payment certification (`E12`): immutable appen
 ### Payment tracking and disbursements
 
 Migration 077 delivers contractor payment tracking and disbursement ledger (`H07`): append-only disbursements/events against certified payment certificates, derived balance views, mode-scoped active reference uniqueness, `due_date >= disbursed_on`, dual-control `clear`/`return`/`void`/`decline_void -> cleared`, API + SQL trigger certificate-void cross-guards under `5 -> 76 -> 77` locking, and Payment tracking web workspace (`94/94` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–077` cold recovery). Next queued task: cash flow (`E14`).
+
+
+### Formatted PDF and Excel exports (O10)
+
+Added pure-Node `pdfkit@0.21.0` formatted IPC PDFs (`GET /v1/projects/:p/payment-certificates/:id/export.pdf`) and `exceljs@4.4.0` 5-sheet Commercial & Measurement Book Excel workbooks (`GET /v1/projects/:p/exports/commercial.xlsx`) with RBAC, watermarks, zero-margin `Page X of Y` footers, formula-character neutralization, per-currency totals, SHA-256 `audit()` entries, and authenticated UI downloads (`95/95` core tests, `2/2` Firebase tests, `tests/web.mjs`, `001–077` cold recovery). Next queued task: cash flow (`E14`).

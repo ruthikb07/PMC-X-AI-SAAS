@@ -271,4 +271,42 @@ test("Firebase HTTP function persists a revision and serves its exact bytes only
     ),
     "image/png",
   );
+
+  // Verify bundled Firebase Functions runtime resolves exceljs and pdfkit (standard fonts) cleanly
+  const boqRes = await json(
+    "/v1/projects/" + project.id + "/boq",
+    {
+      currency: "INR",
+      expectedRevision: 0,
+      operation: randomUUID(),
+      items: [
+        {
+          code: "FB-01",
+          description: "Firebase Export Check",
+          quantity: "5",
+          rate: "100",
+          unit: "each",
+        },
+      ],
+    },
+    manager,
+  );
+  assert.equal(boqRes.status, 201);
+  assert.equal(
+    (await json("/v1/projects/" + project.id + "/boq/1/approve", {}, manager))
+      .status,
+    201,
+  );
+  const workbookRes = await json(
+    "/v1/projects/" + project.id + "/exports/commercial.xlsx",
+    undefined,
+    manager,
+  );
+  assert.equal(workbookRes.status, 200);
+  assert.equal(
+    Buffer.from(await workbookRes.arrayBuffer())
+      .subarray(0, 2)
+      .toString("latin1"),
+    "PK",
+  );
 });
