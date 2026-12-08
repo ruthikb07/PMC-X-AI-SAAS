@@ -1,8 +1,8 @@
 {
-  "currentPhase": "7 · Workforce and equipment",
-  "currentTask": "Audit I01-I08 across field entry and office reporting: overlapping assignments, partial shifts, maintenance conflicts, corrected attendance/downtime, concurrency, project scoping and Android offline retries.",
+  "currentPhase": "8 · Quality and safety",
+  "currentTask": "Audit K01-K10 across inspections, material testing, non-conformances, defects, corrective actions, snags, safety observations, incident investigations, permits and human approvals across web and Android.",
   "lastSuccessfulBuild": "Optimized Next.js web build and Firebase Functions build passed through migration 086.",
-  "lastSuccessfulTestExecution": "101/101 domain, PostgreSQL, critical-path and outbox regression tests; 2/2 Firebase Functions tests; optimized Edge browser suite (including Phase 6 SS +1d dependency editor, Gantt detail readout and 390px layout); cold restore matched 172 tables and 2,042 evidence objects through migration 086.",
+  "lastSuccessfulTestExecution": "101/101 PostgreSQL/API tests (including 6 workforce/equipment suites covering I01-I08); 2/2 Firebase Functions tests; optimized Edge browser suite (crew attendance, productivity, equipment shifts, maintenance, hires); Android API 36 crew attendance offline recovery and conflict test; cold restore through 086.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -856,8 +856,14 @@
     },
     {
       "id": "phase-seven-workforce-and-equipment",
+      "status": "verified",
+      "action": "Audit I01-I08 across field attendance, workforce allocation, productivity, equipment allocation, utilization, rentals, maintenance and downtime (including overlapping shifts, maintenance blocks, attendance corrections and Android offline checks).",
+      "evidence": "docs/TEST_EVIDENCE.md"
+    },
+    {
+      "id": "phase-eight-quality-and-safety",
       "status": "actionable",
-      "action": "Audit I01-I08 across field attendance, workforce allocation, productivity, equipment allocation, utilization, rentals, maintenance and downtime (including overlapping shifts, maintenance blocks, attendance corrections and Android offline checks)."
+      "action": "Audit K01-K10 across inspections, material testing, non-conformances, defects, corrective actions, snags, safety observations, incidents and work permits on web and Android (offline safety/inspection/incident/snag/defect and permit suspension/revocation)."
     }
   ],
   "completedRequirements": [
@@ -1073,7 +1079,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "c0368138db03827a41fd3b80a8ec5abec92b411a"
+    "parentAtRender": "a07a8a3838f65cd3d5e6a43dd6d4ff4611a15d53"
   },
-  "nextExecutableAction": "Audit I01-I08 across field attendance, workforce allocation, productivity, equipment allocation, utilization, rentals, maintenance and downtime (including overlapping shifts, maintenance blocks, attendance corrections and Android offline checks)."
+  "nextExecutableAction": "Audit K01-K10 across inspections, material testing, non-conformances, defects, corrective actions, snags, safety observations, incidents and work permits on web and Android (offline safety/inspection/incident/snag/defect and permit suspension/revocation)."
 }

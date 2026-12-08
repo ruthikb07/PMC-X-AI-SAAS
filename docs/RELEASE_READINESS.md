@@ -274,3 +274,7 @@ Migration `085` (`085_procurement_approval_chains.sql`) closes `F05` (Procuremen
 ### Phase 6 planning and scheduling completion (`086`)
 
 Migration `086` (`086_activity_dependency_links.sql`) closes `D03` (Activity dependencies) with `FS`/`SS`/`FF`/`SF` relationships and integer lags (`-365..365`) across PostgreSQL (`101/101`), Firebase (`2/2`), Edge browser (`3m48s`), schedule exchange round-trips, and cold recovery (`172` tables, `2,042` objects). All Phase 6 requirements (`D01–D10`) are verified locally; Phase 3 WBS/task board/issue gaps (`C01`, `C02`, `C05–C10`) remain queued separately.
+
+### Phase 7 workforce and equipment audit (`I01–I08`)
+
+Reproduced and verified all eight workforce and equipment rows (`I01–I08`) across PostgreSQL (`101/101`), Edge browser workflows, and Android API 36 (`android_attendance.py` offline force-stop recovery, conflict resolution, and revocation cleanup) with zero regressions. Physical S25 and deferred iOS native acceptance (`D-015`) remain separate release gates.

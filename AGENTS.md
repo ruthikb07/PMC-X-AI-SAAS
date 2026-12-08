@@ -571,3 +571,7 @@ Implemented Migration `085` (`085_procurement_approval_chains.sql`) to close `F0
 ### Phase 6 completion (`086`) · Planning and scheduling
 
 Implemented Migration `086` (`086_activity_dependency_links.sql`) to close `D03` with `FS`/`SS`/`FF`/`SF` activity dependency relationships and integer working-day lags across critical-path calculations (`packages/contracts/critical-path.ts`), PostgreSQL triggers, `activity-network.ts`, `schedule-exchange.ts`, and interactive Gantt/editor UI, verified locally across PostgreSQL (`101/101`), Firebase (`2/2`), Edge browser (`tests/phase6-browser.mjs`), and `086` cold restore (`172` tables, `2,042` objects). All Phase 6 requirements (`D01–D10`) are verified locally. Next queued phase: Phase 7 (`I01–I08` workforce and equipment audit). See [test evidence](docs/TEST_EVIDENCE.md) and [next action](docs/NEXT_ACTION.md).
+
+### Phase 7 audit (`I01–I08`) · Workforce and equipment
+
+Audited all eight `I01–I08` rows at `a07a8a3`: verified existing PostgreSQL/API suites (`101/101`), Edge browser suite, and Android API 36 (`tests/android_attendance.py`: offline recovery, conflict resolution, and revocation cleanup). Zero code defects found. Next queued phase: Phase 8 (`K01–K10` quality and safety audit across web and Android). See [test evidence](docs/TEST_EVIDENCE.md) and [next action](docs/NEXT_ACTION.md).

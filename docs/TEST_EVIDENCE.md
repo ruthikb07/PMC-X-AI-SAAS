@@ -898,3 +898,11 @@ Starting from `c036813`, implemented Migration `086_activity_dependency_links.sq
 - `pnpm test:firebase` passed **2/2** (`exit code 0`).
 - `pnpm test:web` (`tests/web.mjs` including `tests/phase6-browser.mjs`) **PASSED** (`exit code 0`, `3m48s`), verifying interactive creation of `FINISH_PREP` with `POUR (SS +1d)`, Gantt detail persistence across reload for both managers, and `390px` responsive fit.
 - `node --env-file=.env scripts/recovery-drill.mjs` passed cold backup and restore through migration `086` (`exit code 0`): verified **172** public tables, **2,042** evidence objects, `verifiedActivityNetworks: 86`, `verifiedActivityRevisions: 653`, and `verifiedScheduleScenarios: 156` in `.local/backups/7b25e77d-b802-4918-86d1-6d1b47485003`.
+
+### 2026-12-08 · Phase 7 audit (`I01–I08`): Workforce and equipment
+
+Audited all eight existing Phase 7 requirements (`I01` labour attendance, `I02` workforce allocation, `I03` productivity tracking, `I04` equipment allocation, `I05` equipment utilization, `I06` rental records, `I07` maintenance records, `I08` downtime) at `a07a8a3`:
+
+- **PostgreSQL & API (`pnpm test`, `101/101`, `exit code 0`):** All six dedicated Phase 7 test cases in `tests/workflow.test.ts` (capacity/reservation concurrency across calendars, crew attendance & minutes/corrections, equipment shifts/offsets/overlaps/downtime, preventive & corrective maintenance linking/overdue/corrections, equipment hires & pro-rated estimates, and traceable task productivity rates) passed unchanged without code modifications.
+- **Web (`pnpm test:web`, `exit code 0`):** Crew allocation, crew attendance, traceable task productivity, equipment asset/shift utilization, corrective maintenance downtime linkage, and equipment rentals passed end-to-end in optimized Edge.
+- **Android API 36 (`python tests/android_attendance.py`, `exit code 0`):** Passed on `ConstructionOS_API36` (`3m56s`, `PASS: Android recovered attendance offline, delivered once, retained the manager's correction and cleared the revoked session.`). No defects found; unchanged rows remain verified.
