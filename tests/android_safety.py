@@ -87,9 +87,12 @@ def run():
     assert len(request(url,token=manager)[0]["records"]) == 2
     member=next(m for m in request(base,token=manager)[0]["members"] if m["name"]=="Native QA engineer")
     request(base+"/members/"+member["id"]+"/revoke",{},manager)
-    top()
-    press("Back to safety observations")
-    find("Device data cleared.",timeout=45)
+    if not any(n.get("text")=="Field sign in" for n in screen().iter("node")):
+        top()
+        if not any(n.get("text")=="Field sign in" for n in screen().iter("node")):
+            press("Back to safety observations")
+    find("Field sign in",timeout=45)
+    assert any(n.get("text") in ("Device data cleared.","Access changed. Sign in again.") for n in screen().iter("node"))
     adb("shell","am","force-stop",APP)
     launch()
     find("Field sign in",timeout=45)

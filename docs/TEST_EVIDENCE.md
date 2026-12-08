@@ -906,3 +906,14 @@ Audited all eight existing Phase 7 requirements (`I01` labour attendance, `I02` 
 - **PostgreSQL & API (`pnpm test`, `101/101`, `exit code 0`):** All six dedicated Phase 7 test cases in `tests/workflow.test.ts` (capacity/reservation concurrency across calendars, crew attendance & minutes/corrections, equipment shifts/offsets/overlaps/downtime, preventive & corrective maintenance linking/overdue/corrections, equipment hires & pro-rated estimates, and traceable task productivity rates) passed unchanged without code modifications.
 - **Web (`pnpm test:web`, `exit code 0`):** Crew allocation, crew attendance, traceable task productivity, equipment asset/shift utilization, corrective maintenance downtime linkage, and equipment rentals passed end-to-end in optimized Edge.
 - **Android API 36 (`python tests/android_attendance.py`, `exit code 0`):** Passed on `ConstructionOS_API36` (`3m56s`, `PASS: Android recovered attendance offline, delivered once, retained the manager's correction and cleared the revoked session.`). No defects found; unchanged rows remain verified.
+
+### 2026-12-08 · Phase 8 audit (`K01–K10`): Quality and safety
+
+Audited all ten Phase 8 requirements (`K01` inspections, `K02` material testing, `K03` non-conformance, `K04` defects, `K05` corrective actions, `K06` snag lists, `K07` safety observations, `K08` incident reports, `K09` work permits, `K10` authorized approvals) starting from `3d8bf75`:
+
+- **PostgreSQL & API (`pnpm test`, `101/101`, `exit code 0`):** All existing quality, material lab testing, NCR, corrective action, snag list, defect, safety observation, incident investigation, work permit and authority-appointment tests passed without product changes.
+- **Web (`pnpm test:web`, `exit code 0`):** Two-account Edge quality/safety workflows (inspections, lab testing, NCRs, defects, corrective actions, snag lists, safety observations, incidents, work permits and authority revocation) passed end-to-end.
+- **Android API 36 (`ConstructionOS_API36`, all 6 Q&HSE scripts `exit code 0`):**
+  - Updated `tests/android_safety.py` to handle `App.tsx`'s periodic background sync clearing a revoked session before the explicit `"Back to safety observations"` tap.
+  - `python tests/android_safety.py`, `python tests/android_permits.py`, and `python tests/android_inspections.py` passed sequentially (`11m24s`, `exit code 0`).
+  - `python tests/android_defects.py`, `python tests/android_snags.py`, and `python tests/android_incidents.py` passed sequentially (`11m9s`, `exit code 0`). All offline drafts, force-stop recoveries, conflict checks, permit acknowledgments/suspensions, camera hashes, and revoked-session cleanups passed.

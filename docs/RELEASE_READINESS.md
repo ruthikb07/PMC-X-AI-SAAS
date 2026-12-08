@@ -278,3 +278,7 @@ Migration `086` (`086_activity_dependency_links.sql`) closes `D03` (Activity dep
 ### Phase 7 workforce and equipment audit (`I01–I08`)
 
 Reproduced and verified all eight workforce and equipment rows (`I01–I08`) across PostgreSQL (`101/101`), Edge browser workflows, and Android API 36 (`android_attendance.py` offline force-stop recovery, conflict resolution, and revocation cleanup) with zero regressions. Physical S25 and deferred iOS native acceptance (`D-015`) remain separate release gates.
+
+### Phase 8 quality and safety audit (`K01–K10`)
+
+Reproduced and verified all ten quality and safety rows (`K01–K10`) across PostgreSQL (`101/101`), Edge browser workflows, and all six Android API 36 suites (`android_safety.py`, `android_permits.py`, `android_inspections.py`, `android_defects.py`, `android_snags.py`, `android_incidents.py`) covering offline force-stop capture, conflict recovery, permit holds/revocation, original photo digests, and wiped revoked-session state. Physical S25 and deferred iOS native acceptance (`D-015`) remain separate release gates.

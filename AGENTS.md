@@ -575,3 +575,7 @@ Implemented Migration `086` (`086_activity_dependency_links.sql`) to close `D03`
 ### Phase 7 audit (`I01–I08`) · Workforce and equipment
 
 Audited all eight `I01–I08` rows at `a07a8a3`: verified existing PostgreSQL/API suites (`101/101`), Edge browser suite, and Android API 36 (`tests/android_attendance.py`: offline recovery, conflict resolution, and revocation cleanup). Zero code defects found. Next queued phase: Phase 8 (`K01–K10` quality and safety audit across web and Android). See [test evidence](docs/TEST_EVIDENCE.md) and [next action](docs/NEXT_ACTION.md).
+
+### Phase 8 audit (`K01–K10`) · Quality and safety
+
+Audited all ten `K01–K10` rows starting from `3d8bf75`: verified PostgreSQL/API (`101/101`), Edge browser workflows, and all six Android API 36 scripts (`android_safety.py`, `android_permits.py`, `android_inspections.py`, `android_defects.py`, `android_snags.py`, `android_incidents.py`, hardening `tests/android_safety.py` against periodic-sync revocation timing). Next queued phase: Phase 9 (`L01–L12`, `M01–M08` document repository, controlled distribution, superseded protection, and visual configurable workflow engine). See [test evidence](docs/TEST_EVIDENCE.md) and [next action](docs/NEXT_ACTION.md).

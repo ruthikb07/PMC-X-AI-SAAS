@@ -1,8 +1,8 @@
 {
-  "currentPhase": "8 · Quality and safety",
-  "currentTask": "Audit K01-K10 across inspections, material testing, non-conformances, defects, corrective actions, snags, safety observations, incident investigations, permits and human approvals across web and Android.",
+  "currentPhase": "9 · Document management and configurable workflows",
+  "currentTask": "Complete L01 document repository, L11 controlled distribution, L12 superseded document protection, and M01-M08 configurable workflow engine across API, web and Android.",
   "lastSuccessfulBuild": "Optimized Next.js web build and Firebase Functions build passed through migration 086.",
-  "lastSuccessfulTestExecution": "101/101 PostgreSQL/API tests (including 6 workforce/equipment suites covering I01-I08); 2/2 Firebase Functions tests; optimized Edge browser suite (crew attendance, productivity, equipment shifts, maintenance, hires); Android API 36 crew attendance offline recovery and conflict test; cold restore through 086.",
+  "lastSuccessfulTestExecution": "101/101 PostgreSQL/API tests; 2/2 Firebase Functions tests; optimized Edge browser suite; all 6 Android API 36 quality and safety tests (android_safety.py, android_permits.py, android_inspections.py, android_defects.py, android_snags.py, android_incidents.py); cold restore through 086.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -862,8 +862,14 @@
     },
     {
       "id": "phase-eight-quality-and-safety",
+      "status": "verified",
+      "action": "Audit K01-K10 across inspections, material testing, non-conformances, defects, corrective actions, snags, safety observations, incidents and work permits on web and Android (offline safety/inspection/incident/snag/defect and permit suspension/revocation).",
+      "evidence": "docs/TEST_EVIDENCE.md"
+    },
+    {
+      "id": "phase-nine-documents-and-workflows",
       "status": "actionable",
-      "action": "Audit K01-K10 across inspections, material testing, non-conformances, defects, corrective actions, snags, safety observations, incidents and work permits on web and Android (offline safety/inspection/incident/snag/defect and permit suspension/revocation)."
+      "action": "Complete L01 document repository, L11 controlled distribution, L12 superseded document protection, and M01-M08 configurable workflow engine across API, web and Android."
     }
   ],
   "completedRequirements": [
@@ -1079,7 +1085,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "a07a8a3838f65cd3d5e6a43dd6d4ff4611a15d53"
+    "parentAtRender": "3d8bf75368c0145e2cdf1c5244767223a5a4f352"
   },
-  "nextExecutableAction": "Audit K01-K10 across inspections, material testing, non-conformances, defects, corrective actions, snags, safety observations, incidents and work permits on web and Android (offline safety/inspection/incident/snag/defect and permit suspension/revocation)."
+  "nextExecutableAction": "Complete L01 document repository, L11 controlled distribution, L12 superseded document protection, and M01-M08 configurable workflow engine across API, web and Android."
 }
