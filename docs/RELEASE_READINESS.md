@@ -270,3 +270,7 @@ Baseline `080` cold recovery passed (`154` tables, `1,918` evidence objects). Mi
 ### Phase 5 procurement and inventory completion (`085`)
 
 Migration `085` (`085_procurement_approval_chains.sql`) closes `F05` (Procurement approvals) with currency-specific single-step vs. two-step escalated policies, active Step-1 authority checks at issuance, returned PO revisions, and supplier award recommendations, verified locally across PostgreSQL (`99/99`), Firebase (`2/2`), Edge browser (`3m36s`), Android API 36 (`android_requisitions.py` and `android_receiving.py` offline force-stop & single-GRN retry), and cold recovery (`172` tables, `2,011` objects). All Phase 5 requirements (`F01–F09` and `G01–G12`) have local verification; physical S25 field validation and deferred iOS native runs (`D-015`) remain open release gates.
+
+### Phase 6 planning and scheduling completion (`086`)
+
+Migration `086` (`086_activity_dependency_links.sql`) closes `D03` (Activity dependencies) with `FS`/`SS`/`FF`/`SF` relationships and integer lags (`-365..365`) across PostgreSQL (`101/101`), Firebase (`2/2`), Edge browser (`3m48s`), schedule exchange round-trips, and cold recovery (`172` tables, `2,042` objects). All Phase 6 requirements (`D01–D10`) are verified locally; Phase 3 WBS/task board/issue gaps (`C01`, `C02`, `C05–C10`) remain queued separately.

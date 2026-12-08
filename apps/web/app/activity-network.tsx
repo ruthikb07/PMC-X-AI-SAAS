@@ -10,8 +10,12 @@ import ScheduleRecovery, { type RecoveryPlan } from "./schedule-recovery";
 import ScheduleScenarios from "./schedule-scenarios";
 import {
   calendarDayVariance,
+  formatActivityDependencies,
+  normalizeDependencyLinks,
   type ActivityInput,
   type ActivityDates,
+  type DependencyLink,
+  type DependencyType,
 } from "../../../packages/contracts/critical-path";
 type Activity = ActivityInput & {
   revision: number;
@@ -206,7 +210,7 @@ function Baselines({
                           {a.duration ? a.duration + "d" : "Milestone"}
                         </small>
                       </th>
-                      <td>{a.predecessors.join(", ") || "—"}</td>
+                      <td>{formatActivityDependencies(a) || "—"}</td>
                       <td>{a.earlyStart}</td>
                       <td>{a.earlyFinish}</td>
                       <td>{now?.earlyStart ?? "—"}</td>
@@ -295,10 +299,32 @@ function Editor({
   busy: boolean;
   save: (v: Record<string, unknown>) => void;
 }) {
+  const initialLinks = current ? normalizeDependencyLinks(current) : [];
+  const [links, setLinks] = useState<Record<string, DependencyLink>>(() =>
+    Object.fromEntries(initialLinks.map((l) => [l.code, l])),
+  );
+  function togglePred(predCode: string, checked: boolean) {
+    setLinks((prev) => {
+      if (!checked) {
+        const next = { ...prev };
+        delete next[predCode];
+        return next;
+      }
+      return {
+        ...prev,
+        [predCode]: prev[predCode] ?? {
+          code: predCode,
+          type: "FS",
+          lag: 0,
+        },
+      };
+    });
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget),
       [calendar, revision] = String(form.get("calendar")).split("/");
+    const dependencyLinks = Object.values(links);
     save({
       expectedRevision: current?.revision ?? 0,
       code: form.get("code"),
@@ -308,7 +334,8 @@ function Editor({
       calendarRevision: Number(revision),
       earliestStart: form.get("start"),
       duration: Number(form.get("duration")),
-      predecessors: form.getAll("predecessor"),
+      predecessors: dependencyLinks.map((l) => l.code),
+      dependencyLinks,
       reason: form.get("reason"),
     });
   }
@@ -399,20 +426,71 @@ function Editor({
           day after its predecessors finish.
         </p>
         <fieldset>
-          <legend>Finish-to-start predecessors</legend>
+          <legend>Predecessors and dependency logic</legend>
           {data.activities
             .filter((a) => a.code !== current?.code)
-            .map((a) => (
-              <label key={a.code}>
-                <input
-                  name="predecessor"
-                  type="checkbox"
-                  value={a.code}
-                  defaultChecked={current?.predecessors.includes(a.code)}
-                />
-                {a.code} · {a.name}
-              </label>
-            ))}
+            .map((a) => {
+              const chosen = links[a.code];
+              return (
+                <div key={a.code}>
+                  <label>
+                    <input
+                      name="predecessor"
+                      type="checkbox"
+                      value={a.code}
+                      checked={Boolean(chosen)}
+                      onChange={(e) => togglePred(a.code, e.target.checked)}
+                    />
+                    {a.code} · {a.name}
+                  </label>
+                  {chosen && (
+                    <div>
+                      <label>
+                        Relationship for {a.code}
+                        <select
+                          aria-label={"Relationship for " + a.code}
+                          value={chosen.type}
+                          onChange={(e) =>
+                            setLinks((prev) => ({
+                              ...prev,
+                              [a.code]: {
+                                ...chosen,
+                                type: e.target.value as DependencyType,
+                              },
+                            }))
+                          }
+                        >
+                          <option value="FS">Finish-to-start (FS)</option>
+                          <option value="SS">Start-to-start (SS)</option>
+                          <option value="FF">Finish-to-finish (FF)</option>
+                          <option value="SF">Start-to-finish (SF)</option>
+                        </select>
+                      </label>
+                      <label>
+                        Lag days for {a.code}
+                        <input
+                          type="number"
+                          aria-label={"Lag days for " + a.code}
+                          min={-365}
+                          max={365}
+                          step={1}
+                          value={chosen.lag}
+                          onChange={(e) =>
+                            setLinks((prev) => ({
+                              ...prev,
+                              [a.code]: {
+                                ...chosen,
+                                lag: Number(e.target.value || 0),
+                              },
+                            }))
+                          }
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
         </fieldset>
         <label>
           Activity change reason
@@ -674,7 +752,7 @@ export default function ActivityNetwork({
                     <br />
                     {a.earliest_start} · {a.duration} working days ·{" "}
                     {a.calendar_code} r{a.calendar_revision} · Predecessors{" "}
-                    {a.predecessors.join(", ") || "none"}
+                    {formatActivityDependencies(a) || "none"}
                     <br />
                     {a.author} · {a.reason}
                   </p>

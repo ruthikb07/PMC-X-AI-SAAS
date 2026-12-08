@@ -142,3 +142,65 @@ test("release constraints, leap days and invalid networks", () => {
     "0001-01-01",
   );
 });
+
+test("FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules", () => {
+  // Calendar STD has 2027-03-12 (Fri), 2027-03-15 (Mon HOLIDAY), 2027-03-16 (Tue), 2027-03-17 (Wed), 2027-03-18 (Thu), 2027-03-19 (Fri), 2027-03-22 (Mon), 2027-03-23 (Tue)
+  const withLinks = (
+    code: string,
+    duration: number,
+    dependency_links: {
+      code: string;
+      type: "FS" | "SS" | "FF" | "SF";
+      lag: number;
+    }[],
+    earliest_start = "2027-03-12",
+  ): ActivityInput => ({
+    code,
+    duration,
+    predecessors: [...new Set(dependency_links.map((l) => l.code))],
+    dependency_links,
+    earliest_start,
+    calendar_code: "STD",
+    calendar_revision: 1,
+  });
+
+  const network = [
+    withLinks("A", 2, []), // Working days: Mar 12 (idx 0), Mar 16 (idx 1)
+    withLinks("B", 2, [{ code: "A", type: "SS", lag: 1 }]), // Starts >= A start + 1 wd = idx 1 (Mar 16..Mar 17)
+    withLinks("C", 1, [{ code: "A", type: "FS", lag: 1 }]), // Starts >= A finish + 1 + 1 wd = Mar 17 + 1 = Mar 18 (idx 3)
+    withLinks("D", 2, [{ code: "B", type: "FF", lag: 2 }]), // Finishes >= B finish (idx 2) + 2 = idx 4 (Mar 19), so D = idx 3..4 (Mar 18..Mar 19)
+    withLinks("E", 1, [{ code: "D", type: "SF", lag: 3 }]), // Finishes >= D start (idx 3) + 3 = idx 6 (Mar 23), E(1d) = Mar 23..23
+  ];
+  const calc = calculateNetwork(network, [weekday]);
+  assert.equal(calc.finish, "2027-03-23");
+  const byCode = new Map(calc.dates.map((d) => [d.code, d]));
+  assert.equal(byCode.get("A")!.earlyStart, "2027-03-12");
+  assert.equal(byCode.get("A")!.earlyFinish, "2027-03-16");
+  assert.equal(byCode.get("A")!.float, 0);
+  assert.equal(byCode.get("B")!.earlyStart, "2027-03-16");
+  assert.equal(byCode.get("B")!.earlyFinish, "2027-03-17");
+  assert.equal(byCode.get("B")!.float, 0);
+  assert.equal(byCode.get("C")!.earlyStart, "2027-03-18");
+  assert.equal(byCode.get("C")!.float, 3);
+  assert.equal(byCode.get("D")!.earlyStart, "2027-03-18");
+  assert.equal(byCode.get("D")!.earlyFinish, "2027-03-19");
+  assert.equal(byCode.get("D")!.float, 0);
+  assert.equal(byCode.get("E")!.earlyStart, "2027-03-23");
+  assert.equal(byCode.get("E")!.earlyFinish, "2027-03-23");
+  assert.equal(byCode.get("E")!.drivesFinish, true);
+
+  // Verify negative lag (FS -1 lead) against exact slots
+  const leadCalc = calculateNetwork(
+    [
+      withLinks("X", 3, []), // Mar 12, 16, 17
+      withLinks("Y", 2, [{ code: "X", type: "FS", lag: -1 }]), // Next after 17 is 18; -1 wd = Mar 17 -> Mar 17..18
+    ],
+    [weekday],
+  );
+  const y = leadCalc.dates.find((d) => d.code === "Y")!;
+  assert.equal(y.earlyStart, "2027-03-17");
+  assert.equal(y.earlyFinish, "2027-03-18");
+  const x = leadCalc.dates.find((d) => d.code === "X")!;
+  assert.equal(x.lateFinish, "2027-03-17");
+  assert.equal(x.float, 0);
+});

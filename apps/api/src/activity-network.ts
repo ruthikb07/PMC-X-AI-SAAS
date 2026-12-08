@@ -573,6 +573,7 @@ export class ActivityNetworkController {
           duration: a.duration,
           earliestStart: a.earliest_start,
           predecessors: a.predecessors,
+          dependencyLinks: a.dependency_links ?? [],
           before,
           after: simulated.get(a.code),
         };
@@ -768,7 +769,7 @@ export class ActivityNetworkController {
         ).rows;
       const history = (
         await db.query(
-          `SELECT a.code,a.revision,a.name,a.task_id,a.calendar_code,a.calendar_revision,a.earliest_start::text,a.duration,a.predecessors,a.reason,a.recorded_at,u.name author
+          `SELECT a.code,a.revision,a.name,a.task_id,a.calendar_code,a.calendar_revision,a.earliest_start::text,a.duration,a.predecessors,a.dependency_links,a.reason,a.recorded_at,u.name author
    FROM activity_revisions a JOIN "user" u ON u.id=a.actor WHERE a.project_id=$1 ORDER BY a.recorded_at DESC,a.code,a.revision DESC`,
           [p],
         )
@@ -851,8 +852,24 @@ export class ActivityNetworkController {
   ) {
     const u = await identity(req),
       { operation, ...v } = update.parse(raw);
-    v.predecessors.sort();
-    const hash = createHash("sha256").update(JSON.stringify(v)).digest("hex");
+    const links =
+      v.dependencyLinks && v.dependencyLinks.length > 0
+        ? [...v.dependencyLinks].sort(
+            (a, b) =>
+              a.code.localeCompare(b.code) ||
+              a.type.localeCompare(b.type) ||
+              a.lag - b.lag,
+          )
+        : v.predecessors.map((c) => ({ code: c, type: "FS" as const, lag: 0 }));
+    const predecessors = [...new Set(links.map((l) => l.code))].sort();
+    const canonicalPayload = {
+      ...v,
+      predecessors,
+      dependencyLinks: links,
+    };
+    const hash = createHash("sha256")
+      .update(JSON.stringify(canonicalPayload))
+      .digest("hex");
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, u.id, true);
       await lockNetwork(db, p);
@@ -872,8 +889,8 @@ export class ActivityNetworkController {
       const revision = v.expectedRevision + 1;
       try {
         await db.query(
-          `INSERT INTO activity_revisions(project_id,code,revision,name,task_id,calendar_code,calendar_revision,earliest_start,duration,predecessors,reason,actor,operation,fingerprint)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+          `INSERT INTO activity_revisions(project_id,code,revision,name,task_id,calendar_code,calendar_revision,earliest_start,duration,predecessors,dependency_links,reason,actor,operation,fingerprint)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
           [
             p,
             v.code,
@@ -884,7 +901,8 @@ export class ActivityNetworkController {
             v.calendarRevision,
             v.earliestStart,
             v.duration,
-            v.predecessors,
+            predecessors,
+            JSON.stringify(links),
             v.reason,
             u.id,
             operation,
@@ -900,12 +918,21 @@ export class ActivityNetworkController {
           throw new ConflictException(
             "The activity has changed. Refresh the schedule before editing.",
           );
+        if (issue.code === "23503")
+          throw new BadRequestException(
+            "Choose a task and working calendar belonging to this project.",
+          );
         if (
           issue.code === "23514" &&
           [
             "Invalid project predecessor",
             "Activity dependencies form a cycle",
             "Linked activities require the same planning time zone",
+            "Invalid dependency links payload",
+            "Dependency link code missing from predecessors",
+            "Unsupported dependency type",
+            "Dependency lag out of range",
+            "Duplicate dependency relationship",
           ].includes(issue.message ?? "")
         )
           throw new BadRequestException(issue.message);

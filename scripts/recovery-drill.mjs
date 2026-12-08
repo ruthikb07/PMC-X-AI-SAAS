@@ -223,7 +223,7 @@ async function snapshot(connection, files) {
       );
       for (const { project_id } of projects.rows) {
         const activities = await pool.query(
-          `SELECT code,earliest_start::text,duration,calendar_code,calendar_revision,predecessors
+          `SELECT code,earliest_start::text,duration,calendar_code,calendar_revision,predecessors,dependency_links
            FROM current_activities WHERE project_id=$1 ORDER BY code`,
           [project_id],
         );
@@ -256,6 +256,7 @@ async function snapshot(connection, files) {
             earliest_start: r.earliestStart,
             duration: r.duration,
             predecessors: r.predecessors,
+            dependency_links: r.dependencyLinks,
           }))
           .sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
         const changes = new Map(scenario.changes.map((c) => [c.code, c]));

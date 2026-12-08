@@ -1,11 +1,51 @@
+export type DependencyType = "FS" | "SS" | "FF" | "SF";
+export type DependencyLink = {
+  code: string;
+  type: DependencyType;
+  lag: number;
+};
 export type ActivityInput = {
   code: string;
   earliest_start: string;
   duration: number;
   predecessors: string[];
+  dependency_links?: DependencyLink[];
   calendar_code: string;
   calendar_revision: number;
 };
+export function normalizeDependencyLinks(
+  activity: Pick<ActivityInput, "predecessors" | "dependency_links">,
+): DependencyLink[] {
+  if (activity.dependency_links && activity.dependency_links.length > 0) {
+    return activity.dependency_links
+      .map((l) => ({ code: l.code, type: l.type, lag: Number(l.lag) }))
+      .sort(
+        (a, b) =>
+          a.code.localeCompare(b.code) ||
+          a.type.localeCompare(b.type) ||
+          a.lag - b.lag,
+      );
+  }
+  return [...activity.predecessors]
+    .sort()
+    .map((code) => ({ code, type: "FS" as const, lag: 0 }));
+}
+export function formatDependencyLabel(link: DependencyLink): string {
+  if (link.type === "FS" && link.lag === 0) return link.code;
+  const lagText =
+    link.lag === 0
+      ? ""
+      : link.lag > 0
+        ? " +" + link.lag + "d"
+        : " " + link.lag + "d";
+  return `${link.code} (${link.type}${lagText})`;
+}
+export function formatActivityDependencies(
+  activity: Pick<ActivityInput, "predecessors" | "dependency_links">,
+): string {
+  const links = normalizeDependencyLinks(activity);
+  return links.length ? links.map(formatDependencyLabel).join(", ") : "";
+}
 export type CalendarInput = {
   code: string;
   revision: number;
@@ -95,13 +135,17 @@ export function calculateNetwork(
         throw Error(
           "Calendar revision is unavailable for " + activity.code + ".",
         );
+      const links = normalizeDependencyLinks(activity);
+      const uniquePreds = [...new Set(links.map((l) => l.code))];
       return [
         activity.code,
         {
           activity,
           calendar,
-          remaining: activity.predecessors.length,
-          successors: [] as string[],
+          links,
+          remaining: uniquePreds.length,
+          uniqueSuccs: [] as string[],
+          outgoing: [] as { target: string; link: DependencyLink }[],
           drivers: [] as string[],
           earlyStart: 0,
           earlyFinish: 0,
@@ -112,32 +156,50 @@ export function calculateNetwork(
       ];
     }),
   );
-  for (const node of nodes.values())
-    for (const key of node.activity.predecessors) {
-      const earlier = nodes.get(key);
-      if (!earlier) throw Error("Missing predecessor " + key + ".");
-      earlier.successors.push(node.activity.code);
+  for (const node of nodes.values()) {
+    const seenPreds = new Set<string>();
+    for (const link of node.links) {
+      const earlier = nodes.get(link.code);
+      if (!earlier) throw Error("Missing predecessor " + link.code + ".");
+      earlier.outgoing.push({ target: node.activity.code, link });
+      if (!seenPreds.has(link.code)) {
+        seenPreds.add(link.code);
+        earlier.uniqueSuccs.push(node.activity.code);
+      }
     }
+  }
   const sorted = [...nodes.values()].filter((n) => !n.remaining);
   let finish = minDay;
   for (let index = 0; index < sorted.length; index++) {
     const n = sorted[index],
       a = n.activity,
       workSpan = Math.max(1, a.duration);
-    let release = ordinal(a.earliest_start);
-    for (const key of a.predecessors) {
-      const boundary = nodes.get(key)!.earlyFinish + Number(a.duration > 0);
-      if (boundary > release) {
-        release = boundary;
+    let startIndex = n.calendar.rank(ordinal(a.earliest_start));
+    for (const link of n.links) {
+      const p = nodes.get(link.code)!;
+      let reqStart: number;
+      if (link.type === "FS") {
+        reqStart =
+          n.calendar.rank(p.earlyFinish + Number(a.duration > 0)) + link.lag;
+      } else if (link.type === "SS") {
+        reqStart = n.calendar.rank(p.earlyStart) + link.lag;
+      } else if (link.type === "FF") {
+        reqStart = n.calendar.rank(p.earlyFinish) + link.lag - workSpan + 1;
+      } else {
+        // SF: successor finishes on or after predecessor start + lag
+        reqStart = n.calendar.rank(p.earlyStart) + link.lag - workSpan + 1;
+      }
+      if (reqStart > startIndex) {
+        startIndex = reqStart;
         n.drivers = [];
       }
-      if (boundary === release) n.drivers.push(key);
+      if (reqStart === startIndex && !n.drivers.includes(link.code))
+        n.drivers.push(link.code);
     }
-    const startIndex = n.calendar.rank(release);
     n.earlyStart = n.calendar.at(startIndex);
     n.earlyFinish = n.calendar.at(startIndex + workSpan - 1);
     finish = Math.max(finish, n.earlyFinish);
-    for (const key of n.successors) {
+    for (const key of n.uniqueSuccs) {
       const next = nodes.get(key)!;
       if (--next.remaining === 0) sorted.push(next);
     }
@@ -145,18 +207,42 @@ export function calculateNetwork(
   if (sorted.length !== activities.length)
     throw Error("Activity dependencies contain a cycle.");
   for (let index = sorted.length - 1; index >= 0; index--) {
-    const n = sorted[index];
-    let deadline = finish;
-    for (const key of n.successors) {
-      const s = nodes.get(key)!;
-      deadline = Math.min(
-        deadline,
-        s.lateStart - Number(s.activity.duration > 0),
-      );
+    const n = sorted[index],
+      workSpan = Math.max(1, n.activity.duration);
+    let maxFinishIdx = n.calendar.rank(finish + 1) - 1;
+    let maxStartIdx = maxFinishIdx - workSpan + 1;
+    for (const { target, link } of n.outgoing) {
+      const s = nodes.get(target)!;
+      if (link.type === "FS") {
+        const shiftedDate = s.calendar.at(
+          s.calendar.rank(s.lateStart) - link.lag,
+        );
+        const boundFinishDay = shiftedDate - Number(s.activity.duration > 0);
+        const boundFinishIdx = n.calendar.rank(boundFinishDay + 1) - 1;
+        maxStartIdx = Math.min(maxStartIdx, boundFinishIdx - workSpan + 1);
+      } else if (link.type === "SS") {
+        const shiftedDate = s.calendar.at(
+          s.calendar.rank(s.lateStart) - link.lag,
+        );
+        const boundStartIdx = n.calendar.rank(shiftedDate + 1) - 1;
+        maxStartIdx = Math.min(maxStartIdx, boundStartIdx);
+      } else if (link.type === "FF") {
+        const shiftedDate = s.calendar.at(
+          s.calendar.rank(s.lateFinish) - link.lag,
+        );
+        const boundFinishIdx = n.calendar.rank(shiftedDate + 1) - 1;
+        maxStartIdx = Math.min(maxStartIdx, boundFinishIdx - workSpan + 1);
+      } else {
+        // SF: predecessor start <= shifted successor lateFinish
+        const shiftedDate = s.calendar.at(
+          s.calendar.rank(s.lateFinish) - link.lag,
+        );
+        const boundStartIdx = n.calendar.rank(shiftedDate + 1) - 1;
+        maxStartIdx = Math.min(maxStartIdx, boundStartIdx);
+      }
     }
-    const latest = n.calendar.rank(deadline + 1) - 1;
-    n.lateFinish = n.calendar.at(latest);
-    n.lateStart = n.calendar.at(latest - Math.max(1, n.activity.duration) + 1);
+    n.lateStart = n.calendar.at(maxStartIdx);
+    n.lateFinish = n.calendar.at(maxStartIdx + workSpan - 1);
     if (n.earlyFinish === finish) n.drivesFinish = true;
     if (n.drivesFinish)
       for (const pred of n.drivers) nodes.get(pred)!.drivesFinish = true;

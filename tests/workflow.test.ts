@@ -1,6 +1,7 @@
 import { checkScheduledOrderCashFlow } from "./cash-flow.ts";
 import { checkPhase4CommercialLifecycle } from "./phase4-commercial.ts";
 import { checkPhase5ProcurementLifecycle } from "./phase5-procurement.ts";
+import { checkPhase6SchedulingLifecycle } from "./phase6-scheduling.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -101,7 +102,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "85",
+          "86",
         );
       },
     );
@@ -161,7 +162,7 @@ test(
       const signup = () =>
         fetch(env.WEB_ORIGIN + "/api/auth/sign-up/email", registration);
       let res = await signup();
-      if (res.status === 429) {
+      for (let attempt = 0; attempt < 3 && res.status === 429; attempt++) {
         const seconds = Number(
           res.headers.get("retry-after") ?? res.headers.get("x-retry-after"),
         );
@@ -8666,12 +8667,10 @@ test(
       "Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle",
       async () => {
         const suffix = randomBytes(3).toString("hex");
-        const [p5Mgr1, p5Mgr2, p5Mgr3, p5Eng] = await Promise.all([
-          account("p5-mgr1-" + suffix),
-          account("p5-mgr2-" + suffix),
-          account("p5-mgr3-" + suffix),
-          account("p5-eng-" + suffix),
-        ]);
+        const p5Mgr1 = await account("p5-mgr1-" + suffix);
+        const p5Mgr2 = await account("p5-mgr2-" + suffix);
+        const p5Mgr3 = await account("p5-mgr3-" + suffix);
+        const p5Eng = await account("p5-eng-" + suffix);
         await checkPhase5ProcurementLifecycle(
           call,
           db,
@@ -8683,6 +8682,20 @@ test(
             eng: p5Eng,
             outsider: c,
           },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const p6Mgr1 = await account("p6-mgr-" + suffix);
+        const p6Eng = await account("p6-eng-" + suffix);
+        await checkPhase6SchedulingLifecycle(
+          call,
+          db,
+          { owner: a, mgr1: p6Mgr1, eng: p6Eng, outsider: c },
           company,
         );
       },

@@ -13,8 +13,18 @@ import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
-import { code, update, lockNetwork, snapshot } from "./schedule-network.ts";
-import { calculateNetwork } from "../../../packages/contracts/critical-path.ts";
+import {
+  code,
+  dependencyLink,
+  update,
+  lockNetwork,
+  snapshot,
+} from "./schedule-network.ts";
+import {
+  calculateNetwork,
+  normalizeDependencyLinks,
+  type DependencyLink,
+} from "../../../packages/contracts/critical-path.ts";
 
 const positive = z.int().positive().max(2147483647);
 const activity = z.strictObject({
@@ -29,6 +39,14 @@ const activity = z.strictObject({
   earliestStart: update.shape.earliestStart,
   duration: update.shape.duration,
   predecessors: update.shape.predecessors,
+  dependencyLinks: z
+    .array(dependencyLink)
+    .max(200)
+    .refine(
+      (v) => new Set(v.map((l) => l.code + ":" + l.type)).size === v.length,
+      "Duplicate predecessor dependency relationship.",
+    )
+    .optional(),
 });
 const fileSchema = z.strictObject({
   format: z.literal("construction-os.schedule"),
@@ -94,7 +112,9 @@ function inputs(a: {
   earliest_start: string;
   duration: number;
   predecessors: string[];
+  dependency_links?: DependencyLink[];
 }) {
+  const dependency_links = normalizeDependencyLinks(a);
   return {
     code: a.code,
     name: a.name,
@@ -103,7 +123,8 @@ function inputs(a: {
     calendar_revision: a.calendar_revision,
     earliest_start: a.earliest_start,
     duration: a.duration,
-    predecessors: [...a.predecessors].sort(),
+    predecessors: [...new Set(dependency_links.map((l) => l.code))].sort(),
+    dependency_links,
   };
 }
 async function prepare(db: PoolClient, p: string, v: z.infer<typeof mappings>) {
@@ -163,6 +184,7 @@ async function prepare(db: PoolClient, p: string, v: z.infer<typeof mappings>) {
       earliest_start: a.earliestStart,
       duration: a.duration,
       predecessors: a.predecessors,
+      dependency_links: a.dependencyLinks,
     });
     if (!original || JSON.stringify(inputs(original)) !== JSON.stringify(row)) {
       changes.push({ ...row, revision: (original?.revision ?? 0) + 1 });
@@ -256,6 +278,7 @@ export class ScheduleExchangeController {
           earliestStart: a.earliest_start,
           duration: a.duration,
           predecessors: a.predecessors,
+          dependencyLinks: normalizeDependencyLinks(a),
         })),
       };
     });
@@ -324,9 +347,9 @@ export class ScheduleExchangeController {
       }));
       if (revisions.length)
         await db.query(
-          `INSERT INTO activity_revisions(project_id,code,revision,name,task_id,calendar_code,calendar_revision,earliest_start,duration,predecessors,reason,actor,operation,fingerprint)
-        SELECT $1,a.code,a.revision,a.name,a.task_id,a.calendar_code,a.calendar_revision,a.earliest_start,a.duration,a.predecessors,$3,$4,gen_random_uuid(),$5
-        FROM jsonb_to_recordset($2::jsonb) a(code text,revision int,name text,task_id uuid,calendar_code text,calendar_revision int,earliest_start date,duration int,predecessors text[])`,
+          `INSERT INTO activity_revisions(project_id,code,revision,name,task_id,calendar_code,calendar_revision,earliest_start,duration,predecessors,dependency_links,reason,actor,operation,fingerprint)
+        SELECT $1,a.code,a.revision,a.name,a.task_id,a.calendar_code,a.calendar_revision,a.earliest_start,a.duration,a.predecessors,coalesce(a.dependency_links,'[]'::jsonb),$3,$4,gen_random_uuid(),$5
+        FROM jsonb_to_recordset($2::jsonb) a(code text,revision int,name text,task_id uuid,calendar_code text,calendar_revision int,earliest_start date,duration int,predecessors text[],dependency_links jsonb)`,
           [p, JSON.stringify(built.changes), v.reason, u.id, fingerprint],
         );
       const after = await snapshot(db, p);

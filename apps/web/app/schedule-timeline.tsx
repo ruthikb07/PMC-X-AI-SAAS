@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type KeyboardEvent } from "react";
 import type { ActivityNetworkData } from "./activity-network";
+import { formatActivityDependencies } from "../../../packages/contracts/critical-path";
 
 const dayLength = 86_400_000;
 const ordinal = (date: string) => Date.parse(date) / dayLength;
@@ -246,7 +247,9 @@ export default function ScheduleTimeline({
           · {selected.float} {selected.float === 1 ? "day" : "days"} of float
           {selected.drivesFinish ? " · Drives project finish" : ""}
         </span>
-        <span>Predecessors · {activity.predecessors.join(", ") || "None"}</span>
+        <span>
+          Predecessors · {formatActivityDependencies(activity) || "None"}
+        </span>
         {pinned && (
           <span>
             Approved V{version!.version} · {pinned.earlyStart} –{" "}
