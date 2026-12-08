@@ -16,6 +16,16 @@ await build({
 });
 await copyFile("apps/api/src/validate-image.mjs", dir + "/validate-image.mjs");
 const manifest = JSON.parse(await readFile("apps/api/package.json", "utf8"));
+// The generated Functions directory is also an npm package root. Cloud build
+// tooling resolving it separately cannot inherit pnpm workspace overrides.
+const workspace = JSON.parse(await readFile("package.json", "utf8"));
+const overrides = {};
+for (const [rule, version] of Object.entries(workspace.pnpm.overrides)) {
+  const [parent, child] = rule.split(">");
+  if (parent.startsWith("exceljs@") || parent.startsWith("archiver-utils@")) {
+    (overrides[parent] ??= {})[child] = version;
+  }
+}
 await writeFile(
   dir + "/package.json",
   JSON.stringify(
@@ -27,6 +37,7 @@ await writeFile(
       main: "index.mjs",
       engines: { node: "24" },
       dependencies: manifest.dependencies,
+      overrides,
     },
     null,
     2,

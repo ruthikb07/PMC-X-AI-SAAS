@@ -97,3 +97,7 @@ The contractor scorecard could throw a rendering exception when a previously ins
 The photo assistant previously accepted a recognizable header without a successful decode and could retain the previous result after the user changed the file or task. The image worker now decodes both supported formats, and the web form clears results for changed inputs.
 
 In a SQLite reproduction, a duplicate acknowledgment removed a newer queued report for the same owner, project and task. Queued acknowledgments and conflicts now compare the exact submitted body. On-disk tests verified that both kinds of stale response leave the newer submission queued.
+
+### Portfolio, package resolution and load-test repairs
+
+Company forecasts silently reduced typed schedule links to finish-to-start with zero lag. The portfolio now passes the persisted links to the shared scheduler. The generated Firebase npm package also dropped the workspace workbook dependency overrides. Both package roots now resolve the patched versions. The load test previously printed fixed seed counts and could succeed after unexpected HTTP errors. It now checks database counts, classifies the specific upload-worker busy response, consumes response bodies for timings and fails on unexpected outcomes. [Regression evidence](TEST_EVIDENCE.md).

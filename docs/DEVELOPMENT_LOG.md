@@ -434,3 +434,7 @@ Restored the complete migration 095 database and local evidence mirror, verified
 ### December 9 - Android scheduled delivery
 
 Integrated Android WorkManager through Expo and shared submission payload construction with the foreground path. Both development ABIs built. Completed positive and revoked-membership emulator runs. Regenerated the software bill of materials and retained original WorkManager licenses. The next local release task is fixing the workbook dependency findings. [Evidence](TEST_EVIDENCE.md).
+
+### December 9 - Workbook packaging and schedule parity
+
+Resolved the three ExcelJS dependency findings in both package managers, corrected company forecast dates and added Edge/API regressions. The load test now checks persisted volume and unexpected responses. Corrected the evidence mappings for Q19 domain review and Q20 monitoring/load testing. Migration 095 remains current. [Results](TEST_EVIDENCE.md).

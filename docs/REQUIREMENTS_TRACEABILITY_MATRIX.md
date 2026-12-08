@@ -199,8 +199,8 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q16 | Platform and release | Versioned integrations and webhooks | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q17 | Platform and release | Production security hardening and deployment | 14 | In progress | [docs/RELEASE_READINESS.md](../docs/RELEASE_READINESS.md) |
 | Q18 | Platform and release | Final independent audit | 14 | In progress | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
-| Q19 | Platform and release | Domain and user validation | 14 | In progress | [scripts/benchmark-phase13.mjs](../scripts/benchmark-phase13.mjs) |
-| Q20 | Platform and release | Operational monitoring and load tests | 14 | In progress | [tests/phase13-security-ops.ts](../tests/phase13-security-ops.ts) |
+| Q19 | Platform and release | Domain and user validation | 14 | In progress | [docs/BLOCKER_REGISTER.md](../docs/BLOCKER_REGISTER.md) |
+| Q20 | Platform and release | Operational monitoring and load tests | 14 | In progress | [scripts/benchmark-phase13.mjs](../scripts/benchmark-phase13.mjs) |
 | Q21 | Platform and release | Supply-chain and distribution clearance | 14 | In progress | [docs/licenses/register.json](../docs/licenses/register.json) |
 | Q22 | Platform and release | Local launcher | 14 | Verified | [scripts/start-local.mjs](../scripts/start-local.mjs) |
 | Q23 | Platform and release | Shared contracts and business logic | 14 | Verified | [packages/contracts/views.ts](../packages/contracts/views.ts) |

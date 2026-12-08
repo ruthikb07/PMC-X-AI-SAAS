@@ -86,6 +86,20 @@ try {
       reason: "Installation duration",
     });
   await saveDuration(2, 0);
+  await post(owner.context, network, {
+    code: "CHECK",
+    name: "Check sign location",
+    task: null,
+    calendar: "SITE",
+    calendarRevision: 1,
+    earliestStart: "2027-03-12",
+    duration: 1,
+    predecessors: ["SIGN"],
+    dependencyLinks: [{ code: "SIGN", type: "SS", lag: 0 }],
+    expectedRevision: 0,
+    operation: randomUUID(),
+    reason: "Check the location on the day installation starts",
+  });
   const graph = await (
     await owner.context.request.get(origin + network)
   ).json();

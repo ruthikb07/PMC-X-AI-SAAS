@@ -325,3 +325,7 @@ Migration 095 cold recovery, post-restart private Firebase object access and the
 ### Android background delivery checkpoint
 
 OS-scheduled delivery, retry and revocation passed on the API 36 emulator, with the device on Home. The ARM64 development build is ready for the physical S25 check. Release still requires distribution clearance and representative physical-device acceptance. iOS remains deferred.
+
+### December 9 - Updated dependency and schedule evidence
+
+The three earlier workbook advisories are resolved in both local production dependency audits. The corrected portfolio forecast passed PostgreSQL and Edge. Release remains on hold for physical-device and domain acceptance, distribution review and other open gates. In the measured one-project workload, control-tower p95 was 427.84 ms at 15 concurrent reads against a proposed 300 ms read target. [Test evidence](TEST_EVIDENCE.md).

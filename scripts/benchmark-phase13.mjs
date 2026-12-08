@@ -15,9 +15,11 @@ function percentile(sorted, p) {
   return Number(sorted[Math.max(0, idx)].toFixed(2));
 }
 
-async function runConcurrent(label, concurrency, fn) {
+async function runConcurrent(label, concurrency, fn, expectBusy = false) {
   const durations = [];
-  let errors = 0;
+  const statuses = {};
+  let accepted = 0,
+    busy = 0;
   let sampleError = "";
   const tStart = performance.now();
   await Promise.all(
@@ -25,26 +27,35 @@ async function runConcurrent(label, concurrency, fn) {
       const t0 = performance.now();
       try {
         const res = await fn(i);
-        const elapsed = performance.now() - t0;
-        durations.push(elapsed);
-        if (!res.ok) {
-          errors++;
-          if (!sampleError)
-            sampleError = `${res.status}: ${(await res.text()).slice(0, 200)}`;
-        }
+        const body = await res.text();
+        statuses[res.status] = (statuses[res.status] ?? 0) + 1;
+        if (res.ok) accepted++;
+        else if (
+          expectBusy &&
+          res.status === 503 &&
+          JSON.parse(body).message ===
+            "Upload processing is busy. Retry shortly."
+        )
+          busy++;
+        else if (!sampleError)
+          sampleError = `${res.status}: ${body.slice(0, 200)}`;
       } catch (e) {
-        durations.push(performance.now() - t0);
-        errors++;
         if (!sampleError) sampleError = String(e);
+      } finally {
+        durations.push(performance.now() - t0);
       }
     }),
   );
   if (sampleError) console.error(`[${label}] sample error:`, sampleError);
   const wallMs = Number((performance.now() - tStart).toFixed(2));
   const sorted = [...durations].sort((a, b) => a - b);
+  const errors = concurrency - accepted - busy;
   return {
     operation: label,
     concurrency,
+    statuses,
+    accepted,
+    busy,
     errors,
     errorRatePercent: Number(((errors / concurrency) * 100).toFixed(2)),
     wallMs,
@@ -55,10 +66,13 @@ async function runConcurrent(label, concurrency, fn) {
 }
 
 const root = new URL(process.env.DATABASE_URL);
+if (!["127.0.0.1", "localhost", "[::1]"].includes(root.hostname))
+  throw Error("Use a loopback PostgreSQL server for the disposable benchmark.");
 const dbName = "bench13_" + randomBytes(4).toString("hex");
 const admin = new pg.Pool({ connectionString: root.href });
 await admin.query("CREATE DATABASE " + dbName);
 root.pathname = "/" + dbName;
+const benchDb = new pg.Pool({ connectionString: root.href });
 const evidence = resolve(".local/test-evidence", dbName);
 await mkdir(evidence, { recursive: true });
 
@@ -164,6 +178,14 @@ try {
 
   const results = [];
   // Image decode worker pool caps concurrent uploads at 4 (backpressure 503 above 4).
+  const countRecords = async () =>
+    (
+      await benchDb.query(
+        `SELECT (SELECT count(*)::int FROM reports WHERE project_id=$1) AS reports,
+            (SELECT count(*)::int FROM documents WHERE project_id=$1) AS documents`,
+        [pr.id],
+      )
+    ).rows[0];
   results.push(
     await runConcurrent(
       "Concurrent field report submissions (worker cap 4)",
@@ -216,19 +238,23 @@ try {
       ),
     );
   }
-  results.push(
-    await runConcurrent(
-      "Upload burst backpressure check (12 simultaneous)",
-      12,
-      (i) =>
-        req(`${base}/documents`, token, {
-          name: `Bench Burst ${i}`,
-          expectedRevision: 0,
-          audience: "project",
-          image: photo,
-        }),
-    ),
+  const seeded = await countRecords();
+  if (seeded.reports !== 12 || seeded.documents !== 12)
+    throw Error("Incomplete benchmark seed: " + JSON.stringify(seeded));
+  const burst = await runConcurrent(
+    "Upload burst backpressure check (12 simultaneous)",
+    12,
+    (i) =>
+      req(`${base}/documents`, token, {
+        name: `Bench Burst ${i}`,
+        expectedRevision: 0,
+        audience: "project",
+        image: photo,
+      }),
+    true,
   );
+  results.push(burst);
+  const persisted = await countRecords();
   results.push(
     await runConcurrent("Concurrent document searches", 20, () =>
       req(
@@ -259,10 +285,8 @@ try {
           totalMemGb: Number((os.totalmem() / 1024 ** 3).toFixed(2)),
         },
         volume: {
-          companies: 1,
-          projects: 1,
-          seededReports: 12,
-          seededDocs: 12,
+          seeded,
+          afterBurst: persisted,
         },
         measurements: results,
         proposedProductionSloTargets: {
@@ -275,8 +299,19 @@ try {
       2,
     ),
   );
+  if (
+    results.some((sample) => sample.errors) ||
+    !burst.busy ||
+    !burst.accepted ||
+    persisted.documents !== seeded.documents + burst.accepted ||
+    persisted.reports !== seeded.reports
+  )
+    throw Error(
+      "Benchmark failed response or persistence checks. Inspect measurements above.",
+    );
 } finally {
   child.kill();
+  await benchDb.end();
   await admin.query("DROP DATABASE " + dbName + " WITH (FORCE)");
   await admin.end();
 }

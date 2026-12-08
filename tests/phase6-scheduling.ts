@@ -246,6 +246,11 @@ export async function checkPhase6SchedulingLifecycle(
   // Verify hand-calculated dates & float
   const net = await call(base + "/activity-network", owner.token);
   assert.equal(net.finish, "2027-03-24");
+  const portfolioRow = async () =>
+    (await call(base + "/portfolio", owner.token)).find(
+      (row: { id: string }) => row.id === project.id,
+    );
+  assert.equal((await portfolioRow()).forecast_finish, net.finish);
   const dateOf = (c: string) => net.dates.find((d: any) => d.code === c);
   assert.equal(dateOf("EXCAV").earlyStart, "2027-03-12");
   assert.equal(dateOf("EXCAV").earlyFinish, "2027-03-16");
@@ -343,6 +348,10 @@ export async function checkPhase6SchedulingLifecycle(
   });
   const delayedNet = await call(base + "/activity-network", owner.token);
   assert.equal(delayedNet.finish, "2027-03-25");
+  const delayedPortfolio = await portfolioRow();
+  assert.equal(delayedPortfolio.baseline_finish, net.finish);
+  assert.equal(delayedPortfolio.forecast_finish, delayedNet.finish);
+  assert.equal(delayedPortfolio.finish_variance_days, 1);
   assert.equal(delayedNet.finish > net.finish, true);
 
   // Record Delay event with evidence document

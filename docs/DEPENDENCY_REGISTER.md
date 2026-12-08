@@ -21,3 +21,7 @@ An OSV lookup for the exact Maven components returned zero findings for all five
 Pinned Expo Background Task 58.0.14, Expo Task Manager 58.0.15 and the transitive Expo app loader 58.0.2. The first two match the installed Expo SDK 58 compatibility manifest. All three packages include the MIT license from 650 Industries. Their npm integrity values and license texts are in the generated register and notices. Installation used pnpm 9.7.0 with lifecycle scripts disabled. The production npm audit on December 9 still reported two moderate and one high advisory in the existing ExcelJS tree, with no finding attributed to the three Expo packages.
 
 On Android, Expo uses WorkManager 2.10.5. Both runtime AAR SHA-512 values matched the Gradle module metadata. The packaged POMs identify Apache-2.0 and both AARs include identical license bytes. The native AAR digests are in the SBOM. [Bundled WorkManager license](licenses/androidx-work-LICENSE.txt) and [Expo background task documentation](https://docs.expo.dev/versions/latest/sdk/background-task/).
+
+### Workbook dependency remediation
+
+Scoped workspace and standalone Functions overrides preserve ExcelJS 4.4.0 and pin unzipper 0.12.4 (MIT), uuid 11.1.1 (MIT) and glob 14.0.6 (BlueOak-1.0.0) beneath the affected parents. The updated register, notices and CycloneDX file include the resolved graph. Both production audits returned zero known advisories. Distribution review remains open. [Verification](TEST_EVIDENCE.md).

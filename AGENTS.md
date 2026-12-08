@@ -618,3 +618,7 @@ The migration 095 cold restore matched 213 tables, 2,685 referenced evidence obj
 ### Android background delivery and membership revocation
 
 The dedicated Android API 36 emulator delivered a queued camera report through WorkManager while Home stayed foreground. Revoking the engineer's project membership before a second scheduled attempt prevented the upload. An updated ARM64 development APK is available for the S25. Physical-device acceptance, production signing and deferred iOS acceptance remain open. [Current evidence](docs/TEST_EVIDENCE.md).
+
+### December 9 - Portfolio forecast, workbook dependencies and load verification
+
+The company portfolio now preserves typed schedule links and lags. Edge verified the approved finish and both earlier and later forecasts after edits. Local workspace and standalone Firebase production dependency audits returned zero findings after the workbook updates. The corrected load harness measured a 427.84 ms p95 for 15 concurrent control-tower reads. The S25 was absent from the latest ADB inventory. [Test evidence](docs/TEST_EVIDENCE.md).

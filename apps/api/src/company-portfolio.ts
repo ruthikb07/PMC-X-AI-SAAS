@@ -59,7 +59,7 @@ export async function companyPortfolio(
           SELECT project_id,jsonb_agg(to_jsonb(c)-'project_id' ORDER BY code,currency) AS contractors
           FROM contractor_currency c GROUP BY project_id
         ), activities AS MATERIALIZED (
-          SELECT a.project_id,a.code,a.earliest_start,a.duration,a.predecessors,a.calendar_code,a.calendar_revision
+          SELECT a.project_id,a.code,a.earliest_start,a.duration,a.predecessors,a.dependency_links,a.calendar_code,a.calendar_revision
           FROM current_activities a JOIN visible v ON v.id=a.project_id
         ), networks AS (
           SELECT project_id,jsonb_agg(to_jsonb(a)-'project_id' ORDER BY code) AS activities
