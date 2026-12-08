@@ -15,12 +15,75 @@ import {
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import {
+  audit,
+  identity,
+  lockMembership,
+  projectAccess,
+  transaction,
+} from "./access.ts";
 import { pdfWorker } from "./pdf-worker.ts";
+import { qualityOperation } from "./quality-operation.ts";
 import { saveDrawing, readPhoto, writeDocumentBytes } from "./storage.ts";
 import { id } from "../../../packages/contracts/input.ts";
 import { searchDocuments } from "./document-search.ts";
 const revisionNumber = z.coerce.number().int().positive().max(2147483647);
+const classifications = z.enum([
+  "general",
+  "drawing",
+  "work_instruction",
+  "specification",
+  "submittal",
+  "commercial",
+]);
+const createFolderSchema = z.strictObject({
+  operation: id,
+  parentFolderId: id.optional(),
+  code: z.string().trim().min(1).max(32).toUpperCase(),
+  name: z.string().trim().min(1).max(120),
+  classification: classifications,
+  audience: z.enum(["project", "procurement"]).default("project"),
+});
+const createFilingSchema = z.strictObject({
+  operation: id,
+  documentId: id,
+  folderId: id,
+  classification: classifications,
+  discipline: z.string().trim().min(1).max(64),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+  managersOnly: z.boolean().default(false),
+  note: z.string().trim().min(1).max(1000),
+});
+const createDistributionSchema = z.strictObject({
+  operation: id,
+  documentId: id,
+  documentRevision: z.number().int().positive(),
+  copySeries: z.string().trim().min(1).max(48).toUpperCase(),
+  purpose: z.enum(["construction", "work_instruction", "inspection", "record"]),
+  instruction: z.string().trim().min(1).max(2000),
+  acknowledgeBy: z.iso.date(),
+  recipients: z
+    .array(z.string().min(1).max(200))
+    .min(1)
+    .max(100)
+    .refine(
+      (list) => new Set(list).size === list.length,
+      "Choose each controlled copy recipient once.",
+    ),
+});
+const acknowledgeDistributionSchema = z.strictObject({
+  operation: id,
+  note: z.string().trim().min(1).max(2000),
+  verifiedDigest: z
+    .string()
+    .trim()
+    .regex(/^[0-9a-f]{64}$/i)
+    .optional(),
+});
+const withdrawDistributionSchema = z.strictObject({
+  operation: id,
+  reason: z.string().trim().min(1).max(2000),
+});
 export const documentFields = {
   name: z.string().trim().min(1).max(140),
   audience: z.enum(["project", "procurement"]).default("project"),
@@ -58,11 +121,11 @@ export class DocumentsController {
       z.enum(["true", "false"]).optional().parse(raw) === "true";
     const u = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id);
+      const ac = await projectAccess(db, p, u.id);
       return (
         await db.query(
-          "SELECT d.id,d.name,r.revision,r.digest,r.issued_at,r.media_type,r.page_count FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' AND ($2 OR r.media_type<>'application/pdf') ORDER BY d.name,r.revision DESC",
-          [p, includePdf],
+          "SELECT d.id,d.name,r.revision,r.digest,r.issued_at,r.media_type,r.page_count FROM documents d JOIN document_revisions r ON r.document_id=d.id LEFT JOIN current_document_filings cf ON cf.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' AND (NOT COALESCE(cf.managers_only,false) OR $3) AND ($2 OR r.media_type<>'application/pdf') ORDER BY d.name,r.revision DESC",
+          [p, includePdf, ac.role === "manager"],
         )
       ).rows;
     });
@@ -78,6 +141,423 @@ export class DocumentsController {
     return transaction(async (db) => {
       const access = await projectAccess(db, p, u.id);
       return searchDocuments(db, p, access.role === "manager", query);
+    });
+  }
+  @Get("repository")
+  @Header("Cache-Control", "private, no-store")
+  async repository(@Req() req: IncomingMessage, @Param("p") p: string) {
+    const u = await identity(req);
+    return transaction(async (db) => {
+      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      const access = await projectAccess(db, p, u.id);
+      const manager = access.role === "manager";
+      const folders = (
+        await db.query(
+          `SELECT f.id,f.parent_folder_id,f.code,f.name,f.classification,f.audience,f.created_at,u.name AS creator
+           FROM document_folders f JOIN "user" u ON u.id=f.actor
+           WHERE f.project_id=$1 AND (f.audience='project' OR $2)
+           ORDER BY f.audience,lower(f.code),f.id`,
+          [p, manager],
+        )
+      ).rows;
+      const documents = (
+        await db.query(
+          `SELECT d.id,d.name,d.audience,r.revision AS current_revision,r.digest AS latest_digest,
+                  r.media_type,r.page_count,r.issued_at,u.name AS issuer,
+                  cf.folder_id,cf.folder_code,cf.folder_name,
+                  COALESCE(cf.classification,'general') AS classification,
+                  cf.discipline,cf.tags,COALESCE(cf.managers_only,false) AS managers_only,
+                  COALESCE(cf.revision,0) AS filing_revision
+           FROM documents d
+           JOIN LATERAL (
+             SELECT revision,digest,media_type,page_count,issued_at,actor
+             FROM document_revisions WHERE document_id=d.id ORDER BY revision DESC LIMIT 1
+           ) r ON true
+           JOIN "user" u ON u.id=r.actor
+           LEFT JOIN current_document_filings cf ON cf.document_id=d.id
+           WHERE d.project_id=$1 AND (d.audience='project' OR $2) AND (NOT COALESCE(cf.managers_only,false) OR $2)
+           ORDER BY lower(d.name),d.id`,
+          [p, manager],
+        )
+      ).rows;
+      const distributions = (
+        await db.query(
+          `SELECT cd.id,cd.document_id,cd.document_name,cd.document_revision,cd.current_revision,
+                  cd.copy_series,cd.purpose,cd.instruction,cd.acknowledge_by::text,
+                  cd.recipient_count,cd.acknowledged_count,cd.superseded,
+                  cd.withdrawn_at,cd.withdrawal_reason,cd.issued_at,issuer.name AS issuer_name,
+                  wb.name AS withdrawn_by_name,
+                  cd.document_digest,
+                  EXISTS(
+                    SELECT 1 FROM controlled_distribution_recipients r
+                    WHERE r.distribution_id=cd.id AND r.member_id=$2
+                  ) AS addressed_to_viewer,
+                  (
+                    cd.withdrawn_at IS NULL
+                    AND NOT cd.superseded
+                    AND EXISTS(
+                      SELECT 1 FROM controlled_distribution_recipients r
+                      WHERE r.distribution_id=cd.id AND r.member_id=$2
+                    )
+                    AND NOT EXISTS(
+                      SELECT 1 FROM controlled_distribution_events e
+                      WHERE e.distribution_id=cd.id AND e.actor=$2 AND e.action='read_receipt'
+                    )
+                  ) AS can_acknowledge
+           FROM controlled_distribution_register cd
+           JOIN documents d ON d.id=cd.document_id
+           LEFT JOIN current_document_filings cf ON cf.document_id=cd.document_id
+           JOIN "user" issuer ON issuer.id=cd.actor
+           LEFT JOIN "user" wb ON wb.id=cd.withdrawn_by
+           WHERE cd.project_id=$1
+             AND (
+               $3
+               OR (
+                 (d.audience='project' AND NOT COALESCE(cf.managers_only,false))
+                 AND EXISTS(SELECT 1 FROM controlled_distribution_recipients r WHERE r.distribution_id=cd.id AND r.member_id=$2)
+               )
+             )
+           ORDER BY cd.issued_at DESC,cd.id`,
+          [p, u.id, manager],
+        )
+      ).rows;
+      const distributionIds = distributions.map((x) => x.id);
+      const recipients = distributionIds.length
+        ? (
+            await db.query(
+              `SELECT r.distribution_id,r.member_id,r.copy_label,u.name,
+                      (m.revoked_at IS NULL) AS active,
+                      e.recorded_at AS acknowledged_at,e.note,e.verified_digest
+               FROM controlled_distribution_recipients r
+               JOIN "user" u ON u.id=r.member_id
+               JOIN members m ON m.project_id=r.project_id AND m.user_id=r.member_id
+               LEFT JOIN controlled_distribution_events e ON e.distribution_id=r.distribution_id AND e.actor=r.member_id AND e.action='read_receipt'
+               WHERE r.project_id=$1 AND r.distribution_id=ANY($2::uuid[])
+               ORDER BY r.distribution_id,r.copy_label,u.name`,
+              [p, distributionIds],
+            )
+          ).rows
+        : [];
+      const members = manager
+        ? (
+            await db.query(
+              `SELECT m.user_id AS id,u.name,m.role
+               FROM members m JOIN "user" u ON u.id=m.user_id
+               WHERE m.project_id=$1 AND m.revoked_at IS NULL
+               ORDER BY u.name,m.user_id`,
+              [p],
+            )
+          ).rows
+        : [];
+      return {
+        viewer: u.id,
+        manager,
+        folders,
+        documents,
+        distributions,
+        recipients,
+        members,
+      };
+    });
+  }
+  @Post("folders")
+  async createFolder(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = createFolderSchema.parse(b);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, u.id, true);
+      const op = await qualityOperation(
+        db,
+        "document_folders",
+        p,
+        u.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) return op.existing;
+      const row = (
+        await db.query(
+          `INSERT INTO document_folders(project_id,parent_folder_id,code,name,classification,audience,actor,operation,fingerprint)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+          [
+            p,
+            v.parentFolderId ?? null,
+            v.code,
+            v.name,
+            v.classification,
+            v.audience,
+            u.id,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        u.id,
+        "document.folder.created",
+        row.id,
+      );
+      return row;
+    });
+  }
+  @Post("filing")
+  async fileDocument(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = createFilingSchema.parse(b);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, u.id, true);
+      const op = await qualityOperation(
+        db,
+        "document_filings",
+        p,
+        u.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) return op.existing;
+      const revRes = (
+        await db.query(
+          "SELECT COALESCE(max(revision),0)::integer AS rev FROM document_filings WHERE project_id=$1 AND document_id=$2",
+          [p, v.documentId],
+        )
+      ).rows[0];
+      const nextRev = Number(revRes?.rev ?? 0) + 1;
+      const row = (
+        await db.query(
+          `INSERT INTO document_filings(project_id,document_id,revision,folder_id,classification,discipline,tags,managers_only,note,actor,operation,fingerprint)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id,revision`,
+          [
+            p,
+            v.documentId,
+            nextRev,
+            v.folderId,
+            v.classification,
+            v.discipline,
+            v.tags,
+            v.managersOnly,
+            v.note,
+            u.id,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        u.id,
+        "document.filed",
+        v.documentId,
+        nextRev,
+      );
+      return row;
+    });
+  }
+  @Post("controlled-distributions")
+  async distributeControlled(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = createDistributionSchema.parse(b);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, u.id, true);
+      const op = await qualityOperation(
+        db,
+        "controlled_distributions",
+        p,
+        u.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) return op.existing;
+      const row = (
+        await db.query(
+          `INSERT INTO controlled_distributions(project_id,document_id,document_revision,copy_series,purpose,instruction,acknowledge_by,recipient_count,actor,operation,fingerprint)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+          [
+            p,
+            v.documentId,
+            v.documentRevision,
+            v.copySeries,
+            v.purpose,
+            v.instruction,
+            v.acknowledgeBy,
+            v.recipients.length,
+            u.id,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      let index = 1;
+      for (const member of v.recipients) {
+        const label = v.copySeries + "-" + String(index++).padStart(2, "0");
+        await db.query(
+          `INSERT INTO controlled_distribution_recipients(project_id,distribution_id,member_id,copy_label)
+           VALUES($1,$2,$3,$4)`,
+          [p, row.id, member, label.slice(0, 32)],
+        );
+      }
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        u.id,
+        "document.controlled-distribution.issued",
+        row.id,
+      );
+      return row;
+    });
+  }
+  @Post("controlled-distributions/:dist/acknowledge")
+  async acknowledgeControlled(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("dist") dist: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = acknowledgeDistributionSchema.parse(b);
+    id.parse(dist);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, u.id);
+      const op = await qualityOperation(
+        db,
+        "controlled_distribution_events",
+        p,
+        u.id,
+        v.operation,
+        [dist, "read_receipt", v.note, v.verifiedDigest ?? null],
+      );
+      if (op.existing) return op.existing;
+      const row = (
+        await db.query(
+          `INSERT INTO controlled_distribution_events(project_id,distribution_id,actor,action,note,verified_digest,operation,fingerprint)
+           VALUES($1,$2,$3,'read_receipt',$4,$5,$6,$7) RETURNING id`,
+          [
+            p,
+            dist,
+            u.id,
+            v.note,
+            v.verifiedDigest ?? null,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        u.id,
+        "document.controlled-distribution.acknowledged",
+        dist,
+      );
+      return row;
+    });
+  }
+  @Post("controlled-distributions/:dist/withdraw")
+  async withdrawControlled(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("dist") dist: string,
+    @Body() b: unknown,
+  ) {
+    const u = await identity(req),
+      v = withdrawDistributionSchema.parse(b);
+    id.parse(dist);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, u.id, true);
+      const op = await qualityOperation(
+        db,
+        "controlled_distribution_events",
+        p,
+        u.id,
+        v.operation,
+        [dist, "withdrawn", v.reason],
+      );
+      if (op.existing) return op.existing;
+      const row = (
+        await db.query(
+          `INSERT INTO controlled_distribution_events(project_id,distribution_id,actor,action,note,operation,fingerprint)
+           VALUES($1,$2,$3,'withdrawn',$4,$5,$6) RETURNING id`,
+          [p, dist, u.id, v.reason, v.operation, op.fingerprint],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        u.id,
+        "document.controlled-distribution.withdrawn",
+        dist,
+      );
+      return row;
+    });
+  }
+  @Get(":d/:r/work-instruction-check")
+  @Header("Cache-Control", "private, no-store")
+  async workInstructionCheck(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("d") d: string,
+    @Param("r") r: string,
+  ) {
+    const u = await identity(req);
+    id.parse(d);
+    const revision = revisionNumber.parse(r);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id);
+      const row = (
+        await db.query(
+          `SELECT d.id,d.name,d.audience,r.revision,r.digest,
+                  (SELECT max(r2.revision) FROM document_revisions r2 WHERE r2.document_id=d.id) AS current_revision,
+                  COALESCE(cf.classification,'general') AS classification,
+                  COALESCE(cf.managers_only,false) AS managers_only
+           FROM documents d
+           JOIN document_revisions r ON r.document_id=d.id AND r.revision=$3
+           LEFT JOIN current_document_filings cf ON cf.document_id=d.id
+           WHERE d.project_id=$1 AND d.id=$2`,
+          [p, d, revision],
+        )
+      ).rows[0];
+      if (
+        !row ||
+        ((row.audience !== "project" || row.managers_only) &&
+          ac.role !== "manager")
+      )
+        throw new NotFoundException();
+      const superseded = row.revision < row.current_revision;
+      return {
+        documentId: row.id,
+        name: row.name,
+        revision: row.revision,
+        currentRevision: row.current_revision,
+        superseded,
+        usableAsWorkInstruction: !superseded,
+        message: superseded
+          ? `Revision ${row.revision} is superseded by Revision ${row.current_revision}. Do not use for active site execution.`
+          : `Revision ${row.revision} is current and cleared for authorized execution.`,
+      };
     });
   }
   @Post() async add(
@@ -158,7 +638,7 @@ export class DocumentsController {
       const ac = await projectAccess(db, p, u.id);
       const row = (
         await db.query(
-          "SELECT r.object_key,r.media_type,r.page_count FROM document_revisions r JOIN documents d ON d.id=r.document_id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND (d.audience='project' OR $4)",
+          "SELECT r.object_key,r.media_type,r.page_count FROM document_revisions r JOIN documents d ON d.id=r.document_id LEFT JOIN current_document_filings cf ON cf.document_id=d.id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND (d.audience='project' OR $4) AND (NOT COALESCE(cf.managers_only,false) OR $4)",
           [p, d, revision, ac.role === "manager"],
         )
       ).rows[0];

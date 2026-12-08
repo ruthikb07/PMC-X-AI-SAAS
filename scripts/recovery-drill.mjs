@@ -748,6 +748,16 @@ try {
       verifiedRecoveryPlans: after.recoveryPlans.length,
       verifiedScheduleImports: after.scheduleImports.length,
       verifiedActivityRevisions: after.digests.activity_revisions?.count ?? 0,
+      verifiedDocumentFolders: after.digests.document_folders?.count ?? 0,
+      verifiedDocumentFilings: after.digests.document_filings?.count ?? 0,
+      verifiedControlledDistributions:
+        after.digests.controlled_distributions?.count ?? 0,
+      verifiedControlledDistributionEvents:
+        after.digests.controlled_distribution_events?.count ?? 0,
+      verifiedWorkflowChainSteps:
+        after.digests.document_review_chain_steps?.count ?? 0,
+      verifiedWorkflowAuthorities:
+        after.digests.workflow_actor_authorities?.count ?? 0,
       verifiedBaselineSnapshots: after.digests.schedule_baselines?.count ?? 0,
       verifiedScheduleScenarios: after.digests.schedule_scenarios?.count ?? 0,
       verifiedBaselineReviews:

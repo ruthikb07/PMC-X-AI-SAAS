@@ -9,6 +9,8 @@ export type DocumentFilters = {
   text: string;
   status: RevisionScope;
   audience: DocumentAudience;
+  folderId?: string;
+  classification?: string;
 };
 export const initialDocumentFilters: DocumentFilters = {
   text: "",
@@ -31,7 +33,15 @@ export function useDocumentSearch(base: string, token?: string) {
       setLoading(true);
       setError("");
       try {
-        const params = new URLSearchParams({ ...filters, limit: "20" });
+        const params = new URLSearchParams({
+          text: filters.text,
+          status: filters.status,
+          audience: filters.audience,
+          limit: "20",
+        });
+        if (filters.folderId) params.set("folderId", filters.folderId);
+        if (filters.classification)
+          params.set("classification", filters.classification);
         if (cursor) params.set("cursor", cursor);
         const response = await fetch(
           base + "/search?" + params.toString(),

@@ -270,7 +270,7 @@ export class PilotController {
       const photo = await saveDrawing(p, v.photo);
       const row = (
         await db.query(
-          "INSERT INTO reports(project_id,task_id,actor,work_date,quantity,notes,photo_key,photo_hash,operation,fingerprint,corrects) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",
+          "INSERT INTO reports(project_id,task_id,actor,work_date,quantity,notes,photo_key,photo_hash,operation,fingerprint,corrects,work_instruction_id,work_instruction_revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id",
           [
             p,
             v.task_id,
@@ -283,6 +283,8 @@ export class PilotController {
             v.operation,
             fingerprint,
             v.corrects ?? null,
+            v.workInstructionId ?? null,
+            v.workInstructionRevision ?? null,
           ],
         )
       ).rows[0];

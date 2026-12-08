@@ -7,6 +7,7 @@ import { checkCustomerReceiptsBrowser } from "./customer-receipts-browser.mjs";
 import { checkPhase4Browser } from "./phase4-browser.mjs";
 import { checkPhase5Browser } from "./phase5-browser.mjs";
 import { checkPhase6Browser } from "./phase6-browser.mjs";
+import { checkPhase9Browser } from "./phase9-browser.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -2679,6 +2680,7 @@ try {
     await checkPhase4Browser(page, reviewer);
     await checkPhase5Browser(page, reviewer);
     await checkPhase6Browser(page, reviewer);
+    await checkPhase9Browser(page, reviewer);
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);

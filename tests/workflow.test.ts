@@ -2,6 +2,7 @@ import { checkScheduledOrderCashFlow } from "./cash-flow.ts";
 import { checkPhase4CommercialLifecycle } from "./phase4-commercial.ts";
 import { checkPhase5ProcurementLifecycle } from "./phase5-procurement.ts";
 import { checkPhase6SchedulingLifecycle } from "./phase6-scheduling.ts";
+import { checkPhase9DocumentsWorkflowLifecycle } from "./phase9-documents-workflow.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -102,7 +103,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "86",
+          "87",
         );
       },
     );
@@ -8696,6 +8697,21 @@ test(
           call,
           db,
           { owner: a, mgr1: p6Mgr1, eng: p6Eng, outsider: c },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const p9Mgr1 = await account("p9-mgr1-" + suffix);
+        const p9Mgr2 = await account("p9-mgr2-" + suffix);
+        const p9Eng = await account("p9-eng-" + suffix);
+        await checkPhase9DocumentsWorkflowLifecycle(
+          call,
+          db,
+          { owner: a, mgr1: p9Mgr1, mgr2: p9Mgr2, eng: p9Eng, outsider: c },
           company,
         );
       },

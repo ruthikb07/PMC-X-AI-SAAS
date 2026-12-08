@@ -1,12 +1,12 @@
 {
-  "currentPhase": "9 · Document management and configurable workflows",
-  "currentTask": "Complete L01 document repository, L11 controlled distribution, L12 superseded document protection, and M01-M08 configurable workflow engine across API, web and Android.",
-  "lastSuccessfulBuild": "Optimized Next.js web build and Firebase Functions build passed through migration 086.",
-  "lastSuccessfulTestExecution": "101/101 PostgreSQL/API tests; 2/2 Firebase Functions tests; optimized Edge browser suite; all 6 Android API 36 quality and safety tests (android_safety.py, android_permits.py, android_inspections.py, android_defects.py, android_snags.py, android_incidents.py); cold restore through 086.",
+  "currentPhase": "10 · Business intelligence and control tower",
+  "currentTask": "Complete O01-O10 (close O01-O03, O05-O09 including O08 financial forecast reporting) with KPI formulas, multi-currency/multi-project drill-downs, late corrections, grant revocation, reconciled Excel/PDF exports, and narrow-screen layout.",
+  "lastSuccessfulBuild": "Optimized Next.js web build and Firebase Functions build passed through migration 087.",
+  "lastSuccessfulTestExecution": "102/102 PostgreSQL/API tests (including tests/phase9-documents-workflow.ts); 2/2 Firebase Functions tests; optimized Edge browser suite (including tests/phase9-browser.mjs); Android API 36 doc/workflow suite (android_document_search.py, android_pdf_pages.py, android_review_inbox.py); cold restore through 087 (179 tables, 2,133 objects).",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
-  "migrationStatus": "Migration 086 applied locally. Cold restore through 086 matched 172 tables and 2,042 evidence objects.",
+  "migrationStatus": "Migration 087 applied locally. Cold restore through 087 matched 179 tables and 2,133 evidence objects.",
   "web": "Edge verified field defect capture, assignment from a preselected finding, independent case closure and original photograph readback after reload. Two real accounts on the optimized build verified corrective planning from a laboratory finding, a returned submission and persisted independent effectiveness verification. Two-account Edge walkdown retained the original photo, returned repair, pinned evidence and independent closure after reload. Edge reviewed the Android repair photograph and closed its walkdown. Two-account Edge safety reporting and independent follow-up review survived reload and opened the original photograph and pinned response evidence. Two-account Edge incident intake, appointment, returned investigation, resubmission and independent review survived reload. Post-restore 390-pixel layout and keyboard history checks passed. Managers and field engineers verified explicit permit issue, holder acknowledgement, authority revocation, pinned evidence and history after reload. Two-account RFI return, resubmission and closure survived reload with both drawing revisions; 390-pixel layout and keyboard history checks passed. Two-account submittal issue, superseded-document hold, resubmission and independent acceptance survived reload. Historical documents matched original bytes. Two accounts verified transmittal issue, original file bytes, acknowledgment and recall after reload, including field download denial and manager archival readback. Two-account meeting minutes and action history survived progress, completion, reopening, reassignment and reload. Search for superseded revisions, exact original file bytes, manager-only procurement and access-sensitive form removal passed in Edge. Verified private PDF issue, multi-page navigation, superseded revision downloads and actual page colors after page order changed. Two managers verified a returned document, corrected PDF and approved revision with matching bytes after reload. Three managers verified ordered review and policy revision pinning with exact issued-file readback. The private workflow inbox verified assignee-only delivery, unread filtering, persisted receipt, focused submission navigation and submitter outcome. Edge recovered the approved file and decision from an independent native reviewer. Edge verified oversight notification under the pinned policy and the original reviewers retained sole approval authority. Verified different first-issue and later-revision reviewers and issued-file history through Edge. Verified live company portfolio indicators, cross-project navigation, restricted project exclusion, live revocation and the 390-pixel layout. Edge verified on-baseline, earlier, later and missing-baseline schedule finishes with navigation to the approved schedule. Edge verified both portfolio delivery filters, split schedule dates and the exact receipt with its accepted and rejected quantities. Contractor valuations and independently reversed gross amounts matched the source order and bill in optimized Edge. The two source controls passed the 390-pixel layout check. The material supply brief showed a threshold breach, original PO and split delivery quantities, then cleared after replenishment in Edge. Managers traced matching invoice evidence across two references and inspected the retained review after returning one claim. Project Time Machine reconstructs field report submissions, decisions and replaced quantities at a requested UTC instant. Schedule history reconstructed both approved finishes and the earlier calendar and activity revisions. Asset warranty revisions and historical document readback passed at 390 pixels. Two-account Edge verified as-built submission, acceptance, manifest download, original drawings and receipt. Two-account Edge verified item return, resubmission, closure and original evidence readback. Two-account Edge verified final inspection scheduling, independent review and original photograph readback. Two-account Edge verified historical certificate originals and the issuer withdrawal notice at 390 pixels. Edge verified BOQ cost classification, correction and recovery of original line amounts and labels. Two-account Edge exercised over-limit refusal, approval and return with original budget and variance after reload. Edge verified issued contractor and purchase order totals against the approved budget. Two managers posted and reversed a matched supplier invoice and verified the resulting cost-code variance and original evidence on reload. Two managers verified a revisioned forecast against its original document and order references following an expenditure reversal. Two managers verified owner-delegated variation approval ceilings, prospective variation preview and submission, independent approval, matching supporting document bytes and updated work-order commitment totals after reload. Edge also verified all sidebar tabs render valid non-empty icons, collapsible grouped navigation, ?project=...&tab=... URL persistence across full reloads, dynamic module loading, and zero horizontal overflow at 390 pixels. Two managers verified owner-delegated certification authority ceilings, deterministic interim payment certificate preview and submission, independent certification, matching supporting evidence bytes, and URL reload plus 390-pixel layout checks. Two managers verified partial bank disbursement tranche recording, independent bank settlement clearing, certified vs. cleared vs. outstanding balance reconciliation, matching payment advice bytes, and URL reload plus 390-pixel zero-overflow checks. Edge also verified authenticated browser downloads of the formatted Commercial Workbook (.xlsx) and certified IPC PDF (.pdf) with valid file headers. Optimized Edge exercised a 25.00 cleared payment against an 89.87 certificate, drilled through to the original evidence and compared the XLSX commitment total with the budget register. The cash flow page fit a 390px viewport. On the optimized web app, two successive rate analyses retained their original BOQ and source pricing after reload and fitted a 390px viewport. Two managers returned and corrected a customer invoice, posted revision two, reopened the original supporting file and recovered both revisions after reload. Two authorized managers verified held and cleared customer receipts, outstanding balances, monthly net and private evidence readback in Edge. Two managers also completed the Phase 4 commercial suite across 66 sidebar tabs on optimized Edge: Estimate approval, Master Contract linking to Work Orders, Supplier Invoice settlement clearing, Retention balance and payout verification, Contractor Final Accounts with locking of billed work orders, Cash Flow reconciliation across all inflow/outflow ledgers, Earned-Revenue Profitability and Commercial XLSX sheet export, 8-stage Financial Reconciliation, and source-linked Contractor Performance reviews at 390px.",
   "android": "API 36 x86_64 emulator passed camera, encrypted offline drafts, independent measurement approval, manager invitation redemption, live revocation and signed-out relaunch. Physical-device and signed release gates remain open. Active material lookup, server-side retirement, refresh and sign-out passed on API 36. A field requisition survived force-stop offline, synchronized once and reopened after independent Edge approval. Encrypted receipt draft and rejection reason survived offline force-stop, synchronized exactly once after retry, and posted lot balances matched the server. Native field batch lookup verified purchase order, supplier, accepted/rejected quantities and on-hand balances; revocation on refresh cleared the session and persisted across relaunch. Delivery schedule revision one survived force-stop and an offline relaunch. Refresh loaded a changed revision two, and sign-out completed. Android field attendance recovered an encrypted draft after force-stop, synchronized once, retained the office correction, handled roster removal and cleared the device after revocation. Android inspections passed encrypted offline camera draft recovery, single delivery, stale-checklist conflict handling, independent review, original photo readback and revoked-session cleanup. Field defects passed camera capture, offline force-stop and recovery, single delivery, original evidence readback, manager assignment and revoked-session cleanup. Native snag camera repair survived offline force-stop and was accepted once. Stale revision and reassignment conflicts preserved the separate issued-document draft; independent web review and revocation survived relaunch. API 36 passed offline safety reporting with and without camera evidence, force-stop recovery, original observation time and offset, office assignment, revocation and restricted manager snapshots. Native incidents passed offline force-stop, original camera evidence, conflict correction, investigator assignment and revoked-session cleanup. Android work permits passed protected evidence viewing, online holder acknowledgment, suspension, offline relaunch without cached permit status, and revoked-session cleanup. Document search opened current and superseded private image revisions and cleared results after access revocation. Verified two original PDF pages and revised first-page colors on the emulator display. Access revocation blocked the next private page. Android API 36 verified protected candidate PDF page colors, read receipt after force-stop, reasoned approval, office readback and revoked-session cleanup. API 36 verified the private overdue notification, deadline and pending submission. Android API 36 verified search, two warranty revisions, original PDF rendering and revoked sign-in after relaunch. API 36 verified the frozen final checklist, offline camera and force-stop recovery, one submitted inspection, independent review and revoked relaunch. API 36 verified certificate search, historical and withdrawal PDF pixels and revoked access across relaunch. The dedicated API 36 emulator passed project discovery after web/API creation and email-bound invitation redemption with the new Account screen. ADB listed no physical device on this recheck.",
   "ios": "D-015: The owner deferred iOS builds and tests. Prior shared certificate code exported to iOS Hermes. Native iPhone/iPad acceptance remains open.",
@@ -125,7 +125,18 @@
       "H06",
       "H08",
       "F05",
-      "D03"
+      "D03",
+      "L01",
+      "L11",
+      "L12",
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "M05",
+      "M06",
+      "M07",
+      "M08"
     ],
     "In progress": [
       "A02",
@@ -148,11 +159,6 @@
       "J03",
       "J05",
       "J09",
-      "L01",
-      "L11",
-      "L12",
-      "M02",
-      "M06",
       "O01",
       "O03",
       "O09",
@@ -167,15 +173,9 @@
       "Q23",
       "Q24",
       "Q27",
-      "M03",
       "C07",
       "P15",
-      "M01",
-      "M08",
       "A09",
-      "M07",
-      "M05",
-      "M04",
       "O02",
       "O05",
       "O06",
@@ -314,7 +314,11 @@
     "E14": "docs/TEST_EVIDENCE.md",
     "E02": "docs/TEST_EVIDENCE.md",
     "E15": "docs/TEST_EVIDENCE.md",
-    "H08": "docs/TEST_EVIDENCE.md"
+    "H08": "docs/TEST_EVIDENCE.md",
+    "L01": "docs/TEST_EVIDENCE.md",
+    "L12": "docs/TEST_EVIDENCE.md",
+    "M02": "docs/TEST_EVIDENCE.md",
+    "M06": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -868,8 +872,14 @@
     },
     {
       "id": "phase-nine-documents-and-workflows",
+      "status": "verified",
+      "action": "Complete L01 document repository, L11 controlled distribution, L12 superseded document protection, and M01-M08 configurable workflow engine across API, web and Android.",
+      "evidence": "docs/TEST_EVIDENCE.md"
+    },
+    {
+      "id": "phase-ten-business-intelligence-and-control-tower",
       "status": "actionable",
-      "action": "Complete L01 document repository, L11 controlled distribution, L12 superseded document protection, and M01-M08 configurable workflow engine across API, web and Android."
+      "action": "Complete O01-O10 (close O01-O03, O05-O09 including O08 financial forecast reporting) with KPI formulas, multi-currency/multi-project drill-downs, late corrections, grant revocation, reconciled Excel/PDF exports, and narrow-screen layout."
     }
   ],
   "completedRequirements": [
@@ -963,6 +973,7 @@
     "K08",
     "K09",
     "K10",
+    "L01",
     "L02",
     "L03",
     "L04",
@@ -972,6 +983,16 @@
     "L08",
     "L09",
     "L10",
+    "L11",
+    "L12",
+    "M01",
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08",
     "N01",
     "N02",
     "N03",
@@ -1020,17 +1041,6 @@
     "J06",
     "J07",
     "J09",
-    "L01",
-    "L11",
-    "L12",
-    "M01",
-    "M02",
-    "M03",
-    "M04",
-    "M05",
-    "M06",
-    "M07",
-    "M08",
     "N06",
     "N07",
     "O01",
@@ -1085,7 +1095,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "3d8bf75368c0145e2cdf1c5244767223a5a4f352"
+    "parentAtRender": "c218ca4c8c3873ac76ac0e32843e00c869cf8bb3"
   },
-  "nextExecutableAction": "Complete L01 document repository, L11 controlled distribution, L12 superseded document protection, and M01-M08 configurable workflow engine across API, web and Android."
+  "nextExecutableAction": "Complete O01-O10 (close O01-O03, O05-O09 including O08 financial forecast reporting) with KPI formulas, multi-currency/multi-project drill-downs, late corrections, grant revocation, reconciled Excel/PDF exports, and narrow-screen layout."
 }

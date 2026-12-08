@@ -99,6 +99,7 @@ try {
     "084_profitability_performance_and_reconciliation.sql",
     "085_procurement_approval_chains.sql",
     "086_activity_dependency_links.sql",
+    "087_document_repository_and_workflow_engine.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

@@ -25,19 +25,31 @@ export const task = z.strictObject({
   planned: amount,
   due: z.iso.date(),
 });
-export const report = z.strictObject({
-  operation: id,
-  task_id: id,
-  corrects: id.optional(),
-  work_date: z.iso.date(),
-  quantity: amount,
-  notes: z.string().trim().min(1).max(2000),
-  photo: z
-    .string()
-    .min(12)
-    .max(6000000)
-    .regex(/^[A-Za-z0-9+/]+={0,2}$/),
-});
+export const report = z
+  .strictObject({
+    operation: id,
+    task_id: id,
+    corrects: id.optional(),
+    work_date: z.iso.date(),
+    quantity: amount,
+    notes: z.string().trim().min(1).max(2000),
+    photo: z
+      .string()
+      .min(12)
+      .max(6000000)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+    workInstructionId: id.optional(),
+    workInstructionRevision: z
+      .number()
+      .int()
+      .positive()
+      .max(2147483647)
+      .optional(),
+  })
+  .refine(
+    (v) => Boolean(v.workInstructionId) === Boolean(v.workInstructionRevision),
+    "Specify both work instruction document and revision.",
+  );
 export const review = z
   .strictObject({
     decision: z.enum(["approved", "returned"]),

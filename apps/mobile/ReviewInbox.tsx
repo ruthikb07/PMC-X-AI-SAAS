@@ -142,12 +142,18 @@ export default function ReviewInbox({
             <Text style={s.label}>Submitted by {candidate.author}</Text>
             {candidate.steps.map((step, i) => (
               <Text key={i} style={s.text}>
-                {i + 1}. {step.name} ·{" "}
+                {i + 1}.{" "}
+                {step.label ? `${step.label} (${step.name})` : step.name} ·{" "}
                 {step.outcome === "approve"
                   ? "Approved"
                   : step.outcome
                     ? reviewStatus[step.outcome]
                     : "No decision"}
+                {step.requiredRole === "owner" ? " · Owner required" : ""}
+                {step.requireEvidence ? " · Evidence required" : ""}
+                {step.maxAmount
+                  ? ` · Max ${step.currency} ${step.maxAmount}`
+                  : ""}
                 {step.reason ? " · " + step.reason : ""}
               </Text>
             ))}

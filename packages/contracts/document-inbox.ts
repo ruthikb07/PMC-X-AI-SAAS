@@ -35,11 +35,22 @@ export type DocumentCandidate = {
   document_id: string | null;
   policy_route: "initial" | "revision" | "default" | null;
   policy_revision: number | null;
+  classification?: string | null;
+  amount?: string | null;
+  currency?: string | null;
+  folder_id?: string | null;
   steps: {
     name: string;
     outcome: string | null;
     reason: string | null;
     at: string | null;
+    label?: string | null;
+    requiredRole?: "manager" | "owner" | null;
+    requireEvidence?: boolean | null;
+    maxAmount?: string | null;
+    currency?: string | null;
+    evidenceDigest?: string | null;
+    stepNumber?: number;
   }[];
 };
 export const reviewStatus: Record<string, string> = {

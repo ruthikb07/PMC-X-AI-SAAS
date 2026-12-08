@@ -125,7 +125,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | K08 | Quality and safety | Incident reports | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K09 | Quality and safety | Work permits | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K10 | Quality and safety | Authorized approvals | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| L01 | Documents | Document repository | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| L01 | Documents | Document repository | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L02 | Documents | Drawings | 9 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | L03 | Documents | Revision control | 9 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | L04 | Documents | Document approvals | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -135,16 +135,16 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | L08 | Documents | Meeting minutes | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L09 | Documents | Search | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | L10 | Documents | PDF viewing | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| L11 | Documents | Controlled distribution | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| L12 | Documents | Superseded document protection | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| M01 | Workflow engine | Custom approval chains | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| M02 | Workflow engine | Role-based approvals | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| M03 | Workflow engine | Financial limits | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| M04 | Workflow engine | Conditional transitions | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| M05 | Workflow engine | Escalations | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| M06 | Workflow engine | Mandatory evidence | 9 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| M07 | Workflow engine | Notifications | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| M08 | Workflow engine | Visual workflow configuration | 9 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| L11 | Documents | Controlled distribution | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| L12 | Documents | Superseded document protection | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M01 | Workflow engine | Custom approval chains | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M02 | Workflow engine | Role-based approvals | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M03 | Workflow engine | Financial limits | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M04 | Workflow engine | Conditional transitions | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M05 | Workflow engine | Escalations | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M06 | Workflow engine | Mandatory evidence | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M07 | Workflow engine | Notifications | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| M08 | Workflow engine | Visual workflow configuration | 9 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N01 | Handover | Completion checks | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N02 | Handover | Final inspections | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N03 | Handover | Snag rectification | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
