@@ -1233,7 +1233,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "1bd2d4578a8d488feaa7bb0c86a606d5b9356761"
+    "parentAtRender": "d2271749f5f62ba8990e45df0da5a617b1a1e1e5"
   },
   "nextExecutableAction": "Profile the control-tower SQL plans at the declared 50-request workload, add only evidence-backed indexes or query changes, and rerun financial, scheduling and access regressions. Exercise the signed-in S25 workflow when the device is available."
 }
