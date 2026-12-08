@@ -536,6 +536,12 @@ async function snapshot(connection, files) {
           FROM customer_invoice_balances ORDER BY project_id,id`)
           ).rows
         : [],
+      projectProfitability: digests.project_estimates
+        ? (
+            await pool.query(`SELECT project_id,currency,estimate_total::text,budget_total::text,committed_cost::text,actual_cost::text,billed_revenue_net::text,actual_margin::text
+          FROM project_profitability_by_currency ORDER BY project_id,currency`)
+          ).rows
+        : [],
       clearedCollections: digests.customer_receipt_events
         ? (
             await pool.query(`SELECT project_id,currency,settled_on::text,sum(amount)::text AS received FROM customer_receipt_register
@@ -658,6 +664,7 @@ try {
   assert.deepEqual(after.budgetHistory, before.budgetHistory);
   assert.deepEqual(after.billedCustomers, before.billedCustomers);
   assert.deepEqual(after.collectionBalances, before.collectionBalances);
+  assert.deepEqual(after.projectProfitability, before.projectProfitability);
   assert.deepEqual(after.clearedCollections, before.clearedCollections);
   assert.deepEqual(after.recognizedExpenditure, before.recognizedExpenditure);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
@@ -687,6 +694,15 @@ try {
       verifiedPostedCustomerBalances: after.billedCustomers.length,
       verifiedCustomerReceipts: after.digests.customer_receipts?.count ?? 0,
       verifiedReceiptClearanceGroups: after.clearedCollections.length,
+      verifiedProjectEstimates: after.digests.project_estimates?.count ?? 0,
+      verifiedContractorContracts:
+        after.digests.contractor_contracts?.count ?? 0,
+      verifiedSupplierPayments: after.digests.supplier_payments?.count ?? 0,
+      verifiedRetentionPayouts: after.digests.retention_payouts?.count ?? 0,
+      verifiedContractorFinalAccounts:
+        after.digests.contractor_final_accounts?.count ?? 0,
+      verifiedContractorPerformanceReviews:
+        after.digests.contractor_performance_reviews?.count ?? 0,
       verifiedObjects: after.objects,
       verifiedSupplierOfferRevisions: after.offers.length,
       projectCurrencyCommitments: after.commitments.length,

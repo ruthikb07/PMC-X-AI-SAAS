@@ -93,6 +93,10 @@ try {
     "078_boq_rate_analyses.sql",
     "079_customer_receivables.sql",
     "080_customer_receipts.sql",
+    "081_project_estimates.sql",
+    "082_contractor_contracts.sql",
+    "083_settlements_retention_and_final_billing.sql",
+    "084_profitability_performance_and_reconciliation.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

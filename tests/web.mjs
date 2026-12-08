@@ -4,6 +4,7 @@ import { checkPaymentDisbursementBrowser } from "./payment-disbursement-browser.
 import { checkExportBrowser } from "./export-browser.mjs";
 import { checkReceivablesBrowser } from "./receivables-browser.mjs";
 import { checkCustomerReceiptsBrowser } from "./customer-receipts-browser.mjs";
+import { checkPhase4Browser } from "./phase4-browser.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -171,7 +172,7 @@ try {
       icon: btn.querySelector("i")?.textContent?.trim() ?? "",
     })),
   );
-  assert.equal(sidebarIcons.length, 59);
+  assert.equal(sidebarIcons.length, 66);
   assert.ok(
     sidebarIcons.every((entry) => entry.icon && entry.icon !== "undefined"),
     "Every sidebar button must render a valid icon",
@@ -2673,6 +2674,7 @@ try {
     await checkExportBrowser(page);
     await checkReceivablesBrowser(page, reviewer);
     await checkCustomerReceiptsBrowser(page, reviewer);
+    await checkPhase4Browser(page, reviewer);
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);

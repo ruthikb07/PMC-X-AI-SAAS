@@ -332,6 +332,27 @@ export class ExportsController {
         )
       ).rows;
 
+      const profitability = (
+        await db.query(
+          `SELECT currency,
+            estimate_total::text AS "estimateTotal",
+            budget_total::text AS "budgetTotal",
+            committed_cost::text AS "committedCost",
+            actual_cost::text AS "actualCost",
+            billed_revenue_net::text AS "billedRevenueNet",
+            billed_revenue_tax::text AS "billedRevenueTax",
+            collected_cash::text AS "collectedCash",
+            cleared_cash_outflows::text AS "clearedCashOutflows",
+            actual_margin::text AS "actualMargin",
+            actual_margin_percent::text AS "actualMarginPercent",
+            cash_margin::text AS "cashMargin",
+            forecast_eac::text AS "forecastEac",
+            forecast_margin_against_billed::text AS "forecastMargin"
+          FROM project_profitability_by_currency WHERE project_id=$1 ORDER BY currency`,
+          [p],
+        )
+      ).rows;
+
       const xlsxBuffer = await renderCommercialWorkbook({
         projectName: proj.name,
         summary,
@@ -339,6 +360,7 @@ export class ExportsController {
         measurementBook,
         certificates,
         disbursements,
+        profitability,
       });
       const digest = createHash("sha256").update(xlsxBuffer).digest("hex");
       await audit(

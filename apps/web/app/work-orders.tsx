@@ -12,12 +12,23 @@ type Item = {
   currency: string;
   revision: number;
 };
+type ContractOption = {
+  id: string;
+  reference: string;
+  title: string;
+  contractor: string;
+  package: string;
+  currency: string;
+  effective_value: string;
+};
 type Order = {
   id: string;
   reference: string;
   contractor: string;
   contractor_revision: number;
   package: string;
+  contract_id?: string | null;
+  contract_reference?: string | null;
   scope: string;
   retention_percent: string | null;
   retention_cap: string | null;
@@ -45,6 +56,7 @@ type Order = {
 type Ledger = {
   items: Item[];
   contractors: (Named & { revision: number })[];
+  contracts?: ContractOption[];
   orders: Order[];
   totals: { currency: string; amount: string }[];
 };
@@ -107,15 +119,15 @@ export default function WorkOrders({
   function record(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ledger?.items.length) return;
-    const { retention, cap, deduction, basis, ...fields } = Object.fromEntries(
-      new FormData(event.currentTarget),
-    );
+    const { retention, cap, deduction, basis, contractId, ...fields } =
+      Object.fromEntries(new FormData(event.currentTarget));
     const contractor = ledger.contractors.find(
       (c) => c.id === fields.contractor,
     );
     if (!contractor) return;
     const data = {
       ...fields,
+      ...(contractId ? { contractId } : {}),
       contractorRevision: contractor.revision,
       revision: ledger.items[0].revision,
       lines,
@@ -240,6 +252,24 @@ export default function WorkOrders({
                     ))}
                   </select>
                 </label>
+                {!!ledger.contracts?.length && (
+                  <label>
+                    Contract agreement (optional)
+                    <select
+                      aria-label="Contract agreement (optional)"
+                      name="contractId"
+                      defaultValue=""
+                    >
+                      <option value="">Standalone work order</option>
+                      {ledger.contracts.map((ct) => (
+                        <option key={ct.id} value={ct.id}>
+                          {ct.reference} · {ct.title} ({ct.currency}{" "}
+                          {ct.effective_value})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label>
                   Scope of work
                   <textarea name="scope" required maxLength={2000} />

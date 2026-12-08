@@ -262,3 +262,7 @@ Local web acceptance covers customer registration, issue and due dates, pinned e
 ### Customer receipt clearance
 
 Local PostgreSQL and two-manager Edge evidence cover the partial receipt workflow. Financial reconciliation and profitability remain open. Release review still requires a restore check through migration 080 and acceptance of the complete commercial scope.
+
+### Phase 4 commercial completion (`081–084`)
+
+Baseline `080` cold recovery passed (`154` tables, `1,918` evidence objects). Migrations `081`–`084` subsequently closed all eight remaining Phase 4 Commercial and Contractor rows (`E04`, `E13`, `E14`, `E15`, `E16`, `H02`, `H06`, `H08`) across PostgreSQL (`98/98`), local Firebase Functions (`2/2`), optimized Edge (`66` sidebar tabs + two-manager E2E flows at desktop & `390px`), XLSX `"Profitability"` export, and cold recovery (`168` tables, `1,979` evidence objects). Local verification of Phase 4 Commercial and Contractor requirements is complete; domain financial acceptance, physical Android S25 signed-in field validation, and deferred iOS native verification (`D-015`) remain separate release gates.

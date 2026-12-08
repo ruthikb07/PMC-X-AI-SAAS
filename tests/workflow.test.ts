@@ -1,4 +1,5 @@
 import { checkScheduledOrderCashFlow } from "./cash-flow.ts";
+import { checkPhase4CommercialLifecycle } from "./phase4-commercial.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -99,7 +100,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "80",
+          "84",
         );
       },
     );
@@ -8643,6 +8644,21 @@ test(
           ccBody(wonOp),
         );
         assert.deepEqual(replay, wonResult.value);
+      },
+    );
+    await runCase(
+      "Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance",
+      async () => {
+        const p4Mgr = await account(
+          "p4-manager-" + randomBytes(3).toString("hex"),
+        );
+        const p4Eng = await account("p4-eng-" + randomBytes(3).toString("hex"));
+        await checkPhase4CommercialLifecycle(
+          call,
+          db,
+          { owner: a, manager: p4Mgr, engineer: p4Eng, outsider: c },
+          company,
+        );
       },
     );
     await runCase("session revocation denies subsequent requests", async () => {

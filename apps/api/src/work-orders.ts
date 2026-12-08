@@ -26,6 +26,7 @@ const terms = z.strictObject({
   contractorRevision: z.number().int().positive(),
   package: z.uuid(),
   revision: z.number().int().positive(),
+  contractId: z.uuid().nullable().optional(),
   scope: z.string().trim().min(1).max(2000),
   withholding: z
     .strictObject({
@@ -66,6 +67,10 @@ async function lockTerms(db: PoolClient, p: string) {
   );
   await db.query(
     "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,7))",
+    [p],
+  );
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,82))",
     [p],
   );
 }
@@ -121,9 +126,24 @@ export class WorkOrdersController {
           [p],
         )
       ).rows;
+      const contracts = (
+        await db.query(
+          `SELECT id, reference, title, contractor_id AS contractor, package_id AS package,
+            currency, effective_contract_value::text AS effective_value,
+            effective_retention_percent::text AS retention_percent,
+            effective_retention_cap::text AS retention_cap,
+            deduction_percent::text AS deduction_percent,
+            deduction_basis
+          FROM effective_contractor_contracts
+          WHERE project_id=$1 AND status='active'
+          ORDER BY reference`,
+          [p],
+        )
+      ).rows;
       const orders = (
         await db.query(
           `SELECT o.id,o.reference,o.scope,o.boq_revision,b.currency,c.name contractor,o.contractor_revision,
+        o.contract_id,ct.reference AS contract_reference,
         o.retention_percent,o.retention_cap,o.deduction_percent,o.deduction_basis,
         pkg.name package,coalesce(d.decision,'draft') status,d.reason,o.recorded_at,d.decided_at,
         sum(l.amount)::text total,sum(e.amount)::text effective_total,max(e.version) variation_version,
@@ -135,8 +155,9 @@ export class WorkOrdersController {
         JOIN boq_versions b ON (b.project_id,b.revision)=(o.project_id,o.boq_revision)
         JOIN contractor_revisions c ON (c.project_id,c.contractor_id,c.revision)=(o.project_id,o.contractor_id,o.contractor_revision)
         JOIN packages pkg ON (pkg.project_id,pkg.id)=(o.project_id,o.package_id)
+        LEFT JOIN contractor_contracts ct ON (ct.project_id,ct.id)=(o.project_id,o.contract_id)
         LEFT JOIN work_order_decisions d ON (d.project_id,d.order_id)=(o.project_id,o.id)
-        WHERE o.project_id=$1 GROUP BY o.id,b.currency,c.name,pkg.name,d.decision,d.reason,d.decided_at ORDER BY o.recorded_at DESC,o.id`,
+        WHERE o.project_id=$1 GROUP BY o.id,b.currency,c.name,ct.reference,pkg.name,d.decision,d.reason,d.decided_at ORDER BY o.recorded_at DESC,o.id`,
           [p],
         )
       ).rows;
@@ -149,7 +170,7 @@ export class WorkOrdersController {
           [p],
         )
       ).rows;
-      return { items, contractors, orders, totals };
+      return { items, contractors, contracts, orders, totals };
     });
   }
   @Post() async draft(
@@ -179,11 +200,33 @@ export class WorkOrdersController {
         return { id: replay.id };
       }
       await checkTerms(db, p, v.contractor, v.contractorRevision, v.revision);
+      let inheritedWithholding = v.withholding;
+      if (v.contractId && !inheritedWithholding) {
+        const ct = (
+          await db.query(
+            `SELECT effective_retention_percent::text AS retention_percent,
+              effective_retention_cap::text AS retention_cap,
+              deduction_percent::text AS deduction_percent,
+              deduction_basis
+            FROM effective_contractor_contracts
+            WHERE project_id=$1 AND id=$2 AND status='active'`,
+            [p, v.contractId],
+          )
+        ).rows[0];
+        if (ct) {
+          inheritedWithholding = {
+            retentionPercent: ct.retention_percent,
+            retentionCap: ct.retention_cap,
+            deductionPercent: ct.deduction_percent,
+            basis: ct.deduction_basis,
+          };
+        }
+      }
       const { id } = (
         await db.query(
-          `INSERT INTO work_orders(project_id,reference,contractor_id,contractor_revision,package_id,boq_revision,scope,actor,operation,fingerprint,line_count,
+          `INSERT INTO work_orders(project_id,reference,contractor_id,contractor_revision,package_id,boq_revision,contract_id,scope,actor,operation,fingerprint,line_count,
         retention_percent,retention_cap,deduction_percent,deduction_basis)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
           [
             p,
             v.reference,
@@ -191,15 +234,16 @@ export class WorkOrdersController {
             v.contractorRevision,
             v.package,
             v.revision,
+            v.contractId ?? null,
             v.scope,
             user.id,
             operation,
             fingerprint,
             v.lines.length,
-            v.withholding?.retentionPercent,
-            v.withholding?.retentionCap,
-            v.withholding?.deductionPercent,
-            v.withholding?.basis,
+            inheritedWithholding?.retentionPercent,
+            inheritedWithholding?.retentionCap,
+            inheritedWithholding?.deductionPercent,
+            inheritedWithholding?.basis,
           ],
         )
       ).rows[0];

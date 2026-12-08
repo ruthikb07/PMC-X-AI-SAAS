@@ -13,6 +13,72 @@ import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { qualityOperation } from "./quality-operation.ts";
+
+const positiveMoney = z
+  .string()
+  .regex(/^\d{1,30}(\.\d{1,2})?$/)
+  .refine((s) => /[1-9]/.test(s), "Amount must be greater than zero.");
+const payoutSubmission = z
+  .strictObject({
+    operation: z.uuid(),
+    bill: z.uuid(),
+    paidOn: z.iso.date(),
+    dueDate: z.iso.date().nullable().optional(),
+    paymentMode: z.enum([
+      "NEFT",
+      "RTGS",
+      "IMPS",
+      "UPI",
+      "CHEQUE",
+      "DD",
+      "BANK_TRANSFER",
+    ]),
+    instrumentReference: z.string().trim().min(1).max(120),
+    amount: positiveMoney,
+    accountNote: z.string().trim().min(1).max(800),
+    document: z.uuid(),
+    documentRevision: z.int().positive(),
+  })
+  .refine(
+    (v) => !v.dueDate || v.dueDate >= v.paidOn,
+    "Scheduled due date must follow or equal payout date.",
+  );
+const payoutDecision = z
+  .strictObject({
+    operation: z.uuid(),
+    action: z.enum(["clear", "return", "request_void", "void", "decline_void"]),
+    settledOn: z.iso.date().nullable().optional(),
+    reason: z.string().trim().min(1).max(1600),
+    expectedVersion: z.int().min(0).max(2147483646),
+  })
+  .refine(
+    (v) => v.action !== "clear" || Boolean(v.settledOn),
+    "Enter the bank settlement date when clearing a retention payout.",
+  )
+  .refine(
+    (v) => v.action === "clear" || !v.settledOn,
+    "Settlement date applies only when clearing a retention payout.",
+  );
+
+async function lockRetentionPayouts(db: PoolClient, p: string) {
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
+    [p],
+  );
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,76))",
+    [p],
+  );
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,77))",
+    [p],
+  );
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,84))",
+    [p],
+  );
+}
 
 const reason = z.string().trim().min(1).max(1000);
 const input = z.strictObject({
@@ -101,6 +167,12 @@ export class RetentionController {
           [p],
         )
       ).rows;
+      const allDocuments = (
+        await db.query(
+          "SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 GROUP BY d.id ORDER BY d.name",
+          [p],
+        )
+      ).rows;
       const entries = (
         await db.query(
           `SELECT r.id,r.bill_id,r.restores,r.amount,r.reason,r.document_id,r.revision,d.name document,b.reference,r.created_at,o.reference work_order,bo.currency,
@@ -112,7 +184,75 @@ export class RetentionController {
           [p, user.id],
         )
       ).rows;
-      return { bills, documents, entries };
+      const payoutBalances = (
+        await db.query(
+          `SELECT bill_id AS "billId", bill_reference AS "billReference", order_id AS "orderId",
+            work_order AS "workOrder", currency, retained::text, approved_released::text AS "approvedReleased",
+            remaining_held::text AS "remainingHeld", pending_payout::text AS "pendingPayout",
+            cleared_payout::text AS "clearedPayout", active_payout::text AS "activePayout",
+            payable_released_balance::text AS "payableReleasedBalance",
+            unsettled_released_balance::text AS "unsettledReleasedBalance"
+          FROM contractor_retention_balances
+          WHERE project_id=$1 ORDER BY work_order, bill_reference`,
+          [p],
+        )
+      ).rows;
+      const deductionRegister = (
+        await db.query(
+          `SELECT order_id AS "orderId", order_reference AS "orderReference", contract_id AS "contractId",
+            contractor, currency, accepted_gross::text AS "acceptedGross",
+            total_retention_withheld::text AS "totalRetentionWithheld",
+            total_retention_released::text AS "totalRetentionReleased",
+            total_retention_paid::text AS "totalRetentionPaid",
+            bill_agreed_deductions::text AS "billAgreedDeductions",
+            certified_contract_deduction::text AS "certifiedContractDeduction",
+            certified_advance_recovery::text AS "certifiedAdvanceRecovery",
+            certified_tds::text AS "certifiedTds",
+            certified_gst_tds::text AS "certifiedGstTds",
+            certified_labour_cess::text AS "certifiedLabourCess",
+            certified_withheld_holds::text AS "certifiedWithheldHolds"
+          FROM project_deduction_register WHERE project_id=$1 ORDER BY order_reference`,
+          [p],
+        )
+      ).rows;
+      const payouts = (
+        await db.query(
+          `SELECT rp.id, rp.bill_id AS "billId", rb.bill_reference AS "billReference", rb.work_order AS "workOrder",
+            rp.tranche_number AS "trancheNumber", rp.paid_on::text AS "paidOn", rp.due_date::text AS "dueDate",
+            rp.payment_mode AS "paymentMode", rp.instrument_reference AS "instrumentReference",
+            rp.currency, rp.amount::text, rp.account_note AS "accountNote",
+            rp.document_id AS document, rp.document_revision AS "documentRevision", d.name AS "documentName",
+            rp.actor, u.name AS preparer, rp.recorded_at::text AS "recordedAt",
+            rp.version, rp.last_actor AS "lastActor", rp.status,
+            rp.settled_on::text AS "settledOn", clr.name AS "clearedByName",
+            coalesce((
+              SELECT jsonb_agg(jsonb_build_object(
+                'version', e.version, 'action', e.action, 'reason', e.reason,
+                'actor', e.actor, 'name', eu.name, 'at', e.recorded_at
+              ) ORDER BY e.version)
+              FROM retention_payout_events e JOIN "user" eu ON eu.id=e.actor
+              WHERE (e.project_id,e.payout_id)=(rp.project_id,rp.id)
+            ),'[]'::jsonb) AS events
+          FROM retention_payout_register rp
+          JOIN contractor_retention_balances rb ON (rb.project_id,rb.bill_id)=(rp.project_id,rp.bill_id)
+          JOIN documents d ON (d.project_id,d.id)=(rp.project_id,rp.document_id)
+          JOIN "user" u ON u.id=rp.actor
+          LEFT JOIN "user" clr ON clr.id=rp.cleared_by
+          WHERE rp.project_id=$1
+          ORDER BY rp.recorded_at DESC, rp.tranche_number DESC, rp.id`,
+          [p],
+        )
+      ).rows;
+      return {
+        viewer: user.id,
+        bills,
+        documents,
+        allDocuments,
+        entries,
+        payoutBalances,
+        deductionRegister,
+        payouts,
+      };
     });
   }
   @Post() async request(
@@ -234,6 +374,170 @@ export class RetentionController {
         );
       }
       return { id, status: v.decision };
+    });
+  }
+
+  @Post("payouts")
+  async recordPayout(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = payoutSubmission.parse(raw);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, user.id, true);
+      await lockRetentionPayouts(db, p);
+      const op = await qualityOperation(
+        db,
+        "retention_payouts",
+        p,
+        user.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) return op.existing;
+
+      const bal = (
+        await db.query(
+          "SELECT currency, payable_released_balance FROM contractor_retention_balances WHERE project_id=$1 AND bill_id=$2",
+          [p, v.bill],
+        )
+      ).rows[0];
+      if (!bal) {
+        throw new ConflictException(
+          "Select a bill with approved retention release balance.",
+        );
+      }
+      const nextTranche = (
+        await db.query(
+          "SELECT coalesce(max(tranche_number),0) + 1 AS next FROM retention_payouts WHERE project_id=$1 AND bill_id=$2",
+          [p, v.bill],
+        )
+      ).rows[0].next;
+
+      const {
+        rows: [saved],
+      } = await db.query(
+        `INSERT INTO retention_payouts(
+          project_id, bill_id, tranche_number, paid_on, due_date,
+          payment_mode, instrument_reference, currency, amount, account_note,
+          document_id, document_revision, actor, operation, fingerprint
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+        RETURNING id`,
+        [
+          p,
+          v.bill,
+          nextTranche,
+          v.paidOn,
+          v.dueDate ?? null,
+          v.paymentMode,
+          v.instrumentReference,
+          bal.currency,
+          v.amount,
+          v.accountNote,
+          v.document,
+          v.documentRevision,
+          user.id,
+          v.operation,
+          op.fingerprint,
+        ],
+      );
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        user.id,
+        "retention.payout.recorded",
+        saved.id,
+        1,
+        { bill: v.bill, reference: v.instrumentReference, amount: v.amount },
+      );
+      return saved;
+    });
+  }
+
+  @Post("payouts/:id/events")
+  async decidePayout(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("id") rawId: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const id = z.uuid().parse(rawId);
+    const v = payoutDecision.parse(raw);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, user.id, true);
+      await lockRetentionPayouts(db, p);
+      const op = await qualityOperation(
+        db,
+        "retention_payout_events",
+        p,
+        user.id,
+        v.operation,
+        [id, v.expectedVersion, v.action, v.settledOn ?? null, v.reason],
+      );
+      if (op.existing) return op.existing;
+
+      const pay = (
+        await db.query(
+          "SELECT id, bill_id, version, status, actor, last_actor FROM retention_payout_register WHERE project_id=$1 AND id=$2",
+          [p, id],
+        )
+      ).rows[0];
+      if (!pay) throw new NotFoundException("Retention payout unavailable.");
+      if (pay.version !== v.expectedVersion) {
+        throw new ConflictException(
+          "Refresh retention payouts before deciding.",
+        );
+      }
+      if (
+        (v.action === "clear" || v.action === "return") &&
+        pay.actor === user.id
+      ) {
+        throw new ForbiddenException(
+          "A different project manager must clear or return this retention payout.",
+        );
+      }
+      if (
+        (v.action === "void" || v.action === "decline_void") &&
+        pay.last_actor === user.id
+      ) {
+        throw new ForbiddenException(
+          "A different project manager must decide this void request.",
+        );
+      }
+
+      const nextVersion = pay.version + 1;
+      const {
+        rows: [saved],
+      } = await db.query(
+        `INSERT INTO retention_payout_events(project_id, payout_id, version, action, settled_on, reason, actor, operation, fingerprint)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+        [
+          p,
+          id,
+          nextVersion,
+          v.action,
+          v.settledOn ?? null,
+          v.reason,
+          user.id,
+          v.operation,
+          op.fingerprint,
+        ],
+      );
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        user.id,
+        "retention.payout." + v.action,
+        id,
+        nextVersion,
+        { bill: pay.bill_id },
+      );
+      return { id: saved.id, version: nextVersion };
     });
   }
 }

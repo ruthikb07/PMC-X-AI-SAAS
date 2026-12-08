@@ -23,6 +23,21 @@ const DocumentApprovals = dynamic(() => import("./document-approvals"), {
 });
 const WorkflowInbox = dynamic(() => import("./workflow-inbox"), { loading });
 const Boq = dynamic(() => import("./boq"), { loading });
+const Estimates = dynamic(() => import("./estimates"), { loading });
+const Contracts = dynamic(() => import("./contracts"), { loading });
+const FinalAccounts = dynamic(() => import("./final-accounts"), { loading });
+const SupplierPayments = dynamic(() => import("./supplier-payments"), {
+  loading,
+});
+const Profitability = dynamic(() => import("./profitability"), { loading });
+const FinancialReconciliation = dynamic(
+  () => import("./financial-reconciliation"),
+  { loading },
+);
+const ContractorPerformance = dynamic(
+  () => import("./contractor-performance"),
+  { loading },
+);
 const CostCodes = dynamic(() => import("./cost-codes"), { loading });
 const CashFlow = dynamic(() => import("./cash-flow"), { loading });
 const Receivables = dynamic(() => import("./receivables"), { loading });
@@ -201,23 +216,30 @@ const tabs = [
   "Project setup",
   "Activity",
   "Commercial",
+  "Estimates",
   "Cost codes",
   "Budgets",
   "Expenditure",
   "Cost forecasts",
   "Contractors",
+  "Contracts",
   "Suppliers",
   "Enquiries",
   "Purchase orders",
   "Supplier invoices",
+  "Supplier payments",
   "Work orders",
   "Variation orders",
   "Contractor bills",
   "Payment certification",
   "Payment tracking",
+  "Final accounts",
   "Receivables",
   "Customer receipts",
   "Cash flow",
+  "Profitability",
+  "Reconciliation",
+  "Contractor performance",
   "Retention",
   "Measurements",
   "Materials",
@@ -272,18 +294,25 @@ const tabIcons: Record<Tab, string> = {
   Maintenance: "✦",
   Rentals: "◪",
   Commercial: "₹",
+  Estimates: "≈",
   "Cost codes": "#",
   Budgets: "◩",
   Expenditure: "↗",
   "Cost forecasts": "∿",
   Contractors: "▤",
+  Contracts: "§",
   "Work orders": "▣",
   "Variation orders": "±",
   Measurements: "⌗",
   "Contractor bills": "◳",
   "Payment certification": "☑",
   "Payment tracking": "⇥",
+  "Final accounts": "✔",
+  "Supplier payments": "⇤",
   "Cash flow": "⇄",
+  Profitability: "◔",
+  Reconciliation: "⚖",
+  "Contractor performance": "★",
   Receivables: "↙",
   "Customer receipts": "↓",
   Retention: "◲",
@@ -346,18 +375,25 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
     label: "Commercial",
     items: [
       "Commercial",
+      "Estimates",
       "Cost codes",
       "Budgets",
       "Expenditure",
       "Cost forecasts",
       "Contractors",
+      "Contracts",
       "Work orders",
       "Variation orders",
       "Measurements",
       "Contractor bills",
       "Payment certification",
       "Payment tracking",
+      "Final accounts",
+      "Supplier payments",
       "Cash flow",
+      "Profitability",
+      "Reconciliation",
+      "Contractor performance",
       "Receivables",
       "Customer receipts",
       "Retention",
@@ -442,23 +478,30 @@ const managerTabs = new Set<Tab>([
   "Productivity",
   "Rentals",
   "Commercial",
+  "Estimates",
   "Cost codes",
   "Budgets",
   "Expenditure",
   "Cost forecasts",
   "Contractors",
+  "Contracts",
   "Suppliers",
   "Enquiries",
   "Purchase orders",
   "Supplier invoices",
+  "Supplier payments",
   "Work orders",
   "Variation orders",
   "Contractor bills",
   "Payment certification",
   "Payment tracking",
+  "Final accounts",
   "Receivables",
   "Customer receipts",
   "Cash flow",
+  "Profitability",
+  "Reconciliation",
+  "Contractor performance",
   "Retention",
 ]);
 export default function Home() {
@@ -1092,6 +1135,39 @@ export default function Home() {
           )}
           {data && manager && tab === "Payment certification" && (
             <PaymentCertificates
+              key={project}
+              project={project}
+              request={request}
+            />
+          )}
+          {data && manager && tab === "Estimates" && (
+            <Estimates key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Contracts" && (
+            <Contracts key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Final accounts" && (
+            <FinalAccounts key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Supplier payments" && (
+            <SupplierPayments
+              key={project}
+              project={project}
+              request={request}
+            />
+          )}
+          {data && manager && tab === "Profitability" && (
+            <Profitability key={project} project={project} request={request} />
+          )}
+          {data && manager && tab === "Reconciliation" && (
+            <FinancialReconciliation
+              key={project}
+              project={project}
+              request={request}
+            />
+          )}
+          {data && manager && tab === "Contractor performance" && (
+            <ContractorPerformance
               key={project}
               project={project}
               request={request}

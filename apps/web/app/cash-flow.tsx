@@ -10,6 +10,10 @@ type Period = {
   certified: string;
   scheduled: string;
   cleared: string;
+  supplierCleared: string;
+  retentionCleared: string;
+  directExpenditure: string;
+  totalClearedOutflows: string;
   received: string;
   expectedCollections: string;
   netCleared: string;
@@ -19,6 +23,13 @@ type Totals = Omit<Period, "month"> & {
   budgetRevision: number | null;
   outstanding: string;
   unscheduled: string;
+  supplierPayable: string;
+  supplierScheduled: string;
+  supplierOutstanding: string;
+  retentionPayable: string;
+  retentionScheduled: string;
+  retentionOutstanding: string;
+  totalOutstandingPayables: string;
 };
 
 const sourceLabels = {
@@ -30,6 +41,15 @@ const sourceLabels = {
   certificate: "Certified payable",
   scheduled_tranche: "Scheduled payment",
   cleared_tranche: "Cleared payment",
+  supplier_invoice: "Matched supplier invoice",
+  scheduled_supplier_payment: "Scheduled supplier payment",
+  cleared_supplier_payment: "Cleared supplier payment",
+  undated_supplier_payable: "Supplier payable without due date",
+  retention_release: "Approved retention release",
+  scheduled_retention_payout: "Scheduled retention payout",
+  cleared_retention_payout: "Cleared retention payout",
+  undated_retention_payout: "Retention release without due date",
+  direct_expenditure: "Direct posted expenditure",
   expected_collection: "Outstanding customer invoice",
   customer_receipt: "Cleared customer receipt",
   undated_payable: "Payable without a due date",
@@ -57,10 +77,19 @@ function ProjectTotals({ row }: { row: Totals }) {
     ["Committed", row.committed],
     ["Certified payable", row.certified],
     ["Cleared payments", row.cleared],
+    ["Matched supplier payable", row.supplierPayable],
+    ["Cleared supplier payments", row.supplierCleared],
+    ["Approved retention payable", row.retentionPayable],
+    ["Cleared retention payouts", row.retentionCleared],
+    ["Direct expenditures", row.directExpenditure],
+    ["Total cleared outflows", row.totalClearedOutflows],
     ["Cleared customer receipts", row.received],
     ["Net cleared cash", row.netCleared],
     ["Outstanding customer invoices", row.expectedCollections],
     ["Outstanding payable", row.outstanding],
+    ["Outstanding supplier payable", row.supplierOutstanding],
+    ["Outstanding retention payout", row.retentionOutstanding],
+    ["Total outstanding payables", row.totalOutstandingPayables],
     ["Scheduled against outstanding", row.scheduled],
     ["Outstanding without due dates", row.unscheduled],
   ] as const;
@@ -217,9 +246,10 @@ export default function CashFlow({
             <p>
               Commitments use order issue, variation approval and planned
               delivery dates. Scheduled payments use recorded due dates. Cleared
-              cash uses bank settlement dates. Outstanding customer invoices use
-              their due dates. Net cleared cash is customer receipts less
-              cleared contractor payments.
+              outflows include cleared contractor disbursements, cleared
+              supplier payments, cleared retention payouts and direct
+              expenditures. Outstanding customer invoices use their due dates.
+              Net cleared cash is customer receipts less total cleared outflows.
             </p>
             {report.periods.length ? (
               <div

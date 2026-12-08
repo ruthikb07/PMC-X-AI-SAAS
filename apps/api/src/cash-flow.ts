@@ -15,8 +15,9 @@ const filters = z
     "Start month must precede or equal end month.",
   );
 
-// These columns represent separate stages of a purchase or contract. Only
-// actual settlements enter cleared cash. Delivery dates are timing proxies.
+// These columns represent separate stages of a contract, procurement purchase,
+// supplier invoice, retention payout, or direct expenditure. Only cleared
+// bank settlements and posted direct expenditures enter cleared cash outflows.
 const cashFlow = `
 WITH budget AS (
   SELECT b.id,b.currency,b.revision,b.total
@@ -58,6 +59,33 @@ WITH budget AS (
 ), dated_or_paid AS (
   SELECT certificate_id,sum(amount) AS amount FROM tranches
   WHERE status IN ('cleared','void_requested') OR due_date IS NOT NULL GROUP BY certificate_id
+), sup_invs AS (
+  SELECT invoice_id AS id,invoice_reference AS reference,currency,stated_total,issued_on,document_id,document_revision
+  FROM supplier_invoice_balances WHERE project_id=$1
+), sup_pays AS (
+  SELECT d.id,d.invoice_id,d.instrument_reference,d.currency,d.amount,d.due_date,
+    d.settled_on,d.status,d.document_id,d.document_revision
+  FROM supplier_payment_register d JOIN sup_invs s ON s.id=d.invoice_id
+  WHERE d.project_id=$1 AND d.status IN ('recorded','cleared','void_requested')
+), sup_dated_or_paid AS (
+  SELECT invoice_id,sum(amount) AS amount FROM sup_pays
+  WHERE status IN ('cleared','void_requested') OR due_date IS NOT NULL GROUP BY invoice_id
+), ret_rels AS (
+  SELECT bill_id AS id,bill_reference AS reference,currency,approved_released,
+    release_document_id AS document_id,release_document_revision AS document_revision
+  FROM contractor_retention_balances WHERE project_id=$1 AND approved_released>0
+), ret_pays AS (
+  SELECT d.id,d.bill_id,d.instrument_reference,d.currency,d.amount,d.due_date,
+    d.settled_on,d.status,d.document_id,d.document_revision
+  FROM retention_payout_register d JOIN ret_rels r ON r.id=d.bill_id
+  WHERE d.project_id=$1 AND d.status IN ('recorded','cleared','void_requested')
+), ret_dated_or_paid AS (
+  SELECT bill_id,sum(amount) AS amount FROM ret_pays
+  WHERE status IN ('cleared','void_requested') OR due_date IS NOT NULL GROUP BY bill_id
+), direct_exp AS (
+  SELECT id,reference,currency,amount,incurred_on,document_id,document_revision
+  FROM expenditure_register
+  WHERE project_id=$1 AND invoice_id IS NULL AND bill_id IS NULL AND status IN ('posted','reversal_requested')
 ), entries(kind,id,reference,currency,amount,day,document,revision,stage) AS (
   SELECT 'budget',id,'Budget R'||revision,currency,total,NULL::date,NULL::uuid,NULL::integer,'budget'
     FROM budget
@@ -82,6 +110,26 @@ WITH budget AS (
   UNION ALL SELECT 'undated_payable',c.id,c.reference,c.currency,c.net_payable-coalesce(t.amount,0),NULL,
     c.document_id,c.document_revision,'unscheduled'
     FROM certs c LEFT JOIN dated_or_paid t ON t.certificate_id=c.id WHERE c.net_payable>coalesce(t.amount,0)
+  UNION ALL SELECT 'supplier_invoice',id,reference,currency,stated_total,issued_on,document_id,document_revision,'supplier_payable'
+    FROM sup_invs
+  UNION ALL SELECT 'scheduled_supplier_payment',id,instrument_reference,currency,amount,due_date,document_id,document_revision,'supplier_scheduled'
+    FROM sup_pays WHERE status='recorded' AND due_date IS NOT NULL
+  UNION ALL SELECT 'cleared_supplier_payment',id,instrument_reference,currency,amount,settled_on,document_id,document_revision,'supplier_cleared'
+    FROM sup_pays WHERE status IN ('cleared','void_requested')
+  UNION ALL SELECT 'undated_supplier_payable',s.id,s.reference,s.currency,s.stated_total-coalesce(p.amount,0),NULL,
+    s.document_id,s.document_revision,'supplier_unscheduled'
+    FROM sup_invs s LEFT JOIN sup_dated_or_paid p ON p.invoice_id=s.id WHERE s.stated_total>coalesce(p.amount,0)
+  UNION ALL SELECT 'retention_release',id,'Retention · '||reference,currency,approved_released,NULL::date,document_id,document_revision,'retention_payable'
+    FROM ret_rels
+  UNION ALL SELECT 'scheduled_retention_payout',id,instrument_reference,currency,amount,due_date,document_id,document_revision,'retention_scheduled'
+    FROM ret_pays WHERE status='recorded' AND due_date IS NOT NULL
+  UNION ALL SELECT 'cleared_retention_payout',id,instrument_reference,currency,amount,settled_on,document_id,document_revision,'retention_cleared'
+    FROM ret_pays WHERE status IN ('cleared','void_requested')
+  UNION ALL SELECT 'undated_retention_payout',r.id,'Retention · '||r.reference,r.currency,r.approved_released-coalesce(p.amount,0),NULL,
+    r.document_id,r.document_revision,'retention_unscheduled'
+    FROM ret_rels r LEFT JOIN ret_dated_or_paid p ON p.bill_id=r.id WHERE r.approved_released>coalesce(p.amount,0)
+  UNION ALL SELECT 'direct_expenditure',id,reference,currency,amount,incurred_on,document_id,document_revision,'direct_expenditure'
+    FROM direct_exp
   UNION ALL SELECT 'expected_collection',id,reference,currency,outstanding,due_on,document_id,document_revision,'expected'
     FROM customer_invoice_balances WHERE project_id=$1 AND outstanding>0
   UNION ALL SELECT 'customer_receipt',id,reference,currency,amount,settled_on,document_id,document_revision,'received'
@@ -96,24 +144,41 @@ WITH budget AS (
   SELECT currency,max(amount) FILTER(WHERE stage='budget')::text AS budget,
     coalesce(sum(amount) FILTER(WHERE stage='expected'),0.00)::text AS "expectedCollections",
     coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)::text AS received,
-    (coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)-coalesce(sum(amount) FILTER(WHERE stage='cleared'),0.00))::text AS "netCleared",
+    (coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)
+      - coalesce(sum(amount) FILTER(WHERE stage IN ('cleared','supplier_cleared','retention_cleared','direct_expenditure')),0.00))::text AS "netCleared",
     (SELECT revision FROM budget b WHERE b.currency=e.currency) AS "budgetRevision",
     coalesce(sum(amount) FILTER(WHERE stage='committed'),0.00)::text AS committed,
     coalesce(sum(amount) FILTER(WHERE stage='certified'),0.00)::text AS certified,
     coalesce(sum(amount) FILTER(WHERE stage='scheduled'),0.00)::text AS scheduled,
     coalesce(sum(amount) FILTER(WHERE stage='cleared'),0.00)::text AS cleared,
     coalesce(sum(amount) FILTER(WHERE stage='unscheduled'),0.00)::text AS unscheduled,
-    coalesce(sum(amount) FILTER(WHERE stage IN ('scheduled','unscheduled')),0.00)::text AS outstanding
+    coalesce(sum(amount) FILTER(WHERE stage IN ('scheduled','unscheduled')),0.00)::text AS outstanding,
+    coalesce(sum(amount) FILTER(WHERE stage='supplier_payable'),0.00)::text AS "supplierPayable",
+    coalesce(sum(amount) FILTER(WHERE stage='supplier_scheduled'),0.00)::text AS "supplierScheduled",
+    coalesce(sum(amount) FILTER(WHERE stage='supplier_cleared'),0.00)::text AS "supplierCleared",
+    coalesce(sum(amount) FILTER(WHERE stage IN ('supplier_scheduled','supplier_unscheduled')),0.00)::text AS "supplierOutstanding",
+    coalesce(sum(amount) FILTER(WHERE stage='retention_payable'),0.00)::text AS "retentionPayable",
+    coalesce(sum(amount) FILTER(WHERE stage='retention_scheduled'),0.00)::text AS "retentionScheduled",
+    coalesce(sum(amount) FILTER(WHERE stage='retention_cleared'),0.00)::text AS "retentionCleared",
+    coalesce(sum(amount) FILTER(WHERE stage IN ('retention_scheduled','retention_unscheduled')),0.00)::text AS "retentionOutstanding",
+    coalesce(sum(amount) FILTER(WHERE stage='direct_expenditure'),0.00)::text AS "directExpenditure",
+    coalesce(sum(amount) FILTER(WHERE stage IN ('cleared','supplier_cleared','retention_cleared','direct_expenditure')),0.00)::text AS "totalClearedOutflows",
+    coalesce(sum(amount) FILTER(WHERE stage IN ('scheduled','unscheduled','supplier_scheduled','supplier_unscheduled','retention_scheduled','retention_unscheduled')),0.00)::text AS "totalOutstandingPayables"
   FROM selected e GROUP BY currency
 ), months AS (
   SELECT to_char(day,'YYYY-MM') AS month,currency,
     coalesce(sum(amount) FILTER(WHERE stage='expected'),0.00)::text AS "expectedCollections",
     coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)::text AS received,
-    (coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)-coalesce(sum(amount) FILTER(WHERE stage='cleared'),0.00))::text AS "netCleared",
+    (coalesce(sum(amount) FILTER(WHERE stage='received'),0.00)
+      - coalesce(sum(amount) FILTER(WHERE stage IN ('cleared','supplier_cleared','retention_cleared','direct_expenditure')),0.00))::text AS "netCleared",
     coalesce(sum(amount) FILTER(WHERE stage='committed'),0.00)::text AS committed,
     coalesce(sum(amount) FILTER(WHERE stage='certified'),0.00)::text AS certified,
     coalesce(sum(amount) FILTER(WHERE stage='scheduled'),0.00)::text AS scheduled,
-    coalesce(sum(amount) FILTER(WHERE stage='cleared'),0.00)::text AS cleared
+    coalesce(sum(amount) FILTER(WHERE stage='cleared'),0.00)::text AS cleared,
+    coalesce(sum(amount) FILTER(WHERE stage='supplier_cleared'),0.00)::text AS "supplierCleared",
+    coalesce(sum(amount) FILTER(WHERE stage='retention_cleared'),0.00)::text AS "retentionCleared",
+    coalesce(sum(amount) FILTER(WHERE stage='direct_expenditure'),0.00)::text AS "directExpenditure",
+    coalesce(sum(amount) FILTER(WHERE stage IN ('cleared','supplier_cleared','retention_cleared','direct_expenditure')),0.00)::text AS "totalClearedOutflows"
   FROM displayed WHERE day IS NOT NULL GROUP BY 1,2
 )
 SELECT transaction_timestamp() AS "asOf",

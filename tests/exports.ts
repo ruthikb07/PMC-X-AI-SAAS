@@ -381,6 +381,7 @@ export async function checkExports(
         "Measurement Book (MB)",
         "RA Bills & Certificates",
         "Disbursements & UTRs",
+        "Profitability",
       ],
     );
 

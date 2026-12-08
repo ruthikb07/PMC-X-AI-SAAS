@@ -87,6 +87,42 @@ export type DisbursementWorkbookRow = {
   clearedByName: string | null;
 };
 
+export type ProfitabilityWorkbookRow = {
+  currency: string;
+  estimateTotal: string | null;
+  budgetTotal: string | null;
+  committedCost: string;
+  actualCost: string;
+  billedRevenueNet: string;
+  billedRevenueTax: string;
+  collectedCash: string;
+  clearedCashOutflows: string;
+  actualMargin: string;
+  actualMarginPercent: string | null;
+  cashMargin: string;
+  forecastEac: string | null;
+  forecastMargin: string | null;
+};
+
+export type ReconciliationWorkbookRow = {
+  currency: string;
+  boqTotal: string;
+  estimateTotal: string;
+  budgetTotal: string;
+  totalCommitments: string;
+  acceptedBillsGross: string;
+  certifiedIpcNet: string;
+  contractorClearedPaid: string;
+  retentionWithheld: string;
+  retentionClearedPaid: string;
+  matchedSupplierInvoices: string;
+  supplierClearedPaid: string;
+  postedDirectExpenditure: string;
+  receivableGross: string;
+  customerReceiptsCleared: string;
+  netProjectCash: string;
+};
+
 export type CommercialWorkbookData = {
   projectName: string;
   summary: SummaryCurrencyRow[];
@@ -94,6 +130,8 @@ export type CommercialWorkbookData = {
   measurementBook: MeasurementBookRow[];
   certificates: CertificateWorkbookRow[];
   disbursements: DisbursementWorkbookRow[];
+  profitability?: ProfitabilityWorkbookRow[];
+  reconciliation?: ReconciliationWorkbookRow[];
 };
 
 const CURRENCY_FMT = "#,##0.00";
@@ -499,6 +537,118 @@ export async function renderCommercialWorkbook(
     4: "#,##0",
     12: CURRENCY_FMT,
   });
+
+  if (data.profitability?.length) {
+    const profSheet = wb.addWorksheet("Profitability");
+    profSheet.addRow([
+      "Currency",
+      "Approved Estimate",
+      "Approved Budget",
+      "Committed Cost",
+      "Actual Cost",
+      "Billed Revenue (Net)",
+      "Output Tax",
+      "Collected Cash",
+      "Cleared Outflows",
+      "Actual Margin",
+      "Actual Margin %",
+      "Cash Margin",
+      "Forecast EAC",
+      "Forecast Margin",
+    ]);
+    for (const r of data.profitability) {
+      profSheet.addRow([
+        safeText(r.currency),
+        num(r.estimateTotal),
+        num(r.budgetTotal),
+        num(r.committedCost),
+        num(r.actualCost),
+        num(r.billedRevenueNet),
+        num(r.billedRevenueTax),
+        num(r.collectedCash),
+        num(r.clearedCashOutflows),
+        num(r.actualMargin),
+        num(r.actualMarginPercent),
+        num(r.cashMargin),
+        num(r.forecastEac),
+        num(r.forecastMargin),
+      ]);
+    }
+    styleAndFitSheet(profSheet, {
+      2: CURRENCY_FMT,
+      3: CURRENCY_FMT,
+      4: CURRENCY_FMT,
+      5: CURRENCY_FMT,
+      6: CURRENCY_FMT,
+      7: CURRENCY_FMT,
+      8: CURRENCY_FMT,
+      9: CURRENCY_FMT,
+      10: CURRENCY_FMT,
+      11: "0.00",
+      12: CURRENCY_FMT,
+      13: CURRENCY_FMT,
+      14: CURRENCY_FMT,
+    });
+  }
+
+  if (data.reconciliation?.length) {
+    const recSheet = wb.addWorksheet("Financial Reconciliation");
+    recSheet.addRow([
+      "Currency",
+      "BOQ Total",
+      "Approved Estimate",
+      "Approved Budget",
+      "Total Commitments",
+      "Accepted RA Bills",
+      "Certified IPC Net",
+      "Contractor Cleared",
+      "Retention Withheld",
+      "Retention Paid",
+      "Matched Supplier Inv",
+      "Supplier Cleared",
+      "Direct Expenditure",
+      "Customer Invoiced",
+      "Customer Receipts",
+      "Net Project Cash",
+    ]);
+    for (const r of data.reconciliation) {
+      recSheet.addRow([
+        safeText(r.currency),
+        num(r.boqTotal),
+        num(r.estimateTotal),
+        num(r.budgetTotal),
+        num(r.totalCommitments),
+        num(r.acceptedBillsGross),
+        num(r.certifiedIpcNet),
+        num(r.contractorClearedPaid),
+        num(r.retentionWithheld),
+        num(r.retentionClearedPaid),
+        num(r.matchedSupplierInvoices),
+        num(r.supplierClearedPaid),
+        num(r.postedDirectExpenditure),
+        num(r.receivableGross),
+        num(r.customerReceiptsCleared),
+        num(r.netProjectCash),
+      ]);
+    }
+    styleAndFitSheet(recSheet, {
+      2: CURRENCY_FMT,
+      3: CURRENCY_FMT,
+      4: CURRENCY_FMT,
+      5: CURRENCY_FMT,
+      6: CURRENCY_FMT,
+      7: CURRENCY_FMT,
+      8: CURRENCY_FMT,
+      9: CURRENCY_FMT,
+      10: CURRENCY_FMT,
+      11: CURRENCY_FMT,
+      12: CURRENCY_FMT,
+      13: CURRENCY_FMT,
+      14: CURRENCY_FMT,
+      15: CURRENCY_FMT,
+      16: CURRENCY_FMT,
+    });
+  }
 
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
