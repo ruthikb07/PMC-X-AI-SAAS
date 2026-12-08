@@ -4,6 +4,7 @@ import { checkPhase5ProcurementLifecycle } from "./phase5-procurement.ts";
 import { checkPhase6SchedulingLifecycle } from "./phase6-scheduling.ts";
 import { checkPhase9DocumentsWorkflowLifecycle } from "./phase9-documents-workflow.ts";
 import { checkPhase10ControlTower } from "./phase10-control-tower.ts";
+import { checkPhase11Intelligence } from "./phase11-ai-intelligence.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -104,7 +105,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "87",
+          "88",
         );
       },
     );
@@ -8728,6 +8729,20 @@ test(
           env.WEB_ORIGIN,
           db,
           { owner: a, manager: p10Mgr, engineer: p10Eng, outsider: c },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const p11Mgr = await account("p11-mgr-" + suffix);
+        const p11Eng = await account("p11-eng-" + suffix);
+        await checkPhase11Intelligence(
+          call,
+          db,
+          { owner: a, manager: p11Mgr, engineer: p11Eng, outsider: c },
           company,
         );
       },

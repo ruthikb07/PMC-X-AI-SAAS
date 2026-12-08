@@ -763,6 +763,10 @@ try {
       verifiedBaselineReviews:
         after.digests.schedule_baseline_reviews?.count ?? 0,
       verifiedCalendarRevisions: after.digests.project_calendars?.count ?? 0,
+      verifiedAiMemoryNotes: after.digests.ai_project_memory_notes?.count ?? 0,
+      verifiedAiSimulations:
+        after.digests.ai_commercial_simulations?.count ?? 0,
+      verifiedAiLogs: after.digests.ai_intelligence_logs?.count ?? 0,
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,

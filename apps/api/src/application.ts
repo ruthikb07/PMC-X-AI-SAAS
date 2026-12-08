@@ -30,6 +30,7 @@ import { FinancialReconciliationController } from "./financial-reconciliation.ts
 import { ContractorPerformanceController } from "./contractor-performance.ts";
 import { ExportsController } from "./exports.ts";
 import { ControlTowerController } from "./control-tower.ts";
+import { ProjectIntelligenceController } from "./project-intelligence.ts";
 import { CostForecastsController } from "./cost-forecasts.ts";
 import { ExpendituresController } from "./expenditures.ts";
 import { MeasurementsController } from "./measurements.ts";
@@ -117,6 +118,7 @@ class InvalidInput implements ExceptionFilter {
     FinancialReconciliationController,
     ContractorPerformanceController,
     ControlTowerController,
+    ProjectIntelligenceController,
     ExportsController,
     CostForecastsController,
     MeasurementsController,

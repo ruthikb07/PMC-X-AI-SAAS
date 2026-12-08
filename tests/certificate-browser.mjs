@@ -8,21 +8,19 @@ export async function checkCertificateBrowser(manager, field) {
   const bytes = (seed) => Buffer.from(imageFixture("png", seed), "base64");
   async function issue(name, seed, revision) {
     // On re-entry the search results can arrive before the revision register.
-    // Hold only the register request to exercise the ordering deterministically.
+    // Hold the register request(s) until after checking the disabled button state.
     const pattern = /\/documents\?includePdf=true$/;
     let release;
+    const handler = async (route) => {
+      await hold;
+      await route.continue().catch(() => {});
+    };
+    let hold;
     if (revision === 2) {
-      const hold = new Promise((resolve) => {
+      hold = new Promise((resolve) => {
         release = resolve;
       });
-      await manager.route(
-        pattern,
-        async (route) => {
-          await hold;
-          await route.continue();
-        },
-        { times: 1 },
-      );
+      await manager.route(pattern, handler);
     }
     await button(manager, "Drawings").click();
     await fill("Drawing name", name);
@@ -39,6 +37,7 @@ export async function checkCertificateBrowser(manager, field) {
         );
       } finally {
         release();
+        await manager.unroute(pattern, handler);
       }
     }
     await button(manager, "Issue revision").click();
@@ -62,7 +61,12 @@ export async function checkCertificateBrowser(manager, field) {
     .getByLabel("Issued certificate document")
     .selectOption({ label: "Lift certificate · R1" });
   await fill("Record reason", "Examiner issued the original");
-  await button(manager, "Save certificate revision").click();
+  await Promise.all([
+    manager.waitForResponse((r) =>
+      r.url().endsWith("/documents?includePdf=true"),
+    ),
+    button(manager, "Save certificate revision").click(),
+  ]);
   await manager
     .getByText("Certificate revision saved.", { exact: true })
     .waitFor();

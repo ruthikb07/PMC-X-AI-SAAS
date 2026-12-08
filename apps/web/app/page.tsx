@@ -18,6 +18,9 @@ import type {
 const loading = () => <p role="status">Loading module…</p>;
 const Portfolio = dynamic(() => import("./portfolio"), { loading });
 const ControlTower = dynamic(() => import("./control-tower"), { loading });
+const ProjectIntelligence = dynamic(() => import("./project-intelligence"), {
+  loading,
+});
 const Drawings = dynamic(() => import("./drawings"), { loading });
 const DocumentApprovals = dynamic(() => import("./document-approvals"), {
   loading,
@@ -276,6 +279,7 @@ const tabs = [
   "Requisitions",
   "Company portfolio",
   "Control tower",
+  "AI intelligence",
   "Material supply risk",
   "Project Time Machine",
 ] as const;
@@ -284,6 +288,7 @@ const tabIcons: Record<Tab, string> = {
   Overview: "◫",
   "Company portfolio": "◈",
   "Control tower": "⊞",
+  "AI intelligence": "✧",
   "Material supply risk": "▲",
   "Project Time Machine": "◷",
   Activity: "≣",
@@ -356,6 +361,7 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
       "Overview",
       "Company portfolio",
       "Control tower",
+      "AI intelligence",
       "Material supply risk",
       "Project Time Machine",
       "Activity",
@@ -919,6 +925,15 @@ export default function Home() {
               openProjectTab={(id, target) => {
                 void select(id, "all", "", "push", target);
               }}
+            />
+          )}
+          {data && tab === "AI intelligence" && (
+            <ProjectIntelligence
+              key={project}
+              project={project}
+              manager={manager}
+              tasks={data.tasks}
+              request={request}
             />
           )}
           {data && tab === "Overview" && (

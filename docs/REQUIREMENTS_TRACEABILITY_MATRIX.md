@@ -162,25 +162,25 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | O08 | Business intelligence | Financial forecasts | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O09 | Business intelligence | Operational reports | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O10 | Business intelligence | Excel and PDF exports | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P01 | Advanced intelligence | AI project manager | 11 | Not started | Pending implementation |
-| P02 | Advanced intelligence | AI planning assistant | 11 | Not started | Pending implementation |
-| P03 | Advanced intelligence | AI commercial assistant | 11 | Not started | Pending implementation |
-| P04 | Advanced intelligence | AI procurement assistant | 11 | Not started | Pending implementation |
-| P05 | Advanced intelligence | AI site assistant | 11 | Not started | Pending implementation |
-| P06 | Advanced intelligence | AI document assistant | 11 | Not started | Pending implementation |
-| P07 | Advanced intelligence | AI risk analyst | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P08 | Advanced intelligence | AI executive assistant | 11 | Not started | Pending implementation |
-| P09 | Advanced intelligence | Project memory | 11 | Not started | Pending implementation |
-| P10 | Advanced intelligence | Project Time Machine | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P11 | Advanced intelligence | Dependency intelligence | 11 | Not started | Pending implementation |
-| P12 | Advanced intelligence | Readiness intelligence | 11 | Not started | Pending implementation |
-| P13 | Advanced intelligence | Financial discrepancies | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P14 | Advanced intelligence | Predictive risk | 11 | Not started | Pending implementation |
-| P15 | Advanced intelligence | What-if simulation | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P16 | Advanced intelligence | Historical comparisons | 11 | Not started | Pending implementation |
-| P17 | Advanced intelligence | Natural-language search | 11 | Not started | Pending implementation |
-| P18 | Advanced intelligence | Multilingual voice reporting | 11 | Not started | Pending implementation |
-| P19 | Advanced intelligence | Evidence-assisted progress analysis | 11 | Not started | Pending implementation |
+| P01 | Advanced intelligence | AI project manager | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P02 | Advanced intelligence | AI planning assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P03 | Advanced intelligence | AI commercial assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P04 | Advanced intelligence | AI procurement assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P05 | Advanced intelligence | AI site assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P06 | Advanced intelligence | AI document assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P07 | Advanced intelligence | AI risk analyst | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P08 | Advanced intelligence | AI executive assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P09 | Advanced intelligence | Project memory | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P10 | Advanced intelligence | Project Time Machine | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P11 | Advanced intelligence | Dependency intelligence | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P12 | Advanced intelligence | Readiness intelligence | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P13 | Advanced intelligence | Financial discrepancies | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P14 | Advanced intelligence | Predictive risk | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P15 | Advanced intelligence | What-if simulation | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P16 | Advanced intelligence | Historical comparisons | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P17 | Advanced intelligence | Natural-language search | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P18 | Advanced intelligence | Multilingual voice reporting | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P19 | Advanced intelligence | Evidence-assisted progress analysis | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q01 | Platform and release | Responsive web | 14 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q02 | Platform and release | Android SDK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q03 | Platform and release | Installable Android APK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -206,5 +206,5 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q23 | Platform and release | Shared contracts and business logic | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q24 | Platform and release | Retention, deletion and export governance | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q25 | Platform and release | Identity recovery and MFA | 14 | Not started | Pending implementation |
-| Q26 | Platform and release | AI citations and human approvals | 14 | Not started | Pending implementation |
+| Q26 | Platform and release | AI citations and human approvals | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q27 | Platform and release | App icons, splash and release signing | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

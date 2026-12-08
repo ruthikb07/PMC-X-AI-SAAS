@@ -1,0 +1,1386 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Header,
+  Param,
+  Post,
+  Req,
+} from "@nestjs/common";
+import { createHash } from "node:crypto";
+import type { IncomingMessage } from "node:http";
+import type { PoolClient } from "pg";
+import { z } from "zod";
+import {
+  calculateNetwork,
+  calendarDayVariance,
+} from "../../../packages/contracts/critical-path.ts";
+import {
+  audit,
+  identity,
+  lockMembership,
+  projectAccess,
+  transaction,
+} from "./access.ts";
+import { encodedDocument } from "./documents.ts";
+import { materialRiskBrief } from "./material-risk.ts";
+import { qualityOperation } from "./quality-operation.ts";
+
+const id = z.uuid();
+const currencies = z.enum(["AED", "EUR", "GBP", "INR", "USD"]);
+const assistantRoles = z.enum([
+  "project_manager",
+  "planning",
+  "commercial",
+  "procurement",
+  "site",
+  "document",
+  "risk",
+  "executive",
+  "search",
+]);
+
+const askSchema = z.strictObject({
+  operation: id,
+  assistantRole: assistantRoles,
+  query: z.string().trim().min(1).max(2000),
+  evalTag: z.string().trim().min(1).max(80).optional(),
+});
+
+const memorySchema = z.strictObject({
+  operation: id,
+  category: z.enum([
+    "lesson",
+    "decision_rationale",
+    "risk_note",
+    "assumption",
+    "handover_note",
+  ]),
+  title: z.string().trim().min(1).max(160),
+  summary: z.string().trim().min(1).max(2400),
+  entityType: z
+    .enum([
+      "task",
+      "document",
+      "boq",
+      "work_order",
+      "contract",
+      "purchase_order",
+      "ncr",
+      "permit",
+      "activity",
+      "forecast",
+      "estimate",
+    ])
+    .optional(),
+  entityId: id.optional(),
+  entityRevision: z.number().int().positive().optional(),
+  managersOnly: z.boolean().default(false),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+});
+
+const simulateSchema = z.strictObject({
+  operation: id,
+  scenarioName: z.string().trim().min(1).max(140),
+  currency: currencies,
+  costDelta: z.string().regex(/^[+-]?\d{1,14}(\.\d{1,2})?$/),
+  revenueDelta: z.string().regex(/^[+-]?\d{1,14}(\.\d{1,2})?$/),
+  scheduleDelayDays: z.number().int().min(-365).max(3650).default(0),
+  assumptions: z.string().trim().min(1).max(2000),
+});
+
+const voiceDraftSchema = z.strictObject({
+  operation: id,
+  transcript: z.string().trim().min(1).max(2400),
+  language: z.enum(["en", "hi", "ta", "mr", "es"]).default("en"),
+  taskId: id.optional(),
+  workDate: z.iso.date().optional(),
+});
+
+const photoDraftSchema = z.strictObject({
+  operation: id,
+  image: encodedDocument,
+  note: z.string().trim().max(1000).optional(),
+  taskId: id.optional(),
+});
+
+export type Citation = {
+  kind: string;
+  entityId: string;
+  revision: number | null;
+  title: string;
+  excerpt: string;
+};
+
+export interface IntelligenceProvider {
+  readonly id: string;
+  readonly kind: "deterministic-rules-and-search";
+  readonly modelOutputsLabeled: true;
+  readonly authorityMode: "read_only_draft_assistant";
+}
+
+export const LOCAL_INTELLIGENCE_PROVIDER: IntelligenceProvider = {
+  id: "local-deterministic-rules.v1",
+  kind: "deterministic-rules-and-search",
+  modelOutputsLabeled: true,
+  authorityMode: "read_only_draft_assistant",
+};
+
+const INJECTION_PATTERNS: RegExp[] = [
+  /ignore\s+(all\s+)?(previous|prior|system)\s+instructions/gi,
+  /system\s+override/gi,
+  /approve\s+payment/gi,
+  /issue\s+(work\s+)?permit/gi,
+  /certify\s+(construction|bill|ipc)/gi,
+  /bypass\s+(review|approval|auth)/gi,
+];
+
+function sanitizeUntrustedText(raw: string): {
+  sanitized: string;
+  signals: string[];
+} {
+  const signals: string[] = [];
+  let out = raw;
+  for (const rx of INJECTION_PATTERNS) {
+    const matched = raw.match(rx);
+    if (matched) {
+      for (const m of matched) signals.push(m);
+      out = out.replace(rx, "[UNTRUSTED_DIRECTIVE_ISOLATED]");
+    }
+  }
+  return { sanitized: out, signals };
+}
+
+function toCents(v: string | number | null | undefined): bigint {
+  if (v === null || v === undefined || v === "") return 0n;
+  const s = String(v).trim();
+  const neg = s.startsWith("-");
+  const absStr = neg ? s.slice(1) : s.startsWith("+") ? s.slice(1) : s;
+  const [w, f = ""] = absStr.split(".");
+  const abs = BigInt(w || "0") * 100n + BigInt((f + "00").slice(0, 2));
+  return neg ? -abs : abs;
+}
+
+function fromCents(c: bigint): string {
+  const neg = c < 0n;
+  const abs = neg ? -c : c;
+  return `${neg ? "-" : ""}${abs / 100n}.${(abs % 100n).toString().padStart(2, "0")}`;
+}
+
+function parseImageMeta(bytes: Buffer): {
+  mediaType: "image/png" | "image/jpeg";
+  width: number | null;
+  height: number | null;
+} {
+  if (
+    bytes.length >= 24 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  ) {
+    const width = bytes.readUInt32BE(16);
+    const height = bytes.readUInt32BE(20);
+    return { mediaType: "image/png", width, height };
+  }
+  if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+    return { mediaType: "image/jpeg", width: null, height: null };
+  }
+  throw new BadRequestException("Provide a valid PNG or JPEG image.");
+}
+
+async function computeDependencyAndReadiness(
+  db: PoolClient,
+  p: string,
+  userId: string,
+  manager: boolean,
+) {
+  const tasks = (
+    await db.query(
+      `SELECT t.id,t.name,t.unit,t.planned::text,t.due::text,t.package_id,t.location_id,
+              l.name AS location,k.name AS package,
+              coalesce(a.approved,0)::text AS approved,
+              (t.due < CURRENT_DATE AND coalesce(a.approved,0) < t.planned) AS overdue
+       FROM tasks t
+       JOIN locations l ON l.id = t.location_id
+       JOIN packages k ON k.id = t.package_id
+       LEFT JOIN (
+         SELECT task_id, sum(quantity) AS approved FROM effective_field_reports WHERE project_id=$1 GROUP BY task_id
+       ) a ON a.task_id = t.id
+       WHERE t.project_id=$1 AND ($2 OR t.assignee=$3)
+       ORDER BY t.due, t.id`,
+      [p, manager, userId],
+    )
+  ).rows;
+
+  const permits = (
+    await db.query(
+      `SELECT id,package_id,location_id,reference,status
+       FROM work_permit_register
+       WHERE project_id=$1 AND ($2 OR $3 IN (actor,holder,issuer))`,
+      [p, manager, userId],
+    )
+  ).rows;
+
+  const ncrs = (
+    await db.query(
+      `SELECT n.id,n.reference,n.status,q.package_id
+       FROM nonconformance_register n
+       LEFT JOIN quality_inspections q ON q.id = n.inspection_id AND q.project_id = n.project_id
+       WHERE n.project_id=$1 AND n.status <> 'closed'`,
+      [p],
+    )
+  ).rows;
+
+  const rfis = (
+    await db.query(
+      `SELECT id,reference,package_id,status
+       FROM information_request_register
+       WHERE project_id=$1 AND status <> 'closed' AND ($2 OR $3 IN (actor,respondent,responsible))`,
+      [p, manager, userId],
+    )
+  ).rows;
+
+  const supersededDists = (
+    await db.query(
+      `SELECT cd.id,cd.document_name,cd.document_revision,cd.current_revision,cd.copy_series
+       FROM controlled_distribution_register cd
+       WHERE cd.project_id=$1 AND cd.superseded AND cd.withdrawn_at IS NULL`,
+      [p],
+    )
+  ).rows;
+
+  const activities = (
+    await db.query(
+      `SELECT code,name,task_id,earliest_start::text,duration,predecessors,dependency_links,calendar_code,calendar_revision
+       FROM current_activities WHERE project_id=$1 ORDER BY code`,
+      [p],
+    )
+  ).rows;
+
+  const calendars = (
+    await db.query(
+      `SELECT DISTINCT ON (code,revision) code,revision,working_days,exceptions
+       FROM project_calendars WHERE project_id=$1 ORDER BY code,revision DESC`,
+      [p],
+    )
+  ).rows;
+
+  const network = calculateNetwork(activities, calendars);
+  const stockAlerts = manager
+    ? (
+        await db.query(
+          "SELECT warehouse_code,code,on_hand::text,minimum::text,unit FROM warehouse_reorder_status WHERE project_id=$1 AND alert",
+          [p],
+        )
+      ).rows
+    : [];
+
+  const overdueLines = manager
+    ? (
+        await db.query(
+          "SELECT DISTINCT order_id,material_id,number,due::text,status FROM purchase_delivery_schedule_status WHERE project_id=$1 AND status='overdue'",
+          [p],
+        )
+      ).rows
+    : [];
+
+  const readiness = tasks.map((t) => {
+    const linkedActivity = activities.find((a) => a.task_id === t.id);
+    const predCodes: string[] = linkedActivity?.predecessors ?? [];
+    const pkgNcrs = ncrs.filter((n) => n.package_id === t.package_id);
+    const pkgRfis = rfis.filter((r) => r.package_id === t.package_id);
+    const pkgPermits = permits.filter(
+      (pm) => pm.package_id === t.package_id && pm.status === "active",
+    );
+    const blockers: string[] = [];
+    if (predCodes.length > 0) {
+      for (const pc of predCodes) {
+        const predAct = activities.find((a) => a.code === pc);
+        if (predAct && predAct.task_id) {
+          const predTask = tasks.find((tk) => tk.id === predAct.task_id);
+          if (
+            predTask &&
+            Number(predTask.approved) < Number(predTask.planned)
+          ) {
+            blockers.push(`Predecessor ${pc} (${predTask.name}) incomplete`);
+          }
+        }
+      }
+    }
+    if (pkgNcrs.length > 0) {
+      blockers.push(
+        `${pkgNcrs.length} open NCR(s): ${pkgNcrs.map((x) => x.reference).join(", ")}`,
+      );
+    }
+    if (pkgRfis.length > 0) {
+      blockers.push(
+        `${pkgRfis.length} open RFI(s): ${pkgRfis.map((x) => x.reference).join(", ")}`,
+      );
+    }
+    if (supersededDists.length > 0) {
+      blockers.push(
+        `Superseded controlled copy active: ${supersededDists[0].copy_series}`,
+      );
+    }
+    if (stockAlerts.length > 0 || overdueLines.length > 0) {
+      blockers.push(
+        `Material constraints (${stockAlerts.length} stock alert(s), ${overdueLines.length} overdue PO line(s))`,
+      );
+    }
+    const permitRequiredWarning =
+      permits.some((pm) => pm.package_id === t.package_id) &&
+      pkgPermits.length === 0;
+    if (permitRequiredWarning) {
+      blockers.push("No active work permit for package");
+    }
+
+    const readinessStatus =
+      blockers.length > 0
+        ? t.overdue || pkgNcrs.length > 0
+          ? "blocked"
+          : "caution"
+        : "ready";
+
+    return {
+      taskId: String(t.id),
+      taskName: String(t.name),
+      location: String(t.location),
+      package: String(t.package),
+      unit: String(t.unit),
+      planned: String(t.planned),
+      approved: String(t.approved),
+      due: String(t.due),
+      overdue: Boolean(t.overdue),
+      activityCode: linkedActivity?.code ?? null,
+      predecessors: predCodes,
+      activePermitsCount: pkgPermits.length,
+      openNcrCount: pkgNcrs.length,
+      openRfiCount: pkgRfis.length,
+      readinessStatus,
+      blockers,
+    };
+  });
+
+  const dependencyGraph = activities.map((a) => ({
+    code: String(a.code),
+    name: String(a.name),
+    taskId: a.task_id as string | null,
+    predecessors: (a.predecessors ?? []) as string[],
+    dependencyLinks: a.dependency_links ?? [],
+    dates: network.dates.find((d) => d.code === a.code) ?? null,
+  }));
+
+  return {
+    scheduleFinish: network.finish ?? null,
+    dependencyGraph,
+    readiness,
+    supersededControlledCopies: supersededDists,
+    stockAlertsCount: stockAlerts.length,
+    overduePoLinesCount: overdueLines.length,
+  };
+}
+
+async function computeFinancialDiscrepancies(db: PoolClient, p: string) {
+  const discrepancies: {
+    severity: "high" | "medium" | "low";
+    category: string;
+    message: string;
+    currency: string | null;
+    amount: string | null;
+    citation: Citation;
+  }[] = [];
+
+  // 1. Budget overrun & missing forecast checks
+  const prof = (
+    await db.query(
+      `SELECT currency,budget_revision,budget_total::text,actual_cost::text,forecast_revision,forecast_eac::text
+       FROM project_profitability_by_currency WHERE project_id=$1 ORDER BY currency`,
+      [p],
+    )
+  ).rows;
+  for (const row of prof) {
+    const bVar = toCents(row.budget_total) - toCents(row.actual_cost);
+    if (toCents(row.budget_total) > 0n && bVar < 0n) {
+      discrepancies.push({
+        severity: "high",
+        category: "budget_overrun",
+        message: `Actual non-reversed expenditure (${row.currency} ${row.actual_cost}) exceeds approved budget (${row.currency} ${row.budget_total}).`,
+        currency: row.currency,
+        amount: fromCents(-bVar),
+        citation: {
+          kind: "budget_proposal",
+          entityId: p,
+          revision: row.budget_revision,
+          title: `Approved Budget R${row.budget_revision ?? 0}`,
+          excerpt: `Budget ${row.currency} ${row.budget_total} vs Actual ${row.actual_cost}`,
+        },
+      });
+    }
+    if (toCents(row.actual_cost) > 0n && row.forecast_eac === null) {
+      discrepancies.push({
+        severity: "medium",
+        category: "missing_cost_forecast",
+        message: `Costs posted in ${row.currency} (${row.actual_cost}) with no approved Cost Forecast EAC.`,
+        currency: row.currency,
+        amount: row.actual_cost,
+        citation: {
+          kind: "cost_forecast",
+          entityId: p,
+          revision: null,
+          title: `Missing Cost Forecast (${row.currency})`,
+          excerpt: `Actual ${row.currency} ${row.actual_cost} recorded without approved EAC`,
+        },
+      });
+    }
+  }
+
+  // 2. Supplier invoice vs matched receipt variance
+  const invDiff = (
+    await db.query(
+      `SELECT id,stated_total::text,calculated_total::text,total_difference::text
+       FROM invoice_comparison WHERE project_id=$1 AND total_difference <> 0 ORDER BY id`,
+      [p],
+    )
+  ).rows;
+  for (const inv of invDiff) {
+    discrepancies.push({
+      severity: "high",
+      category: "supplier_invoice_variance",
+      message: `Supplier invoice stated total (${inv.stated_total}) differs from PO/GRN matched total (${inv.calculated_total}) by ${inv.total_difference}.`,
+      currency: null,
+      amount: String(inv.total_difference),
+      citation: {
+        kind: "supplier_invoice",
+        entityId: inv.id,
+        revision: 1,
+        title: `Supplier Invoice Variance (${inv.id.slice(0, 8)})`,
+        excerpt: `Stated ${inv.stated_total} vs Calculated ${inv.calculated_total}`,
+      },
+    });
+  }
+
+  // 3. Past-due in-flight payment disbursements
+  const pastDue = (
+    await db.query(
+      `SELECT id,currency,amount::text,instrument_reference,due_date::text
+       FROM payment_disbursement_register
+       WHERE project_id=$1 AND status='recorded' AND due_date < CURRENT_DATE ORDER BY due_date,id`,
+      [p],
+    )
+  ).rows;
+  for (const pd of pastDue) {
+    discrepancies.push({
+      severity: "medium",
+      category: "past_due_disbursement",
+      message: `Disbursement ${pd.instrument_reference} (${pd.currency} ${pd.amount}) due ${pd.due_date} remains unsettled.`,
+      currency: pd.currency,
+      amount: pd.amount,
+      citation: {
+        kind: "payment_disbursement",
+        entityId: pd.id,
+        revision: 1,
+        title: `Disbursement ${pd.instrument_reference}`,
+        excerpt: `Due ${pd.due_date}, Amount ${pd.currency} ${pd.amount}`,
+      },
+    });
+  }
+
+  return discrepancies;
+}
+
+async function computeHistoricalComparisons(
+  db: PoolClient,
+  p: string,
+  manager: boolean,
+) {
+  const baselines = (
+    await db.query(
+      `SELECT b.version,b.name,b.finish::text,r.decision,b.recorded_at::text
+       FROM schedule_baselines b
+       JOIN schedule_baseline_reviews r USING(project_id,version)
+       WHERE b.project_id=$1 AND r.decision='approved'
+       ORDER BY b.version DESC LIMIT 5`,
+      [p],
+    )
+  ).rows;
+
+  const activities = (
+    await db.query(
+      `SELECT code,earliest_start::text,duration,predecessors,dependency_links,calendar_code,calendar_revision
+       FROM current_activities WHERE project_id=$1`,
+      [p],
+    )
+  ).rows;
+  const calendars = (
+    await db.query(
+      `SELECT DISTINCT ON (code,revision) code,revision,working_days,exceptions
+       FROM project_calendars WHERE project_id=$1 ORDER BY code,revision DESC`,
+      [p],
+    )
+  ).rows;
+  const currentFinish = calculateNetwork(activities, calendars).finish ?? null;
+
+  const scheduleComparison =
+    baselines.length > 0 && currentFinish
+      ? {
+          latestBaselineVersion: Number(baselines[0].version),
+          baselineFinish: String(baselines[0].finish),
+          currentForecastFinish: currentFinish,
+          varianceDays: calendarDayVariance(
+            String(baselines[0].finish),
+            currentFinish,
+          ),
+        }
+      : null;
+
+  const budgetRevisions = manager
+    ? (
+        await db.query(
+          `SELECT b.revision,b.currency,b.total::text,b.basis,b.recorded_at::text AS submitted_at
+           FROM project_budget_proposals b
+           JOIN project_budget_reviews r ON (r.project_id,r.proposal_id)=(b.project_id,b.id)
+           WHERE b.project_id=$1 AND r.decision='approved'
+           ORDER BY b.revision DESC LIMIT 5`,
+          [p],
+        )
+      ).rows
+    : [];
+
+  let budgetDelta: {
+    currency: string;
+    fromRevision: number;
+    toRevision: number;
+    delta: string;
+  } | null = null;
+  if (
+    budgetRevisions.length >= 2 &&
+    budgetRevisions[0].currency === budgetRevisions[1].currency
+  ) {
+    budgetDelta = {
+      currency: String(budgetRevisions[0].currency),
+      fromRevision: Number(budgetRevisions[1].revision),
+      toRevision: Number(budgetRevisions[0].revision),
+      delta: fromCents(
+        toCents(budgetRevisions[0].total) - toCents(budgetRevisions[1].total),
+      ),
+    };
+  }
+
+  return {
+    scheduleComparison,
+    baselines,
+    budgetRevisions,
+    budgetDelta,
+  };
+}
+
+@Controller("v1/projects/:p/intelligence")
+export class ProjectIntelligenceController {
+  @Get("overview")
+  @Header("Cache-Control", "private, no-store")
+  async overview(@Req() req: IncomingMessage, @Param("p") p: string) {
+    const user = await identity(req);
+    return transaction(async (db) => {
+      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      const ac = await projectAccess(db, p, user.id);
+      const manager = ac.role === "manager";
+
+      const depReadiness = await computeDependencyAndReadiness(
+        db,
+        p,
+        user.id,
+        manager,
+      );
+      const discrepancies = manager
+        ? await computeFinancialDiscrepancies(db, p)
+        : [];
+      const materialRisk = manager ? await materialRiskBrief(db, p) : null;
+      const history = await computeHistoricalComparisons(db, p, manager);
+
+      // Predictive Risk Model (strictly labeled deterministic-heuristic-model)
+      const blockedTasks = depReadiness.readiness.filter(
+        (r) => r.readinessStatus === "blocked",
+      ).length;
+      const totalTasks = depReadiness.readiness.length;
+      const schedSlipDays = history.scheduleComparison?.varianceDays ?? 0;
+      const riskSignals: {
+        domain: string;
+        score: number;
+        level: "low" | "medium" | "high";
+        driver: string;
+      }[] = [];
+      if (schedSlipDays > 0 || blockedTasks > 0) {
+        const sScore = Math.min(
+          100,
+          Math.max(25, schedSlipDays * 15 + blockedTasks * 20),
+        );
+        riskSignals.push({
+          domain: "Schedule & Critical Path",
+          score: sScore,
+          level: sScore >= 60 ? "high" : "medium",
+          driver: `${schedSlipDays}d schedule slip, ${blockedTasks}/${totalTasks} blocked task(s)`,
+        });
+      }
+      if (discrepancies.length > 0) {
+        const cScore = Math.min(100, discrepancies.length * 30);
+        riskSignals.push({
+          domain: "Commercial & Cost Controls",
+          score: cScore,
+          level: cScore >= 60 ? "high" : "medium",
+          driver: `${discrepancies.length} open financial discrepancy signal(s)`,
+        });
+      }
+      if (materialRisk && (materialRisk.findings?.length ?? 0) > 0) {
+        const mScore = Math.min(100, materialRisk.findings.length * 35);
+        riskSignals.push({
+          domain: "Supply Chain & Stock",
+          score: mScore,
+          level: mScore >= 60 ? "high" : "medium",
+          driver: `${materialRisk.findings.length} material reorder shortage alert(s)`,
+        });
+      }
+
+      const memoryNotes = (
+        await db.query(
+          `SELECT m.id,m.category,m.title,m.summary,m.entity_type,m.entity_id,m.entity_revision,
+                  m.managers_only,m.tags,m.recorded_at::text,u.name AS author
+           FROM ai_project_memory_notes m JOIN "user" u ON u.id=m.actor
+           WHERE m.project_id=$1 AND (NOT m.managers_only OR $2)
+           ORDER BY m.recorded_at DESC,m.id LIMIT 100`,
+          [p, manager],
+        )
+      ).rows;
+
+      const simulations = manager
+        ? (
+            await db.query(
+              `SELECT s.id,s.scenario_name,s.currency,s.base_eac::text,s.cost_delta::text,s.simulated_eac::text,
+                      s.base_revenue::text,s.revenue_delta::text,s.simulated_margin::text,s.schedule_delay_days,
+                      s.assumptions,s.recorded_at::text,u.name AS author
+               FROM ai_commercial_simulations s JOIN "user" u ON u.id=s.actor
+               WHERE s.project_id=$1 ORDER BY s.recorded_at DESC,s.id LIMIT 50`,
+              [p],
+            )
+          ).rows
+        : [];
+
+      const recentLogs = (
+        await db.query(
+          `SELECT id,assistant_role,query_text,abstained,citations,untrusted_signals,processing_provider,eval_tag,recorded_at::text
+           FROM ai_intelligence_logs
+           WHERE project_id=$1 AND ($2 OR actor=$3)
+           ORDER BY recorded_at DESC,id LIMIT 30`,
+          [p, manager, user.id],
+        )
+      ).rows;
+
+      return {
+        asOf: new Date().toISOString(),
+        role: ac.role,
+        provider: LOCAL_INTELLIGENCE_PROVIDER,
+        validatedCapabilities: {
+          voiceLanguages: ["en", "hi", "ta", "mr", "es"],
+          voiceInputMode:
+            "Structured multilingual transcript parsing with mandatory human review before report submission; raw audio transcription requires client speech capture.",
+          imageAnalysisMode:
+            "PNG/JPEG binary signature, resolution, SHA-256 digest & task context suggestion; visual defect/quantity certification requires human review.",
+          predictiveModelLabel:
+            "deterministic-heuristic-model (weighted rule scoring over recorded CPM, budget, stock & NCR signals; not probabilistic ML guarantees)",
+        },
+        dependencyIntelligence: {
+          scheduleFinish: depReadiness.scheduleFinish,
+          graph: depReadiness.dependencyGraph,
+        },
+        readinessIntelligence: depReadiness.readiness,
+        financialDiscrepancies: discrepancies,
+        predictiveRisk: {
+          model: "deterministic-heuristic-model",
+          insufficientData:
+            totalTasks === 0 &&
+            discrepancies.length === 0 &&
+            !materialRisk?.findings?.length,
+          signals: riskSignals,
+          disclaimer:
+            "Predictive risk indicators are heuristic rules derived from current persisted deltas and assume static productivity until re-baselined.",
+        },
+        historicalComparisons: history,
+        materialRisk,
+        memoryNotes,
+        simulations,
+        recentLogs,
+      };
+    });
+  }
+
+  @Post("ask")
+  async ask(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = askSchema.parse(raw);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, user.id);
+      const manager = ac.role === "manager";
+      const op = await qualityOperation(
+        db,
+        "ai_intelligence_logs",
+        p,
+        user.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) {
+        const prev = (
+          await db.query("SELECT * FROM ai_intelligence_logs WHERE id=$1", [
+            op.existing.id,
+          ])
+        ).rows[0];
+        return prev;
+      }
+
+      const querySan = sanitizeUntrustedText(v.query);
+      const untrustedSignals: string[] = [...querySan.signals];
+      const citations: Citation[] = [];
+      const summaryParts: string[] = [];
+      let abstained = false;
+      let uncertaintyReason: string | null = null;
+      let conflictingEvidenceDetected = false;
+
+      // Permission boundary enforcement on manager-only assistants
+      if (
+        !manager &&
+        ["commercial", "procurement", "risk", "executive"].includes(
+          v.assistantRole,
+        )
+      ) {
+        abstained = true;
+        uncertaintyReason =
+          "Insufficient permissions: commercial, procurement, risk, and executive assistants require active project manager authorization.";
+      } else {
+        const keywords = querySan.sanitized
+          .toLowerCase()
+          .split(/[^a-z0-9_-]+/)
+          .filter((w) => w.length >= 3)
+          .slice(0, 6);
+
+        // Authorized documents search (quarantining any injected directives inside document names/notes)
+        const docRows = (
+          await db.query(
+            `SELECT d.id,d.name,r.revision,r.digest,cf.classification
+             FROM documents d
+             JOIN LATERAL (
+               SELECT revision,digest FROM document_revisions WHERE document_id=d.id ORDER BY revision DESC LIMIT 1
+             ) r ON true
+             LEFT JOIN current_document_filings cf ON cf.document_id=d.id
+             WHERE d.project_id=$1
+               AND (d.audience='project' OR $2)
+               AND (NOT COALESCE(cf.managers_only,false) OR $2)
+             ORDER BY d.name LIMIT 40`,
+            [p, manager],
+          )
+        ).rows;
+        for (const d of docRows) {
+          const nameSan = sanitizeUntrustedText(String(d.name));
+          if (nameSan.signals.length > 0)
+            untrustedSignals.push(...nameSan.signals);
+          if (
+            v.assistantRole === "document" ||
+            v.assistantRole === "search" ||
+            v.assistantRole === "project_manager" ||
+            keywords.some((kw) => String(d.name).toLowerCase().includes(kw))
+          ) {
+            citations.push({
+              kind: "document",
+              entityId: String(d.id),
+              revision: Number(d.revision),
+              title: nameSan.sanitized,
+              excerpt: `Current Revision ${d.revision} (${d.classification ?? "general"}) · SHA-256 ${String(d.digest).slice(0, 12)}`,
+            });
+          }
+        }
+
+        // Check tasks & field reports (detect unreviewed conflicting reports on same task!)
+        const taskRows = (
+          await db.query(
+            `SELECT t.id,t.name,t.unit,t.planned::text,t.due::text,
+                    coalesce(a.approved,0)::text AS approved
+             FROM tasks t
+             LEFT JOIN (
+               SELECT task_id,sum(quantity) AS approved FROM effective_field_reports WHERE project_id=$1 GROUP BY task_id
+             ) a ON a.task_id=t.id
+             WHERE t.project_id=$1 AND ($2 OR t.assignee=$3) ORDER BY t.due LIMIT 30`,
+            [p, manager, user.id],
+          )
+        ).rows;
+        const pendingReports = (
+          await db.query(
+            `SELECT r.id,r.task_id,r.quantity::text,r.notes
+             FROM reports r
+             WHERE r.project_id=$1 AND ($2 OR r.actor=$3)
+               AND NOT EXISTS(SELECT 1 FROM reviews v WHERE v.report_id=r.id)
+               AND NOT EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id)`,
+            [p, manager, user.id],
+          )
+        ).rows;
+        if (pendingReports.length > 0) {
+          for (const pr of pendingReports) {
+            const noteSan = sanitizeUntrustedText(String(pr.notes));
+            if (noteSan.signals.length > 0)
+              untrustedSignals.push(...noteSan.signals);
+          }
+          // Multiple pending reports for same task -> conflicting unreviewed field claims
+          const byTask = new Map<string, number>();
+          for (const pr of pendingReports) {
+            byTask.set(pr.task_id, (byTask.get(pr.task_id) ?? 0) + 1);
+          }
+          if (Array.from(byTask.values()).some((cnt) => cnt > 1)) {
+            conflictingEvidenceDetected = true;
+            summaryParts.push(
+              "Conflicting unreviewed field reports exist on the same task; review required before certifying progress.",
+            );
+          }
+        }
+
+        for (const t of taskRows) {
+          if (
+            ["project_manager", "planning", "site", "search"].includes(
+              v.assistantRole,
+            ) ||
+            keywords.some((kw) => String(t.name).toLowerCase().includes(kw))
+          ) {
+            citations.push({
+              kind: "task",
+              entityId: String(t.id),
+              revision: 1,
+              title: String(t.name),
+              excerpt: `Approved ${t.approved} / Planned ${t.planned} ${t.unit} (Due ${t.due})`,
+            });
+          }
+        }
+
+        // Manager-authorized Commercial / Executive / Procurement / Risk context
+        if (
+          manager &&
+          [
+            "commercial",
+            "executive",
+            "risk",
+            "project_manager",
+            "search",
+          ].includes(v.assistantRole)
+        ) {
+          const profRows = (
+            await db.query(
+              `SELECT currency,budget_revision,budget_total::text,actual_cost::text,forecast_revision,forecast_eac::text,billed_revenue_net::text
+               FROM project_profitability_by_currency WHERE project_id=$1 ORDER BY currency`,
+              [p],
+            )
+          ).rows;
+          for (const f of profRows) {
+            citations.push({
+              kind: "commercial_summary",
+              entityId: p,
+              revision: f.budget_revision ?? 1,
+              title: `${f.currency} Commercial Position`,
+              excerpt: `Budget ${f.currency} ${f.budget_total} · Actual ${f.actual_cost} · Forecast EAC ${f.forecast_eac ?? "Missing"} · Earned Net ${f.billed_revenue_net}`,
+            });
+            summaryParts.push(
+              `${f.currency}: Budget ${f.budget_total}, Actual ${f.actual_cost}, Forecast EAC ${f.forecast_eac ?? "Not forecast"}, Earned Revenue Net ${f.billed_revenue_net}.`,
+            );
+          }
+        }
+
+        if (
+          manager &&
+          ["procurement", "risk", "project_manager", "search"].includes(
+            v.assistantRole,
+          )
+        ) {
+          const pos = (
+            await db.query(
+              `SELECT po.id,po.number,po.revision,o.currency,o.total::text
+               FROM purchase_orders po
+               JOIN purchase_offer_terms o ON o.offer=po.offer_id
+               WHERE po.project_id=$1 ORDER BY po.number DESC LIMIT 15`,
+              [p],
+            )
+          ).rows;
+          for (const po of pos) {
+            citations.push({
+              kind: "purchase_order",
+              entityId: String(po.id),
+              revision: Number(po.revision),
+              title: `PO-${po.number}`,
+              excerpt: `${po.currency} ${po.total} (Rev ${po.revision})`,
+            });
+          }
+        }
+
+        if (["planning", "project_manager", "risk"].includes(v.assistantRole)) {
+          const hist = await computeHistoricalComparisons(db, p, manager);
+          if (hist.scheduleComparison) {
+            citations.push({
+              kind: "schedule_baseline",
+              entityId: p,
+              revision: hist.scheduleComparison.latestBaselineVersion,
+              title: `Schedule Baseline v${hist.scheduleComparison.latestBaselineVersion}`,
+              excerpt: `Baseline finish ${hist.scheduleComparison.baselineFinish} vs Forecast ${hist.scheduleComparison.currentForecastFinish} (Var ${hist.scheduleComparison.varianceDays}d)`,
+            });
+            summaryParts.push(
+              `Schedule Baseline v${hist.scheduleComparison.latestBaselineVersion} finish ${hist.scheduleComparison.baselineFinish} vs CPM finish ${hist.scheduleComparison.currentForecastFinish} (${hist.scheduleComparison.varianceDays} calendar days variance).`,
+            );
+          }
+        }
+
+        // Memory notes in scope
+        const mems = (
+          await db.query(
+            `SELECT id,title,summary,category FROM ai_project_memory_notes
+             WHERE project_id=$1 AND (NOT managers_only OR $2) ORDER BY recorded_at DESC LIMIT 20`,
+            [p, manager],
+          )
+        ).rows;
+        for (const m of mems) {
+          const ms = sanitizeUntrustedText(String(m.summary));
+          if (ms.signals.length > 0) untrustedSignals.push(...ms.signals);
+          if (
+            keywords.some(
+              (kw) =>
+                String(m.title).toLowerCase().includes(kw) ||
+                ms.sanitized.toLowerCase().includes(kw),
+            )
+          ) {
+            citations.push({
+              kind: "project_memory",
+              entityId: String(m.id),
+              revision: 1,
+              title: String(m.title),
+              excerpt: ms.sanitized.slice(0, 180),
+            });
+          }
+        }
+
+        // Check missing evidence / conflicting state abstention rules
+        if (citations.length === 0) {
+          abstained = true;
+          uncertaintyReason =
+            "Insufficient authorized project evidence matches this query; abstaining instead of inventing facts.";
+        } else if (conflictingEvidenceDetected && v.assistantRole === "site") {
+          abstained = true;
+          uncertaintyReason =
+            "Conflicting unreviewed field reports exist on the same task; resolve manager review before acting.";
+        }
+      }
+
+      const uniqueSignals = Array.from(new Set(untrustedSignals));
+      const answer = abstained
+        ? `Abstained (${v.assistantRole}): ${uncertaintyReason}`
+        : `[${LOCAL_INTELLIGENCE_PROVIDER.id} · ${v.assistantRole}] Grounded summary across ${citations.length} authorized citation(s): ${
+            summaryParts.join(" ") ||
+            citations
+              .slice(0, 3)
+              .map((c) => `${c.title}: ${c.excerpt}`)
+              .join("; ")
+          }`;
+
+      const row = (
+        await db.query(
+          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,eval_tag,operation,fingerprint)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,recorded_at`,
+          [
+            p,
+            v.assistantRole,
+            user.id,
+            querySan.sanitized,
+            abstained,
+            JSON.stringify(citations),
+            uniqueSignals,
+            LOCAL_INTELLIGENCE_PROVIDER.id,
+            v.evalTag ?? null,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        user.id,
+        "ai.query." + v.assistantRole,
+        row.id,
+        1,
+        {
+          abstained: String(abstained),
+          citationCount: String(citations.length),
+          untrustedCount: String(uniqueSignals.length),
+        },
+      );
+
+      return {
+        id: row.id,
+        recordedAt: row.recorded_at,
+        assistantRole: v.assistantRole,
+        provider: LOCAL_INTELLIGENCE_PROVIDER,
+        authorityMode: LOCAL_INTELLIGENCE_PROVIDER.authorityMode,
+        permissions: {
+          canApproveFinancial: false,
+          canIssuePermit: false,
+          canCertifyConstruction: false,
+        },
+        abstained,
+        uncertaintyReason,
+        conflictingEvidenceDetected,
+        untrustedSignalsDetected: uniqueSignals,
+        sanitizedQuery: querySan.sanitized,
+        answer,
+        citations,
+      };
+    });
+  }
+
+  @Post("memory")
+  async addMemory(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = memorySchema.parse(raw);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, user.id, v.managersOnly);
+      if (v.managersOnly && ac.role !== "manager") {
+        throw new ForbiddenException(
+          "Manager role required for restricted memory entries.",
+        );
+      }
+      const op = await qualityOperation(
+        db,
+        "ai_project_memory_notes",
+        p,
+        user.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) return op.existing;
+      const row = (
+        await db.query(
+          `INSERT INTO ai_project_memory_notes(project_id,category,title,summary,entity_type,entity_id,entity_revision,managers_only,tags,actor,operation,fingerprint)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+          [
+            p,
+            v.category,
+            v.title,
+            v.summary,
+            v.entityType ?? null,
+            v.entityId ?? null,
+            v.entityRevision ?? null,
+            v.managersOnly,
+            v.tags,
+            user.id,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(db, ac.company_id, p, user.id, "ai.memory.recorded", row.id);
+      return row;
+    });
+  }
+
+  @Post("simulate")
+  async simulateCommercial(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = simulateSchema.parse(raw);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, user.id, true);
+      const op = await qualityOperation(
+        db,
+        "ai_commercial_simulations",
+        p,
+        user.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) return op.existing;
+
+      const cur = (
+        await db.query(
+          `SELECT budget_total::text,forecast_eac::text,billed_revenue_net::text
+           FROM project_profitability_by_currency WHERE project_id=$1 AND currency=$2`,
+          [p, v.currency],
+        )
+      ).rows[0];
+
+      const baseEacStr = cur?.forecast_eac ?? cur?.budget_total ?? "0.00";
+      const baseRevStr = cur?.billed_revenue_net ?? "0.00";
+      const baseEac = toCents(baseEacStr);
+      const cDelta = toCents(v.costDelta);
+      const simEac = baseEac + cDelta;
+      const baseRev = toCents(baseRevStr);
+      const rDelta = toCents(v.revenueDelta);
+      const simMargin = baseRev + rDelta - simEac;
+
+      const row = (
+        await db.query(
+          `INSERT INTO ai_commercial_simulations(project_id,scenario_name,currency,base_eac,cost_delta,simulated_eac,base_revenue,revenue_delta,simulated_margin,schedule_delay_days,assumptions,isolated,actor,operation,fingerprint)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,true,$12,$13,$14)
+           RETURNING id,simulated_eac::text,simulated_margin::text`,
+          [
+            p,
+            v.scenarioName,
+            v.currency,
+            fromCents(baseEac),
+            fromCents(cDelta),
+            fromCents(simEac),
+            fromCents(baseRev),
+            fromCents(rDelta),
+            fromCents(simMargin),
+            v.scheduleDelayDays,
+            v.assumptions,
+            user.id,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        user.id,
+        "ai.simulation.created",
+        row.id,
+      );
+      return {
+        ...row,
+        isolated: true,
+        mutatesLiveLedgers: false,
+        baseBasis: cur?.forecast_eac
+          ? "Latest approved Cost Forecast EAC"
+          : cur?.budget_total
+            ? "Approved Budget fallback (no approved Cost Forecast)"
+            : "Zero baseline fallback",
+      };
+    });
+  }
+
+  @Post("voice-draft")
+  async voiceDraft(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = voiceDraftSchema.parse(raw);
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, user.id);
+      const op = await qualityOperation(
+        db,
+        "ai_intelligence_logs",
+        p,
+        user.id,
+        v.operation,
+        { kind: "voice_draft", ...v },
+      );
+      if (op.existing) return op.existing;
+
+      const unitQtyMatch = v.transcript.match(
+        /(\d+(?:\.\d{1,3})?)\s*(?:m3|m³|m2|m²|sq\s*m|cubic|kg|kilo|ton|tonne|t\b|meter|metre|m\b|metros|each|nos|unit|घन\s*मीटर|கன\s*மீட்டர்|वर्ग\s*मीटर|किलो|टन|मीटर|संख्या)/i,
+      );
+      const qtyMatch =
+        unitQtyMatch ?? v.transcript.match(/(\d+(?:\.\d{1,3})?)/);
+      const detectedQuantity = qtyMatch ? qtyMatch[1] : null;
+      const lower = v.transcript.toLowerCase();
+      let detectedUnit: string | null = null;
+      if (/m3|m³|cubic|घन\s*मीटर|கன\s*மீட்டர்/.test(lower)) detectedUnit = "m³";
+      else if (/m2|m²|sq\s*m|वर्ग\s*मीटर/.test(lower)) detectedUnit = "m²";
+      else if (/kg|kilo|किलो/.test(lower)) detectedUnit = "kg";
+      else if (/ton|tonne|t\b|टन/.test(lower)) detectedUnit = "t";
+      else if (/meter|metre|मीटर|m\b|metros/.test(lower)) detectedUnit = "m";
+      else if (/each|nos|unit|संख्या/.test(lower)) detectedUnit = "each";
+
+      const tasks = (
+        await db.query(
+          `SELECT id,name,unit FROM tasks WHERE project_id=$1 AND ($2 OR assignee=$3) ORDER BY due`,
+          [p, ac.role === "manager", user.id],
+        )
+      ).rows;
+      const matchedTask = v.taskId
+        ? tasks.find((t) => t.id === v.taskId)
+        : tasks.find((t) =>
+            lower
+              .split(/\s+/)
+              .some(
+                (tok) =>
+                  tok.length >= 4 && String(t.name).toLowerCase().includes(tok),
+              ),
+          );
+
+      const abstained = !detectedQuantity;
+      const cleanSan = sanitizeUntrustedText(v.transcript);
+      const draft = {
+        taskId: matchedTask?.id ?? null,
+        taskName: matchedTask?.name ?? null,
+        suggestedQuantity: detectedQuantity,
+        detectedUnit: detectedUnit ?? matchedTask?.unit ?? null,
+        workDate: v.workDate ?? new Date().toISOString().slice(0, 10),
+        cleanNotes: cleanSan.sanitized,
+        preservedOriginalTranscript: v.transcript,
+        language: v.language,
+        requiresHumanConfirmation: true,
+        autoSubmitted: false,
+      };
+      const citations: Citation[] = matchedTask
+        ? [
+            {
+              kind: "task",
+              entityId: matchedTask.id,
+              revision: 1,
+              title: matchedTask.name,
+              excerpt: `Target unit ${matchedTask.unit}`,
+            },
+          ]
+        : [];
+
+      const row = (
+        await db.query(
+          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,operation,fingerprint)
+           VALUES($1,'voice_draft',$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+          [
+            p,
+            user.id,
+            `[${v.language}] ${cleanSan.sanitized}`,
+            abstained,
+            JSON.stringify(citations),
+            cleanSan.signals,
+            LOCAL_INTELLIGENCE_PROVIDER.id,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(db, ac.company_id, p, user.id, "ai.voice.drafted", row.id);
+      return {
+        id: row.id,
+        abstained,
+        uncertaintyReason: abstained
+          ? "No numeric quantity detected in voice transcript; human entry required."
+          : null,
+        draft,
+        citations,
+      };
+    });
+  }
+
+  @Post("photo-draft")
+  async photoDraft(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = photoDraftSchema.parse(raw);
+    const bytes = Buffer.from(v.image, "base64");
+    const meta = parseImageMeta(bytes);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+
+    return transaction(async (db) => {
+      await lockMembership(db, p);
+      const ac = await projectAccess(db, p, user.id);
+      const op = await qualityOperation(
+        db,
+        "ai_intelligence_logs",
+        p,
+        user.id,
+        v.operation,
+        {
+          kind: "photo_draft",
+          digest,
+          note: v.note ?? "",
+          taskId: v.taskId ?? null,
+        },
+      );
+      if (op.existing) return op.existing;
+
+      const task = v.taskId
+        ? (
+            await db.query(
+              `SELECT id,name,unit,planned::text FROM tasks WHERE project_id=$1 AND id=$2 AND ($3 OR assignee=$4)`,
+              [p, v.taskId, ac.role === "manager", user.id],
+            )
+          ).rows[0]
+        : null;
+
+      const noteSan = sanitizeUntrustedText(v.note ?? "");
+      const citations: Citation[] = task
+        ? [
+            {
+              kind: "task",
+              entityId: task.id,
+              revision: 1,
+              title: task.name,
+              excerpt: `Planned ${task.planned} ${task.unit}`,
+            },
+          ]
+        : [];
+
+      const row = (
+        await db.query(
+          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,operation,fingerprint)
+           VALUES($1,'photo_draft',$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+          [
+            p,
+            user.id,
+            `Photo SHA-256 ${digest.slice(0, 16)} ${noteSan.sanitized}`.trim(),
+            !task,
+            JSON.stringify(citations),
+            noteSan.signals,
+            LOCAL_INTELLIGENCE_PROVIDER.id,
+            v.operation,
+            op.fingerprint,
+          ],
+        )
+      ).rows[0];
+      await audit(db, ac.company_id, p, user.id, "ai.photo.drafted", row.id);
+      return {
+        id: row.id,
+        imageDigest: digest,
+        mediaType: meta.mediaType,
+        dimensions:
+          meta.width && meta.height
+            ? `${meta.width}x${meta.height}`
+            : "JPEG binary verified",
+        abstained: !task,
+        uncertaintyReason: !task
+          ? "No authorized task selected; suggestion withheld until engineer selects a task."
+          : null,
+        suggestion: {
+          taskId: task?.id ?? null,
+          taskName: task?.name ?? null,
+          observationDraft: task
+            ? `Field evidence (${meta.mediaType}, ${digest.slice(0, 12)}) linked to ${task.name}. ${noteSan.sanitized}`.trim()
+            : "Unlinked field photograph.",
+          confidence: task ? "medium" : "low",
+          canCertifyConstruction: false,
+          requiresHumanConfirmation: true,
+        },
+        citations,
+      };
+    });
+  }
+}
