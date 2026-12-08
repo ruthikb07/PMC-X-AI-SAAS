@@ -555,3 +555,7 @@ Project managers can register a customer, submit an invoice, independently post 
 ### Migration 080 · Customer receipt clearance
 
 Office users can allocate a bank receipt to posted invoices and a different manager can clear it. The local browser workflow verified a partial receipt and its effect on contractor-settlement cash flow. Migration 080 cold restore is the next verification step. The owner requested an Antigravity handoff for the remainder of master Phases 4–15. Use the [phase prompts](docs/handoffs/ANTIGRAVITY_PHASE_PROMPTS.md) and preserve a separate checkpoint for each phase.
+
+### Independent handoff verification · isolated recovery
+
+A separate archived 079 integration database upgraded to 080 and restored with all 154 public-table digests, the independently cleared receipt and its pinned evidence intact. The full current-dataset restore remains pending. See [test evidence](docs/TEST_EVIDENCE.md). The phase prompts and the owner's Antigravity handoff remain current.
