@@ -22,10 +22,15 @@ export function useDocumentSearch(base: string, token?: string) {
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   const generation = useRef(0),
-    applied = useRef(initialDocumentFilters);
+    applied = useRef(initialDocumentFilters),
+    inflight = useRef<AbortController | null>(null);
   const run = useCallback(
     async (filters: DocumentFilters, cursor?: string) => {
       const seq = ++generation.current;
+      inflight.current?.abort();
+      const controller =
+        typeof AbortController !== "undefined" ? new AbortController() : null;
+      inflight.current = controller;
       if (!cursor) {
         applied.current = filters;
         setPage(null);
@@ -49,8 +54,12 @@ export function useDocumentSearch(base: string, token?: string) {
             ? {
                 headers: { Authorization: "Bearer " + token },
                 credentials: "omit",
+                ...(controller ? { signal: controller.signal } : {}),
               }
-            : { cache: "no-store" },
+            : {
+                cache: "no-store",
+                ...(controller ? { signal: controller.signal } : {}),
+              },
         );
         if (!response.ok)
           throw Error(
@@ -68,12 +77,14 @@ export function useDocumentSearch(base: string, token?: string) {
               : next,
           );
       } catch (e) {
+        if (controller?.signal.aborted) return;
         if (seq === generation.current) {
           setPage(null);
           setError((e as Error).message);
         }
       } finally {
-        if (seq === generation.current) setLoading(false);
+        if (seq === generation.current && !controller?.signal.aborted)
+          setLoading(false);
       }
     },
     [base, token],
@@ -82,6 +93,7 @@ export function useDocumentSearch(base: string, token?: string) {
     void run(initialDocumentFilters);
     return () => {
       generation.current++;
+      inflight.current?.abort();
     };
   }, [run]);
   return {

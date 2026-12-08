@@ -38,6 +38,7 @@ import {
   HandoverPackagesController,
 } from "./handover-enterprise.ts";
 import { SecurityOpsController, OpsController } from "./security-ops.ts";
+import { ProjectExecutionController } from "./project-execution.ts";
 import { CostForecastsController } from "./cost-forecasts.ts";
 import { ExpendituresController } from "./expenditures.ts";
 import { MeasurementsController } from "./measurements.ts";
@@ -131,6 +132,7 @@ class InvalidInput implements ExceptionFilter {
     ExternalIntegrationController,
     SecurityOpsController,
     OpsController,
+    ProjectExecutionController,
     ExportsController,
     CostForecastsController,
     MeasurementsController,

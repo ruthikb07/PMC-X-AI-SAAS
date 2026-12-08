@@ -25,6 +25,10 @@ const HandoverPackages = dynamic(
   () => import("./handover-enterprise").then((m) => m.HandoverPackagesPanel),
   { loading },
 );
+const ProjectExecutionWorkspace = dynamic(
+  () => import("./project-execution").then((m) => m.ProjectExecutionWorkspace),
+  { loading },
+);
 const EnterpriseAdmin = dynamic(
   () => import("./handover-enterprise").then((m) => m.EnterpriseAdminPanel),
   { loading },
@@ -292,6 +296,8 @@ const tabs = [
   "Enterprise & webhooks",
   "Material supply risk",
   "Project Time Machine",
+  "WBS & Kanban",
+  "Issues & site log",
 ] as const;
 type Tab = (typeof tabs)[number];
 const tabIcons: Record<Tab, string> = {
@@ -305,6 +311,8 @@ const tabIcons: Record<Tab, string> = {
   Activity: "≣",
   "Project setup": "⚙",
   Reports: "▤",
+  "WBS & Kanban": "⊞",
+  "Issues & site log": "⚑",
   Calendars: "▦",
   Schedule: "⊢",
   Attendance: "◎",
@@ -385,6 +393,8 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
     items: [
       "Project setup",
       "Reports",
+      "WBS & Kanban",
+      "Issues & site log",
       "Calendars",
       "Schedule",
       "Attendance",
@@ -964,6 +974,15 @@ export default function Home() {
             <EnterpriseAdmin
               key={data.companyId}
               companyId={data.companyId}
+              request={request}
+            />
+          )}
+          {data && (tab === "WBS & Kanban" || tab === "Issues & site log") && (
+            <ProjectExecutionWorkspace
+              key={`${project}-${tab}`}
+              mode={tab === "WBS & Kanban" ? "wbs-kanban" : "issues-log"}
+              project={project}
+              manager={manager}
               request={request}
             />
           )}

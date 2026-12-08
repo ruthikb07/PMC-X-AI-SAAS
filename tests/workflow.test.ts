@@ -7,6 +7,7 @@ import { checkPhase10ControlTower } from "./phase10-control-tower.ts";
 import { checkPhase11Intelligence } from "./phase11-ai-intelligence.ts";
 import { checkPhase12HandoverEnterprise } from "./phase12-handover-enterprise.ts";
 import { checkPhase13SecurityOps } from "./phase13-security-ops.ts";
+import { checkPhase15Execution } from "./phase15-execution.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -55,7 +56,7 @@ import { imageFixture } from "./image.mjs";
 
 test(
   "field submission, project authorization, immutable review and isolation",
-  { timeout: 300000 },
+  { timeout: 600000 },
   async (t) => {
     // The outer limit covers fixture setup and all sequential workflows. Each workflow keeps its own deadline.
     const runCase = (
@@ -107,7 +108,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "90",
+          "91",
         );
       },
     );
@@ -8777,6 +8778,22 @@ test(
           env.WEB_ORIGIN,
           db,
           { owner: a, manager: p13Mgr, engineer: p13Eng, outsider: p13Out },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const p15Mgr = await account("p15-mgr-" + suffix);
+        const p15Eng = await account("p15-eng-" + suffix);
+        const p15Out = await account("p15-out-" + suffix);
+        await checkPhase15Execution(
+          call,
+          env.WEB_ORIGIN,
+          db,
+          { owner: a, manager: p15Mgr, engineer: p15Eng, outsider: p15Out },
           company,
         );
       },

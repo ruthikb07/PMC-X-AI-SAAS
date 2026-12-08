@@ -106,6 +106,15 @@ async function snapshot(connection, files) {
             : "") +
           (hasRepairPhotos
             ? " UNION SELECT photo_key,photo_hash FROM snag_item_events WHERE photo_key IS NOT NULL"
+            : "") +
+          (digests.project_issues
+            ? " UNION SELECT photo_key,photo_hash FROM project_issues WHERE photo_key IS NOT NULL"
+            : "") +
+          (digests.project_issue_events
+            ? " UNION SELECT photo_key,photo_hash FROM project_issue_events WHERE photo_key IS NOT NULL"
+            : "") +
+          (digests.site_instruction_events
+            ? " UNION SELECT photo_key,photo_hash FROM site_instruction_events WHERE photo_key IS NOT NULL"
             : ""),
       )
     ).rows;
@@ -779,6 +788,12 @@ try {
       verifiedLegalHolds: after.digests.project_legal_holds?.count ?? 0,
       verifiedDisposalBatches: after.digests.data_disposal_batches?.count ?? 0,
       verifiedMfaDevices: after.digests.identity_mfa_devices?.count ?? 0,
+      verifiedWbsNodes: after.digests.wbs_nodes?.count ?? 0,
+      verifiedTaskSubtasks: after.digests.task_subtasks?.count ?? 0,
+      verifiedProjectIssues: after.digests.project_issues?.count ?? 0,
+      verifiedSiteInstructions: after.digests.site_instructions?.count ?? 0,
+      verifiedDailyWorkLogs: after.digests.daily_work_logs?.count ?? 0,
+      verifiedEntityComments: after.digests.entity_comments?.count ?? 0,
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,

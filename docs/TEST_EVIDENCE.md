@@ -1008,3 +1008,17 @@ Starting from `513d5ee`, implemented Migration `089_handover_and_enterprise.sql`
 - `pnpm test:web`: passed cleanly on standalone run (`task-4070`, `4m42s`, `exit code 0`; an earlier chained run timed out at `tests/defect-browser.mjs:38` while loading the Drawings search view right after `test:firebase`).
 - `pnpm firebase:build`, production `node node_modules/next/dist/bin/next build --webpack apps/web`, and cold `node --env-file=.env scripts/recovery-drill.mjs` passed (`task-4079`, `exit code 0`): verified **199** tables, **2,579** evidence objects, **23,473** audit events, and **23** enterprise notifications in `.local/backups/e4d7e94e-bb69-4647-9cf9-e04722a94668`.
 - Documentation deliverables verified and updated: [docs/API.md](../docs/API.md), [docs/NATIVE.md](../docs/NATIVE.md), and [docs/USER_AND_ADMIN_GUIDE.md](../docs/USER_AND_ADMIN_GUIDE.md).
+
+## Phase 15 · Final independent audit, Phase 1–3 execution slice & integrated regression (`b2973ae` → pending Phase 15 commit)
+
+**Schema & Full-Stack Implementation (`091`):**
+- Migration `091_phase15_wbs_boards_issues_collaboration.sql` adds `wbs_nodes`, `task_subtasks`, `task_board_states`, trigger-protected `task_board_events`, `project_issues`, trigger-protected `project_issue_events`, `site_instructions`, trigger-protected `site_instruction_events`, trigger-protected `daily_work_logs`, and trigger-protected `entity_comments`.
+- `apps/api/src/project-execution.ts` (`ProjectExecutionController` under `/v1/projects/:p/execution`), `apps/web/app/project-execution.tsx` (`"WBS & Kanban"`, `"Issues & site log"`, and Relationship Graph explorer; `72` tabs), `apps/mobile/SiteExecution.tsx`, and `packages/sync/use-document-search.ts` (`AbortController` cancellation on unmounted StrictMode fetches).
+
+**Final Post-Edit Regression & Cold Recovery (`091`):**
+- `pnpm test` (`task-4321`): **108 / 108** passed (`0` skipped, `198.4 s`), including `tests/phase15-execution.ts` (`WBS`, subtasks, Kanban, issues + SHA-256 photo check, site instructions + doc revision + notification + evidence photo, work logs, `@mention` collaboration + foreign isolation, archival lock, and role-scoped `/execution/graph`).
+- `pnpm test:firebase` (`task-4321`): **2 / 2** passed (`10.8 s`).
+- `pnpm test:web` (`task-4267`, `6m46s`, `exit code 0`): passed all **72** tabs at desktop + `390px` responsive viewport, including `tests/phase15-browser.mjs`.
+- Android `ConstructionOS_API36` (`emulator-5582`, `task-4311`, `8m26s`, `exit code 0`): passed all 4 scripts (`tests/android_site_execution.py`, `tests/android_notifications_sync.py`, `tests/android_field.py`, `tests/android_archival.py`).
+- `pnpm typecheck`, `pnpm lint`, `pnpm firebase:build`, production `node node_modules/next/dist/bin/next build --webpack apps/web`, and cold `node --env-file=.env scripts/recovery-drill.mjs` through migration `091` (`task-4331`, `exit code 0`): verified **209** tables, **2,620** evidence objects, and **23,865** audit events in `.local/backups/1fda1120-5da5-4da7-82bb-7a737371f3f4`, followed by clean shutdown (`node scripts/postgres.mjs --stop`).
+- Complete traceability, PDR audit, commit ledger, and release decision recorded in [FINAL_INDEPENDENT_AUDIT.md](FINAL_INDEPENDENT_AUDIT.md).

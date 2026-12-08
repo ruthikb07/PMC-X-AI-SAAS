@@ -34,6 +34,7 @@ import Warranties from "./Warranties";
 import Certificates from "./Certificates";
 import ReviewInbox from "./ReviewInbox";
 import Notifications from "./Notifications";
+import SiteExecution from "./SiteExecution";
 import { origin, api, serviceUnavailable, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
@@ -45,6 +46,7 @@ import Attendance from "./Attendance";
 type Page =
   | "Today"
   | "Notifications"
+  | "Site execution"
   | "Review inbox"
   | "Tasks"
   | "Capture"
@@ -701,6 +703,11 @@ function FieldApp() {
                     Open requisitions
                   </Btn>
                 )}
+                {overview && (
+                  <Btn onPress={() => setPage("Site execution")}>
+                    Open issues & site instructions
+                  </Btn>
+                )}
                 {saved.length === 0 && (
                   <Text style={s.text}>No entries waiting on this device.</Text>
                 )}
@@ -869,6 +876,21 @@ function FieldApp() {
                 onQueued={safely(() => finishQueued(session))}
               />
             )}
+            {page === "Site execution" &&
+              project &&
+              overview &&
+              (online ? (
+                <SiteExecution
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  onDenied={() => void clear(session)}
+                />
+              ) : (
+                <Text style={s.notice}>
+                  Reconnect to manage site instructions and issues.
+                </Text>
+              ))}
             {page === "Notifications" &&
               (overview?.companyId ?? project?.companyId) &&
               (online ? (

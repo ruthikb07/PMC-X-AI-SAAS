@@ -87,7 +87,16 @@ export async function qualityOperation(
     | "contractor_performance_review_events"
     | "handover_check_events"
     | "handover_checklist_closures"
-    | "transmittal_events",
+    | "transmittal_events"
+    | "wbs_nodes"
+    | "task_subtasks"
+    | "task_board_events"
+    | "project_issues"
+    | "project_issue_events"
+    | "site_instructions"
+    | "site_instruction_events"
+    | "daily_work_logs"
+    | "entity_comments",
   p: string,
   user: string,
   key: string,

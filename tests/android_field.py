@@ -116,6 +116,7 @@ def ensure_test_sign_in():
         find("Field sign in",timeout=20)
     except AssertionError:
         tap("Account")
+        find("Refresh projects",timeout=15)
         nodes=screen().iter("node")
         if not any(re.fullmatch(r"(field|manager)[0-9a-f]{12}@example\.test",n.get("text","")) for n in nodes):
             raise AssertionError("An unrelated account is open on the test emulator.")

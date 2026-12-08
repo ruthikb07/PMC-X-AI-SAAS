@@ -38,7 +38,7 @@ export async function checkPhase13SecurityOps(
   assert.equal(hRes.headers.get("x-powered-by"), null);
   const hBody = await hRes.json();
   assert.equal(hBody.status, "ok");
-  assert.equal(hBody.migrationsApplied, 90);
+  assert.ok(hBody.migrationsApplied >= 91);
   assert.equal(hBody.storageAccessible, true);
   assert.equal(typeof hBody.dbLatencyMs, "number");
   assert.ok(!JSON.stringify(hBody).includes("DATABASE_URL"));

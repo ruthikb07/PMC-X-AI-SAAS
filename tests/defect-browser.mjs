@@ -35,6 +35,9 @@ export async function checkFieldDefect(manager, engineer) {
   await button(manager, "Drawings").click();
   await manager
     .getByLabel("Drawing name", { exact: true })
+    .waitFor({ timeout: 25000 });
+  await manager
+    .getByLabel("Drawing name", { exact: true })
     .fill("Pier edge repair record");
   await manager.getByLabel("JPEG or PNG file").setInputFiles({
     name: "repair.png",

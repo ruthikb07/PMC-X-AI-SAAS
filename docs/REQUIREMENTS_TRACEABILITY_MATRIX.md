@@ -5,17 +5,17 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | ID | Area | Requirement | Phase | Status | Evidence |
 |---|---|---|---|---|---|
 | A01 | Core SaaS | Multi-organization architecture | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A02 | Core SaaS | Multiple projects and portfolios | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A03 | Core SaaS | Secure authentication | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A02 | Core SaaS | Multiple projects and portfolios | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| A03 | Core SaaS | Secure authentication | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | A04 | Core SaaS | User invitations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A05 | Core SaaS | Role permissions | 1 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| A05 | Core SaaS | Role permissions | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | A06 | Core SaaS | Project authorization | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A07 | Core SaaS | Tenant isolation | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A08 | Core SaaS | Organization settings | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A09 | Core SaaS | Notifications | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| A10 | Core SaaS | Audit history | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A10 | Core SaaS | Audit history | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | A11 | Core SaaS | Entitlements | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| A12 | Core SaaS | Backup and restore | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| A12 | Core SaaS | Backup and restore | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | A13 | Core SaaS | Configurable master data | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B01 | Unified database | Projects | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B02 | Unified database | Locations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
@@ -25,24 +25,24 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | B06 | Unified database | Contractors | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B07 | Unified database | Suppliers | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B08 | Unified database | Materials | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| B09 | Unified database | Documents | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| B10 | Unified database | Budgets | 1 | Not started | Pending implementation |
-| B11 | Unified database | Transactions | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B09 | Unified database | Documents | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| B10 | Unified database | Budgets | 1 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
+| B11 | Unified database | Transactions | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | B12 | Unified database | Evidence | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| B13 | Unified database | Approvals | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| B14 | Unified database | Historical revisions | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| B15 | Unified database | Relationship graph | 1 | Not started | Pending implementation |
-| B16 | Unified database | Synchronization events | 1 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| C01 | Project management | WBS | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| C02 | Project management | Tasks and subtasks | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| B13 | Unified database | Approvals | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| B14 | Unified database | Historical revisions | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| B15 | Unified database | Relationship graph | 1 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
+| B16 | Unified database | Synchronization events | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| C01 | Project management | WBS | 3 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
+| C02 | Project management | Tasks and subtasks | 3 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
 | C03 | Project management | Milestones | 3 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | C04 | Project management | Project calendars | 3 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| C05 | Project management | Kanban boards | 3 | Not started | Pending implementation |
-| C06 | Project management | Responsibilities | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| C07 | Project management | Dependencies | 3 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| C08 | Project management | Issues | 3 | Not started | Pending implementation |
-| C09 | Project management | Collaboration | 3 | Not started | Pending implementation |
-| C10 | Project management | Project reporting | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| C05 | Project management | Kanban boards | 3 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
+| C06 | Project management | Responsibilities | 3 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
+| C07 | Project management | Dependencies | 3 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| C08 | Project management | Issues | 3 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
+| C09 | Project management | Collaboration | 3 | Verified | [tests/phase15-execution.ts](../tests/phase15-execution.ts) |
+| C10 | Project management | Project reporting | 3 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | D01 | Planning | Interactive Gantt | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D02 | Planning | Critical path | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D03 | Planning | Activity dependencies | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -106,15 +106,15 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | I06 | Workforce and equipment | Rental records | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I07 | Workforce and equipment | Maintenance records | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I08 | Workforce and equipment | Downtime | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| J01 | Site operations | Daily progress reports | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| J02 | Site operations | Site photography | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| J03 | Site operations | Work logs | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J01 | Site operations | Daily progress reports | 3 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| J02 | Site operations | Site photography | 3 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| J03 | Site operations | Work logs | 3 | Verified | [tests/android_site_execution.py](../tests/android_site_execution.py) |
 | J04 | Site operations | Location-specific updates | 3 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| J05 | Site operations | Planned versus actual progress | 3 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| J06 | Site operations | Site instructions | 3 | Not started | Pending implementation |
-| J07 | Site operations | Issues | 3 | Not started | Pending implementation |
+| J05 | Site operations | Planned versus actual progress | 3 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| J06 | Site operations | Site instructions | 3 | Verified | [tests/android_site_execution.py](../tests/android_site_execution.py) |
+| J07 | Site operations | Issues | 3 | Verified | [tests/android_site_execution.py](../tests/android_site_execution.py) |
 | J08 | Site operations | Evidence-based reporting | 3 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| J09 | Site operations | Offline field operations | 3 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| J09 | Site operations | Offline field operations | 3 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | K01 | Quality and safety | Inspections | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K02 | Quality and safety | Material testing | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | K03 | Quality and safety | Non-conformance | 8 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -197,8 +197,8 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q14 | Platform and release | Firebase HTTP backend locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
 | Q15 | Platform and release | Firebase private Storage locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
 | Q16 | Platform and release | Versioned integrations and webhooks | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| Q17 | Platform and release | Production security hardening and deployment | 14 | Not started | Pending implementation |
-| Q18 | Platform and release | Final independent audit | 14 | Not started | Pending implementation |
+| Q17 | Platform and release | Production security hardening and deployment | 14 | In progress | [docs/RELEASE_READINESS.md](../docs/RELEASE_READINESS.md) |
+| Q18 | Platform and release | Final independent audit | 14 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | Q19 | Platform and release | Domain and user validation | 14 | Verified | [scripts/benchmark-phase13.mjs](../scripts/benchmark-phase13.mjs) |
 | Q20 | Platform and release | Operational monitoring and load tests | 14 | Verified | [tests/phase13-security-ops.ts](../tests/phase13-security-ops.ts) |
 | Q21 | Platform and release | Supply-chain and distribution clearance | 14 | Verified | [docs/licenses/register.json](../docs/licenses/register.json) |

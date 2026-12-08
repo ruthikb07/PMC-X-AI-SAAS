@@ -71,3 +71,10 @@ Visual inspection of the first receivables screenshot showed the page heading an
 ### Android Today-screen below-the-fold scroll selectors (`tests/android_field.py`)
 
 Adding the Phase 14 `Open notifications` action button and `Auto-sync` status card on mobile `Today` shifted `Synchronization` (`Inspect footing pour · queued`) and `Open measurements` slightly below one viewport height on `ConstructionOS_API36`, causing UIAutomator exact matches without scroll to fail. Updated the five affected `find`/`tap` calls in `tests/android_field.py` with `allow_scroll=True`; `tests/android_notifications_sync.py`, `tests/android_field.py`, and `tests/android_archival.py` all passed cleanly on `emulator-5582`.
+
+### Phase 15 defects fixed & verified
+
+- **Drawings StrictMode search saturation (`packages/sync/use-document-search.ts`, `tests/defect-browser.mjs`):** Un-aborted duplicate initial `/search` fetches under React StrictMode stacked behind cold chunk compilation during `tests/web.mjs`, causing intermittent `Drawing name` mount timeouts. Added `AbortController` cleanup on supersession/unmount plus explicit readiness wait; `tests/web.mjs` (`72` tabs) passed cleanly in `6m46s`.
+- **`current_activities` relationship graph query (`apps/api/src/project-execution.ts`):** Updated `/execution/graph` to read `code, name, task_id, predecessors, dependency_links` from `current_activities` instead of non-existent `activity_id` and `activity_dependencies` columns. Verified in `tests/phase15-execution.ts`.
+- **Android tab-switch UI dump race (`tests/android_field.py`):** Added `find("Refresh projects")` wait in `ensure_test_sign_in()` after tapping `Account` and switched `tests/android_site_execution.py` checks to scroll/top selectors; all four Android emulator suites passed back-to-back (`8m26s`).
+- **PostgreSQL `pg_ctl` handle inheritance (`scripts/postgres.mjs`) & outer suite deadline (`tests/workflow.test.ts`):** Detached `pg_ctl start` handles to eliminate PowerShell pipe hangs, and raised the outer sequential integration timeout from `300s` to `600s`.
