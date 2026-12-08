@@ -244,3 +244,5 @@ The receivables register retains the returned invoice beside the posted correcti
 ### Customer receipt review
 
 [Customer receipt register after independent clearance](web-customer-receipts.png). The Edge scenario verified the original evidence bytes and monthly cash-flow entry.
+
+[Watch the bank settlement walkthrough](construction-os-settlement-walkthrough.mp4). Five captioned Edge captures follow a disposable INR 50 expense from entry through independent INR 20 clearance and cash-flow readback. The video is silent and contains only local test data.

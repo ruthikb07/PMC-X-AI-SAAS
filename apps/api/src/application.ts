@@ -6,6 +6,8 @@ import { ZodError } from "zod";
 import { toNodeHandler } from "better-auth/node";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { auth, webOrigin } from "./config.ts";
+import { identity } from "./access.ts";
+import { HttpException } from "@nestjs/common";
 import { PilotController } from "./controller.ts";
 import { TransferController } from "./transfer.ts";
 import { DocumentsController } from "./documents.ts";
@@ -190,22 +192,48 @@ export async function createApplication() {
     bodyParser: false,
   });
   app.disable("x-powered-by");
-  app.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    res.setHeader("Cache-Control", "no-store");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("X-Frame-Options", "DENY");
-    res.setHeader("Referrer-Policy", "no-referrer");
-    if (
-      req.method !== "GET" &&
-      req.headers.origin &&
-      req.headers.origin !== webOrigin
-    ) {
-      res.writeHead(403);
-      return res.end();
-    }
-    if (req.url?.startsWith("/api/auth/")) return toNodeHandler(auth)(req, res);
-    next();
-  });
+  app.use(
+    async (
+      req: IncomingMessage,
+      res: ServerResponse,
+      next: (error?: unknown) => void,
+    ) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("X-Frame-Options", "DENY");
+      res.setHeader("Referrer-Policy", "no-referrer");
+      if (
+        req.method !== "GET" &&
+        req.headers.origin &&
+        req.headers.origin !== webOrigin
+      ) {
+        res.writeHead(403);
+        return res.end();
+      }
+      if (req.url?.startsWith("/api/auth/")) {
+        const path = req.url.split("?")[0];
+        if (
+          ![
+            "/api/auth/sign-in/email",
+            "/api/auth/sign-up/email",
+            "/api/auth/sign-out",
+          ].includes(path)
+        ) {
+          try {
+            await identity(req);
+          } catch (error) {
+            if (!(error instanceof HttpException)) return next(error);
+            res.writeHead(error.getStatus(), {
+              "Content-Type": "application/json",
+            });
+            return res.end(JSON.stringify(error.getResponse()));
+          }
+        }
+        return toNodeHandler(auth)(req, res);
+      }
+      next();
+    },
+  );
   app.useBodyParser("json", { limit: "6mb" });
   app.useGlobalFilters(new InvalidInput());
   await app.init();

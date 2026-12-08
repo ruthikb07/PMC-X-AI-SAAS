@@ -1,5 +1,11 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import type { Request } from "./rfqs";
 
 type HandoverPackage = {
@@ -28,6 +34,18 @@ type HandoverPackage = {
   approval_decision: "approved" | "returned" | null;
   approval_reason: string | null;
   approver_name: string | null;
+};
+
+type ManifestVerification = {
+  manifestDigest: string;
+  integrityVerified: boolean;
+  metadataVerified: boolean;
+  files: {
+    documentId: string;
+    revision: number;
+    name: string;
+    status: "verified" | "unavailable" | "checksum_mismatch";
+  }[];
 };
 
 type ArchiveEvent = {
@@ -140,14 +158,18 @@ export function HandoverPackagesPanel({
   const [pkgNotes, setPkgNotes] = useState("");
   const [archiveReason, setArchiveReason] = useState("");
   const [archiveRetention, setArchiveRetention] = useState("2036-12-31");
-  const [selectedManifest, setSelectedManifest] = useState<string>("");
+  const [selectedManifest, setSelectedManifest] = useState<
+    (ManifestVerification & { label: string }) | null
+  >(null);
 
   const load = useCallback(async () => {
     setBusy(true);
     setError("");
+    setSelectedManifest(null);
     try {
       setData(await request<HandoverPackagesData>(base));
     } catch (e) {
+      setData(null);
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -157,6 +179,22 @@ export function HandoverPackagesPanel({
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function verifyManifest(pkg: HandoverPackage) {
+    setBusy(true);
+    setError("");
+    setSelectedManifest(null);
+    try {
+      const result = await request<ManifestVerification>(
+        `${base}/${pkg.id}/manifest`,
+      );
+      setSelectedManifest({ ...result, label: `${pkg.code} R${pkg.revision}` });
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onCompile(e: FormEvent) {
     e.preventDefault();
@@ -384,16 +422,7 @@ export function HandoverPackagesPanel({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={async () => {
-                      const m = await request<{
-                        manifestDigest: string;
-                        recomputedDigest: string;
-                        integrityVerified: boolean;
-                      }>(`${base}/${p.id}/manifest`);
-                      setSelectedManifest(
-                        `${p.code} R${p.revision}: SHA-256=${m.manifestDigest} · integrityVerified=${String(m.integrityVerified)}`,
-                      );
-                    }}
+                    onClick={() => void verifyManifest(p)}
                   >
                     Verify manifest
                   </button>
@@ -423,9 +452,40 @@ export function HandoverPackagesPanel({
           className="safety-entry"
           aria-label="Verified handover manifest summary"
         >
-          <p role="status" style={{ overflowWrap: "anywhere" }}>
-            {selectedManifest}
+          <h3>{selectedManifest.label}</h3>
+          <p role="status">
+            {selectedManifest.integrityVerified
+              ? "Package integrity verified"
+              : "Package integrity check failed"}
           </p>
+          <p style={{ overflowWrap: "anywhere" }}>
+            SHA-256 {selectedManifest.manifestDigest}
+          </p>
+          <p>
+            Package metadata{" "}
+            {selectedManifest.metadataVerified
+              ? "verified"
+              : "checksum mismatch"}
+          </p>
+          <p>
+            Verified files:{" "}
+            {
+              selectedManifest.files.filter(
+                (file) => file.status === "verified",
+              ).length
+            }{" "}
+            of {selectedManifest.files.length}
+          </p>
+          <ul>
+            {selectedManifest.files.map((file) => (
+              <li key={`${file.documentId}:${file.revision}`}>
+                {file.name} (revision {file.revision}):{" "}
+                {file.status === "checksum_mismatch"
+                  ? "checksum mismatch"
+                  : file.status}
+              </li>
+            ))}
+          </ul>
         </article>
       )}
     </section>
@@ -450,6 +510,7 @@ export function EnterpriseAdminPanel({
   const [timezone, setTimezone] = useState("Asia/Kolkata");
   const [codePrefix, setCodePrefix] = useState("COS");
   const [retentionDays, setRetentionDays] = useState("3650");
+  const [allowExternalExports, setAllowExternalExports] = useState(true);
   const [settingsReason, setSettingsReason] = useState(
     "Initial organization policy",
   );
@@ -464,15 +525,19 @@ export function EnterpriseAdminPanel({
   // Webhook state
   const [whName, setWhName] = useState("");
   const [whUrl, setWhUrl] = useState("");
-  const [whSecret, setWhSecret] = useState("whsec_local_1234567890abcdef");
+  const [whSecret, setWhSecret] = useState("");
   const [newApiKey, setNewApiKey] = useState("");
 
+  const loadGeneration = useRef(0);
   const load = useCallback(async () => {
+    const generation = ++loadGeneration.current;
     setBusy(true);
     setError("");
     try {
       const res = await request<EnterpriseOverview>(base);
+      if (generation !== loadGeneration.current) return;
       setData(res);
+      setAllowExternalExports(res.settings?.allow_external_exports ?? true);
       if (res.settings) {
         setCurrency(res.settings.default_currency);
         setTimezone(res.settings.timezone);
@@ -480,14 +545,20 @@ export function EnterpriseAdminPanel({
         setRetentionDays(String(res.settings.retention_days));
       }
     } catch (e) {
-      setError((e as Error).message);
+      if (generation === loadGeneration.current) {
+        setData(null);
+        setError((e as Error).message);
+      }
     } finally {
-      setBusy(false);
+      if (generation === loadGeneration.current) setBusy(false);
     }
   }, [base, request]);
 
   useEffect(() => {
     void load();
+    return () => {
+      loadGeneration.current++;
+    };
   }, [load]);
 
   async function onSaveSettings(e: FormEvent) {
@@ -501,10 +572,12 @@ export function EnterpriseAdminPanel({
         defaultCurrency: currency,
         timezone,
         codePrefix,
-        fiscalYearStartMonth: 4,
+        expectedRevision: data?.settings?.revision ?? 0,
+        fiscalYearStartMonth: data?.settings?.fiscal_year_start_month ?? 4,
         retentionDays: Number(retentionDays || 3650),
-        exportWatermark: "CONTROLLED RECORD",
-        allowExternalExports: true,
+        exportWatermark:
+          data?.settings?.export_watermark ?? "CONTROLLED RECORD",
+        allowExternalExports,
         reason: settingsReason,
       });
       setNotice("Organization settings revision saved.");
@@ -583,6 +656,7 @@ export function EnterpriseAdminPanel({
       });
       setWhName("");
       setWhUrl("");
+      setWhSecret("");
       setNotice("Webhook endpoint registered.");
       await load();
     } catch (err) {
@@ -670,6 +744,15 @@ export function EnterpriseAdminPanel({
                 onChange={(e) => setRetentionDays(e.target.value)}
                 required
               />
+            </label>
+            <label className="inline-check">
+              <input
+                type="checkbox"
+                disabled={busy}
+                checked={allowExternalExports}
+                onChange={(e) => setAllowExternalExports(e.target.checked)}
+              />
+              Allow external exports
             </label>
             <label>
               Settings change reason

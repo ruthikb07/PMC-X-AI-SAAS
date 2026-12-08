@@ -33,6 +33,7 @@ type StageRow = {
   postedExpenditureFromBills: string;
   postedExpenditureFromInvoices: string;
   postedDirectExpenditure: string;
+  clearedDirectExpenditure: string;
   receivableGross: string;
   customerReceiptsCleared: string;
   receivableOutstanding: string;
@@ -114,6 +115,7 @@ export default function FinancialReconciliation({
                     <th>Matched Supplier Inv</th>
                     <th>Supplier Cleared</th>
                     <th>Posted Accruals (Direct)</th>
+                    <th>Cleared Direct Payments</th>
                     <th>Customer Invoiced</th>
                     <th>Customer Receipts</th>
                     <th>Net Project Cash</th>
@@ -148,6 +150,7 @@ export default function FinancialReconciliation({
                       <td>
                         {s.postedExpenditureTotal} ({s.postedDirectExpenditure})
                       </td>
+                      <td>{s.clearedDirectExpenditure}</td>
                       <td>{s.receivableGross}</td>
                       <td>{s.customerReceiptsCleared}</td>
                       <td>

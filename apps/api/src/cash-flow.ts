@@ -17,7 +17,7 @@ const filters = z
 
 // These columns represent separate stages of a contract, procurement purchase,
 // supplier invoice, retention payout, or direct expenditure. Only cleared
-// bank settlements and posted direct expenditures enter cleared cash outflows.
+// bank settlements enter cleared cash outflows.
 const cashFlow = `
 WITH budget AS (
   SELECT b.id,b.currency,b.revision,b.total
@@ -83,9 +83,12 @@ WITH budget AS (
   SELECT bill_id,sum(amount) AS amount FROM ret_pays
   WHERE status IN ('cleared','void_requested') OR due_date IS NOT NULL GROUP BY bill_id
 ), direct_exp AS (
-  SELECT id,reference,currency,amount,incurred_on,document_id,document_revision
-  FROM expenditure_register
-  WHERE project_id=$1 AND invoice_id IS NULL AND bill_id IS NULL AND status IN ('posted','reversal_requested')
+  SELECT id,entry_id,bank_reference AS reference,currency,amount,settled_on,document_id,document_revision
+  FROM direct_expense_payment_register WHERE project_id=$1 AND status IN ('cleared','void_requested')
+), direct_due AS (
+  SELECT e.id,e.reference,e.currency,e.document_id,e.document_revision,
+    e.amount-coalesce((SELECT sum(p.amount) FROM direct_exp p WHERE p.entry_id=e.id),0) AS remaining
+  FROM expenditure_register e WHERE e.project_id=$1 AND e.invoice_id IS NULL AND e.bill_id IS NULL AND e.status IN ('posted','reversal_requested')
 ), entries(kind,id,reference,currency,amount,day,document,revision,stage) AS (
   SELECT 'budget',id,'Budget R'||revision,currency,total,NULL::date,NULL::uuid,NULL::integer,'budget'
     FROM budget
@@ -128,7 +131,9 @@ WITH budget AS (
   UNION ALL SELECT 'undated_retention_payout',r.id,'Retention · '||r.reference,r.currency,r.approved_released-coalesce(p.amount,0),NULL,
     r.document_id,r.document_revision,'retention_unscheduled'
     FROM ret_rels r LEFT JOIN ret_dated_or_paid p ON p.bill_id=r.id WHERE r.approved_released>coalesce(p.amount,0)
-  UNION ALL SELECT 'direct_expenditure',id,reference,currency,amount,incurred_on,document_id,document_revision,'direct_expenditure'
+  UNION ALL SELECT 'undated_direct_payable',id,reference,currency,remaining,NULL,document_id,document_revision,'direct_outstanding'
+    FROM direct_due WHERE remaining>0
+  UNION ALL SELECT 'direct_expenditure',id,reference,currency,amount,settled_on,document_id,document_revision,'direct_expenditure'
     FROM direct_exp
   UNION ALL SELECT 'expected_collection',id,reference,currency,outstanding,due_on,document_id,document_revision,'expected'
     FROM customer_invoice_balances WHERE project_id=$1 AND outstanding>0
@@ -163,7 +168,8 @@ WITH budget AS (
     coalesce(sum(amount) FILTER(WHERE stage IN ('retention_scheduled','retention_unscheduled')),0.00)::text AS "retentionOutstanding",
     coalesce(sum(amount) FILTER(WHERE stage='direct_expenditure'),0.00)::text AS "directExpenditure",
     coalesce(sum(amount) FILTER(WHERE stage IN ('cleared','supplier_cleared','retention_cleared','direct_expenditure')),0.00)::text AS "totalClearedOutflows",
-    coalesce(sum(amount) FILTER(WHERE stage IN ('scheduled','unscheduled','supplier_scheduled','supplier_unscheduled','retention_scheduled','retention_unscheduled')),0.00)::text AS "totalOutstandingPayables"
+    coalesce(sum(amount) FILTER(WHERE stage='direct_outstanding'),0.00)::text AS "directOutstanding",
+    coalesce(sum(amount) FILTER(WHERE stage IN ('scheduled','unscheduled','supplier_scheduled','supplier_unscheduled','retention_scheduled','retention_unscheduled','direct_outstanding')),0.00)::text AS "totalOutstandingPayables"
   FROM selected e GROUP BY currency
 ), months AS (
   SELECT to_char(day,'YYYY-MM') AS month,currency,

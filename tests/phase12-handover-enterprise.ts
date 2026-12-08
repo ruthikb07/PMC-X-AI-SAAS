@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
+import { readFile, writeFile, rename } from "node:fs/promises";
+import { resolve, sep } from "node:path";
 import { createServer } from "node:http";
 import type { Pool } from "pg";
 import { imageFixture } from "./image.mjs";
@@ -14,7 +16,7 @@ type Call = (
 export async function checkPhase12HandoverEnterprise(
   call: Call,
   origin: string,
-  _db: Pool,
+  db: Pool,
   accounts: {
     owner: { id: string; token: string; email: string };
     manager: { id: string; token: string; email: string };
@@ -22,6 +24,7 @@ export async function checkPhase12HandoverEnterprise(
     outsider: { id: string; token: string; email: string };
   },
   companyId: string,
+  evidence: string,
 ) {
   const { owner, manager, engineer, outsider } = accounts;
   const todayUtc = new Date().toISOString().slice(0, 10);
@@ -318,6 +321,51 @@ export async function checkPhase12HandoverEnterprise(
     },
     403,
   );
+  // The fixture API reads local files in its dedicated per-test evidence directory.
+  const {
+    rows: [pinned],
+  } = await db.query(
+    "SELECT object_key FROM document_revisions WHERE project_id=$1 AND document_id=$2 AND revision=1",
+    [p, docR1.id],
+  );
+  const file = resolve(evidence, pinned.object_key);
+  assert.ok(file.startsWith(resolve(evidence) + sep));
+  const backup = file + "." + randomUUID();
+  const originalBytes = await readFile(file);
+  const manifestPath = `${base}/handover-packages/${hp1.id}/manifest`;
+  await rename(file, backup);
+  try {
+    for (const expectedStatus of ["unavailable", "checksum_mismatch"]) {
+      if (expectedStatus === "checksum_mismatch")
+        await writeFile(file, Buffer.concat([originalBytes, Buffer.from([1])]));
+      const result = await call(manifestPath, manager.token);
+      assert.equal(result.metadataVerified, true);
+      assert.equal(result.filesVerified, false);
+      assert.equal(result.integrityVerified, false);
+      assert.equal(
+        result.files.find(
+          (f: { documentId: string }) => f.documentId === docR1.id,
+        ).status,
+        expectedStatus,
+      );
+      await call(
+        `${base}/handover-packages/${hp1.id}/review`,
+        manager.token,
+        {
+          operation: randomUUID(),
+          decision: "approved",
+          reason: "Verify package before handover",
+          expectedManifestDigest: hp1.manifest_digest,
+        },
+        409,
+      );
+    }
+  } finally {
+    await rename(backup, file);
+  }
+  const restored = await call(manifestPath, manager.token);
+  assert.equal(restored.filesVerified, true);
+  assert.equal(restored.integrityVerified, true);
   // Independent Manager 2 approval succeeds
   const hp1Rev = await call(
     `${base}/handover-packages/${hp1.id}/review`,
@@ -567,6 +615,94 @@ export async function checkPhase12HandoverEnterprise(
     assert.equal(extOk.headers.get("x-cos-api-version"), "v1");
     const extJson = await extOk.json();
     assert.equal(extJson.handoverPackages.length, 2);
+
+    for (const allowExternalExports of [false, true]) {
+      await call(
+        `/v1/companies/${companyId}/enterprise/settings`,
+        owner.token,
+        {
+          operation: randomUUID(),
+          defaultCurrency: "INR",
+          timezone: "Asia/Kolkata",
+          codePrefix: "COS",
+          fiscalYearStartMonth: 4,
+          retentionDays: 3650,
+          allowExternalExports,
+          expectedRevision: allowExternalExports ? 2 : 1,
+          reason: "Review external handover access",
+        },
+      );
+      const response = await fetch(
+        `${origin}/v1/external/v1/projects/${p}/handover-summary`,
+        {
+          headers: { "x-api-key": keyHandover.plaintextKey },
+        },
+      );
+      assert.equal(response.status, allowExternalExports ? 200 : 403);
+      const summary = await response.json();
+      if (allowExternalExports)
+        assert.equal(summary.handoverPackages.length, 2);
+      else assert.ok(!("handoverPackages" in summary));
+    }
+
+    const filingFolder = await call(`${base}/documents/folders`, owner.token, {
+      operation: randomUUID(),
+      code: "HANDOVER",
+      name: "Handover records",
+      classification: "general",
+      audience: "project",
+    });
+    await call(`${base}/documents/filing`, owner.token, {
+      operation: randomUUID(),
+      documentId: docR1.id,
+      folderId: filingFolder.id,
+      classification: "specification",
+      discipline: "QA",
+      managersOnly: true,
+      note: "Management review in progress",
+    });
+    await call(
+      `${base}/documents/${docR1.id}/1`,
+      engineer.token,
+      undefined,
+      404,
+    );
+    await call(manifestPath, engineer.token, undefined, 404);
+    const fieldList = await call(`${base}/handover-packages`, engineer.token);
+    assert.equal(fieldList.packages.length, 0);
+    assert.equal(
+      fieldList.archiveEvents.find(
+        (event: { action: string }) => event.action === "archived",
+      ).handover_package_id,
+      null,
+    );
+    const managerList = await call(`${base}/handover-packages`, manager.token);
+    assert.equal(
+      managerList.archiveEvents.find(
+        (event: { action: string }) => event.action === "archived",
+      ).handover_package_id,
+      hp2.id,
+    );
+    const fieldGraph = await call(`${base}/execution/graph`, engineer.token);
+    assert.ok(!JSON.stringify(fieldGraph).includes(docR1.id));
+    const execution = await call(`${base}/execution`, engineer.token);
+    assert.ok(
+      !execution.documents.some((doc: { id: string }) => doc.id === docR1.id),
+    );
+    const managerGraph = await call(`${base}/execution/graph`, manager.token);
+    assert.ok(JSON.stringify(managerGraph).includes(docR1.id));
+    assert.equal(
+      (await call(manifestPath, manager.token)).integrityVerified,
+      true,
+    );
+    const extAfterFiling = await fetch(
+      `${origin}/v1/external/v1/projects/${p}/handover-summary`,
+      {
+        headers: { "x-api-key": keyHandover.plaintextKey },
+      },
+    );
+    assert.equal(extAfterFiling.status, 200);
+    assert.deepEqual((await extAfterFiling.json()).handoverPackages, []);
 
     const extForbidden = await fetch(
       `${origin}/v1/external/v1/projects/${p}/handover-summary`,

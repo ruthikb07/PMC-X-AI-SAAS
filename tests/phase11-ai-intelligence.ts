@@ -318,9 +318,17 @@ export async function checkPhase11Intelligence(
       String(c.title).includes("Board Margin"),
     ),
   );
-  assert.ok(
-    engDocAsk.citations.some((c: any) => c.title === "Slab Structural Spec"),
-  );
+  assert.equal(engDocAsk.abstained, true);
+  assert.deepEqual(engDocAsk.citations, []);
+  for (const assistantRole of ["search", "project_manager", "document"]) {
+    const unrelated = await call(`${base}/intelligence/ask`, manager.token, {
+      operation: randomUUID(),
+      assistantRole,
+      query: "Find the lunar ephemeris",
+    });
+    assert.equal(unrelated.abstained, true);
+    assert.deepEqual(unrelated.citations, []);
+  }
 
   // 5. Dated golden evaluation set across all 8 assistants + NL search (manager)
   const goldenQueries: {
@@ -548,6 +556,29 @@ export async function checkPhase11Intelligence(
     201,
   );
   assert.equal(voiceAbstain.abstained, true);
+  for (const transcript of [
+    "Level 2 inspected on 2026-12-09",
+    "Moved 500 kg on site",
+    "Delivered 4 m3 and moved 7 kg",
+  ]) {
+    const request = {
+      operation: randomUUID(),
+      language: "en",
+      taskId: task.id,
+      transcript,
+    };
+    const result = await call(
+      base + "/intelligence/voice-draft",
+      engineer.token,
+      request,
+    );
+    assert.equal(result.abstained, true);
+    assert.equal(result.draft.suggestedQuantity, null);
+    assert.deepEqual(
+      await call(base + "/intelligence/voice-draft", engineer.token, request),
+      result,
+    );
+  }
 
   const reportCountMid = Number(
     (await db.query("SELECT count(*) FROM reports WHERE project_id=$1", [p]))
@@ -591,6 +622,43 @@ export async function checkPhase11Intelligence(
     },
     400,
   );
+
+  const question = {
+    operation: randomUUID(),
+    assistantRole: "document",
+    query: "Slab Structural Spec",
+  };
+  const askPath = base + "/intelligence/ask";
+  const initial = await call(askPath, engineer.token, question);
+  assert.ok(initial.citations.some((c: any) => c.entityId === projDoc.id));
+  assert.deepEqual(await call(askPath, engineer.token, question), initial);
+  const folder = await call(base + "/documents/folders", owner.token, {
+    operation: randomUUID(),
+    code: "AI-REVIEW",
+    name: "Design review",
+    classification: "general",
+    audience: "project",
+  });
+  await call(base + "/documents/filing", owner.token, {
+    operation: randomUUID(),
+    documentId: projDoc.id,
+    folderId: folder.id,
+    classification: "specification",
+    discipline: "QA",
+    managersOnly: true,
+    note: "Independent design review",
+  });
+  await call(askPath, engineer.token, question, 403);
+  const fieldHistory = await call(
+    base + "/intelligence/overview",
+    engineer.token,
+  );
+  assert.ok(!fieldHistory.recentLogs.some((row: any) => row.id === initial.id));
+  const officeHistory = await call(
+    base + "/intelligence/overview",
+    owner.token,
+  );
+  assert.ok(officeHistory.recentLogs.some((row: any) => row.id === initial.id));
 
   // 12. Revocation immediately removes AI access
   await call(`${base}/members/${engineer.id}/revoke`, owner.token, {});

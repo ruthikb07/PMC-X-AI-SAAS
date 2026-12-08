@@ -1022,3 +1022,17 @@ Starting from `513d5ee`, implemented Migration `089_handover_and_enterprise.sql`
 - Android `ConstructionOS_API36` (`emulator-5582`, `task-4311`, `8m26s`, `exit code 0`): passed all 4 scripts (`tests/android_site_execution.py`, `tests/android_notifications_sync.py`, `tests/android_field.py`, `tests/android_archival.py`).
 - `pnpm typecheck`, `pnpm lint`, `pnpm firebase:build`, production `node node_modules/next/dist/bin/next build --webpack apps/web`, and cold `node --env-file=.env scripts/recovery-drill.mjs` through migration `091` (`task-4331`, `exit code 0`): verified **209** tables, **2,620** evidence objects, and **23,865** audit events in `.local/backups/1fda1120-5da5-4da7-82bb-7a737371f3f4`, followed by clean shutdown (`node scripts/postgres.mjs --stop`).
 - Complete traceability, PDR audit, commit ledger, and release decision recorded in [FINAL_INDEPENDENT_AUDIT.md](FINAL_INDEPENDENT_AUDIT.md).
+
+## Cross-phase repairs after the 091 audit
+
+- `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts` passed 108/108 on the first integrated repair snapshot in 241.31 seconds. This run predates the complete 093–095 changes.
+- `node --import tsx --test tests/firebase.test.ts` passed 2/2 in 20.62 seconds on the local emulators. Scenarios covered a lost upload acknowledgment and authenticated retrieval of exact file bytes.
+- A focused handover run on a disposable database passed all three reported tests, including archived-package ID masking, tampered/missing bytes and changed filing visibility. The isolated commercial lifecycle passed three reported tests through 095 including contractor evidence, stale assignment and period handling.
+- `node --env-file=.env --import tsx apps/api/src/migrate.ts` applied migrations through 095 locally. The integrated harness also applied the sequence twice on a fresh database. Latest cold restore evidence still covers 091.
+- Edge exposed a sign-out defect after first-time account registration. The next screen still offered account creation. Both clients now exit registration mode after a successful sign-in. See `tests/mfa-browser.mjs` and `tests/android_mfa.py` for separate platform acceptance.
+
+### Migration 095 integrated acceptance
+
+The integrated PostgreSQL/API, outbox, scheduling and transcript run passed 109/109 in 209.36 seconds with zero skips. Command: `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts`. The Android API 36 emulator passed `python tests/android_mfa.py`, including challenge after password entry, pending-session disposal on force-stop, access to assigned work, and sign-out. The physical S25 is still an open acceptance gate.
+
+Edge verified a 50.00 INR direct expense, independent 20.00 INR bank clearance and persisted 30.00 INR unpaid balance with a dated cash source. The recording used `tests/direct-expense-browser.mjs` with screenshots of the real flow on the local Firebase endpoint. `node tests/contractor-attribution-browser.mjs` passed initial attribution, reload, reassignment, score ownership and recovery after an incompatible scorecard response. Simultaneous browser checks initially hit authentication rate limits. Local verification uses sequential account setup. [Settlement walkthrough](design/construction-os-settlement-walkthrough.mp4).

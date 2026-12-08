@@ -24,7 +24,14 @@ import type { IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import {
+  audit,
+  identity,
+  passwordSession,
+  sessionNeedsMfa,
+  projectAccess,
+  transaction,
+} from "./access.ts";
 import { pool } from "./config.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
@@ -153,20 +160,112 @@ export function generateTotpCode(
   return String(bin % 1_000_000).padStart(6, "0");
 }
 
-function verifyTotp(base32Secret: string, code: string): boolean {
-  if (!/^\d{6}$/.test(code)) return false;
-  const now = Date.now();
-  return [-1, 0, 1].some(
-    (offset) => generateTotpCode(base32Secret, now, offset) === code,
-  );
-}
-
 function sha256Hex(v: string): string {
   return createHash("sha256").update(v).digest("hex");
 }
 
+// Serialize challenges by account so concurrent requests cannot reuse a TOTP or backup code.
+async function verifySessionFactor(
+  userId: string,
+  sessionId: string,
+  code: string,
+  action: "enable" | "challenge" | "disable",
+) {
+  const verified = await transaction(async (db) => {
+    const {
+      rows: [device],
+    } = await db.query(
+      `SELECT *, failure_window_start > clock_timestamp() - interval '5 minutes' AS recent_failures
+       FROM identity_mfa_devices WHERE user_id=$1 FOR UPDATE`,
+      [userId],
+    );
+    if (!device || device.enabled !== (action !== "enable"))
+      throw new BadRequestException(
+        "This operation is unavailable for the current authenticator enrollment.",
+      );
+    if (device.recent_failures && device.failure_count >= 5) return null;
+    const remaining = device.backup_code_digests as string[];
+    const backupIndex = remaining.indexOf(sha256Hex(code.toUpperCase()));
+    let acceptedStep: number | null = null;
+    if (/^\d{6}$/.test(code)) {
+      const now = Date.now();
+      const secret = decryptSecret(device.secret_ciphertext);
+      for (const offset of [0, -1, 1]) {
+        const step = Math.floor(now / 30000) + offset;
+        if (
+          (device.last_totp_step === null ||
+            step > Number(device.last_totp_step)) &&
+          generateTotpCode(secret, now, offset) === code
+        ) {
+          acceptedStep = step;
+          break;
+        }
+      }
+    }
+    if (acceptedStep === null && backupIndex < 0) {
+      await db.query(
+        `UPDATE identity_mfa_devices SET
+        failure_count=CASE WHEN $2 THEN failure_count+1 ELSE 1 END,
+        failure_window_start=CASE WHEN $2 THEN failure_window_start ELSE clock_timestamp() END
+        WHERE id=$1`,
+        [device.id, Boolean(device.recent_failures)],
+      );
+      return null;
+    }
+    const backups = remaining.filter((_, i) => i !== backupIndex);
+    await db.query(
+      `UPDATE identity_mfa_devices SET
+      enabled=$2<>'disable', verified_at=CASE WHEN $2='enable' THEN clock_timestamp() ELSE verified_at END,
+      disabled_at=CASE WHEN $2='disable' THEN clock_timestamp() ELSE NULL END,
+      backup_code_digests=$3, last_totp_step=COALESCE($4,last_totp_step),
+      failure_count=0, failure_window_start=NULL,updated_at=clock_timestamp() WHERE id=$1`,
+      [device.id, action, backups, acceptedStep],
+    );
+    if (action === "disable") {
+      await db.query(
+        "DELETE FROM identity_mfa_session_proofs WHERE device_id=$1",
+        [device.id],
+      );
+      // A different password-only session must not become authorized as a side effect of disabling MFA.
+      await db.query('DELETE FROM "session" WHERE "userId"=$1 AND id<>$2', [
+        userId,
+        sessionId,
+      ]);
+    } else {
+      await db.query(
+        `INSERT INTO identity_mfa_session_proofs(session_id,device_id)
+        VALUES($1,$2) ON CONFLICT(session_id) DO UPDATE SET device_id=excluded.device_id,verified_at=clock_timestamp()`,
+        [sessionId, device.id],
+      );
+    }
+    return {
+      enabled: action !== "disable",
+      verified: true,
+      usedBackupCode: backupIndex >= 0,
+      backupCodesRemaining: backups.length,
+    };
+  });
+  if (!verified)
+    throw new ForbiddenException(
+      "Verification failed. Use a fresh code or try again later.",
+    );
+  return verified;
+}
+
 @Controller("v1/security")
 export class SecurityOpsController {
+  @Get("session")
+  @Header("Cache-Control", "private, no-store")
+  async session(@Req() req: IncomingMessage) {
+    const session = await passwordSession(req);
+    return {
+      challengeRequired: await sessionNeedsMfa(
+        session.user.id,
+        session.session.id,
+      ),
+    };
+  }
+
   @Get("mfa")
   @Header("Cache-Control", "private, no-store")
   async status(@Req() req: IncomingMessage) {
@@ -201,7 +300,7 @@ export class SecurityOpsController {
     const ciphertext = encryptSecret(base32);
 
     return transaction(async (db) => {
-      await db.query(
+      const enrolled = await db.query(
         `INSERT INTO identity_mfa_devices(user_id,secret_ciphertext,backup_code_digests,enabled,verified_at,disabled_at,updated_at)
          VALUES($1,$2,$3,false,NULL,NULL,clock_timestamp())
          ON CONFLICT(user_id) DO UPDATE
@@ -210,9 +309,14 @@ export class SecurityOpsController {
              enabled=false,
              verified_at=NULL,
              disabled_at=NULL,
-             updated_at=clock_timestamp()`,
+             updated_at=clock_timestamp(),failure_count=0,failure_window_start=NULL,last_totp_step=NULL
+         WHERE NOT identity_mfa_devices.enabled RETURNING id`,
         [user.id, ciphertext, backupDigests],
       );
+      if (!enrolled.rowCount)
+        throw new BadRequestException(
+          "Disable the current authenticator before replacing it.",
+        );
       const otpauthUri = `otpauth://totp/ConstructionOS:${encodeURIComponent(user.email)}?secret=${base32}&issuer=ConstructionOS`;
       return {
         secret: base32,
@@ -225,106 +329,33 @@ export class SecurityOpsController {
 
   @Post("mfa/verify")
   async verifyAndEnableMfa(@Req() req: IncomingMessage, @Body() raw: unknown) {
-    const user = await identity(req);
-    const { code } = mfaCodeSchema.parse(raw);
-    return transaction(async (db) => {
-      const dev = (
-        await db.query(
-          "SELECT * FROM identity_mfa_devices WHERE user_id=$1 FOR UPDATE",
-          [user.id],
-        )
-      ).rows[0];
-      if (!dev) throw new BadRequestException("Enroll MFA before verifying.");
-      const secret = decryptSecret(dev.secret_ciphertext);
-      const digest = sha256Hex(code.toUpperCase());
-      const backupIdx = (dev.backup_code_digests as string[]).indexOf(digest);
-      const totpOk = verifyTotp(secret, code);
-      if (!totpOk && backupIdx < 0) {
-        throw new ForbiddenException("Invalid MFA code or backup code.");
-      }
-      const nextBackups =
-        backupIdx >= 0
-          ? (dev.backup_code_digests as string[]).filter(
-              (_, i) => i !== backupIdx,
-            )
-          : (dev.backup_code_digests as string[]);
-      await db.query(
-        `UPDATE identity_mfa_devices
-         SET enabled=true, verified_at=coalesce(verified_at,clock_timestamp()), backup_code_digests=$2, updated_at=clock_timestamp()
-         WHERE user_id=$1`,
-        [user.id, nextBackups],
-      );
-      return {
-        enabled: true,
-        backupCodesRemaining: nextBackups.length,
-      };
-    });
+    const session = await passwordSession(req);
+    return verifySessionFactor(
+      session.user.id,
+      session.session.id,
+      mfaCodeSchema.parse(raw).code,
+      "enable",
+    );
   }
-
   @Post("mfa/challenge")
   async challengeMfa(@Req() req: IncomingMessage, @Body() raw: unknown) {
-    const user = await identity(req);
-    const { code } = mfaCodeSchema.parse(raw);
-    return transaction(async (db) => {
-      const dev = (
-        await db.query(
-          "SELECT * FROM identity_mfa_devices WHERE user_id=$1 AND enabled=true FOR UPDATE",
-          [user.id],
-        )
-      ).rows[0];
-      if (!dev)
-        throw new BadRequestException("MFA is not enabled for this account.");
-      const secret = decryptSecret(dev.secret_ciphertext);
-      const digest = sha256Hex(code.toUpperCase());
-      const backupIdx = (dev.backup_code_digests as string[]).indexOf(digest);
-      const totpOk = verifyTotp(secret, code);
-      if (!totpOk && backupIdx < 0) {
-        throw new ForbiddenException("Invalid MFA challenge code.");
-      }
-      const nextBackups =
-        backupIdx >= 0
-          ? (dev.backup_code_digests as string[]).filter(
-              (_, i) => i !== backupIdx,
-            )
-          : (dev.backup_code_digests as string[]);
-      if (backupIdx >= 0) {
-        await db.query(
-          "UPDATE identity_mfa_devices SET backup_code_digests=$2, updated_at=clock_timestamp() WHERE user_id=$1",
-          [user.id, nextBackups],
-        );
-      }
-      return {
-        verified: true,
-        usedBackupCode: backupIdx >= 0,
-        backupCodesRemaining: nextBackups.length,
-      };
-    });
+    const session = await passwordSession(req);
+    return verifySessionFactor(
+      session.user.id,
+      session.session.id,
+      mfaCodeSchema.parse(raw).code,
+      "challenge",
+    );
   }
-
   @Post("mfa/disable")
   async disableMfa(@Req() req: IncomingMessage, @Body() raw: unknown) {
-    const user = await identity(req);
-    const { code } = mfaCodeSchema.parse(raw);
-    return transaction(async (db) => {
-      const dev = (
-        await db.query(
-          "SELECT * FROM identity_mfa_devices WHERE user_id=$1 AND enabled=true FOR UPDATE",
-          [user.id],
-        )
-      ).rows[0];
-      if (!dev) throw new BadRequestException("MFA is not enabled.");
-      const secret = decryptSecret(dev.secret_ciphertext);
-      const digest = sha256Hex(code.toUpperCase());
-      const backupIdx = (dev.backup_code_digests as string[]).indexOf(digest);
-      if (!verifyTotp(secret, code) && backupIdx < 0) {
-        throw new ForbiddenException("Invalid MFA verification code.");
-      }
-      await db.query(
-        "UPDATE identity_mfa_devices SET enabled=false, disabled_at=clock_timestamp(), updated_at=clock_timestamp() WHERE user_id=$1",
-        [user.id],
-      );
-      return { enabled: false };
-    });
+    const session = await passwordSession(req);
+    return verifySessionFactor(
+      session.user.id,
+      session.session.id,
+      mfaCodeSchema.parse(raw).code,
+      "disable",
+    );
   }
 
   @Post("recovery/request")

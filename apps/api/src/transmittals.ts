@@ -1,3 +1,4 @@
+import { requireExternalExports } from "./export-policy.ts";
 import {
   Body,
   ConflictException,
@@ -235,8 +236,9 @@ export class TransmittalsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const { role } = await projectAccess(db, p, user.id),
+      const { role, company_id } = await projectAccess(db, p, user.id),
         manager = role === "manager";
+      await requireExternalExports(db, company_id);
       const record = (
         await db.query(
           `SELECT t.id,t.reference,t.subject,t.instruction,t.issued_at,t.actor AS issuer_id,

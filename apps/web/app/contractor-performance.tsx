@@ -9,22 +9,30 @@ type ContractorMetric = {
   name: string;
   trade: string;
   active: boolean;
+  currencyTotals: {
+    currency: string;
+    effectiveOrderValue: string;
+    netVariationDelta: string;
+    certifiedNetPayable: string;
+    clearedPaid: string;
+  }[];
+  quantitiesByUnit: { unit: string; planned: string; approved: string }[];
   issuedOrdersCount: number;
-  originalOrderValue: string;
-  effectiveOrderValue: string;
+  originalOrderValue: string | null;
+  effectiveOrderValue: string | null;
   approvedVariationsCount: number;
-  netVariationDelta: string;
+  netVariationDelta: string | null;
   acceptedBillsCount: number;
   returnedBillsCount: number;
   reversedBillsCount: number;
-  effectiveBilledGross: string;
+  effectiveBilledGross: string | null;
   certifiedIpcsCount: number;
-  certifiedNetPayable: string;
-  clearedPaid: string;
+  certifiedNetPayable: string | null;
+  clearedPaid: string | null;
   tasksTotal: number;
   tasksOverdue: number;
-  plannedQty: string;
-  approvedQty: string;
+  plannedQty: string | null;
+  approvedQty: string | null;
   inspectionsTotal: number;
   inspectionsRecorded: number;
   inspectionsReturned: number;
@@ -33,22 +41,23 @@ type ContractorMetric = {
   ncrOpen: number;
   safetyObservationsCount: number;
   safetyIncidentsCount: number;
-  scheduleScore: string;
-  qualityScore: string;
-  commercialScore: string;
-  compositeScore: string;
+  scheduleScore: string | null;
+  qualityScore: string | null;
+  commercialScore: string | null;
+  compositeScore: string | null;
 };
 type PerformanceReview = {
   id: string;
   contractorId: string;
   contractorName: string;
   contractorRevision: number;
+  metricsSnapshot: { method?: string };
   periodFrom: string;
   periodTo: string;
-  scheduleScore: string;
-  qualityScore: string;
-  commercialScore: string;
-  compositeScore: string;
+  scheduleScore: string | null;
+  qualityScore: string | null;
+  commercialScore: string | null;
+  compositeScore: string | null;
   summary: string;
   document: string;
   documentRevision: number;
@@ -61,13 +70,47 @@ type PerformanceReview = {
   reviewReason: string | null;
   reviewer: string | null;
 };
+type SharedSource = {
+  kind: string;
+  id: string;
+  label: string;
+  day: string;
+  orderId: string | null;
+  revision: number;
+  orders: { id: string; reference: string; contractor: string }[];
+};
 type Register = {
+  sharedSources: SharedSource[];
   viewer: string;
   formula: string;
   documents: { id: string; name: string; revision: number }[];
   contractors: ContractorMetric[];
   reviews: PerformanceReview[];
 };
+
+function checkedRegister(value: Register): Register {
+  if (
+    !value ||
+    !Array.isArray(value.contractors) ||
+    !Array.isArray(value.documents) ||
+    !Array.isArray(value.reviews) ||
+    !Array.isArray(value.sharedSources) ||
+    !value.contractors.every(
+      (contractor) =>
+        contractor &&
+        Array.isArray(contractor.currencyTotals) &&
+        Array.isArray(contractor.quantitiesByUnit),
+    ) ||
+    !value.sharedSources.every(
+      (source) => source && Array.isArray(source.orders),
+    )
+  ) {
+    throw new Error(
+      "The server returned an incompatible scorecard. Refresh after the server update.",
+    );
+  }
+  return value;
+}
 
 const statusLabels: Record<PerformanceReview["status"], string> = {
   submitted: "Submitted",
@@ -92,9 +135,11 @@ export default function ContractorPerformance({
 
   useEffect(() => {
     let live = true;
+    setData(null);
+    setError("");
     request<Register>(url)
       .then((v) => {
-        if (live) setData(v);
+        if (live) setData(checkedRegister(v));
       })
       .catch((e: Error) => {
         if (live) setError(e.message);
@@ -112,17 +157,38 @@ export default function ContractorPerformance({
       const msg = action
         ? await action()
         : "Contractor performance metrics refreshed.";
-      setData(await request<Register>(url));
+      setData(checkedRegister(await request<Register>(url)));
       pending.current = null;
       setNotice(msg);
     } catch (e) {
-      if ([401, 403, 404].includes((e as { status?: number }).status ?? 0)) {
-        setData(null);
-      }
+      setData(null);
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
+  }
+
+  function assignSource(
+    source: SharedSource,
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      kind: source.kind,
+      source: source.id,
+      expectedRevision: source.revision,
+      order: form.get("order"),
+      reason: form.get("reason"),
+    };
+    const key = JSON.stringify(payload);
+    if (pending.current?.key !== key)
+      pending.current = { key, operation: crypto.randomUUID() };
+    const operation = pending.current.operation;
+    void run(async () => {
+      await request(url + "/assignments", { ...payload, operation });
+      return "Work order attribution saved.";
+    });
   }
 
   function submitReview(e: FormEvent<HTMLFormElement>) {
@@ -219,20 +285,40 @@ export default function ContractorPerformance({
                         {c.name} ({c.code})
                       </th>
                       <td>
-                        {c.issuedOrdersCount} ({c.effectiveOrderValue})
+                        {c.issuedOrdersCount}
+                        {c.currencyTotals.map((row) => (
+                          <div key={row.currency}>
+                            {row.currency} {row.effectiveOrderValue}
+                          </div>
+                        ))}
                       </td>
                       <td>
-                        {c.approvedVariationsCount} ({c.netVariationDelta})
+                        {c.approvedVariationsCount}
+                        {c.currencyTotals.map((row) => (
+                          <div key={row.currency}>
+                            {row.currency} {row.netVariationDelta}
+                          </div>
+                        ))}
                       </td>
                       <td>
                         {c.acceptedBillsCount} / {c.returnedBillsCount} /{" "}
                         {c.reversedBillsCount}
                       </td>
                       <td>
-                        {c.certifiedNetPayable} / {c.clearedPaid}
+                        {c.currencyTotals.map((row) => (
+                          <div key={row.currency}>
+                            {row.currency} {row.certifiedNetPayable} /{" "}
+                            {row.clearedPaid}
+                          </div>
+                        ))}
                       </td>
                       <td>
                         {c.tasksTotal} ({c.tasksOverdue})
+                        {c.quantitiesByUnit.map((row) => (
+                          <div key={row.unit}>
+                            {row.approved} / {row.planned} {row.unit}
+                          </div>
+                        ))}
                       </td>
                       <td>
                         {c.inspectionsRecorded} / {c.inspectionsReturned}
@@ -240,11 +326,13 @@ export default function ContractorPerformance({
                       <td>
                         {c.ncrOpen} / {c.safetyIncidentsCount}
                       </td>
-                      <td>{c.scheduleScore}</td>
-                      <td>{c.qualityScore}</td>
-                      <td>{c.commercialScore}</td>
+                      <td>{c.scheduleScore ?? "Insufficient evidence"}</td>
+                      <td>{c.qualityScore ?? "Insufficient evidence"}</td>
+                      <td>{c.commercialScore ?? "Insufficient evidence"}</td>
                       <td>
-                        <strong>{c.compositeScore}</strong>
+                        <strong>
+                          {c.compositeScore ?? "Insufficient evidence"}
+                        </strong>
                       </td>
                     </tr>
                   ))}
@@ -255,6 +343,45 @@ export default function ContractorPerformance({
             <p>Register a contractor to track source-linked performance.</p>
           )}
 
+          {data.sharedSources.length > 0 && (
+            <details>
+              <summary>Assign field evidence on shared work packages</summary>
+              {data.sharedSources.map((source) => (
+                <form
+                  key={source.kind + source.id + source.revision}
+                  onSubmit={(event) => assignSource(source, event)}
+                >
+                  <fieldset disabled={busy}>
+                    <legend>
+                      {source.kind} · {source.label} · {source.day}
+                    </legend>
+                    <label>
+                      Responsible work order
+                      <select
+                        name="order"
+                        defaultValue={source.orderId ?? ""}
+                        required
+                      >
+                        <option value="" disabled>
+                          Select work order
+                        </option>
+                        {source.orders.map((order) => (
+                          <option key={order.id} value={order.id}>
+                            {order.contractor} · {order.reference}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Attribution reason
+                      <input name="reason" required maxLength={1600} />
+                    </label>
+                    <button>Save attribution</button>
+                  </fieldset>
+                </form>
+              ))}
+            </details>
+          )}
           {data.contractors.length > 0 && data.documents.length > 0 && (
             <form onSubmit={submitReview}>
               <fieldset disabled={busy}>
@@ -272,7 +399,8 @@ export default function ContractorPerformance({
                     </option>
                     {data.contractors.map((c) => (
                       <option key={c.contractorId} value={c.contractorId}>
-                        {c.name} · Score {c.compositeScore}
+                        {c.name} · Score{" "}
+                        {c.compositeScore ?? "Insufficient evidence"}
                       </option>
                     ))}
                   </select>
@@ -342,9 +470,14 @@ export default function ContractorPerformance({
                 {statusLabels[rev.status]}
               </h4>
               <p>
-                Composite <strong>{rev.compositeScore}</strong> (Schedule{" "}
-                {rev.scheduleScore} · Quality {rev.qualityScore} · Commercial{" "}
-                {rev.commercialScore})
+                {rev.metricsSnapshot.method === "dated-v2"
+                  ? "Selected period"
+                  : "Historical all-time snapshot"}{" "}
+                · Composite{" "}
+                <strong>{rev.compositeScore ?? "Insufficient evidence"}</strong>{" "}
+                (Schedule {rev.scheduleScore ?? "Insufficient evidence"} ·
+                Quality {rev.qualityScore ?? "Insufficient evidence"} ·
+                Commercial {rev.commercialScore ?? "Insufficient evidence"})
               </p>
               <p>
                 Prepared by {rev.preparer} · Summary: {rev.summary}

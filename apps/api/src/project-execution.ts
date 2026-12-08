@@ -1,3 +1,4 @@
+import { fieldReadableDocument } from "./document-visibility.ts";
 import {
   BadRequestException,
   Body,
@@ -168,6 +169,8 @@ async function assertEntityInProject(
   projectId: string,
   entityType: z.infer<typeof commentSchema>["entityType"],
   entityId: string,
+  manager: boolean,
+  userId: string,
 ) {
   const tableMap: Record<typeof entityType, string> = {
     task: "tasks",
@@ -177,9 +180,18 @@ async function assertEntityInProject(
     wbs: "wbs_nodes",
     report: "reports",
   };
+  const condition =
+    entityType === "document"
+      ? ` AND ($3 OR ${fieldReadableDocument})`
+      : entityType === "site_instruction"
+        ? " AND ($3 OR d.recipient_id=$4)"
+        : "";
+  const args: (string | boolean)[] = [projectId, entityId];
+  if (condition) args.push(manager);
+  if (entityType === "site_instruction") args.push(userId);
   const found = await db.query(
-    `SELECT 1 FROM ${tableMap[entityType]} WHERE project_id=$1 AND id=$2`,
-    [projectId, entityId],
+    `SELECT 1 FROM ${tableMap[entityType]} d WHERE d.project_id=$1 AND d.id=$2${condition}`,
+    args,
   );
   if (!found.rowCount) {
     throw new NotFoundException(
@@ -316,7 +328,10 @@ export class ProjectExecutionController {
 
       const siteInstructions = (
         await db.query(
-          `SELECT s.*, l.name AS location_name, pk.name AS package_name,
+          `SELECT s.id,s.project_id,s.number,s.code,s.title,s.body,s.issued_on,s.location_id,s.package_id,
+                  s.wbs_node_id,s.recipient_id,s.status,s.actor,s.created_at,d.id AS document_id,
+                  CASE WHEN d.id IS NOT NULL THEN s.document_revision END AS document_revision,
+                  l.name AS location_name, pk.name AS package_name,
                   iu.name AS issuer_name, ru.name AS recipient_name, w.code AS wbs_code, d.name AS document_name
            FROM site_instructions s
            JOIN locations l ON (l.project_id,l.id)=(s.project_id,s.location_id)
@@ -324,7 +339,7 @@ export class ProjectExecutionController {
            JOIN "user" iu ON iu.id=s.actor
            JOIN "user" ru ON ru.id=s.recipient_id
            LEFT JOIN wbs_nodes w ON (w.project_id,w.id)=(s.project_id,s.wbs_node_id)
-           LEFT JOIN documents d ON (d.project_id,d.id)=(s.project_id,s.document_id)
+           LEFT JOIN documents d ON (d.project_id,d.id)=(s.project_id,s.document_id) AND ($2 OR ${fieldReadableDocument})
            WHERE s.project_id=$1 AND ($2 OR s.recipient_id=$3)
            ORDER BY s.number DESC`,
           [p, isManager, user.id],
@@ -335,8 +350,9 @@ export class ProjectExecutionController {
         await db.query(
           `SELECT e.*, u.name AS actor_name
            FROM site_instruction_events e JOIN "user" u ON u.id=e.actor
-           WHERE e.project_id=$1 ORDER BY e.created_at DESC, e.id LIMIT 200`,
-          [p],
+           JOIN site_instructions si ON (si.project_id,si.id)=(e.project_id,e.instruction_id)
+           WHERE e.project_id=$1 AND ($2 OR si.recipient_id=$3) ORDER BY e.created_at DESC, e.id LIMIT 200`,
+          [p, isManager, user.id],
         )
       ).rows;
 
@@ -356,8 +372,11 @@ export class ProjectExecutionController {
         await db.query(
           `SELECT c.*, u.name AS actor_name
            FROM entity_comments c JOIN "user" u ON u.id=c.actor
-           WHERE c.project_id=$1 ORDER BY c.created_at ASC, c.id LIMIT 300`,
-          [p],
+           WHERE c.project_id=$1 AND ($2 OR (
+             (c.entity_type<>'document' OR EXISTS(SELECT 1 FROM documents d WHERE (d.project_id,d.id)=(c.project_id,c.entity_id) AND ${fieldReadableDocument}))
+             AND (c.entity_type<>'site_instruction' OR EXISTS(SELECT 1 FROM site_instructions si WHERE (si.project_id,si.id)=(c.project_id,c.entity_id) AND si.recipient_id=$3))
+           )) ORDER BY c.created_at ASC, c.id LIMIT 300`,
+          [p, isManager, user.id],
         )
       ).rows;
 
@@ -386,9 +405,9 @@ export class ProjectExecutionController {
         await db.query(
           `SELECT d.id, d.name, MAX(r.revision) AS revision
            FROM documents d JOIN document_revisions r ON r.document_id=d.id
-           WHERE d.project_id=$1 AND d.audience='project'
+           WHERE d.project_id=$1 AND d.audience='project' AND ($2 OR ${fieldReadableDocument})
            GROUP BY d.id, d.name ORDER BY d.name`,
-          [p],
+          [p, isManager],
         )
       ).rows;
       const costCodes = (
@@ -717,10 +736,11 @@ export class ProjectExecutionController {
 
       const docRows = (
         await db.query(
-          `SELECT id, name FROM documents WHERE project_id=$1 AND audience='project'`,
-          [p],
+          `SELECT d.id, d.name FROM documents d WHERE d.project_id=$1 AND d.audience='project' AND ($2 OR ${fieldReadableDocument})`,
+          [p, isManager],
         )
       ).rows;
+      const visibleDocumentIds = new Set(docRows.map((d) => d.id));
       for (const d of docRows) {
         nodes.push({
           id: `document:${d.id}`,
@@ -756,7 +776,7 @@ export class ProjectExecutionController {
           to: `package:${si.package_id}`,
           relation: "DIRECTS_PACKAGE",
         });
-        if (si.document_id)
+        if (visibleDocumentIds.has(si.document_id))
           edges.push({
             from: `site_instruction:${si.id}`,
             to: `document:${si.document_id}`,
@@ -1221,11 +1241,12 @@ export class ProjectExecutionController {
     id.parse(eid);
     const user = await identity(req);
     const key = await transaction(async (db) => {
-      await projectAccess(db, p, user.id, false);
+      const ac = await projectAccess(db, p, user.id, false);
       const row = (
         await db.query(
-          `SELECT photo_key FROM site_instruction_events WHERE project_id=$1 AND instruction_id=$2 AND id=$3`,
-          [p, sid, eid],
+          `SELECT e.photo_key FROM site_instruction_events e JOIN site_instructions si ON (si.project_id,si.id)=(e.project_id,e.instruction_id)
+           WHERE e.project_id=$1 AND e.instruction_id=$2 AND e.id=$3 AND ($4 OR si.recipient_id=$5)`,
+          [p, sid, eid, ac.role === "manager", user.id],
         )
       ).rows[0];
       if (!row?.photo_key) throw new NotFoundException("Photo unavailable.");
@@ -1262,12 +1283,14 @@ export class ProjectExecutionController {
       if (op.existing) return op.existing;
       if (v.documentId && v.documentRevision) {
         const docOk = await db.query(
-          `SELECT 1 FROM document_revisions WHERE project_id=$1 AND document_id=$2 AND revision=$3`,
-          [p, v.documentId, v.documentRevision],
+          `SELECT 1 FROM document_revisions r JOIN documents d ON (d.project_id,d.id)=(r.project_id,r.document_id)
+           JOIN members m ON m.project_id=r.project_id AND m.user_id=$4 AND m.revoked_at IS NULL
+           WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND (m.role='manager' OR ${fieldReadableDocument})`,
+          [p, v.documentId, v.documentRevision, v.recipientId],
         );
         if (!docOk.rowCount) {
           throw new BadRequestException(
-            "Document revision not found in this project.",
+            "Select a document revision available to the instruction recipient.",
           );
         }
       }
@@ -1471,6 +1494,14 @@ export class ProjectExecutionController {
     return transaction(async (db) => {
       await lockMembership(db, p);
       const ac = await projectAccess(db, p, user.id, false);
+      await assertEntityInProject(
+        db,
+        p,
+        v.entityType,
+        v.entityId,
+        ac.role === "manager",
+        user.id,
+      );
       const op = await qualityOperation(
         db,
         "entity_comments",
@@ -1480,7 +1511,7 @@ export class ProjectExecutionController {
         v,
       );
       if (op.existing) return op.existing;
-      await assertEntityInProject(db, p, v.entityType, v.entityId);
+
       const validMentions = v.mentionedUserIds.length
         ? (
             await db.query(

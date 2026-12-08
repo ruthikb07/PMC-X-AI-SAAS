@@ -1,3 +1,4 @@
+import { fieldReadableDocument } from "./document-visibility.ts";
 import {
   BadRequestException,
   Body,
@@ -638,7 +639,7 @@ export class DocumentsController {
       const ac = await projectAccess(db, p, u.id);
       const row = (
         await db.query(
-          "SELECT r.object_key,r.media_type,r.page_count FROM document_revisions r JOIN documents d ON d.id=r.document_id LEFT JOIN current_document_filings cf ON cf.document_id=d.id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND (d.audience='project' OR $4) AND (NOT COALESCE(cf.managers_only,false) OR $4)",
+          `SELECT r.object_key,r.media_type,r.page_count FROM document_revisions r JOIN documents d ON d.id=r.document_id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND ($4 OR ${fieldReadableDocument})`,
           [p, d, revision, ac.role === "manager"],
         )
       ).rows[0];

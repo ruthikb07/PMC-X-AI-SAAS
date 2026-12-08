@@ -29,6 +29,7 @@ type Totals = Omit<Period, "month"> & {
   retentionPayable: string;
   retentionScheduled: string;
   retentionOutstanding: string;
+  directOutstanding: string;
   totalOutstandingPayables: string;
 };
 
@@ -49,7 +50,8 @@ const sourceLabels = {
   scheduled_retention_payout: "Scheduled retention payout",
   cleared_retention_payout: "Cleared retention payout",
   undated_retention_payout: "Retention release without due date",
-  direct_expenditure: "Direct posted expenditure",
+  direct_expenditure: "Cleared direct expense payment",
+  undated_direct_payable: "Outstanding direct expense",
   expected_collection: "Outstanding customer invoice",
   customer_receipt: "Cleared customer receipt",
   undated_payable: "Payable without a due date",
@@ -81,7 +83,8 @@ function ProjectTotals({ row }: { row: Totals }) {
     ["Cleared supplier payments", row.supplierCleared],
     ["Approved retention payable", row.retentionPayable],
     ["Cleared retention payouts", row.retentionCleared],
-    ["Direct expenditures", row.directExpenditure],
+    ["Cleared direct expense payments", row.directExpenditure],
+    ["Outstanding direct expenses", row.directOutstanding],
     ["Total cleared outflows", row.totalClearedOutflows],
     ["Cleared customer receipts", row.received],
     ["Net cleared cash", row.netCleared],
@@ -247,9 +250,10 @@ export default function CashFlow({
               Commitments use order issue, variation approval and planned
               delivery dates. Scheduled payments use recorded due dates. Cleared
               outflows include cleared contractor disbursements, cleared
-              supplier payments, cleared retention payouts and direct
-              expenditures. Outstanding customer invoices use their due dates.
-              Net cleared cash is customer receipts less total cleared outflows.
+              supplier payments, cleared retention payouts and cleared direct
+              expense payments. Outstanding customer invoices use their due
+              dates. Net cleared cash is customer receipts less total cleared
+              outflows.
             </p>
             {report.periods.length ? (
               <div

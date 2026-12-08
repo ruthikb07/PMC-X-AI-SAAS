@@ -1,7 +1,7 @@
+import { requireExternalExports } from "./export-policy.ts";
 import { commitmentSql } from "./budget-commitments.ts";
 import {
   Controller,
-  ForbiddenException,
   Get,
   Header,
   NotFoundException,
@@ -32,17 +32,7 @@ export class ExportsController {
       // Explicit READ WRITE under REPEATABLE READ so audit() succeeds cleanly.
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       const ac = await projectAccess(db, p, user.id, true);
-      const exportGate = (
-        await db.query(
-          "SELECT allow_external_exports FROM current_organization_settings WHERE company_id=$1",
-          [ac.company_id],
-        )
-      ).rows[0];
-      if (exportGate && exportGate.allow_external_exports === false) {
-        throw new ForbiddenException(
-          "External exports are disabled by organization retention policy.",
-        );
-      }
+      await requireExternalExports(db, ac.company_id);
       const {
         rows: [cert],
       } = await db.query(
@@ -157,17 +147,7 @@ export class ExportsController {
     const buffer = await transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       const ac = await projectAccess(db, p, user.id, true);
-      const exportGate = (
-        await db.query(
-          "SELECT allow_external_exports FROM current_organization_settings WHERE company_id=$1",
-          [ac.company_id],
-        )
-      ).rows[0];
-      if (exportGate && exportGate.allow_external_exports === false) {
-        throw new ForbiddenException(
-          "External exports are disabled by organization retention policy.",
-        );
-      }
+      await requireExternalExports(db, ac.company_id);
       const {
         rows: [proj],
       } = await db.query("SELECT name FROM projects WHERE id=$1", [p]);

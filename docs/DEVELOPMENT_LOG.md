@@ -418,3 +418,11 @@ Migration 079 adds project customers, submitted invoices, corrections and immuta
 ### Customer receipts and Antigravity handoff · 2026-12-08
 
 Migration 080 and the API and web flows now record allocations and independently reviewed clearance. The local database and Edge evidence is recorded in TEST_EVIDENCE.md. A cold restore through 080 is pending. The owner will use twelve sequential prompts for the remaining Phase 4 work through Phase 15, then return the changes for independent Codex verification.
+
+## Cross-phase repair of commercial figures, access control and assistant history
+
+Reopened release criteria after checking the code against the earlier audit. Restored an executable next action in the controller. Added independent bank clearance, contractor attribution, access checks on package and graph records, governed exports and session-bound MFA. Assistant answers now persist their original display data, omit irrelevant matches and recheck source access for replay and history. Historical answers without a saved response require a fresh query. The PDR and owner decisions are unchanged. See [test evidence](TEST_EVIDENCE.md) for verification scope.
+
+### Commercial workflow and native sign-in acceptance
+
+Verified an independently cleared partial settlement and dated cash flow in Edge. Reproduced the contractor scorecard failure with an older API response. The web client now hides incompatible figures, explains the problem and recovers on refresh. Verified correction of shared package attribution across two work orders and persistence after reload. Android API 36 MFA passed after the native test waited for project restoration. Preserved a video walkthrough from local QA data.

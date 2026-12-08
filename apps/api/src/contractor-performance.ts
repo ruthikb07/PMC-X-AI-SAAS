@@ -35,6 +35,15 @@ const reviewSubmission = z
     "Period end date must follow or equal period start date.",
   );
 
+const sourceAssignment = z.strictObject({
+  operation: z.uuid(),
+  kind: z.enum(["task", "inspection", "defect", "incident", "observation"]),
+  source: z.uuid(),
+  expectedRevision: version,
+  order: z.uuid(),
+  reason: commentText,
+});
+
 const reviewEvent = z.strictObject({
   operation: z.uuid(),
   expectedVersion: version,
@@ -103,10 +112,25 @@ export class ContractorPerformanceController {
             schedule_score::text AS "scheduleScore",
             quality_score::text AS "qualityScore",
             commercial_score::text AS "commercialScore",
-            composite_score::text AS "compositeScore"
+            composite_score::text AS "compositeScore",
+            currency_totals AS "currencyTotals", quantities_by_unit AS "quantitiesByUnit"
           FROM contractor_performance_metrics
           WHERE project_id=$1
           ORDER BY name, code`,
+          [p],
+        )
+      ).rows;
+
+      const sharedSources = (
+        await db.query(
+          `SELECT f.kind, f.id, f.label, f.day::text AS day, f.order_id AS "orderId",
+          coalesce(f.assignment_revision,0) AS revision, choices.orders
+        FROM contractor_attributed_sources f
+        JOIN LATERAL (SELECT jsonb_agg(jsonb_build_object('id',o.order_id,'reference',o.reference,'contractor',c.code)
+            ORDER BY c.code,o.reference,o.order_id) AS orders, count(DISTINCT c.id) AS contractors
+          FROM contractor_order_currencies o JOIN contractors c ON c.id=o.contractor_id AND c.project_id=o.project_id
+          WHERE o.project_id=f.project_id AND o.package_id=f.package_id) choices ON choices.contractors>1
+        WHERE f.project_id=$1 ORDER BY f.kind,f.day,f.label,f.id`,
           [p],
         )
       ).rows;
@@ -140,11 +164,64 @@ export class ContractorPerformanceController {
       return {
         viewer: user.id,
         formula:
-          "Composite = 40% Schedule on-time ratio + 35% Quality & safety inspection/NCR/incident score + 25% Commercial first-pass RA bill acceptance score (all derived from persisted project tables).",
+          "The composite weights schedule at 40%, quality and safety at 35% and commercial performance at 25%. It requires dated evidence for each score. Shared-package field records need an assigned work order.",
+        sharedSources,
         documents,
         contractors,
         reviews,
       };
+    });
+  }
+
+  @Post("assignments")
+  async assign(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() raw: unknown,
+  ) {
+    const user = await identity(req);
+    const v = sourceAssignment.parse(raw);
+    return transaction(async (db) => {
+      const access = await projectAccess(db, p, user.id, true);
+      await lockPerformance(db, p);
+      const op = await qualityOperation(
+        db,
+        "contractor_source_assignments",
+        p,
+        user.id,
+        v.operation,
+        v,
+      );
+      if (op.existing) return op.existing;
+      const {
+        rows: [saved],
+      } = await db.query(
+        `INSERT INTO contractor_source_assignments
+        (project_id,source_kind,source_id,revision,order_id,reason,actor,operation,fingerprint)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+        [
+          p,
+          v.kind,
+          v.source,
+          v.expectedRevision + 1,
+          v.order,
+          v.reason,
+          user.id,
+          v.operation,
+          op.fingerprint,
+        ],
+      );
+      await audit(
+        db,
+        access.company_id,
+        p,
+        user.id,
+        "contractor.performance.assigned",
+        v.source,
+        v.expectedRevision + 1,
+        { kind: v.kind, order: v.order, reason: v.reason },
+      );
+      return saved;
     });
   }
 
@@ -169,38 +246,20 @@ export class ContractorPerformanceController {
       );
       if (op.existing) return op.existing;
 
-      const metrics = (
-        await db.query(
-          "SELECT revision, schedule_score, quality_score, commercial_score, composite_score, to_jsonb(contractor_performance_metrics) AS snap FROM contractor_performance_metrics WHERE project_id=$1 AND contractor_id=$2",
-          [p, v.contractor],
-        )
-      ).rows[0];
-      if (!metrics || metrics.revision !== v.contractorRevision) {
-        throw new ConflictException(
-          "Select the current project contractor profile.",
-        );
-      }
-
       const {
         rows: [saved],
       } = await db.query(
         `INSERT INTO contractor_performance_reviews(
           project_id, contractor_id, contractor_revision, period_from, period_to,
-          schedule_score, quality_score, commercial_score, composite_score, metrics_snapshot,
           summary, document_id, document_revision, actor, operation, fingerprint
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
-        RETURNING id`,
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+        RETURNING id, composite_score`,
         [
           p,
           v.contractor,
           v.contractorRevision,
           v.periodFrom,
           v.periodTo,
-          metrics.schedule_score,
-          metrics.quality_score,
-          metrics.commercial_score,
-          metrics.composite_score,
-          JSON.stringify(metrics.snap),
           v.summary,
           v.document,
           v.documentRevision,
@@ -219,10 +278,10 @@ export class ContractorPerformanceController {
         1,
         {
           contractor: v.contractor,
-          compositeScore: String(metrics.composite_score),
+          compositeScore: saved.composite_score,
         },
       );
-      return saved;
+      return { id: saved.id };
     });
   }
 

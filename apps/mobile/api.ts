@@ -37,6 +37,7 @@ export async function api<T>(
   if (!res.ok)
     throw Object.assign(Error(data.message ?? "Request failed."), {
       status: res.status,
+      code: data.code,
     });
   return { data: data as T, token: res.headers.get("set-auth-token") };
 }

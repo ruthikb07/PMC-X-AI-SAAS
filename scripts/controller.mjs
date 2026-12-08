@@ -36,6 +36,10 @@ const head = execFileSync("git", ["rev-parse", "HEAD"], {
 }).trim();
 const next = state.queue.find((t) => t.status === "actionable");
 if (!next) throw Error("Record a next action or document closure.");
+if (typeof next.action !== "string" || !next.action.trim())
+  throw Error(
+    "The actionable queue item must describe an executable action: " + next.id,
+  );
 if (process.argv.includes("--render")) {
   const matrix =
     [

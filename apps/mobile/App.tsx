@@ -114,6 +114,8 @@ function FieldApp() {
     [page, setPage] = useState<Page>("Today"),
     [message, setMessage] = useState(""),
     [online, setOnline] = useState(false);
+  const [pendingMfa, setPendingMfa] = useState<Session | null>(null),
+    [factor, setFactor] = useState("");
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [name, setName] = useState(""),
@@ -135,6 +137,8 @@ function FieldApp() {
     current.current = null;
     setWorking(true);
     setSession(null);
+    setPendingMfa(null);
+    setFactor("");
     setWs(null);
     setProject(null);
     setOverview(null);
@@ -182,6 +186,7 @@ function FieldApp() {
         show(data);
       }
     } catch (e) {
+      if (await handleFactorRequest(ss, e)) return;
       if ([401, 403, 404].includes((e as { status: number }).status)) {
         await clear(ss);
         throw Error("Project access changed. Sign in again.");
@@ -199,6 +204,7 @@ function FieldApp() {
     try {
       fresh = (await api<Workspace>("/v1/workspace", ss)).data;
     } catch (e) {
+      if (await handleFactorRequest(ss, e)) return;
       if ((e as { status: number }).status === 401) {
         await clear(ss);
         throw Error("Sign in again.");
@@ -285,6 +291,7 @@ function FieldApp() {
           await store.delivered(ss.owner, row.project, row.task);
           if (valid(ss)) setMessage(workflow.label + " synchronized.");
         } catch (e) {
+          if (await handleFactorRequest(ss, e)) return;
           const status = (e as { status: number }).status;
           if (status === 401) {
             await clear(ss);
@@ -315,6 +322,7 @@ function FieldApp() {
                 );
                 continue;
               } catch (check) {
+                if (await handleFactorRequest(ss, check)) return;
                 if (
                   ![401, 403, 404].includes(
                     (check as { status: number }).status,
@@ -361,6 +369,7 @@ function FieldApp() {
         }
       }
     } catch (e) {
+      if (await handleFactorRequest(ss, e)) return;
       if ([401, 403, 404].includes((e as { status: number }).status)) {
         await clear(ss);
         throw Error("Access changed. Sign in again.");
@@ -429,6 +438,46 @@ function FieldApp() {
     await reloadQueue(ss);
     if (online) await sync(ss);
   }
+  async function handleFactorRequest(ss: Session, error: unknown) {
+    if ((error as { code?: string }).code !== "MFA_REQUIRED") return false;
+    if (valid(ss)) await requireFactor(ss);
+    return true;
+  }
+  async function requireFactor(ss: Session) {
+    current.current = null;
+    selected.current = "";
+    setSession(null);
+    setWs(null);
+    setOverview(null);
+    setProject(null);
+    setSaved([]);
+    setDraft(null);
+    setPage("Today");
+    setFactor("");
+    setPassword("");
+    setPendingMfa(ss);
+    await SecureStore.deleteItemAsync("field-session");
+  }
+  async function finishSignIn(ss: Session) {
+    await SecureStore.setItemAsync("field-session", JSON.stringify(ss));
+    setRegister(false);
+    setPendingMfa(null);
+    setFactor("");
+    setPassword("");
+    current.current = ss;
+    setSession(ss);
+    await load(ss);
+  }
+  async function verifySignIn() {
+    if (!pendingMfa) return;
+    setWorking(true);
+    try {
+      await api("/v1/security/mfa/challenge", pendingMfa, { code: factor });
+      await finishSignIn(pendingMfa);
+    } finally {
+      setWorking(false);
+    }
+  }
   async function auth() {
     setWorking(true);
     try {
@@ -444,11 +493,12 @@ function FieldApp() {
         token: result.token,
         until: Date.now() + 86400000,
       };
-      await SecureStore.setItemAsync("field-session", JSON.stringify(ss));
-      current.current = ss;
-      setSession(ss);
-      setPassword("");
-      await load(ss);
+      const { data } = await api<{ challengeRequired: boolean }>(
+        "/v1/security/session",
+        ss,
+      );
+      if (data.challengeRequired) await requireFactor(ss);
+      else await finishSignIn(ss);
     } finally {
       setWorking(false);
     }
@@ -535,14 +585,45 @@ function FieldApp() {
       >
         <Text style={s.brand}>▰ Construction OS</Text>
         <Text style={s.title}>
-          {session ? page : register ? "Create account" : "Field sign in"}
+          {session
+            ? page
+            : pendingMfa
+              ? "Verify your sign-in"
+              : register
+                ? "Create account"
+                : "Field sign in"}
         </Text>
         {!!message && (
           <Text accessibilityLiveRegion="polite" style={s.notice}>
             {message}
           </Text>
         )}
-        {!session ? (
+        {!session && pendingMfa ? (
+          <>
+            <Input
+              label="Authenticator or backup code"
+              value={factor}
+              change={setFactor}
+              secret
+            />
+            <Btn disabled={working} onPress={safely(verifySignIn)}>
+              Verify sign-in
+            </Btn>
+            <Btn
+              disabled={working}
+              onPress={safely(async () => {
+                try {
+                  await api("/api/auth/sign-out", pendingMfa, {});
+                } finally {
+                  setPendingMfa(null);
+                  setFactor("");
+                }
+              })}
+            >
+              Cancel sign-in
+            </Btn>
+          </>
+        ) : !session ? (
           <>
             {register && (
               <Input label="Full name" value={name} change={setName} />

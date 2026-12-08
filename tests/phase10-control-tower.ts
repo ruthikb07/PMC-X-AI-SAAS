@@ -183,6 +183,48 @@ export async function checkPhase10ControlTower(
       reason: "Bank settlement cleared",
     },
   );
+  const unpaid = await call(
+    projA.base + "/control-tower?projectId=" + projA.id,
+    manager.token,
+  );
+  assert.equal(
+    unpaid.currencyTotals.find((t: any) => t.currency === "INR").netCashFlow,
+    "40000.00",
+  );
+  const directPayment = await call(
+    projA.base + "/expenditures/" + expA.id + "/payments",
+    owner.token,
+    {
+      operation: randomUUID(),
+      reference: "BANK-ALPHA-01",
+      amount: "25000.00",
+      settledOn: todayUtc,
+      document: projA.docId,
+      documentRevision: 1,
+    },
+  );
+  const directEvents =
+    projA.base + "/expenditures/payments/" + directPayment.id + "/events";
+  await call(directEvents, manager.token, {
+    operation: randomUUID(),
+    expectedVersion: 0,
+    action: "clear",
+    reason: "Bank advice verified",
+  });
+  const dated = await call(
+    projA.base +
+      "/control-tower?projectId=" +
+      projA.id +
+      "&from=" +
+      todayUtc +
+      "&to=" +
+      todayUtc,
+    manager.token,
+  );
+  assert.equal(
+    dated.currencyTotals.find((t: any) => t.currency === "INR").netCashFlow,
+    "15000.00",
+  );
   const fcBasisA = (
     await call(projA.base + "/cost-forecasts", owner.token)
   ).bases.find((b: any) => b.currency === "INR");
@@ -427,6 +469,29 @@ export async function checkPhase10ControlTower(
     400,
   );
 
+  await call(directEvents, owner.token, {
+    operation: randomUUID(),
+    expectedVersion: 1,
+    action: "request_void",
+    reason: "Duplicate bank entry",
+  });
+  await call(
+    directEvents,
+    owner.token,
+    {
+      operation: randomUUID(),
+      expectedVersion: 2,
+      action: "void",
+      reason: "Self review denied",
+    },
+    403,
+  );
+  await call(directEvents, manager.token, {
+    operation: randomUUID(),
+    expectedVersion: 2,
+    action: "void",
+    reason: "Verified bank correction",
+  });
   // Late correction: reverse Project A INR expenditure (25,000) -> verify Control Tower & export update
   await call(projA.base + "/expenditures/" + expA.id + "/events", owner.token, {
     operation: randomUUID(),

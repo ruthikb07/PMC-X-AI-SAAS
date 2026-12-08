@@ -97,10 +97,10 @@ type ContractorItem = {
   tasksOverdue: number;
   ncrOpen: number;
   defectsTotal: number;
-  scheduleScore: string;
-  qualityScore: string;
-  commercialScore: string;
-  compositeScore: string;
+  scheduleScore: string | null;
+  qualityScore: string | null;
+  commercialScore: string | null;
+  compositeScore: string | null;
 };
 
 type ControlTowerData = {
@@ -475,8 +475,8 @@ export default function ControlTower({
                     <th>Code</th>
                     <th>Contractor</th>
                     <th>Currency</th>
-                    <th>Effective Order</th>
-                    <th>Cleared Paid</th>
+                    <th>Effective order (current)</th>
+                    <th>Cleared paid (current)</th>
                     <th>Overdue Tasks</th>
                     <th>Open NCRs</th>
                     <th>Composite Score</th>
@@ -497,7 +497,7 @@ export default function ControlTower({
                       <td>{c.clearedPaid}</td>
                       <td>{c.tasksOverdue}</td>
                       <td>{c.ncrOpen}</td>
-                      <td>{c.compositeScore}</td>
+                      <td>{c.compositeScore ?? "Insufficient evidence"}</td>
                     </tr>
                   ))}
                 </tbody>

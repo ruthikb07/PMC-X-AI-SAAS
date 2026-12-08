@@ -1,3 +1,4 @@
+import { requireExternalExports } from "./export-policy.ts";
 import {
   BadRequestException,
   Controller,
@@ -123,11 +124,10 @@ export const CONTROL_TOWER_KPI_DICTIONARY: ControlTowerKpiMeta[] = [
     key: "netCashFlow",
     label: "Net Project Cash Flow",
     formula:
-      "Cleared Customer Receipts - (Cleared Contractor Disbursements + Cleared Retention Payouts + Cleared Supplier Payments + Direct Non-Bill Expenditures)",
-    dateBasis:
-      "settled_on for receipts/payouts/disbursements; incurred_on for direct costs",
+      "Cleared Customer Receipts - (Cleared Contractor Disbursements + Cleared Retention Payouts + Cleared Supplier Payments + Cleared Direct Expense Payments)",
+    dateBasis: "Bank settlement date for every cleared receipt and payment",
     sourceRecords:
-      "customer_receipt_register, payment_disbursement_register, retention_payout_register, supplier_payment_register, expenditure_register",
+      "customer_receipt_register, payment_disbursement_register, retention_payout_register, supplier_payment_register, direct_expense_payment_register",
     correctionRule:
       "Pending, returned, and voided entries excluded; cleared settlements follow [from, to] date filter.",
     missingDataRule:
@@ -378,10 +378,9 @@ async function computeControlTower(
           WHERE project_id = ANY($1::uuid[]) AND status IN ('cleared','void_requested')
             AND ($3::date IS NULL OR settled_on >= $3) AND ($4::date IS NULL OR settled_on <= $4)
           UNION ALL
-          SELECT project_id, currency, amount AS amt FROM expenditure_register
-          WHERE project_id = ANY($1::uuid[]) AND invoice_id IS NULL AND bill_id IS NULL
-            AND status IN ('posted','reversal_requested')
-            AND ($3::date IS NULL OR incurred_on >= $3) AND ($4::date IS NULL OR incurred_on <= $4)
+          SELECT project_id, currency, amount AS amt FROM direct_expense_payment_register
+          WHERE project_id = ANY($1::uuid[]) AND status IN ('cleared','void_requested')
+            AND ($3::date IS NULL OR settled_on >= $3) AND ($4::date IS NULL OR settled_on <= $4)
         ) x
         GROUP BY project_id, currency
       ), po_stats AS (
@@ -497,26 +496,17 @@ async function computeControlTower(
   // Contractor Performance across authorized projects (from contractor_performance_metrics)
   const contRows = (
     await db.query(
-      `WITH currencies_by_contractor AS (
-        SELECT DISTINCT o.project_id, o.contractor_id, bo.currency
-        FROM work_orders o
-        JOIN work_order_decisions d ON (d.project_id, d.order_id) = (o.project_id, o.id) AND d.decision = 'issued'
-        JOIN boq_versions bo ON (bo.project_id, bo.revision) = (o.project_id, o.boq_revision)
-        WHERE o.project_id = ANY($1::uuid[])
-      )
-      SELECT m.project_id, m.contractor_id, m.code, m.name, m.trade, m.active,
-        coalesce(cb.currency, 'INR') AS currency,
-        m.effective_order_value::text, m.approved_variations_count,
-        m.reversed_bills_count, m.certified_net_payable::text,
-        m.cleared_paid::text, m.tasks_overdue, m.ncr_open, m.defects_total,
-        m.schedule_score::text, m.quality_score::text, m.commercial_score::text, m.composite_score::text
-      FROM contractor_performance_metrics m
-      LEFT JOIN currencies_by_contractor cb USING (project_id, contractor_id)
-      WHERE m.project_id = ANY($1::uuid[])
-        AND (m.issued_orders_count > 0 OR m.tasks_total > 0 OR m.ncr_open > 0)
-        AND ($2::text = 'all' OR coalesce(cb.currency, 'INR') = $2)
-      ORDER BY m.project_id, m.code, m.contractor_id`,
-      [projectIds, filters.currency],
+      `SELECT f.project_id,f.contractor_id,c.code,cr.name,cr.trade,cr.active,f.currency,
+          f.effective_order_value::text,f.approved_variations_count,f.reversed_bills_count,
+          f.certified_net_payable::text,f.cleared_paid::text,s.tasks_overdue,s.ncr_open,s.defects_total,
+          s.schedule_score::text,s.quality_score::text,s.commercial_score::text,s.composite_score::text
+        FROM contractor_currency_metrics f JOIN contractors c ON (c.project_id,c.id)=(f.project_id,f.contractor_id)
+        JOIN LATERAL (SELECT name,trade,active FROM contractor_revisions WHERE project_id=f.project_id
+            AND contractor_id=f.contractor_id ORDER BY revision DESC LIMIT 1) cr ON true
+        CROSS JOIN LATERAL contractor_period_metrics(f.project_id,f.contractor_id,$3::date,$4::date) s
+        WHERE f.project_id=ANY($1::uuid[]) AND ($2::text='all' OR f.currency=$2)
+        ORDER BY f.project_id,c.code,f.contractor_id,f.currency`,
+      [projectIds, filters.currency, fromDate, toDate],
     )
   ).rows;
 
@@ -779,10 +769,10 @@ async function computeControlTower(
   const contractorAnalytics: (ControlTowerContractorRow & {
     projectId: string;
     contractorId: string;
-    scheduleScore: string;
-    qualityScore: string;
-    commercialScore: string;
-    compositeScore: string;
+    scheduleScore: string | null;
+    qualityScore: string | null;
+    commercialScore: string | null;
+    compositeScore: string | null;
   })[] = contRows
     .filter((r) => activeIds.has(r.project_id))
     .map((r) => ({
@@ -801,10 +791,10 @@ async function computeControlTower(
       tasksOverdue: Number(r.tasks_overdue),
       ncrOpen: Number(r.ncr_open),
       defectsTotal: Number(r.defects_total),
-      scheduleScore: String(r.schedule_score),
-      qualityScore: String(r.quality_score),
-      commercialScore: String(r.commercial_score),
-      compositeScore: String(r.composite_score),
+      scheduleScore: r.schedule_score,
+      qualityScore: r.quality_score,
+      commercialScore: r.commercial_score,
+      compositeScore: r.composite_score,
     }));
 
   const operationalSummary: (ControlTowerOperationalRow & {
@@ -870,6 +860,7 @@ export class ControlTowerController {
     const buf = await transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       const ac = await projectAccess(db, p, user.id, true);
+      await requireExternalExports(db, ac.company_id);
       const data = await computeControlTower(db, p, user.id, query);
       const projectForecasts: ControlTowerProjectFinanceRow[] = [];
       for (const proj of data.projects) {
@@ -930,6 +921,7 @@ export class ControlTowerController {
     const buf = await transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       const ac = await projectAccess(db, p, user.id, true);
+      await requireExternalExports(db, ac.company_id);
       const data = await computeControlTower(db, p, user.id, query);
       const digestInput = createHash("sha256")
         .update(

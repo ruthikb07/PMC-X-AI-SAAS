@@ -736,7 +736,7 @@ export async function checkPhase4CommercialLifecycle(
   const expDir = await call(base + "/expenditures", owner.token, {
     operation: randomUUID(),
     reference: "EXP-DIRECT-50",
-    incurredOn: todayUtc,
+    incurredOn: "2020-01-31",
     currency: "INR",
     amount: "50.00",
     code: "STR-CONC",
@@ -753,6 +753,104 @@ export async function checkPhase4CommercialLifecycle(
     reason: "Post direct site cost",
     expectedVersion: 0,
   });
+
+  // A direct accrual and its bank movements can belong to different reporting months.
+  const directCash = async () =>
+    (await call(base + "/cash-flow?currency=INR", owner.token)).currencies[0];
+  assert.equal((await directCash()).directExpenditure, "0.00");
+  assert.equal((await directCash()).directOutstanding, "50.00");
+  const unpaidRec = await call(base + "/financial-reconciliation", owner.token);
+  const directStage = unpaidRec.stages.find((s: any) => s.currency === "INR");
+  assert.deepEqual(
+    [directStage.postedDirectExpenditure, directStage.clearedDirectExpenditure],
+    ["50.00", "0.00"],
+  );
+  assert.ok(
+    unpaidRec.discrepancies.some(
+      (d: any) =>
+        d.category === "unpaid_direct_expense" && d.amount === "50.00",
+    ),
+  );
+  const payUrl = base + "/expenditures/" + expDir.id + "/payments";
+  const bank = {
+    operation: randomUUID(),
+    reference: "BANK-DIESEL-01",
+    settledOn: "2020-02-02",
+    amount: "40.00",
+    document: adviceDoc.id,
+    documentRevision: 1,
+  };
+  await call(payUrl, engineer.token, bank, 403);
+  const payment = await call(payUrl, owner.token, bank);
+  assert.equal((await call(payUrl, owner.token, bank)).id, payment.id);
+  assert.equal((await directCash()).directExpenditure, "0.00");
+  await call(
+    payUrl,
+    owner.token,
+    {
+      ...bank,
+      operation: randomUUID(),
+      reference: "TOO-MUCH",
+      amount: "11.00",
+    },
+    409,
+  );
+  const settleUrl = (id: string) =>
+    base + "/expenditures/payments/" + id + "/events";
+  const clear = {
+    operation: randomUUID(),
+    action: "clear",
+    expectedVersion: 0,
+    reason: "Matched bank statement",
+  };
+  await call(settleUrl(payment.id), owner.token, clear, 403);
+  await call(settleUrl(payment.id), manager.token, clear);
+  assert.equal((await directCash()).directOutstanding, "10.00");
+  const feb = await call(
+    base + "/cash-flow?currency=INR&from=2020-02&to=2020-02",
+    owner.token,
+  );
+  assert.equal(feb.periods[0].directExpenditure, "40.00");
+  const bankSource = feb.sources.find(
+    (s: any) => s.kind === "direct_expenditure",
+  );
+  assert.deepEqual(
+    [
+      bankSource.date,
+      bankSource.reference,
+      bankSource.document,
+      bankSource.documentRevision,
+    ],
+    ["2020-02-02", bank.reference, adviceDoc.id, 1],
+  );
+  const jan = await call(
+    base + "/cash-flow?currency=INR&from=2020-01&to=2020-01",
+    owner.token,
+  );
+  assert.ok(!jan.sources.some((s: any) => s.kind === "direct_expenditure"));
+  await call(
+    base + "/expenditures/" + expDir.id + "/events",
+    owner.token,
+    {
+      operation: randomUUID(),
+      action: "request_reversal",
+      expectedVersion: 1,
+      reason: "Must resolve settled payments",
+    },
+    409,
+  );
+  const rem = await call(payUrl, owner.token, {
+    ...bank,
+    operation: randomUUID(),
+    reference: "BANK-DIESEL-02",
+    amount: "10.00",
+    settledOn: todayUtc,
+  });
+  await call(settleUrl(rem.id), manager.token, {
+    ...clear,
+    operation: randomUUID(),
+  });
+  assert.equal((await directCash()).directOutstanding, "0.00");
 
   // 8. Final Account Settlement (H06)
   // Unpaid IPC = 521 - 300 = 221.00; Remaining retention = 50 - 20 = 30.00; Final release = 30.00; LD = 10.00 -> Final net = 241.00
@@ -982,7 +1080,16 @@ export async function checkPhase4CommercialLifecycle(
   assert.equal(perfReg.contractors.length, 1);
   assert.equal(perfReg.contractors[0].issuedOrdersCount, 1);
   assert.equal(perfReg.contractors[0].acceptedBillsCount, 1);
-  assert.equal(perfReg.contractors[0].compositeScore, "100.00");
+  assert.equal(perfReg.contractors[0].commercialScore, "100.00");
+  assert.equal(perfReg.contractors[0].qualityScore, null);
+  assert.equal(perfReg.contractors[0].compositeScore, null);
+  assert.deepEqual(
+    perfReg.contractors[0].currencyTotals.map((row: any) => [
+      row.currency,
+      row.originalOrderValue,
+    ]),
+    [["INR", "600.00"]],
+  );
 
   const perfRev = await call(base + "/contractor-performance", owner.token, {
     operation: randomUUID(),
@@ -990,7 +1097,7 @@ export async function checkPhase4CommercialLifecycle(
     contractorRevision: 1,
     periodFrom: "2026-11-01",
     periodTo: todayUtc,
-    summary: "100% first-pass billing acceptance and on-time concrete delivery",
+    summary: "First-pass billing acceptance with no recorded inspection score",
     document: basisDoc.id,
     documentRevision: 1,
   });
@@ -1039,6 +1146,116 @@ export async function checkPhase4CommercialLifecycle(
     );
   }
 
+  const beforePeriod = await call(
+    base + "/contractor-performance",
+    owner.token,
+    {
+      operation: randomUUID(),
+      contractor: contractor.id,
+      contractorRevision: 1,
+      periodFrom: "2000-01-01",
+      periodTo: "2000-01-31",
+      summary: "Prior comparison period",
+      document: basisDoc.id,
+      documentRevision: 1,
+    },
+  );
+  const reviewed = await call(base + "/contractor-performance", manager.token);
+  const current = reviewed.reviews.find((r: any) => r.id === perfRev.id);
+  const empty = reviewed.reviews.find((r: any) => r.id === beforePeriod.id);
+  assert.equal(current.metricsSnapshot.method, "dated-v2");
+  assert.equal(current.commercialScore, "100.00");
+  assert.equal(empty.commercialScore, null);
+  assert.deepEqual(empty.metricsSnapshot.evidence.billDecisions, []);
+
+  const partner = await call(base + "/contractors", owner.token, {
+    operation: randomUUID(),
+    expectedRevision: 0,
+    code: "PARTNER",
+    name: "Partner Steel",
+    trade: "Rebar",
+    contact_email: "office@partner.test",
+    active: true,
+  });
+  const partnerOrder = await call(base + "/work-orders", owner.token, {
+    operation: randomUUID(),
+    reference: "WO-PARTNER",
+    contractor: partner.id,
+    contractorRevision: 1,
+    package: pkg,
+    revision: 1,
+    scope: "Fit steel in shared work package",
+    lines: [{ code: "STEEL-500", quantity: "1.000", rate: "500.0000" }],
+  });
+  await call(
+    base + "/work-orders/" + partnerOrder.id + "/decision",
+    manager.token,
+    { decision: "issued", reason: "Shared package order" },
+  );
+  const shared = await call(base + "/contractor-performance", owner.token);
+  const sharedTask = shared.sharedSources.find(
+    (r: any) => r.id === task.id && r.kind === "task",
+  );
+  assert.ok(sharedTask);
+  assert.equal(sharedTask.orderId, null);
+  assert.equal(sharedTask.orders.length, 2);
+  const assignment = {
+    operation: randomUUID(),
+    kind: "task",
+    source: task.id,
+    expectedRevision: 0,
+    order: wo.id,
+    reason: "Concrete contractor performed the pour",
+  };
+  await call(
+    base + "/contractor-performance/assignments",
+    engineer.token,
+    assignment,
+    403,
+  );
+  await call(
+    base + "/contractor-performance/assignments",
+    outsider.token,
+    assignment,
+    404,
+  );
+  const assigned = await call(
+    base + "/contractor-performance/assignments",
+    manager.token,
+    assignment,
+  );
+  assert.equal(
+    (
+      await call(
+        base + "/contractor-performance/assignments",
+        manager.token,
+        assignment,
+      )
+    ).id,
+    assigned.id,
+  );
+  await call(
+    base + "/contractor-performance/assignments",
+    manager.token,
+    { ...assignment, operation: randomUUID(), order: partnerOrder.id },
+    409,
+  );
+  const attributed = (
+    await db.query(
+      "SELECT contractor_id,order_id FROM contractor_attributed_sources WHERE project_id=$1 AND kind='task' AND id=$2",
+      [project, task.id],
+    )
+  ).rows;
+  assert.deepEqual(attributed, [
+    { contractor_id: contractor.id, order_id: wo.id },
+  ]);
+  assert.equal(
+    (await call(base + "/contractor-performance", owner.token)).reviews.find(
+      (r: any) => r.id === perfRev.id,
+    ).commercialScore,
+    "100.00",
+  );
+
   // Concurrent uppercase vs lowercase project UUID lock serialization on estimates
   const estLower = project.toLowerCase(),
     estUpper = project.toUpperCase();
@@ -1061,5 +1278,73 @@ export async function checkPhase4CommercialLifecycle(
       .map((r) => (r.status === "fulfilled" ? 201 : r.reason.actual))
       .sort(),
     [201, 409],
+  );
+  // A restored database can contain separately denominated historical BOQ baselines.
+  // The interactive BOQ editor keeps the project's original currency.
+  await db.query(
+    `INSERT INTO boq_versions(project_id,revision,currency,items,total,operation,fingerprint,author)
+    SELECT project_id,2,'USD',items,total,$2,'historical-usd-fixture',author FROM boq_versions
+    WHERE project_id=$1 AND revision=1`,
+    [project, randomUUID()],
+  );
+  await call(base + "/boq/2/approve", manager.token, {});
+  const usdOrder = await call(base + "/work-orders", owner.token, {
+    operation: randomUUID(),
+    reference: "WO-USD",
+    contractor: contractor.id,
+    contractorRevision: 1,
+    package: pkg,
+    revision: 2,
+    scope: "Separately denominated historical steel order",
+    lines: [{ code: "STEEL-500", quantity: "1.000", rate: "17.2500" }],
+  });
+  await call(
+    base + "/work-orders/" + usdOrder.id + "/decision",
+    manager.token,
+    { decision: "issued", reason: "Reviewed USD terms" },
+  );
+  const mixed = (
+    await call(base + "/contractor-performance", manager.token)
+  ).contractors.find((r: any) => r.contractorId === contractor.id);
+  assert.equal(mixed.effectiveOrderValue, null);
+  assert.deepEqual(
+    mixed.currencyTotals.map((r: any) => [r.currency, r.originalOrderValue]),
+    [
+      ["INR", "600.00"],
+      ["USD", "17.25"],
+    ],
+  );
+  const tower = await call(
+    base +
+      "/control-tower?projectId=" +
+      project +
+      "&from=2000-01-01&to=2000-01-31",
+    owner.token,
+  );
+  const contractorRows = tower.contractorAnalytics.filter(
+    (r: any) => r.contractorId === contractor.id,
+  );
+  assert.deepEqual(
+    contractorRows.map((r: any) => [
+      r.currency,
+      r.effectiveOrderValue,
+      r.commercialScore,
+    ]),
+    [
+      ["INR", "600.00", null],
+      ["USD", "17.25", null],
+    ],
+  );
+  const usdTower = await call(
+    base + "/control-tower?projectId=" + project + "&currency=USD",
+    owner.token,
+  );
+  assert.deepEqual(
+    usdTower.contractorAnalytics.map((r: any) => [
+      r.currency,
+      r.effectiveOrderValue,
+      r.clearedPaid,
+    ]),
+    [["USD", "17.25", "0.00"]],
   );
 }

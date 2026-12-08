@@ -12,6 +12,10 @@ export async function checkPhase12Browser(page) {
     })
     .waitFor();
 
+  const exportToggle = page.getByRole("checkbox", {
+    name: "Allow external exports",
+  });
+  await exportToggle.uncheck();
   await page.getByLabel("Retention days", { exact: true }).fill("3650");
   await page
     .getByRole("button", { name: "Save organization settings", exact: true })
@@ -19,6 +23,35 @@ export async function checkPhase12Browser(page) {
   await page
     .getByText("Organization settings revision saved.", { exact: true })
     .waitFor();
+
+  const save = page.getByRole("button", {
+    name: "Save organization settings",
+    exact: true,
+  });
+  async function saveSettings() {
+    const done = page.waitForResponse(
+      (res) =>
+        res.url().endsWith("/enterprise/settings") &&
+        res.request().method() === "POST",
+    );
+    await save.click();
+    assert.equal((await done).status(), 201);
+    await page
+      .getByText("Organization settings revision saved.", { exact: true })
+      .waitFor();
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(
+          'form[aria-label="Organization settings form"] button[type="submit"]',
+        )?.disabled,
+    );
+  }
+  assert.equal(await exportToggle.isChecked(), false);
+  await page.getByLabel("Timezone", { exact: true }).fill("Asia/Colombo");
+  await saveSettings();
+  assert.equal(await exportToggle.isChecked(), false);
+  await exportToggle.check();
+  await saveSettings();
 
   await page
     .getByRole("button", { name: "Save master data revision", exact: true })
@@ -62,13 +95,24 @@ export async function checkPhase12Browser(page) {
   await page.getByText("HO-UI-01", { exact: true }).waitFor();
 
   await page
+    .getByRole("row", { name: /HO-UI-01/ })
     .getByRole("button", { name: "Verify manifest", exact: true })
-    .first()
     .click();
   await page
     .locator('[aria-label="Verified handover manifest summary"]')
     .waitFor();
-  await page.getByText(/integrityVerified=true/).waitFor();
+  await page.getByText("Package integrity verified", { exact: true }).waitFor();
+  const summary = page.locator(
+    '[aria-label="Verified handover manifest summary"]',
+  );
+  const files = summary.getByRole("listitem");
+  await files.first().waitFor();
+  const count = await files.count();
+  await summary
+    .getByText(`Verified files: ${count} of ${count}`, { exact: true })
+    .waitFor();
+  for (const row of await files.all())
+    assert.match(await row.innerText(), / \(revision \d+\): verified$/);
 
   // Archive project -> confirm read-only banner -> restore active cleanly
   await page

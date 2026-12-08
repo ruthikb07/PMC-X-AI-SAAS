@@ -94,6 +94,9 @@ export class FinancialReconciliationController {
               coalesce(sum(amount) FILTER (WHERE invoice_id IS NOT NULL),0)::numeric(32,2) AS invoice_posted_expenditure,
               coalesce(sum(amount) FILTER (WHERE bill_id IS NULL AND invoice_id IS NULL),0)::numeric(32,2) AS direct_posted_expenditure
             FROM expenditure_register WHERE project_id=$1 AND status IN ('posted','reversal_requested') GROUP BY currency
+          ), direct_cash AS (
+            SELECT currency,sum(amount) AS cleared FROM direct_expense_payment_register
+            WHERE project_id=$1 AND status IN ('cleared','void_requested') GROUP BY currency
           ), ar AS (
             SELECT currency,
               coalesce(sum(gross),0)::numeric(32,2) AS receivable_gross,
@@ -136,6 +139,7 @@ export class FinancialReconciliationController {
             coalesce(exp.bill_posted_expenditure,0)::text AS "postedExpenditureFromBills",
             coalesce(exp.invoice_posted_expenditure,0)::text AS "postedExpenditureFromInvoices",
             coalesce(exp.direct_posted_expenditure,0)::text AS "postedDirectExpenditure",
+            coalesce(direct_cash.cleared,0.00)::text AS "clearedDirectExpenditure",
             coalesce(ar.receivable_gross,0)::text AS "receivableGross",
             coalesce(ar.customer_receipts_cleared,0)::text AS "customerReceiptsCleared",
             coalesce(ar.receivable_outstanding,0)::text AS "receivableOutstanding",
@@ -143,7 +147,7 @@ export class FinancialReconciliationController {
               - coalesce(disp.contractor_cleared_paid,0)
               - coalesce(ret.retention_cleared_paid,0)
               - coalesce(sinv.supplier_cleared_paid,0)
-              - coalesce(exp.direct_posted_expenditure,0))::numeric(32,2)::text AS "netProjectCash"
+              - coalesce(direct_cash.cleared,0))::numeric(32,2)::text AS "netProjectCash"
           FROM currencies c
           LEFT JOIN boq USING (currency)
           LEFT JOIN est USING (currency)
@@ -157,6 +161,7 @@ export class FinancialReconciliationController {
           LEFT JOIN ret USING (currency)
           LEFT JOIN sinv USING (currency)
           LEFT JOIN exp USING (currency)
+          LEFT JOIN direct_cash USING (currency)
           LEFT JOIN ar USING (currency)
           ORDER BY c.currency`,
           [p],
@@ -178,6 +183,15 @@ export class FinancialReconciliationController {
             WHERE e.project_id=s.project_id AND e.status NOT IN ('returned','reversed')
               AND CASE WHEN s.kind='supplier_invoice' THEN e.invoice_id=s.id ELSE e.bill_id=s.id END
           )
+          UNION ALL
+          SELECT 'unpaid_direct_expense', 'Posted direct expense awaits cleared bank payment',
+            e.reference,e.currency,(e.amount-coalesce(bank.cleared,0))::text
+          FROM expenditure_register e LEFT JOIN LATERAL (
+            SELECT sum(p.amount) AS cleared FROM direct_expense_payment_register p
+            WHERE (p.project_id,p.entry_id)=(e.project_id,e.id) AND p.status IN ('cleared','void_requested')
+          ) bank ON true
+          WHERE e.project_id=$1 AND e.invoice_id IS NULL AND e.bill_id IS NULL
+            AND e.status IN ('posted','reversal_requested') AND e.amount>coalesce(bank.cleared,0)
           UNION ALL
           SELECT 'unsettled_certified_ipc', 'Certified payment certificate has unpaid net payable balance',
             certificate_reference, currency, outstanding_payable::text

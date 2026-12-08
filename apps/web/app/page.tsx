@@ -141,6 +141,7 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
   if (!res.ok)
     throw Object.assign(Error(data.message ?? "Request failed."), {
       status: res.status,
+      code: data.code,
     });
   return data;
 }
@@ -178,6 +179,90 @@ function Entry({
       {error && <p role="alert">{error}</p>}
       <button disabled={busy}>{busy ? "Saving…" : label}</button>
     </form>
+  );
+}
+function AccountAuthenticator() {
+  const [open, setOpen] = useState(false),
+    [enabled, setEnabled] = useState<boolean | null>(null),
+    [setup, setSetup] = useState<{
+      secret: string;
+      backupCodes: string[];
+    } | null>(null),
+    [err, setErr] = useState("");
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    request<{ enabled: boolean }>("/v1/security/mfa")
+      .then((v) => {
+        if (live) setEnabled(v.enabled);
+      })
+      .catch((e) => {
+        if (live) setErr(e.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [open]);
+  return (
+    <details
+      onToggle={(e) => {
+        const value = e.currentTarget.open;
+        setOpen(value);
+        if (!value) {
+          setSetup(null);
+          setEnabled(null);
+          setErr("");
+        }
+      }}
+    >
+      <summary>Account security</summary>
+      {err && <p role="alert">{err}</p>}
+      {open &&
+        enabled !== null &&
+        (enabled ? (
+          <Entry
+            label="Disable authenticator"
+            submit={async ({ code }) => {
+              await request("/v1/security/mfa/disable", { code });
+              setEnabled(false);
+            }}
+          >
+            <Field label="Fresh authenticator or backup code" name="code" />
+          </Entry>
+        ) : setup ? (
+          <Entry
+            label="Enable authenticator"
+            submit={async ({ code }) => {
+              await request("/v1/security/mfa/verify", { code });
+              setEnabled(true);
+              setSetup(null);
+            }}
+          >
+            <p>
+              Add this setup key to your authenticator:{" "}
+              <code>{setup.secret}</code>
+            </p>
+            <p>Save these single-use backup codes privately.</p>
+            <ul>
+              {setup.backupCodes.map((v) => (
+                <li key={v}>
+                  <code>{v}</code>
+                </li>
+              ))}
+            </ul>
+            <Field label="Authenticator code" name="code" />
+          </Entry>
+        ) : (
+          <Entry
+            label="Set up authenticator"
+            submit={async () =>
+              setSetup(await request("/v1/security/mfa/enroll", {}))
+            }
+          >
+            <p>Require a second factor when signing in.</p>
+          </Entry>
+        ))}
+    </details>
   );
 }
 function Field({
@@ -553,6 +638,7 @@ export default function Home() {
       project: string;
       id: string;
     } | null>(null),
+    [mfaPending, setMfaPending] = useState(false),
     [register, setRegister] = useState(false),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
@@ -613,7 +699,19 @@ export default function Home() {
     preferredTab?: Tab,
     historyMode: "push" | "replace" = "replace",
   ) {
-    const w = await request<Workspace>("/v1/workspace");
+    let w: Workspace;
+    try {
+      w = await request<Workspace>("/v1/workspace");
+    } catch (e) {
+      if ((e as { code?: string }).code !== "MFA_REQUIRED") throw e;
+      setMfaPending(true);
+      setError("");
+      wsRef.current = null;
+      setWs(null);
+      return;
+    }
+    setMfaPending(false);
+    setRegister(false);
     wsRef.current = w;
     setWs(w);
     const chosen =
@@ -666,6 +764,7 @@ export default function Home() {
   function accessError(id: string, e: unknown) {
     if (selected.current !== id) return;
     const status = (e as { status?: number }).status;
+    if ((e as { code?: string }).code === "MFA_REQUIRED") setMfaPending(true);
     if (status === 401 || status === 403 || status === 404) {
       ++generation.current;
       selected.current = "";
@@ -738,6 +837,42 @@ export default function Home() {
     </div>
   );
   if (busy) return <main aria-live="polite">Opening workspace…</main>;
+  if (!ws && mfaPending)
+    return (
+      <main className="entry">
+        <section className="access">
+          {badge}
+          <h1>Verify your sign-in</h1>
+          <Entry
+            label="Verify sign-in"
+            submit={async ({ code }) => {
+              await request("/v1/security/mfa/challenge", { code });
+              await load();
+            }}
+          >
+            <label>
+              Authenticator or backup code
+              <input name="code" autoComplete="one-time-code" required />
+            </label>
+          </Entry>
+          <button
+            className="quiet"
+            onClick={async () => {
+              try {
+                await request("/api/auth/sign-out", {});
+                setMfaPending(false);
+                setError("");
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            Cancel sign-in
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </section>
+      </main>
+    );
   if (!ws)
     return (
       <main className="entry">
@@ -857,6 +992,7 @@ export default function Home() {
         <div className="profile">
           <strong>{ws.user.name}</strong>
           <small>{ws.user.email}</small>
+          <AccountAuthenticator key={ws.user.id} />
           <button
             className="quiet"
             onClick={async () => {

@@ -81,6 +81,7 @@ test(
       API_PORT: "43219",
       API_LISTEN: "127.0.0.1",
       S3_BUCKET: "",
+      COS_FIREBASE_BUCKET: "",
       EVIDENCE_DIR: evidence,
       BETTER_AUTH_SECRET: randomBytes(48).toString("hex"),
     };
@@ -108,7 +109,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "91",
+          "95",
         );
       },
     );
@@ -156,13 +157,14 @@ test(
     }
     async function account(label: string) {
       const email = label + "@example.test";
+      const password = randomBytes(24).toString("hex");
       const registration = {
         method: "POST",
         headers: { Origin: env.WEB_ORIGIN, "Content-Type": "application/json" },
         body: JSON.stringify({
           name: label,
           email,
-          password: randomBytes(24).toString("hex"),
+          password,
         }),
       };
       const signup = () =>
@@ -183,7 +185,7 @@ test(
       assert.equal(res.status, 200, await res.clone().text());
       const token = res.headers.get("set-auth-token")!;
       assert.ok(token);
-      return { token, email, id: (await res.json()).user.id };
+      return { token, email, password, id: (await res.json()).user.id };
     }
     const a = await account("manager"),
       b = await account("engineer"),
@@ -8763,6 +8765,7 @@ test(
           db,
           { owner: a, manager: p12Mgr, engineer: p12Eng, outsider: p12Out },
           company,
+          evidence,
         );
       },
     );

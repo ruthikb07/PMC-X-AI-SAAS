@@ -21,7 +21,7 @@ export async function checkPhase13SecurityOps(
   accounts: {
     owner: { id: string; token: string; email: string };
     manager: { id: string; token: string; email: string };
-    engineer: { id: string; token: string; email: string };
+    engineer: { id: string; token: string; email: string; password: string };
     outsider: { id: string; token: string; email: string };
   },
   companyId: string,
@@ -73,7 +73,7 @@ export async function checkPhase13SecurityOps(
   await call(
     "/v1/security/mfa/verify",
     engineer.token,
-    { code: "000000" },
+    { code: "INVALID-CODE" },
     403,
   );
 
@@ -84,40 +84,96 @@ export async function checkPhase13SecurityOps(
   });
   assert.equal(verified.enabled, true);
 
-  // Challenge with valid TOTP succeeds
-  const chal1 = await call("/v1/security/mfa/challenge", engineer.token, {
-    code: generateTotpCode(enroll.secret),
-  });
-  assert.equal(chal1.verified, true);
-  assert.equal(chal1.usedBackupCode, false);
-
-  // Single-use backup code works once, then rejected on replay
-  const backup = enroll.backupCodes[0];
-  const chalBackup = await call("/v1/security/mfa/challenge", engineer.token, {
-    code: backup,
-  });
-  assert.equal(chalBackup.verified, true);
-  assert.equal(chalBackup.usedBackupCode, true);
-  assert.equal(chalBackup.backupCodesRemaining, 3);
+  // An unrelated password session stays pending after another session verifies.
+  const login = async () => {
+    const response = await fetch(origin + "/api/auth/sign-in/email", {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: engineer.email,
+        password: engineer.password,
+      }),
+    });
+    assert.equal(response.status, 200);
+    const token = response.headers.get("set-auth-token");
+    assert.ok(token);
+    const cookie = response.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0])
+      .join("; ");
+    assert.ok(cookie);
+    return { token, cookie };
+  };
+  const native = await login(),
+    web = await login();
+  assert.equal(
+    (await call("/v1/security/session", native.token)).challengeRequired,
+    true,
+  );
+  assert.equal(
+    (await call("/v1/workspace", native.token, undefined, 401)).code,
+    "MFA_REQUIRED",
+  );
+  await call("/v1/security/mfa/enroll", native.token, {}, 401);
+  await call("/v1/security/mfa/enroll", engineer.token, {}, 400);
+  // Reusing the enrollment code cannot confirm another session in the same time window.
   await call(
     "/v1/security/mfa/challenge",
-    engineer.token,
-    { code: backup },
+    native.token,
+    { code: validCode },
     403,
   );
-
-  // Wrong disable code rejected; valid TOTP disables MFA
+  const nativeResult = await call("/v1/security/mfa/challenge", native.token, {
+    code: enroll.backupCodes[0],
+  });
+  assert.equal(nativeResult.usedBackupCode, true);
+  assert.equal(
+    (await call("/v1/workspace", native.token)).user.id,
+    engineer.id,
+  );
+  assert.equal(
+    (await call("/v1/security/session", web.token)).challengeRequired,
+    true,
+  );
+  const browserRequest = (path: string, body?: unknown) =>
+    fetch(origin + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        Origin: origin,
+        Cookie: web.cookie,
+        "Content-Type": "application/json",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  assert.equal((await browserRequest("/v1/workspace")).status, 401);
+  assert.equal((await browserRequest("/api/auth/list-sessions")).status, 401);
+  assert.equal(
+    (
+      await browserRequest("/v1/security/mfa/challenge", {
+        code: enroll.backupCodes[0],
+      })
+    ).status,
+    403,
+  );
+  const correct = await browserRequest("/v1/security/mfa/challenge", {
+    code: generateTotpCode(enroll.secret, Date.now(), 1),
+  });
+  assert.equal(correct.status, 201);
+  assert.equal((await correct.json()).verified, true);
+  assert.equal((await browserRequest("/v1/workspace")).status, 200);
   await call(
     "/v1/security/mfa/disable",
     engineer.token,
-    { code: "123456" },
+    { code: "INVALID-CODE" },
     403,
   );
   const dis = await call("/v1/security/mfa/disable", engineer.token, {
-    code: generateTotpCode(enroll.secret),
+    code: enroll.backupCodes[1],
   });
   assert.equal(dis.enabled, false);
-
+  await call("/v1/workspace", native.token, undefined, 401);
+  assert.equal((await browserRequest("/v1/workspace")).status, 401);
+  await call("/v1/workspace", engineer.token);
   // 3. Out-of-band identity recovery revokes all active sessions & allows new login (Q25)
   const recReq = await call("/v1/security/recovery/request", undefined, {
     email: manager.email,
@@ -267,12 +323,37 @@ export async function checkPhase13SecurityOps(
     allowExternalExports: false,
     reason: "Temporarily disable external exports under security review",
   });
-  await call(
-    `/v1/projects/${pClean}/exports/commercial.xlsx`,
+  const preservedPolicy = await call(
+    `/v1/companies/${companyId}/enterprise/settings`,
     owner.token,
-    undefined,
-    403,
+    {
+      operation: randomUUID(),
+      defaultCurrency: "INR",
+      timezone: "Asia/Kolkata",
+      codePrefix: "COS",
+      fiscalYearStartMonth: 4,
+      retentionDays: 3651,
+      reason: "Change retention without changing the export policy",
+    },
   );
+  assert.equal(preservedPolicy.allow_external_exports, false);
+  assert.equal(preservedPolicy.export_watermark, "RESTRICTED");
+  for (const endpoint of [
+    "exports/commercial.xlsx",
+    "control-tower/export.xlsx",
+    "control-tower/export.pdf",
+    "export",
+    "activity-network/exchange",
+    `transmittals/${randomUUID()}/as-built-manifest`,
+    `payment-certificates/${randomUUID()}/export.pdf`,
+  ]) {
+    await call(
+      `/v1/projects/${pClean}/${endpoint}`,
+      owner.token,
+      undefined,
+      403,
+    );
+  }
   await call(`/v1/companies/${companyId}/enterprise/settings`, owner.token, {
     operation: randomUUID(),
     defaultCurrency: "INR",

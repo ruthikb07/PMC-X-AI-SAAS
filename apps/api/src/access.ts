@@ -11,11 +11,32 @@ import type { PoolClient } from "pg";
 import { auth, pool } from "./config.ts";
 import { id } from "../../../packages/contracts/input.ts";
 
-export async function identity(req: IncomingMessage) {
+export async function passwordSession(req: IncomingMessage) {
   const session = await auth.api.getSession({
     headers: fromNodeHeaders(req.headers),
   });
   if (!session) throw new UnauthorizedException("Sign in to continue.");
+  return session;
+}
+export async function sessionNeedsMfa(userId: string, sessionId: string) {
+  const { rows } = await pool.query(
+    `SELECT (d.enabled IS TRUE AND proof.session_id IS NULL) AS pending
+     FROM "session" s LEFT JOIN identity_mfa_devices d ON d.user_id=s."userId"
+     LEFT JOIN identity_mfa_session_proofs proof ON proof.session_id=s.id AND proof.device_id=d.id
+     WHERE s.id=$1 AND s."userId"=$2 AND s."expiresAt">clock_timestamp()`,
+    [sessionId, userId],
+  );
+  if (!rows.length) throw new UnauthorizedException("Sign in to continue.");
+  return Boolean(rows[0].pending);
+}
+export async function identity(req: IncomingMessage) {
+  const session = await passwordSession(req);
+  if (await sessionNeedsMfa(session.user.id, session.session.id))
+    throw new UnauthorizedException({
+      statusCode: 401,
+      code: "MFA_REQUIRED",
+      message: "Enter an authenticator or backup code to continue.",
+    });
   return session.user;
 }
 export async function transaction<T>(fn: (db: PoolClient) => Promise<T>) {

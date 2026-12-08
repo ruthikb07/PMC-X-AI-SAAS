@@ -78,3 +78,16 @@ Adding the Phase 14 `Open notifications` action button and `Auto-sync` status ca
 - **`current_activities` relationship graph query (`apps/api/src/project-execution.ts`):** Updated `/execution/graph` to read `code, name, task_id, predecessors, dependency_links` from `current_activities` instead of non-existent `activity_id` and `activity_dependencies` columns. Verified in `tests/phase15-execution.ts`.
 - **Android tab-switch UI dump race (`tests/android_field.py`):** Added `find("Refresh projects")` wait in `ensure_test_sign_in()` after tapping `Account` and switched `tests/android_site_execution.py` checks to scroll/top selectors; all four Android emulator suites passed back-to-back (`8m26s`).
 - **PostgreSQL `pg_ctl` handle inheritance (`scripts/postgres.mjs`) & outer suite deadline (`tests/workflow.test.ts`):** Detached `pg_ctl start` handles to eliminate PowerShell pipe hangs, and raised the outer sequential integration timeout from `300s` to `600s`.
+
+## Findings after the 091 audit
+
+| Finding | Repair and verification |
+|---|---|
+| A password session could inherit another session's MFA confirmation | Bind successful confirmation to the session and consume each factor once. PostgreSQL/API regression passed. Native and web acceptance tracked separately. |
+| A data export could ignore a company's export policy, and a settings change could reverse the policy | Enforce one server-side decision at the download endpoints and retain saved policy for unrelated edits. |
+| Restricted drawings could still appear through handover or relationship data | Recheck filing access on derived records and verify file bytes during independent package approval. Focused API regressions passed. |
+| A direct expense entered cleared cash totals before bank clearance | Preserve the accrual and introduce distinct, independently reviewed bank settlements. Check all reporting surfaces and date filters before release. |
+| Contractor comparisons could combine unlike values or score a period without evidence | Separate currencies and units, freeze the requested review period and explicitly attribute shared work. |
+| Assistant replay returned internal log fields and failed to recheck the original evidence | Persist the public answer shape and apply current source visibility on replay and history. Historical logs remain immutable. |
+
+The contractor scorecard could throw a rendering exception when a previously installed API supplied aggregate values without currency and quantity breakdowns. The client now reports the incompatible response, removes stale figures and retries on refresh. Edge verified both the mismatch and recovery.

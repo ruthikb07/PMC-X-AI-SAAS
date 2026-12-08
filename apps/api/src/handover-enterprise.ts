@@ -1,4 +1,10 @@
 import {
+  fieldReadableDocument,
+  fieldReadablePackage,
+} from "./document-visibility.ts";
+import { readPhoto } from "./storage.ts";
+import { requireExternalExports } from "./export-policy.ts";
+import {
   BadRequestException,
   Body,
   CanActivate,
@@ -72,8 +78,9 @@ const orgSettingsSchema = z.strictObject({
     .regex(/^[A-Z0-9][A-Z0-9._-]{0,19}$/),
   fiscalYearStartMonth: z.number().int().min(1).max(12),
   retentionDays: z.number().int().min(30).max(36500),
-  exportWatermark: z.string().trim().max(120).default(""),
-  allowExternalExports: z.boolean().default(true),
+  exportWatermark: z.string().trim().max(120).optional(),
+  allowExternalExports: z.boolean().optional(),
+  expectedRevision: z.number().int().nonnegative().optional(),
   reason: z.string().trim().min(1).max(1000),
 });
 
@@ -180,6 +187,87 @@ function stableJson(v: unknown): string {
   const rec = v as Record<string, unknown>;
   const keys = Object.keys(rec).sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableJson(rec[k])}`).join(",")}}`;
+}
+
+type PinnedDocument = {
+  documentId: string;
+  revision: number;
+  name: string;
+  digest: string;
+};
+type StoredManifest = {
+  project_id: string;
+  manifest_digest: string;
+  checklist_snapshot: unknown;
+  final_inspection_snapshot: unknown;
+  snag_snapshot: unknown;
+  warranty_snapshot: unknown;
+  certificate_snapshot: unknown;
+  document_revisions_snapshot: PinnedDocument[];
+  unresolved_items: unknown;
+  integrity_manifest: unknown;
+};
+async function verifyStoredManifest(db: PoolClient, pkg: StoredManifest) {
+  const recomputedDigest = sha256Hex(
+    stableJson({
+      checklists: pkg.checklist_snapshot,
+      finalInspections: pkg.final_inspection_snapshot,
+      snagLists: pkg.snag_snapshot,
+      warranties: pkg.warranty_snapshot,
+      certificates: pkg.certificate_snapshot,
+      documentRevisions: pkg.document_revisions_snapshot,
+      unresolvedItems: pkg.unresolved_items,
+      integrityManifest: pkg.integrity_manifest,
+    }),
+  );
+  const pins = pkg.document_revisions_snapshot;
+  const keys = (
+    await db.query<{
+      document_id: string;
+      revision: number;
+      object_key: string;
+    }>(
+      `SELECT r.document_id, r.revision, r.object_key FROM
+       jsonb_to_recordset($2::jsonb) pin("documentId" uuid, revision int)
+       JOIN document_revisions r ON r.project_id=$1
+         AND (r.document_id,r.revision)=(pin."documentId",pin.revision)`,
+      [pkg.project_id, JSON.stringify(pins)],
+    )
+  ).rows;
+  const keysByRevision = new Map(
+    keys.map((r) => [`${r.document_id}:${r.revision}`, r.object_key]),
+  );
+  const files = [];
+  for (const pin of pins) {
+    const key = keysByRevision.get(`${pin.documentId}:${pin.revision}`);
+    let status: "verified" | "unavailable" | "checksum_mismatch" =
+      "unavailable";
+    if (key) {
+      try {
+        status =
+          sha256Hex(await readPhoto(key)) === pin.digest
+            ? "verified"
+            : "checksum_mismatch";
+      } catch {
+        // A storage failure leaves the pinned file unverified.
+      }
+    }
+    files.push({
+      documentId: pin.documentId,
+      revision: pin.revision,
+      name: pin.name,
+      status,
+    });
+  }
+  const metadataVerified = recomputedDigest === pkg.manifest_digest;
+  const filesVerified = files.every((file) => file.status === "verified");
+  return {
+    recomputedDigest,
+    metadataVerified,
+    filesVerified,
+    integrityVerified: metadataVerified && filesVerified,
+    files,
+  };
 }
 
 export async function assertCompanyEntitlement(
@@ -409,19 +497,22 @@ export class HandoverPackagesController {
            JOIN "user" u ON u.id = hp.actor
            LEFT JOIN handover_package_approvals a ON a.package_id = hp.id
            LEFT JOIN "user" au ON au.id = a.actor
-           WHERE hp.project_id=$1
+           WHERE hp.project_id=$1 AND ($2 OR ${fieldReadablePackage})
            ORDER BY hp.code, hp.revision DESC`,
-          [p],
+          [p, ac.role === "manager"],
         )
       ).rows;
       const archiveEvents = (
         await db.query(
-          `SELECT e.*, u.name AS actor_name
+          `SELECT e.id,e.project_id,e.revision,e.action,hp.id AS handover_package_id,
+                  e.retention_until,e.reason,e.actor,e.recorded_at,u.name AS actor_name
            FROM project_archive_events e
            JOIN "user" u ON u.id = e.actor
+           LEFT JOIN handover_packages hp ON (hp.project_id,hp.id)=(e.project_id,e.handover_package_id)
+             AND ($2 OR ${fieldReadablePackage})
            WHERE e.project_id=$1
            ORDER BY e.revision DESC`,
-          [p],
+          [p, ac.role === "manager"],
         )
       ).rows;
       const currentArchive = archiveEvents[0] ?? null;
@@ -558,7 +649,7 @@ export class HandoverPackagesController {
         await db.query(
           `SELECT d.id AS document_id, max(r.revision)::int AS revision
            FROM documents d JOIN document_revisions r ON r.document_id = d.id
-           WHERE d.project_id=$1 AND d.audience='project'
+           WHERE d.project_id=$1 AND ${fieldReadableDocument}
            GROUP BY d.id ORDER BY d.id`,
           [p],
         )
@@ -790,6 +881,14 @@ export class HandoverPackagesController {
         { pkgId, ...v },
       );
       if (op.existing) return op.existing;
+      if (
+        v.decision === "approved" &&
+        !(await verifyStoredManifest(db, pkg)).integrityVerified
+      ) {
+        throw new ConflictException(
+          "Verify the package files and manifest before approval.",
+        );
+      }
       const row = (
         await db.query(
           `INSERT INTO handover_package_approvals(project_id,package_id,decision,reason,pinned_manifest_digest,actor,operation,fingerprint)
@@ -830,35 +929,22 @@ export class HandoverPackagesController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id);
+      const ac = await projectAccess(db, p, user.id);
       const pkg = (
         await db.query(
           `SELECT hp.*, a.decision AS approval_decision, a.reason AS approval_reason, a.actor AS approval_actor, a.recorded_at AS approved_at
            FROM handover_packages hp
            LEFT JOIN handover_package_approvals a ON a.package_id = hp.id
-           WHERE hp.project_id=$1 AND hp.id=$2`,
-          [p, pkgId],
+           WHERE hp.project_id=$1 AND hp.id=$2 AND ($3 OR ${fieldReadablePackage})`,
+          [p, pkgId, ac.role === "manager"],
         )
       ).rows[0];
       if (!pkg) throw new NotFoundException("Handover package unavailable.");
 
-      const recomputedDigest = sha256Hex(
-        stableJson({
-          checklists: pkg.checklist_snapshot,
-          finalInspections: pkg.final_inspection_snapshot,
-          snagLists: pkg.snag_snapshot,
-          warranties: pkg.warranty_snapshot,
-          certificates: pkg.certificate_snapshot,
-          documentRevisions: pkg.document_revisions_snapshot,
-          unresolvedItems: pkg.unresolved_items,
-          integrityManifest: pkg.integrity_manifest,
-        }),
-      );
       return {
         package: pkg,
         manifestDigest: pkg.manifest_digest,
-        recomputedDigest,
-        integrityVerified: recomputedDigest === pkg.manifest_digest,
+        ...(await verifyStoredManifest(db, pkg)),
       };
     });
   }
@@ -1031,7 +1117,13 @@ export class EnterpriseController {
           `SELECT n.*, (r.notification_id IS NOT NULL) AS is_read, r.read_at::text
            FROM enterprise_notifications n
            LEFT JOIN enterprise_notification_reads r ON r.notification_id = n.id
-           WHERE n.company_id=$1 AND n.recipient_id=$2
+           LEFT JOIN members m ON m.project_id=n.project_id AND m.user_id=$2 AND m.revoked_at IS NULL
+           WHERE n.company_id=$1 AND n.recipient_id=$2 AND (n.project_id IS NULL OR m.user_id IS NOT NULL)
+             AND (m.role='manager' OR (
+               (n.entity_type<>'document' OR EXISTS(SELECT 1 FROM documents d WHERE (d.project_id,d.id)=(n.project_id,n.entity_id) AND ${fieldReadableDocument}))
+               AND (n.entity_type<>'site_instruction' OR EXISTS(SELECT 1 FROM site_instructions si WHERE (si.project_id,si.id)=(n.project_id,n.entity_id) AND si.recipient_id=$2))
+               AND (n.entity_type<>'handover_package' OR EXISTS(SELECT 1 FROM handover_packages hp WHERE (hp.project_id,hp.id)=(n.project_id,n.entity_id) AND ${fieldReadablePackage}))
+             ))
            ORDER BY n.created_at DESC, n.id LIMIT 100`,
           [c, user.id],
         )
@@ -1100,6 +1192,7 @@ export class EnterpriseController {
     const v = orgSettingsSchema.parse(raw);
     return transaction(async (db) => {
       await this.companyAccess(db, c, user.id, true);
+      await db.query("SELECT id FROM companies WHERE id=$1 FOR UPDATE", [c]);
       const fp = sha256Hex(JSON.stringify(v));
       const existing = (
         await db.query(
@@ -1114,11 +1207,20 @@ export class EnterpriseController {
       }
       const prev = (
         await db.query(
-          "SELECT coalesce(max(revision),0)::int AS rev FROM organization_settings_revisions WHERE company_id=$1",
+          "SELECT revision AS rev, allow_external_exports, export_watermark FROM current_organization_settings WHERE company_id=$1",
           [c],
         )
       ).rows[0];
-      const nextRev = Number(prev.rev) + 1;
+      const currentRevision = Number(prev?.rev ?? 0);
+      if (
+        v.expectedRevision !== undefined &&
+        v.expectedRevision !== currentRevision
+      ) {
+        throw new ConflictException(
+          "Organization settings changed. Refresh before saving.",
+        );
+      }
+      const nextRev = currentRevision + 1;
       const row = (
         await db.query(
           `INSERT INTO organization_settings_revisions(
@@ -1132,8 +1234,8 @@ export class EnterpriseController {
             v.codePrefix,
             v.fiscalYearStartMonth,
             v.retentionDays,
-            v.exportWatermark,
-            v.allowExternalExports,
+            v.exportWatermark ?? prev?.export_watermark ?? "",
+            v.allowExternalExports ?? prev?.allow_external_exports ?? true,
             v.reason,
             user.id,
             v.operation,
@@ -1559,6 +1661,7 @@ export class ExternalIntegrationController {
         );
       }
       await assertCompanyEntitlement(db, client.company_id, "integrations");
+      await requireExternalExports(db, client.company_id);
 
       const proj = (
         await db.query(
@@ -1586,7 +1689,7 @@ export class ExternalIntegrationController {
                   ap.decision AS approval_decision,ap.recorded_at::text AS approved_at
            FROM handover_packages hp
            LEFT JOIN handover_package_approvals ap ON ap.package_id = hp.id
-           WHERE hp.project_id=$1 ORDER BY hp.code,hp.revision DESC LIMIT 20`,
+           WHERE hp.project_id=$1 AND ${fieldReadablePackage} ORDER BY hp.code,hp.revision DESC LIMIT 20`,
           [p],
         )
       ).rows;

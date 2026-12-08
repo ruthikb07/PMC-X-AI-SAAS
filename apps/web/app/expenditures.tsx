@@ -50,12 +50,42 @@ type Entry = {
   sourceReference: string | null;
   sourceEligible: boolean;
   basis: string;
+  availableForPayment: string;
+  awaitingSettlement: string;
   actor: string;
   preparer: string;
   status: keyof typeof statuses;
   events: Event[];
 };
+const paymentDecisions = {
+  clear: "Confirm bank settlement",
+  return: "Return payment",
+  request_void: "Request correction",
+  void: "Void incorrect payment",
+  decline_void: "Decline correction",
+};
+type Payment = {
+  id: string;
+  entryId: string;
+  reference: string;
+  amount: string;
+  settledOn: string;
+  document: string;
+  documentRevision: number;
+  actor: string;
+  preparer: string;
+  lastActor: string | null;
+  version: number;
+  status: "recorded" | "cleared" | "returned" | "void_requested" | "voided";
+  events: {
+    action: keyof typeof paymentDecisions;
+    name: string;
+    reason: string;
+    at: string;
+  }[];
+};
 type Register = {
+  payments: Payment[];
   viewer: string;
   codes: { code: string; revision: number; name: string }[];
   documents: { id: string; revision: number; name: string }[];
@@ -412,6 +442,192 @@ export default function Expenditures({
                     ))}
                   </ol>
                 )}
+                {!entry.sourceKind &&
+                  (entry.status === "posted" ||
+                    data.payments.some((p) => p.entryId === entry.id)) && (
+                    <details>
+                      <summary>Bank settlements for {entry.reference}</summary>
+                      <p>
+                        Awaiting cleared payment · {entry.currency}{" "}
+                        {entry.awaitingSettlement}
+                      </p>
+                      <p>
+                        Available to record · {entry.currency}{" "}
+                        {entry.availableForPayment}
+                      </p>
+                      {data.payments
+                        .filter((p) => p.entryId === entry.id)
+                        .map((payment) => {
+                          const actions: (keyof typeof paymentDecisions)[] =
+                            payment.status === "recorded" &&
+                            payment.actor !== data.viewer
+                              ? ["clear", "return"]
+                              : payment.status === "cleared"
+                                ? ["request_void"]
+                                : payment.status === "void_requested" &&
+                                    payment.lastActor !== data.viewer
+                                  ? ["void", "decline_void"]
+                                  : [];
+                          return (
+                            <section
+                              key={payment.id}
+                              aria-label={payment.reference}
+                            >
+                              <h4>
+                                {payment.reference} ·{" "}
+                                {payment.status.replace("_", " ")}
+                              </h4>
+                              <p>
+                                {entry.currency} {payment.amount} ·{" "}
+                                {payment.settledOn} · {payment.preparer}
+                              </p>
+                              <a
+                                href={
+                                  base +
+                                  "/documents/" +
+                                  docKey(
+                                    payment.document,
+                                    payment.documentRevision,
+                                  )
+                                }
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                Bank evidence · Revision{" "}
+                                {payment.documentRevision}
+                              </a>
+                              <ol>
+                                {payment.events.map((ev, i) => (
+                                  <li key={i}>
+                                    {paymentDecisions[ev.action]} · {ev.name} ·{" "}
+                                    {new Date(ev.at).toLocaleString()} ·{" "}
+                                    {ev.reason}
+                                  </li>
+                                ))}
+                              </ol>
+                              {actions.length > 0 && (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const f = new FormData(e.currentTarget);
+                                    void perform(
+                                      url +
+                                        "/payments/" +
+                                        payment.id +
+                                        "/events",
+                                      {
+                                        action: f.get("action"),
+                                        reason: f.get("reason"),
+                                        expectedVersion: payment.version,
+                                      },
+                                      "Bank settlement decision recorded.",
+                                    );
+                                  }}
+                                >
+                                  <fieldset disabled={busy}>
+                                    <legend>Review bank settlement</legend>
+                                    <label>
+                                      Settlement decision
+                                      <select
+                                        name="action"
+                                        required
+                                        defaultValue=""
+                                      >
+                                        <option value="" disabled>
+                                          Select a decision
+                                        </option>
+                                        {actions.map((a) => (
+                                          <option key={a} value={a}>
+                                            {paymentDecisions[a]}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </label>
+                                    <label>
+                                      Settlement review reason
+                                      <textarea name="reason" required />
+                                    </label>
+                                    <button>Record settlement decision</button>
+                                  </fieldset>
+                                </form>
+                              )}
+                            </section>
+                          );
+                        })}
+                      {entry.status === "posted" &&
+                        /[1-9]/.test(entry.availableForPayment) && (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const f = new FormData(e.currentTarget);
+                              const doc = data.documents.find(
+                                (d) =>
+                                  docKey(d.id, d.revision) ===
+                                  f.get("document"),
+                              );
+                              if (!doc) return;
+                              void perform(
+                                url + "/" + entry.id + "/payments",
+                                {
+                                  reference: f.get("reference"),
+                                  settledOn: f.get("settledOn"),
+                                  amount: f.get("amount"),
+                                  document: doc.id,
+                                  documentRevision: doc.revision,
+                                },
+                                "Settlement submitted for independent review.",
+                              );
+                            }}
+                          >
+                            <fieldset disabled={busy}>
+                              <legend>Record bank settlement</legend>
+                              <label>
+                                Bank reference
+                                <input
+                                  name="reference"
+                                  maxLength={140}
+                                  required
+                                />
+                              </label>
+                              <label>
+                                Bank settlement date
+                                <input type="date" name="settledOn" required />
+                              </label>
+                              <label>
+                                Settlement amount ({entry.currency})
+                                <input
+                                  name="amount"
+                                  inputMode="decimal"
+                                  pattern="[0-9]+([.][0-9]{1,2})?"
+                                  required
+                                />
+                              </label>
+                              <label>
+                                Bank evidence
+                                <select
+                                  name="document"
+                                  defaultValue=""
+                                  required
+                                >
+                                  <option value="" disabled>
+                                    Select issued evidence
+                                  </option>
+                                  {data.documents.map((d) => (
+                                    <option
+                                      key={d.id}
+                                      value={docKey(d.id, d.revision)}
+                                    >
+                                      {d.name} · Revision {d.revision}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <button>Submit bank settlement</button>
+                            </fieldset>
+                          </form>
+                        )}
+                    </details>
+                  )}
                 {canReview && (
                   <form onSubmit={(e) => decide(e, entry)}>
                     <fieldset disabled={busy}>
@@ -453,26 +669,28 @@ export default function Expenditures({
                     </fieldset>
                   </form>
                 )}
-                {entry.status === "posted" && (
-                  <details>
-                    <summary>Reverse posted expenditure</summary>
-                    <form onSubmit={(e) => decide(e, entry)}>
-                      <fieldset disabled={busy}>
-                        <legend>Reverse {entry.reference}</legend>
-                        <input
-                          name="action"
-                          type="hidden"
-                          value="request_reversal"
-                        />
-                        <label>
-                          Reversal reason
-                          <textarea name="reason" required />
-                        </label>
-                        <button>Request reversal</button>
-                      </fieldset>
-                    </form>
-                  </details>
-                )}
+                {entry.status === "posted" &&
+                  (entry.sourceKind ||
+                    entry.amount === entry.availableForPayment) && (
+                    <details>
+                      <summary>Reverse posted expenditure</summary>
+                      <form onSubmit={(e) => decide(e, entry)}>
+                        <fieldset disabled={busy}>
+                          <legend>Reverse {entry.reference}</legend>
+                          <input
+                            name="action"
+                            type="hidden"
+                            value="request_reversal"
+                          />
+                          <label>
+                            Reversal reason
+                            <textarea name="reason" required />
+                          </label>
+                          <button>Request reversal</button>
+                        </fieldset>
+                      </form>
+                    </details>
+                  )}
               </article>
             );
           })}

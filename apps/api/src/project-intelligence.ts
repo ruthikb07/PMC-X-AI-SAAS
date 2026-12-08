@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   ForbiddenException,
   Get,
@@ -24,7 +25,9 @@ import {
   projectAccess,
   transaction,
 } from "./access.ts";
+import { fieldReadableDocument } from "./document-visibility.ts";
 import { encodedDocument } from "./documents.ts";
+import { transcriptMeasurement } from "./transcript-measurement.ts";
 import { materialRiskBrief } from "./material-risk.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
@@ -41,6 +44,54 @@ const assistantRoles = z.enum([
   "executive",
   "search",
 ]);
+
+// Re-evaluate access to every source before releasing an immutable answer or log.
+const readableAnswer = `($2::boolean OR (
+  l.answered_as_manager IS FALSE AND l.actor=$3 AND NOT EXISTS (
+    SELECT 1 FROM jsonb_array_elements(l.citations) c
+    WHERE NOT (CASE c->>'kind'
+      WHEN 'document' THEN EXISTS (
+        SELECT 1 FROM documents d WHERE d.project_id=l.project_id
+          AND d.id::text=c->>'entityId' AND ${fieldReadableDocument})
+      WHEN 'task' THEN EXISTS (
+        SELECT 1 FROM tasks t WHERE t.project_id=l.project_id
+          AND t.id::text=c->>'entityId' AND t.assignee=$3)
+      WHEN 'project_memory' THEN EXISTS (
+        SELECT 1 FROM ai_project_memory_notes n WHERE n.project_id=l.project_id
+          AND n.id::text=c->>'entityId' AND NOT n.managers_only)
+      WHEN 'schedule_baseline' THEN true
+      ELSE false END)
+  )
+))`;
+
+async function readSavedAnswer(
+  db: PoolClient,
+  p: string,
+  manager: boolean,
+  userId: string,
+  logId: string,
+) {
+  const previous = (
+    await db.query(
+      `SELECT l.answer_snapshot,l.recorded_at FROM ai_intelligence_logs l
+           WHERE l.project_id=$1 AND l.actor=$3 AND l.id=$4 AND ${readableAnswer}`,
+      [p, manager, userId, logId],
+    )
+  ).rows[0];
+  if (!previous)
+    throw new ForbiddenException(
+      "Current evidence access is required for this answer.",
+    );
+  if (!previous.answer_snapshot)
+    throw new ConflictException(
+      "This historical query has no saved response. Submit a new query.",
+    );
+  return {
+    id: logId,
+    recordedAt: previous.recorded_at,
+    ...previous.answer_snapshot,
+  };
+}
 
 const askSchema = z.strictObject({
   operation: id,
@@ -151,6 +202,24 @@ function sanitizeUntrustedText(raw: string): {
     }
   }
   return { sanitized: out, signals };
+}
+
+const queryStopWords = new Set(
+  "a an and are as at by can current do does find for from give how in is list me my of on or our please project show tell the this to what which with".split(
+    " ",
+  ),
+);
+
+function searchTerms(query: string) {
+  const words =
+    query
+      .replaceAll("[UNTRUSTED_DIRECTIVE_ISOLATED]", " ")
+      .toLowerCase()
+      .match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return [...new Set(words.filter((word) => !queryStopWords.has(word)))].slice(
+    0,
+    24,
+  );
 }
 
 function toCents(v: string | number | null | undefined): bigint {
@@ -670,8 +739,8 @@ export class ProjectIntelligenceController {
       const recentLogs = (
         await db.query(
           `SELECT id,assistant_role,query_text,abstained,citations,untrusted_signals,processing_provider,eval_tag,recorded_at::text
-           FROM ai_intelligence_logs
-           WHERE project_id=$1 AND ($2 OR actor=$3)
+           FROM ai_intelligence_logs l
+           WHERE project_id=$1 AND ${readableAnswer}
            ORDER BY recorded_at DESC,id LIMIT 30`,
           [p, manager, user.id],
         )
@@ -735,14 +804,8 @@ export class ProjectIntelligenceController {
         v.operation,
         v,
       );
-      if (op.existing) {
-        const prev = (
-          await db.query("SELECT * FROM ai_intelligence_logs WHERE id=$1", [
-            op.existing.id,
-          ])
-        ).rows[0];
-        return prev;
-      }
+      if (op.existing)
+        return readSavedAnswer(db, p, manager, user.id, op.existing.id);
 
       const querySan = sanitizeUntrustedText(v.query);
       const untrustedSignals: string[] = [...querySan.signals];
@@ -763,11 +826,33 @@ export class ProjectIntelligenceController {
         uncertaintyReason =
           "Insufficient permissions: commercial, procurement, risk, and executive assistants require active project manager authorization.";
       } else {
-        const keywords = querySan.sanitized
-          .toLowerCase()
-          .split(/[^a-z0-9_-]+/)
-          .filter((w) => w.length >= 3)
-          .slice(0, 6);
+        const keywords = searchTerms(querySan.sanitized);
+        const financeQuery = keywords.some((word) =>
+          [
+            "budget",
+            "cost",
+            "costs",
+            "forecast",
+            "margin",
+            "revenue",
+            "commercial",
+            "expenditure",
+            "spend",
+          ].includes(word),
+        );
+        const orderQuery = keywords.some((word) =>
+          ["procurement", "purchase", "orders", "order", "po"].includes(word),
+        );
+        const scheduleQuery = keywords.some((word) =>
+          [
+            "schedule",
+            "finish",
+            "baseline",
+            "delay",
+            "float",
+            "planning",
+          ].includes(word),
+        );
 
         // Authorized documents search (quarantining any injected directives inside document names/notes)
         const docRows = (
@@ -781,8 +866,9 @@ export class ProjectIntelligenceController {
              WHERE d.project_id=$1
                AND (d.audience='project' OR $2)
                AND (NOT COALESCE(cf.managers_only,false) OR $2)
-             ORDER BY d.name LIMIT 40`,
-            [p, manager],
+               AND EXISTS (SELECT 1 FROM unnest($3::text[]) term WHERE strpos(lower(d.name), term)>0)
+             ORDER BY d.name,d.id LIMIT 40`,
+            [p, manager, keywords],
           )
         ).rows;
         for (const d of docRows) {
@@ -790,10 +876,7 @@ export class ProjectIntelligenceController {
           if (nameSan.signals.length > 0)
             untrustedSignals.push(...nameSan.signals);
           if (
-            v.assistantRole === "document" ||
-            v.assistantRole === "search" ||
-            v.assistantRole === "project_manager" ||
-            keywords.some((kw) => String(d.name).toLowerCase().includes(kw))
+            keywords.some((kw) => nameSan.sanitized.toLowerCase().includes(kw))
           ) {
             citations.push({
               kind: "document",
@@ -814,18 +897,20 @@ export class ProjectIntelligenceController {
              LEFT JOIN (
                SELECT task_id,sum(quantity) AS approved FROM effective_field_reports WHERE project_id=$1 GROUP BY task_id
              ) a ON a.task_id=t.id
-             WHERE t.project_id=$1 AND ($2 OR t.assignee=$3) ORDER BY t.due LIMIT 30`,
-            [p, manager, user.id],
+             WHERE t.project_id=$1 AND ($2 OR t.assignee=$3)
+             AND EXISTS (SELECT 1 FROM unnest($4::text[]) term WHERE strpos(lower(t.name),term)>0)
+             ORDER BY t.due,t.id LIMIT 30`,
+            [p, manager, user.id, keywords],
           )
         ).rows;
         const pendingReports = (
           await db.query(
             `SELECT r.id,r.task_id,r.quantity::text,r.notes
              FROM reports r
-             WHERE r.project_id=$1 AND ($2 OR r.actor=$3)
+             WHERE r.project_id=$1 AND ($2 OR r.actor=$3) AND r.task_id=ANY($4::uuid[])
                AND NOT EXISTS(SELECT 1 FROM reviews v WHERE v.report_id=r.id)
                AND NOT EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id)`,
-            [p, manager, user.id],
+            [p, manager, user.id, taskRows.map((t) => t.id)],
           )
         ).rows;
         if (pendingReports.length > 0) {
@@ -849,9 +934,7 @@ export class ProjectIntelligenceController {
 
         for (const t of taskRows) {
           if (
-            ["project_manager", "planning", "site", "search"].includes(
-              v.assistantRole,
-            ) ||
+            v.assistantRole !== "document" &&
             keywords.some((kw) => String(t.name).toLowerCase().includes(kw))
           ) {
             citations.push({
@@ -867,6 +950,7 @@ export class ProjectIntelligenceController {
         // Manager-authorized Commercial / Executive / Procurement / Risk context
         if (
           manager &&
+          financeQuery &&
           [
             "commercial",
             "executive",
@@ -898,6 +982,7 @@ export class ProjectIntelligenceController {
 
         if (
           manager &&
+          orderQuery &&
           ["procurement", "risk", "project_manager", "search"].includes(
             v.assistantRole,
           )
@@ -922,7 +1007,10 @@ export class ProjectIntelligenceController {
           }
         }
 
-        if (["planning", "project_manager", "risk"].includes(v.assistantRole)) {
+        if (
+          scheduleQuery &&
+          ["planning", "project_manager", "risk"].includes(v.assistantRole)
+        ) {
           const hist = await computeHistoricalComparisons(db, p, manager);
           if (hist.scheduleComparison) {
             citations.push({
@@ -942,8 +1030,10 @@ export class ProjectIntelligenceController {
         const mems = (
           await db.query(
             `SELECT id,title,summary,category FROM ai_project_memory_notes
-             WHERE project_id=$1 AND (NOT managers_only OR $2) ORDER BY recorded_at DESC LIMIT 20`,
-            [p, manager],
+             WHERE project_id=$1 AND (NOT managers_only OR $2)
+             AND EXISTS (SELECT 1 FROM unnest($3::text[]) term WHERE strpos(lower(title || ' ' || summary),term)>0)
+             ORDER BY recorded_at DESC,id LIMIT 20`,
+            [p, manager, keywords],
           )
         ).rows;
         for (const m of mems) {
@@ -989,10 +1079,28 @@ export class ProjectIntelligenceController {
               .join("; ")
           }`;
 
+      const snapshot = {
+        assistantRole: v.assistantRole,
+        provider: LOCAL_INTELLIGENCE_PROVIDER,
+        authorityMode: LOCAL_INTELLIGENCE_PROVIDER.authorityMode,
+        permissions: {
+          canApproveFinancial: false,
+          canIssuePermit: false,
+          canCertifyConstruction: false,
+        },
+        abstained,
+        uncertaintyReason,
+        conflictingEvidenceDetected,
+        untrustedSignalsDetected: uniqueSignals,
+        sanitizedQuery: querySan.sanitized,
+        answer,
+        citations,
+      };
+
       const row = (
         await db.query(
-          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,eval_tag,operation,fingerprint)
-           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,recorded_at`,
+          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,eval_tag,operation,fingerprint,answer_snapshot,answered_as_manager)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id,recorded_at`,
           [
             p,
             v.assistantRole,
@@ -1005,6 +1113,8 @@ export class ProjectIntelligenceController {
             v.evalTag ?? null,
             v.operation,
             op.fingerprint,
+            JSON.stringify(snapshot),
+            manager,
           ],
         )
       ).rows[0];
@@ -1024,25 +1134,7 @@ export class ProjectIntelligenceController {
         },
       );
 
-      return {
-        id: row.id,
-        recordedAt: row.recorded_at,
-        assistantRole: v.assistantRole,
-        provider: LOCAL_INTELLIGENCE_PROVIDER,
-        authorityMode: LOCAL_INTELLIGENCE_PROVIDER.authorityMode,
-        permissions: {
-          canApproveFinancial: false,
-          canIssuePermit: false,
-          canCertifyConstruction: false,
-        },
-        abstained,
-        uncertaintyReason,
-        conflictingEvidenceDetected,
-        untrustedSignalsDetected: uniqueSignals,
-        sanitizedQuery: querySan.sanitized,
-        answer,
-        citations,
-      };
+      return { id: row.id, recordedAt: row.recorded_at, ...snapshot };
     });
   }
 
@@ -1197,22 +1289,17 @@ export class ProjectIntelligenceController {
         v.operation,
         { kind: "voice_draft", ...v },
       );
-      if (op.existing) return op.existing;
+      if (op.existing)
+        return readSavedAnswer(
+          db,
+          p,
+          ac.role === "manager",
+          user.id,
+          op.existing.id,
+        );
 
-      const unitQtyMatch = v.transcript.match(
-        /(\d+(?:\.\d{1,3})?)\s*(?:m3|m³|m2|m²|sq\s*m|cubic|kg|kilo|ton|tonne|t\b|meter|metre|m\b|metros|each|nos|unit|घन\s*मीटर|கன\s*மீட்டர்|वर्ग\s*मीटर|किलो|टन|मीटर|संख्या)/i,
-      );
-      const qtyMatch =
-        unitQtyMatch ?? v.transcript.match(/(\d+(?:\.\d{1,3})?)/);
-      const detectedQuantity = qtyMatch ? qtyMatch[1] : null;
       const lower = v.transcript.toLowerCase();
-      let detectedUnit: string | null = null;
-      if (/m3|m³|cubic|घन\s*मीटर|கன\s*மீட்டர்/.test(lower)) detectedUnit = "m³";
-      else if (/m2|m²|sq\s*m|वर्ग\s*मीटर/.test(lower)) detectedUnit = "m²";
-      else if (/kg|kilo|किलो/.test(lower)) detectedUnit = "kg";
-      else if (/ton|tonne|t\b|टन/.test(lower)) detectedUnit = "t";
-      else if (/meter|metre|मीटर|m\b|metros/.test(lower)) detectedUnit = "m";
-      else if (/each|nos|unit|संख्या/.test(lower)) detectedUnit = "each";
+      const measurement = transcriptMeasurement(v.transcript);
 
       const tasks = (
         await db.query(
@@ -1220,24 +1307,27 @@ export class ProjectIntelligenceController {
           [p, ac.role === "manager", user.id],
         )
       ).rows;
-      const matchedTask = v.taskId
-        ? tasks.find((t) => t.id === v.taskId)
-        : tasks.find((t) =>
-            lower
-              .split(/\s+/)
-              .some(
-                (tok) =>
-                  tok.length >= 4 && String(t.name).toLowerCase().includes(tok),
-              ),
+      const candidates = v.taskId
+        ? tasks.filter((t) => t.id === v.taskId)
+        : tasks.filter((t) =>
+            searchTerms(lower).some(
+              (term) =>
+                term.length >= 4 && String(t.name).toLowerCase().includes(term),
+            ),
           );
-
-      const abstained = !detectedQuantity;
+      const matchedTask = candidates.length === 1 ? candidates[0] : null;
+      const unitMismatch =
+        matchedTask && measurement && matchedTask.unit !== measurement.unit;
+      const detectedQuantity = unitMismatch
+        ? null
+        : (measurement?.quantity ?? null);
+      const abstained = detectedQuantity === null;
       const cleanSan = sanitizeUntrustedText(v.transcript);
       const draft = {
         taskId: matchedTask?.id ?? null,
         taskName: matchedTask?.name ?? null,
         suggestedQuantity: detectedQuantity,
-        detectedUnit: detectedUnit ?? matchedTask?.unit ?? null,
+        detectedUnit: measurement?.unit ?? null,
         workDate: v.workDate ?? new Date().toISOString().slice(0, 10),
         cleanNotes: cleanSan.sanitized,
         preservedOriginalTranscript: v.transcript,
@@ -1257,10 +1347,21 @@ export class ProjectIntelligenceController {
           ]
         : [];
 
+      const snapshot = {
+        abstained,
+        uncertaintyReason: abstained
+          ? unitMismatch
+            ? "The reported unit differs from the task unit. Confirm the correct measurement."
+            : "One unambiguous measured quantity and unit are required."
+          : null,
+        draft,
+        citations,
+      };
+
       const row = (
         await db.query(
-          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,operation,fingerprint)
-           VALUES($1,'voice_draft',$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,operation,fingerprint,answer_snapshot,answered_as_manager)
+           VALUES($1,'voice_draft',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,recorded_at`,
           [
             p,
             user.id,
@@ -1271,19 +1372,13 @@ export class ProjectIntelligenceController {
             LOCAL_INTELLIGENCE_PROVIDER.id,
             v.operation,
             op.fingerprint,
+            JSON.stringify(snapshot),
+            ac.role === "manager",
           ],
         )
       ).rows[0];
       await audit(db, ac.company_id, p, user.id, "ai.voice.drafted", row.id);
-      return {
-        id: row.id,
-        abstained,
-        uncertaintyReason: abstained
-          ? "No numeric quantity detected in voice transcript; human entry required."
-          : null,
-        draft,
-        citations,
-      };
+      return { id: row.id, recordedAt: row.recorded_at, ...snapshot };
     });
   }
 
@@ -1315,7 +1410,14 @@ export class ProjectIntelligenceController {
           taskId: v.taskId ?? null,
         },
       );
-      if (op.existing) return op.existing;
+      if (op.existing)
+        return readSavedAnswer(
+          db,
+          p,
+          ac.role === "manager",
+          user.id,
+          op.existing.id,
+        );
 
       const task = v.taskId
         ? (
@@ -1339,26 +1441,7 @@ export class ProjectIntelligenceController {
           ]
         : [];
 
-      const row = (
-        await db.query(
-          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,operation,fingerprint)
-           VALUES($1,'photo_draft',$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-          [
-            p,
-            user.id,
-            `Photo SHA-256 ${digest.slice(0, 16)} ${noteSan.sanitized}`.trim(),
-            !task,
-            JSON.stringify(citations),
-            noteSan.signals,
-            LOCAL_INTELLIGENCE_PROVIDER.id,
-            v.operation,
-            op.fingerprint,
-          ],
-        )
-      ).rows[0];
-      await audit(db, ac.company_id, p, user.id, "ai.photo.drafted", row.id);
-      return {
-        id: row.id,
+      const snapshot = {
         imageDigest: digest,
         mediaType: meta.mediaType,
         dimensions:
@@ -1381,6 +1464,28 @@ export class ProjectIntelligenceController {
         },
         citations,
       };
+
+      const row = (
+        await db.query(
+          `INSERT INTO ai_intelligence_logs(project_id,assistant_role,actor,query_text,abstained,citations,untrusted_signals,processing_provider,operation,fingerprint,answer_snapshot,answered_as_manager)
+           VALUES($1,'photo_draft',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,recorded_at`,
+          [
+            p,
+            user.id,
+            `Photo SHA-256 ${digest.slice(0, 16)} ${noteSan.sanitized}`.trim(),
+            !task,
+            JSON.stringify(citations),
+            noteSan.signals,
+            LOCAL_INTELLIGENCE_PROVIDER.id,
+            v.operation,
+            op.fingerprint,
+            JSON.stringify(snapshot),
+            ac.role === "manager",
+          ],
+        )
+      ).rows[0];
+      await audit(db, ac.company_id, p, user.id, "ai.photo.drafted", row.id);
+      return { id: row.id, recordedAt: row.recorded_at, ...snapshot };
     });
   }
 }

@@ -1,3 +1,4 @@
+import { requireExternalExports } from "./export-policy.ts";
 import {
   BadRequestException,
   Body,
@@ -255,7 +256,8 @@ export class ScheduleExchangeController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      const ac = await projectAccess(db, p, u.id, true);
+      await requireExternalExports(db, ac.company_id);
       const g = await snapshot(db, p),
         calendars = new Map(
           g.calendars.map((c) => [c.code + "/" + c.revision, c.name]),

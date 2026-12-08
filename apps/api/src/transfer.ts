@@ -1,3 +1,4 @@
+import { requireExternalExports } from "./export-policy.ts";
 import {
   Controller,
   Body,
@@ -110,7 +111,8 @@ export class TransferController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      const access = await projectAccess(db, p, u.id, true);
+      await requireExternalExports(db, access.company_id);
       const out: Record<string, unknown> = {
         version: 1,
         project: p,
@@ -215,6 +217,8 @@ export class TransferController {
         "project_budget_reviews",
         "expenditure_entries",
         "expenditure_events",
+        "direct_expense_payments",
+        "direct_expense_payment_events",
         "contractor_variations",
         "contractor_variation_reviews",
         "variation_review_limits",
@@ -243,6 +247,7 @@ export class TransferController {
         "retention_payout_events",
         "contractor_final_accounts",
         "contractor_final_account_events",
+        "contractor_source_assignments",
         "contractor_performance_reviews",
         "contractor_performance_review_events",
         "safety_observation_events",
