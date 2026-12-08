@@ -49,6 +49,14 @@ async function latestAccepted(db: PoolClient, p: string, bill: string) {
     throw new ConflictException(
       "Restore the retention released on this bill before reversing its valuation.",
     );
+  const certified = await db.query(
+    "SELECT 1 FROM payment_certificate_register WHERE project_id=$1 AND bill_id=$2 AND status NOT IN ('returned','voided') LIMIT 1",
+    [p, bill],
+  );
+  if (certified.rowCount)
+    throw new ConflictException(
+      "Void or return the active payment certificate on this bill before reversing its valuation.",
+    );
 }
 @Controller("v1/projects/:p/contractor-bills/:bill/reversals")
 export class BillReconciliationController {

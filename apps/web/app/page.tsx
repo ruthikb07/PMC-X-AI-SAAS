@@ -83,6 +83,9 @@ const Variations = dynamic(() => import("./variations"), { loading });
 const ContractorBills = dynamic(() => import("./contractor-bills"), {
   loading,
 });
+const PaymentCertificates = dynamic(() => import("./payment-certificates"), {
+  loading,
+});
 const Retention = dynamic(() => import("./retention"), { loading });
 const Materials = dynamic(() => import("./materials"), { loading });
 const Requisitions = dynamic(() => import("./requisitions"), { loading });
@@ -202,6 +205,7 @@ const tabs = [
   "Work orders",
   "Variation orders",
   "Contractor bills",
+  "Payment certification",
   "Retention",
   "Measurements",
   "Materials",
@@ -265,6 +269,7 @@ const tabIcons: Record<Tab, string> = {
   "Variation orders": "±",
   Measurements: "⌗",
   "Contractor bills": "◳",
+  "Payment certification": "☑",
   Retention: "◲",
   Suppliers: "◇",
   Materials: "◰",
@@ -334,6 +339,7 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
       "Variation orders",
       "Measurements",
       "Contractor bills",
+      "Payment certification",
       "Retention",
     ],
   },
@@ -428,6 +434,7 @@ const managerTabs = new Set<Tab>([
   "Work orders",
   "Variation orders",
   "Contractor bills",
+  "Payment certification",
   "Retention",
 ]);
 export default function Home() {
@@ -1054,6 +1061,13 @@ export default function Home() {
           {data && manager && tab === "Contractor bills" && (
             <ContractorBills
               valuationOrder={valuationOrder}
+              key={project}
+              project={project}
+              request={request}
+            />
+          )}
+          {data && manager && tab === "Payment certification" && (
+            <PaymentCertificates
               key={project}
               project={project}
               request={request}

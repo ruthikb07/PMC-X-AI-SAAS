@@ -794,3 +794,13 @@ Standardized every `pg_advisory_xact_lock(hashtextextended(...))` call across `a
 Refactored `apps/web/app/page.tsx` and `apps/web/app/style.css` to define explicit icons for all 54 sidebar tabs, organize navigation into 7 collapsible `<details open>` domain sections, synchronize active `project` and `tab` query parameters via History API + `popstate`, and load all 48 module views via top-level `next/dynamic` imports.
 
 Verification executed: `pnpm lint` (Prettier) and `pnpm typecheck` passed; `pnpm test` passed `92/92` tests (`workflow.test.ts`, `outbox.test.ts`, `critical-path.test.ts`); `node node_modules/next/dist/bin/next build --webpack apps/web` produced an optimized static `/` bundle (`Route (app) ○ / Static`); and `pnpm test:web` passed, confirming 54 non-empty sidebar icons (`undefined` count 0), URL reload persistence across `Reports`, `Overview`, `Activity`, and `Reorder levels`, and zero horizontal overflow at `390px`.
+
+### Phase 4 · Payment certification
+
+Migration 076 (`076_payment_certificates.sql`) applied cleanly to local PostgreSQL (`pnpm migrate`) and passed fresh migration replay. `pnpm lint` (Prettier) and `pnpm typecheck` (root, `@cos/mobile`, `@cos/web`) passed.
+
+`pnpm test` passed `93/93` tests (`workflow.test.ts`, `outbox.test.ts`, `critical-path.test.ts`), covering accepted RA bill eligibility, tax/GST calculation on gross before retention, contractual recoveries, statutory TDS/GST TDS/labour cess deductions, separately tracked withheld holds, `greatest(gross_including_tax, net_payable)` authority ceilings, timezone-safe cut-off dates (`+14h`), stale evidence rejection, segregation of duties, SQL update/delete immutability triggers, active-certificate reversal guards in `bill-reconciliation.ts`, concurrent double-certification serialization on uppercase/lowercase project UUIDs (`[201, 409]`), non-duplication with `expenditures`, two-person void/supersede flow, and `/export` parity.
+
+`pnpm test:firebase` passed `2/2`. The optimized Next.js production build (`node node_modules/next/dist/bin/next build --webpack apps/web`) and full Edge workflow (`pnpm test:web`) passed, confirming `55` non-empty sidebar icons, URL reload persistence on `Payment certification`, owner-delegated authority limits, two-account preview/submission/certification of `IPC-WO-001-01`, exact supporting evidence bytes, and zero horizontal overflow at `390px`. [Payment certificate](design/web-payment-certificate.png).
+
+`node --env-file=.env scripts/recovery-drill.mjs` verified cold backup and separate restore across migrations `001–076`, matching all `146` public-schema table digests and `1,623` referenced evidence objects.

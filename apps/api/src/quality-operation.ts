@@ -48,6 +48,9 @@ export async function qualityOperation(
     | "variation_review_limits"
     | "cost_forecasts"
     | "cost_forecast_reviews"
+    | "payment_certification_limits"
+    | "payment_certificates"
+    | "payment_certificate_events"
     | "handover_check_events"
     | "handover_checklist_closures"
     | "transmittal_events",

@@ -388,3 +388,8 @@ Migration 075 adds evidence-backed contractor variation orders against issued wo
 ### Advisory lock standardization and web shell
 
 Standardized `pg_advisory_xact_lock(hashtextextended(...))` UUID arguments across `apps/api/src` (`::uuid::text`), added concurrency serialization verification (`92/92` core tests), fixed missing sidebar icons for all 54 tabs, grouped sidebar sections, added `?project=...&tab=...` URL reload/history sync, and converted module imports in `apps/web/app/page.tsx` to `next/dynamic` (`next build` + `tests/web.mjs` passed). Next queued task: contractor payment certification (`E12`).
+
+
+### Payment certification
+
+Migration 076 implements interim contractor payment certification (`E12`) with append-only certificates, owner-delegated currency ceilings checked against gross including tax, GST on gross before retention, contractual & statutory recoveries, separate withheld holds, strict `5 -> 76` advisory locks, and bill-reversal cross-guards. Local core (`93/93`), Firebase (`2/2`), optimized Edge (`55` sidebar icons + E2E), and cold recovery (`146` tables, `1,623` objects) checks passed. Next queued task: payment tracking and disbursements (`H07`).

@@ -1,4 +1,5 @@
 import { checkVariationBrowser } from "./variation-browser.mjs";
+import { checkPaymentCertificationBrowser } from "./payment-certificate-browser.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -165,7 +166,7 @@ try {
       icon: btn.querySelector("i")?.textContent?.trim() ?? "",
     })),
   );
-  assert.equal(sidebarIcons.length, 54);
+  assert.equal(sidebarIcons.length, 55);
   assert.ok(
     sidebarIcons.every((entry) => entry.icon && entry.icon !== "undefined"),
     "Every sidebar button must render a valid icon",
@@ -2661,6 +2662,7 @@ try {
       .getByText("Gross adjustment · INR -107.02", { exact: true })
       .waitFor();
     await checkVariationBrowser(page, reviewer);
+    await checkPaymentCertificationBrowser(page, reviewer);
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);

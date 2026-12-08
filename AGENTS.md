@@ -524,3 +524,8 @@ Migration 075 adds evidence-backed contractor variation orders, owner-delegated 
 ### Advisory lock standardization and web shell
 
 Standardized `pg_advisory_xact_lock(hashtextextended(...))` UUID parameters across `apps/api/src` (`::uuid::text`) with uppercase/lowercase concurrency tests (`92/92` core tests), fixed all 54 sidebar tab icons, grouped web navigation into collapsible domain sections, added `?project=...&tab=...` URL persistence, and switched feature views in `apps/web/app/page.tsx` to `next/dynamic` (`next build` + `tests/web.mjs` passed). Next queued task: contractor payment certification (`E12`).
+
+
+### Payment certification
+
+Migration 076 delivers contractor payment certification (`E12`): immutable append-only certificates and events against accepted RA bills, deterministic GST before retention, contractual recoveries, statutory deductions (TDS, GST TDS, labour cess), separate withheld holds, owner-delegated ceilings, strict `5 -> 76` lock ordering, and web certification workflow (`93/93` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–076` cold recovery). Next queued task: contractor payment tracking and disbursements (`H07`).

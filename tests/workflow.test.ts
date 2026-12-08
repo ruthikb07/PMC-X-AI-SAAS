@@ -1,4 +1,5 @@
 import { checkContractorVariations } from "./contractor-variations.ts";
+import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPdf } from "./pdf-documents.ts";
 import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
@@ -93,7 +94,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "75",
+          "76",
         );
       },
     );
@@ -5376,6 +5377,10 @@ test(
     await runCase(
       "contract variations preserve accepted amounts and price only remaining work at the new rate",
       () => checkContractorVariations(call, company, a, b, c),
+    );
+    await runCase(
+      "payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings",
+      () => checkPaymentCertificates(call, company, a, b, c, db),
     );
     await runCase(
       "cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals",
