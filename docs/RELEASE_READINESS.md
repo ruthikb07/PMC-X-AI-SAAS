@@ -329,3 +329,7 @@ OS-scheduled delivery, retry and revocation passed on the API 36 emulator, with 
 ### December 9 - Updated dependency and schedule evidence
 
 The three earlier workbook advisories are resolved in both local production dependency audits. The corrected portfolio forecast passed PostgreSQL and Edge. Release remains on hold for physical-device and domain acceptance, distribution review and other open gates. In the measured one-project workload, control-tower p95 was 427.84 ms at 15 concurrent reads against a proposed 300 ms read target. [Test evidence](TEST_EVIDENCE.md).
+
+### 50-request performance evidence
+
+The local performance harness now matches its stated 50-request read workload. All reads returned successfully, but local p95 exceeded the proposed 300 ms target for portfolio (599.71 ms) and control tower (926.37 ms). A pool-size experiment worsened both measurements and was reverted. Hosted SLOs remain unverified.

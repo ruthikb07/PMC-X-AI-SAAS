@@ -264,12 +264,12 @@ try {
     ),
   );
   results.push(
-    await runConcurrent("Concurrent portfolio reads", 20, () =>
+    await runConcurrent("Concurrent portfolio reads", 50, () =>
       req(`${base}/portfolio`, token),
     ),
   );
   results.push(
-    await runConcurrent("Concurrent control tower analytics reads", 15, () =>
+    await runConcurrent("Concurrent control tower analytics reads", 50, () =>
       req(`${base}/control-tower`, token),
     ),
   );

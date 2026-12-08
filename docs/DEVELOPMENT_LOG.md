@@ -438,3 +438,7 @@ Integrated Android WorkManager through Expo and shared submission payload constr
 ### December 9 - Workbook packaging and schedule parity
 
 Resolved the three ExcelJS dependency findings in both package managers, corrected company forecast dates and added Edge/API regressions. The load test now checks persisted volume and unexpected responses. Corrected the evidence mappings for Q19 domain review and Q20 monitoring/load testing. Migration 095 remains current. [Results](TEST_EVIDENCE.md).
+
+### December 9 - Performance evidence correction
+
+Raised the disposable read benchmark from 20/15 to 50/50 concurrent requests to match its declared target. All responses remained successful, with p95 599.71 ms for portfolio and 926.37 ms for control tower. A pool-size experiment was measured and reverted after worsening latency. Query-plan profiling is the next performance task.
