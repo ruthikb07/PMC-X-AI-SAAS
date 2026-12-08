@@ -91,6 +91,7 @@ try {
     "076_payment_certificates.sql",
     "077_payment_disbursements.sql",
     "078_boq_rate_analyses.sql",
+    "079_customer_receivables.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

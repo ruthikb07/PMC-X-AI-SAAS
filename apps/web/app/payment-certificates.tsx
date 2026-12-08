@@ -445,7 +445,7 @@ export default function PaymentCertificates({
 
   return (
     <section className="panel boq">
-      <div className="bar">
+      <div className="record-actions">
         <div>
           <h2>Payment certification</h2>
           <p className="hint">

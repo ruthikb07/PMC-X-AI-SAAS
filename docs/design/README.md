@@ -236,3 +236,7 @@ The manager can trace a monthly settlement to its original evidence, while proje
 ### BOQ unit rate analysis
 
 The Commercial screen keeps the resource breakdown with the selected approved BOQ item. Open an earlier analysis to compare its equipment, material and labour inputs, source and calculated rate. [Rate history at field width](web-rate-analysis.png).
+
+### Customer invoice corrections
+
+The receivables register retains the returned invoice beside the posted correction, with the reviewer, reason, original document revision and per-currency totals. [Customer invoice history](web-receivables.png).

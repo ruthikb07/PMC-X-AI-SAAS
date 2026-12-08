@@ -63,3 +63,7 @@ The BOQ query previously discarded an approved item if it matched only an unissu
 ### Development-mode navigation observation
 
 One Edge run against the Next development server at 5d16c30 plus the cash-flow changes stayed on Activity after clicking Project Time Machine immediately after reload. The complete optimized build passed the transition. Reproduce against the development server with delayed workspace loading before attributing the behavior to a component.
+
+### Commercial headings and actions clipped to six pixels
+
+Visual inspection of the first receivables screenshot showed the page heading and two action buttons clipped inside a six-pixel progress bar even though Edge could click them. The BOQ, payment certification and payment tracking headers also used that progress-bar class. The four screens now use the existing wrapping action row. The receivables browser regression checks the entire heading and button rectangles against their containers at 390px.

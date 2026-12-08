@@ -13,6 +13,7 @@ import { DocumentApprovalsController } from "./document-approvals.ts";
 import { WorkflowInboxController } from "./workflow-inbox.ts";
 import { BoqController } from "./boq.ts";
 import { RateAnalysesController } from "./rate-analyses.ts";
+import { ReceivablesController } from "./receivables.ts";
 import { CostCodesController } from "./cost-codes.ts";
 import { ProjectBudgetsController } from "./project-budgets.ts";
 import { ContractorVariationsController } from "./contractor-variations.ts";
@@ -90,6 +91,7 @@ class InvalidInput implements ExceptionFilter {
     TransferController,
     BoqController,
     RateAnalysesController,
+    ReceivablesController,
     CostCodesController,
     ProjectBudgetsController,
     ExpendituresController,

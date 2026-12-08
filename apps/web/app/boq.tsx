@@ -129,7 +129,7 @@ export default function Boq({
   }
   return (
     <section className="panel boq">
-      <div className="bar">
+      <div className="record-actions">
         <h2>Bill of quantities</h2>
         <button
           type="button"

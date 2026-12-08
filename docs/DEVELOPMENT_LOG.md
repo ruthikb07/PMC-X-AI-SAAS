@@ -410,3 +410,7 @@ Continued from the owner's 5d16c30 export checkpoint. Added a manager-only month
 ### 2026-12-08 · Unit rate analysis
 
 Added manager-only immutable rate analyses pinned to approved BOQ lines under migration 078. The Commercial screen records resource units, consumption, price, source and basis, compares the derived rate with the quoted rate, and retains history. The database and browser evidence closes E02 locally. The next commercial slice records customer receivables to support later incoming cash and profitability.
+
+### 2026-12-08 · Customer receivables register
+
+Migration 079 adds project customers, submitted invoices, corrections and immutable independent decisions. The manager register separates posted net, tax and gross by currency and exports both invoice revisions and decisions. Browser and PostgreSQL acceptance and a cold restore passed. The next Phase 4 task is customer receipt clearance, allocation and settlement reconciliation.

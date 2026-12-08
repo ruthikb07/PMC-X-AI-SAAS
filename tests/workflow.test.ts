@@ -8,6 +8,7 @@ import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
 import { checkCostCodes } from "./cost-codes.ts";
 import { checkRateAnalyses } from "./rate-analyses.ts";
+import { checkReceivables } from "./receivables.ts";
 import { checkProjectBudgets } from "./project-budgets.ts";
 import { checkBudgetVariance } from "./budget-variance.ts";
 import { checkCostForecasts } from "./cost-forecasts.ts";
@@ -98,7 +99,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "78",
+          "79",
         );
       },
     );
@@ -5381,6 +5382,10 @@ test(
     await runCase(
       "unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access",
       () => checkRateAnalyses(call, env.WEB_ORIGIN, company, a, b, c, db),
+    );
+    await runCase(
+      "customer invoices retain independently posted, corrected and reversed totals with original evidence",
+      () => checkReceivables(call, env.WEB_ORIGIN, company, a, b, c, db),
     );
     await runCase(
       "project budget revisions require a current independent authority and retain original approved allowances",

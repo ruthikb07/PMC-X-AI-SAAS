@@ -254,3 +254,7 @@ The locally verified cash report covers project outflows. Customer receipts and 
 ### BOQ rate build-ups
 
 Project managers can trace a calculated unit rate to its priced inputs and original approved BOQ. E02 has local acceptance. The register now has 104 locally verified, 64 in progress, 35 unstarted and one blocked requirement. Customer receivables, cash receipts and profitability remain open.
+
+### Customer receivables
+
+Local web acceptance covers customer registration, issue and due dates, pinned evidence, independent posting and reviewed corrections. Migration 079 passed the database regression and cold restore. Customer receipt allocation, cleared incoming cash and project profitability remain open. This register does not recognize revenue from unverified payments.

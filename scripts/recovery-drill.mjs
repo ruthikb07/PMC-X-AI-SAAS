@@ -530,6 +530,14 @@ async function snapshot(connection, files) {
                GROUP BY project_id,currency,code ORDER BY project_id,currency,code`)
           ).rows
         : [],
+      billedCustomers: digests.customer_invoice_events
+        ? (
+            await pool.query(`SELECT i.project_id,i.customer_id,i.currency,count(*)::int AS posted,
+             sum(i.net)::text AS net,sum(i.tax)::text AS tax,sum(i.gross)::text AS gross
+             FROM customer_invoice_register i WHERE i.status IN ('posted','reversal_requested')
+             GROUP BY i.project_id,i.customer_id,i.currency ORDER BY i.project_id,i.customer_id,i.currency`)
+          ).rows
+        : [],
       budgetHistory: digests.project_budget_proposals
         ? (
             await pool.query(`SELECT b.project_id,b.revision,b.currency,b.total::text,b.lines,b.actor,
@@ -636,6 +644,7 @@ try {
   assert.deepEqual(after.warrantySources, before.warrantySources);
   assert.deepEqual(after.finalInspections, before.finalInspections);
   assert.deepEqual(after.budgetHistory, before.budgetHistory);
+  assert.deepEqual(after.billedCustomers, before.billedCustomers);
   assert.deepEqual(after.recognizedExpenditure, before.recognizedExpenditure);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
   assert.deepEqual(after.transmittalHistory, before.transmittalHistory);
@@ -657,6 +666,11 @@ try {
       backup: destination,
       verifiedTables: Object.keys(after.digests).length,
       verifiedRateAnalyses: after.digests.boq_rate_analyses?.count ?? 0,
+      verifiedCustomerInvoiceRevisions:
+        after.digests.customer_invoices?.count ?? 0,
+      verifiedCustomerInvoiceDecisions:
+        after.digests.customer_invoice_events?.count ?? 0,
+      verifiedPostedCustomerBalances: after.billedCustomers.length,
       verifiedObjects: after.objects,
       verifiedSupplierOfferRevisions: after.offers.length,
       projectCurrencyCommitments: after.commitments.length,

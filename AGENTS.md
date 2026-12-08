@@ -547,3 +547,7 @@ Reconciled this checkout with the owner's changes at 5d16c30. Local Edge and Pos
 ### Migration 078 · BOQ unit rate analysis
 
 Project managers can now record or revise a resource breakdown for one unit of a specific approved BOQ item. The analysis retains each resource price, consumption and source, descriptive basis, actor and time. PostgreSQL calculates the rate in the original currency. The local database and browser tests demonstrated independent analysis revisions while the approved quote stayed fixed. The next Phase 4 milestone is customer receivables before incoming cash and profitability. [Evidence](docs/TEST_EVIDENCE.md).
+
+### Migration 079 · Customer receivables
+
+Project managers can register a customer, submit an invoice, independently post or return it, and correct a returned or independently reversed invoice. Gross receivables retain the net amount and tax in the invoice currency. Two managers verified both revisions and the original supporting bytes after reload. The next commercial slice links cleared customer receipts to posted invoices. [Test evidence](docs/TEST_EVIDENCE.md).

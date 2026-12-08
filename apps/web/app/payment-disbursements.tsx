@@ -217,7 +217,7 @@ export default function PaymentDisbursements({
 
   return (
     <section className="panel boq">
-      <div className="bar">
+      <div className="record-actions">
         <div>
           <h2>Payment tracking</h2>
           <p className="hint">
