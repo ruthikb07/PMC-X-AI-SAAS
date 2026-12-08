@@ -1,5 +1,5 @@
 # Next executable action
 
-Implement contractor payment tracking and disbursement ledger (H07) against certified payment certificates, tracking actual bank/UTR disbursements, partial/scheduled tranches, and uncertified vs. certified vs. paid balances without mutating certified payable certificates.
+Implement project cash flow projection and reconciliation (E14) across approved budgets, scheduled commitments, certified payment certificates, and actual cleared disbursements by period and currency.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

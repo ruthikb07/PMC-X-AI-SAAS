@@ -1,5 +1,6 @@
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
+import { checkPaymentDisbursements } from "./payment-disbursements.ts";
 import { checkPdf } from "./pdf-documents.ts";
 import { checkWarranties } from "./handover-warranties.ts";
 import { checkCertificates } from "./certificates.ts";
@@ -94,7 +95,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "76",
+          "77",
         );
       },
     );
@@ -5381,6 +5382,10 @@ test(
     await runCase(
       "payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings",
       () => checkPaymentCertificates(call, company, a, b, c, db),
+    );
+    await runCase(
+      "payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control",
+      () => checkPaymentDisbursements(call, company, a, b, c, db),
     );
     await runCase(
       "cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals",

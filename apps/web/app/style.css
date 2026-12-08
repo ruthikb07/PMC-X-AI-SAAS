@@ -581,7 +581,11 @@ code {
 
 .boq {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.1rem;
+}
+.boq > * {
+  min-width: 0;
 }
 .boq p {
   margin: 0;
@@ -626,6 +630,7 @@ code {
   color: #b5c7ca;
 }
 .boq-ledger {
+  min-width: 0;
   max-width: 100%;
   overflow-x: auto;
 }

@@ -393,3 +393,8 @@ Standardized `pg_advisory_xact_lock(hashtextextended(...))` UUID arguments acros
 ### Payment certification
 
 Migration 076 implements interim contractor payment certification (`E12`) with append-only certificates, owner-delegated currency ceilings checked against gross including tax, GST on gross before retention, contractual & statutory recoveries, separate withheld holds, strict `5 -> 76` advisory locks, and bill-reversal cross-guards. Local core (`93/93`), Firebase (`2/2`), optimized Edge (`55` sidebar icons + E2E), and cold recovery (`146` tables, `1,623` objects) checks passed. Next queued task: payment tracking and disbursements (`H07`).
+
+
+### Payment tracking and disbursements
+
+Migration 077 implements contractor payment tracking and disbursement ledger (`H07`) against certified payment certificates with append-only tranches/events, derived currency balances (`certified_payment_balances`), mode-scoped duplicate instrument guards, strict `5 -> 76 -> 77` lock ordering, SQL trigger void cross-guards, `decline_void -> cleared` restoration, and Payment tracking UI. Local core (`94/94`), Firebase (`2/2`), optimized Edge (`56` sidebar icons + E2E + `390px`), and cold recovery (`148` tables, `1,681` objects) checks passed. Next queued task: cash flow (`E14`).

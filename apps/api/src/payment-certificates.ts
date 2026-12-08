@@ -628,6 +628,20 @@ export class PaymentCertificatesController {
             "Only a certified payment certificate can be requested for voiding.",
           );
         }
+        // Acquire lock 77 after 5 -> 76 before checking active disbursements.
+        await db.query(
+          "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,77))",
+          [p],
+        );
+        const activeDisbursement = await db.query(
+          "SELECT 1 FROM payment_disbursement_register WHERE project_id=$1 AND certificate_id=$2 AND status NOT IN ('returned','voided') LIMIT 1",
+          [p, id],
+        );
+        if (activeDisbursement.rowCount) {
+          throw new ConflictException(
+            "Return or void all active payment disbursements on this certificate before requesting a void.",
+          );
+        }
       } else {
         if (prior.status !== "void_requested") {
           throw new ConflictException(
@@ -638,6 +652,21 @@ export class PaymentCertificatesController {
           throw new ForbiddenException(
             "A different project manager must decide this void request.",
           );
+        }
+        if (v.action === "void") {
+          await db.query(
+            "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,77))",
+            [p],
+          );
+          const activeDisbursement = await db.query(
+            "SELECT 1 FROM payment_disbursement_register WHERE project_id=$1 AND certificate_id=$2 AND status NOT IN ('returned','voided') LIMIT 1",
+            [p, id],
+          );
+          if (activeDisbursement.rowCount) {
+            throw new ConflictException(
+              "Return or void all active payment disbursements on this certificate before voiding it.",
+            );
+          }
         }
       }
       const {

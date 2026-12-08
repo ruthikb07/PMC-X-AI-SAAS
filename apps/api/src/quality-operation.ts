@@ -51,6 +51,8 @@ export async function qualityOperation(
     | "payment_certification_limits"
     | "payment_certificates"
     | "payment_certificate_events"
+    | "payment_disbursements"
+    | "payment_disbursement_events"
     | "handover_check_events"
     | "handover_checklist_closures"
     | "transmittal_events",

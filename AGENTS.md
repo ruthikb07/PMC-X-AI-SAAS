@@ -529,3 +529,8 @@ Standardized `pg_advisory_xact_lock(hashtextextended(...))` UUID parameters acro
 ### Payment certification
 
 Migration 076 delivers contractor payment certification (`E12`): immutable append-only certificates and events against accepted RA bills, deterministic GST before retention, contractual recoveries, statutory deductions (TDS, GST TDS, labour cess), separate withheld holds, owner-delegated ceilings, strict `5 -> 76` lock ordering, and web certification workflow (`93/93` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–076` cold recovery). Next queued task: contractor payment tracking and disbursements (`H07`).
+
+
+### Payment tracking and disbursements
+
+Migration 077 delivers contractor payment tracking and disbursement ledger (`H07`): append-only disbursements/events against certified payment certificates, derived balance views, mode-scoped active reference uniqueness, `due_date >= disbursed_on`, dual-control `clear`/`return`/`void`/`decline_void -> cleared`, API + SQL trigger certificate-void cross-guards under `5 -> 76 -> 77` locking, and Payment tracking web workspace (`94/94` core tests, `2/2` Firebase tests, `tests/web.mjs`, and `001–077` cold recovery). Next queued task: cash flow (`E14`).

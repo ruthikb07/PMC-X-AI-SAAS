@@ -16,6 +16,7 @@ import { CostCodesController } from "./cost-codes.ts";
 import { ProjectBudgetsController } from "./project-budgets.ts";
 import { ContractorVariationsController } from "./contractor-variations.ts";
 import { PaymentCertificatesController } from "./payment-certificates.ts";
+import { PaymentDisbursementsController } from "./payment-disbursements.ts";
 import { CostForecastsController } from "./cost-forecasts.ts";
 import { ExpendituresController } from "./expenditures.ts";
 import { MeasurementsController } from "./measurements.ts";
@@ -90,6 +91,7 @@ class InvalidInput implements ExceptionFilter {
     ExpendituresController,
     ContractorVariationsController,
     PaymentCertificatesController,
+    PaymentDisbursementsController,
     CostForecastsController,
     MeasurementsController,
     ContractorsController,

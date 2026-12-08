@@ -202,6 +202,8 @@ export class TransferController {
         "payment_certification_limits",
         "payment_certificates",
         "payment_certificate_events",
+        "payment_disbursements",
+        "payment_disbursement_events",
         "safety_observation_events",
         "safety_incident_events",
         "permit_appointments",

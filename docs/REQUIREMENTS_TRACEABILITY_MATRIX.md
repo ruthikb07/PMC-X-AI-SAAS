@@ -96,7 +96,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | H04 | Contractors | Contract work packages | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H05 | Contractors | Measurements | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H06 | Contractors | Billing | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| H07 | Contractors | Payment tracking | 4 | Not started | Pending implementation |
+| H07 | Contractors | Payment tracking | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H08 | Contractors | Performance | 4 | Not started | Pending implementation |
 | I01 | Workforce and equipment | Labour attendance | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I02 | Workforce and equipment | Workforce allocation | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

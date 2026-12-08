@@ -11,7 +11,7 @@
 | Commercial | 16 | 10 | 0 | 3 | 0 | 3 |
 | Procurement | 9 | 8 | 0 | 1 | 0 | 0 |
 | Inventory | 12 | 12 | 0 | 0 | 0 | 0 |
-| Contractors | 8 | 4 | 0 | 2 | 0 | 2 |
+| Contractors | 8 | 5 | 0 | 2 | 0 | 1 |
 | Workforce and equipment | 8 | 8 | 0 | 0 | 0 | 0 |
 | Site operations | 9 | 2 | 0 | 5 | 0 | 2 |
 | Quality and safety | 10 | 10 | 0 | 0 | 0 | 0 |
