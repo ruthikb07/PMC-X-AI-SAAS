@@ -2,6 +2,7 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -182,6 +183,13 @@ type VoiceDraftResponse = {
 
 type PhotoDraftResponse = {
   id: string;
+  matchingReports?: {
+    id: string;
+    workDate: string;
+    quantity: string;
+    unit: string;
+    status: string;
+  }[];
   imageDigest: string;
   mediaType: string;
   dimensions: string;
@@ -263,6 +271,7 @@ export default function ProjectIntelligence({
   const [photoTaskId, setPhotoTaskId] = useState("");
   const [photoNote, setPhotoNote] = useState("");
   const [photoB64, setPhotoB64] = useState("");
+  const photoSelection = useRef(0);
   const [photoResult, setPhotoResult] = useState<PhotoDraftResponse | null>(
     null,
   );
@@ -384,19 +393,28 @@ export default function ProjectIntelligence({
   }
 
   function handlePhotoFile(e: ChangeEvent<HTMLInputElement>) {
+    const selection = ++photoSelection.current;
+    setPhotoB64("");
+    setPhotoResult(null);
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      if (photoSelection.current !== selection) return;
       const result = String(reader.result ?? "");
       const idx = result.indexOf(",");
       setPhotoB64(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => {
+      if (photoSelection.current === selection)
+        setError("Could not read this photograph. Select it again.");
     };
     reader.readAsDataURL(file);
   }
 
   async function onPhotoDraft(e: FormEvent) {
     e.preventDefault();
+    setPhotoResult(null);
     if (!photoB64) {
       setError("Select a PNG or JPEG photo first.");
       return;
@@ -981,6 +999,7 @@ export default function ProjectIntelligence({
                   type="file"
                   accept="image/png,image/jpeg"
                   aria-label="Photo file"
+                  disabled={busy}
                   onChange={handlePhotoFile}
                 />
               </label>
@@ -989,7 +1008,11 @@ export default function ProjectIntelligence({
                 <select
                   aria-label="Photo target task"
                   value={photoTaskId}
-                  onChange={(e) => setPhotoTaskId(e.target.value)}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setPhotoTaskId(e.target.value);
+                    setPhotoResult(null);
+                  }}
                 >
                   <option value="">Select task</option>
                   {tasks.map((t) => (
@@ -1005,10 +1028,14 @@ export default function ProjectIntelligence({
                   type="text"
                   aria-label="Photo observation note"
                   value={photoNote}
-                  onChange={(e) => setPhotoNote(e.target.value)}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setPhotoNote(e.target.value);
+                    setPhotoResult(null);
+                  }}
                 />
               </label>
-              <button type="submit" disabled={busy}>
+              <button type="submit" disabled={busy || !photoB64}>
                 Analyze photo for draft
               </button>
             </form>
@@ -1023,6 +1050,32 @@ export default function ProjectIntelligence({
                   {String(photoResult.suggestion.canCertifyConstruction)}
                 </p>
                 <p>{photoResult.suggestion.observationDraft}</p>
+                {photoResult.matchingReports &&
+                  photoResult.matchingReports.length > 0 && (
+                    <section aria-label="Field reports using this photograph">
+                      <h4>Field reports using this photograph</h4>
+                      <p>
+                        Review the latest matching reports before recording
+                        additional work.
+                      </p>
+                      <ul>
+                        {photoResult.matchingReports.map((report) => (
+                          <li key={report.id}>
+                            <a
+                              href={`/v1/projects/${project}/reports/${report.id}/photo`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {report.workDate} · original photograph
+                            </a>
+                            {" · "}
+                            {report.quantity} {report.unit} reported ·{" "}
+                            {report.status}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
               </div>
             )}
           </div>

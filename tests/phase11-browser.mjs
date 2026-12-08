@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-export async function checkPhase11Browser(page) {
+export async function checkPhase11Browser(page, { photo, reportUrl, taskId }) {
   await page
     .getByRole("button", { name: "AI intelligence", exact: true })
     .click();
@@ -52,6 +52,32 @@ export async function checkPhase11Browser(page) {
     .click();
   await page.locator('[aria-label="Voice draft review"]').waitFor();
   await page.getByText(/Requires Human Confirmation:\s*true/).waitFor();
+
+  await page.getByLabel("Photo target task").selectOption(taskId);
+  await page.getByLabel("Photo file", { exact: true }).setInputFiles({
+    name: "site-concrete.jpg",
+    mimeType: "image/jpeg",
+    buffer: photo,
+  });
+  await page.getByRole("button", { name: "Analyze photo for draft" }).click();
+  const matched = page.getByRole("region", {
+    name: "Field reports using this photograph",
+  });
+  const matchingLink = matched
+    .locator("a")
+    .filter({ hasText: "original photograph" });
+  await matchingLink.first().waitFor();
+  const link = await matchingLink.evaluateAll(
+    (items, url) =>
+      items.find((a) => a.href === url)?.closest("li")?.textContent,
+    reportUrl,
+  );
+  assert.match(link ?? "", /9\.500 m³ reported · approved/);
+  const original = await page.request.get(reportUrl);
+  assert.equal(original.status(), 200);
+  assert.deepEqual(await original.body(), photo);
+  await page.getByLabel("Photo target task").selectOption("");
+  await matched.waitFor({ state: "hidden" });
 
   // 390px narrow viewport zero horizontal overflow
   await page.setViewportSize({ width: 390, height: 844 });

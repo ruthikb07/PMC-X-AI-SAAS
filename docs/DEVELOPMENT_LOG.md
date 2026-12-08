@@ -426,3 +426,7 @@ Reopened release criteria after checking the code against the earlier audit. Res
 ### Commercial workflow and native sign-in acceptance
 
 Verified an independently cleared partial settlement and dated cash flow in Edge. Reproduced the contractor scorecard failure with an older API response. The web client now hides incompatible figures, explains the problem and recovers on refresh. Verified correction of shared package attribution across two work orders and persistence after reload. Android API 36 MFA passed after the native test waited for project restoration. Preserved a video walkthrough from local QA data.
+
+### December 9 - Photo evidence and local recovery
+
+Restored the complete migration 095 database and local evidence mirror, verified derived settlement totals, and reopened the local application. Matching photos now lead to authorized work reports with units and review status. Changing the file, note or task clears the preceding suggestion. Bound Android queue acknowledgments and rejections to the submitted payload. This protects newer submissions when a delayed response arrives. [Tests](TEST_EVIDENCE.md).

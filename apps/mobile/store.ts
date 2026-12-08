@@ -180,8 +180,25 @@ export async function transition(
     await db()
   ).runAsync(sql.changeState, to, message, owner, project, task, from);
 }
-export async function delivered(owner: string, project: string, task: string) {
-  await (await db()).runAsync(sql.acknowledge, owner, project, task);
+export async function delivered(owner: string, row: Saved) {
+  const connection = await db();
+  const result = await connection.runAsync(
+    sql.acknowledge,
+    owner,
+    row.project,
+    row.task,
+    row.body,
+  );
+  return result.changes > 0;
+}
+export async function markQueuedConflict(
+  owner: string,
+  row: Saved,
+  message: string,
+) {
+  await (
+    await db()
+  ).runAsync(sql.rejectQueued, message, owner, row.project, row.task, row.body);
 }
 export async function purge(owner: string, project?: string) {
   await db();

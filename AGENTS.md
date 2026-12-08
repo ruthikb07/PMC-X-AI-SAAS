@@ -610,3 +610,7 @@ Closed remaining locally resolvable Phase 1 & 3 work (`B10, B15`, `C01–C02, C0
 The original 091 audit remains a historical checkpoint. The current working tree adds session-bound MFA (092), contractor evidence and per-currency metrics (093), separate bank settlements for direct expenses (094), and replayable AI answers with current source authorization (095). Preserve legacy ledger and audit history. The commercial release remains on hold. Consult [test evidence](docs/TEST_EVIDENCE.md), [active state](docs/DEVELOPMENT_STATE.json) and [next action](docs/NEXT_ACTION.md) before relying on prior phase completion labels.
 
 Migration 095 now has a 109/109 integrated regression and native Android MFA acceptance. Two-manager bank settlements and attribution of shared work passed in Edge. The current release verification queue retains the complete browser run, migration 095 cold recovery and physical-device acceptance. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### December 9 - Verified restore and field evidence
+
+The migration 095 cold restore matched 213 tables, 2,685 referenced evidence objects and 24,490 audit events. The post-restore Edge run verified a private original photo against the approved report quantity. An Android queue regression now covers a late response after a newer report is queued for the same task. Continue with OS-scheduled delivery while the field app stays in the background. The independently tested restore covers the local PostgreSQL cluster and evidence mirror. [Evidence](docs/TEST_EVIDENCE.md).

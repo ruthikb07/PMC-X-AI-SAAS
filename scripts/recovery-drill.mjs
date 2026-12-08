@@ -548,8 +548,17 @@ async function snapshot(connection, files) {
         : [],
       projectProfitability: digests.project_estimates
         ? (
-            await pool.query(`SELECT project_id,currency,estimate_total::text,budget_total::text,committed_cost::text,actual_cost::text,billed_revenue_net::text,actual_margin::text
+            await pool.query(`SELECT project_id,currency,estimate_total::text,budget_total::text,committed_cost::text,actual_cost::text,billed_revenue_net::text,actual_margin::text,
+                 cleared_cash_outflows::text,collected_cash::text,cash_margin::text
           FROM project_profitability_by_currency ORDER BY project_id,currency`)
+          ).rows
+        : [],
+      directSettlements: digests.direct_expense_payment_events
+        ? (
+            await pool.query(`SELECT project_id,entry_id,currency,settled_on::text,status,
+                  count(*)::int AS payments,sum(amount)::text AS amount
+                FROM direct_expense_payment_register GROUP BY project_id,entry_id,currency,settled_on,status
+                ORDER BY project_id,entry_id,currency,settled_on,status`)
           ).rows
         : [],
       clearedCollections: digests.customer_receipt_events
@@ -675,6 +684,7 @@ try {
   assert.deepEqual(after.billedCustomers, before.billedCustomers);
   assert.deepEqual(after.collectionBalances, before.collectionBalances);
   assert.deepEqual(after.projectProfitability, before.projectProfitability);
+  assert.deepEqual(after.directSettlements, before.directSettlements);
   assert.deepEqual(after.clearedCollections, before.clearedCollections);
   assert.deepEqual(after.recognizedExpenditure, before.recognizedExpenditure);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
@@ -696,6 +706,9 @@ try {
     JSON.stringify({
       backup: destination,
       verifiedTables: Object.keys(after.digests).length,
+      verifiedDirectPaymentGroups: after.directSettlements.length,
+      verifiedSourceAssignments:
+        after.digests.contractor_source_assignments?.count ?? 0,
       verifiedRateAnalyses: after.digests.boq_rate_analyses?.count ?? 0,
       verifiedCustomerInvoiceRevisions:
         after.digests.customer_invoices?.count ?? 0,

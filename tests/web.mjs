@@ -2686,7 +2686,11 @@ try {
     await checkPhase6Browser(page, reviewer);
     await checkPhase9Browser(page, reviewer);
     await checkPhase10Browser(page);
-    await checkPhase11Browser(page);
+    await checkPhase11Browser(page, {
+      photo: Buffer.from(photo, "base64"),
+      reportUrl: origin + path + "/reports/" + dailyOutput.data.id + "/photo",
+      taskId: view.tasks.find((t) => t.name === "Place pile cap concrete").id,
+    });
     await checkPhase12Browser(page);
     await checkPhase15Browser(page);
     await button("Project setup").click();

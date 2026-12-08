@@ -1,5 +1,5 @@
 # Next executable action
 
-Verify the full web suite on the updated local Firebase bundle and run a coordinated migration 095 storage and database restore drill. Follow with native background synchronization and field capture acceptance.
+Integrate an Android OS-scheduled worker for the encrypted field queue. Verify one-time delivery on the emulator with the app remaining in the background and recheck the signed-in field workflow when the S25 is connected.
 
 Recover with `node scripts/controller.mjs`. Verify the checkout and blockers, execute the action, test it, update evidence, render the registry, commit and select the next actionable row.

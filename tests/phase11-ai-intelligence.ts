@@ -587,7 +587,7 @@ export async function checkPhase11Intelligence(
   assert.equal(reportCountMid, reportCountBefore);
 
   // Human edits suggested quantity (14.5 -> 15.000) and submits explicitly
-  await call(`${base}/reports`, engineer.token, {
+  const submitted = await call(`${base}/reports`, engineer.token, {
     operation: randomUUID(),
     task_id: voiceHi.draft.taskId,
     quantity: "15.000",
@@ -609,6 +609,75 @@ export async function checkPhase11Intelligence(
     201,
   );
   assert.equal(photoDraft.mediaType, "image/png");
+  assert.equal(photoDraft.dimensions, "16x16");
+  const matching = photoDraft.matchingReports.find(
+    (r: any) => r.id === submitted.id,
+  );
+  assert.equal(matching.status, "pending");
+  assert.equal(matching.quantity, "15.000");
+  assert.equal(matching.unit, "m³");
+  assert.ok(
+    photoDraft.citations.some(
+      (c: any) => c.kind === "field_report" && c.entityId === submitted.id,
+    ),
+  );
+  const otherTask = await call(base + "/tasks", owner.token, {
+    name: "Pour stair landing",
+    location_id: loc.id,
+    package_id: pkg.id,
+    unit: "m³",
+    planned: "8.000",
+    due: todayUtc,
+    assignee: engineer.id,
+  });
+  const otherDraft = await call(
+    base + "/intelligence/photo-draft",
+    engineer.token,
+    {
+      operation: randomUUID(),
+      image: photo,
+      taskId: otherTask.id,
+    },
+  );
+  assert.deepEqual(otherDraft.matchingReports, []);
+  const foreignDraft = await call(
+    `/v1/projects/${emptyProj}/intelligence/photo-draft`,
+    owner.token,
+    {
+      operation: randomUUID(),
+      image: photo,
+      taskId: task.id,
+    },
+  );
+  assert.equal(foreignDraft.abstained, true);
+  assert.deepEqual(foreignDraft.citations, []);
+  assert.deepEqual(foreignDraft.matchingReports, []);
+  const jpeg = {
+    operation: randomUUID(),
+    image: imageFixture("jpeg", 77),
+    taskId: task.id,
+  };
+  const jpegResponse = await call(
+    base + "/intelligence/photo-draft",
+    engineer.token,
+    jpeg,
+  );
+  assert.equal(jpegResponse.dimensions, "16x16");
+  assert.equal(jpegResponse.mediaType, "image/jpeg");
+  assert.deepEqual(jpegResponse.matchingReports, []);
+  assert.deepEqual(
+    await call(base + "/intelligence/photo-draft", engineer.token, jpeg),
+    jpegResponse,
+  );
+  const incompleteFile = Buffer.from(photo, "base64")
+    .subarray(0, 24)
+    .toString("base64");
+  await call(
+    base + "/intelligence/photo-draft",
+    engineer.token,
+    { operation: randomUUID(), image: incompleteFile },
+    400,
+  );
   assert.equal(photoDraft.abstained, false);
   assert.equal(photoDraft.suggestion.canCertifyConstruction, false);
   assert.equal(photoDraft.suggestion.requiresHumanConfirmation, true);

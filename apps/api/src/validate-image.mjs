@@ -4,13 +4,13 @@ import { PNG } from "pngjs";
 try {
   const bytes = Buffer.from(workerData);
   if (bytes[0] === 0xff && bytes[1] === 0xd8) {
-    jpeg.decode(bytes, {
+    const { width, height } = jpeg.decode(bytes, {
       maxResolutionInMP: 20,
       maxMemoryUsageInMB: 192,
       tolerantDecoding: false,
       useTArray: true,
     });
-    parentPort.postMessage("jpeg");
+    parentPort.postMessage({ format: "jpeg", width, height });
   } else {
     const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
     if (
@@ -30,7 +30,7 @@ try {
       offset += size + 12;
     }
     PNG.sync.read(bytes, { checkCRC: true });
-    parentPort.postMessage("png");
+    parentPort.postMessage({ format: "png", width, height });
   }
 } catch {
   parentPort.postMessage(null);

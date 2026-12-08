@@ -1036,3 +1036,16 @@ Starting from `513d5ee`, implemented Migration `089_handover_and_enterprise.sql`
 The integrated PostgreSQL/API, outbox, scheduling and transcript run passed 109/109 in 209.36 seconds with zero skips. Command: `node --env-file=.env --import tsx --test tests/workflow.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts`. The Android API 36 emulator passed `python tests/android_mfa.py`, including challenge after password entry, pending-session disposal on force-stop, access to assigned work, and sign-out. The physical S25 is still an open acceptance gate.
 
 Edge verified a 50.00 INR direct expense, independent 20.00 INR bank clearance and persisted 30.00 INR unpaid balance with a dated cash source. The recording used `tests/direct-expense-browser.mjs` with screenshots of the real flow on the local Firebase endpoint. `node tests/contractor-attribution-browser.mjs` passed initial attribution, reload, reassignment, score ownership and recovery after an incompatible scorecard response. Simultaneous browser checks initially hit authentication rate limits. Local verification uses sequential account setup. [Settlement walkthrough](design/construction-os-settlement-walkthrough.mp4).
+## December 9 · Cold recovery through migration 095
+
+With the project Firebase listener stopped, `node --env-file=.env scripts/recovery-drill.mjs` copied the dedicated cluster and evidence mirror and booted a separate copy on port 55439. Source and restored data matched across 213 tables, 2,685 referenced evidence objects and 24,490 audit events. Two direct-payment groups and two contractor source assignments were present. Cash collected, cleared outflows, margin and settlement balances by bank date and currency matched. Local backup directory identifier `1527f106-dcd8-4da3-86e5-c349b3b43c1e`.
+
+`node scripts/start-local.mjs` restored service on loopback. Both `node --import tsx --test tests/firebase.test.ts` checks passed after restart, including exact authorized file bytes and a retried upload.
+
+### Field photograph evidence and delayed mobile responses
+
+The 095 integration command above passed 109/109 in 200.29 seconds, including complete JPEG and PNG decoding, a truncated image rejection, replay, reported units and exclusion of a photo match from another task or project. The full Edge workflow passed against the reopened Firebase services. A manager saw 9.500 cubic metres recorded as approved on the selected task, retrieved the original private JPEG byte-for-byte, and changed the task to clear the result. The first browser registration received HTTP 429 while the separate Firebase fixture registered accounts. Sequential signup passed with the original limits.
+
+After the integrated run started, the Android queue gained a separate stale-response regression. `node --import tsx --test tests/outbox.test.ts` passed 8/8, including on-disk reload and a delayed delivery acknowledgment and rejection against a replacement payload.
+
+After recovery, `python tests/android_notifications_sync.py` passed on emulator-5582. The manager read receipt persisted and the queued engineer report with camera evidence appeared once after app resume. `node --test tests/mfa-browser.mjs` passed 1/1. The optimized Next webpack build and root, web and mobile TypeScript checks passed.

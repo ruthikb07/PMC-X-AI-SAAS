@@ -7,7 +7,9 @@ export const listDrafts =
 export const changeState =
   "UPDATE drafts SET state=?,message=? WHERE owner=? AND project=? AND task=? AND state=?";
 export const acknowledge =
-  "DELETE FROM drafts WHERE owner=? AND project=? AND task=? AND state='queued'";
+  "DELETE FROM drafts WHERE owner=? AND project=? AND task=? AND state='queued' AND body=?";
+export const rejectQueued =
+  "UPDATE drafts SET state='conflict',message=? WHERE owner=? AND project=? AND task=? AND state='queued' AND body=?";
 export const discardReviewedEdit =
   "DELETE FROM drafts WHERE owner=? AND project=? AND task=? AND state IN ('conflict','draft') AND json_extract(body,'$.operation')=? AND state=?";
 export const purgeProjectSnapshots =

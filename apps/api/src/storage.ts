@@ -57,15 +57,16 @@ export async function retryEvidenceTransport<T>(
     );
   }
 }
-export async function saveDrawing(project: string, encoded: string) {
+type DecodedImage = { format: "jpeg" | "png"; width: number; height: number };
+
+export async function inspectImage(bytes: Buffer) {
   if (validating >= 4)
     throw new ServiceUnavailableException(
       "Upload processing is busy. Retry shortly.",
     );
   validating++;
   try {
-    const bytes = Buffer.from(encoded, "base64");
-    const format = await new Promise<"jpeg" | "png">((ok, fail) => {
+    return await new Promise<DecodedImage>((ok, fail) => {
       const worker = new Worker(
         new URL("./validate-image.mjs", import.meta.url),
         { workerData: bytes, resourceLimits: { maxOldGenerationSizeMb: 256 } },
@@ -75,7 +76,13 @@ export async function saveDrawing(project: string, encoded: string) {
         fail(new BadRequestException("Image decode timed out."));
       }, 8000);
       worker.once("message", (v) => {
-        if (v === "jpeg" || v === "png") ok(v);
+        if (
+          v &&
+          (v.format === "jpeg" || v.format === "png") &&
+          v.width > 0 &&
+          v.height > 0
+        )
+          ok(v);
         else
           fail(
             new BadRequestException(
@@ -91,10 +98,14 @@ export async function saveDrawing(project: string, encoded: string) {
         fail(new BadRequestException("Image could not be decoded."));
       });
     });
-    return await writeDocumentBytes(project, bytes, format);
   } finally {
     validating--;
   }
+}
+export async function saveDrawing(project: string, encoded: string) {
+  const bytes = Buffer.from(encoded, "base64");
+  const { format } = await inspectImage(bytes);
+  return writeDocumentBytes(project, bytes, format);
 }
 export async function writeDocumentBytes(
   project: string,

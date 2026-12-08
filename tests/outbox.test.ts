@@ -499,7 +499,7 @@ test("on-disk SQLite queue preserves an interrupted report and freezes its paylo
       "task",
       "queued",
     );
-    db.prepare(sql.acknowledge).run("alice", "site", "task");
+    db.prepare(sql.acknowledge).run("alice", "site", "task", body);
     assert.equal(db.prepare(sql.listDrafts).all("alice")[0].state, "conflict");
     db.prepare(sql.changeState).run(
       "draft",
@@ -518,7 +518,20 @@ test("on-disk SQLite queue preserves an interrupted report and freezes its paylo
       "task",
       "draft",
     );
-    db.prepare(sql.acknowledge).run("alice", "site", "task");
+    assert.equal(
+      db.prepare(sql.acknowledge).run("alice", "site", "task", body).changes,
+      0,
+    );
+    assert.equal(
+      db
+        .prepare(sql.rejectQueued)
+        .run("Returned", "alice", "site", "task", body).changes,
+      0,
+    );
+    const current = db.prepare(sql.listDrafts).get("alice");
+    assert.equal(current?.state, "queued");
+    assert.equal(current?.body, "reconciled");
+    db.prepare(sql.acknowledge).run("alice", "site", "task", "reconciled");
     assert.equal(db.prepare(sql.listDrafts).all("alice").length, 0);
   } finally {
     db.close();
@@ -552,7 +565,7 @@ test("crew-day conflicts survive acknowledgment and project cache removal respec
       task,
       "queued",
     );
-    db.prepare(sql.acknowledge).run("engineer", "west", task);
+    db.prepare(sql.acknowledge).run("engineer", "west", task, body);
     drop.run("engineer", "west", task, "stale-operation", "conflict");
     assert.equal(db.prepare(sql.listDrafts).get("engineer")?.body, body);
     drop.run("engineer", "west", task, "first", "conflict");

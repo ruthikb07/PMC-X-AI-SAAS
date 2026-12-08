@@ -317,3 +317,7 @@ Migration `089` (`089_handover_and_enterprise.sql`), `apps/api/src/handover-ente
 ## Reopened release decision following cross-phase verification
 
 Hold commercial distribution. The 091 audit predates repairs to sign-in, authorization of derived records and exports, contractor attribution and cash reporting. Updated local evidence is in [test evidence](TEST_EVIDENCE.md). Device acceptance must include the revised sign-in flow. Physical S25 verification, signing and distribution clearance remain open. iOS verification is deferred by the owner. Firebase is local-only by decision.
+
+### December 9 local release checks
+
+Migration 095 cold recovery, post-restart private Firebase object access and the web photo-to-report workflow passed. Direct settlement totals, restored project margins and the underlying records matched. The signed-in Galaxy S25 workflow and OS-scheduled delivery remain open. The last ADB inventory contained only the dedicated API 36 emulator. iOS remains deferred under D-015.

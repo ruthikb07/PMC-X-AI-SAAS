@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -26,6 +25,7 @@ import {
   transaction,
 } from "./access.ts";
 import { fieldReadableDocument } from "./document-visibility.ts";
+import { inspectImage } from "./storage.ts";
 import { encodedDocument } from "./documents.ts";
 import { transcriptMeasurement } from "./transcript-measurement.ts";
 import { materialRiskBrief } from "./material-risk.ts";
@@ -53,6 +53,8 @@ const readableAnswer = `($2::boolean OR (
       WHEN 'document' THEN EXISTS (
         SELECT 1 FROM documents d WHERE d.project_id=l.project_id
           AND d.id::text=c->>'entityId' AND ${fieldReadableDocument})
+      WHEN 'field_report' THEN EXISTS (
+        SELECT 1 FROM reports r WHERE r.project_id=l.project_id AND r.id::text=c->>'entityId' AND r.actor=$3)
       WHEN 'task' THEN EXISTS (
         SELECT 1 FROM tasks t WHERE t.project_id=l.project_id
           AND t.id::text=c->>'entityId' AND t.assignee=$3)
@@ -236,28 +238,6 @@ function fromCents(c: bigint): string {
   const neg = c < 0n;
   const abs = neg ? -c : c;
   return `${neg ? "-" : ""}${abs / 100n}.${(abs % 100n).toString().padStart(2, "0")}`;
-}
-
-function parseImageMeta(bytes: Buffer): {
-  mediaType: "image/png" | "image/jpeg";
-  width: number | null;
-  height: number | null;
-} {
-  if (
-    bytes.length >= 24 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47
-  ) {
-    const width = bytes.readUInt32BE(16);
-    const height = bytes.readUInt32BE(20);
-    return { mediaType: "image/png", width, height };
-  }
-  if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
-    return { mediaType: "image/jpeg", width: null, height: null };
-  }
-  throw new BadRequestException("Provide a valid PNG or JPEG image.");
 }
 
 async function computeDependencyAndReadiness(
@@ -755,7 +735,7 @@ export class ProjectIntelligenceController {
           voiceInputMode:
             "Structured multilingual transcript parsing with mandatory human review before report submission; raw audio transcription requires client speech capture.",
           imageAnalysisMode:
-            "PNG/JPEG binary signature, resolution, SHA-256 digest & task context suggestion; visual defect/quantity certification requires human review.",
+            "Decoded PNG/JPEG dimensions, SHA-256 digest & task context suggestion; visual defect/quantity certification requires human review.",
           predictiveModelLabel:
             "deterministic-heuristic-model (weighted rule scoring over recorded CPM, budget, stock & NCR signals; not probabilistic ML guarantees)",
         },
@@ -1391,7 +1371,6 @@ export class ProjectIntelligenceController {
     const user = await identity(req);
     const v = photoDraftSchema.parse(raw);
     const bytes = Buffer.from(v.image, "base64");
-    const meta = parseImageMeta(bytes);
     const digest = createHash("sha256").update(bytes).digest("hex");
 
     return transaction(async (db) => {
@@ -1419,6 +1398,8 @@ export class ProjectIntelligenceController {
           op.existing.id,
         );
 
+      const meta = await inspectImage(bytes);
+      const mediaType = "image/" + meta.format;
       const task = v.taskId
         ? (
             await db.query(
@@ -1441,13 +1422,43 @@ export class ProjectIntelligenceController {
           ]
         : [];
 
+      const matchingReports = task
+        ? (
+            await db.query(
+              `SELECT r.id,r.work_date::text AS "workDate",r.quantity::text AS quantity,
+                CASE WHEN x.previous_id IS NOT NULL THEN 'superseded'
+                  ELSE coalesce(v.decision,'pending') END AS status
+           FROM reports r LEFT JOIN reviews v ON (v.project_id,v.report_id)=(r.project_id,r.id)
+           LEFT JOIN replacements x ON (x.project_id,x.previous_id)=(r.project_id,r.id)
+          WHERE r.project_id=$1 AND r.task_id=$2 AND r.photo_hash=$3 AND ($4 OR r.actor=$5)
+          ORDER BY r.work_date DESC,r.created_at DESC,r.id LIMIT 10`,
+              [p, task.id, digest, ac.role === "manager", user.id],
+            )
+          ).rows
+        : [];
+      for (const report of matchingReports) {
+        citations.push({
+          kind: "field_report",
+          entityId: report.id,
+          revision: null,
+          title: "Field report on " + report.workDate,
+          excerpt:
+            report.quantity +
+            " " +
+            task.unit +
+            " reported; review status " +
+            report.status,
+        });
+      }
+
       const snapshot = {
+        matchingReports: matchingReports.map((report) => ({
+          ...report,
+          unit: task.unit,
+        })),
         imageDigest: digest,
-        mediaType: meta.mediaType,
-        dimensions:
-          meta.width && meta.height
-            ? `${meta.width}x${meta.height}`
-            : "JPEG binary verified",
+        mediaType,
+        dimensions: `${meta.width}x${meta.height}`,
         abstained: !task,
         uncertaintyReason: !task
           ? "No authorized task selected; suggestion withheld until engineer selects a task."
@@ -1456,7 +1467,7 @@ export class ProjectIntelligenceController {
           taskId: task?.id ?? null,
           taskName: task?.name ?? null,
           observationDraft: task
-            ? `Field evidence (${meta.mediaType}, ${digest.slice(0, 12)}) linked to ${task.name}. ${noteSan.sanitized}`.trim()
+            ? `Field evidence (${mediaType}, ${digest.slice(0, 12)}) linked to ${task.name}. ${noteSan.sanitized}`.trim()
             : "Unlinked field photograph.",
           confidence: task ? "medium" : "low",
           canCertifyConstruction: false,

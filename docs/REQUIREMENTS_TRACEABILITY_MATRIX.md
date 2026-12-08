@@ -15,7 +15,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | A09 | Core SaaS | Notifications | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A10 | Core SaaS | Audit history | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | A11 | Core SaaS | Entitlements | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| A12 | Core SaaS | Backup and restore | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| A12 | Core SaaS | Backup and restore | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A13 | Core SaaS | Configurable master data | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | B01 | Unified database | Projects | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | B02 | Unified database | Locations | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

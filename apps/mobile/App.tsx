@@ -274,6 +274,7 @@ function FieldApp() {
     syncing.current = true;
     try {
       await writes.current;
+      let waitingForRetry = false;
       for (const row of await store.drafts(ss.owner)) {
         if (row.state !== "queued" || !valid(ss)) continue;
         try {
@@ -288,9 +289,12 @@ function FieldApp() {
                 ? repairPayload(draft)
                 : draft,
           );
-          await store.delivered(ss.owner, row.project, row.task);
-          if (valid(ss)) setMessage(workflow.label + " synchronized.");
+          if (!valid(ss)) return;
+          const acknowledged = await store.delivered(ss.owner, row);
+          if (acknowledged && valid(ss))
+            setMessage(workflow.label + " synchronized.");
         } catch (e) {
+          if (!valid(ss)) return;
           if (await handleFactorRequest(ss, e)) return;
           const status = (e as { status: number }).status;
           if (status === 401) {
@@ -312,12 +316,9 @@ function FieldApp() {
                   assignedSnags(data),
                   false,
                 );
-                await store.transition(
+                await store.markQueuedConflict(
                   ss.owner,
-                  row.project,
-                  row.task,
-                  "queued",
-                  "conflict",
+                  row,
                   "Assignment changed. Refresh snag repairs before continuing.",
                 );
                 continue;
@@ -329,6 +330,7 @@ function FieldApp() {
                   )
                 ) {
                   setMessage("Waiting to check snag assignment.");
+                  waitingForRetry = true;
                   break;
                 }
               }
@@ -337,22 +339,15 @@ function FieldApp() {
             throw Error("Project access changed. Sign in again.");
           }
           if (status === 400 || status === 409)
-            await store.transition(
-              ss.owner,
-              row.project,
-              row.task,
-              "queued",
-              "conflict",
-              (e as Error).message,
-            );
+            await store.markQueuedConflict(ss.owner, row, (e as Error).message);
           else {
             setMessage("Waiting to retry synchronization.");
+            waitingForRetry = true;
             break;
           }
         }
       }
       if (valid(ss)) {
-        setLastSyncAt(new Date().toISOString().slice(11, 19) + " UTC");
         await reloadQueue(ss);
         if (selected.current) {
           const p = ws?.projects.find((x) => x.id === selected.current);
@@ -367,6 +362,8 @@ function FieldApp() {
             }
           }
         }
+        if (valid(ss) && !waitingForRetry)
+          setLastSyncAt(new Date().toISOString().slice(11, 19) + " UTC");
       }
     } catch (e) {
       if (await handleFactorRequest(ss, e)) return;

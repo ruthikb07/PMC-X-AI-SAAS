@@ -1,4 +1,4 @@
-"""Verify mobile notifications (Q11) and background AppState/reconnect sync (Q10) on ConstructionOS_API36."""
+"""Verify mobile notifications and automatic queue delivery after returning to the app on ConstructionOS_API36."""
 from uuid import uuid4
 import time
 
@@ -136,7 +136,7 @@ def run():
     find("Device data cleared.")
     find("Field sign in")
     print(
-        "PASS: Mobile notifications UI + read persistence (Q11) and automatic reconnect background sync (Q10) verified on ConstructionOS_API36."
+        "PASS: Read receipts persisted and the queued photograph synchronized after returning to the app on ConstructionOS_API36."
     )
 
 
