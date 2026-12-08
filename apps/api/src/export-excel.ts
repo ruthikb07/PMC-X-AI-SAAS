@@ -652,3 +652,363 @@ export async function renderCommercialWorkbook(
 
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
+
+export type ControlTowerCurrencyRow = {
+  currency: string;
+  budgetTotal: string;
+  committedCost: string;
+  actualCost: string;
+  budgetVariance: string;
+  forecastEac: string | null;
+  forecastEtc: string | null;
+  forecastVariance: string | null;
+  billedRevenueNet: string;
+  collectedCash: string;
+  clearedOutflows: string;
+  netCashFlow: string;
+  actualMargin: string;
+  forecastMargin: string | null;
+  poCommitted: string;
+  supplierOutstanding: string;
+};
+
+export type ControlTowerProjectFinanceRow = ControlTowerCurrencyRow & {
+  projectId: string;
+  projectName: string;
+  healthStatus: string;
+  budgetRevision: number | null;
+  forecastRevision: number | null;
+  hasApprovedForecast: boolean;
+  missingForecastReason: string | null;
+  baselineFinish: string | null;
+  forecastFinish: string | null;
+  finishVarianceDays: number | null;
+};
+
+export type ControlTowerKpiMeta = {
+  key: string;
+  label: string;
+  formula: string;
+  dateBasis: string;
+  sourceRecords: string;
+  correctionRule: string;
+  missingDataRule: string;
+};
+
+export type ControlTowerProcurementRow = {
+  projectName: string;
+  currency: string;
+  requisitionCount: number;
+  issuedPoCount: number;
+  poCommitted: string;
+  matchedInvoiceTotal: string;
+  supplierOutstanding: string;
+  onTimeLines: number;
+  lateLines: number;
+  overdueLines: number;
+  onTimePercent: string | null;
+  reorderAlerts: number;
+};
+
+export type ControlTowerContractorRow = {
+  projectName: string;
+  code: string;
+  name: string;
+  trade: string;
+  currency: string;
+  effectiveOrderValue: string;
+  approvedVariationsCount: number;
+  reversedBillsCount: number;
+  certifiedNetPayable: string;
+  clearedPaid: string;
+  tasksOverdue: number;
+  ncrOpen: number;
+  defectsTotal: number;
+};
+
+export type ControlTowerOperationalRow = {
+  projectName: string;
+  healthStatus: string;
+  tasksTotal: number;
+  overdueTasks: number;
+  reportsPending: number;
+  inspectionsOpen: number;
+  ncrsOpen: number;
+  defectsOpen: number;
+  incidentsOpen: number;
+  activePermits: number;
+  openRfis: number;
+  shortages: number;
+};
+
+export type ControlTowerWorkbookData = {
+  companyName: string;
+  generatedAt: string;
+  filtersSummary: string;
+  kpiDictionary: ControlTowerKpiMeta[];
+  currencyTotals: ControlTowerCurrencyRow[];
+  projectForecasts: ControlTowerProjectFinanceRow[];
+  procurement: ControlTowerProcurementRow[];
+  contractors: ControlTowerContractorRow[];
+  operations: ControlTowerOperationalRow[];
+};
+
+export async function renderControlTowerWorkbook(
+  data: ControlTowerWorkbookData,
+): Promise<Buffer> {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "Construction OS Control Tower";
+  wb.created = new Date();
+
+  const totalsSheet = wb.addWorksheet("Currency Totals");
+  totalsSheet.addRow([
+    "Currency",
+    "Approved Budget",
+    "Committed Cost",
+    "Actual Cost",
+    "Budget Variance",
+    "Approved Forecast EAC",
+    "Remaining ETC",
+    "Forecast Budget Variance",
+    "Earned Revenue (Net)",
+    "Collected Cash",
+    "Cleared Outflows",
+    "Net Cash Flow",
+    "Actual Margin",
+    "Forecast Margin",
+    "PO Committed",
+    "Supplier Outstanding",
+    "Filter Scope",
+  ]);
+  for (const r of data.currencyTotals) {
+    totalsSheet.addRow([
+      safeText(r.currency),
+      num(r.budgetTotal),
+      num(r.committedCost),
+      num(r.actualCost),
+      num(r.budgetVariance),
+      num(r.forecastEac),
+      num(r.forecastEtc),
+      num(r.forecastVariance),
+      num(r.billedRevenueNet),
+      num(r.collectedCash),
+      num(r.clearedOutflows),
+      num(r.netCashFlow),
+      num(r.actualMargin),
+      num(r.forecastMargin),
+      num(r.poCommitted),
+      num(r.supplierOutstanding),
+      safeText(data.filtersSummary),
+    ]);
+  }
+  styleAndFitSheet(totalsSheet, {
+    2: CURRENCY_FMT,
+    3: CURRENCY_FMT,
+    4: CURRENCY_FMT,
+    5: CURRENCY_FMT,
+    6: CURRENCY_FMT,
+    7: CURRENCY_FMT,
+    8: CURRENCY_FMT,
+    9: CURRENCY_FMT,
+    10: CURRENCY_FMT,
+    11: CURRENCY_FMT,
+    12: CURRENCY_FMT,
+    13: CURRENCY_FMT,
+    14: CURRENCY_FMT,
+    15: CURRENCY_FMT,
+    16: CURRENCY_FMT,
+  });
+
+  const forecastSheet = wb.addWorksheet("Portfolio & Forecasts");
+  forecastSheet.addRow([
+    "Project",
+    "Health",
+    "Currency",
+    "Budget Rev",
+    "Approved Budget",
+    "Committed Cost",
+    "Actual Cost",
+    "Budget Variance",
+    "Forecast Rev",
+    "Forecast EAC",
+    "Forecast ETC",
+    "Forecast Variance",
+    "Earned Revenue Net",
+    "Actual Margin",
+    "Forecast Margin",
+    "Missing Forecast Status",
+    "Baseline Finish",
+    "Forecast Finish",
+    "Schedule Var (Days)",
+  ]);
+  for (const r of data.projectForecasts) {
+    forecastSheet.addRow([
+      safeText(r.projectName),
+      safeText(r.healthStatus),
+      safeText(r.currency),
+      r.budgetRevision,
+      num(r.budgetTotal),
+      num(r.committedCost),
+      num(r.actualCost),
+      num(r.budgetVariance),
+      r.forecastRevision,
+      num(r.forecastEac),
+      num(r.forecastEtc),
+      num(r.forecastVariance),
+      num(r.billedRevenueNet),
+      num(r.actualMargin),
+      num(r.forecastMargin),
+      safeText(r.missingForecastReason ?? "Approved forecast available"),
+      safeText(r.baselineFinish ?? ""),
+      safeText(r.forecastFinish ?? ""),
+      r.finishVarianceDays,
+    ]);
+  }
+  styleAndFitSheet(forecastSheet, {
+    5: CURRENCY_FMT,
+    6: CURRENCY_FMT,
+    7: CURRENCY_FMT,
+    8: CURRENCY_FMT,
+    10: CURRENCY_FMT,
+    11: CURRENCY_FMT,
+    12: CURRENCY_FMT,
+    13: CURRENCY_FMT,
+    14: CURRENCY_FMT,
+    15: CURRENCY_FMT,
+  });
+
+  const procSheet = wb.addWorksheet("Procurement Analytics");
+  procSheet.addRow([
+    "Project",
+    "Currency",
+    "Requisitions",
+    "Issued POs",
+    "PO Committed",
+    "Matched Supplier Invoices",
+    "Supplier Outstanding",
+    "On-Time Lines",
+    "Late Lines",
+    "Overdue Lines",
+    "On-Time %",
+    "Reorder Alerts",
+  ]);
+  for (const r of data.procurement) {
+    procSheet.addRow([
+      safeText(r.projectName),
+      safeText(r.currency),
+      r.requisitionCount,
+      r.issuedPoCount,
+      num(r.poCommitted),
+      num(r.matchedInvoiceTotal),
+      num(r.supplierOutstanding),
+      r.onTimeLines,
+      r.lateLines,
+      r.overdueLines,
+      num(r.onTimePercent),
+      r.reorderAlerts,
+    ]);
+  }
+  styleAndFitSheet(procSheet, {
+    5: CURRENCY_FMT,
+    6: CURRENCY_FMT,
+    7: CURRENCY_FMT,
+    11: "0.00",
+  });
+
+  const contSheet = wb.addWorksheet("Contractor Performance");
+  contSheet.addRow([
+    "Project",
+    "Code",
+    "Contractor",
+    "Trade",
+    "Currency",
+    "Effective Order Value",
+    "Approved Variations",
+    "Reversed Bills",
+    "Certified Net Payable",
+    "Cleared Paid",
+    "Overdue Tasks",
+    "Open NCRs",
+    "Defects",
+  ]);
+  for (const r of data.contractors) {
+    contSheet.addRow([
+      safeText(r.projectName),
+      safeText(r.code),
+      safeText(r.name),
+      safeText(r.trade),
+      safeText(r.currency),
+      num(r.effectiveOrderValue),
+      r.approvedVariationsCount,
+      r.reversedBillsCount,
+      num(r.certifiedNetPayable),
+      num(r.clearedPaid),
+      r.tasksOverdue,
+      r.ncrOpen,
+      r.defectsTotal,
+    ]);
+  }
+  styleAndFitSheet(contSheet, {
+    6: CURRENCY_FMT,
+    9: CURRENCY_FMT,
+    10: CURRENCY_FMT,
+  });
+
+  const opsSheet = wb.addWorksheet("Operational Reports");
+  opsSheet.addRow([
+    "Project",
+    "Health",
+    "Total Tasks",
+    "Overdue Tasks",
+    "Pending Reports",
+    "Open Inspections",
+    "Open NCRs",
+    "Open Defects",
+    "Open Incidents",
+    "Active Permits",
+    "Open RFIs",
+    "Stock Alerts",
+  ]);
+  for (const r of data.operations) {
+    opsSheet.addRow([
+      safeText(r.projectName),
+      safeText(r.healthStatus),
+      r.tasksTotal,
+      r.overdueTasks,
+      r.reportsPending,
+      r.inspectionsOpen,
+      r.ncrsOpen,
+      r.defectsOpen,
+      r.incidentsOpen,
+      r.activePermits,
+      r.openRfis,
+      r.shortages,
+    ]);
+  }
+  styleAndFitSheet(opsSheet, {});
+
+  const kpiSheet = wb.addWorksheet("KPI Dictionary");
+  kpiSheet.addRow([
+    "Key",
+    "KPI Label",
+    "Formula",
+    "Date Basis",
+    "Source Records",
+    "Correction Handling",
+    "Missing-Data Behavior",
+  ]);
+  for (const k of data.kpiDictionary) {
+    kpiSheet.addRow([
+      safeText(k.key),
+      safeText(k.label),
+      safeText(k.formula),
+      safeText(k.dateBasis),
+      safeText(k.sourceRecords),
+      safeText(k.correctionRule),
+      safeText(k.missingDataRule),
+    ]);
+  }
+  styleAndFitSheet(kpiSheet, {});
+
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}

@@ -8,6 +8,7 @@ import { checkPhase4Browser } from "./phase4-browser.mjs";
 import { checkPhase5Browser } from "./phase5-browser.mjs";
 import { checkPhase6Browser } from "./phase6-browser.mjs";
 import { checkPhase9Browser } from "./phase9-browser.mjs";
+import { checkPhase10Browser } from "./phase10-browser.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -175,7 +176,7 @@ try {
       icon: btn.querySelector("i")?.textContent?.trim() ?? "",
     })),
   );
-  assert.equal(sidebarIcons.length, 66);
+  assert.equal(sidebarIcons.length, 67);
   assert.ok(
     sidebarIcons.every((entry) => entry.icon && entry.icon !== "undefined"),
     "Every sidebar button must render a valid icon",
@@ -2681,6 +2682,7 @@ try {
     await checkPhase5Browser(page, reviewer);
     await checkPhase6Browser(page, reviewer);
     await checkPhase9Browser(page, reviewer);
+    await checkPhase10Browser(page);
     await button("Project setup").click();
     const drawingSession = await reviewerContext.newPage();
     await drawingSession.goto(origin);

@@ -3,6 +3,7 @@ import { checkPhase4CommercialLifecycle } from "./phase4-commercial.ts";
 import { checkPhase5ProcurementLifecycle } from "./phase5-procurement.ts";
 import { checkPhase6SchedulingLifecycle } from "./phase6-scheduling.ts";
 import { checkPhase9DocumentsWorkflowLifecycle } from "./phase9-documents-workflow.ts";
+import { checkPhase10ControlTower } from "./phase10-control-tower.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -8712,6 +8713,21 @@ test(
           call,
           db,
           { owner: a, mgr1: p9Mgr1, mgr2: p9Mgr2, eng: p9Eng, outsider: c },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const p10Mgr = await account("p10-mgr-" + suffix);
+        const p10Eng = await account("p10-eng-" + suffix);
+        await checkPhase10ControlTower(
+          call,
+          env.WEB_ORIGIN,
+          db,
+          { owner: a, manager: p10Mgr, engineer: p10Eng, outsider: c },
           company,
         );
       },

@@ -450,3 +450,213 @@ export async function renderIpcPdf(data: IpcPdfData): Promise<Buffer> {
     doc.end();
   });
 }
+
+export type ControlTowerPdfData = {
+  companyName: string;
+  generatedAt: string;
+  filtersSummary: string;
+  digest: string;
+  currencyTotals: {
+    currency: string;
+    budgetTotal: string;
+    committedCost: string;
+    actualCost: string;
+    budgetVariance: string;
+    forecastEac: string | null;
+    forecastVariance: string | null;
+    billedRevenueNet: string;
+    collectedCash: string;
+    clearedOutflows: string;
+    netCashFlow: string;
+    actualMargin: string;
+    forecastMargin: string | null;
+  }[];
+  projects: {
+    name: string;
+    healthStatus: string;
+    overdueTasks: number;
+    ncrsOpen: number;
+    shortages: number;
+    finishVarianceDays: number | null;
+  }[];
+  kpiDictionary: {
+    label: string;
+    formula: string;
+    dateBasis: string;
+    missingDataRule: string;
+  }[];
+};
+
+export async function renderControlTowerPdf(
+  data: ControlTowerPdfData,
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({
+      size: "A4",
+      margin: 45,
+      bufferPages: true,
+      info: {
+        Title: `Control Tower Executive Report — ${norm(data.companyName)}`,
+        Author: "Construction OS",
+        Creator: "Construction OS Analytics Engine",
+      },
+    });
+    const chunks: Buffer[] = [];
+    doc.on("data", (c) => chunks.push(Buffer.from(c)));
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+
+    const left = 45;
+    const width = doc.page.width - 90;
+
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(15)
+      .fillColor("#173142")
+      .text("CONSTRUCTION OS · CONTROL TOWER EXECUTIVE REPORT", left, 45, {
+        width,
+      });
+    doc
+      .font("Helvetica")
+      .fontSize(9.5)
+      .fillColor("#33444f")
+      .text(
+        `Organization: ${norm(data.companyName)}  |  Generated: ${norm(data.generatedAt)}`,
+        left,
+        doc.y + 4,
+        { width },
+      );
+    doc.text(`Active filters: ${norm(data.filtersSummary)}`, left, doc.y + 2, {
+      width,
+    });
+    doc.moveDown(0.8);
+
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(11)
+      .fillColor("#173142")
+      .text("PER-CURRENCY FINANCIAL & FORECAST TOTALS", left, doc.y, { width });
+    doc.moveDown(0.3);
+    if (!data.currencyTotals.length) {
+      doc
+        .font("Helvetica")
+        .fontSize(9)
+        .fillColor("#5c6b75")
+        .text(
+          "No financial records match the active filter selection.",
+          left,
+          doc.y,
+          {
+            width,
+          },
+        );
+    } else {
+      for (const cur of data.currencyTotals) {
+        if (doc.y > 700) doc.addPage();
+        doc
+          .font("Helvetica-Bold")
+          .fontSize(10)
+          .fillColor("#173142")
+          .text(`Currency: ${norm(cur.currency)}`, left, doc.y, { width });
+        doc
+          .font("Helvetica")
+          .fontSize(8.8)
+          .fillColor("#222b32")
+          .text(
+            `Budget: ${cur.budgetTotal} | Committed: ${cur.committedCost} | Actual: ${cur.actualCost} | Budget Var: ${cur.budgetVariance}`,
+            left,
+            doc.y + 2,
+            { width },
+          );
+        doc.text(
+          `Forecast EAC: ${cur.forecastEac ?? "No approved forecast"} | Forecast Var: ${cur.forecastVariance ?? "N/A"} | Earned Net: ${cur.billedRevenueNet}`,
+          left,
+          doc.y + 1,
+          { width },
+        );
+        doc.text(
+          `Actual Margin: ${cur.actualMargin} | Forecast Margin: ${cur.forecastMargin ?? "No approved forecast"} | Net Cash: ${cur.netCashFlow} (In: ${cur.collectedCash}, Out: ${cur.clearedOutflows})`,
+          left,
+          doc.y + 1,
+          { width },
+        );
+        doc.moveDown(0.5);
+      }
+    }
+
+    if (doc.y > 660) doc.addPage();
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(11)
+      .fillColor("#173142")
+      .text("PROJECT HEALTH & SCHEDULE VARIANCE", left, doc.y, { width });
+    doc.moveDown(0.3);
+    for (const p of data.projects) {
+      if (doc.y > 720) doc.addPage();
+      doc
+        .font("Helvetica")
+        .fontSize(9)
+        .fillColor("#222b32")
+        .text(
+          `${norm(p.name)} — Health: ${norm(p.healthStatus).toUpperCase()} | Overdue tasks: ${p.overdueTasks} | Open NCRs: ${p.ncrsOpen} | Stock alerts: ${p.shortages} | Schedule var: ${p.finishVarianceDays === null ? "Unavailable" : `${p.finishVarianceDays}d`}`,
+          left,
+          doc.y + 2,
+          { width },
+        );
+    }
+
+    doc.moveDown(0.7);
+    if (doc.y > 650) doc.addPage();
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(11)
+      .fillColor("#173142")
+      .text("KPI DEFINITIONS & MISSING-DATA RULES", left, doc.y, { width });
+    doc.moveDown(0.3);
+    for (const k of data.kpiDictionary) {
+      if (doc.y > 710) doc.addPage();
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(8.8)
+        .fillColor("#173142")
+        .text(norm(k.label), left, doc.y + 2, { width });
+      doc
+        .font("Helvetica")
+        .fontSize(8.3)
+        .fillColor("#33444f")
+        .text(
+          `Formula: ${norm(k.formula)} | Date basis: ${norm(k.dateBasis)} | Missing: ${norm(k.missingDataRule)}`,
+          left,
+          doc.y + 1,
+          { width },
+        );
+    }
+
+    const range = doc.bufferedPageRange();
+    for (let i = range.start; i < range.start + range.count; i++) {
+      doc.switchToPage(i);
+      const origTop = doc.page.margins.top;
+      const origBottom = doc.page.margins.bottom;
+      doc.page.margins.top = 0;
+      doc.page.margins.bottom = 0;
+      doc
+        .font("Helvetica")
+        .fontSize(8)
+        .fillColor("#5c6b75")
+        .text(
+          `Page ${i + 1 - range.start} of ${range.count}  |  Control Tower Report  |  SHA-256 ${data.digest.slice(0, 16)}`,
+          45,
+          doc.page.height - 28,
+          {
+            width: doc.page.width - 90,
+            align: "center",
+            lineBreak: false,
+          },
+        );
+      doc.page.margins.top = origTop;
+      doc.page.margins.bottom = origBottom;
+    }
+
+    doc.end();
+  });
+}

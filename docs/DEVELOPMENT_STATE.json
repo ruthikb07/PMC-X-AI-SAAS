@@ -1,8 +1,8 @@
 {
-  "currentPhase": "10 · Business intelligence and control tower",
-  "currentTask": "Complete O01-O10 (close O01-O03, O05-O09 including O08 financial forecast reporting) with KPI formulas, multi-currency/multi-project drill-downs, late corrections, grant revocation, reconciled Excel/PDF exports, and narrow-screen layout.",
-  "lastSuccessfulBuild": "Optimized Next.js web build and Firebase Functions build passed through migration 087.",
-  "lastSuccessfulTestExecution": "102/102 PostgreSQL/API tests (including tests/phase9-documents-workflow.ts); 2/2 Firebase Functions tests; optimized Edge browser suite (including tests/phase9-browser.mjs); Android API 36 doc/workflow suite (android_document_search.py, android_pdf_pages.py, android_review_inbox.py); cold restore through 087 (179 tables, 2,133 objects).",
+  "currentPhase": "11 · AI and project intelligence",
+  "currentTask": "Complete P01-P19 and Q26: permission-filtered AI assistants (project, planning, commercial, procurement, site, document, risk, executive), project memory, dependency/readiness intelligence, discrepancy detection, historical comparisons, NL search, multilingual voice drafts, photo-assisted progress drafts, and dated accuracy/security eval harness.",
+  "lastSuccessfulBuild": "Optimized Next.js web build and Firebase Functions build passed through Phase 10 Control Tower (migration 087).",
+  "lastSuccessfulTestExecution": "103/103 PostgreSQL/API tests (including tests/phase10-control-tower.ts); 2/2 Firebase Functions tests; optimized Edge browser suite (67 sidebar tabs including tests/phase10-browser.mjs Excel/PDF downloads & 390px layout).",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -136,7 +136,15 @@
       "M05",
       "M06",
       "M07",
-      "M08"
+      "M08",
+      "O01",
+      "O02",
+      "O03",
+      "O05",
+      "O06",
+      "O07",
+      "O08",
+      "O09"
     ],
     "In progress": [
       "A02",
@@ -159,9 +167,6 @@
       "J03",
       "J05",
       "J09",
-      "O01",
-      "O03",
-      "O09",
       "Q07",
       "Q12",
       "Q13",
@@ -176,10 +181,6 @@
       "C07",
       "P15",
       "A09",
-      "O02",
-      "O05",
-      "O06",
-      "O07",
       "P07",
       "P13",
       "P10",
@@ -318,7 +319,11 @@
     "L01": "docs/TEST_EVIDENCE.md",
     "L12": "docs/TEST_EVIDENCE.md",
     "M02": "docs/TEST_EVIDENCE.md",
-    "M06": "docs/TEST_EVIDENCE.md"
+    "M06": "docs/TEST_EVIDENCE.md",
+    "O01": "docs/TEST_EVIDENCE.md",
+    "O03": "docs/TEST_EVIDENCE.md",
+    "O08": "docs/TEST_EVIDENCE.md",
+    "O09": "docs/TEST_EVIDENCE.md"
   },
   "queue": [
     {
@@ -878,8 +883,14 @@
     },
     {
       "id": "phase-ten-business-intelligence-and-control-tower",
+      "status": "verified",
+      "action": "Complete O01-O10 (close O01-O03, O05-O09 including O08 financial forecast reporting) with KPI formulas, multi-currency/multi-project drill-downs, late corrections, grant revocation, reconciled Excel/PDF exports, and narrow-screen layout.",
+      "evidence": "docs/TEST_EVIDENCE.md"
+    },
+    {
+      "id": "phase-eleven-ai-and-project-intelligence",
       "status": "actionable",
-      "action": "Complete O01-O10 (close O01-O03, O05-O09 including O08 financial forecast reporting) with KPI formulas, multi-currency/multi-project drill-downs, late corrections, grant revocation, reconciled Excel/PDF exports, and narrow-screen layout."
+      "action": "Complete P01-P19 and Q26: permission-filtered AI assistants (project, planning, commercial, procurement, site, document, risk, executive), project memory, dependency/readiness intelligence, discrepancy detection, historical comparisons, NL search, multilingual voice drafts, photo-assisted progress drafts, and dated accuracy/security eval harness."
     }
   ],
   "completedRequirements": [
@@ -998,7 +1009,15 @@
     "N03",
     "N04",
     "N05",
+    "O01",
+    "O02",
+    "O03",
     "O04",
+    "O05",
+    "O06",
+    "O07",
+    "O08",
+    "O09",
     "O10",
     "Q01",
     "Q02",
@@ -1043,14 +1062,6 @@
     "J09",
     "N06",
     "N07",
-    "O01",
-    "O02",
-    "O03",
-    "O05",
-    "O06",
-    "O07",
-    "O08",
-    "O09",
     "P01",
     "P02",
     "P03",
@@ -1095,7 +1106,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "c218ca4c8c3873ac76ac0e32843e00c869cf8bb3"
+    "parentAtRender": "61183de761777a2d8a1185fc58cc9ca89e2ff39a"
   },
-  "nextExecutableAction": "Complete O01-O10 (close O01-O03, O05-O09 including O08 financial forecast reporting) with KPI formulas, multi-currency/multi-project drill-downs, late corrections, grant revocation, reconciled Excel/PDF exports, and narrow-screen layout."
+  "nextExecutableAction": "Complete P01-P19 and Q26: permission-filtered AI assistants (project, planning, commercial, procurement, site, document, risk, executive), project memory, dependency/readiness intelligence, discrepancy detection, historical comparisons, NL search, multilingual voice drafts, photo-assisted progress drafts, and dated accuracy/security eval harness."
 }

@@ -17,6 +17,7 @@ import type {
 
 const loading = () => <p role="status">Loading module…</p>;
 const Portfolio = dynamic(() => import("./portfolio"), { loading });
+const ControlTower = dynamic(() => import("./control-tower"), { loading });
 const Drawings = dynamic(() => import("./drawings"), { loading });
 const DocumentApprovals = dynamic(() => import("./document-approvals"), {
   loading,
@@ -274,6 +275,7 @@ const tabs = [
   "Reorder levels",
   "Requisitions",
   "Company portfolio",
+  "Control tower",
   "Material supply risk",
   "Project Time Machine",
 ] as const;
@@ -281,6 +283,7 @@ type Tab = (typeof tabs)[number];
 const tabIcons: Record<Tab, string> = {
   Overview: "◫",
   "Company portfolio": "◈",
+  "Control tower": "⊞",
   "Material supply risk": "▲",
   "Project Time Machine": "◷",
   Activity: "≣",
@@ -352,6 +355,7 @@ const navGroups: { label: string; items: readonly Tab[] }[] = [
     items: [
       "Overview",
       "Company portfolio",
+      "Control tower",
       "Material supply risk",
       "Project Time Machine",
       "Activity",
@@ -472,6 +476,7 @@ function syncUrl(nextProject: string, nextTab: Tab, mode: "push" | "replace") {
 const managerTabs = new Set<Tab>([
   "Project Time Machine",
   "Company portfolio",
+  "Control tower",
   "Material supply risk",
   "Workflow inbox",
   "Document approvals",
@@ -866,7 +871,7 @@ export default function Home() {
         <main>
           <div className="heading">
             <p className="kicker">
-              {tab === "Company portfolio"
+              {tab === "Company portfolio" || tab === "Control tower"
                 ? active?.company
                 : (active?.name ?? "Company administration")}
             </p>
@@ -903,6 +908,16 @@ export default function Home() {
               }}
               openOrder={(id, target, order) => {
                 void select(id, "all", order, "push", target);
+              }}
+            />
+          )}
+          {data && manager && tab === "Control tower" && (
+            <ControlTower
+              key={project}
+              project={project}
+              request={request}
+              openProjectTab={(id, target) => {
+                void select(id, "all", "", "push", target);
               }}
             />
           )}

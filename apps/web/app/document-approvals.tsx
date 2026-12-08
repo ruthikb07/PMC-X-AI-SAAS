@@ -6,6 +6,7 @@ import DocumentPolicy, {
   routeLabels,
   type Manager,
   type Policy,
+  type WorkflowAuthority,
 } from "./document-policy";
 import {
   reviewStatus as statusLabel,
@@ -15,6 +16,14 @@ type Register = {
   reviewers: { id: string; name: string }[];
   managers: Manager[];
   policies: Policy[];
+  authorities?: WorkflowAuthority[];
+  folders?: {
+    id: string;
+    code: string;
+    name: string;
+    classification: string;
+    audience: string;
+  }[];
   viewer: string;
   owner: boolean;
   candidates: Candidate[];
@@ -87,14 +96,31 @@ export default function DocumentApprovals({
     setError("");
     try {
       if (candidate) {
+        const evFile = f.get("evidenceFile") as File | null;
+        let evPayload: Record<string, string> = {};
+        if (evFile && evFile.size > 0) {
+          const evPdf =
+            evFile.type === "application/pdf" || /\.pdf$/i.test(evFile.name);
+          evPayload = {
+            [evPdf ? "pdf" : "image"]: await readImage(
+              evFile,
+              evPdf ? "Choose a PDF up to 4.5 MB." : undefined,
+            ),
+          };
+        }
         await request(base + "/" + candidate.id + "/review", {
           operation: crypto.randomUUID(),
           outcome: f.get("outcome"),
           reason: f.get("reason"),
+          ...evPayload,
         });
       } else {
         const name = String(f.get("name")).trim(),
           audience = String(f.get("audience")),
+          classification = String(f.get("classification") ?? "general"),
+          folderId = String(f.get("folderId") ?? "").trim(),
+          amount = String(f.get("amount") ?? "").trim(),
+          currency = String(f.get("currency") ?? "").trim(),
           file = f.get("file") as File;
         const pdf =
           file.type === "application/pdf" || /\.pdf$/i.test(file.name);
@@ -102,6 +128,9 @@ export default function DocumentApprovals({
           operation: crypto.randomUUID(),
           name,
           audience,
+          classification,
+          ...(folderId ? { folderId } : {}),
+          ...(amount ? { amount, currency: currency || "INR" } : {}),
           ...(fixed ? { chain: policy?.id } : { reviewer: f.get("reviewer") }),
           note: f.get("note"),
           expectedAttempt:
@@ -141,10 +170,23 @@ export default function DocumentApprovals({
           <DocumentPolicy
             policies={data.policies}
             managers={data.managers}
+            authorities={data.authorities ?? []}
             owner={data.owner}
             save={async (body) => {
               try {
                 await request(base + "/policies", body);
+              } finally {
+                try {
+                  setData(await request<Register>(register));
+                } catch (e) {
+                  setData(null);
+                  setError((e as Error).message);
+                }
+              }
+            }}
+            saveAuthority={async (body) => {
+              try {
+                await request(base + "/authorities", body);
               } finally {
                 try {
                   setData(await request<Register>(register));
@@ -227,6 +269,47 @@ export default function DocumentApprovals({
                 </label>
               )}
               <label>
+                Document classification
+                <select name="classification" defaultValue="general">
+                  <option value="general">General document</option>
+                  <option value="drawing">Drawing</option>
+                  <option value="work_instruction">Work instruction</option>
+                  <option value="specification">Specification</option>
+                  <option value="submittal">Submittal pack</option>
+                  <option value="commercial">Commercial record</option>
+                </select>
+              </label>
+              {(data.folders ?? []).filter((fl) => fl.audience === audience)
+                .length > 0 && (
+                <label>
+                  Target repository folder (optional)
+                  <select name="folderId" defaultValue="">
+                    <option value="">None</option>
+                    {(data.folders ?? [])
+                      .filter((fl) => fl.audience === audience)
+                      .map((fl) => (
+                        <option key={fl.id} value={fl.id}>
+                          {fl.code} · {fl.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
+              <label>
+                Submission financial currency (optional)
+                <select name="currency" defaultValue="INR">
+                  <option value="INR">INR</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="AED">AED</option>
+                </select>
+              </label>
+              <label>
+                Submission financial value (optional)
+                <input name="amount" pattern="^\d{1,16}(\.\d{1,2})?$" />
+              </label>
+              <label>
                 Submission note
                 <textarea name="note" maxLength={2000} required />
               </label>
@@ -261,6 +344,8 @@ export default function DocumentApprovals({
                   ? "Project team"
                   : "Procurement managers"}{" "}
                 · Proposed revision {c.base_revision + 1}
+                {c.classification ? ` · ${c.classification}` : ""}
+                {c.amount ? ` · ${c.currency} ${c.amount}` : ""}
               </p>
               <p>
                 Submitted by {c.author} for {c.reviewer}
@@ -277,13 +362,39 @@ export default function DocumentApprovals({
                   <ol aria-label="Review steps">
                     {c.steps.map((s, i) => (
                       <li key={i}>
-                        <strong>{s.name}</strong> ·{" "}
+                        <strong>
+                          {s.label ? `${s.label} (${s.name})` : s.name}
+                        </strong>{" "}
+                        ·{" "}
                         {s.outcome === "approve"
                           ? "Approved"
                           : s.outcome
                             ? statusLabel[s.outcome]
                             : "No decision"}
+                        {s.requiredRole === "owner" ? " · Owner required" : ""}
+                        {s.maxAmount
+                          ? ` · Limit ${s.currency} ${s.maxAmount}`
+                          : ""}
+                        {s.requireEvidence ? " · Evidence required" : ""}
                         {s.reason && <p>{s.reason}</p>}
+                        {s.evidenceDigest && (
+                          <p>
+                            <a
+                              href={
+                                base +
+                                "/" +
+                                c.id +
+                                "/steps/" +
+                                (s.stepNumber ?? i + 1) +
+                                "/evidence"
+                              }
+                              download
+                            >
+                              Download approval evidence (
+                              {s.evidenceDigest.slice(0, 12)})
+                            </a>
+                          </p>
+                        )}
                       </li>
                     ))}
                   </ol>
@@ -308,35 +419,56 @@ export default function DocumentApprovals({
                   Download issued revision {c.revision}
                 </a>
               )}
-              {c.assigned && c.status === "pending" && (
-                <form onSubmit={(e) => void act(e, c)}>
-                  <label>
-                    Decision
-                    <select
-                      aria-label="Decision"
-                      name="outcome"
-                      required
-                      defaultValue=""
-                    >
-                      <option value="" disabled>
-                        Select a decision
-                      </option>
-                      <option value="revise">Request changes</option>
-                      <option value="reject">Reject</option>
-                      <option value="approve">
-                        {c.steps.filter((s) => !s.outcome).length > 1
-                          ? "Approve this step"
-                          : "Approve and issue"}
-                      </option>
-                    </select>
-                  </label>
-                  <label>
-                    Decision reason
-                    <textarea name="reason" maxLength={2000} required />
-                  </label>
-                  <button disabled={busy}>Record decision</button>
-                </form>
-              )}
+              {c.assigned &&
+                c.status === "pending" &&
+                (() => {
+                  const pendingStep = c.steps.find((st) => !st.outcome);
+                  const needsEvidence = Boolean(pendingStep?.requireEvidence);
+                  return (
+                    <form onSubmit={(e) => void act(e, c)}>
+                      {needsEvidence && (
+                        <p role="note">
+                          Step requires mandatory supporting evidence to
+                          approve.
+                        </p>
+                      )}
+                      <label>
+                        Decision
+                        <select
+                          aria-label="Decision"
+                          name="outcome"
+                          required
+                          defaultValue=""
+                        >
+                          <option value="" disabled>
+                            Select a decision
+                          </option>
+                          <option value="revise">Request changes</option>
+                          <option value="reject">Reject</option>
+                          <option value="approve">
+                            {c.steps.filter((s) => !s.outcome).length > 1
+                              ? "Approve this step"
+                              : "Approve and issue"}
+                          </option>
+                        </select>
+                      </label>
+                      <label>
+                        Decision reason
+                        <textarea name="reason" maxLength={2000} required />
+                      </label>
+                      <label>
+                        Supporting approval evidence{" "}
+                        {needsEvidence ? "(required on approve)" : "(optional)"}
+                        <input
+                          name="evidenceFile"
+                          type="file"
+                          accept="application/pdf,image/jpeg,image/png"
+                        />
+                      </label>
+                      <button disabled={busy}>Record decision</button>
+                    </form>
+                  );
+                })()}
             </article>
           ))}
         </>

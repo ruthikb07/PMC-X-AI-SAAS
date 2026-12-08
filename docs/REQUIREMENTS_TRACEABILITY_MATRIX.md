@@ -152,15 +152,15 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | N05 | Handover | Certificates | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N06 | Handover | Handover documentation | 12 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N07 | Handover | Archival | 12 | Not started | Pending implementation |
-| O01 | Business intelligence | Executive dashboards | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| O02 | Business intelligence | Multi-project control tower | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O03 | Business intelligence | Health indicators | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| O01 | Business intelligence | Executive dashboards | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O02 | Business intelligence | Multi-project control tower | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O03 | Business intelligence | Health indicators | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O04 | Business intelligence | Budget variance | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O05 | Business intelligence | Schedule variance | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O06 | Business intelligence | Procurement analytics | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O07 | Business intelligence | Contractor performance | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O08 | Business intelligence | Financial forecasts | 10 | Not started | Pending implementation |
-| O09 | Business intelligence | Operational reports | 10 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| O05 | Business intelligence | Schedule variance | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O06 | Business intelligence | Procurement analytics | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O07 | Business intelligence | Contractor performance | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O08 | Business intelligence | Financial forecasts | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O09 | Business intelligence | Operational reports | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O10 | Business intelligence | Excel and PDF exports | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P01 | Advanced intelligence | AI project manager | 11 | Not started | Pending implementation |
 | P02 | Advanced intelligence | AI planning assistant | 11 | Not started | Pending implementation |

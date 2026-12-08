@@ -928,3 +928,13 @@ Starting from `c218ca4`, implemented Migration `087_document_repository_and_work
 - `pnpm test:web` (`tests/web.mjs` including `tests/phase9-browser.mjs`) **PASSED** (`exit code 0`), verifying folder creation, controlled copy distribution, superseded R1 warning banner when R2 is issued, visual workflow pipeline UI, `390px` mobile zero-overflow fit, and second-manager reload persistence.
 - Android API 36 emulator (`ConstructionOS_API36`) passed `python tests/android_document_search.py`, `python tests/android_pdf_pages.py`, and `python tests/android_review_inbox.py` (`7m39s` combined with `pnpm test:web`, `exit code 0`).
 - `node --env-file=.env scripts/recovery-drill.mjs` passed cold backup and restore through migration `087` (`exit code 0`): verified **179** public tables, **2,133** evidence objects, `verifiedDocumentFolders: 2`, and `verifiedControlledDistributions: 1` in `.local/backups/409a1f2a-7cfb-419d-9350-2960a50c3bdc`.
+
+### 2026-12-08 · Phase 10 completion (`O01–O10`): Multi-project control tower, KPI dictionary, forecast reporting & exports
+
+Starting from `61183de`, built `apps/api/src/control-tower.ts`, extended `export-excel.ts` (`renderControlTowerWorkbook`) and `export-pdf.ts` (`renderControlTowerPdf`), and added the `Control tower` view (`apps/web/app/control-tower.tsx` across `67` sidebar modules in `apps/web/app/page.tsx`) closing all remaining Phase 10 rows (`O01`, `O02`, `O03`, `O05`, `O06`, `O07`, `O08` financial forecast reporting, and `O09`):
+
+- Defined explicit KPI formulas, date bases, source tables, correction rules, and missing-data rules (`forecastEac = null` / `forecastMargin = null` when no approved cost forecast exists rather than zero-filling), preserving Phase 4 financial definitions across all aggregations.
+- `pnpm lint`, `pnpm typecheck` (`root`, `@cos/mobile`, `@cos/web`), `pnpm firebase:build`, and Next.js optimized build passed.
+- `pnpm test` (`103/103`, `2m32s`, `exit code 0`): `tests/phase10-control-tower.ts` verified multi-currency totals (`INR` & `USD` kept strictly separate across authorized projects, restricted project excluded), explicit missing-forecast behavior on `CT-Beta-USD`, schedule variance + critical health triggering on `CT-Alpha-INR`, reconciled XLSX & PDF exports under `?currency=INR`, live recomputation after a late expenditure reversal, and immediate project exclusion after grant revocation.
+- `pnpm test:firebase` passed **2/2** (`exit code 0`).
+- `pnpm test:web` (`tests/web.mjs` including `tests/phase10-browser.mjs`) **PASSED** (`exit code 0`, `6m44s` combined suite), verifying `67` sidebar tabs, currency filtering, KPI Formula Dictionary expansion, authenticated Excel (`.xlsx`) and PDF (`.pdf`) downloads, and `390px` responsive layout.
