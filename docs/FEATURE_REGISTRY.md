@@ -9,7 +9,7 @@
 | Project management | 10 | 2 | 0 | 5 | 0 | 3 |
 | Planning | 10 | 9 | 0 | 1 | 0 | 0 |
 | Commercial | 16 | 16 | 0 | 0 | 0 | 0 |
-| Procurement | 9 | 8 | 0 | 1 | 0 | 0 |
+| Procurement | 9 | 9 | 0 | 0 | 0 | 0 |
 | Inventory | 12 | 12 | 0 | 0 | 0 | 0 |
 | Contractors | 8 | 8 | 0 | 0 | 0 | 0 |
 | Workforce and equipment | 8 | 8 | 0 | 0 | 0 | 0 |

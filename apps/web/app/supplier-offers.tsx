@@ -30,9 +30,21 @@ type Offer = {
     amount: string;
   }[];
 };
+type Award = {
+  id: string;
+  offer_id: string;
+  revision: number;
+  basis: string;
+  recorded_at: string;
+  author: string;
+  reference: string;
+  currency: string;
+  supplier_code: string;
+};
 type Book = {
   offers: Offer[];
   documents: { id: string; name: string; revision: number }[];
+  awards?: Award[];
 };
 export default function SupplierOffers({
   base,
@@ -46,6 +58,8 @@ export default function SupplierOffers({
   const path = base + "/rfqs/" + enquiry.id + "/offers";
   const [book, setBook] = useState<Book | null>(null),
     [editing, setEditing] = useState(""),
+    [awardOffer, setAwardOffer] = useState(""),
+    [awardBasis, setAwardBasis] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
@@ -427,6 +441,77 @@ export default function SupplierOffers({
                 Cancel entry
               </button>
             </form>
+          )}
+          {book.offers.length > 0 && (
+            <details>
+              <summary>Commercial award recommendation</summary>
+              {book.awards && book.awards.length > 0 && (
+                <p>
+                  Recommended offer: {book.awards[0].supplier_code} ·{" "}
+                  {book.awards[0].reference} ({book.awards[0].currency}) ·{" "}
+                  {book.awards[0].basis} — {book.awards[0].author}
+                </p>
+              )}
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const expectedRevision = book.awards?.[0]?.revision ?? 0;
+                  const payload = {
+                    expectedRevision,
+                    basis: awardBasis,
+                  };
+                  const key = JSON.stringify([awardOffer, payload]);
+                  if (lastOperation.current?.key !== key)
+                    lastOperation.current = { key, id: crypto.randomUUID() };
+                  const operation = lastOperation.current.id;
+                  void reload(async () => {
+                    const r = await request<{ revision: number }>(
+                      path + "/" + awardOffer + "/recommend",
+                      { ...payload, operation },
+                    );
+                    setAwardOffer("");
+                    setAwardBasis("");
+                    return (
+                      "Recorded award recommendation revision " +
+                      r.revision +
+                      "."
+                    );
+                  });
+                }}
+              >
+                <label>
+                  Recommended quotation
+                  <select
+                    aria-label="Recommended quotation"
+                    value={awardOffer}
+                    onChange={(e) => setAwardOffer(e.target.value)}
+                    required
+                  >
+                    <option value="" disabled>
+                      Select quotation
+                    </option>
+                    {book.offers.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.reference} · Rev {o.revision} · {o.currency}{" "}
+                        {o.total}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Award recommendation rationale
+                  <textarea
+                    value={awardBasis}
+                    onChange={(e) => setAwardBasis(e.target.value)}
+                    maxLength={1500}
+                    required
+                  />
+                </label>
+                <button disabled={busy || !awardOffer}>
+                  Recommend offer for award
+                </button>
+              </form>
+            </details>
           )}
           {book.offers.length > 0 && (
             <>

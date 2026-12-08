@@ -1,5 +1,6 @@
 import { checkScheduledOrderCashFlow } from "./cash-flow.ts";
 import { checkPhase4CommercialLifecycle } from "./phase4-commercial.ts";
+import { checkPhase5ProcurementLifecycle } from "./phase5-procurement.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -100,7 +101,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "84",
+          "85",
         );
       },
     );
@@ -8657,6 +8658,31 @@ test(
           call,
           db,
           { owner: a, manager: p4Mgr, engineer: p4Eng, outsider: c },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const [p5Mgr1, p5Mgr2, p5Mgr3, p5Eng] = await Promise.all([
+          account("p5-mgr1-" + suffix),
+          account("p5-mgr2-" + suffix),
+          account("p5-mgr3-" + suffix),
+          account("p5-eng-" + suffix),
+        ]);
+        await checkPhase5ProcurementLifecycle(
+          call,
+          db,
+          {
+            owner: a,
+            mgr1: p5Mgr1,
+            mgr2: p5Mgr2,
+            mgr3: p5Mgr3,
+            eng: p5Eng,
+            outsider: c,
+          },
           company,
         );
       },

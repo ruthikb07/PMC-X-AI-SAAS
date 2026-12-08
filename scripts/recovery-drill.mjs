@@ -703,6 +703,12 @@ try {
         after.digests.contractor_final_accounts?.count ?? 0,
       verifiedContractorPerformanceReviews:
         after.digests.contractor_performance_reviews?.count ?? 0,
+      verifiedPurchaseApprovalPolicies:
+        after.digests.purchase_approval_policies?.count ?? 0,
+      verifiedPurchaseApprovalEvents:
+        after.digests.purchase_order_approval_events?.count ?? 0,
+      verifiedSupplierOfferAwards:
+        after.digests.supplier_offer_awards?.count ?? 0,
       verifiedObjects: after.objects,
       verifiedSupplierOfferRevisions: after.offers.length,
       projectCurrencyCommitments: after.commitments.length,

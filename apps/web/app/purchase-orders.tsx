@@ -38,10 +38,26 @@ type Limit = {
   author: string;
   recorded_at: string;
 };
+type Policy = {
+  id: string;
+  currency: string;
+  revision: number;
+  single_step_ceiling: string;
+  escalated_ceiling: string;
+  require_two_step_always: boolean;
+  step2_owner_only: boolean;
+  reason: string;
+  author: string;
+  recorded_at: string;
+};
 type Order = Offer & {
   id: string;
   number: number;
-  status: "issued" | "submitted" | "returned";
+  revision: number;
+  replaces: string | null;
+  replaced: boolean;
+  offer_revision: number;
+  status: "issued" | "submitted" | "step1_approved" | "returned";
   author: string;
   own: boolean;
   basis: string;
@@ -52,15 +68,31 @@ type Order = Offer & {
   reviewed_at: string | null;
   approval_ceiling: string | null;
   limit_revision: number | null;
+  step1_done?: boolean;
+  step1_own?: boolean;
+  step1_reviewer?: string | null;
+  step1_reason?: string | null;
+  step1_at?: string | null;
+  requires_two_step?: boolean;
+  policy_revision?: number | null;
+  single_step_ceiling?: string | null;
+  escalated_ceiling?: string | null;
+  step2_owner_only?: boolean | null;
+  award_basis?: string | null;
+  award_by?: string | null;
   goods: string;
   freight: string;
   tax: string;
 };
 type Register = {
   owner: boolean;
-  offers: Offer[];
+  offers: (Offer & {
+    award_basis?: string | null;
+    award_by?: string | null;
+  })[];
   orders: Order[];
   limits: Limit[];
+  policies?: Policy[];
   commitments: { currency: string; amount: string }[];
 };
 function lines(items: Item[], currency: string) {
@@ -104,7 +136,7 @@ function download(o: Order, projectName: string) {
     projectName,
     "Purchase order PO-" + o.number,
     "Supplier: " + o.supplier + " (" + o.supplier_code + ")",
-    `Quotation: ${o.reference} rev ${o.revision} · RFQ-${o.rfq_number}`,
+    `Quotation: ${o.reference} rev ${o.offer_revision ?? o.revision} · RFQ-${o.rfq_number}`,
     "Deliver to " + o.destination + " by " + o.delivery_on,
     "Work package: " + o.package,
     o.terms,
@@ -142,7 +174,9 @@ export default function PurchaseOrders({
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [offer, setOffer] = useState(""),
+    [revising, setRevising] = useState<string | null>(null),
     [currency, setCurrency] = useState(""),
+    [policyCurrency, setPolicyCurrency] = useState(""),
     [formKey, setFormKey] = useState(0);
   const pending = useRef<{ key: string; id: string } | null>(null);
   useEffect(() => {
@@ -166,6 +200,7 @@ export default function PurchaseOrders({
       const msg = await work?.();
       setData(await request<Register>(base));
       setOffer("");
+      setRevising(null);
       setFormKey((k) => k + 1);
       pending.current = null;
       setNotice(msg ?? "Register refreshed.");
@@ -192,6 +227,9 @@ export default function PurchaseOrders({
   }
   const selected = data?.offers.find((o) => o.offer === offer);
   const current = data?.limits.find((l) => l.currency === currency);
+  const currentPolicy = data?.policies?.find(
+    (p) => p.currency === policyCurrency,
+  );
   function saveLimit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -209,21 +247,47 @@ export default function PurchaseOrders({
       return "Purchasing limit saved.";
     });
   }
+  function savePolicy(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const body = {
+      currency: policyCurrency,
+      expectedRevision: currentPolicy?.revision ?? 0,
+      singleStepCeiling: String(fields.get("singleStepCeiling") ?? ""),
+      escalatedCeiling: String(fields.get("escalatedCeiling") ?? ""),
+      requireTwoStepAlways: fields.get("requireTwoStepAlways") === "on",
+      step2OwnerOnly: fields.get("step2OwnerOnly") === "on",
+      reason: String(fields.get("reason") ?? ""),
+    };
+    void act(async () => {
+      const r = await request<{ revision: number }>(base + "/policies", {
+        ...body,
+        operation: operation("policy", body),
+      });
+      return "Approval policy revision " + r.revision + " saved.";
+    });
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const body = {
       offer,
+      ...(revising ? { replaces: revising } : {}),
       deliveryOn: fields.get("delivery"),
       destination: fields.get("destination"),
       basis: fields.get("basis"),
     };
     void act(async () => {
-      const r = await request<{ number: number }>(base, {
+      const r = await request<{ number: number; revision?: number }>(base, {
         ...body,
         operation: operation("draft", body),
       });
-      return "Submitted PO-" + r.number + " for review.";
+      return (
+        "Submitted PO-" +
+        r.number +
+        ((r.revision ?? 1) > 1 ? " revision " + r.revision : "") +
+        " for review."
+      );
     });
   }
   function review(event: FormEvent<HTMLFormElement>, id: string) {
@@ -307,9 +371,106 @@ export default function PurchaseOrders({
               </p>
             ))}
           </details>
+          <details>
+            <summary>Multi-step approval policy</summary>
+            <p>
+              Configure currency-specific Step 1 single-step ceilings and Step 2
+              escalated ceilings. Orders above the single-step ceiling (or when
+              two-step review is required) require Step 1 manager verification
+              before an independent Step 2 approver issues the order.
+            </p>
+            {data.owner && (
+              <form key={"policy" + formKey} onSubmit={savePolicy}>
+                <label>
+                  Policy currency
+                  <select
+                    aria-label="Policy currency"
+                    value={policyCurrency}
+                    required
+                    onChange={(e) => setPolicyCurrency(e.target.value)}
+                  >
+                    <option value="" disabled>
+                      Select currency
+                    </option>
+                    {["AED", "EUR", "GBP", "INR", "USD"].map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Single-step ceiling
+                  <input
+                    key={"s1-" + policyCurrency}
+                    name="singleStepCeiling"
+                    inputMode="decimal"
+                    required
+                    defaultValue={currentPolicy?.single_step_ceiling ?? "0"}
+                  />
+                </label>
+                <label>
+                  Escalated two-step ceiling
+                  <input
+                    key={"s2-" + policyCurrency}
+                    name="escalatedCeiling"
+                    inputMode="decimal"
+                    required
+                    defaultValue={currentPolicy?.escalated_ceiling}
+                  />
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    name="requireTwoStepAlways"
+                    defaultChecked={
+                      currentPolicy?.require_two_step_always ?? false
+                    }
+                  />{" "}
+                  Require two-step approval for all orders
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    name="step2OwnerOnly"
+                    defaultChecked={currentPolicy?.step2_owner_only ?? false}
+                  />{" "}
+                  Require project owner for Step 2 issuance
+                </label>
+                <label>
+                  Policy change reason
+                  <input name="reason" maxLength={1500} required />
+                </label>
+                <button disabled={busy}>Save approval policy</button>
+              </form>
+            )}
+            {(data.policies ?? []).map((p) => (
+              <p key={p.id}>
+                {p.currency} · Single-step {p.single_step_ceiling} · Escalated{" "}
+                {p.escalated_ceiling}
+                {p.require_two_step_always ? " · Always 2-step" : ""}
+                {p.step2_owner_only ? " · Owner Step 2" : ""} · Revision{" "}
+                {p.revision} · {p.author} · {p.reason}
+              </p>
+            ))}
+          </details>
           {data.offers.length ? (
             <form key={"draft" + formKey} onSubmit={submit}>
-              <h3>Draft purchase order</h3>
+              <h3>
+                {revising
+                  ? "Revise returned purchase order"
+                  : "Draft purchase order"}
+              </h3>
+              {revising && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setRevising(null);
+                    setOffer("");
+                  }}
+                >
+                  Cancel revision
+                </button>
+              )}
               <label>
                 Supplier offer
                 <select
@@ -385,12 +546,24 @@ export default function PurchaseOrders({
           {data.orders.map((o) => (
             <article key={o.id}>
               <h4>
-                PO-{o.number} · {o.status}
+                PO-{o.number}
+                {o.revision > 1 ? " rev " + o.revision : ""} · {o.status}
               </h4>
               <p>
-                {o.supplier} · {o.reference} revision {o.revision} · RFQ-
+                {o.supplier} · {o.reference} revision{" "}
+                {o.offer_revision ?? o.revision} · RFQ-
                 {o.rfq_number}
               </p>
+              {o.award_basis && (
+                <p>
+                  Recommended for award by {o.award_by}: {o.award_basis}
+                </p>
+              )}
+              {o.step1_done && (
+                <p>
+                  Step 1 verified by {o.step1_reviewer}: {o.step1_reason}
+                </p>
+              )}
               <p>
                 {o.destination} · Delivery {o.delivery_on}
               </p>
@@ -416,9 +589,13 @@ export default function PurchaseOrders({
                 PO-{o.number} quotation evidence · revision{" "}
                 {o.document_revision}
               </a>
-              {o.status === "submitted" ? (
-                o.own ? (
-                  <p>Awaiting a different project manager.</p>
+              {o.status === "submitted" || o.status === "step1_approved" ? (
+                o.own || (o.status === "step1_approved" && o.step1_own) ? (
+                  <p>
+                    {o.status === "step1_approved"
+                      ? "Step 1 verified. Awaiting an independent Step 2 approver."
+                      : "Awaiting a different project manager."}
+                  </p>
                 ) : (
                   <form onSubmit={(e) => review(e, o.id)}>
                     <label>
@@ -432,6 +609,11 @@ export default function PurchaseOrders({
                         <option value="" disabled>
                           Select decision
                         </option>
+                        {o.status === "submitted" && (
+                          <option value="step1_approved">
+                            Verify Step 1 (recommend)
+                          </option>
+                        )}
                         <option value="issued">Issue order</option>
                         <option value="returned">Return draft</option>
                       </select>
@@ -456,6 +638,18 @@ export default function PurchaseOrders({
                       " " +
                       o.approval_ceiling}
                 </p>
+              )}
+              {o.status === "returned" && o.own && !o.replaced && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setRevising(o.id);
+                    setOffer(o.offer);
+                  }}
+                >
+                  Revise PO-{o.number}
+                </button>
               )}
               {o.status === "issued" && (
                 <button onClick={() => download(o, projectName)}>

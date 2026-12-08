@@ -47,6 +47,11 @@ const details = z
     (v) => v.validUntil >= v.receivedOn,
     "Validity cannot expire before receipt.",
   );
+const awardSchema = z.strictObject({
+  operation: z.uuid(),
+  expectedRevision: z.number().int().min(0).max(2147483646),
+  basis: z.string().trim().min(1).max(1500),
+});
 @Controller("v1/projects/:p/rfqs/:e/offers")
 export class SupplierOffersController {
   @Get() async list(
@@ -86,7 +91,19 @@ export class SupplierOffersController {
           [p],
         )
       ).rows;
-      return { offers, documents };
+      const awards = (
+        await db.query(
+          `SELECT a.id,a.offer_id,a.revision,a.basis,a.recorded_at,u.name author,o.reference,o.currency,s.code supplier_code
+          FROM supplier_offer_awards a
+          JOIN supplier_offers o ON (o.project_id,o.id)=(a.project_id,a.offer_id)
+          JOIN suppliers s ON (s.project_id,s.id)=(o.project_id,o.supplier_id)
+          JOIN "user" u ON u.id=a.actor
+          WHERE a.project_id=$1 AND a.enquiry_id=$2
+          ORDER BY a.revision DESC`,
+          [p, e],
+        )
+      ).rows;
+      return { offers, documents, awards };
     });
   }
   @Post() async record(
@@ -181,6 +198,80 @@ export class SupplierOffersController {
         { enquiry: e, supplier: v.supplier },
       );
       return { id, revision };
+    });
+  }
+  @Post(":o/recommend") async recommend(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("e") rawEnquiry: string,
+    @Param("o") rawOffer: string,
+    @Body() body: unknown,
+  ) {
+    const user = await identity(req),
+      e = z.uuid().parse(rawEnquiry),
+      o = z.uuid().parse(rawOffer),
+      { operation, ...v } = awardSchema.parse(body),
+      fingerprint = createHash("sha256")
+        .update(JSON.stringify([e, o, v]))
+        .digest("hex");
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, user.id, true);
+      for (const seed of [18, 85])
+        await db.query(
+          "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,$2))",
+          [p, seed],
+        );
+      const prior = (
+        await db.query(
+          "SELECT id,revision,fingerprint FROM supplier_offer_awards WHERE project_id=$1 AND actor=$2 AND operation=$3",
+          [p, user.id, operation],
+        )
+      ).rows[0];
+      if (prior) {
+        if (prior.fingerprint !== fingerprint)
+          throw new ConflictException(
+            "Recommendation retry differs from the saved award.",
+          );
+        return { id: prior.id, revision: prior.revision };
+      }
+      const offer = (
+        await db.query(
+          "SELECT supplier_id,revision FROM supplier_offers WHERE project_id=$1 AND enquiry_id=$2 AND id=$3",
+          [p, e, o],
+        )
+      ).rows[0];
+      if (!offer)
+        throw new NotFoundException(
+          "Supplier offer unavailable for recommendation.",
+        );
+      const n = (
+        await db.query(
+          "SELECT coalesce(max(revision),0) revision FROM supplier_offer_awards WHERE project_id=$1 AND enquiry_id=$2",
+          [p, e],
+        )
+      ).rows[0].revision;
+      if (n !== v.expectedRevision)
+        throw new ConflictException(
+          "The commercial award recommendation changed. Refresh before saving.",
+        );
+      const saved = (
+        await db.query(
+          `INSERT INTO supplier_offer_awards(project_id,enquiry_id,offer_id,revision,actor,basis,operation,fingerprint)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,revision`,
+          [p, e, o, n + 1, user.id, v.basis, operation, fingerprint],
+        )
+      ).rows[0];
+      await audit(
+        db,
+        ac.company_id,
+        p,
+        user.id,
+        "supplier.offer.recommended",
+        saved.id,
+        saved.revision,
+        { enquiry: e, offer: o },
+      );
+      return saved;
     });
   }
 }
