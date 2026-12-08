@@ -199,6 +199,23 @@ async function snapshot(connection, files) {
           )
         ).rows
       : [];
+    if (digests.boq_rate_analyses) {
+      const invalid = await pool.query(`
+        SELECT a.id FROM boq_rate_analyses a
+        JOIN boq_versions b ON (b.project_id,b.revision)=(a.project_id,a.boq_revision)
+        WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(b.items) line
+          WHERE line->>'code'=a.line_code AND line->>'unit'=a.unit AND b.currency=a.currency
+            AND (line->>'rate')::numeric=a.quoted_rate)
+          OR EXISTS (SELECT 1 FROM jsonb_array_elements(a.resources) r
+            WHERE (r->>'cost')::numeric IS DISTINCT FROM (r->>'quantity')::numeric*(r->>'rate')::numeric)
+          OR a.analysed_rate IS DISTINCT FROM (SELECT round(sum((r->>'quantity')::numeric*(r->>'rate')::numeric),4)
+            FROM jsonb_array_elements(a.resources) r) LIMIT 1`);
+      assert.equal(
+        invalid.rowCount,
+        0,
+        "Rate analyses must reconcile to their source inputs and original BOQ.",
+      );
+    }
     const networks = [];
     if (digests.activity_revisions) {
       const projects = await pool.query(
@@ -639,6 +656,7 @@ try {
     JSON.stringify({
       backup: destination,
       verifiedTables: Object.keys(after.digests).length,
+      verifiedRateAnalyses: after.digests.boq_rate_analyses?.count ?? 0,
       verifiedObjects: after.objects,
       verifiedSupplierOfferRevisions: after.offers.length,
       projectCurrencyCommitments: after.commitments.length,

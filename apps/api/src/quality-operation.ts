@@ -38,6 +38,7 @@ export async function qualityOperation(
     | "handover_certificate_withdrawals"
     | "cost_code_revisions"
     | "boq_cost_classification_sets"
+    | "boq_rate_analyses"
     | "budget_review_limits"
     | "project_budget_proposals"
     | "project_budget_reviews"

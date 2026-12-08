@@ -58,3 +58,5 @@ The local Firebase launcher starts the PostgreSQL deadline worker and stops it w
 When updating a local Functions build with a schema change, apply migrations and restart the project emulator launcher so the serving worker loads the matching bundle. Confirm an authorized feature request against the new schema after restart. The health endpoint only checks database connectivity.
 
 The recovery drill starts PostgreSQL with its own output handles and `recovery-run.log` under the relevant data directory. If pg_ctl reports a startup failure during the drill, inspect that log. Redirecting the drill output in PowerShell allows the following service restart to proceed after the restore check.
+
+From migration 078 the cold restore drill also recalculates the saved resource costs and unit rates and checks the original approved BOQ currency, output unit and quote. The migration 078 drill matched 149 public tables, 1,798 evidence objects and two rate analysis revisions.

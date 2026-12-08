@@ -232,3 +232,7 @@ The manager configures an approval ceiling, previews a prospective rate change a
 ### Monthly project cash outflows
 
 The manager can trace a monthly settlement to its original evidence, while project totals retain outstanding amounts without an assigned payment date. [Cash flow and settlement evidence](web-cash-flow.png).
+
+### BOQ unit rate analysis
+
+The Commercial screen keeps the resource breakdown with the selected approved BOQ item. Open an earlier analysis to compare its equipment, material and labour inputs, source and calculated rate. [Rate history at field width](web-rate-analysis.png).

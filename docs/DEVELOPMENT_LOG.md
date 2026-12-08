@@ -406,3 +406,7 @@ Added pure-Node `pdfkit@0.21.0` formatted IPC PDF exports (`/payment-certificate
 ### 2026-12-08 · Commercial ledger and project onboarding
 
 Continued from the owner's 5d16c30 export checkpoint. Added a manager-only monthly cash outflow register, corrected three XLSX reconciliation defects, and made project discovery and invitations explicit in the Android Account screen. Core 95/95, Firebase 2/2, optimized Edge and Android emulator onboarding passed. No migration or dependency change. E14 remains partially implemented pending customer inflows. Continue with BOQ rate analysis (E02).
+
+### 2026-12-08 · Unit rate analysis
+
+Added manager-only immutable rate analyses pinned to approved BOQ lines under migration 078. The Commercial screen records resource units, consumption, price, source and basis, compares the derived rate with the quoted rate, and retains history. The database and browser evidence closes E02 locally. The next commercial slice records customer receivables to support later incoming cash and profitability.

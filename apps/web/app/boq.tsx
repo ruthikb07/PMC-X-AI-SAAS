@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import BoqImport from "./boq-import";
+import RateAnalysis from "./rate-analysis";
 import { downloadExport } from "./export-download";
 type Line = {
   code: string;
@@ -339,6 +340,16 @@ export default function Boq({
         <button disabled={busy || dirty} onClick={() => void save(true)}>
           Approve baseline
         </button>
+      )}
+      {!busy && selected?.approved_at && detail && (
+        <RateAnalysis
+          key={project + ":" + shown}
+          project={project}
+          revision={shown}
+          items={detail.items}
+          currency={detail.currency}
+          request={request}
+        />
       )}
     </section>
   );

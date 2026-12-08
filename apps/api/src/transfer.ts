@@ -198,6 +198,7 @@ export class TransferController {
         "contractor_variation_reviews",
         "variation_review_limits",
         "cost_forecasts",
+        "boq_rate_analyses",
         "cost_forecast_reviews",
         "payment_certification_limits",
         "payment_certificates",

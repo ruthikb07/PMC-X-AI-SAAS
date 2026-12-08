@@ -18,6 +18,7 @@ import { checkCompletionBrowser } from "./closeout-browser.mjs";
 import { checkFinalWalkdown } from "./final-inspection-browser.mjs";
 import { checkCertificateBrowser } from "./certificate-browser.mjs";
 import { checkCostClassification } from "./cost-code-browser.mjs";
+import { checkRateAnalysis } from "./rate-analysis-browser.mjs";
 import { checkBudgetBrowser } from "./project-budget-browser.mjs";
 import { checkExpenditureBrowser } from "./expenditure-browser.mjs";
 import { checkDocumentApprovalBrowser } from "./document-approval-browser.mjs";
@@ -257,6 +258,7 @@ try {
     .getByText("Approved baseline · Revision 1 · INR 137.56", { exact: true })
     .waitFor();
   await checkCostClassification(page);
+  await checkRateAnalysis(page);
   await fill("Quantity", "2");
   await button("Save BOQ revision").click();
   await page

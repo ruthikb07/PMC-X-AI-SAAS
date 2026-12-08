@@ -250,3 +250,7 @@ The local office application includes contractor variation orders, independent p
 The highest coverage gaps are advanced intelligence (15 of 19 requirements unstarted), configurable workflows (eight partially implemented), and platform release (19 of 27 requirements still open). Concrete gaps include company settings, entitlements, site instructions and issue management. Android has emulator workflow evidence and a physical S25 installation. A signed-in physical-device field workflow, signed release build and operational load testing are still open. The owner deferred iOS builds and tests under D-015.
 
 The locally verified cash report covers project outflows. Customer receipts and net cash flow remain open under E14. At this checkpoint 103 requirements have local verification, 64 are in progress, 36 are unstarted and one is blocked. The Android owner and invitee onboarding paths passed on API 36. The physical S25 was absent from ADB during this run.
+
+### BOQ rate build-ups
+
+Project managers can trace a calculated unit rate to its priced inputs and original approved BOQ. E02 has local acceptance. The register now has 104 locally verified, 64 in progress, 35 unstarted and one blocked requirement. Customer receivables, cash receipts and profitability remain open.

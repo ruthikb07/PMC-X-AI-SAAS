@@ -543,3 +543,7 @@ Added pure-Node `pdfkit@0.21.0` formatted IPC PDFs (`GET /v1/projects/:p/payment
 ### 2026-12-08 · Project cash outflows and Android onboarding
 
 Reconciled this checkout with the owner's changes at 5d16c30. Local Edge and PostgreSQL verified the monthly outbound report, including commitments, due dates, cleared tranches and underlying evidence. The workbook now includes purchase commitments, preserves approved lines with draft orders and retains exact large monetary amounts. The API 36 emulator verified the first-time owner's project refresh and the invitee's separate redemption path. Migration 077 remains current. Full cash flow still requires incoming receipts. The next commercial task is BOQ unit rate analysis. [Evidence](docs/TEST_EVIDENCE.md) · [Current queue](docs/NEXT_ACTION.md).
+
+### Migration 078 · BOQ unit rate analysis
+
+Project managers can now record or revise a resource breakdown for one unit of a specific approved BOQ item. The analysis retains each resource price, consumption and source, descriptive basis, actor and time. PostgreSQL calculates the rate in the original currency. The local database and browser tests demonstrated independent analysis revisions while the approved quote stayed fixed. The next Phase 4 milestone is customer receivables before incoming cash and profitability. [Evidence](docs/TEST_EVIDENCE.md).

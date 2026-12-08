@@ -54,7 +54,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | D09 | Planning | Schedule exchange | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | D10 | Planning | What-if schedule simulation | 6 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E01 | Commercial | BOQ | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| E02 | Commercial | Rate analysis | 4 | Not started | Pending implementation |
+| E02 | Commercial | Rate analysis | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E03 | Commercial | Cost codes | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E04 | Commercial | Estimates | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E05 | Commercial | Budgets | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |

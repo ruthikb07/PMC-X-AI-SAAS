@@ -587,3 +587,11 @@ Authorized managers can download an IPC from `GET /v1/projects/:p/payment-certif
 `GET /v1/projects/:p/cash-flow` requires a current project manager grant. Optional `currency`, `from` and `to` parameters filter by currency and inclusive calendar month (`YYYY-MM`). The response includes a snapshot timestamp, project-to-date totals per currency, monthly rows and source references. Filtering months narrows dated activity. Budgets and undated payables remain visible with a null date. No exchange rate is assumed.
 
 Contractor commitments use the issue date and approved variations use the review date. Purchase commitments are allocated over the current delivery schedule, with freight and tax on the original delivery date. These dates show when supply is expected. Recorded payment due dates supply the payment schedule; independent bank settlement dates determine the cleared amounts. Each monetary stage has its own column. Unscheduled outstanding is certified net payable less cleared amounts and dated pending payments. The report covers outbound project cash.
+
+### BOQ unit rate analysis
+
+A project manager reads the analysis history from `GET /v1/projects/:p/rate-analyses?boqRevision=1&lineCode=F-01`. URL-encode item codes containing a slash. Revisions are newest first and retain the author, time, source inputs, BOQ currency and output unit.
+
+Submit `POST /v1/projects/:p/rate-analyses` with `boqRevision`, `lineCode`, `expectedRevision` (zero for the first analysis), an `operation` UUID, a textual `basis` and one to 100 `resources`. Each resource carries `kind` (material, labour, equipment or other), `name`, `unit`, `quantity` per BOQ output unit, `rate` per resource unit in the BOQ currency and a `source` reference. Quantity and price are decimal strings with up to six and four decimal places respectively. Replaying the identical operation returns the existing ID. Competing revisions return HTTP 409.
+
+PostgreSQL multiplies each quantity by its price exactly, sums the contributions, and rounds the total once to four decimal places. Variance is the analysed rate minus the approved quoted rate. For example, 0.125 equipment hours at INR 640/hour contribute INR 80.0000 per output unit. Use the Commercial screen to inspect the original price sources and earlier analyses. Saving an analysis leaves the issued BOQ and commitments intact.
