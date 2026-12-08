@@ -1452,6 +1452,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 @expo/router-server@58.0.25/LICENSE
 babel-preset-expo@58.0.28/LICENSE
 expo-asset@58.0.21/LICENSE
+expo-background-task@58.0.14/LICENSE
 expo-constants@58.0.16/LICENSE
 expo-crypto@58.0.9/LICENSE
 expo-file-system@58.0.16/LICENSE
@@ -1467,7 +1468,9 @@ expo-modules-macros@0.33.0/LICENSE
 expo-secure-store@58.0.3/LICENSE
 expo-server@58.1.1/LICENSE
 expo-sqlite@58.0.18/LICENSE
+expo-task-manager@58.0.15/LICENSE
 expo@58.1.1/LICENSE
+unimodules-app-loader@58.0.2/LICENSE
 
 The MIT License (MIT)
 

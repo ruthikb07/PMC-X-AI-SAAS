@@ -190,7 +190,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q07 | Platform and release | Native navigation and switching | 14 | Verified | [tests/android_field.py](../tests/android_field.py) |
 | Q08 | Platform and release | Camera uploads | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q09 | Platform and release | Encrypted offline drafts and retries | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| Q10 | Platform and release | Background sync | 14 | In progress | [tests/android_notifications_sync.py](../tests/android_notifications_sync.py) |
+| Q10 | Platform and release | Background sync | 14 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q11 | Platform and release | Mobile notifications | 14 | Verified | [apps/mobile/Notifications.tsx](../apps/mobile/Notifications.tsx) |
 | Q12 | Platform and release | Native tasks, safety, inspection and approval forms | 14 | Verified | [tests/android_field.py](../tests/android_field.py) |
 | Q13 | Platform and release | Original accessible design system and field theme | 14 | Verified | [tests/outbox.test.ts](../tests/outbox.test.ts) |

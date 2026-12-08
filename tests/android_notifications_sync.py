@@ -1,9 +1,14 @@
 """Verify mobile notifications and automatic queue delivery after returning to the app on ConstructionOS_API36."""
 from uuid import uuid4
+import re
+import sys
+import hashlib
+import urllib.request
 import time
 
 from android_field import (
     APP,
+    ORIGIN,
     adb,
     ensure_test_sign_in,
     enter,
@@ -17,7 +22,34 @@ from android_field import (
 )
 
 
-def run():
+def scheduled_os_job(previous=None):
+    pattern = (
+        r"^\s*JOB androidx\.work\.systemjobscheduler:[^/\n]+/(\d+):[^\n]*"
+        + re.escape("@" + APP + "/androidx.work.impl.background.systemjob.SystemJobService")
+    )
+    until = time.monotonic() + 55
+    while time.monotonic() < until:
+        jobs = adb("shell", "dumpsys", "jobscheduler", APP)
+        ids = re.findall(pattern, jobs, re.MULTILINE)
+        job = next((item for item in ids if item != previous), None)
+        if job is not None:
+            return job
+        time.sleep(1)
+    else:
+        raise AssertionError("No new Android WorkManager job registered for the field app")
+def run_os_job(job):
+    result = adb("shell", "cmd", "jobscheduler", "run", "-f", "-n",
+                 "androidx.work.systemjobscheduler", APP, job)
+    assert "Running job" in result, result
+
+
+def assert_field_backgrounded():
+    activity = adb("shell", "dumpsys", "activity", "activities")
+    resumed = [line for line in activity.splitlines() if "topResumedActivity=" in line]
+    assert resumed and all(APP not in line for line in resumed), resumed
+
+
+def run(background=False, revoke=False):
     ensure_test_sign_in()
     email, password, base, manager, manager_credentials = fixture()
 
@@ -98,6 +130,7 @@ def run():
     # Force-stop drops keep-alive HTTP sockets and verifies draft persistence across process death.
     adb("shell", "am", "force-stop", APP)
     adb("reverse", "--remove", "tcp:3210")
+    retry_job = None
     try:
         launch()
         tap("Open tasks", timeout=60)
@@ -108,15 +141,36 @@ def run():
         find("Inspect footing pour · queued", allow_scroll=True, timeout=25)
         view_offline, _ = request(base, token=manager)
         assert len(view_offline["reports"]) == 0
+        if background:
+            adb("shell", "input", "keyevent", "3")
+            time.sleep(1.5)
+            assert_field_backgrounded()
+            first_job = scheduled_os_job()
+            run_os_job(first_job)
+            retry_job = scheduled_os_job(previous=first_job)
+            assert not request(base, token=manager)[0]["reports"]
+            if revoke:
+                member = next(m for m in view_offline["members"] if m["role"] == "engineer")
+                request(base + "/members/" + member["id"] + "/revoke", {}, manager)
     finally:
         adb("reverse", "tcp:3210", "tcp:3210")
 
     # Trigger AppState background -> active transition without tapping Retry synchronization
-    adb("shell", "input", "keyevent", "3")
-    time.sleep(1.5)
-    launch()
+    if background:
+        run_os_job(retry_job)
+        if revoke:
+            scheduled_os_job(previous=retry_job)
+            assert_field_backgrounded()
+            assert not request(base, token=manager)[0]["reports"]
+            ensure_test_sign_in()
+            print("PASS: Revoking project membership prevented the scheduled photo submission while the app was backgrounded.")
+            return
+    else:
+        adb("shell", "input", "keyevent", "3")
+        time.sleep(1.5)
+        launch()
 
-    until = time.monotonic() + 45
+    until = time.monotonic() + 75
     view_online = None
     while time.monotonic() < until:
         view_online, _ = request(base, token=manager)
@@ -125,6 +179,16 @@ def run():
         time.sleep(1.5)
     assert view_online and len(view_online["reports"]) == 1
     assert view_online["reports"][0]["notes"] == "Auto-sync verification batch"
+    if background:
+        assert_field_backgrounded()
+        report = view_online["reports"][0]
+        photograph = urllib.request.Request(
+            ORIGIN + base + "/reports/" + report["id"] + "/photo",
+            headers={"Authorization": "Bearer " + manager},
+        )
+        with urllib.request.urlopen(photograph, timeout=25) as response:
+            assert hashlib.sha256(response.read()).hexdigest() == report["photo_hash"]
+        launch()
     find("No entries waiting on this device.", allow_scroll=True, timeout=30)
     assert any(
         "Auto-sync active" in (n.get("text") or "") for n in screen().iter("node")
@@ -135,6 +199,9 @@ def run():
     tap("Sign out and clear device data", allow_scroll=True)
     find("Device data cleared.")
     find("Field sign in")
+    if background:
+        assert len(request(base, token=manager)[0]["reports"]) == 1
+        print("PASS: Android JobScheduler delivered the offline photo report while Home remained foreground. One report persisted after relaunch.")
     print(
         "PASS: Read receipts persisted and the queued photograph synchronized after returning to the app on ConstructionOS_API36."
     )
@@ -143,4 +210,5 @@ def run():
 if __name__ == "__main__":
     adb("reverse", "tcp:8081", "tcp:8081")
     adb("reverse", "tcp:3210", "tcp:3210")
-    run()
+    run(background="--background" in sys.argv or "--revoked" in sys.argv,
+        revoke="--revoked" in sys.argv)

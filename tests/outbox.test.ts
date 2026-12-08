@@ -463,6 +463,33 @@ test("native inspections freeze original questions offline and distinguish stale
     db.close();
   }
 });
+test("Android worker reads only this owner's queued submissions in stable project and task order", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const save = db.prepare(sql.saveDraft);
+    const queue = db.prepare(sql.changeState);
+    for (const [owner, project, task, state] of [
+      ["alice", "north", "floor", "draft"],
+      ["alice", "south", "bay", "queued"],
+      ["alice", "north", "pier", "queued"],
+      ["bob", "north", "stair", "queued"],
+      ["alice", "north", "wall", "queued"],
+      ["alice", "south", "beam", "conflict"],
+    ]) {
+      save.run(owner, project, task, "{}");
+      queue.run(state, "", owner, project, task, "draft");
+    }
+    const next = db.prepare(sql.nextQueued);
+    assert.equal(next.get("alice", "", "")?.task, "pier");
+    assert.equal(next.get("alice", "north", "pier")?.task, "wall");
+    assert.equal(next.get("alice", "north", "wall")?.task, "bay");
+    assert.equal(next.get("alice", "south", "bay"), undefined);
+  } finally {
+    db.close();
+  }
+});
+
 test("on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed", async () => {
   const dir = await mkdtemp(join(tmpdir(), "construction-os-outbox-"));
   const file = join(dir, "test.db");

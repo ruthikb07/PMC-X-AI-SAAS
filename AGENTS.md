@@ -614,3 +614,7 @@ Migration 095 now has a 109/109 integrated regression and native Android MFA acc
 ### December 9 - Verified restore and field evidence
 
 The migration 095 cold restore matched 213 tables, 2,685 referenced evidence objects and 24,490 audit events. The post-restore Edge run verified a private original photo against the approved report quantity. An Android queue regression now covers a late response after a newer report is queued for the same task. Continue with OS-scheduled delivery while the field app stays in the background. The independently tested restore covers the local PostgreSQL cluster and evidence mirror. [Evidence](docs/TEST_EVIDENCE.md).
+
+### Android background delivery and membership revocation
+
+The dedicated Android API 36 emulator delivered a queued camera report through WorkManager while Home stayed foreground. Revoking the engineer's project membership before a second scheduled attempt prevented the upload. An updated ARM64 development APK is available for the S25. Physical-device acceptance, production signing and deferred iOS acceptance remain open. [Current evidence](docs/TEST_EVIDENCE.md).

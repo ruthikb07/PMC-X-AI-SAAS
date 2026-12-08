@@ -4,6 +4,8 @@ export const saveDraft =
   "INSERT INTO drafts VALUES(?,?,?,'draft',?,'') ON CONFLICT(owner,project,task) DO UPDATE SET body=excluded.body WHERE drafts.state='draft'";
 export const listDrafts =
   "SELECT * FROM drafts WHERE owner=? ORDER BY project,task";
+export const nextQueued =
+  "SELECT * FROM drafts WHERE owner=? AND state='queued' AND (project,task)>(?,?) ORDER BY project,task LIMIT 1";
 export const changeState =
   "UPDATE drafts SET state=?,message=? WHERE owner=? AND project=? AND task=? AND state=?";
 export const acknowledge =

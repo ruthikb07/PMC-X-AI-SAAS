@@ -18,9 +18,10 @@ import SafetyObservations from "./SafetyObservations";
 import WorkPermits from "./WorkPermits";
 import Incidents from "./Incidents";
 import SnagRepairs from "./SnagRepairs";
-import { repairPayload, assignedSnags } from "./snag-repair";
+import { assignedSnags } from "./snag-repair";
 import type { SnagRegister } from "../../packages/contracts/snag-lists";
-import { inspectionPayload } from "./inspection-draft";
+import { sendQueuedRow } from "./queued-delivery";
+import { configureBackgroundDelivery } from "./background-delivery";
 import NetInfo from "@react-native-community/netinfo";
 import type {
   Workspace,
@@ -128,6 +129,25 @@ function FieldApp() {
   const writes = useRef(Promise.resolve()),
     syncing = useRef(false);
   const valid = (ss: Session) => ss.token === current.current?.token;
+  const [backgroundScheduled, setBackgroundScheduled] = useState(false);
+  useEffect(() => {
+    if (!session) {
+      setBackgroundScheduled(false);
+      return;
+    }
+    let currentScreen = true;
+    void configureBackgroundDelivery(true).then(
+      (scheduled) => {
+        if (currentScreen) setBackgroundScheduled(scheduled);
+      },
+      () => {
+        if (currentScreen) setBackgroundScheduled(false);
+      },
+    );
+    return () => {
+      currentScreen = false;
+    };
+  }, [session]);
   async function reloadQueue(ss: Session) {
     const rows = await store.drafts(ss.owner);
     if (valid(ss)) setSaved(rows);
@@ -166,6 +186,7 @@ function FieldApp() {
     const owner = await SecureStore.getItemAsync("field-pending-cleanup");
     if (!owner) return;
     await SecureStore.deleteItemAsync("field-session");
+    await configureBackgroundDelivery(false).catch(() => false);
     await store.purge(owner);
     await SecureStore.deleteItemAsync("field-pending-cleanup");
   }
@@ -278,21 +299,10 @@ function FieldApp() {
       for (const row of await store.drafts(ss.owner)) {
         if (row.state !== "queued" || !valid(ss)) continue;
         try {
-          const workflow = store.queuedWorkflow(row.task);
-          const draft = JSON.parse(row.body);
-          await api(
-            "/v1/projects/" + row.project + workflow.path,
-            ss,
-            row.task.startsWith(store.inspectionPrefix)
-              ? inspectionPayload(draft)
-              : row.task.startsWith(store.snagPrefix)
-                ? repairPayload(draft)
-                : draft,
-          );
+          const label = await sendQueuedRow(ss, row);
           if (!valid(ss)) return;
           const acknowledged = await store.delivered(ss.owner, row);
-          if (acknowledged && valid(ss))
-            setMessage(workflow.label + " synchronized.");
+          if (acknowledged && valid(ss)) setMessage(label + " synchronized.");
         } catch (e) {
           if (!valid(ss)) return;
           if (await handleFactorRequest(ss, e)) return;
@@ -379,7 +389,7 @@ function FieldApp() {
   useEffect(() => {
     if (!session) return;
     const tick = () => {
-      if (!valid(session)) return;
+      if (!valid(session) || AppState.currentState !== "active") return;
       if (Date.now() >= session.until) {
         void clear(session).catch((e) => setMessage(e.message));
         return;
@@ -454,6 +464,7 @@ function FieldApp() {
     setPassword("");
     setPendingMfa(ss);
     await SecureStore.deleteItemAsync("field-session");
+    await configureBackgroundDelivery(false).catch(() => false);
   }
   async function finishSignIn(ss: Session) {
     await SecureStore.setItemAsync("field-session", JSON.stringify(ss));
@@ -775,6 +786,11 @@ function FieldApp() {
                       ? "Auto-sync active · Last sync " + lastSyncAt
                       : "Auto-sync active"
                     : "Auto-sync waiting for connection"}
+                </Text>
+                <Text style={s.label}>
+                  {backgroundScheduled
+                    ? "Background delivery scheduled"
+                    : "Automatic delivery when the app is open"}
                 </Text>
                 {overview && (
                   <Btn onPress={() => setPage("Requisitions")}>

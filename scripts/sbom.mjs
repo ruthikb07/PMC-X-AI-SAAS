@@ -94,6 +94,25 @@ const nativeCrypto = {
   ],
 };
 components.push({ ...nativeCrypto, "bom-ref": nativeCrypto.purl });
+for (const [name, digest] of Object.entries({
+  "work-runtime":
+    "e6a9d70a9357132e0823ba84e1692c38ee73abec173fca82842361fb7dcd61a412e2e962eca6da9a13609f12081777c87d1a284bd27e83ba1e1946bbcc5c7d24",
+  "work-runtime-ktx":
+    "48f4ca5a58675d34564266a07f4d7f76f18a71ac3add1c2883e763535f0e26a576dc2a5d3e61c3feb072013999c5444834566716666e3c8b12cf121c286aca1f",
+})) {
+  const version = "2.10.5";
+  const purl = `pkg:maven/androidx.work/${name}@${version}?type=aar`;
+  components.push({
+    type: "library",
+    group: "androidx.work",
+    name,
+    version,
+    purl,
+    "bom-ref": purl,
+    licenses: [{ expression: "Apache-2.0" }],
+    hashes: [{ alg: "SHA-512", content: digest }],
+  });
+}
 components.push(
   ...JSON.parse(fs.readFileSync("tools/pdf-renderer/components.json", "utf8")),
 );

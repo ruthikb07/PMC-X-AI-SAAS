@@ -10038,6 +10038,24 @@
     },
     {
       "type": "library",
+      "name": "expo-background-task",
+      "version": "58.0.14",
+      "purl": "pkg:npm/expo-background-task@58.0.14",
+      "bom-ref": "pkg:npm/expo-background-task@58.0.14",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cd37e92f92f6d2c34b480178f1561eb83eca403c51e5374d584668dfb9ed2cf826c52b0cf6c2ae34b27b764e12eff5552f52828fd2dba1158b821ef109d070f0"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "expo-constants",
       "version": "58.0.16",
       "purl": "pkg:npm/expo-constants@58.0.16",
@@ -10303,6 +10321,24 @@
         {
           "alg": "SHA-512",
           "content": "11b446fed6f843e336f2c65463ee7c4d246b8ff6cadd104ea061bcc577a86ce26732e042321b2da0a6654c9a6eefdc9dcea5113b94d775b561aa4f6cba1dfdad"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "expo-task-manager",
+      "version": "58.0.15",
+      "purl": "pkg:npm/expo-task-manager@58.0.15",
+      "bom-ref": "pkg:npm/expo-task-manager@58.0.15",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f2427d4480f4898f6c47e0c718ac56d8b6e3c4d393814596ea02aa04e552ea5e40ce151ca8c0d060c360c8992c2f7162569a0f3b747e63935639277e7ff3c319"
         }
       ]
     },
@@ -21272,6 +21308,24 @@
     },
     {
       "type": "library",
+      "name": "unimodules-app-loader",
+      "version": "58.0.2",
+      "purl": "pkg:npm/unimodules-app-loader@58.0.2",
+      "bom-ref": "pkg:npm/unimodules-app-loader@58.0.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "77bbd937dfdac08c0f0aacdfc35a91fe0789133bf71255b455dc171673f0dbd4196280192348ea5c628f6551b5bd009f84489626d057fe7566d5723cc2c86b0e"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "unique-string",
       "version": "2.0.0",
       "purl": "pkg:npm/unique-string@2.0.0",
@@ -22399,6 +22453,44 @@
         }
       ],
       "bom-ref": "pkg:maven/io.github.ronickg/openssl@3.3.2-1?type=aar"
+    },
+    {
+      "type": "library",
+      "group": "androidx.work",
+      "name": "work-runtime",
+      "version": "2.10.5",
+      "purl": "pkg:maven/androidx.work/work-runtime@2.10.5?type=aar",
+      "bom-ref": "pkg:maven/androidx.work/work-runtime@2.10.5?type=aar",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e6a9d70a9357132e0823ba84e1692c38ee73abec173fca82842361fb7dcd61a412e2e962eca6da9a13609f12081777c87d1a284bd27e83ba1e1946bbcc5c7d24"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "androidx.work",
+      "name": "work-runtime-ktx",
+      "version": "2.10.5",
+      "purl": "pkg:maven/androidx.work/work-runtime-ktx@2.10.5?type=aar",
+      "bom-ref": "pkg:maven/androidx.work/work-runtime-ktx@2.10.5?type=aar",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "48f4ca5a58675d34564266a07f4d7f76f18a71ac3add1c2883e763535f0e26a576dc2a5d3e61c3feb072013999c5444834566716666e3c8b12cf121c286aca1f"
+        }
+      ]
     },
     {
       "type": "library",

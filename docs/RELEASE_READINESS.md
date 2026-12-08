@@ -321,3 +321,7 @@ Hold commercial distribution. The 091 audit predates repairs to sign-in, authori
 ### December 9 local release checks
 
 Migration 095 cold recovery, post-restart private Firebase object access and the web photo-to-report workflow passed. Direct settlement totals, restored project margins and the underlying records matched. The signed-in Galaxy S25 workflow and OS-scheduled delivery remain open. The last ADB inventory contained only the dedicated API 36 emulator. iOS remains deferred under D-015.
+
+### Android background delivery checkpoint
+
+OS-scheduled delivery, retry and revocation passed on the API 36 emulator, with the device on Home. The ARM64 development build is ready for the physical S25 check. Release still requires distribution clearance and representative physical-device acceptance. iOS remains deferred.

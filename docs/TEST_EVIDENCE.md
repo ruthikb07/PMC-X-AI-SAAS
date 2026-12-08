@@ -1049,3 +1049,11 @@ The 095 integration command above passed 109/109 in 200.29 seconds, including co
 After the integrated run started, the Android queue gained a separate stale-response regression. `node --import tsx --test tests/outbox.test.ts` passed 8/8, including on-disk reload and a delayed delivery acknowledgment and rejection against a replacement payload.
 
 After recovery, `python tests/android_notifications_sync.py` passed on emulator-5582. The manager read receipt persisted and the queued engineer report with camera evidence appeared once after app resume. `node --test tests/mfa-browser.mjs` passed 1/1. The optimized Next webpack build and root, web and mobile TypeScript checks passed.
+
+### Android scheduled field delivery through migration 095
+
+The x86_64 native development build passed and installed on emulator-5582. The separate ARM64 native development build passed. SHA-256 for the ARM64 artifact is `a8db244893ee5e6f55ed9fe2b67b17fbff16fc5f068634bf9bff6473d091a94c`. The local artifact is `.local/artifacts/field-scheduled-arm64-debug.apk`.
+
+`python tests/android_notifications_sync.py --background` passed. The test preserved a camera draft across force-stop, queued it, went Home, invoked the registered job with the backend route disconnected, then restored the route and invoked the next job. The manager found exactly one report, downloaded the original bytes and matched the recorded SHA-256 before reopening the app. `python tests/android_notifications_sync.py --revoked` passed on separate accounts. Revocation before reconnect prevented submission. These runs exercised Android JobScheduler with an accelerated clock constraint via its test command. Natural scheduling under Samsung battery policies and native iOS delivery remain unverified.
+
+The complete integrated test command passed 110/110 with zero skips in 307.02 seconds. The new SQLite test checked queue cursor order and separation of drafts, conflicts, projects and owners. Mobile TypeScript checks passed.

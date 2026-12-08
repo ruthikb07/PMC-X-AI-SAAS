@@ -168,6 +168,14 @@ export async function saveOutbox(
 export async function drafts(owner: string) {
   return (await db()).getAllAsync<Saved>(sql.listDrafts, owner);
 }
+export async function nextQueued(owner: string, project: string, task: string) {
+  return (await db()).getFirstAsync<Saved>(
+    sql.nextQueued,
+    owner,
+    project,
+    task,
+  );
+}
 export async function transition(
   owner: string,
   project: string,

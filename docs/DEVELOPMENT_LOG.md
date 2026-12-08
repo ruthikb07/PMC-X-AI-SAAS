@@ -430,3 +430,7 @@ Verified an independently cleared partial settlement and dated cash flow in Edge
 ### December 9 - Photo evidence and local recovery
 
 Restored the complete migration 095 database and local evidence mirror, verified derived settlement totals, and reopened the local application. Matching photos now lead to authorized work reports with units and review status. Changing the file, note or task clears the preceding suggestion. Bound Android queue acknowledgments and rejections to the submitted payload. This protects newer submissions when a delayed response arrives. [Tests](TEST_EVIDENCE.md).
+
+### December 9 - Android scheduled delivery
+
+Integrated Android WorkManager through Expo and shared submission payload construction with the foreground path. Both development ABIs built. Completed positive and revoked-membership emulator runs. Regenerated the software bill of materials and retained original WorkManager licenses. The next local release task is fixing the workbook dependency findings. [Evidence](TEST_EVIDENCE.md).
