@@ -244,3 +244,22 @@ export type ReceivingRegister = {
     balance: string;
   }[];
 };
+
+export type CompanyNotification = {
+  id: string;
+  company_id: string;
+  project_id: string | null;
+  category: string;
+  severity: "info" | "warning" | "critical" | string;
+  title: string;
+  body: string;
+  entity_type: string;
+  entity_id: string;
+  created_at: string;
+  is_read: boolean;
+  read_at: string | null;
+};
+
+export type CompanyEnterpriseNotificationsView = {
+  notifications: CompanyNotification[];
+};

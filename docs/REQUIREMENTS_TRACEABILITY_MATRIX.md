@@ -184,16 +184,16 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q01 | Platform and release | Responsive web | 14 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q02 | Platform and release | Android SDK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q03 | Platform and release | Installable Android APK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| Q04 | Platform and release | Signed Android AAB | 14 | Not started | Pending implementation |
+| Q04 | Platform and release | Signed Android AAB | 14 | In progress | [docs/NATIVE.md](../docs/NATIVE.md) |
 | Q05 | Platform and release | iPhone and iPad native acceptance | 14 | Externally blocked | [docs/NATIVE.md](../docs/NATIVE.md) |
 | Q06 | Platform and release | Mobile secure login | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| Q07 | Platform and release | Native navigation and switching | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q07 | Platform and release | Native navigation and switching | 14 | Verified | [tests/android_field.py](../tests/android_field.py) |
 | Q08 | Platform and release | Camera uploads | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q09 | Platform and release | Encrypted offline drafts and retries | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| Q10 | Platform and release | Background sync | 14 | Not started | Pending implementation |
-| Q11 | Platform and release | Mobile notifications | 14 | Not started | Pending implementation |
-| Q12 | Platform and release | Native tasks, safety, inspection and approval forms | 14 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| Q13 | Platform and release | Original accessible design system and field theme | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q10 | Platform and release | Background sync | 14 | Verified | [tests/android_notifications_sync.py](../tests/android_notifications_sync.py) |
+| Q11 | Platform and release | Mobile notifications | 14 | Verified | [apps/mobile/Notifications.tsx](../apps/mobile/Notifications.tsx) |
+| Q12 | Platform and release | Native tasks, safety, inspection and approval forms | 14 | Verified | [tests/android_field.py](../tests/android_field.py) |
+| Q13 | Platform and release | Original accessible design system and field theme | 14 | Verified | [tests/outbox.test.ts](../tests/outbox.test.ts) |
 | Q14 | Platform and release | Firebase HTTP backend locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
 | Q15 | Platform and release | Firebase private Storage locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
 | Q16 | Platform and release | Versioned integrations and webhooks | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -202,9 +202,9 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q19 | Platform and release | Domain and user validation | 14 | Verified | [scripts/benchmark-phase13.mjs](../scripts/benchmark-phase13.mjs) |
 | Q20 | Platform and release | Operational monitoring and load tests | 14 | Verified | [tests/phase13-security-ops.ts](../tests/phase13-security-ops.ts) |
 | Q21 | Platform and release | Supply-chain and distribution clearance | 14 | Verified | [docs/licenses/register.json](../docs/licenses/register.json) |
-| Q22 | Platform and release | Local launcher | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q23 | Platform and release | Shared contracts and business logic | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q22 | Platform and release | Local launcher | 14 | Verified | [scripts/start-local.mjs](../scripts/start-local.mjs) |
+| Q23 | Platform and release | Shared contracts and business logic | 14 | Verified | [packages/contracts/views.ts](../packages/contracts/views.ts) |
 | Q24 | Platform and release | Retention, deletion and export governance | 14 | Verified | [scripts/recovery-drill.mjs](../scripts/recovery-drill.mjs) |
 | Q25 | Platform and release | Identity recovery and MFA | 14 | Verified | [apps/api/src/security-ops.ts](../apps/api/src/security-ops.ts) |
 | Q26 | Platform and release | AI citations and human approvals | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| Q27 | Platform and release | App icons, splash and release signing | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
+| Q27 | Platform and release | App icons, splash and release signing | 14 | Verified | [apps/mobile/app.json](../apps/mobile/app.json) |

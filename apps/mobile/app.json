@@ -5,12 +5,27 @@
     "version": "0.1.0",
     "orientation": "default",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#08111a"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.constructionos.field"
+      "bundleIdentifier": "com.constructionos.field",
+      "buildNumber": "1"
     },
     "android": {
-      "package": "com.constructionos.field"
+      "package": "com.constructionos.field",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#08111a"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "./plugins/with-release-signing.cjs",

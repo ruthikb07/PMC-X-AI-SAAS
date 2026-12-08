@@ -163,3 +163,7 @@ Start the local backend and Metro with the dedicated Construction OS API 36 emul
 ### Certificate originals on mobile
 
 From **Documents**, open **Open handover certificates**. Search by register code, title, scope, issuing authority or issuer reference. Choose a record to read its scope, withdrawal notice or a prior revision. The viewer fetches each original under the active member’s current grant. Run `python tests/android_certificates.py` on the dedicated API 36 emulator with Metro and local Firebase running.
+
+### App icons, splash, notifications & background auto-sync
+
+Original dark Option D PNG icons and splash screens reside in `apps/mobile/assets/` and are wired into `apps/mobile/app.json`. From **Today**, tap **Open notifications** to view project and company notifications and persist read state on the server. When offline drafts are queued, reconnecting and bringing the app to the foreground (`AppState` `active`) triggers automatic sync without manual retry. Verify both flows on `ConstructionOS_API36` with `python tests/android_notifications_sync.py`. See [the user and admin guide](USER_AND_ADMIN_GUIDE.md) for administrator, local installation, and release-signing instructions.

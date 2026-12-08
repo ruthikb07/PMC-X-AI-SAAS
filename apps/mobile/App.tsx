@@ -33,6 +33,7 @@ import Drawings from "./Drawings";
 import Warranties from "./Warranties";
 import Certificates from "./Certificates";
 import ReviewInbox from "./ReviewInbox";
+import Notifications from "./Notifications";
 import { origin, api, serviceUnavailable, type Session } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
@@ -43,6 +44,7 @@ import Requisitions from "./Requisitions";
 import Attendance from "./Attendance";
 type Page =
   | "Today"
+  | "Notifications"
   | "Review inbox"
   | "Tasks"
   | "Capture"
@@ -117,7 +119,8 @@ function FieldApp() {
     [code, setCode] = useState("");
   const [draft, setDraft] = useState<store.Draft | null>(null),
     [saved, setSaved] = useState<store.Saved[]>([]),
-    [working, setWorking] = useState(true);
+    [working, setWorking] = useState(true),
+    [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const writes = useRef(Promise.resolve()),
     syncing = useRef(false);
   const valid = (ss: Session) => ss.token === current.current?.token;
@@ -135,6 +138,7 @@ function FieldApp() {
     setOverview(null);
     setDraft(null);
     setSaved([]);
+    setLastSyncAt(null);
     setEmail("");
     setPassword("");
     setName("");
@@ -338,6 +342,7 @@ function FieldApp() {
         }
       }
       if (valid(ss)) {
+        setLastSyncAt(new Date().toISOString().slice(11, 19) + " UTC");
         await reloadQueue(ss);
         if (selected.current) {
           const p = ws?.projects.find((x) => x.id === selected.current);
@@ -627,6 +632,11 @@ function FieldApp() {
                     Open review inbox
                   </Btn>
                 )}
+                {(overview?.companyId ?? project?.companyId) && (
+                  <Btn onPress={() => setPage("Notifications")}>
+                    Open notifications
+                  </Btn>
+                )}
                 {overview && (
                   <Btn onPress={() => setPage("Snag repairs")}>
                     Open snag repairs
@@ -679,6 +689,13 @@ function FieldApp() {
                   </Btn>
                 )}
                 <Text style={s.sub}>Synchronization</Text>
+                <Text style={s.label}>
+                  {online
+                    ? lastSyncAt
+                      ? "Auto-sync active · Last sync " + lastSyncAt
+                      : "Auto-sync active"
+                    : "Auto-sync waiting for connection"}
+                </Text>
                 {overview && (
                   <Btn onPress={() => setPage("Requisitions")}>
                     Open requisitions
@@ -852,6 +869,21 @@ function FieldApp() {
                 onQueued={safely(() => finishQueued(session))}
               />
             )}
+            {page === "Notifications" &&
+              (overview?.companyId ?? project?.companyId) &&
+              (online ? (
+                <Notifications
+                  key={
+                    session.owner +
+                    (overview?.companyId ?? project?.companyId ?? "")
+                  }
+                  companyId={(overview?.companyId ?? project?.companyId)!}
+                  session={session}
+                  onDenied={() => void clear(session)}
+                />
+              ) : (
+                <Text style={s.notice}>Reconnect to view notifications.</Text>
+              ))}
             {page === "Review inbox" &&
               project &&
               overview?.role === "manager" &&
@@ -1167,9 +1199,16 @@ function FieldApp() {
             <Pressable
               key={x}
               accessibilityRole="tab"
+              accessibilityLabel={x}
               accessibilityState={{ selected: x === page }}
               onPress={() => setPage(x)}
-              style={s.tab}
+              style={[
+                s.tab,
+                {
+                  borderTopWidth: 2,
+                  borderTopColor: x === page ? "#89e1c2" : "transparent",
+                },
+              ]}
             >
               <Text
                 style={{

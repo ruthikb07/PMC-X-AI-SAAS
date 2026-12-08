@@ -67,3 +67,7 @@ One Edge run against the Next development server at 5d16c30 plus the cash-flow c
 ### Commercial headings and actions clipped to six pixels
 
 Visual inspection of the first receivables screenshot showed the page heading and two action buttons clipped inside a six-pixel progress bar even though Edge could click them. The BOQ, payment certification and payment tracking headers also used that progress-bar class. The four screens now use the existing wrapping action row. The receivables browser regression checks the entire heading and button rectangles against their containers at 390px.
+
+### Android Today-screen below-the-fold scroll selectors (`tests/android_field.py`)
+
+Adding the Phase 14 `Open notifications` action button and `Auto-sync` status card on mobile `Today` shifted `Synchronization` (`Inspect footing pour · queued`) and `Open measurements` slightly below one viewport height on `ConstructionOS_API36`, causing UIAutomator exact matches without scroll to fail. Updated the five affected `find`/`tap` calls in `tests/android_field.py` with `allow_scroll=True`; `tests/android_notifications_sync.py`, `tests/android_field.py`, and `tests/android_archival.py` all passed cleanly on `emulator-5582`.

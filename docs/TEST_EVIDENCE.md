@@ -988,3 +988,23 @@ Starting from `513d5ee`, implemented Migration `089_handover_and_enterprise.sql`
 - `pnpm test:firebase`: **2 / 2** passed (`task-3689`, `11.3 s`).
 - `pnpm test:web`: passed cleanly on standalone run (`task-3755`, `4m27s`, `exit code 0`; an earlier chained run timed out on button stability at line 1262 right after benchmark stress).
 - `node --env-file=.env scripts/recovery-drill.mjs` cold backup/restore through migration `090` (`25 s` total drill duration, `task-3849` / `task-3857`, `exit code 0`): verified **199** tables, **2,538** evidence objects, and **23,093** audit events in `.local/backups/d007bb6c-8fa6-4e6a-b471-8bdddd8c9ee5`.
+
+## Phase 14 · Web and Android acceptance and release preparation (`8170862` → pending Phase 14 commit)
+
+**Mobile Assets, Builds, Checksums & Signing Gate (`task-3941`, `task-3963`):**
+- Generated Option D icons and splash PNG assets under `apps/mobile/assets/` (`icon.png` 1024x1024, `adaptive-icon.png` 1024x1024, `splash-icon.png` 1024x1024, `favicon.png` 48x48) and configured `apps/mobile/app.json` (`versionCode: 1`, iOS `buildNumber: "1"`).
+- Expo Hermes JS exports (`task-3941`, `exit code 0`): Android `_expo/static/js/android/index-45ecadd7f7caae830f7a3575bc5a8986.hbc` (`2.7 MB`) and iOS `_expo/static/js/ios/index-ab1370b712349f616dba25edf5af58c1.hbc` (`2.7 MB`). Native iPhone/iPad Xcode builds deferred on Windows per `D-015`.
+- Debug APK (`apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`): `53.03 MB`, SHA-256 `2F6928807A021F3D9327872D65F9ECD6FA82F7CE95B0BCF475FE4F7F104BB526` (x86_64 emulator build).
+- Unsigned Release AAB (`apps/mobile/android/app/build/outputs/bundle/release/app-release.aab`): `54.53 MB`, SHA-256 `AFD9D1C31015BD861308C2B9CF38C6E1FB1763BFAADAC06FBC529C6BDCBF6AF7`. Partial keystore env check (`CONSTRUCTION_ANDROID_KEYSTORE='partial-only-test'`) cleanly failed Gradle configuration with `Supply all four Construction OS release signing settings.`.
+
+**Android Emulator Acceptance (`ConstructionOS_API36`, `emulator-5582`, USB physical S25 Ultra absent in session):**
+- `adb devices -l` listed `emulator-5582` (`Android_SDK_built_for_x86_64`) only; the physical Galaxy S25 Ultra was not attached over USB during Phase 14 verification, so only its earlier `2026-12-08` USB install / Field Sign In checkpoint is recorded and signed-in physical-device acceptance remains open.
+- `python -u tests/android_notifications_sync.py` (`task-4042`, `exit code 0`): verified manager archival notification delivery in `apps/mobile/Notifications.tsx`, server-persisted `Mark read` (`Unread notifications: 1 -> 0`), force-stop encrypted draft survival across route drop, and automatic background sync (`AppState` resume without manual retry tap) delivering queued report & updating `Auto-sync active · Last sync ...`.
+- `python -u tests/android_field.py` (`task-4051`, `exit code 0`): verified full field pilot lifecycle (updated `allow_scroll=True` on below-the-fold `Today` navigation selectors), camera photo, force-stop encrypted draft recovery, offline queue, safe retry, web & native approvals, manager invite & live revocation cleanup.
+- `python -u tests/android_archival.py` (`task-4051`, `exit code 0`): verified archived project read-only banner & write suppression.
+
+**Web, Firebase, API Suites & Cold Recovery (`090`):**
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` (`107 / 107` including Option D asset/AAB/contrast check in `tests/outbox.test.ts`), and `pnpm test:firebase` (`2 / 2`) passed (`task-4062`).
+- `pnpm test:web`: passed cleanly on standalone run (`task-4070`, `4m42s`, `exit code 0`; an earlier chained run timed out at `tests/defect-browser.mjs:38` while loading the Drawings search view right after `test:firebase`).
+- `pnpm firebase:build`, production `node node_modules/next/dist/bin/next build --webpack apps/web`, and cold `node --env-file=.env scripts/recovery-drill.mjs` passed (`task-4079`, `exit code 0`): verified **199** tables, **2,579** evidence objects, **23,473** audit events, and **23** enterprise notifications in `.local/backups/e4d7e94e-bb69-4647-9cf9-e04722a94668`.
+- Documentation deliverables verified and updated: [docs/API.md](../docs/API.md), [docs/NATIVE.md](../docs/NATIVE.md), and [docs/USER_AND_ADMIN_GUIDE.md](../docs/USER_AND_ADMIN_GUIDE.md).

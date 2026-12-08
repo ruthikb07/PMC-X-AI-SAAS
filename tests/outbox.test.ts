@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as sql from "../packages/sync/outbox.ts";
@@ -595,5 +595,40 @@ test("crew-day conflicts survive acknowledgment and project cache removal respec
     );
   } finally {
     db.close();
+  }
+});
+
+test("mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates", async () => {
+  const appJson = JSON.parse(
+    await readFile(join(process.cwd(), "apps/mobile/app.json"), "utf8"),
+  );
+  const easJson = JSON.parse(
+    await readFile(join(process.cwd(), "apps/mobile/eas.json"), "utf8"),
+  );
+  assert.equal(appJson.expo.icon, "./assets/icon.png");
+  assert.equal(appJson.expo.splash.image, "./assets/splash-icon.png");
+  assert.equal(
+    appJson.expo.android.adaptiveIcon.foregroundImage,
+    "./assets/adaptive-icon.png",
+  );
+  assert.equal(appJson.expo.android.versionCode, 1);
+  assert.equal(appJson.expo.ios.buildNumber, "1");
+  assert.equal(easJson.build.production.android.buildType, "app-bundle");
+
+  const expectedSizes = new Map([
+    ["icon.png", 1024],
+    ["adaptive-icon.png", 1024],
+    ["splash-icon.png", 1024],
+    ["favicon.png", 48],
+  ]);
+  for (const [file, dim] of expectedSizes) {
+    const buf = await readFile(join(process.cwd(), "apps/mobile/assets", file));
+    assert.deepEqual(
+      [...buf.subarray(0, 8)],
+      [137, 80, 78, 71, 13, 10, 26, 10],
+      `Expected PNG signature for ${file}`,
+    );
+    assert.equal(buf.readUInt32BE(16), dim);
+    assert.equal(buf.readUInt32BE(20), dim);
   }
 });

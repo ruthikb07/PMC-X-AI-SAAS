@@ -607,3 +607,23 @@ Post review events at `/:id/events` under the register using an operation UUID, 
 ### Customer receipts
 
 `GET /v1/projects/:p/customer-receipts` returns the authorized register, invoice balances and available evidence revisions. `POST` on that route records a bank reference, received date, currency, positive amount, customer, evidence revision and invoice allocations. `POST /v1/projects/:p/customer-receipts/:id/events` accepts `clear`, `return`, `request_void`, `void` and `decline_void`. Supply the operation ID, expected version, reason and applicable settlement date. See `apps/api/src/customer-receipts.ts` and migration 080 for validation and transition rules.
+
+### Control tower analytics and formatted exports
+
+`GET /v1/projects/:p/control-tower` returns persisted executive and project-management snapshots per currency, schedule/cost/risk alerts, and contractor analytics under `REPEATABLE READ` isolation (`apps/api/src/control-tower.ts`). `GET /v1/projects/:p/control-tower/export.xlsx`, `GET /v1/projects/:p/control-tower/export.pdf`, `GET /v1/projects/:p/exports/commercial.xlsx`, and `GET /v1/projects/:p/payment-certificates/:id/export.pdf` generate formatted workbooks and watermarked PDFs subject to project manager authorization and organization `allow_external_exports` governance settings.
+
+### Grounded project intelligence
+
+All intelligence endpoints under `/v1/projects/:p/intelligence` (`GET overview`, `POST ask`, `POST memory`, `POST simulate`, `POST voice-draft`, `POST photo-draft`) log inputs and citations in immutable `ai_intelligence_logs` (`apps/api/src/project-intelligence.ts`). Role assistants surface cited project records without autonomous approval authority; simulations store isolated proposals in `ai_commercial_simulations` without altering commitments or budgets.
+
+### Handover packages, archival lock and enterprise governance
+
+- `GET /v1/projects/:p/handover-packages`, `POST /v1/projects/:p/handover-packages`, `POST /v1/projects/:p/handover-packages/:pkg/review`, and `GET /v1/projects/:p/handover-packages/:pkg/manifest` manage revisioned SHA-256 closing packages (`apps/api/src/handover-enterprise.ts`).
+- `POST /v1/projects/:p/handover-packages/archive` locks a project read-only (enforced by `ArchivalGuard` across project write endpoints) or restores active writes by company owner authority.
+- Company owners and members access organization settings, plan entitlements, master-data revisions, notifications (`POST /v1/companies/:c/enterprise/notifications/:nid/read`), scoped external API clients, and HMAC-signed webhooks under `/v1/companies/:c/enterprise/*` and `GET /v1/external/v1/projects/:p/handover-summary`.
+
+### Security, MFA, recovery, legal holds and retention
+
+- `GET /v1/security/mfa`, `POST /v1/security/mfa/enroll`, `/verify`, `/challenge`, and `/disable` manage AES-256-GCM encrypted TOTP devices and single-use backup codes (`apps/api/src/security-ops.ts`).
+- `POST /v1/security/recovery/request` and `/confirm` issue single-use recovery tokens (delivered via `cos-local-recovery-*.json` in loopback development) and revoke all active sessions on password reset (`minPasswordLength: 12`). `POST /v1/security/account/anonymize` anonymizes mutable user profile rows while preserving immutable audit history.
+- `GET /v1/ops/health`, `GET /v1/ops/companies/:c/metrics`, `POST /v1/ops/projects/:p/legal-hold`, and `POST /v1/ops/companies/:c/retention-run` expose operational health, hold toggles, and safe disposal of expired unredeemed invitations outside held projects.

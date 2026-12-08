@@ -146,7 +146,7 @@ def run():
     adb("reverse","--remove","tcp:3210")
     try:
         tap("Submit daily report",allow_scroll=True)
-        find("Inspect footing pour · queued",timeout=20)
+        find("Inspect footing pour · queued",allow_scroll=True,timeout=20)
     finally:
         adb("reverse","tcp:3210","tcp:3210")
     tap("Retry synchronization",allow_scroll=True)
@@ -164,7 +164,7 @@ def run():
     screenshot("android-approved.png")
     request(base+"/boq",{"operation":str(uuid.uuid4()),"expectedRevision":0,"currency":"INR","items":[{"code":"CON-01","description":"Measured footing concrete","unit":"m³","quantity":"12.000","rate":"100.00"}]},manager)
     request(base+"/boq/1/approve",{},manager)
-    tap("Open measurements")
+    tap("Open measurements",allow_scroll=True)
     tap("Inspect footing pour · "+report["work_date"]+" · 1.375 m³ · North bay formwork checked")
     tap("CON-01 · Measured footing concrete (m³)")
     enter("Measured quantity","1.125");enter("Measurement particulars","Bay N1 measured against approved pour")
@@ -174,7 +174,7 @@ def run():
     adb("shell","am","force-stop",APP)
     adb("reverse","--remove","tcp:3210")
     try:
-        launch();tap("Open measurements",timeout=60)
+        launch();tap("Open measurements",allow_scroll=True,timeout=60)
         find("Bay N1 measured against approved pour",allow_scroll=True)
         tap("Queue measurement",allow_scroll=True)
         find("Measurement · queued",allow_scroll=True)
@@ -191,7 +191,7 @@ def run():
     assert len(ledger["records"])==1 and ledger["records"][0]["quantity"]=="1.125"
     tap("Account");tap("Sign out and clear device data",allow_scroll=True);find("Device data cleared.");find("Field sign in")
     enter("Email",manager_credentials["email"]);enter("Password",manager_credentials["password"]);tap("Sign in")
-    tap("Open measurements");tap("Review measurement",allow_scroll=True);tap("Approve measured quantity",allow_scroll=True)
+    tap("Open measurements",allow_scroll=True);tap("Review measurement",allow_scroll=True);tap("Approve measured quantity",allow_scroll=True)
     find("CON-01 · 1.125 m³ · approved",allow_scroll=True);screenshot("android-measurement.png")
     ledger,_=request(base+"/measurements",token=manager)
     assert len(ledger["records"])==1 and ledger["records"][0]["status"]=="approved"
@@ -206,7 +206,7 @@ def run():
         if member["role"]=="manager":break
         time.sleep(.5)
     assert member["role"]=="manager"
-    tap("Today");tap("Open measurements")
+    tap("Today");tap("Open measurements",allow_scroll=True)
     find("CON-01 · 1.125 m³ · approved",allow_scroll=True)
     request(base+"/members/"+member["id"]+"/revoke",{},manager)
     tap("Today");tap("Retry synchronization",allow_scroll=True)
