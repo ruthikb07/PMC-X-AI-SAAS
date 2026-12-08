@@ -16,7 +16,7 @@ const data = resolve(".local/postgres");
 const bin = resolve("node_modules/@embedded-postgres/windows-x64/native/bin");
 const run = (name, args, allowFailure = false) => {
   const r = spawnSync(join(bin, name + ".exe"), args, {
-    stdio: "inherit",
+    stdio: args.includes("start") ? "ignore" : "inherit",
     windowsHide: true,
   });
   if (r.error) throw r.error;

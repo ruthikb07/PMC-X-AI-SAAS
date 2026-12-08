@@ -1,0 +1,282 @@
+import { spawn, execFileSync } from "node:child_process";
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import os from "node:os";
+import { resolve } from "node:path";
+import pg from "pg";
+import { imageFixture } from "../tests/image.mjs";
+
+function percentile(sorted, p) {
+  if (sorted.length === 0) return 0;
+  const idx = Math.min(
+    sorted.length - 1,
+    Math.ceil((p / 100) * sorted.length) - 1,
+  );
+  return Number(sorted[Math.max(0, idx)].toFixed(2));
+}
+
+async function runConcurrent(label, concurrency, fn) {
+  const durations = [];
+  let errors = 0;
+  let sampleError = "";
+  const tStart = performance.now();
+  await Promise.all(
+    Array.from({ length: concurrency }, async (_, i) => {
+      const t0 = performance.now();
+      try {
+        const res = await fn(i);
+        const elapsed = performance.now() - t0;
+        durations.push(elapsed);
+        if (!res.ok) {
+          errors++;
+          if (!sampleError)
+            sampleError = `${res.status}: ${(await res.text()).slice(0, 200)}`;
+        }
+      } catch (e) {
+        durations.push(performance.now() - t0);
+        errors++;
+        if (!sampleError) sampleError = String(e);
+      }
+    }),
+  );
+  if (sampleError) console.error(`[${label}] sample error:`, sampleError);
+  const wallMs = Number((performance.now() - tStart).toFixed(2));
+  const sorted = [...durations].sort((a, b) => a - b);
+  return {
+    operation: label,
+    concurrency,
+    errors,
+    errorRatePercent: Number(((errors / concurrency) * 100).toFixed(2)),
+    wallMs,
+    p50Ms: percentile(sorted, 50),
+    p95Ms: percentile(sorted, 95),
+    p99Ms: percentile(sorted, 99),
+  };
+}
+
+const root = new URL(process.env.DATABASE_URL);
+const dbName = "bench13_" + randomBytes(4).toString("hex");
+const admin = new pg.Pool({ connectionString: root.href });
+await admin.query("CREATE DATABASE " + dbName);
+root.pathname = "/" + dbName;
+const evidence = resolve(".local/test-evidence", dbName);
+await mkdir(evidence, { recursive: true });
+
+const env = {
+  ...process.env,
+  DATABASE_URL: root.href,
+  WEB_ORIGIN: "http://127.0.0.1:43297",
+  API_PORT: "43297",
+  API_LISTEN: "127.0.0.1",
+  S3_BUCKET: "",
+  EVIDENCE_DIR: evidence,
+  BETTER_AUTH_SECRET: randomBytes(48).toString("hex"),
+};
+execFileSync(process.execPath, ["--import", "tsx", "apps/api/src/migrate.ts"], {
+  env,
+});
+
+const child = spawn(
+  process.execPath,
+  ["--import", "tsx", "apps/api/src/main.ts"],
+  { env, stdio: "pipe", windowsHide: true },
+);
+for (let i = 0; i < 60; i++) {
+  try {
+    const r = await fetch(env.WEB_ORIGIN + "/v1/health");
+    if (r.ok) break;
+  } catch {}
+  await new Promise((r) => setTimeout(r, 250));
+}
+
+async function req(path, token, body) {
+  return fetch(env.WEB_ORIGIN + path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Origin: env.WEB_ORIGIN,
+      ...(token ? { authorization: "Bearer " + token } : {}),
+      ...(body ? { "content-type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+try {
+  const email = `bench.${randomBytes(4).toString("hex")}@example.test`;
+  const signup = await fetch(`${env.WEB_ORIGIN}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { Origin: env.WEB_ORIGIN, "content-type": "application/json" },
+    body: JSON.stringify({
+      name: "Bench Owner",
+      email,
+      password: randomBytes(24).toString("hex"),
+    }),
+  });
+  const token = signup.headers.get("set-auth-token");
+  const engEmail = `bench.eng.${randomBytes(4).toString("hex")}@example.test`;
+  const engSignup = await fetch(`${env.WEB_ORIGIN}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { Origin: env.WEB_ORIGIN, "content-type": "application/json" },
+    body: JSON.stringify({
+      name: "Bench Engineer",
+      email: engEmail,
+      password: randomBytes(24).toString("hex"),
+    }),
+  });
+  const engToken = engSignup.headers.get("set-auth-token");
+  const uid = (await engSignup.json()).user.id;
+  const co = await (
+    await req("/v1/companies", token, { name: "Bench Co" })
+  ).json();
+  const pr = await (
+    await req(`/v1/companies/${co.id}/projects`, token, { name: "Bench Site" })
+  ).json();
+  const base = `/v1/projects/${pr.id}`;
+  const inv = await (
+    await req(`${base}/invitations`, token, {
+      email: engEmail,
+      role: "engineer",
+    })
+  ).json();
+  const joinRes = await req("/v1/join", engToken, { code: inv.code });
+  if (!joinRes.ok)
+    throw new Error(`Join failed: ${joinRes.status} ${await joinRes.text()}`);
+  const loc = await (
+    await req(`${base}/dimensions/locations`, token, { name: "Zone 1" })
+  ).json();
+  const pkg = await (
+    await req(`${base}/dimensions/packages`, token, { name: "Civil" })
+  ).json();
+  const task = await (
+    await req(`${base}/tasks`, token, {
+      name: "Foundation Concreting",
+      location_id: loc.id,
+      package_id: pkg.id,
+      unit: "m³",
+      planned: "500.000",
+      due: "2099-12-31",
+      assignee: uid,
+    })
+  ).json();
+  if (!task?.id) throw new Error(`Task setup failed: ${JSON.stringify(task)}`);
+  const photo = imageFixture("png", 101);
+  const today = new Date().toISOString().slice(0, 10);
+
+  const results = [];
+  // Image decode worker pool caps concurrent uploads at 4 (backpressure 503 above 4).
+  results.push(
+    await runConcurrent(
+      "Concurrent field report submissions (worker cap 4)",
+      4,
+      (i) =>
+        req(`${base}/reports`, engToken, {
+          operation: randomUUID(),
+          task_id: task.id,
+          work_date: today,
+          quantity: "1.500",
+          notes: `Bench batch ${i}`,
+          photo,
+        }),
+    ),
+  );
+  // Seed additional reports cleanly in waves of 4
+  for (let wave = 0; wave < 2; wave++) {
+    await Promise.all(
+      Array.from({ length: 4 }, (_, j) =>
+        req(`${base}/reports`, engToken, {
+          operation: randomUUID(),
+          task_id: task.id,
+          work_date: today,
+          quantity: "1.000",
+          notes: `Bench wave ${wave}-${j}`,
+          photo,
+        }),
+      ),
+    );
+  }
+  results.push(
+    await runConcurrent("Concurrent document uploads (worker cap 4)", 4, (i) =>
+      req(`${base}/documents`, token, {
+        name: `Bench Doc ${i}`,
+        expectedRevision: 0,
+        audience: "project",
+        image: photo,
+      }),
+    ),
+  );
+  for (let wave = 0; wave < 2; wave++) {
+    await Promise.all(
+      Array.from({ length: 4 }, (_, j) =>
+        req(`${base}/documents`, token, {
+          name: `Bench Doc W${wave}-${j}`,
+          expectedRevision: 0,
+          audience: "project",
+          image: photo,
+        }),
+      ),
+    );
+  }
+  results.push(
+    await runConcurrent(
+      "Upload burst backpressure check (12 simultaneous)",
+      12,
+      (i) =>
+        req(`${base}/documents`, token, {
+          name: `Bench Burst ${i}`,
+          expectedRevision: 0,
+          audience: "project",
+          image: photo,
+        }),
+    ),
+  );
+  results.push(
+    await runConcurrent("Concurrent document searches", 20, () =>
+      req(
+        `${base}/documents/search?text=Bench&status=all&audience=all&limit=20`,
+        token,
+      ),
+    ),
+  );
+  results.push(
+    await runConcurrent("Concurrent portfolio reads", 20, () =>
+      req(`${base}/portfolio`, token),
+    ),
+  );
+  results.push(
+    await runConcurrent("Concurrent control tower analytics reads", 15, () =>
+      req(`${base}/control-tower`, token),
+    ),
+  );
+
+  console.log(
+    JSON.stringify(
+      {
+        hardware: {
+          platform: process.platform,
+          arch: process.arch,
+          cpus: os.cpus().length,
+          cpuModel: os.cpus()[0]?.model ?? "unknown",
+          totalMemGb: Number((os.totalmem() / 1024 ** 3).toFixed(2)),
+        },
+        volume: {
+          companies: 1,
+          projects: 1,
+          seededReports: 12,
+          seededDocs: 12,
+        },
+        measurements: results,
+        proposedProductionSloTargets: {
+          readEndpointsP95Ms: "< 300ms at p95 under 50 req/s",
+          writeTransactionsP95Ms: "< 600ms at p95 under 25 req/s",
+          fileUploadsP95Ms: "< 1200ms at p95 for <= 4.5MB raster/PDF",
+        },
+      },
+      null,
+      2,
+    ),
+  );
+} finally {
+  child.kill();
+  await admin.query("DROP DATABASE " + dbName + " WITH (FORCE)");
+  await admin.end();
+}

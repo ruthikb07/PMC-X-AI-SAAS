@@ -5,7 +5,7 @@
 | B01 | Historical pilot sign-in required a trusted Origin on native requests | Fixed at 03390fa; authenticated API regression passed |
 | B02 | Historical web choices had ambiguous accessible names | Fixed at 03390fa; Edge workflow passed |
 | B03 | Expo Android release template uses the debug key without release signing configuration | Template corrected. Gradle signingReport shows unsigned release. Owner-signed artifacts remain pending. |
-| B04 | Firebase CLI transitive tools have 19 high and 7 moderate advisory entries | Development-only, tracked for patch verification; production-only npm graph returned zero |
+| B04 | Firebase CLI transitive tools have 19 high and 7 moderate advisory entries; Phase 13 `pnpm audit --prod` (`exceljs@4.4.0`) shows 3 transitive advisories (`unzipper@0.10.14` high GHSA-2756-j7rr-9464, `uuid@8.3.2` and `glob@7.2.3` moderate) | Dev tooling remains tracked for patch verification; runtime uses `exceljs` `writeBuffer()` only (never `unzipper` archive extraction) — track replacement/mitigation before hosted distribution. |
 
 | B05 | Android SQLCipher failed to load absent libcrypto.so | Fixed and verified with on-emulator encrypted draft recovery |
 | B06 | Android system navigation overlapped bottom tab hit targets | Fixed with runtime safe-area insets and verified by center taps on the emulator |

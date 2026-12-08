@@ -20,4 +20,4 @@
 | Handover | 7 | 7 | 0 | 0 | 0 | 0 |
 | Business intelligence | 10 | 10 | 0 | 0 | 0 | 0 |
 | Advanced intelligence | 19 | 19 | 0 | 0 | 0 | 0 |
-| Platform and release | 27 | 10 | 0 | 10 | 1 | 6 |
+| Platform and release | 27 | 15 | 0 | 6 | 1 | 5 |

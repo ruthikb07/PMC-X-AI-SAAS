@@ -102,6 +102,7 @@ try {
     "087_document_repository_and_workflow_engine.sql",
     "088_ai_project_intelligence.sql",
     "089_handover_and_enterprise.sql",
+    "090_security_operations_and_retention.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

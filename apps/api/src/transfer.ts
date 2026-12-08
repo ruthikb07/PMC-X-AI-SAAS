@@ -134,6 +134,7 @@ export class TransferController {
         "handover_packages",
         "handover_package_approvals",
         "project_archive_events",
+        "project_legal_holds",
         "boq_versions",
         "boq_approvals",
         "measurements",

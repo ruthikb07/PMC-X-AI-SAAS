@@ -776,6 +776,9 @@ try {
         after.digests.organization_master_data_revisions?.count ?? 0,
       verifiedEnterpriseNotifications:
         after.digests.enterprise_notifications?.count ?? 0,
+      verifiedLegalHolds: after.digests.project_legal_holds?.count ?? 0,
+      verifiedDisposalBatches: after.digests.data_disposal_batches?.count ?? 0,
+      verifiedMfaDevices: after.digests.identity_mfa_devices?.count ?? 0,
       deliveryScheduleRevisions: after.digests.delivery_schedules?.count ?? 0,
       goodsReceipts: after.digests.goods_receipts?.count ?? 0,
       reports: after.digests.reports.count,

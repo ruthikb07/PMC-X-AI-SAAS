@@ -960,3 +960,31 @@ Starting from `513d5ee`, implemented Migration `089_handover_and_enterprise.sql`
 - `pnpm test:web` (`tests/web.mjs` including `tests/phase12-browser.mjs`, `4m23s`, `exit code 0`) verified `70` sidebar tabs, org settings, master data, API key issuance, handover package compile & manifest verification, archive/restore toggle, and `390px` zero horizontal overflow (added `Project overview` wait in `tests/web.mjs` for `drawingSession` stability).
 - Android API 36 emulator (`ConstructionOS_API36`) passed `python tests/android_archival.py` and `python tests/android_certificates.py` (`3m2s`, `exit code 0`).
 - `node --env-file=.env scripts/recovery-drill.mjs` passed cold backup and restore through migration `089` (`exit code 0`): verified **194** tables and **2,479** evidence objects (`verifiedHandoverPackages: 3`, `verifiedProjectArchiveEvents: 8`, `verifiedOrganizationSettings: 3`, `verifiedOrganizationMasterData: 3`, `verifiedEnterpriseNotifications: 11`) in `.local/backups/c701b9b4-3826-45e2-8599-7d6bcb906311`.
+
+## Phase 13 · Performance, security, licensing and operations readiness (`496d7a3` → pending Phase 13 commit)
+
+**Database, Security & Operations Implementation (`090`):**
+- Migration `090_security_operations_and_retention.sql` adds `identity_mfa_devices`, `identity_recovery_tokens`, `project_legal_holds` (`current_project_legal_holds`), `data_disposal_batches`, and `account_anonymizations`.
+- `apps/api/src/security-ops.ts` (`SecurityOpsController` `/v1/security`, `OpsController` `/v1/ops`), `apps/api/src/application.ts` (`X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`), `apps/api/src/exports.ts` (`allow_external_exports` governance block on commercial XLSX export), and `scripts/postgres.mjs` (detached `pg_ctl start` handles).
+- `tests/phase13-security-ops.ts` (`PHASE13_DIRECT_OK` + integrated into `tests/workflow.test.ts`) verified encrypted TOTP MFA enroll/verify/challenge/disable + single-use backup codes, out-of-band local recovery tokens (`cos-local-recovery-*.json`) + session clearing on password reset, self-anonymization, company ops metrics, legal hold preservation, and retention pruning skipping held projects and immutable `ai_intelligence_logs`.
+
+**SBOM, Vulnerability & License Audit:**
+- `pnpm sbom` (`exit code 0`) refreshed `docs/licenses/sbom.cdx.json`, `docs/licenses/register.json`, and `docs/licenses/THIRD_PARTY_NOTICES.txt` across **1,268** locked components, **1,199** package manifests, and **505** notice texts; dual/MPL review items (`jszip@3.10.2` MIT OR GPL-3.0-or-later, `lightningcss@1.33.0` / `lightningcss-win32-x64-msvc@1.33.0` MPL-2.0, `node-forge@1.4.4` BSD-3-Clause OR GPL-2.0) remain tracked for distribution clearance.
+- `pnpm audit --prod`: **3** transitive advisories under `exceljs@4.4.0` (`1` high `unzipper@0.10.14` Zip Slip GHSA-2756-j7rr-9464, `2` moderate `uuid@8.3.2` GHSA-w5hq-g745-h8pq & `glob@7.2.3` GHSA-c6wh-w8c3-cv3g); runtime invokes workbook generation (`writeBuffer()`) only and never executes `unzipper` archive extraction. Full dev `pnpm audit`: 31 advisories (9 moderate, 22 high, mostly `firebase-tools@15.38.1` dev tooling).
+
+**Local Concurrency Benchmark (`scripts/benchmark-phase13.mjs`, `task-3777`, exit code `0`):**
+- Host hardware: `win32 x64`, `16` cores (`13th Gen Intel(R) Core(TM) i5-13450HX`), `23.71 GB` RAM; volume: 1 company, 1 project, 12 reports, 12 documents.
+- Concurrent field report submissions (worker cap 4): `0` errors (`0%`), wall `259.53 ms`, p50 `249.02 ms`, p95 `258.62 ms`, p99 `258.62 ms`.
+- Concurrent document uploads (worker cap 4): `0` errors (`0%`), wall `177.01 ms`, p50 `173.11 ms`, p95 `176.67 ms`, p99 `176.67 ms`.
+- Upload burst backpressure check (12 simultaneous): `4` accepted, `8` shed cleanly with HTTP `503 Upload processing is busy. Retry shortly.` (`66.67%` load-shed), wall `203.86 ms`.
+- Concurrent document searches (`20`): `0` errors, wall `53.4 ms`, p50 `48.11 ms`, p95 `51.55 ms`, p99 `51.58 ms`.
+- Concurrent portfolio reads (`20`): `0` errors, wall `324.01 ms`, p50 `220.57 ms`, p95 `320.97 ms`, p99 `323.17 ms`.
+- Concurrent control tower reads (`15`): `0` errors, wall `522.04 ms`, p50 `400.36 ms`, p95 `521.27 ms`, p99 `521.27 ms`.
+- Proposed production SLOs remain unverified on hosted cloud infrastructure (`< 300ms` reads p95, `< 600ms` writes p95, `< 1200ms` uploads p95); high-burst local portfolio and control-tower reads (`320.97 ms` / `521.27 ms` p95) exceed the proposed `300 ms` read target under concurrency and require hosted profiling/indexing before SLA publication.
+
+**Automated Verification & Cold Recovery (`090`):**
+- `pnpm typecheck`, `pnpm lint`, `pnpm firebase:build`, `node node_modules/next/dist/bin/next build --webpack apps/web`: passed (`exit code 0`).
+- `pnpm test`: **106 / 106** passed (`0` skipped, `task-3689`, `185.7 s`).
+- `pnpm test:firebase`: **2 / 2** passed (`task-3689`, `11.3 s`).
+- `pnpm test:web`: passed cleanly on standalone run (`task-3755`, `4m27s`, `exit code 0`; an earlier chained run timed out on button stability at line 1262 right after benchmark stress).
+- `node --env-file=.env scripts/recovery-drill.mjs` cold backup/restore through migration `090` (`25 s` total drill duration, `task-3849` / `task-3857`, `exit code 0`): verified **199** tables, **2,538** evidence objects, and **23,093** audit events in `.local/backups/d007bb6c-8fa6-4e6a-b471-8bdddd8c9ee5`.

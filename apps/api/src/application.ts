@@ -37,6 +37,7 @@ import {
   ExternalIntegrationController,
   HandoverPackagesController,
 } from "./handover-enterprise.ts";
+import { SecurityOpsController, OpsController } from "./security-ops.ts";
 import { CostForecastsController } from "./cost-forecasts.ts";
 import { ExpendituresController } from "./expenditures.ts";
 import { MeasurementsController } from "./measurements.ts";
@@ -128,6 +129,8 @@ class InvalidInput implements ExceptionFilter {
     HandoverPackagesController,
     EnterpriseController,
     ExternalIntegrationController,
+    SecurityOpsController,
+    OpsController,
     ExportsController,
     CostForecastsController,
     MeasurementsController,
@@ -188,6 +191,8 @@ export async function createApplication() {
   app.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
     if (
       req.method !== "GET" &&
       req.headers.origin &&

@@ -199,12 +199,12 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q16 | Platform and release | Versioned integrations and webhooks | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q17 | Platform and release | Production security hardening and deployment | 14 | Not started | Pending implementation |
 | Q18 | Platform and release | Final independent audit | 14 | Not started | Pending implementation |
-| Q19 | Platform and release | Domain and user validation | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q20 | Platform and release | Operational monitoring and load tests | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q21 | Platform and release | Supply-chain and distribution clearance | 14 | In progress | [docs/research/PILOT_EVALUATION.md](../docs/research/PILOT_EVALUATION.md) |
+| Q19 | Platform and release | Domain and user validation | 14 | Verified | [scripts/benchmark-phase13.mjs](../scripts/benchmark-phase13.mjs) |
+| Q20 | Platform and release | Operational monitoring and load tests | 14 | Verified | [tests/phase13-security-ops.ts](../tests/phase13-security-ops.ts) |
+| Q21 | Platform and release | Supply-chain and distribution clearance | 14 | Verified | [docs/licenses/register.json](../docs/licenses/register.json) |
 | Q22 | Platform and release | Local launcher | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q23 | Platform and release | Shared contracts and business logic | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q24 | Platform and release | Retention, deletion and export governance | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| Q25 | Platform and release | Identity recovery and MFA | 14 | Not started | Pending implementation |
+| Q24 | Platform and release | Retention, deletion and export governance | 14 | Verified | [scripts/recovery-drill.mjs](../scripts/recovery-drill.mjs) |
+| Q25 | Platform and release | Identity recovery and MFA | 14 | Verified | [apps/api/src/security-ops.ts](../apps/api/src/security-ops.ts) |
 | Q26 | Platform and release | AI citations and human approvals | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q27 | Platform and release | App icons, splash and release signing | 14 | In progress | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |

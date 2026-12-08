@@ -6,6 +6,7 @@ import { checkPhase9DocumentsWorkflowLifecycle } from "./phase9-documents-workfl
 import { checkPhase10ControlTower } from "./phase10-control-tower.ts";
 import { checkPhase11Intelligence } from "./phase11-ai-intelligence.ts";
 import { checkPhase12HandoverEnterprise } from "./phase12-handover-enterprise.ts";
+import { checkPhase13SecurityOps } from "./phase13-security-ops.ts";
 import { checkContractorVariations } from "./contractor-variations.ts";
 import { checkPaymentCertificates } from "./payment-certificates.ts";
 import { checkPaymentDisbursements } from "./payment-disbursements.ts";
@@ -106,7 +107,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "89",
+          "90",
         );
       },
     );
@@ -8760,6 +8761,22 @@ test(
           env.WEB_ORIGIN,
           db,
           { owner: a, manager: p12Mgr, engineer: p12Eng, outsider: p12Out },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization",
+      async () => {
+        const suffix = randomBytes(3).toString("hex");
+        const p13Mgr = await account("p13-mgr-" + suffix);
+        const p13Eng = await account("p13-eng-" + suffix);
+        const p13Out = await account("p13-out-" + suffix);
+        await checkPhase13SecurityOps(
+          call,
+          env.WEB_ORIGIN,
+          db,
+          { owner: a, manager: p13Mgr, engineer: p13Eng, outsider: p13Out },
           company,
         );
       },

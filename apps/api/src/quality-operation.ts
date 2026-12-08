@@ -47,6 +47,7 @@ export async function qualityOperation(
     | "handover_packages"
     | "handover_package_approvals"
     | "project_archive_events"
+    | "project_legal_holds"
     | "cost_code_revisions"
     | "boq_cost_classification_sets"
     | "boq_rate_analyses"
