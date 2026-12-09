@@ -630,3 +630,7 @@ The control tower rechecks session, MFA and live project grants on every request
 ### December 9 · Controlled drawing recall
 
 Migration 096 prevents a field report from using an addressed construction or work-instruction copy after all such copies of that revision have been withdrawn. A fresh issue permits new work and an exact replay of an already accepted report retains its ID. Web and Android now verify downloaded bytes before submitting the receipt digest. Edge and Android API 36 exercised recall through their normal clients. L11 remains in progress for contractor-only external access. [Evidence](docs/TEST_EVIDENCE.md) · [Next action](docs/NEXT_ACTION.md)
+
+### December 9 · Limited contractor drawing delivery
+
+Migration 097 adds a named contractor claim for one current field-readable project document revision without granting project membership. Office issuance and receipt review, web and Android recipient access, withdrawal and cold restoration passed locally. A manager hands the private code to the contractor outside the application. L11 now has local functional evidence. The next task is testing retention-run retries and legal-hold ordering. No external services or signing credentials were used. [Evidence](docs/TEST_EVIDENCE.md)

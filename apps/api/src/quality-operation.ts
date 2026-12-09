@@ -32,6 +32,7 @@ export async function qualityOperation(
     | "document_folders"
     | "document_filings"
     | "controlled_distributions"
+    | "contractor_drawing_copies"
     | "controlled_distribution_events"
     | "workflow_actor_authorities"
     | "ai_project_memory_notes"

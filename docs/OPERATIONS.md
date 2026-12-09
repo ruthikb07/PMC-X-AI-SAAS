@@ -62,3 +62,11 @@ The recovery drill starts PostgreSQL with its own output handles and `recovery-r
 From migration 078 the cold restore drill also recalculates the saved resource costs and unit rates and checks the original approved BOQ currency, output unit and quote. The migration 078 drill matched 149 public tables, 1,798 evidence objects and two rate analysis revisions.
 
 For migration 079 the local restore drill checks posted net, tax and gross by project, customer and currency on both the source and restored database. It includes reversed and returned invoices in the history table digests.
+
+### Issuing contractor drawings
+
+In the web app, use **Contractors** to record an active contact and their email address. Under **Drawings**, issue the current revision, expand **Issue drawing to contractor**, select the contact and drawing, and issue the copy. Give the displayed claim code privately to the intended contact. If the code is lost, withdraw the invitation and issue a new one.
+
+The recipient signs in with their own matching account and claims the drawing in **Project setup → Contractor drawing inbox** on web or **Account → Contractor drawings** on Android. They can read the drawing without joining the project. The office can withdraw a delivery and retain its history.
+
+Before stopping the local Firebase launcher for cold restore, save the emulator data with `firebase emulators:export <local-directory> --project demo-construction-os`. Set `COS_FIREBASE_IMPORT_DIR` to that directory when starting `node scripts/start-local.mjs`. The launcher checks for Firebase export metadata and passes the snapshot to the local emulators. The 097 drill compared the identity, revision, digest and availability of previously claimed contractor copies.

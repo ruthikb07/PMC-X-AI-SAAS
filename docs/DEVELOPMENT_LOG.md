@@ -478,3 +478,7 @@ Removed cross-request sharing of identity and result snapshots. Named SQL statem
 ### December 9 · Active controlled copies
 
 Added authorized original and PDF page delivery for an active controlled copy, SHA-256 verification in both clients, current copy status on Android reconnect, and persisted enforcement against withdrawn work instructions. Verified named project members on the web and Android API 36. The next slice is an independently authorized contractor recipient. [Evidence](TEST_EVIDENCE.md)
+
+### December 9 · Contractor delivery and cold restore
+
+Added limited external drawing claims, receipt history, policy checks and web/Android delivery. The office-issued code is handed over privately and stored server-side as a digest. Rebuilt the local Functions and web targets, verified the native field workflow and exercised cold recovery through 097. L11 is verified locally. [Evidence](TEST_EVIDENCE.md)

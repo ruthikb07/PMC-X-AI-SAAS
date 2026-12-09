@@ -127,3 +127,7 @@ A posted expense with no approved budget displayed a numeric zero budget and var
 ### Withdrawn copies retained active field instructions
 
 The report trigger checked the document revision but omitted the recipient's withdrawal history. Migration 096 applies the same eligibility rule to the status endpoint and persisted reports, with distribution row locks for concurrent withdrawal. Archive access stays governed by the repository. The clients previously echoed the receipt digest from repository metadata. Both now calculate it from the authorized file, clear or refresh live copy status and suppress withdrawn instructions. Edge, PostgreSQL and Android evidence is in [test evidence](TEST_EVIDENCE.md).
+
+### Contractor-only delivery and acceptance
+
+An external contractor previously required project membership to receive an authenticated drawing. Migration 097 adds a revision-specific delivery and scoped inbox. The dedicated Edge and Android tests now exercise an authenticated account with zero memberships, including withdrawal. The office form's initial contact selection timed out in Edge. Adding explicit labels for the contact and revision selectors resolved the issue. [Verification](TEST_EVIDENCE.md)

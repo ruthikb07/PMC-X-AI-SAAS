@@ -34,6 +34,11 @@ const EnterpriseAdmin = dynamic(
   { loading },
 );
 const Drawings = dynamic(() => import("./drawings"), { loading });
+const ContractorInbox = dynamic(
+  () =>
+    import("./contractor-drawings").then((module) => module.ContractorInbox),
+  { loading },
+);
 const DocumentApprovals = dynamic(() => import("./document-approvals"), {
   loading,
 });
@@ -1266,7 +1271,12 @@ export default function Home() {
             />
           )}
           {data && tab === "Drawings" && (
-            <Drawings key={project} project={project} manager={manager} />
+            <Drawings
+              key={project}
+              project={project}
+              manager={manager}
+              request={request}
+            />
           )}
           {data && manager && tab === "Commercial" && (
             <Boq key={project} project={project} request={request} />
@@ -1593,6 +1603,7 @@ export default function Home() {
           )}
           {(tab === "Project setup" || !project) && (
             <div className="setup">
+              <ContractorInbox key={ws.user.id} request={request} />
               <section>
                 <Entry
                   title="Create company"

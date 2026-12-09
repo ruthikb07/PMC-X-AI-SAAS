@@ -11,6 +11,10 @@ import { HttpException } from "@nestjs/common";
 import { PilotController } from "./controller.ts";
 import { TransferController } from "./transfer.ts";
 import { DocumentsController } from "./documents.ts";
+import {
+  ContractorCopyController,
+  ContractorInboxController,
+} from "./contractor-copies.ts";
 import { DocumentApprovalsController } from "./document-approvals.ts";
 import { WorkflowInboxController } from "./workflow-inbox.ts";
 import { BoqController } from "./boq.ts";
@@ -106,6 +110,8 @@ class InvalidInput implements ExceptionFilter {
   controllers: [
     PilotController,
     DocumentsController,
+    ContractorCopyController,
+    ContractorInboxController,
     DocumentApprovalsController,
     WorkflowInboxController,
     TransferController,

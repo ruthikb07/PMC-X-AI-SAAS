@@ -647,3 +647,17 @@ The control tower returns `null` for `budgetTotal`, `budgetVariance` and `foreca
 Under `/v1/projects/:p/documents/controlled-distributions/:dist`, `GET /file` returns the original issued attachment and `GET /file/pages/:page` returns a rendered PDF page. Both authorize the project and the issue on each request. Project managers can inspect an issue. Other project members need named recipient access and current document visibility. Supersession or withdrawal returns HTTP 409. Historical revision reads continue under repository authorization. A file already saved outside the app remains in the recipient's possession.
 
 Migration 096 checks whether the field actor has a current construction or work-instruction issue for the referenced revision when a previously addressed issue has been withdrawn. Another live issue of that revision to the same person permits its use. Uncontrolled documents continue to follow existing project rules. An accepted report and its idempotent replay preserve their original history.
+
+### Contractor drawing delivery
+
+A project manager can issue one current, field-readable drawing to the current contact on an active contractor profile. The office UI generates a 32-byte random claim code locally and submits only its SHA-256 digest. The manager gives the code privately to the intended recipient. An unclaimed invitation expires in seven days. A claim requires both the code and an authenticated account matching the issued email. The grant covers the pinned drawing revision. It creates no project or company membership.
+
+| Operation | Endpoint |
+|---|---|
+| List or issue contractor copies | `GET` or `POST /v1/projects/:p/contractor-copies` |
+| Record a reasoned withdrawal | `POST /v1/projects/:p/contractor-copies/:id/withdraw` |
+| Claim a drawing or list my claimed copies | `POST /v1/contractor-inbox/claim` or `GET /v1/contractor-inbox` |
+| Download the issued original or view one PDF page | `GET /v1/contractor-inbox/:id/file` or `GET /v1/contractor-inbox/:id/file/pages/:page` |
+| Record the digest of the downloaded bytes | `POST /v1/contractor-inbox/:id/receipt` |
+
+Originals, PDF pages and receipts require the claimed account and an eligible current delivery. Revision supersession, an intervening contractor retirement or contact replacement, and withdrawal invalidate an earlier copy. Archive, organization export policy, restricted filing and revoked membership are checked against current records. Previously saved files remain in the recipient's possession.

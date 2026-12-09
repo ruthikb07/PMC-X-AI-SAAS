@@ -4,6 +4,11 @@ import { existsSync } from "node:fs";
 import { runReviewEscalations } from "./review-escalations.mjs";
 const root = resolve(".");
 const project = "demo-construction-os";
+const importDir = process.env.COS_FIREBASE_IMPORT_DIR
+  ? resolve(process.env.COS_FIREBASE_IMPORT_DIR)
+  : undefined;
+if (importDir && !existsSync(join(importDir, "firebase-export-metadata.json")))
+  throw Error("Selected local Firebase export is missing its metadata file.");
 const java = join(root, ".local", "toolchains", "jdk-21");
 const env = {
   ...process.env,
@@ -40,6 +45,7 @@ const run = spawn(
     "functions,storage",
     "--project",
     project,
+    ...(importDir ? ["--import", importDir] : []),
   ],
   { env, stdio: "inherit", windowsHide: true },
 );

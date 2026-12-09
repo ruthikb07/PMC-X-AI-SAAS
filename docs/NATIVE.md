@@ -175,3 +175,9 @@ Build the native modules with `./scripts/start-android.ps1 -Rebuild -RefreshMetr
 Run `python tests/android_notifications_sync.py --background` with the local backend, Metro and the dedicated API 36 emulator running. The test requests two WorkManager executions through Android JobScheduler with the app on Home. The first attempt runs while the API route is disconnected. The second enables comparison of the persisted report and private image digest from a manager account. The standard command without the flag checks delivery on app resume. Android chooses production execution times, subject to network access and device policy. The configured 15-minute interval is a minimum. A user force-stop requires reopening the app. [Platform scheduling behavior](https://docs.expo.dev/versions/latest/sdk/background-task/).
 
 Repeat the scheduled test with `python tests/android_notifications_sync.py --revoked` to verify submission denial after project membership is withdrawn. The local ARM64 development APK from this checkpoint is `.local/artifacts/field-scheduled-arm64-debug.apk`. It requires Metro and a route to the local backend.
+
+### Contractor access on Android
+
+Sign in using the account matching the contractor's issued contact email. Open **Account → Contractor drawings**, enter the private code supplied by the office, then open the drawing. A contractor with zero project memberships can use this inbox. PDF pages and read receipts require a live connection. The office can review the receipt or withdraw delivery from **Drawings → Contractor drawing deliveries**.
+
+The dedicated emulator acceptance command is `python tests/android_contractor_inbox.py`. It creates local test accounts, opens both PDF pages, checks the receipt from a manager account, interrupts the route to the local backend and verifies the withdrawal on reconnection.

@@ -31,6 +31,7 @@ import type {
 } from "../../packages/contracts/views";
 import * as store from "./store";
 import Drawings from "./Drawings";
+import ContractorInbox from "./ContractorInbox";
 import Warranties from "./Warranties";
 import Certificates from "./Certificates";
 import ReviewInbox from "./ReviewInbox";
@@ -659,6 +660,11 @@ function FieldApp() {
             {page === "Account" && (
               <>
                 <Text style={s.text}>{ws?.user.email}</Text>
+                <ContractorInbox
+                  key={session.owner}
+                  session={session}
+                  online={online}
+                />
                 {ws?.projects.length === 0 && (
                   <Text style={s.text}>
                     To start your own project, sign in to the web app with this

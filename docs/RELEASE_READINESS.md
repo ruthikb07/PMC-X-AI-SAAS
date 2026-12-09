@@ -1,6 +1,6 @@
 # Release readiness
 
-**Current release decision, December 9 — Hold.** The live matrix records 182 of 204 requirements verified locally, 21 in progress and one deferred iOS requirement. Earlier phase closure counts below are historical. Dashboard access, budget reporting and short local load tests passed. Physical Galaxy S25 acceptance, signed distribution, sustained representative workloads, operational recovery in the target environment, supply-chain clearance and independent domain validation remain open. [Current traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md) · [Latest evidence](TEST_EVIDENCE.md)
+**Current release decision, December 9 â€” Hold.** The live matrix records 183 of 204 requirements verified locally, 20 in progress and one deferred iOS requirement. Earlier phase closure counts below are historical. Dashboard access, budget reporting and short local load tests passed. Physical Galaxy S25 acceptance, signed distribution, sustained representative workloads, operational recovery in the target environment, supply-chain clearance and independent domain validation remain open. [Current traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md) Â· [Latest evidence](TEST_EVIDENCE.md)
 
 Status is **in development**. Local web, PostgreSQL, Firebase Functions and Storage have executable evidence. Commercial, procurement, scheduling, quality, HSE, intelligence and enterprise requirements remain open in the [matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md). Cloud deployment is outside current authorization. A launch requires independently tested native apps, production identity and storage controls, tested cloud recovery, distribution review, performance/accessibility evidence and responsible domain sign-off.
 
@@ -363,3 +363,7 @@ Nine authorized projects met the proposed control-tower p95 target locally. Twen
 ### Controlled distribution checkpoint
 
 Named project members passed controlled copy delivery and recall on web and Android API 36. External contractor-only distribution remains open under L11. The checked-in release scope remains 182 locally verified requirements, 21 in progress and one deferred. Migration 096 has local application and integration evidence. Cold recovery evidence currently extends through 095.
+
+### Contractor-only acceptance at 097
+
+A zero-membership contractor account passed delivery and receipt in Edge and on the API 36 emulator. Cold recovery through migration 097 verified six claimed access records and all referenced evidence. L11 is verified locally. Market release remains on hold for physical hardware, release signing, production controls and domain validation.

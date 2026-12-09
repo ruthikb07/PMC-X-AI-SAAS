@@ -13,6 +13,7 @@ import type {
   DocumentClassification,
 } from "../../../packages/contracts/document-search";
 import PdfPages from "./pdf-pages";
+import { ContractorDeliveries } from "./contractor-drawings";
 import { readImage } from "./read-image";
 import { verifiedCopyDigest } from "../../../packages/sync/controlled-copy";
 import type { Drawing } from "../../../packages/contracts/views";
@@ -87,9 +88,11 @@ const classificationLabels: Record<DocumentClassification, string> = {
 export default function Drawings({
   project,
   manager,
+  request,
 }: {
   project: string;
   manager: boolean;
+  request: <T>(url: string, body?: unknown) => Promise<T>;
 }) {
   const base = "/v1/projects/" + project + "/documents";
   const search = useDocumentSearch(base);
@@ -423,6 +426,13 @@ export default function Drawings({
             {issued && <p role="status">{issued}</p>}
           </form>
         </section>
+      )}
+      {repo?.manager && (
+        <ContractorDeliveries
+          project={project}
+          documents={repo.documents}
+          request={request}
+        />
       )}
       {repo && (
         <section aria-label="Document repository filing and controlled distribution">

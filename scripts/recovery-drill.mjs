@@ -553,6 +553,12 @@ async function snapshot(connection, files) {
           FROM project_profitability_by_currency ORDER BY project_id,currency`)
           ).rows
         : [],
+      contractorCopyAccess: digests.contractor_drawing_events
+        ? (
+            await pool.query(`SELECT id,project_id,document_id,revision,holder,digest,status
+            FROM contractor_drawing_register WHERE holder IS NOT NULL ORDER BY id`)
+          ).rows
+        : [],
       directSettlements: digests.direct_expense_payment_events
         ? (
             await pool.query(`SELECT project_id,entry_id,currency,settled_on::text,status,
@@ -685,6 +691,7 @@ try {
   assert.deepEqual(after.collectionBalances, before.collectionBalances);
   assert.deepEqual(after.projectProfitability, before.projectProfitability);
   assert.deepEqual(after.directSettlements, before.directSettlements);
+  assert.deepEqual(after.contractorCopyAccess, before.contractorCopyAccess);
   assert.deepEqual(after.clearedCollections, before.clearedCollections);
   assert.deepEqual(after.recognizedExpenditure, before.recognizedExpenditure);
   assert.deepEqual(after.meetingHistory, before.meetingHistory);
@@ -707,6 +714,7 @@ try {
       backup: destination,
       verifiedTables: Object.keys(after.digests).length,
       verifiedDirectPaymentGroups: after.directSettlements.length,
+      verifiedClaimedContractorCopies: after.contractorCopyAccess.length,
       verifiedSourceAssignments:
         after.digests.contractor_source_assignments?.count ?? 0,
       verifiedRateAnalyses: after.digests.boq_rate_analyses?.count ?? 0,
