@@ -1,6 +1,6 @@
 {
   "currentPhase": "Release repair complete; awaiting independent Codex verification and external hardware/ops/domain gates",
-  "currentTask": "Run independent Codex verification on the release-repair candidate commit via docs/RELEASE_REPAIR_REPORT.md, then attach owner release keystore and Galaxy S25 Ultra over USB (Q04, Q10, P18), provision live recovery gateway and hosted runtime (A03, Q17, Q20), and record Node 24 LTS/license (Q21) and domain sign-offs (Q19); iOS remains deferred under D-015.",
+  "currentTask": "Fix P17 historical drawing lookup for projects with several approved tasks and P18 field transcript abstention. Verify both through user entry points. Recheck recovery outage privacy, then run physical Galaxy acceptance when available.",
   "lastSuccessfulBuild": "Migration 097 deployed locally. Root, mobile and web type checks, Firebase Functions build, optimized Next.js build, unsigned release AAB (54.81 MB, SHA-256 94C782F52059D20E4754F7F77016AA580A83CF310A77AC64ED899542F12A7BCA), x86_64 debug APK (SHA-256 39BDCEFE7EDAFFB5D4C9198F73CB0067260D8CAD3C319FC12FD483B2F89DC294), SBOM (1191 components) and zero-vulnerability production audit passed.",
   "lastSuccessfulTestExecution": "Release-repair candidate verified: 112/112 PostgreSQL/API tests + recovery-adapter tests, 2/2 Firebase Functions/Storage tests, web 72-tab suite + Edge MFA/recovery + contractor-copy + control-tower budget/XLSX/PDF checks, 7 Android API 36 emulator suites (incl. android_recovery.py & background WorkManager), Pass 7 load benchmark (250 paced 50/s reads p95 79.31 ms, 0 errors), and 097 cold recovery drill. See docs/TEST_EVIDENCE.md and docs/RELEASE_REPAIR_REPORT.md.",
   "knownBugs": [
@@ -202,7 +202,6 @@
       "N06",
       "O07",
       "O10",
-      "P17",
       "P19",
       "Q24",
       "Q25"
@@ -216,7 +215,8 @@
       "Q18",
       "Q19",
       "Q20",
-      "Q21"
+      "Q21",
+      "P17"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -373,7 +373,7 @@
     "P12": "docs/TEST_EVIDENCE.md",
     "P14": "docs/TEST_EVIDENCE.md",
     "P16": "docs/TEST_EVIDENCE.md",
-    "P17": "docs/TEST_EVIDENCE.md",
+    "P17": "docs/BUG_REGISTER.md",
     "P18": "docs/TEST_EVIDENCE.md",
     "P19": "docs/TEST_EVIDENCE.md",
     "Q26": "docs/TEST_EVIDENCE.md",
@@ -420,7 +420,7 @@
     {
       "id": "independent-codex-recheck",
       "status": "actionable",
-      "action": "Run independent Codex verification on the release-repair candidate commit via docs/RELEASE_REPAIR_REPORT.md, then attach owner release keystore and Galaxy S25 Ultra over USB (Q04, Q10, P18), provision live recovery gateway and hosted runtime (A03, Q17, Q20), and record Node 24 LTS/license (Q21) and domain sign-offs (Q19); iOS remains deferred under D-015."
+      "action": "Fix P17 historical drawing lookup for projects with several approved tasks and P18 field transcript abstention. Verify both through user entry points. Recheck recovery outage privacy, then run physical Galaxy acceptance when available."
     },
     {
       "id": "release-gap-repair",
@@ -1200,7 +1200,6 @@
     "P14",
     "P15",
     "P16",
-    "P17",
     "P19",
     "Q01",
     "Q02",
@@ -1224,6 +1223,7 @@
   ],
   "incompleteRequirements": [
     "A03",
+    "P17",
     "P18",
     "Q04",
     "Q10",
@@ -1239,7 +1239,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "f5e991658ab81162649d67f4d3bbcf327614bdf1"
+    "parentAtRender": "7c03de551cbc074007ef361861589ad1e7afc130"
   },
-  "nextExecutableAction": "Run independent Codex verification on the release-repair candidate commit via docs/RELEASE_REPAIR_REPORT.md, then attach owner release keystore and Galaxy S25 Ultra over USB (Q04, Q10, P18), provision live recovery gateway and hosted runtime (A03, Q17, Q20), and record Node 24 LTS/license (Q21) and domain sign-offs (Q19); iOS remains deferred under D-015."
+  "nextExecutableAction": "Fix P17 historical drawing lookup for projects with several approved tasks and P18 field transcript abstention. Verify both through user entry points. Recheck recovery outage privacy, then run physical Galaxy acceptance when available."
 }

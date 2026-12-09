@@ -178,7 +178,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | P14 | Advanced intelligence | Predictive risk | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P15 | Advanced intelligence | What-if simulation | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P16 | Advanced intelligence | Historical comparisons | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P17 | Advanced intelligence | Natural-language search | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P17 | Advanced intelligence | Natural-language search | 11 | In progress | [docs/BUG_REGISTER.md](../docs/BUG_REGISTER.md) |
 | P18 | Advanced intelligence | Multilingual voice reporting | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P19 | Advanced intelligence | Evidence-assisted progress analysis | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q01 | Platform and release | Responsive web | 14 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
