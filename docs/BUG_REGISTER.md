@@ -105,3 +105,7 @@ Company forecasts silently reduced typed schedule links to finish-to-start with 
 ### Windows content-addressed storage race
 
 Concurrent local evidence writes for identical bytes could both reach rename. Windows returned EPERM for the second writer and the API returned HTTP 500. writeLocal now reads the existing target after a rename failure and accepts it only when the bytes match the submitted content. The corrected 12-upload burst persisted four accepted documents, classified eight expected busy responses and produced zero unexpected responses. A wrong existing object still raises the original error.
+
+### Local browser authentication rate-limit flake
+
+The local Firebase emulator did not provide a client IP through the Next proxy, so Better Auth grouped multiple browser accounts into one rate-limit bucket. The shared Edge test helper now assigns each test browser context a reserved documentation IP through the test-only forwarded header. The dedicated portfolio workflow passed after this change. Production proxy configuration remains an environment gate and the application does not trust arbitrary client IPs in its server configuration.

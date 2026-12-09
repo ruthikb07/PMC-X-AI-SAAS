@@ -1075,3 +1075,7 @@ The benchmark now exercises 50 concurrent portfolio and 50 concurrent control-to
 ### December 9 - Concurrent local evidence repair
 
 A profiling-enabled disposable benchmark reproduced an intermittent HTTP 500 during the 12-document burst. The service log identified EPERM in writeLocal while replacing a content-addressed PNG. The repair verifies an already-installed target before treating the race as successful. The corrected benchmark passed with four accepted uploads, eight expected HTTP 503 busy responses, zero errors, 17 persisted documents and no data corruption. The full PostgreSQL/API regression passed 110/110 in 196.58 seconds with zero skips. The rebuilt local Firebase Functions and private Storage suite passed 2/2. The follow-up Edge portfolio run timed out before the overdue-task card because the local sign-up rate-limit bucket was already occupied. Earlier dedicated Edge evidence remains valid, and this retry is retained as an environment flake requiring isolation before release.
+
+### Browser authentication isolation
+
+The portfolio Edge regression previously timed out after the local sign-up bucket was exhausted. Each browser context now has a distinct reserved test identity through x-forwarded-for. The rerun passed portfolio isolation, schedule baseline parity, earlier and later finish forecasts, missing evidence and access revocation. The test-only header is confined to tests and does not alter production authentication configuration.

@@ -337,3 +337,7 @@ The local performance harness now matches its stated 50-request read workload. A
 ### Concurrent evidence write repair
 
 The local Windows evidence race is repaired and verified under concurrent upload pressure. Release still requires an isolated Edge acceptance run without shared local authentication rate-limit state, along with the open performance, physical Android, iOS and domain gates.
+
+### Browser rate-limit test repair
+
+Local Edge acceptance now uses isolated test identities and passed after the prior shared-bucket timeout. Hosted proxy configuration still requires verification before production rate-limit behavior can be accepted.

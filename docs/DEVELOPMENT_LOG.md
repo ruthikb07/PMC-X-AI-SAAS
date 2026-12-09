@@ -446,3 +446,7 @@ Raised the disposable read benchmark from 20/15 to 50/50 concurrent requests to 
 ### December 9 - Windows storage race repair
 
 Reproduced and repaired a concurrent content-addressed evidence rename race that caused HTTP 500 under upload pressure. Verified the fix with the disposable benchmark, 110 integrated tests and local Firebase Storage tests. The next action remains query-plan profiling for control-tower latency. The Edge retry exposed a local authentication rate-limit timing dependency and needs an isolated test bucket.
+
+### December 9 - Edge rate-limit test isolation
+
+Reproduced the local browser acceptance flake caused by shared Firebase-emulator rate limiting. Added isolated reserved test identities to the common browser helper and reran the portfolio workflow successfully. Production proxy/IP trust remains an explicit deployment gate.

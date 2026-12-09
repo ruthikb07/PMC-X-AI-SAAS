@@ -2,7 +2,7 @@
   "currentPhase": "Cross-phase repair and independent release verification",
   "currentTask": "Profile the control-tower SQL plans at the declared 50-request workload, add only evidence-backed indexes or query changes, and rerun financial, scheduling and access regressions. Exercise the signed-in S25 workflow when the device is available.",
   "lastSuccessfulBuild": "Migration 095 Next.js production and Firebase builds passed. Android WorkManager development APK compiled for x86_64 (installed and exercised) and ARM64 (built and inspected).",
-  "lastSuccessfulTestExecution": "110/110 integrated checks with zero skips in 196.58s, 2/2 local Firebase checks, and the corrected disposable 50-request benchmark with zero unexpected responses. The final Edge retry hit the existing local sign-up/rate-limit timing gate and is retained as an open test-environment defect.",
+  "lastSuccessfulTestExecution": "110/110 integrated checks with zero skips in 196.58s, 2/2 local Firebase checks, corrected disposable 50-request benchmark with zero unexpected responses, and dedicated Edge portfolio isolation with isolated client identities.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -1233,7 +1233,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "f133319954c8fd9af1b131ab50c314e589d22c62"
+    "parentAtRender": "3bdb631cd3963020fccc463548f92eef46256ea4"
   },
   "nextExecutableAction": "Profile the control-tower SQL plans at the declared 50-request workload, add only evidence-backed indexes or query changes, and rerun financial, scheduling and access regressions. Exercise the signed-in S25 workflow when the device is available."
 }

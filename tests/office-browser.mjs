@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 export const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
+let nextTestIp = 10;
 export async function post(context, path, data) {
   const response = await context.request.post(origin + path, {
     headers: { Origin: origin },
@@ -13,6 +14,11 @@ export async function post(context, path, data) {
 export async function account(browser, name) {
   const context = await browser.newContext({
       viewport: { width: 1200, height: 920 },
+      extraHTTPHeaders: {
+        // Give Better Auth's local rate limiter a stable, isolated identity.
+        // Production proxies provide this header themselves.
+        "x-forwarded-for": `198.51.100.${nextTestIp++}`,
+      },
     }),
     email = randomBytes(12).toString("hex") + "@example.test";
   await post(context, "/api/auth/sign-up/email", {
