@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   ForbiddenException,
   Get,
@@ -9,6 +10,7 @@ import {
   Param,
   Post,
   Req,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { hashPassword } from "better-auth/crypto";
 import {
@@ -54,7 +56,7 @@ const legalHoldSchema = z.strictObject({
 const retentionRunSchema = z.strictObject({
   operation: id,
   dryRun: z.boolean().default(true),
-  overrideRetentionDays: z.number().int().min(0).max(36500).optional(),
+  overrideRetentionDays: z.number().int().min(1).max(36500).optional(),
 });
 const anonymizeSchema = z.strictObject({
   confirmEmail: z.string().trim().email(),
@@ -361,6 +363,12 @@ export class SecurityOpsController {
   @Post("recovery/request")
   async requestRecovery(@Body() raw: unknown) {
     const v = recoveryRequestSchema.parse(raw);
+    const webhookUrl = process.env.COS_RECOVERY_WEBHOOK_URL?.trim() || "";
+    if (process.env.NODE_ENV === "production" && !webhookUrl) {
+      throw new ServiceUnavailableException(
+        "Password recovery delivery provider is not configured.",
+      );
+    }
     return transaction(async (db) => {
       const u = (
         await db.query(
@@ -371,12 +379,55 @@ export class SecurityOpsController {
       if (u) {
         const plainToken = `cosrec_${randomBytes(24).toString("hex")}`;
         const tokenDigest = sha256Hex(plainToken);
-        await db.query(
-          `INSERT INTO identity_recovery_tokens(user_id,token_digest,expires_at)
-           VALUES($1,$2,clock_timestamp() + interval '15 minutes')`,
-          [u.id, tokenDigest],
-        );
-        if (process.env.NODE_ENV !== "production") {
+        const expiresAtRow = (
+          await db.query(
+            `INSERT INTO identity_recovery_tokens(user_id,token_digest,expires_at)
+             VALUES($1,$2,clock_timestamp() + interval '15 minutes')
+             RETURNING expires_at`,
+            [u.id, tokenDigest],
+          )
+        ).rows[0];
+        if (webhookUrl) {
+          const payload = JSON.stringify({
+            channel: "password_recovery",
+            email: String(u.email),
+            token: plainToken,
+            expiresAt: expiresAtRow.expires_at,
+          });
+          const signingKey =
+            process.env.COS_RECOVERY_WEBHOOK_SECRET ||
+            process.env.BETTER_AUTH_SECRET ||
+            "";
+          const headers: Record<string, string> = {
+            "content-type": "application/json",
+          };
+          if (signingKey) {
+            headers["x-cos-recovery-signature"] = createHmac(
+              "sha256",
+              signingKey,
+            )
+              .update(payload)
+              .digest("hex");
+          }
+          let res: Response;
+          try {
+            res = await fetch(webhookUrl, {
+              method: "POST",
+              headers,
+              body: payload,
+              signal: AbortSignal.timeout(5000),
+            });
+          } catch {
+            throw new ServiceUnavailableException(
+              "Password recovery delivery service is unreachable.",
+            );
+          }
+          if (!res.ok) {
+            throw new ServiceUnavailableException(
+              "Password recovery delivery service rejected the dispatch.",
+            );
+          }
+        } else {
           writeFileSync(
             recoveryMailPath(String(u.email)),
             JSON.stringify({ token: plainToken, issuedAt: Date.now() }),
@@ -387,8 +438,9 @@ export class SecurityOpsController {
       // Constant non-enumerating response without leaking email existence or token
       return {
         accepted: true,
+        deliveryMode: webhookUrl ? "webhook" : "local-mailbox",
         message:
-          "If an eligible account matches that email, an out-of-band recovery token has been issued.",
+          "If an eligible account matches that email, an out-of-band recovery token has been dispatched.",
       };
     });
   }
@@ -419,8 +471,8 @@ export class SecurityOpsController {
         throw new BadRequestException("Credential account unavailable.");
       }
       await db.query(
-        "UPDATE identity_recovery_tokens SET used_at=clock_timestamp() WHERE id=$1",
-        [tok.id],
+        "UPDATE identity_recovery_tokens SET used_at=clock_timestamp() WHERE user_id=$1 AND used_at IS NULL",
+        [tok.user_id],
       );
       // Revoke ALL active sessions for that identity on password recovery
       const revoked = await db.query(
@@ -568,6 +620,11 @@ export class OpsController {
           "Only organization owner may set/lift project legal holds.",
         );
       }
+      // Serialize company-wide legal-hold transitions against retention execution batches
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text, 902))",
+        [ac.company_id],
+      );
       const op = await qualityOperation(
         db,
         "project_legal_holds",
@@ -629,15 +686,18 @@ export class OpsController {
       if (co.owner_id !== user.id) {
         throw new ForbiddenException("Organization owner required.");
       }
-      const fp = sha256Hex(JSON.stringify(v));
-      const replay = (
-        await db.query(
-          "SELECT * FROM data_disposal_batches WHERE company_id=$1 AND actor=$2 AND operation=$3",
-          [c, user.id, v.operation],
-        )
-      ).rows[0];
-      if (replay) return replay;
-
+      // Lock company-wide hold & disposal critical section before checking replay or reading active holds
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text, 902))",
+        [c],
+      );
+      const fp = sha256Hex(
+        JSON.stringify({
+          operation: v.operation,
+          dryRun: v.dryRun,
+          overrideRetentionDays: v.overrideRetentionDays,
+        }),
+      );
       const setting = (
         await db.query(
           "SELECT retention_days FROM current_organization_settings WHERE company_id=$1",
@@ -646,6 +706,30 @@ export class OpsController {
       ).rows[0];
       const retentionDays =
         v.overrideRetentionDays ?? Number(setting?.retention_days ?? 3650);
+      if (!Number.isInteger(retentionDays) || retentionDays < 1) {
+        throw new BadRequestException("Effective retention_days must be >= 1.");
+      }
+      const replay = (
+        await db.query(
+          "SELECT * FROM data_disposal_batches WHERE company_id=$1 AND actor=$2 AND operation=$3",
+          [c, user.id, v.operation],
+        )
+      ).rows[0];
+      if (replay) {
+        const legacyFp = sha256Hex(JSON.stringify(v));
+        const fpMatches =
+          replay.fingerprint === fp || replay.fingerprint === legacyFp;
+        const effectiveChanged =
+          replay.dry_run !== v.dryRun ||
+          (v.overrideRetentionDays === undefined &&
+            Number(replay.retention_days) !== retentionDays);
+        if (!fpMatches || effectiveChanged) {
+          throw new ConflictException(
+            "This retry changed its original retention parameters or effective policy.",
+          );
+        }
+        return replay;
+      }
 
       const holdProjects = (
         await db.query(

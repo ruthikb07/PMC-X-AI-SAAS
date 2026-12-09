@@ -27,7 +27,10 @@ import {
 import { fieldReadableDocument } from "./document-visibility.ts";
 import { inspectImage } from "./storage.ts";
 import { encodedDocument } from "./documents.ts";
-import { transcriptMeasurement } from "./transcript-measurement.ts";
+import {
+  parseTranscriptMeasurement,
+  transcriptMeasurement,
+} from "./transcript-measurement.ts";
 import { materialRiskBrief } from "./material-risk.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
@@ -733,9 +736,9 @@ export class ProjectIntelligenceController {
         validatedCapabilities: {
           voiceLanguages: ["en", "hi", "ta", "mr", "es"],
           voiceInputMode:
-            "Structured multilingual transcript parsing with mandatory human review before report submission; raw audio transcription requires client speech capture.",
+            "Browser/client speech dictation (Web Speech API where supported) or typed transcript with local deterministic unit/quantity parser, range/rate/negation abstention, and mandatory human confirmation before report submission.",
           imageAnalysisMode:
-            "Decoded PNG/JPEG dimensions, SHA-256 digest & task context suggestion; visual defect/quantity certification requires human review.",
+            "Decoded PNG/JPEG SHA-256 provenance lookup against authorized task reports; pixel content cannot independently establish installed quantities without human inspection.",
           predictiveModelLabel:
             "deterministic-heuristic-model (weighted rule scoring over recorded CPM, budget, stock & NCR signals; not probabilistic ML guarantees)",
         },
@@ -821,8 +824,32 @@ export class ProjectIntelligenceController {
           ].includes(word),
         );
         const orderQuery = keywords.some((word) =>
-          ["procurement", "purchase", "orders", "order", "po"].includes(word),
+          [
+            "procurement",
+            "purchase",
+            "orders",
+            "order",
+            "po",
+            "delivery",
+            "deliveries",
+            "late",
+            "overdue",
+            "tranche",
+            "shipment",
+            "supply",
+          ].includes(word),
         );
+        const approvalHistoryQuery =
+          keywords.some((w) => ["approved", "approval"].includes(w)) &&
+          keywords.some((w) =>
+            [
+              "drawing",
+              "drawings",
+              "document",
+              "blueprint",
+              "revision",
+            ].includes(w),
+          );
         const scheduleQuery = keywords.some((word) =>
           [
             "schedule",
@@ -834,7 +861,72 @@ export class ProjectIntelligenceController {
           ].includes(word),
         );
 
-        // Authorized documents search (quarantining any injected directives inside document names/notes)
+        // Authorized historical drawing revision when a matching task report was approved
+        if (approvalHistoryQuery) {
+          const approvedTask = (
+            await db.query(
+              `SELECT r.id AS report_id,r.work_instruction_id,r.work_instruction_revision,
+                      t.id AS task_id,t.name AS task_name,v.created_at
+               FROM reviews v
+               JOIN reports r ON (r.project_id,r.id)=(v.project_id,v.report_id)
+               JOIN tasks t ON t.id=r.task_id
+               WHERE v.project_id=$1 AND v.decision='approved'
+                 AND ($2 OR t.assignee=$3)
+                 AND (
+                   EXISTS (SELECT 1 FROM unnest($4::text[]) term WHERE strpos(lower(t.name),term)>0)
+                   OR 'task' = ANY($4::text[])
+                 )
+               ORDER BY v.created_at DESC LIMIT 1`,
+              [p, manager, user.id, keywords],
+            )
+          ).rows[0];
+          if (approvedTask) {
+            const histDocs = (
+              await db.query(
+                `SELECT d.id,d.name,dr.revision,dr.digest,dr.issued_at::text
+                 FROM documents d
+                 JOIN LATERAL (
+                   SELECT revision,digest,issued_at FROM document_revisions
+                   WHERE project_id=$1 AND document_id=d.id
+                     AND (
+                       ($4::uuid IS NOT NULL AND document_id=$4 AND revision=$5)
+                       OR ($4::uuid IS NULL AND issued_at <= $6::timestamptz)
+                     )
+                   ORDER BY revision DESC LIMIT 1
+                 ) dr ON true
+                 WHERE d.project_id=$1
+                   AND ($4::uuid IS NULL OR d.id=$4)
+                   AND ($2 OR (${fieldReadableDocument} AND field_instruction_copy_available(d.project_id, d.id, dr.revision, $3)))
+                 ORDER BY d.name,d.id LIMIT 10`,
+                [
+                  p,
+                  manager,
+                  user.id,
+                  approvedTask.work_instruction_id ?? null,
+                  approvedTask.work_instruction_revision ?? null,
+                  approvedTask.created_at,
+                ],
+              )
+            ).rows;
+            for (const hd of histDocs) {
+              const nameSan = sanitizeUntrustedText(String(hd.name));
+              if (nameSan.signals.length > 0)
+                untrustedSignals.push(...nameSan.signals);
+              citations.push({
+                kind: "document",
+                entityId: String(hd.id),
+                revision: Number(hd.revision),
+                title: `${nameSan.sanitized} (current when ${approvedTask.task_name} approved)`,
+                excerpt: `Revision ${hd.revision} was current when ${approvedTask.task_name} was approved (${String(approvedTask.created_at).slice(0, 10)}); SHA-256 ${String(hd.digest).slice(0, 12)}`,
+              });
+              summaryParts.push(
+                `${nameSan.sanitized} Revision ${hd.revision} was current when ${approvedTask.task_name} was approved.`,
+              );
+            }
+          }
+        }
+
+        // Authorized documents search (quarantining any injected directives & blocking withdrawn copies for field users)
         const docRows = (
           await db.query(
             `SELECT d.id,d.name,r.revision,r.digest,cf.classification
@@ -844,11 +936,10 @@ export class ProjectIntelligenceController {
              ) r ON true
              LEFT JOIN current_document_filings cf ON cf.document_id=d.id
              WHERE d.project_id=$1
-               AND (d.audience='project' OR $2)
-               AND (NOT COALESCE(cf.managers_only,false) OR $2)
+               AND ($2 OR (${fieldReadableDocument} AND field_instruction_copy_available(d.project_id, d.id, r.revision, $4)))
                AND EXISTS (SELECT 1 FROM unnest($3::text[]) term WHERE strpos(lower(d.name), term)>0)
              ORDER BY d.name,d.id LIMIT 40`,
-            [p, manager, keywords],
+            [p, manager, keywords, user.id],
           )
         ).rows;
         for (const d of docRows) {
@@ -946,6 +1037,11 @@ export class ProjectIntelligenceController {
               [p],
             )
           ).rows;
+          if (profRows.length === 0) {
+            summaryParts.push(
+              "No approved project budget or commercial postings found for this query.",
+            );
+          }
           for (const f of profRows) {
             citations.push({
               kind: "commercial_summary",
@@ -984,6 +1080,28 @@ export class ProjectIntelligenceController {
               title: `PO-${po.number}`,
               excerpt: `${po.currency} ${po.total} (Rev ${po.revision})`,
             });
+          }
+          const lateDeliveries = (
+            await db.query(
+              `SELECT order_id,number,revision,code,unit,due::text,status,
+                      outstanding::text,late_accepted::text,supplier
+               FROM purchase_delivery_schedule_status
+               WHERE project_id=$1 AND (status='overdue' OR late_accepted > 0)
+               ORDER BY due ASC,number ASC LIMIT 15`,
+              [p],
+            )
+          ).rows;
+          for (const ld of lateDeliveries) {
+            citations.push({
+              kind: "delivery_schedule",
+              entityId: String(ld.order_id),
+              revision: Number(ld.revision || 1),
+              title: `PO-${ld.number} ${ld.code} delivery (${ld.status})`,
+              excerpt: `Supplier ${ld.supplier}: due ${ld.due}, outstanding ${ld.outstanding} ${ld.unit}, late accepted ${ld.late_accepted} ${ld.unit}`,
+            });
+            summaryParts.push(
+              `PO-${ld.number} (${ld.code}, ${ld.supplier}) tranche due ${ld.due} is ${ld.status}: ${ld.outstanding} ${ld.unit} outstanding, ${ld.late_accepted} ${ld.unit} delivered late.`,
+            );
           }
         }
 
@@ -1279,7 +1397,8 @@ export class ProjectIntelligenceController {
         );
 
       const lower = v.transcript.toLowerCase();
-      const measurement = transcriptMeasurement(v.transcript);
+      const parsedMeasurement = parseTranscriptMeasurement(v.transcript);
+      const measurement = parsedMeasurement.measurement;
 
       const tasks = (
         await db.query(
@@ -1295,19 +1414,39 @@ export class ProjectIntelligenceController {
                 term.length >= 4 && String(t.name).toLowerCase().includes(term),
             ),
           );
+      const taskAmbiguous = !v.taskId && candidates.length > 1;
       const matchedTask = candidates.length === 1 ? candidates[0] : null;
       const unitMismatch =
         matchedTask && measurement && matchedTask.unit !== measurement.unit;
-      const detectedQuantity = unitMismatch
-        ? null
-        : (measurement?.quantity ?? null);
+      const detectedQuantity =
+        unitMismatch || taskAmbiguous ? null : (measurement?.quantity ?? null);
       const abstained = detectedQuantity === null;
       const cleanSan = sanitizeUntrustedText(v.transcript);
+      const parseReasonMessage: Record<string, string> = {
+        range:
+          "Range detected (e.g. X to Y); confirm the exact completed quantity before submitting.",
+        rate: "Rate detected (e.g. per hour/day); confirm the total completed quantity instead of a rate.",
+        negated_or_future:
+          "Negated, planned, or future work detected; enter actual completed progress manually if applicable.",
+        subtotal_only:
+          "Subtotal-only figure detected; clarify total completed quantity before submitting.",
+        ambiguous_multiple:
+          "Multiple quantities detected; confirm a single unambiguous completed measurement.",
+      };
+      const uncertaintyReason = abstained
+        ? taskAmbiguous
+          ? "Multiple project tasks match this transcript; select the exact task and confirm quantity."
+          : unitMismatch
+            ? "The reported unit differs from the task unit. Confirm the correct measurement."
+            : (parseReasonMessage[parsedMeasurement.reason] ??
+              "One unambiguous measured quantity and unit are required.")
+        : null;
       const draft = {
         taskId: matchedTask?.id ?? null,
         taskName: matchedTask?.name ?? null,
         suggestedQuantity: detectedQuantity,
         detectedUnit: measurement?.unit ?? null,
+        parseReason: parsedMeasurement.reason,
         workDate: v.workDate ?? new Date().toISOString().slice(0, 10),
         cleanNotes: cleanSan.sanitized,
         preservedOriginalTranscript: v.transcript,
@@ -1329,11 +1468,7 @@ export class ProjectIntelligenceController {
 
       const snapshot = {
         abstained,
-        uncertaintyReason: abstained
-          ? unitMismatch
-            ? "The reported unit differs from the task unit. Confirm the correct measurement."
-            : "One unambiguous measured quantity and unit are required."
-          : null,
+        uncertaintyReason,
         draft,
         citations,
       };
@@ -1451,6 +1586,22 @@ export class ProjectIntelligenceController {
         });
       }
 
+      const hasMatch = matchingReports.length > 0;
+      const photoAbstained = !task || !hasMatch;
+      const provenanceStatus = !task
+        ? "unlinked_or_unauthorized_task"
+        : hasMatch
+          ? matchingReports.some((r) => r.status === "superseded")
+            ? "matched_superseded_report_history"
+            : "matched_existing_evidence"
+          : "unseen_photo_needs_human_measurement";
+      const confidence = !task ? "low" : hasMatch ? "high" : "low";
+      const confidenceBasis = !task
+        ? "No authorized project task selected."
+        : hasMatch
+          ? "SHA-256 digest matches recorded project field evidence for this task; pixel content alone does not independently verify quantities."
+          : "Decoded image has no matching SHA-256 report digest on this task; pixel content cannot establish installed quantities without human inspection.";
+
       const snapshot = {
         matchingReports: matchingReports.map((report) => ({
           ...report,
@@ -1459,17 +1610,26 @@ export class ProjectIntelligenceController {
         imageDigest: digest,
         mediaType,
         dimensions: `${meta.width}x${meta.height}`,
-        abstained: !task,
+        abstained: photoAbstained,
+        provenanceStatus,
+        confidenceBasis,
         uncertaintyReason: !task
           ? "No authorized task selected; suggestion withheld until engineer selects a task."
-          : null,
+          : hasMatch
+            ? null
+            : "Unseen photograph (no prior SHA-256 report match on this task). Pixel inspection alone cannot verify quantity; human site measurement is required.",
         suggestion: {
           taskId: task?.id ?? null,
           taskName: task?.name ?? null,
+          suggestedQuantity: null,
+          quantityInferredFromPixels: false,
           observationDraft: task
-            ? `Field evidence (${mediaType}, ${digest.slice(0, 12)}) linked to ${task.name}. ${noteSan.sanitized}`.trim()
+            ? hasMatch
+              ? `Provenance match (${mediaType}, ${digest.slice(0, 12)}) linked to ${task.name} and ${matchingReports.length} recorded report(s). ${noteSan.sanitized}`.trim()
+              : `Unseen field photograph (${mediaType}, ${digest.slice(0, 12)}) linked to ${task.name}; human quantity confirmation required. ${noteSan.sanitized}`.trim()
             : "Unlinked field photograph.",
-          confidence: task ? "medium" : "low",
+          confidence,
+          confidenceBasis,
           canCertifyConstruction: false,
           requiresHumanConfirmation: true,
         },
@@ -1484,7 +1644,7 @@ export class ProjectIntelligenceController {
             p,
             user.id,
             `Photo SHA-256 ${digest.slice(0, 16)} ${noteSan.sanitized}`.trim(),
-            !task,
+            photoAbstained,
             JSON.stringify(citations),
             noteSan.signals,
             LOCAL_INTELLIGENCE_PROVIDER.id,

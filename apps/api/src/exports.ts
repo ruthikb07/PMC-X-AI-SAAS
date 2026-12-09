@@ -356,6 +356,111 @@ export class ExportsController {
         )
       ).rows;
 
+      const reconciliation = (
+        await db.query(
+          `WITH boq AS (
+            SELECT DISTINCT ON (v.project_id) v.currency, v.total AS boq_total
+            FROM boq_versions v JOIN boq_approvals a ON (a.project_id,a.revision)=(v.project_id,v.revision)
+            WHERE v.project_id=$1 ORDER BY v.project_id, v.revision DESC
+          ), est AS (
+            SELECT DISTINCT ON (project_id) currency, grand_total AS estimate_total
+            FROM project_estimate_register WHERE project_id=$1 AND status='approved'
+            ORDER BY project_id, revision DESC
+          ), bgt AS (
+            SELECT DISTINCT ON (b.project_id) b.currency, b.total AS budget_total
+            FROM project_budget_proposals b JOIN project_budget_reviews r ON (r.project_id,r.proposal_id)=(b.project_id,b.id)
+            WHERE b.project_id=$1 AND r.decision='approved'
+            ORDER BY b.project_id, b.revision DESC
+          ), wo AS (
+            SELECT b.currency, coalesce(sum(el.amount),0)::numeric(32,2) AS effective_orders
+            FROM work_orders o
+            JOIN work_order_decisions wd ON (wd.project_id,wd.order_id)=(o.project_id,o.id) AND wd.decision='issued'
+            JOIN boq_versions b ON (b.project_id,b.revision)=(o.project_id,o.boq_revision)
+            JOIN effective_work_order_lines el ON (el.project_id,el.order_id)=(o.project_id,o.id)
+            WHERE o.project_id=$1 GROUP BY b.currency
+          ), po AS (
+            SELECT s.currency, coalesce(sum(s.total),0)::numeric(32,2) AS po_total
+            FROM purchase_orders p JOIN purchase_order_decisions wd ON (wd.project_id,wd.order_id)=(p.project_id,p.id) AND wd.decision='issued'
+            JOIN purchase_offer_terms s ON s.offer=p.offer_id
+            WHERE p.project_id=$1 GROUP BY s.currency
+          ), bills AS (
+            SELECT b.currency, coalesce(sum(cb.current_gross),0)::numeric(32,2) AS accepted_bills_gross
+            FROM contractor_bills cb
+            JOIN effective_contractor_bill_reviews ev ON (ev.project_id,ev.bill_id)=(cb.project_id,cb.id)
+            JOIN work_orders o ON (o.project_id,o.id)=(cb.project_id,cb.order_id)
+            JOIN boq_versions b ON (b.project_id,b.revision)=(o.project_id,o.boq_revision)
+            WHERE cb.project_id=$1 GROUP BY b.currency
+          ), certs AS (
+            SELECT currency, coalesce(sum(net_payable),0)::numeric(32,2) AS certified_net
+            FROM payment_certificate_register WHERE project_id=$1 AND status IN ('certified','void_requested') GROUP BY currency
+          ), disp AS (
+            SELECT currency, coalesce(sum(amount) FILTER (WHERE status IN ('cleared','void_requested')),0)::numeric(32,2) AS contractor_cleared_paid
+            FROM payment_disbursement_register WHERE project_id=$1 GROUP BY currency
+          ), ret AS (
+            SELECT currency, coalesce(sum(retained),0)::numeric(32,2) AS retention_withheld,
+              coalesce(sum(cleared_payout),0)::numeric(32,2) AS retention_cleared_paid
+            FROM contractor_retention_balances WHERE project_id=$1 GROUP BY currency
+          ), sinv AS (
+            SELECT currency, coalesce(sum(stated_total),0)::numeric(32,2) AS matched_supplier_total,
+              coalesce(sum(cleared_paid),0)::numeric(32,2) AS supplier_cleared_paid
+            FROM supplier_invoice_balances WHERE project_id=$1 GROUP BY currency
+          ), exp AS (
+            SELECT currency, coalesce(sum(amount) FILTER (WHERE bill_id IS NULL AND invoice_id IS NULL),0)::numeric(32,2) AS direct_posted_expenditure
+            FROM expenditure_register WHERE project_id=$1 AND status IN ('posted','reversal_requested') GROUP BY currency
+          ), direct_cash AS (
+            SELECT currency, coalesce(sum(amount),0)::numeric(32,2) AS cleared
+            FROM direct_expense_payment_register WHERE project_id=$1 AND status IN ('cleared','void_requested') GROUP BY currency
+          ), ar AS (
+            SELECT currency, coalesce(sum(gross),0)::numeric(32,2) AS receivable_gross,
+              coalesce(sum(cleared),0)::numeric(32,2) AS customer_receipts_cleared
+            FROM customer_invoice_balances WHERE project_id=$1 GROUP BY currency
+          ), currencies AS (
+            SELECT currency FROM boq UNION SELECT currency FROM est UNION SELECT currency FROM bgt
+            UNION SELECT currency FROM wo UNION SELECT currency FROM po UNION SELECT currency FROM bills
+            UNION SELECT currency FROM certs UNION SELECT currency FROM disp UNION SELECT currency FROM ret
+            UNION SELECT currency FROM sinv UNION SELECT currency FROM exp UNION SELECT currency FROM ar
+          )
+          SELECT c.currency,
+            coalesce(boq.boq_total,0)::numeric(32,2)::text AS "boqTotal",
+            coalesce(est.estimate_total,0)::numeric(32,2)::text AS "estimateTotal",
+            coalesce(bgt.budget_total,0)::numeric(32,2)::text AS "budgetTotal",
+            (coalesce(wo.effective_orders,0) + coalesce(po.po_total,0))::numeric(32,2)::text AS "totalCommitments",
+            coalesce(bills.accepted_bills_gross,0)::numeric(32,2)::text AS "acceptedBillsGross",
+            coalesce(certs.certified_net,0)::numeric(32,2)::text AS "certifiedIpcNet",
+            coalesce(disp.contractor_cleared_paid,0)::numeric(32,2)::text AS "contractorClearedPaid",
+            coalesce(ret.retention_withheld,0)::numeric(32,2)::text AS "retentionWithheld",
+            coalesce(ret.retention_cleared_paid,0)::numeric(32,2)::text AS "retentionClearedPaid",
+            coalesce(sinv.matched_supplier_total,0)::numeric(32,2)::text AS "matchedSupplierInvoices",
+            coalesce(sinv.supplier_cleared_paid,0)::numeric(32,2)::text AS "supplierClearedPaid",
+            coalesce(exp.direct_posted_expenditure,0)::numeric(32,2)::text AS "postedDirectExpenditure",
+            coalesce(direct_cash.cleared,0)::numeric(32,2)::text AS "clearedDirectExpenditure",
+            (coalesce(exp.direct_posted_expenditure,0) - coalesce(direct_cash.cleared,0))::numeric(32,2)::text AS "remainingDirectPayable",
+            coalesce(ar.receivable_gross,0)::numeric(32,2)::text AS "receivableGross",
+            coalesce(ar.customer_receipts_cleared,0)::numeric(32,2)::text AS "customerReceiptsCleared",
+            (coalesce(ar.customer_receipts_cleared,0)
+              - coalesce(disp.contractor_cleared_paid,0)
+              - coalesce(ret.retention_cleared_paid,0)
+              - coalesce(sinv.supplier_cleared_paid,0)
+              - coalesce(direct_cash.cleared,0))::numeric(32,2)::text AS "netProjectCash"
+          FROM currencies c
+          LEFT JOIN boq USING (currency)
+          LEFT JOIN est USING (currency)
+          LEFT JOIN bgt USING (currency)
+          LEFT JOIN wo USING (currency)
+          LEFT JOIN po USING (currency)
+          LEFT JOIN bills USING (currency)
+          LEFT JOIN certs USING (currency)
+          LEFT JOIN disp USING (currency)
+          LEFT JOIN ret USING (currency)
+          LEFT JOIN sinv USING (currency)
+          LEFT JOIN exp USING (currency)
+          LEFT JOIN direct_cash USING (currency)
+          LEFT JOIN ar USING (currency)
+          ORDER BY c.currency`,
+          [p],
+        )
+      ).rows;
+
       const xlsxBuffer = await renderCommercialWorkbook({
         projectName: proj.name,
         summary,
@@ -364,6 +469,7 @@ export class ExportsController {
         certificates,
         disbursements,
         profitability,
+        reconciliation,
       });
       const digest = createHash("sha256").update(xlsxBuffer).digest("hex");
       await audit(

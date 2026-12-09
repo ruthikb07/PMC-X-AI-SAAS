@@ -175,6 +175,14 @@ export async function checkPhase13SecurityOps(
   assert.equal((await browserRequest("/v1/workspace")).status, 401);
   await call("/v1/workspace", engineer.token);
   // 3. Out-of-band identity recovery revokes all active sessions & allows new login (Q25)
+  // Issuing two tokens then confirming the second must invalidate ALL earlier outstanding tokens!
+  const staleReq = await call("/v1/security/recovery/request", undefined, {
+    email: manager.email,
+  });
+  assert.equal(staleReq.deliveryMode, "local-mailbox");
+  const staleToken = consumeLastRecoveryTokenForTest(manager.email);
+  assert.ok(staleToken);
+
   const recReq = await call("/v1/security/recovery/request", undefined, {
     email: manager.email,
   });
@@ -182,6 +190,7 @@ export async function checkPhase13SecurityOps(
   assert.equal((recReq as any).token, undefined); // Never leak token in HTTP!
   const recToken = consumeLastRecoveryTokenForTest(manager.email);
   assert.ok(recToken);
+  assert.notEqual(recToken, staleToken);
 
   const newPassword = "Recovered-" + randomBytes(16).toString("hex") + "!";
   const recConfirm = await call("/v1/security/recovery/confirm", undefined, {
@@ -193,11 +202,17 @@ export async function checkPhase13SecurityOps(
 
   // Old bearer token immediately invalidated (401)
   await call("/v1/workspace", manager.token, undefined, 401);
-  // Token cannot be reused (400)
+  // Used AND superseded earlier recovery tokens both rejected (400)
   await call(
     "/v1/security/recovery/confirm",
     undefined,
     { token: recToken, newPassword },
+    400,
+  );
+  await call(
+    "/v1/security/recovery/confirm",
+    undefined,
+    { token: staleToken, newPassword },
     400,
   );
   // New password signs in cleanly
@@ -297,6 +312,131 @@ export async function checkPhase13SecurityOps(
   ).rows[0].c;
   assert.equal(holdInvAfter, 1);
   assert.equal(cleanInvAfter, 0);
+
+  // 4b. Retention replay & concurrency matrix (Q24): 30/30/60 conflict, mixed preview/execute, concurrent identical & legal-hold race
+  const opDry = randomUUID();
+  const r30a = await call(
+    `/v1/ops/companies/${companyId}/retention-run`,
+    owner.token,
+    { operation: opDry, dryRun: true, overrideRetentionDays: 30 },
+  );
+  const r30b = await call(
+    `/v1/ops/companies/${companyId}/retention-run`,
+    owner.token,
+    { operation: opDry, dryRun: true, overrideRetentionDays: 30 },
+  );
+  assert.equal(r30b.id, r30a.id);
+  assert.equal(r30b.retention_days, 30);
+  // Changed parameter with same operation MUST return 409 Conflict, NOT replay the 30-day batch
+  await call(
+    `/v1/ops/companies/${companyId}/retention-run`,
+    owner.token,
+    { operation: opDry, dryRun: true, overrideRetentionDays: 60 },
+    409,
+  );
+  // Mixed preview/execute with same operation MUST fail 409 Conflict
+  await call(
+    `/v1/ops/companies/${companyId}/retention-run`,
+    owner.token,
+    { operation: opDry, dryRun: false, overrideRetentionDays: 30 },
+    409,
+  );
+  // Concurrent identical replays produce exactly 1 batch and 1 audit event
+  const opConcurrent = randomUUID();
+  const [rc1, rc2] = await Promise.all([
+    call(`/v1/ops/companies/${companyId}/retention-run`, owner.token, {
+      operation: opConcurrent,
+      dryRun: true,
+      overrideRetentionDays: 45,
+    }),
+    call(`/v1/ops/companies/${companyId}/retention-run`, owner.token, {
+      operation: opConcurrent,
+      dryRun: true,
+      overrideRetentionDays: 45,
+    }),
+  ]);
+  assert.equal(rc1.id, rc2.id);
+  const concAudits = Number(
+    (
+      await db.query(
+        "SELECT count(*) FROM audit WHERE company_id=$1 AND entity=$2 AND action='ops.retention.dry_run'",
+        [companyId, rc1.id],
+      )
+    ).rows[0].count,
+  );
+  assert.equal(concAudits, 1);
+
+  // Effective org setting change rejects same operation ID when overrideRetentionDays was omitted
+  const opSetting = randomUUID();
+  const rs1 = await call(
+    `/v1/ops/companies/${companyId}/retention-run`,
+    owner.token,
+    { operation: opSetting, dryRun: true },
+  );
+  await call(`/v1/companies/${companyId}/enterprise/settings`, owner.token, {
+    operation: randomUUID(),
+    defaultCurrency: "INR",
+    timezone: "Asia/Kolkata",
+    codePrefix: "COS",
+    fiscalYearStartMonth: 4,
+    retentionDays: 120,
+    reason: "Update default org retention days for policy-change replay check",
+  });
+  await call(
+    `/v1/ops/companies/${companyId}/retention-run`,
+    owner.token,
+    { operation: opSetting, dryRun: true },
+    409,
+  );
+  assert.ok(rs1.id);
+
+  // Concurrent legal-hold placement vs executing retention on a disposable project must serialize cleanly
+  const pRace = (
+    await call(`/v1/companies/${companyId}/projects`, owner.token, {
+      name: "Retention Hold Race Fixture",
+    })
+  ).id as string;
+  await call(`/v1/projects/${pRace}/invitations`, owner.token, {
+    email: "race.hold@example.test",
+    role: "engineer",
+  });
+  await db.query(
+    "UPDATE invitations SET expires_at = now() - interval '90 days' WHERE project_id=$1",
+    [pRace],
+  );
+  const [holdRace, runRace] = await Promise.all([
+    call(`/v1/ops/projects/${pRace}/legal-hold`, owner.token, {
+      operation: randomUUID(),
+      active: true,
+      reason: "Concurrent preservation hold vs disposal race verification",
+    }),
+    call(`/v1/ops/companies/${companyId}/retention-run`, owner.token, {
+      operation: randomUUID(),
+      dryRun: false,
+      overrideRetentionDays: 30,
+    }),
+  ]);
+  const raceInvAfter = Number(
+    (
+      await db.query(
+        "SELECT count(*)::int AS c FROM invitations WHERE project_id=$1",
+        [pRace],
+      )
+    ).rows[0].c,
+  );
+  if (runRace.blocked_by_legal_hold_projects.includes(pRace)) {
+    assert.equal(raceInvAfter, 1);
+  } else {
+    // Disposal strictly preceded hold placement; verify hold timestamp >= batch timestamp
+    const seqs = (
+      await db.query(
+        "SELECT action,seq FROM audit WHERE entity IN ($1,$2) ORDER BY seq",
+        [holdRace.id, runRace.id],
+      )
+    ).rows;
+    assert.equal(seqs[0].action, "ops.retention.executed");
+    assert.equal(seqs[1].action, "project.legal_hold.placed");
+  }
 
   // Export governance toggle blocks project export when disabled in org settings
   const loc = await call(

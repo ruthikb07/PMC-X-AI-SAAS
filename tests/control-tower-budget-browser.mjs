@@ -14,8 +14,14 @@ const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL ?? "msedge",
 });
 try {
-  const owner = await browser.newContext({ baseURL: origin });
-  const reviewer = await browser.newContext({ baseURL: origin });
+  const owner = await browser.newContext({
+    baseURL: origin,
+    extraHTTPHeaders: { "x-forwarded-for": "198.51.100.220" },
+  });
+  const reviewer = await browser.newContext({
+    baseURL: origin,
+    extraHTTPHeaders: { "x-forwarded-for": "198.51.100.221" },
+  });
   async function post(actor, path, data) {
     const response = await actor.request.post(path, {
       headers: { Origin: origin },

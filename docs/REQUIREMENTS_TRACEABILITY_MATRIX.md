@@ -11,7 +11,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | A05 | Core SaaS | Role permissions | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | A06 | Core SaaS | Project authorization | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | A07 | Core SaaS | Tenant isolation | 1 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
-| A08 | Core SaaS | Organization settings | 1 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| A08 | Core SaaS | Organization settings | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A09 | Core SaaS | Notifications | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | A10 | Core SaaS | Audit history | 1 | Verified | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
 | A11 | Core SaaS | Entitlements | 1 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -66,9 +66,9 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | E11 | Commercial | Contractor RA bills | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E12 | Commercial | Payment certification | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E13 | Commercial | Retention and deductions | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| E14 | Commercial | Cash flow | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| E14 | Commercial | Cash flow | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | E15 | Commercial | Profitability | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| E16 | Commercial | Financial reconciliation | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| E16 | Commercial | Financial reconciliation | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F01 | Procurement | Material requisitions | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F02 | Procurement | RFQs | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | F03 | Procurement | Supplier comparisons | 5 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -97,7 +97,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | H05 | Contractors | Measurements | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H06 | Contractors | Billing | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | H07 | Contractors | Payment tracking | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| H08 | Contractors | Performance | 4 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| H08 | Contractors | Performance | 4 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I01 | Workforce and equipment | Labour attendance | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I02 | Workforce and equipment | Workforce allocation | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | I03 | Workforce and equipment | Productivity tracking | 7 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -150,7 +150,7 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | N03 | Handover | Snag rectification | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N04 | Handover | Warranties | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N05 | Handover | Certificates | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| N06 | Handover | Handover documentation | 12 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| N06 | Handover | Handover documentation | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | N07 | Handover | Archival | 12 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O01 | Business intelligence | Executive dashboards | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O02 | Business intelligence | Multi-project control tower | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -158,10 +158,10 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | O04 | Business intelligence | Budget variance | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O05 | Business intelligence | Schedule variance | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O06 | Business intelligence | Procurement analytics | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O07 | Business intelligence | Contractor performance | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O07 | Business intelligence | Contractor performance | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O08 | Business intelligence | Financial forecasts | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | O09 | Business intelligence | Operational reports | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| O10 | Business intelligence | Excel and PDF exports | 10 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| O10 | Business intelligence | Excel and PDF exports | 10 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P01 | Advanced intelligence | AI project manager | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P02 | Advanced intelligence | AI planning assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P03 | Advanced intelligence | AI commercial assistant | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -178,9 +178,9 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | P14 | Advanced intelligence | Predictive risk | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P15 | Advanced intelligence | What-if simulation | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P16 | Advanced intelligence | Historical comparisons | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P17 | Advanced intelligence | Natural-language search | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P17 | Advanced intelligence | Natural-language search | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | P18 | Advanced intelligence | Multilingual voice reporting | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
-| P19 | Advanced intelligence | Evidence-assisted progress analysis | 11 | In progress | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| P19 | Advanced intelligence | Evidence-assisted progress analysis | 11 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q01 | Platform and release | Responsive web | 14 | Verified | [docs/ACCEPTANCE.md](../docs/ACCEPTANCE.md) |
 | Q02 | Platform and release | Android SDK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q03 | Platform and release | Installable Android APK | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
@@ -198,13 +198,13 @@ PDR is canonical. Row scope follows the master directive. The acceptance report 
 | Q15 | Platform and release | Firebase private Storage locally | 14 | Verified | [tests/firebase.test.ts](../tests/firebase.test.ts) |
 | Q16 | Platform and release | Versioned integrations and webhooks | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q17 | Platform and release | Production security hardening and deployment | 14 | In progress | [docs/RELEASE_READINESS.md](../docs/RELEASE_READINESS.md) |
-| Q18 | Platform and release | Final independent audit | 14 | In progress | [docs/FINAL_INDEPENDENT_AUDIT.md](../docs/FINAL_INDEPENDENT_AUDIT.md) |
+| Q18 | Platform and release | Final independent audit | 14 | In progress | [docs/RELEASE_REPAIR_REPORT.md](../docs/RELEASE_REPAIR_REPORT.md) |
 | Q19 | Platform and release | Domain and user validation | 14 | In progress | [docs/BLOCKER_REGISTER.md](../docs/BLOCKER_REGISTER.md) |
 | Q20 | Platform and release | Operational monitoring and load tests | 14 | In progress | [scripts/benchmark-phase13.mjs](../scripts/benchmark-phase13.mjs) |
 | Q21 | Platform and release | Supply-chain and distribution clearance | 14 | In progress | [docs/licenses/register.json](../docs/licenses/register.json) |
 | Q22 | Platform and release | Local launcher | 14 | Verified | [scripts/start-local.mjs](../scripts/start-local.mjs) |
 | Q23 | Platform and release | Shared contracts and business logic | 14 | Verified | [packages/contracts/views.ts](../packages/contracts/views.ts) |
-| Q24 | Platform and release | Retention, deletion and export governance | 14 | In progress | [scripts/recovery-drill.mjs](../scripts/recovery-drill.mjs) |
-| Q25 | Platform and release | Identity recovery and MFA | 14 | In progress | [apps/api/src/security-ops.ts](../apps/api/src/security-ops.ts) |
+| Q24 | Platform and release | Retention, deletion and export governance | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
+| Q25 | Platform and release | Identity recovery and MFA | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q26 | Platform and release | AI citations and human approvals | 14 | Verified | [docs/TEST_EVIDENCE.md](../docs/TEST_EVIDENCE.md) |
 | Q27 | Platform and release | App icons, splash and release signing | 14 | Verified | [apps/mobile/app.json](../apps/mobile/app.json) |

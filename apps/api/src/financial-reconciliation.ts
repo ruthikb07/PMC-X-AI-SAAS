@@ -95,7 +95,7 @@ export class FinancialReconciliationController {
               coalesce(sum(amount) FILTER (WHERE bill_id IS NULL AND invoice_id IS NULL),0)::numeric(32,2) AS direct_posted_expenditure
             FROM expenditure_register WHERE project_id=$1 AND status IN ('posted','reversal_requested') GROUP BY currency
           ), direct_cash AS (
-            SELECT currency,sum(amount) AS cleared FROM direct_expense_payment_register
+            SELECT currency, coalesce(sum(amount),0)::numeric(32,2) AS cleared FROM direct_expense_payment_register
             WHERE project_id=$1 AND status IN ('cleared','void_requested') GROUP BY currency
           ), ar AS (
             SELECT currency,
@@ -139,7 +139,8 @@ export class FinancialReconciliationController {
             coalesce(exp.bill_posted_expenditure,0)::text AS "postedExpenditureFromBills",
             coalesce(exp.invoice_posted_expenditure,0)::text AS "postedExpenditureFromInvoices",
             coalesce(exp.direct_posted_expenditure,0)::text AS "postedDirectExpenditure",
-            coalesce(direct_cash.cleared,0.00)::text AS "clearedDirectExpenditure",
+            coalesce(direct_cash.cleared,0)::numeric(32,2)::text AS "clearedDirectExpenditure",
+            (coalesce(exp.direct_posted_expenditure,0) - coalesce(direct_cash.cleared,0))::numeric(32,2)::text AS "remainingDirectPayable",
             coalesce(ar.receivable_gross,0)::text AS "receivableGross",
             coalesce(ar.customer_receipts_cleared,0)::text AS "customerReceiptsCleared",
             coalesce(ar.receivable_outstanding,0)::text AS "receivableOutstanding",

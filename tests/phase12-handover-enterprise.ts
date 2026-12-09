@@ -695,6 +695,17 @@ export async function checkPhase12HandoverEnterprise(
       (await call(manifestPath, manager.token)).integrityVerified,
       true,
     );
+    await call(
+      `${base}/documents/${docR1.id}/1`,
+      engineer.token,
+      undefined,
+      404,
+    );
+    const mgrDownload = await fetch(
+      `${origin}${base}/documents/${docR1.id}/1`,
+      { headers: { Origin: origin, authorization: `Bearer ${manager.token}` } },
+    );
+    assert.equal(mgrDownload.status, 200);
     const extAfterFiling = await fetch(
       `${origin}/v1/external/v1/projects/${p}/handover-summary`,
       {

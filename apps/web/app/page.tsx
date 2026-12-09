@@ -645,6 +645,8 @@ export default function Home() {
     } | null>(null),
     [mfaPending, setMfaPending] = useState(false),
     [register, setRegister] = useState(false),
+    [recoverMode, setRecoverMode] = useState(false),
+    [recoveryMessage, setRecoveryMessage] = useState(""),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
     [code, setCode] = useState("");
@@ -884,31 +886,110 @@ export default function Home() {
         <section className="access">
           {badge}
           <p className="kicker">Field operations</p>
-          <h1>{register ? "Create your account" : "Open your workspace"}</h1>
-          <Entry
-            key={String(register)}
-            label={register ? "Create account" : "Sign in"}
-            submit={async (v) => {
-              await request(
-                "/api/auth/" + (register ? "sign-up/email" : "sign-in/email"),
-                v,
-              );
-              await load();
-            }}
-          >
-            {register && <Field label="Full name" name="name" />}
-            <Field label="Email" name="email" type="email" />
-            <Field
-              label="Password"
-              name="password"
-              type="password"
-              minLength={register ? 12 : 1}
-            />
-          </Entry>
-          <button className="quiet" onClick={() => setRegister(!register)}>
-            {register ? "Already registered? Sign in" : "Create an account"}
-          </button>
-          {error && <p role="alert">{error}</p>}
+          {recoverMode ? (
+            <>
+              <h1>Reset your password</h1>
+              <Entry
+                label="Request recovery token"
+                submit={async ({ email }) => {
+                  const res = await request<{ message: string }>(
+                    "/v1/security/recovery/request",
+                    { email },
+                  );
+                  setRecoveryMessage(res.message);
+                }}
+              >
+                <Field label="Account email" name="email" type="email" />
+              </Entry>
+              <Entry
+                label="Reset password"
+                submit={async (v) => {
+                  const res = await request<{
+                    recovered: boolean;
+                    revokedSessions: number;
+                  }>("/v1/security/recovery/confirm", v);
+                  setRecoveryMessage(
+                    `Password updated (${res.revokedSessions} session(s) revoked). Sign in with your new password.`,
+                  );
+                  setRecoverMode(false);
+                }}
+              >
+                <Field label="Recovery token" name="token" minLength={20} />
+                <Field
+                  label="New password"
+                  name="newPassword"
+                  type="password"
+                  minLength={12}
+                />
+              </Entry>
+              {recoveryMessage && <p role="status">{recoveryMessage}</p>}
+              <button
+                className="quiet"
+                type="button"
+                onClick={() => {
+                  setRecoverMode(false);
+                  setError("");
+                }}
+              >
+                Back to sign in
+              </button>
+              {error && <p role="alert">{error}</p>}
+            </>
+          ) : (
+            <>
+              <h1>
+                {register ? "Create your account" : "Open your workspace"}
+              </h1>
+              <Entry
+                key={String(register)}
+                label={register ? "Create account" : "Sign in"}
+                submit={async (v) => {
+                  setRecoveryMessage("");
+                  await request(
+                    "/api/auth/" +
+                      (register ? "sign-up/email" : "sign-in/email"),
+                    v,
+                  );
+                  await load();
+                }}
+              >
+                {register && <Field label="Full name" name="name" />}
+                <Field label="Email" name="email" type="email" />
+                <Field
+                  label="Password"
+                  name="password"
+                  type="password"
+                  minLength={register ? 12 : 1}
+                />
+              </Entry>
+              {recoveryMessage && <p role="status">{recoveryMessage}</p>}
+              <button
+                className="quiet"
+                type="button"
+                onClick={() => {
+                  setRegister(!register);
+                  setRecoveryMessage("");
+                  setError("");
+                }}
+              >
+                {register ? "Already registered? Sign in" : "Create an account"}
+              </button>
+              {!register && (
+                <button
+                  className="quiet"
+                  type="button"
+                  onClick={() => {
+                    setRecoverMode(true);
+                    setError("");
+                    setRecoveryMessage("");
+                  }}
+                >
+                  Forgot password?
+                </button>
+              )}
+              {error && <p role="alert">{error}</p>}
+            </>
+          )}
         </section>
       </main>
     );

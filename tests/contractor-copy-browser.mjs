@@ -34,8 +34,14 @@ async function denied(actor, path, expected) {
     path + " returned " + response.status(),
   );
 }
+let nextIpSuffix = 210;
 async function account(name) {
-  const context = await browser.newContext({ baseURL: origin });
+  const context = await browser.newContext({
+    baseURL: origin,
+    extraHTTPHeaders: {
+      "x-forwarded-for": `198.51.100.${nextIpSuffix++}`,
+    },
+  });
   const email = randomUUID() + "@example.test";
   await post(context, "/api/auth/sign-up/email", {
     name,

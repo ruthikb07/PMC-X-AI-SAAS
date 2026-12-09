@@ -580,6 +580,51 @@ export async function checkPhase11Intelligence(
     );
   }
 
+  // Pass 5 safeguards: ranges, rates, negated/future, subtotal-only, localized Devanagari & Spanish decimals
+  for (const transcript of [
+    "installed 5 to 8 kg",
+    "Installed 5–8 kg",
+    "Installed 8 m³/h",
+    "no concrete placed; planned 14.5 m3 tomorrow",
+    "Subtotal 6.5 m3",
+  ]) {
+    const res = await call(`${base}/intelligence/voice-draft`, engineer.token, {
+      operation: randomUUID(),
+      language: "en",
+      taskId: task.id,
+      transcript,
+    });
+    assert.equal(res.abstained, true, `Expected abstention for: ${transcript}`);
+    assert.equal(res.draft.suggestedQuantity, null);
+  }
+  const voiceDevanagari = await call(
+    `${base}/intelligence/voice-draft`,
+    engineer.token,
+    {
+      operation: randomUUID(),
+      language: "hi",
+      taskId: task.id,
+      transcript: "आज १४.५ घन मीटर पूरा",
+    },
+  );
+  assert.equal(voiceDevanagari.abstained, false);
+  assert.equal(voiceDevanagari.draft.suggestedQuantity, "14.5");
+  assert.equal(voiceDevanagari.draft.detectedUnit, "m³");
+
+  const voiceSpanish = await call(
+    `${base}/intelligence/voice-draft`,
+    engineer.token,
+    {
+      operation: randomUUID(),
+      language: "es",
+      taskId: task.id,
+      transcript: "Hoy 14,5 metros cúbicos",
+    },
+  );
+  assert.equal(voiceSpanish.abstained, false);
+  assert.equal(voiceSpanish.draft.suggestedQuantity, "14.5");
+  assert.equal(voiceSpanish.draft.detectedUnit, "m³");
+
   const reportCountMid = Number(
     (await db.query("SELECT count(*) FROM reports WHERE project_id=$1", [p]))
       .rows[0].count,
@@ -640,6 +685,12 @@ export async function checkPhase11Intelligence(
     },
   );
   assert.deepEqual(otherDraft.matchingReports, []);
+  assert.equal(otherDraft.abstained, true);
+  assert.equal(
+    otherDraft.provenanceStatus,
+    "unseen_photo_needs_human_measurement",
+  );
+  assert.equal(otherDraft.suggestion.quantityInferredFromPixels, false);
   const foreignDraft = await call(
     `/v1/projects/${emptyProj}/intelligence/photo-draft`,
     owner.token,
@@ -665,6 +716,11 @@ export async function checkPhase11Intelligence(
   assert.equal(jpegResponse.dimensions, "16x16");
   assert.equal(jpegResponse.mediaType, "image/jpeg");
   assert.deepEqual(jpegResponse.matchingReports, []);
+  assert.equal(jpegResponse.abstained, true);
+  assert.equal(
+    jpegResponse.provenanceStatus,
+    "unseen_photo_needs_human_measurement",
+  );
   assert.deepEqual(
     await call(base + "/intelligence/photo-draft", engineer.token, jpeg),
     jpegResponse,
@@ -679,6 +735,9 @@ export async function checkPhase11Intelligence(
     400,
   );
   assert.equal(photoDraft.abstained, false);
+  assert.equal(photoDraft.provenanceStatus, "matched_existing_evidence");
+  assert.equal(photoDraft.suggestion.confidence, "high");
+  assert.equal(photoDraft.suggestion.quantityInferredFromPixels, false);
   assert.equal(photoDraft.suggestion.canCertifyConstruction, false);
   assert.equal(photoDraft.suggestion.requiresHumanConfirmation, true);
 
@@ -701,6 +760,40 @@ export async function checkPhase11Intelligence(
   const initial = await call(askPath, engineer.token, question);
   assert.ok(initial.citations.some((c: any) => c.entityId === projDoc.id));
   assert.deepEqual(await call(askPath, engineer.token, question), initial);
+
+  // Historical drawing revision at task approval + missing budget abstention check
+  await call(`${base}/reports/${submitted.id}/review`, owner.token, {
+    decision: "approved",
+    reason: "Slab concrete approved against R1 spec",
+    version: 1,
+  });
+  await call(`${base}/documents`, owner.token, {
+    name: "Slab Structural Spec",
+    expectedRevision: 1,
+    audience: "project",
+    image: imageFixture("png", 299),
+  });
+  const histAnswer = await call(askPath, engineer.token, {
+    operation: randomUUID(),
+    assistantRole: "document",
+    query: "Which drawing was current when Pour Slab Level 2 was approved?",
+  });
+  assert.equal(histAnswer.abstained, false);
+  assert.ok(
+    histAnswer.citations.some(
+      (c: any) => c.entityId === projDoc.id && c.revision === 1,
+    ),
+  );
+  const missingBudgetAns = await call(
+    `/v1/projects/${emptyProj}/intelligence/ask`,
+    owner.token,
+    {
+      operation: randomUUID(),
+      assistantRole: "commercial",
+      query: "What is the approved budget?",
+    },
+  );
+  assert.equal(missingBudgetAns.abstained, true);
   const folder = await call(base + "/documents/folders", owner.token, {
     operation: randomUUID(),
     code: "AI-REVIEW",

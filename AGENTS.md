@@ -623,7 +623,7 @@ The dedicated Android API 36 emulator delivered a queued camera report through W
 
 The company portfolio now preserves typed schedule links and lags. Edge verified the approved finish and both earlier and later forecasts after edits. Local workspace and standalone Firebase production dependency audits returned zero findings after the workbook updates. The corrected load harness measured a 427.84 ms p95 for 15 concurrent control-tower reads. The S25 was absent from the latest ADB inventory. [Test evidence](docs/TEST_EVIDENCE.md).
 
-### December 9 · Dashboard authorization and financial reporting
+### December 9 ï¿½ Dashboard authorization and financial reporting
 
 The control tower rechecks session, MFA and live project grants on every request in its own transaction. PostgreSQL may reuse statement plans independently of user data. An unapproved budget, or incomplete budget coverage in a currency, now gives unavailable budget comparisons across the API, web, Excel and PDF. The database schema stays at 095. Local web and Android remain the priority. See [test results](docs/TEST_EVIDENCE.md) and the [next action](docs/NEXT_ACTION.md).
 
@@ -637,4 +637,10 @@ Migration 097 adds a named contractor claim for one current field-readable proje
 
 ### December 9 | Release repair handoff
 
-The [gap report](docs/handoffs/LAUNCH_GAP_REPORT.md) and [Antigravity task brief](docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md) cover all 21 open rows at application commit 6df17de. A dry-run replay returned a 30-day result for a changed 60-day request. Transcript tests omitted ranges, rates and future work. Both defects remain open for the implementation handoff. The local integrated suite passed 110/110 and Firebase passed 2/2. Physical S25 and hosted acceptance remain open and iOS remains deferred. Independently verify the returned candidate.
+The [gap report](docs/handoffs/LAUNCH_GAP_REPORT.md) and [Antigravity task brief](docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md) cover all 21 open rows at application commit `6df17de` (handoff `f5e9916`).
+
+### December 9 | Release-repair candidate checkpoint (post-`f5e9916`)
+
+Executed Passes 1â€“8 against `f5e9916` (reviewed `6df17de`) while preserving all customer data, AI Floor Planner, `D-014` local Firebase, and `D-015` iOS deferral:
+- **Repaired & verified locally (+11 Verified -> `194 / 204 Verified`, `9 In progress`, `1 Externally blocked`):** `A08, E14, E16, H08, N06, O07, O10, P17, P19, Q24, Q25`. Repaired retention `30/30/60` replay & `pg_advisory_xact_lock(..., 902)` hold concurrency (`apps/api/src/security-ops.ts`), HMAC webhook recovery delivery & production fail-closed guard + web/Android sign-in recovery (`apps/api/src/security-ops.ts`, `apps/web/app/page.tsx`, `apps/mobile/App.tsx`), multi-currency/month/reversal cash reconciliation across API/Excel/PDF (`apps/api/src/financial-reconciliation.ts`, `export-excel.ts`, `exports.ts`), range/rate/future/negation/Devanagari transcript rejection & unseen-photo CV abstention & historical grounded search (`apps/api/src/transcript-measurement.ts`, `project-intelligence.ts`, `apps/web/app/project-intelligence.tsx`).
+- **Open gates (`9 In progress`, `1 Externally blocked`):** `A03` external email/SMS gateway, `P18` physical S25 mic dictation, `Q04` owner release keystore & physical S25 USB run, `Q05` iOS `D-015`, `Q10` S25 standalone cold-launch, `Q17`/`Q20` hosted runtime/alerts & off-host recovery, `Q18` independent external Codex replay, `Q19` responsible domain/commercial/safety sign-off, `Q21` Node 24 LTS & distribution license clearance. Rubric score: `71.25 / 100`. See [RELEASE_REPAIR_REPORT.md](docs/RELEASE_REPAIR_REPORT.md).

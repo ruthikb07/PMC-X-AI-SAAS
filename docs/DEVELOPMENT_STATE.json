@@ -1,8 +1,8 @@
 {
-  "currentPhase": "Cross-phase repair and independent release verification",
-  "currentTask": "Repair the reproduced retention replay mismatch at 6df17de, then verify concurrent retries and legal-hold ordering on disposable records. Follow docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md and return the candidate commit and evidence for independent recheck.",
-  "lastSuccessfulBuild": "Migration 097 deployed locally. Root and mobile type checks, Firebase Functions build and optimized Next.js build passed. The current Android development bundle ran on the API 36 emulator.",
-  "lastSuccessfulTestExecution": "Handoff review at application commit 6df17de: 110/110 integrated tests in 206.47 s and 2/2 local Firebase checks in 10.55 s. Separate probes reproduced retention replay and transcript defects. Prior contractor Edge/emulator and cold recovery evidence remains in docs/TEST_EVIDENCE.md.",
+  "currentPhase": "Release repair complete; awaiting independent Codex verification and external hardware/ops/domain gates",
+  "currentTask": "Run independent Codex verification on the release-repair candidate commit via docs/RELEASE_REPAIR_REPORT.md, then attach owner release keystore and Galaxy S25 Ultra over USB (Q04, Q10, P18), provision live recovery gateway and hosted runtime (A03, Q17, Q20), and record Node 24 LTS/license (Q21) and domain sign-offs (Q19); iOS remains deferred under D-015.",
+  "lastSuccessfulBuild": "Migration 097 deployed locally. Root, mobile and web type checks, Firebase Functions build, optimized Next.js build, unsigned release AAB (54.81 MB, SHA-256 94C782F52059D20E4754F7F77016AA580A83CF310A77AC64ED899542F12A7BCA), x86_64 debug APK (SHA-256 39BDCEFE7EDAFFB5D4C9198F73CB0067260D8CAD3C319FC12FD483B2F89DC294), SBOM (1191 components) and zero-vulnerability production audit passed.",
+  "lastSuccessfulTestExecution": "Release-repair candidate verified: 112/112 PostgreSQL/API tests + recovery-adapter tests, 2/2 Firebase Functions/Storage tests, web 72-tab suite + Edge MFA/recovery + contractor-copy + control-tower budget/XLSX/PDF checks, 7 Android API 36 emulator suites (incl. android_recovery.py & background WorkManager), Pass 7 load benchmark (250 paced 50/s reads p95 79.31 ms, 0 errors), and 097 cold recovery drill. See docs/TEST_EVIDENCE.md and docs/RELEASE_REPAIR_REPORT.md.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -194,29 +194,29 @@
       "J07",
       "J09",
       "O06",
-      "L11"
-    ],
-    "In progress": [
-      "Q04",
-      "Q17",
-      "A03",
-      "N06",
-      "Q25",
+      "L11",
       "A08",
-      "Q24",
-      "H08",
-      "O07",
       "E14",
       "E16",
+      "H08",
+      "N06",
+      "O07",
+      "O10",
       "P17",
-      "P18",
       "P19",
+      "Q24",
+      "Q25"
+    ],
+    "In progress": [
+      "A03",
+      "P18",
+      "Q04",
       "Q10",
+      "Q17",
       "Q18",
       "Q19",
       "Q20",
-      "Q21",
-      "O10"
+      "Q21"
     ],
     "Implemented": [],
     "Externally blocked": [
@@ -379,8 +379,8 @@
     "Q26": "docs/TEST_EVIDENCE.md",
     "Q19": "docs/BLOCKER_REGISTER.md",
     "Q20": "scripts/benchmark-phase13.mjs",
-    "Q24": "scripts/recovery-drill.mjs",
-    "Q25": "apps/api/src/security-ops.ts",
+    "Q24": "docs/TEST_EVIDENCE.md",
+    "Q25": "docs/TEST_EVIDENCE.md",
     "Q17": "docs/RELEASE_READINESS.md",
     "Q07": "tests/android_field.py",
     "Q10": "docs/TEST_EVIDENCE.md",
@@ -414,13 +414,19 @@
     "J06": "tests/android_site_execution.py",
     "J07": "tests/android_site_execution.py",
     "J09": "docs/FINAL_INDEPENDENT_AUDIT.md",
-    "Q18": "docs/FINAL_INDEPENDENT_AUDIT.md"
+    "Q18": "docs/RELEASE_REPAIR_REPORT.md"
   },
   "queue": [
     {
-      "id": "release-gap-repair",
+      "id": "independent-codex-recheck",
       "status": "actionable",
-      "action": "Repair the reproduced retention replay mismatch at 6df17de, then verify concurrent retries and legal-hold ordering on disposable records. Follow docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md and return the candidate commit and evidence for independent recheck."
+      "action": "Run independent Codex verification on the release-repair candidate commit via docs/RELEASE_REPAIR_REPORT.md, then attach owner release keystore and Galaxy S25 Ultra over USB (Q04, Q10, P18), provision live recovery gateway and hosted runtime (A03, Q17, Q20), and record Node 24 LTS/license (Q21) and domain sign-offs (Q19); iOS remains deferred under D-015."
+    },
+    {
+      "id": "release-gap-repair",
+      "status": "verified",
+      "action": "Repair the reproduced retention replay mismatch at 6df17de, then verify concurrent retries and legal-hold ordering on disposable records. Follow docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md and return the candidate commit and evidence for independent recheck.",
+      "evidence": "docs/RELEASE_REPAIR_REPORT.md"
     },
     {
       "id": "galaxy-s25-ultra-install",
@@ -1027,6 +1033,7 @@
     "A05",
     "A06",
     "A07",
+    "A08",
     "A09",
     "A10",
     "A11",
@@ -1081,7 +1088,9 @@
     "E11",
     "E12",
     "E13",
+    "E14",
     "E15",
+    "E16",
     "F01",
     "F02",
     "F03",
@@ -1110,6 +1119,7 @@
     "H05",
     "H06",
     "H07",
+    "H08",
     "I01",
     "I02",
     "I03",
@@ -1162,6 +1172,7 @@
     "N03",
     "N04",
     "N05",
+    "N06",
     "N07",
     "O01",
     "O02",
@@ -1169,8 +1180,10 @@
     "O04",
     "O05",
     "O06",
+    "O07",
     "O08",
     "O09",
+    "O10",
     "P01",
     "P02",
     "P03",
@@ -1187,6 +1200,8 @@
     "P14",
     "P15",
     "P16",
+    "P17",
+    "P19",
     "Q01",
     "Q02",
     "Q03",
@@ -1202,30 +1217,21 @@
     "Q16",
     "Q22",
     "Q23",
+    "Q24",
+    "Q25",
     "Q26",
     "Q27"
   ],
   "incompleteRequirements": [
     "A03",
-    "A08",
-    "E14",
-    "E16",
-    "H08",
-    "N06",
-    "O07",
-    "O10",
-    "P17",
     "P18",
-    "P19",
     "Q04",
     "Q10",
     "Q17",
     "Q18",
     "Q19",
     "Q20",
-    "Q21",
-    "Q24",
-    "Q25"
+    "Q21"
   ],
   "blockedRequirements": [
     "Q05"
@@ -1233,7 +1239,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "43c2efc6d753a2727cb51c71edf3a58fb619b73c"
+    "parentAtRender": "f5e991658ab81162649d67f4d3bbcf327614bdf1"
   },
-  "nextExecutableAction": "Repair the reproduced retention replay mismatch at 6df17de, then verify concurrent retries and legal-hold ordering on disposable records. Follow docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md and return the candidate commit and evidence for independent recheck."
+  "nextExecutableAction": "Run independent Codex verification on the release-repair candidate commit via docs/RELEASE_REPAIR_REPORT.md, then attach owner release keystore and Galaxy S25 Ultra over USB (Q04, Q10, P18), provision live recovery gateway and hosted runtime (A03, Q17, Q20), and record Node 24 LTS/license (Q21) and domain sign-offs (Q19); iOS remains deferred under D-015."
 }

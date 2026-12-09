@@ -194,12 +194,17 @@ type PhotoDraftResponse = {
   mediaType: string;
   dimensions: string;
   abstained: boolean;
+  provenanceStatus?: string;
+  confidenceBasis?: string;
   uncertaintyReason: string | null;
   suggestion: {
     taskId: string | null;
     taskName: string | null;
+    suggestedQuantity?: string | null;
+    quantityInferredFromPixels?: boolean;
     observationDraft: string;
     confidence: string;
+    confidenceBasis?: string;
     canCertifyConstruction: boolean;
     requiresHumanConfirmation: boolean;
   };
@@ -266,6 +271,11 @@ export default function ProjectIntelligence({
     null,
   );
   const [editedVoiceQty, setEditedVoiceQty] = useState("");
+  const [dictating, setDictating] = useState(false);
+  const [dictationStatus, setDictationStatus] = useState(
+    "Typed mode ready; tap Dictate via microphone if your browser provides speech recognition.",
+  );
+  const recognitionRef = useRef<{ stop?: () => void } | null>(null);
 
   // Photo draft state
   const [photoTaskId, setPhotoTaskId] = useState("");
@@ -366,6 +376,108 @@ export default function ProjectIntelligence({
     } finally {
       setBusy(false);
     }
+  }
+
+  function toggleDictation() {
+    if (dictating && recognitionRef.current?.stop) {
+      recognitionRef.current.stop();
+      setDictating(false);
+      setDictationStatus("Microphone dictation stopped.");
+      return;
+    }
+    const SpeechRec =
+      (
+        window as unknown as {
+          SpeechRecognition?: new () => {
+            lang: string;
+            interimResults: boolean;
+            maxAlternatives: number;
+            onresult:
+              | ((ev: {
+                  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+                }) => void)
+              | null;
+            onerror: ((ev: { error?: string }) => void) | null;
+            onend: (() => void) | null;
+            start: () => void;
+            stop: () => void;
+          };
+          webkitSpeechRecognition?: new () => {
+            lang: string;
+            interimResults: boolean;
+            maxAlternatives: number;
+            onresult:
+              | ((ev: {
+                  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+                }) => void)
+              | null;
+            onerror: ((ev: { error?: string }) => void) | null;
+            onend: (() => void) | null;
+            start: () => void;
+            stop: () => void;
+          };
+        }
+      ).SpeechRecognition ||
+      (
+        window as unknown as {
+          webkitSpeechRecognition?: new () => {
+            lang: string;
+            interimResults: boolean;
+            maxAlternatives: number;
+            onresult:
+              | ((ev: {
+                  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+                }) => void)
+              | null;
+            onerror: ((ev: { error?: string }) => void) | null;
+            onend: (() => void) | null;
+            start: () => void;
+            stop: () => void;
+          };
+        }
+      ).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setDictationStatus(
+        "Speech recognition unavailable in this browser/device mode; enter or paste transcript manually below.",
+      );
+      return;
+    }
+    const localeMap: Record<typeof voiceLang, string> = {
+      en: "en-US",
+      hi: "hi-IN",
+      ta: "ta-IN",
+      mr: "mr-IN",
+      es: "es-ES",
+    };
+    const rec = new SpeechRec();
+    rec.lang = localeMap[voiceLang];
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    recognitionRef.current = rec;
+    setDictating(true);
+    setDictationStatus(
+      `Listening (${rec.lang}) via browser speech recognizer; only transcript text is sent to Construction OS.`,
+    );
+    rec.onresult = (ev) => {
+      const spoken = ev.results?.[0]?.[0]?.transcript?.trim() ?? "";
+      if (spoken) setVoiceTranscript(spoken);
+      setDictating(false);
+      setDictationStatus(
+        spoken
+          ? "Dictation captured into transcript; review and submit draft."
+          : "No speech recognized; enter transcript manually.",
+      );
+    };
+    rec.onerror = (ev) => {
+      setDictating(false);
+      setDictationStatus(
+        `Microphone capture unavailable (${ev.error ?? "error"}); manual transcript entry remains available.`,
+      );
+    };
+    rec.onend = () => {
+      setDictating(false);
+    };
+    rec.start();
   }
 
   async function onVoiceDraft(e: FormEvent) {
@@ -958,9 +1070,15 @@ export default function ProjectIntelligence({
                   required
                 />
               </label>
+              <button type="button" disabled={busy} onClick={toggleDictation}>
+                {dictating ? "Stop microphone" : "Dictate via microphone"}
+              </button>
               <button type="submit" disabled={busy}>
                 Generate voice draft
               </button>
+              <p className="muted" role="status">
+                {dictationStatus}
+              </p>
             </form>
 
             {voiceResult && (
@@ -969,8 +1087,12 @@ export default function ProjectIntelligence({
                   <strong>Requires Human Confirmation:</strong>{" "}
                   {String(voiceResult.draft.requiresHumanConfirmation)} ·{" "}
                   <strong>Auto-submitted:</strong>{" "}
-                  {String(voiceResult.draft.autoSubmitted)}
+                  {String(voiceResult.draft.autoSubmitted)} ·{" "}
+                  <strong>Abstained:</strong> {String(voiceResult.abstained)}
                 </p>
+                {voiceResult.uncertaintyReason && (
+                  <p role="status">{voiceResult.uncertaintyReason}</p>
+                )}
                 <p>
                   Task:{" "}
                   <strong>{voiceResult.draft.taskName ?? "Unmatched"}</strong> ·
@@ -1046,9 +1168,23 @@ export default function ProjectIntelligence({
                   <strong>Media:</strong> {photoResult.mediaType} (
                   {photoResult.dimensions}) · <strong>SHA-256:</strong>{" "}
                   {photoResult.imageDigest.slice(0, 16)} ·{" "}
+                  <strong>Confidence:</strong>{" "}
+                  {photoResult.suggestion.confidence} ·{" "}
+                  <strong>Abstained:</strong> {String(photoResult.abstained)} ·{" "}
                   <strong>Can certify construction:</strong>{" "}
                   {String(photoResult.suggestion.canCertifyConstruction)}
                 </p>
+                {photoResult.provenanceStatus && (
+                  <p className="muted">
+                    Provenance: {photoResult.provenanceStatus}
+                    {photoResult.confidenceBasis
+                      ? ` — ${photoResult.confidenceBasis}`
+                      : ""}
+                  </p>
+                )}
+                {photoResult.uncertaintyReason && (
+                  <p role="status">{photoResult.uncertaintyReason}</p>
+                )}
                 <p>{photoResult.suggestion.observationDraft}</p>
                 {photoResult.matchingReports &&
                   photoResult.matchingReports.length > 0 && (

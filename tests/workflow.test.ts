@@ -1,4 +1,5 @@
 import { checkScheduledOrderCashFlow } from "./cash-flow.ts";
+import { checkCashLedgerReconciliation } from "./cash-ledger-reconciliation.ts";
 import { checkPhase4CommercialLifecycle } from "./phase4-commercial.ts";
 import { checkPhase5ProcurementLifecycle } from "./phase5-procurement.ts";
 import { checkPhase6SchedulingLifecycle } from "./phase6-scheduling.ts";
@@ -8667,6 +8668,22 @@ test(
           call,
           db,
           { owner: a, manager: p4Mgr, engineer: p4Eng, outsider: c },
+          company,
+        );
+      },
+    );
+    await runCase(
+      "Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports",
+      async () => {
+        const r3Mgr = await account(
+          "r3-manager-" + randomBytes(3).toString("hex"),
+        );
+        const r3Eng = await account("r3-eng-" + randomBytes(3).toString("hex"));
+        await checkCashLedgerReconciliation(
+          call,
+          env.WEB_ORIGIN,
+          db,
+          { owner: a, manager: r3Mgr, engineer: r3Eng },
           company,
         );
       },

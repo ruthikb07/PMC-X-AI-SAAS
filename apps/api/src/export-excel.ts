@@ -118,6 +118,8 @@ export type ReconciliationWorkbookRow = {
   matchedSupplierInvoices: string;
   supplierClearedPaid: string;
   postedDirectExpenditure: string;
+  clearedDirectExpenditure: string;
+  remainingDirectPayable: string;
   receivableGross: string;
   customerReceiptsCleared: string;
   netProjectCash: string;
@@ -606,7 +608,9 @@ export async function renderCommercialWorkbook(
       "Retention Paid",
       "Matched Supplier Inv",
       "Supplier Cleared",
-      "Direct Expenditure",
+      "Direct Expenditure (Posted)",
+      "Direct Expenditure Cleared",
+      "Remaining Direct Payable",
       "Customer Invoiced",
       "Customer Receipts",
       "Net Project Cash",
@@ -626,6 +630,8 @@ export async function renderCommercialWorkbook(
         num(r.matchedSupplierInvoices),
         num(r.supplierClearedPaid),
         num(r.postedDirectExpenditure),
+        num(r.clearedDirectExpenditure),
+        num(r.remainingDirectPayable),
         num(r.receivableGross),
         num(r.customerReceiptsCleared),
         num(r.netProjectCash),
@@ -647,6 +653,8 @@ export async function renderCommercialWorkbook(
       14: CURRENCY_FMT,
       15: CURRENCY_FMT,
       16: CURRENCY_FMT,
+      17: CURRENCY_FMT,
+      18: CURRENCY_FMT,
     });
   }
 

@@ -122,6 +122,9 @@ function FieldApp() {
     [password, setPassword] = useState(""),
     [name, setName] = useState(""),
     [register, setRegister] = useState(false),
+    [recoverMode, setRecoverMode] = useState(false),
+    [recoveryToken, setRecoveryToken] = useState(""),
+    [newPassword, setNewPassword] = useState(""),
     [code, setCode] = useState("");
   const [draft, setDraft] = useState<store.Draft | null>(null),
     [saved, setSaved] = useState<store.Saved[]>([]),
@@ -172,6 +175,9 @@ function FieldApp() {
     setCode("");
     setMessage("");
     setRegister(false);
+    setRecoverMode(false);
+    setRecoveryToken("");
+    setNewPassword("");
     selected.current = "";
     setPage("Today");
     try {
@@ -512,6 +518,37 @@ function FieldApp() {
       setWorking(false);
     }
   }
+  async function requestRecovery() {
+    setWorking(true);
+    try {
+      const res = await api<{ accepted: boolean; message: string }>(
+        "/v1/security/recovery/request",
+        null,
+        { email: email.trim() },
+      );
+      setMessage(res.data.message);
+    } finally {
+      setWorking(false);
+    }
+  }
+  async function confirmRecovery() {
+    setWorking(true);
+    try {
+      const res = await api<{ recovered: boolean; revokedSessions: number }>(
+        "/v1/security/recovery/confirm",
+        null,
+        { token: recoveryToken.trim(), newPassword },
+      );
+      setRecoveryToken("");
+      setNewPassword("");
+      setRecoverMode(false);
+      setMessage(
+        `Password updated (${res.data.revokedSessions} session(s) revoked). Sign in with your new password.`,
+      );
+    } finally {
+      setWorking(false);
+    }
+  }
   async function edit(t: Task, corrects?: string) {
     if (!session || !project) return;
     await writes.current;
@@ -598,9 +635,11 @@ function FieldApp() {
             ? page
             : pendingMfa
               ? "Verify your sign-in"
-              : register
-                ? "Create account"
-                : "Field sign in"}
+              : recoverMode
+                ? "Reset password"
+                : register
+                  ? "Create account"
+                  : "Field sign in"}
         </Text>
         {!!message && (
           <Text accessibilityLiveRegion="polite" style={s.notice}>
@@ -632,6 +671,44 @@ function FieldApp() {
               Cancel sign-in
             </Btn>
           </>
+        ) : !session && recoverMode ? (
+          <>
+            <Input label="Email" value={email} change={setEmail} />
+            <Btn
+              disabled={working || !email.trim()}
+              onPress={safely(requestRecovery)}
+            >
+              Send recovery token
+            </Btn>
+            <Input
+              label="Recovery token"
+              value={recoveryToken}
+              change={setRecoveryToken}
+            />
+            <Input
+              label="New password"
+              value={newPassword}
+              change={setNewPassword}
+              secret
+            />
+            <Btn
+              disabled={
+                working || !recoveryToken.trim() || newPassword.length < 12
+              }
+              onPress={safely(confirmRecovery)}
+            >
+              Confirm password reset
+            </Btn>
+            <Btn
+              disabled={working}
+              onPress={() => {
+                setRecoverMode(false);
+                setMessage("");
+              }}
+            >
+              Back to sign in
+            </Btn>
+          </>
         ) : !session ? (
           <>
             {register && (
@@ -650,6 +727,17 @@ function FieldApp() {
             <Btn onPress={() => setRegister(!register)}>
               {register ? "Use existing account" : "Register account"}
             </Btn>
+            {!register && (
+              <Btn
+                disabled={working}
+                onPress={() => {
+                  setRecoverMode(true);
+                  setMessage("");
+                }}
+              >
+                Forgot password
+              </Btn>
+            )}
           </>
         ) : (
           <>

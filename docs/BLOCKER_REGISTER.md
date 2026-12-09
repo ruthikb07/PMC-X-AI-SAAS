@@ -1,10 +1,12 @@
 # Blocker register
 
-| Item | Condition | Work that can continue |
-|---|---|---|
-| iOS builds and tests | Deferred by owner under D-015. Native verification will also require authorized macOS/Xcode infrastructure. | Web, Android and shared backend |
-| Hosted Firebase | Owner selected local-only operation | Full local Functions/Storage integration and tests |
-| Android release signing | No owner release keystore supplied or requested | Development APK, emulator and unsigned packaging configuration |
-| Domain acceptance | Responsible construction/commercial reviewers needed for certification and safety release | Deterministic calculations, tests, evidence capture and restricted review workflows |
+| Item | Condition | Owner / Unblocking Action | Work that can continue |
+|---|---|---|---|
+| iOS builds and tests (`Q05`) | Deferred by owner under D-015. Native verification requires authorized macOS/Xcode infrastructure and Apple signing/provisioning. | Owner decision (`D-015`) + Apple/macOS runner | Web, Android and shared backend |
+| Physical Galaxy S25 Ultra acceptance (`Q04`, `Q10`, `P18`) | ADB inventory listed only `emulator-5582`; no physical USB handset attached. Standalone signed release cold-launch without Metro/USB and Samsung hardware microphone dictation remain open. | Owner connects Galaxy S25 Ultra via USB with debugging authorized | Web, backend, API 36 emulator, unsigned AAB |
+| Android release signing (`Q04`) | No owner release keystore supplied; partial signing config fails closed (`GradleException`). | Owner supplies release keystore outside Git | Development APK, emulator and unsigned packaging |
+| Hosted runtime & delivery (`A03`, `Q17`, `Q20`) | Owner selected local-only Firebase (`D-014`). Live cloud ingress/secrets/alerts, off-host target-region RPO/RTO drill, and real SMTP/SMS gateway + custom domain DNS for password recovery remain unprovisioned. | Platform / Infrastructure owner | Full local Functions/Storage integration, webhook adapter (`COS_RECOVERY_WEBHOOK_URL`), local cold recovery & benchmarks |
+| Distribution clearance (`Q21`) | Host runs Node `v26.14.0` vs target Node `24` LTS alignment; `pnpm audit --prod` has `0` advisories, while SBOM review flags `jszip@3.10.2 (MIT OR GPL-3.0-or-later)`, `lightningcss@1.33.0 (MPL-2.0)`, `node-forge@1.4.4 (BSD-3-Clause OR GPL-2.0)`, and Android native OpenSSL `3.3.2-1` notices for legal/maintainer sign-off. | Release / Legal maintainer | Automated SBOM generation and zero-vulnerability audit checks |
+| Domain & independent acceptance (`Q18`, `Q19`) | Responsible construction, commercial and HSE reviewers needed for certification/safety sign-off (`Q19`); separate external Codex replay on candidate commit (`Q18`). | Domain reviewers (`Q19`) and external Codex verification (`Q18`) | Deterministic verification suites and reproducible handoff package |
 
-The December 9 ADB inventory contained only `emulator-5582`. Physical Galaxy S25 sign-in, offline camera capture, resubmission and independent office readback still require the phone to appear as an authorized ADB device.
+The December 9 ADB inventory contained only `emulator-5582`. Unsigned `app-release.aab` (`54.81 MB`, SHA-256 `94C782F52059D20E4754F7F77016AA580A83CF310A77AC64ED899542F12A7BCA`) and rebuilt `x86_64` `app-debug.apk` (`39BDCEFE7EDAFFB5D4C9198F73CB0067260D8CAD3C319FC12FD483B2F89DC294`) are verified locally; physical Galaxy S25 Ultra signed-in, offline camera capture, microphone dictation and standalone release checks still require the phone over ADB.
