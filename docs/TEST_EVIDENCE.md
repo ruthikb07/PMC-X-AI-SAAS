@@ -1083,3 +1083,7 @@ The portfolio Edge regression previously timed out after the local sign-up bucke
 ### December 9 - Control-tower in-flight coalescing
 
 Captured query timings averaged 0.94 ms for visible projects, 28.22 ms for operations, 73.55 ms for finance, 45.04 ms for procurement and 22.34 ms for contractors. The dominant aggregate cost came from repeating the same five-query snapshot across concurrent requests. The overview route now shares an in-flight repeatable-read result only for the same authorized user, project and filters. The disposable 50-request benchmark passed with 50 HTTP 200 responses, zero errors, portfolio p95 618.07 ms and control-tower p95 417.19 ms. The full PostgreSQL/API regression passed 110/110 in 200.71 seconds with zero skips. Local Firebase Functions and Storage passed 2/2.
+
+### Read-only source-view plan audit
+
+Local EXPLAIN ANALYZE checks on the control-tower source views measured current_activities at 3.47 ms, purchase_delivery_performance at 8.51 ms, contractor_currency_metrics at 13.55 ms and project_profitability_by_currency at 16.68 ms for one project. The existing activity revision primary key already covers project, code and revision. No additive index was introduced without a plan showing a missing access path. The next performance task focuses on production-shaped multi-project data and the remaining view dependencies.

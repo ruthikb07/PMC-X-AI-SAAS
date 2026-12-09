@@ -1,6 +1,6 @@
 {
   "currentPhase": "Cross-phase repair and independent release verification",
-  "currentTask": "Profile the control-tower SQL plans at the declared 50-request workload, add only evidence-backed indexes or query changes, and rerun financial, scheduling and access regressions. Exercise the signed-in S25 workflow when the device is available.",
+  "currentTask": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available.",
   "lastSuccessfulBuild": "Migration 095 Next.js production and Firebase builds passed. Android WorkManager development APK compiled for x86_64 (installed and exercised) and ARM64 (built and inspected).",
   "lastSuccessfulTestExecution": "110/110 integrated checks with zero skips in 200.71s, 2/2 local Firebase checks, corrected disposable 50-request benchmark with zero unexpected responses and control-tower p95 reduced to 417.19 ms through in-flight coalescing, and dedicated Edge portfolio isolation.",
   "knownBugs": [
@@ -420,7 +420,7 @@
     {
       "id": "release-gap-repair",
       "status": "actionable",
-      "action": "Profile the control-tower SQL plans at the declared 50-request workload, add only evidence-backed indexes or query changes, and rerun financial, scheduling and access regressions. Exercise the signed-in S25 workflow when the device is available."
+      "action": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available."
     },
     {
       "id": "galaxy-s25-ultra-install",
@@ -1233,7 +1233,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "b6b61fe5063cf77e3a55659cd233035d148a9132"
+    "parentAtRender": "fc909c3362430c747dbfe363c0b1cdc58fefa3d8"
   },
-  "nextExecutableAction": "Profile the control-tower SQL plans at the declared 50-request workload, add only evidence-backed indexes or query changes, and rerun financial, scheduling and access regressions. Exercise the signed-in S25 workflow when the device is available."
+  "nextExecutableAction": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available."
 }

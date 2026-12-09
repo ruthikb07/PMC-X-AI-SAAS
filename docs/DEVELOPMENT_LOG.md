@@ -454,3 +454,7 @@ Reproduced the local browser acceptance flake caused by shared Firebase-emulator
 ### December 9 - Control-tower contention repair
 
 Added authorization-scoped in-flight coalescing for identical control-tower overview requests. The repair shares no completed or stale result and clears the entry after settlement. The 50-request local p95 fell from approximately 866 ms to 417.19 ms. Full API and Firebase regressions passed. The proposed 300 ms hosted read target remains unverified.
+
+### December 9 - Control-tower source plan audit
+
+Read-only EXPLAIN ANALYZE checks identified the profitability, contractor metrics and delivery performance views as the largest single-project source paths. Existing primary and composite keys cover the activity revision lookup. Deferred index changes until a production-shaped multi-project fixture produces a measured missing access path.
