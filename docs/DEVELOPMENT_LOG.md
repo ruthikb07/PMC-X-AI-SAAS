@@ -482,3 +482,7 @@ Added authorized original and PDF page delivery for an active controlled copy, S
 ### December 9 · Contractor delivery and cold restore
 
 Added limited external drawing claims, receipt history, policy checks and web/Android delivery. The office-issued code is handed over privately and stored server-side as a digest. Rebuilt the local Functions and web targets, verified the native field workflow and exercised cold recovery through 097. L11 is verified locally. [Evidence](TEST_EVIDENCE.md)
+
+### December 9 | Independent release gap handoff
+
+Repeated 110 integrated and two Firebase checks on application commit 6df17de. Additional probes found failures outside those tests. The [report](handoffs/LAUNCH_GAP_REPORT.md) and [master repair prompt](handoffs/ANTIGRAVITY_RELEASE_REPAIR.md) cover the 21 open requirements and the evidence for independent review. First repair the reproduced retention replay discrepancy. Product requirement counts and release decision remain unchanged.

@@ -131,3 +131,9 @@ The report trigger checked the document revision but omitted the recipient's wit
 ### Contractor-only delivery and acceptance
 
 An external contractor previously required project membership to receive an authenticated drawing. Migration 097 adds a revision-specific delivery and scoped inbox. The dedicated Edge and Android tests now exercise an authenticated account with zero memberships, including withdrawal. The office form's initial contact selection timed out in Edge. Adding explicit labels for the contact and revision selectors resolved the issue. [Verification](TEST_EVIDENCE.md)
+
+### Open findings from the release repair handoff
+
+- Three retention previews requested 30, 30 and 60 days using the same operation ID. All returned the same 30-day batch with HTTP 201 on an empty local QA company. Concurrent legal-hold ordering needs a separate database test. No disposal was requested.
+- Field transcript drafts parse a range as its upper endpoint, read a rate as installed volume and extract a future planned quantity from a statement of zero completed work. The shipped parser reproduced each outcome. No report was submitted.
+- The recovery request handler only delivers the token to a local sink outside production. Production delivery and end-user verification are open. See the [gap report](handoffs/LAUNCH_GAP_REPORT.md) and [repair acceptance cases](handoffs/ANTIGRAVITY_RELEASE_REPAIR.md).

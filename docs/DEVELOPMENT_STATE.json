@@ -1,8 +1,8 @@
 {
   "currentPhase": "Cross-phase repair and independent release verification",
-  "currentTask": "Verify retention-run retries and legal-hold ordering on disposable organization records. Compare repeated operation IDs with changed requests, concurrent identical runs and simultaneous hold activation. Repair incorrect disposal or audit outcomes and retain the historical decisions.",
+  "currentTask": "Repair the reproduced retention replay mismatch at 6df17de, then verify concurrent retries and legal-hold ordering on disposable records. Follow docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md and return the candidate commit and evidence for independent recheck.",
   "lastSuccessfulBuild": "Migration 097 deployed locally. Root and mobile type checks, Firebase Functions build and optimized Next.js build passed. The current Android development bundle ran on the API 36 emulator.",
-  "lastSuccessfulTestExecution": "110/110 integrated tests in 261.00 s. Contractor-only Edge and Android acceptance passed against local Firebase/PostgreSQL; the Edge workflow and 2/2 Functions/Storage checks passed again after recovery.",
+  "lastSuccessfulTestExecution": "Handoff review at application commit 6df17de: 110/110 integrated tests in 206.47 s and 2/2 local Firebase checks in 10.55 s. Separate probes reproduced retention replay and transcript defects. Prior contractor Edge/emulator and cold recovery evidence remains in docs/TEST_EVIDENCE.md.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -420,7 +420,7 @@
     {
       "id": "release-gap-repair",
       "status": "actionable",
-      "action": "Verify retention-run retries and legal-hold ordering on disposable organization records. Compare repeated operation IDs with changed requests, concurrent identical runs and simultaneous hold activation. Repair incorrect disposal or audit outcomes and retain the historical decisions."
+      "action": "Repair the reproduced retention replay mismatch at 6df17de, then verify concurrent retries and legal-hold ordering on disposable records. Follow docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md and return the candidate commit and evidence for independent recheck."
     },
     {
       "id": "galaxy-s25-ultra-install",
@@ -1235,5 +1235,5 @@
     "resolveWith": "node scripts/controller.mjs",
     "parentAtRender": "43c2efc6d753a2727cb51c71edf3a58fb619b73c"
   },
-  "nextExecutableAction": "Verify retention-run retries and legal-hold ordering on disposable organization records. Compare repeated operation IDs with changed requests, concurrent identical runs and simultaneous hold activation. Repair incorrect disposal or audit outcomes and retain the historical decisions."
+  "nextExecutableAction": "Repair the reproduced retention replay mismatch at 6df17de, then verify concurrent retries and legal-hold ordering on disposable records. Follow docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md and return the candidate commit and evidence for independent recheck."
 }

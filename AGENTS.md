@@ -634,3 +634,7 @@ Migration 096 prevents a field report from using an addressed construction or wo
 ### December 9 · Limited contractor drawing delivery
 
 Migration 097 adds a named contractor claim for one current field-readable project document revision without granting project membership. Office issuance and receipt review, web and Android recipient access, withdrawal and cold restoration passed locally. A manager hands the private code to the contractor outside the application. L11 now has local functional evidence. The next task is testing retention-run retries and legal-hold ordering. No external services or signing credentials were used. [Evidence](docs/TEST_EVIDENCE.md)
+
+### December 9 | Release repair handoff
+
+The [gap report](docs/handoffs/LAUNCH_GAP_REPORT.md) and [Antigravity task brief](docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md) cover all 21 open rows at application commit 6df17de. A dry-run replay returned a 30-day result for a changed 60-day request. Transcript tests omitted ranges, rates and future work. Both defects remain open for the implementation handoff. The local integrated suite passed 110/110 and Firebase passed 2/2. Physical S25 and hosted acceptance remain open and iOS remains deferred. Independently verify the returned candidate.
