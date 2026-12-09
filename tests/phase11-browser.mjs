@@ -52,6 +52,7 @@ export async function checkPhase11Browser(page, { photo, reportUrl, taskId }) {
     .click();
   await page.locator('[aria-label="Voice draft review"]').waitFor();
   await page.getByText(/Requires Human Confirmation:\s*true/).waitFor();
+  await checkVoiceDraftQuantities(page, taskId);
 
   await page.getByLabel("Photo target task").selectOption(taskId);
   await page.getByLabel("Photo file", { exact: true }).setInputFiles({
@@ -88,4 +89,29 @@ export async function checkPhase11Browser(page, { photo, reportUrl, taskId }) {
   );
   assert.equal(overflow, false);
   await page.setViewportSize({ width: 1280, height: 800 });
+}
+
+export async function checkVoiceDraftQuantities(page, taskId) {
+  await page
+    .getByLabel("Voice target task", { exact: true })
+    .selectOption(taskId);
+  const reviewedQuantity = page.getByLabel("Human-reviewed quantity", {
+    exact: true,
+  });
+  for (const [transcript, expected] of [
+    ["Placed 8 m3 on 2026-12-09", "8"],
+    ["Between 5 and 8 m3", ""],
+    ["Will install 8 m3", ""],
+    ["Placed 14.5 m3 tomorrow", ""],
+  ]) {
+    await page.getByLabel("Voice transcript", { exact: true }).fill(transcript);
+    await page
+      .getByRole("button", { name: "Generate voice draft", exact: true })
+      .click();
+    await page
+      .locator('[aria-label="Voice draft review"]')
+      .getByText("Clean notes: " + transcript, { exact: true })
+      .waitFor();
+    assert.equal(await reviewedQuantity.inputValue(), expected, transcript);
+  }
 }

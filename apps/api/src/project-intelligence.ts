@@ -55,7 +55,8 @@ const readableAnswer = `($2::boolean OR (
     WHERE NOT (CASE c->>'kind'
       WHEN 'document' THEN EXISTS (
         SELECT 1 FROM documents d WHERE d.project_id=l.project_id
-          AND d.id::text=c->>'entityId' AND ${fieldReadableDocument})
+          AND d.id::text=c->>'entityId' AND ${fieldReadableDocument}
+          AND field_instruction_copy_available(d.project_id,d.id,(c->>'revision')::integer,$3))
       WHEN 'field_report' THEN EXISTS (
         SELECT 1 FROM reports r WHERE r.project_id=l.project_id AND r.id::text=c->>'entityId' AND r.actor=$3)
       WHEN 'task' THEN EXISTS (
@@ -225,6 +226,142 @@ function searchTerms(query: string) {
     0,
     24,
   );
+}
+
+function normalizedWords(text: string) {
+  return (
+    text
+      .normalize("NFKC")
+      .toLowerCase()
+      .match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+  ).join(" ");
+}
+
+async function historicalDrawingAnswer(
+  db: PoolClient,
+  project: string,
+  user: string,
+  manager: boolean,
+  question: string,
+) {
+  const result = {
+    citations: [] as Citation[],
+    signals: [] as string[],
+    summary: "",
+    clarification: "",
+  };
+  const tasks = (
+    await db.query<{ id: string; name: string }>(
+      "SELECT id,name FROM tasks WHERE project_id=$1 AND ($2 OR assignee=$3)",
+      [project, manager, user],
+    )
+  ).rows;
+  const words = " " + normalizedWords(question) + " ";
+  const ids = new Set(
+    question
+      .toLowerCase()
+      .match(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/g) ?? [],
+  );
+  const namedById = tasks.filter((task) => ids.has(task.id));
+  const matches = namedById.length
+    ? namedById
+    : tasks.filter((task) => {
+        const name = normalizedWords(task.name);
+        return (
+          name.length > 0 &&
+          !["task", "drawing", "document", "revision"].includes(name) &&
+          words.includes(" " + name + " ")
+        );
+      });
+  if (matches.length !== 1) {
+    result.clarification =
+      "Specify one accessible task by its full name or task ID.";
+    return result;
+  }
+  const task = matches[0];
+  const name = sanitizeUntrustedText(task.name);
+  result.signals.push(...name.signals);
+  const reportIds = [...ids].filter((id) => id !== task.id);
+  const approvals = (
+    await db.query(
+      `SELECT r.id, r.work_instruction_id, r.work_instruction_revision, v.created_at::text AS approved_at
+     FROM reports r JOIN reviews v ON (v.project_id,v.report_id)=(r.project_id,r.id)
+     WHERE r.project_id=$1 AND r.task_id=$2 AND v.decision='approved'
+       AND ($3 OR r.actor=$4) AND (cardinality($5::uuid[])=0 OR r.id=ANY($5))
+     ORDER BY v.created_at DESC, r.id LIMIT 2`,
+      [project, task.id, manager, user, reportIds],
+    )
+  ).rows;
+  if (approvals.length !== 1) {
+    result.clarification = approvals.length
+      ? "This task has several approved reports. Include the report ID in your question."
+      : "No accessible approved report matches this task and report selection.";
+    return result;
+  }
+  const report = approvals[0];
+  const pinned = report.work_instruction_id !== null;
+  // A legacy report without a pin proves only what was in the register on that date.
+  const documents = (
+    await db.query(
+      `SELECT d.id,d.name,dr.revision,dr.digest FROM documents d
+     JOIN LATERAL (SELECT revision,digest FROM document_revisions
+       WHERE project_id=d.project_id AND document_id=d.id
+         AND (($4::uuid IS NOT NULL AND revision=$5) OR ($4 IS NULL AND issued_at <= $6))
+       ORDER BY revision DESC LIMIT 1) dr ON true
+     WHERE d.project_id=$1 AND ($4 IS NULL OR d.id=$4)
+       AND ($2 OR (${fieldReadableDocument} AND field_instruction_copy_available(d.project_id,d.id,dr.revision,$3)))
+     ORDER BY d.name,d.id LIMIT 10`,
+      [
+        project,
+        manager,
+        user,
+        report.work_instruction_id,
+        report.work_instruction_revision,
+        report.approved_at,
+      ],
+    )
+  ).rows;
+  if (!documents.length) {
+    result.clarification =
+      "There is no accessible drawing revision for this approval.";
+    return result;
+  }
+  result.citations.push(
+    {
+      kind: "task",
+      entityId: task.id,
+      revision: null,
+      title: name.sanitized,
+      excerpt: "Task on the approved field report.",
+    },
+    {
+      kind: "field_report",
+      entityId: report.id,
+      revision: null,
+      title: "Approved field report",
+      excerpt: "Approval recorded " + report.approved_at,
+    },
+  );
+  for (const doc of documents) {
+    const label = sanitizeUntrustedText(doc.name);
+    result.signals.push(...label.signals);
+    result.citations.push({
+      kind: "document",
+      entityId: doc.id,
+      revision: doc.revision,
+      title: label.sanitized,
+      excerpt:
+        (pinned
+          ? "Pinned to the approved report"
+          : "Issued register revision at approval") +
+        " · SHA-256 " +
+        doc.digest,
+    });
+  }
+  result.summary = pinned
+    ? `The approved report for ${name.sanitized} references ${sanitizeUntrustedText(documents[0].name).sanitized}, revision ${documents[0].revision}.`
+    : `The approved report for ${name.sanitized} has no pinned drawing. The citations show up to ten revisions in the accessible register at approval. The report does not establish which sheet was used.`;
+  return result;
 }
 
 function toCents(v: string | number | null | undefined): bigint {
@@ -798,6 +935,18 @@ export class ProjectIntelligenceController {
       let uncertaintyReason: string | null = null;
       let conflictingEvidenceDetected = false;
 
+      const keywords = searchTerms(querySan.sanitized);
+      const approvalHistoryQuery =
+        /\b(?:when|at|during|as of|historical|history)\b/i.test(
+          querySan.sanitized,
+        ) &&
+        keywords.some((w) => ["approved", "approval"].includes(w)) &&
+        keywords.some((w) =>
+          ["drawing", "drawings", "document", "blueprint", "revision"].includes(
+            w,
+          ),
+        );
+
       // Permission boundary enforcement on manager-only assistants
       if (
         !manager &&
@@ -808,8 +957,23 @@ export class ProjectIntelligenceController {
         abstained = true;
         uncertaintyReason =
           "Insufficient permissions: commercial, procurement, risk, and executive assistants require active project manager authorization.";
+      } else if (approvalHistoryQuery) {
+        const history = await historicalDrawingAnswer(
+          db,
+          p,
+          user.id,
+          manager,
+          querySan.sanitized,
+        );
+        citations.push(...history.citations);
+        untrustedSignals.push(...history.signals);
+        if (history.clarification) {
+          abstained = true;
+          uncertaintyReason = history.clarification;
+        } else {
+          summaryParts.push(history.summary);
+        }
       } else {
-        const keywords = searchTerms(querySan.sanitized);
         const financeQuery = keywords.some((word) =>
           [
             "budget",
@@ -839,17 +1003,6 @@ export class ProjectIntelligenceController {
             "supply",
           ].includes(word),
         );
-        const approvalHistoryQuery =
-          keywords.some((w) => ["approved", "approval"].includes(w)) &&
-          keywords.some((w) =>
-            [
-              "drawing",
-              "drawings",
-              "document",
-              "blueprint",
-              "revision",
-            ].includes(w),
-          );
         const scheduleQuery = keywords.some((word) =>
           [
             "schedule",
@@ -860,71 +1013,6 @@ export class ProjectIntelligenceController {
             "planning",
           ].includes(word),
         );
-
-        // Authorized historical drawing revision when a matching task report was approved
-        if (approvalHistoryQuery) {
-          const approvedTask = (
-            await db.query(
-              `SELECT r.id AS report_id,r.work_instruction_id,r.work_instruction_revision,
-                      t.id AS task_id,t.name AS task_name,v.created_at
-               FROM reviews v
-               JOIN reports r ON (r.project_id,r.id)=(v.project_id,v.report_id)
-               JOIN tasks t ON t.id=r.task_id
-               WHERE v.project_id=$1 AND v.decision='approved'
-                 AND ($2 OR t.assignee=$3)
-                 AND (
-                   EXISTS (SELECT 1 FROM unnest($4::text[]) term WHERE strpos(lower(t.name),term)>0)
-                   OR 'task' = ANY($4::text[])
-                 )
-               ORDER BY v.created_at DESC LIMIT 1`,
-              [p, manager, user.id, keywords],
-            )
-          ).rows[0];
-          if (approvedTask) {
-            const histDocs = (
-              await db.query(
-                `SELECT d.id,d.name,dr.revision,dr.digest,dr.issued_at::text
-                 FROM documents d
-                 JOIN LATERAL (
-                   SELECT revision,digest,issued_at FROM document_revisions
-                   WHERE project_id=$1 AND document_id=d.id
-                     AND (
-                       ($4::uuid IS NOT NULL AND document_id=$4 AND revision=$5)
-                       OR ($4::uuid IS NULL AND issued_at <= $6::timestamptz)
-                     )
-                   ORDER BY revision DESC LIMIT 1
-                 ) dr ON true
-                 WHERE d.project_id=$1
-                   AND ($4::uuid IS NULL OR d.id=$4)
-                   AND ($2 OR (${fieldReadableDocument} AND field_instruction_copy_available(d.project_id, d.id, dr.revision, $3)))
-                 ORDER BY d.name,d.id LIMIT 10`,
-                [
-                  p,
-                  manager,
-                  user.id,
-                  approvedTask.work_instruction_id ?? null,
-                  approvedTask.work_instruction_revision ?? null,
-                  approvedTask.created_at,
-                ],
-              )
-            ).rows;
-            for (const hd of histDocs) {
-              const nameSan = sanitizeUntrustedText(String(hd.name));
-              if (nameSan.signals.length > 0)
-                untrustedSignals.push(...nameSan.signals);
-              citations.push({
-                kind: "document",
-                entityId: String(hd.id),
-                revision: Number(hd.revision),
-                title: `${nameSan.sanitized} (current when ${approvedTask.task_name} approved)`,
-                excerpt: `Revision ${hd.revision} was current when ${approvedTask.task_name} was approved (${String(approvedTask.created_at).slice(0, 10)}); SHA-256 ${String(hd.digest).slice(0, 12)}`,
-              });
-              summaryParts.push(
-                `${nameSan.sanitized} Revision ${hd.revision} was current when ${approvedTask.task_name} was approved.`,
-              );
-            }
-          }
-        }
 
         // Authorized documents search (quarantining any injected directives & blocking withdrawn copies for field users)
         const docRows = (

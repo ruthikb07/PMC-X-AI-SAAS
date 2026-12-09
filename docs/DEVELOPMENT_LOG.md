@@ -490,3 +490,7 @@ Repeated 110 integrated and two Firebase checks on application commit 6df17de. A
 ### December 10 | Two-task historical drawing regression
 
 Added a standalone Edge acceptance test with separately approved field records, distinct instructions and a later drawing revision. Two controls passed; two questions exposed the open task-selection and ambiguity defects. Application source unchanged. [Test evidence](TEST_EVIDENCE.md)
+
+### December 10 | Historical selection and draft quantities
+
+Historical answers now resolve a visible task and approved report before citing a drawing revision. Legacy reports without a pinned instruction describe the contemporaneous register. The quantity parser handles bounds, dates and tense around decimals in the checked cases. Five Edge drawing scenarios, four typed draft assertions and 113 integrated checks passed. The full Edge regression stopped in Project Time Machine. No schema migration. The [Antigravity prompt](handoffs/ANTIGRAVITY_ENDPOINT_AUDIT.md) includes this failure, per-route and source-range ledgers, the existing scoring rubric and outstanding release gates.

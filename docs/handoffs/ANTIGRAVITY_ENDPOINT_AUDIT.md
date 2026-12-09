@@ -4,7 +4,19 @@
 
 ## 1. Recover the correct starting point
 
-The application reviewed was `7c03de5`. The subsequent audit checkpoint was `9548028`. The audit reopened P17 historical search, leaving **193 locally verified requirements, ten in progress and one deferred**. The 112 integration/unit checks and two Firebase checks passed despite defects outside their fixtures. Read the newest entries first. Older phase reports and the 71.25 self-assessment describe earlier judgments.
+### December 10 handoff
+
+The supplied run log describes application commit `7c03de5`. The independent recheck at `9548028` reopened P17. Commit `a664038` supplied a failing Edge regression. Subsequent local changes repaired named-task drawing selection and several transcript quantity errors. Recover the actual candidate, including working-tree changes, before choosing a patch.
+
+| Work item | Evidence available at handoff | First action for Antigravity |
+|---|---|---|
+| Integrated database, API, outbox, scheduling, transcript and recovery-adapter suite | 113/113 passed in 241.80 seconds on the repair tree | Repeat against the final candidate using an isolated database. Record what is outside the suite. |
+| Historical drawing selection, P17 | Five Edge scenarios passed, including revision bytes, unnamed-task clarification and two approvals on one task. The Node test runner counted six including the parent. | Preserve those cases. Add shared-name, changed-access and legacy unpinned-record checks where evidence is missing. |
+| Typed field transcript, P18 | Four field-draft assertions passed in Edge using the normal UI. A dated “Placed 8 m3” yielded 8. A range, future work and a decimal quantity followed by “tomorrow” left quantity empty. | Verify human confirmation through persistence, edits made while a draft request is pending, and actual Android voice capture. Typed input covers only the review form. |
+| Full Edge regression | The run stopped in `tests/web.mjs` at the Project Time Machine step. The expected approved report's “Evidence and decision times” control was unavailable. Later suites in that run were never reached. Cause is open. | Make this the first debugging task. Use the recipe below. |
+| Recovery outage, A03/Q25 | The independent source review identified different public outcomes on delivery failure depending on account existence. Live external delivery is pending. | Check and repair the public response and internal delivery state using a local controllable adapter, then exercise each client. |
+
+The matrix records **193 of 204 locally verified, ten in progress and one externally blocked**. The ten are A03, P17, P18, Q04, Q10, Q17, Q18, Q19, Q20 and Q21. Q05 is owner-deferred iOS. Recompute from the checkout. A count of locally verified rows answers a different question from market readiness. The last independent full-product estimate is **67.5/100**. No new score was issued for these partial repairs.
 
 Run these commands before editing:
 
@@ -33,11 +45,29 @@ Build a **versioned inventory** that another engineer can regenerate for the exa
 
 Use the existing test framework where it can carry this evidence. A table-driven contract suite is appropriate for common route invariants. Keep scenario-specific assertions for business rules. Test documented access decisions with controlled local roles and fixtures. Keep the audit within the owner's application and authorized local environment.
 
+Produce two machine-readable ledgers alongside a short human-readable summary. Use stable identifiers so the next reviewer can filter directly to failed and untested lines.
+
+```text
+Source ledger columns
+candidate, git_blob, path, start_line, end_line, purpose, caller_or_entrypoint, invariant, review_result, finding_id, evidence
+
+Endpoint ledger columns
+candidate, method, effective_path, registration_condition, handler, clients, requirement_ids, actors, scope, input, expected_result, persisted_effect, audit_or_event, test_id, execution_result, evidence
+```
+
+Reconcile each reviewable file's tracked line count with the union of its reviewed ranges. Record gaps and overlaps explicitly. Diff blob IDs after each repair and invalidate affected rows. For endpoint coverage give both the number exercised and the number with all applicable contract checks passing. Publish the names and reasons for exemptions. When session limits intervene, record the exact next file/range, route and failing command.
+
 ## 3. Repair the known failures first
+
+### Start with the failing office workflow
+
+1. Run `node tests/web.mjs` with synthetic accounts, local Firebase and an isolated test project. Capture the first failed assertion, active project, selected tab, document heading, accessible control names, and the status and sanitized payload shape of the field-history request. Record the web and Functions revisions served. Exclude authorization headers, personal data and session material from evidence.
+2. Track the report created by the fixture through submission, independent approval, the activity log, the field-history API and the rendered article. Compare the report ID, task name, status, approval instant, snapshot cutoff and current role. Check the transition after reloading Activity and opening Project Time Machine. If the failure depends on the clock, run controlled fixtures on both sides of local midnight with an explicit UTC instant. Treat timing and navigation as hypotheses until isolated.
+3. Distinguish a missing database event, incorrect snapshot/query, stale service, UI navigation race and outdated test expectation by observing the first divergence. Preserve the business assertion that a manager can reopen the approved report and inspect the original evidence. Once repaired, rerun the failure in isolation, the entire Edge suite and downstream suites previously skipped by the failed run.
 
 ### A. Historical drawing selection — P17
 
-Run the independent regression first with `node tests/historical-drawing-browser.mjs` against the local web application. On the reviewed build, two of four questions failed. Preserve the unnamed-task clarification case and the older-task R1 citation check after S-101 advances to R2. Run the same test against the repaired candidate.
+Run `node tests/historical-drawing-browser.mjs` against the local web application. Two of four questions failed on the older build. The expanded repair-tree suite passed all five scenarios. Preserve the unnamed-task clarification case, the older-task R1 citation after S-101 advances to R2, and the multiple-approval case. Extend coverage for remaining behaviors listed below.
 
 Start at `apps/api/src/project-intelligence.ts` in the historical approval query. Seed one project with two tasks: **Foundation slab** approved first, **Roof parapet** approved later. Link different issued drawings and revisions to their respective reports. Ask through the normal web assistant, “Which drawing was current when the Foundation slab task was approved?” The earlier audit ran the source SQL over this fixture and it selected Roof parapet when the word “task” was present. Preserve the failing web/API result and the actual source IDs.
 
@@ -115,6 +145,7 @@ pnpm test:firebase
 pnpm test:web
 node tests/contractor-copy-browser.mjs
 node tests/control-tower-budget-browser.mjs
+node tests/historical-drawing-browser.mjs
 pnpm sbom
 node scripts/controller.mjs
 ```
@@ -124,6 +155,18 @@ Add your new endpoint, history, transcript and recovery cases to the appropriate
 ## 8. Return the evidence needed for a genuine rating
 
 Use the **existing 28-checkpoint rubric** in the [release repair brief](ANTIGRAVITY_RELEASE_REPAIR.md#independent-rating-and-release-decision). Retain weights of **20 identity/governance, 20 financial/construction correctness, 15 web/field workflows, 15 native, 15 operations/distribution, 5 intelligence, 10 product/independent acceptance**. Each of four checkpoints per area earns 0, 0.5 or 1 according to the existing evidence rules. Multiply each area's weight by its checkpoint sum divided by four. Compare the **unrounded** total with 90. Record old credit, new credit, evidence and remaining limitation for every change. Keep the established above-95 commercial recommendation and mandatory release gates intact.
+
+| Area | Weight | Four independently scored checkpoints |
+|---|---:|---|
+| Identity and governance | 20 | Login, MFA and recovery delivery / live tenant and project grants / holds, retention and replay / derived data and export authorization |
+| Financial and construction correctness | 20 | Balanced cash and corrections / quantities, orders, bills and retention / contractor attribution and reports / reviewed construction, quality and safety workflows |
+| Web and field workflows | 15 | Company to approved site photo / procurement, stock and planning links / controlled documents and handover / accessible operator journeys |
+| Native platforms | 15 | Physical Galaxy offline field workflow / physical background, revocation and upgrade / signed Android release artifact / native iPhone and iPad acceptance |
+| Operations and distribution | 15 | Target configuration / measured load and effective alerts / off-host recovery and rollback / shipped artifacts, SBOM and license clearance |
+| Intelligence | 5 | Grounded search / actual multilingual reporting / defensible photo assistance / abstention, source visibility and human authority |
+| Product and independent acceptance | 10 | Complete PDR trace / independent clean-build replay / responsible domain and user acceptance / release claims, support and owner decisions |
+
+Award 0 for failed, absent or deferred proof, 0.5 for partial proof with its limitation identified, and 1 for repeatable acceptance on the candidate in the claimed environment. Maintain a row for each checkpoint with its weight, previous credit, candidate credit, evidence path, tested platform, reviewer and outstanding gate. Label your own result a candidate self-assessment. The independent reviewer assigns the independent score. A deployment, domain approval or physical-device pass requires actual evidence and authority.
 
 Plan around the arithmetic. At 67.5 you need **more than 22.5 additional points** to exceed 90. Each native checkpoint is worth 3.75. If both physical Galaxy checkpoints and native iOS acceptance remain at zero, the full-product ceiling is **88.75**, even with full marks for signing and every other checkpoint. Prioritize the S25 as soon as it is available. Keep owner-deferred iOS in the denominator. Report separately on local evaluation, web/Android pilot, web/Android market release and full three-platform release.
 
@@ -136,4 +179,4 @@ Return these items in one handoff:
 5. The 28-row score worksheet, open release gates, exact next action and minimum external input for each blocked item. Report what a field engineer, manager and operator can actually do on this build.
 6. Independent replay instructions for Codex. Include the two-task drawing fixture, an unseen field transcript set, the recovery outage check, the independently balanced ledger and a phone-to-office approval. Identify the final commit on which those checks should run. Leave independent verification and release authorization to their respective reviewers.
 
-Begin now by identifying the running commit and writing the two-task regression. Work until the local repairs and audit are complete or a named external dependency prevents further progress on a specific item. Update project memory and leave the next executable action at each checkpoint.
+Begin by recording the actual HEAD and working tree, running the existing drawing regression and reproducing the failed Project Time Machine workflow. Start the source and route ledgers from the same candidate. Continue through recovery, field workflows, the remaining product areas and the final independent replay package. If one gate requires external action, name the responsible party and continue the next local task. At each handoff include the exact next executable command and the evidence that justifies it.

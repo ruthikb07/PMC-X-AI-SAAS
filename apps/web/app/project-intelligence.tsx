@@ -664,7 +664,19 @@ export default function ProjectIntelligence({
                     {askResult.citations.map((c, idx) => (
                       <tr key={`${c.entityId}-${idx}`}>
                         <td>{c.kind}</td>
-                        <td>{c.title}</td>
+                        <td>
+                          {c.kind === "document" && c.revision !== null ? (
+                            <a
+                              href={`/v1/projects/${project}/documents/${c.entityId}/${c.revision}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {c.title}
+                            </a>
+                          ) : (
+                            c.title
+                          )}
+                        </td>
                         <td>{c.revision ?? "—"}</td>
                         <td>{c.excerpt}</td>
                       </tr>

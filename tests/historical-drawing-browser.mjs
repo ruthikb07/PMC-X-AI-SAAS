@@ -90,18 +90,19 @@ test("Historical drawing answers in Edge", async (t) => {
       reason: "Reviewed field report",
       version: 1,
     });
-    return drawing.id;
+    return { drawing: drawing.id, task: task.id, report: report.id };
   }
-  const foundation = await approveAgainstDrawing(
+  const slab = await approveAgainstDrawing(
     "Foundation slab",
     "S-101 footing detail",
     50,
   );
-  const roof = await approveAgainstDrawing(
+  const { drawing: roof } = await approveAgainstDrawing(
     "Roof parapet",
     "S-402 parapet detail",
     180,
   );
+  const foundation = slab.drawing;
   // The current foundation drawing has changed since the engineer submitted the report.
   await post(office.context, base + "/documents", {
     name: "S-101 footing detail",
@@ -164,6 +165,18 @@ test("Historical drawing answers in Edge", async (t) => {
         "Another task's drawing appeared in the response.",
       );
       assert.ok(result.rendered.includes(expectedTitle));
+      const link = page.getByRole("link", { name: expectedTitle, exact: true });
+      const href = await link.getAttribute("href");
+      assert.equal(href, base + "/documents/" + expectedId + "/1");
+      const file = await office.context.request.get(href);
+      assert.equal(file.status(), 200);
+      assert.deepEqual(
+        await file.body(),
+        Buffer.from(
+          imageFixture("png", expectedId === foundation ? 50 : 180),
+          "base64",
+        ),
+      );
     });
   }
 
@@ -177,4 +190,45 @@ test("Historical drawing answers in Edge", async (t) => {
       "Expected clarification. Displayed: " + result.rendered,
     );
   });
+  await t.test(
+    "Distinguish two approved reports on the same task",
+    async () => {
+      const report = await post(field.context, base + "/reports", {
+        operation: randomUUID(),
+        task_id: slab.task,
+        work_date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
+        quantity: "1.000",
+        notes: "Second approved report, now using R2",
+        photo: imageFixture("jpeg", 85),
+        workInstructionId: foundation,
+        workInstructionRevision: 2,
+      });
+      await post(office.context, base + "/reports/" + report.id + "/review", {
+        decision: "approved",
+        reason: "Second approval",
+        version: 1,
+      });
+      const question =
+        "Which drawing was current when the Foundation slab task was approved?";
+      const ambiguous = await ask(question);
+      assert.equal(ambiguous.answer.abstained, true);
+      assert.deepEqual(ambiguous.docs, []);
+      for (const [reportId, revision] of [
+        [slab.report, 1],
+        [report.id, 2],
+      ]) {
+        const selected = await ask(question + " Report ID " + reportId);
+        assert.equal(selected.answer.abstained, false);
+        assert.deepEqual(
+          selected.docs.map((c) => [c.entityId, c.revision]),
+          [[foundation, revision]],
+        );
+        assert.ok(
+          selected.answer.citations.some(
+            (c) => c.kind === "field_report" && c.entityId === reportId,
+          ),
+        );
+      }
+    },
+  );
 });

@@ -1,8 +1,8 @@
 {
-  "currentPhase": "Release repair complete; awaiting independent Codex verification and external hardware/ops/domain gates",
-  "currentTask": "Use node tests/historical-drawing-browser.mjs to verify the P17 repair. It currently reproduces wrong-task selection and missing clarification. Continue P18 transcript abstention and recovery outage privacy, then physical Galaxy acceptance when available.",
+  "currentPhase": "Cross-phase release repair and independent acceptance",
+  "currentTask": "Reproduce the Project Time Machine failure in node tests/web.mjs and trace the approved report from the history response to the rendered article. Rerun the full Edge suite after repair. Continue A03/Q25 recovery outage handling, P18 confirmed field reports and physical Galaxy acceptance. Follow docs/handoffs/ANTIGRAVITY_ENDPOINT_AUDIT.md.",
   "lastSuccessfulBuild": "Migration 097 deployed locally. Root, mobile and web type checks, Firebase Functions build, optimized Next.js build, unsigned release AAB (54.81 MB, SHA-256 94C782F52059D20E4754F7F77016AA580A83CF310A77AC64ED899542F12A7BCA), x86_64 debug APK (SHA-256 39BDCEFE7EDAFFB5D4C9198F73CB0067260D8CAD3C319FC12FD483B2F89DC294), SBOM (1191 components) and zero-vulnerability production audit passed.",
-  "lastSuccessfulTestExecution": "Release-repair candidate verified: 112/112 PostgreSQL/API tests + recovery-adapter tests, 2/2 Firebase Functions/Storage tests, web 72-tab suite + Edge MFA/recovery + contractor-copy + control-tower budget/XLSX/PDF checks, 7 Android API 36 emulator suites (incl. android_recovery.py & background WorkManager), Pass 7 load benchmark (250 paced 50/s reads p95 79.31 ms, 0 errors), and 097 cold recovery drill. See docs/TEST_EVIDENCE.md and docs/RELEASE_REPAIR_REPORT.md.",
+  "lastSuccessfulTestExecution": "December 10 repair tree: 113/113 integrated checks in 241.80 s, five historical drawing scenarios in Edge and four typed draft quantity assertions in Edge. Full Edge regression stopped at Project Time Machine. See docs/TEST_EVIDENCE.md.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -420,7 +420,7 @@
     {
       "id": "independent-codex-recheck",
       "status": "actionable",
-      "action": "Use node tests/historical-drawing-browser.mjs to verify the P17 repair. It currently reproduces wrong-task selection and missing clarification. Continue P18 transcript abstention and recovery outage privacy, then physical Galaxy acceptance when available."
+      "action": "Reproduce the Project Time Machine failure in node tests/web.mjs and trace the approved report from the history response to the rendered article. Rerun the full Edge suite after repair. Continue A03/Q25 recovery outage handling, P18 confirmed field reports and physical Galaxy acceptance. Follow docs/handoffs/ANTIGRAVITY_ENDPOINT_AUDIT.md."
     },
     {
       "id": "release-gap-repair",
@@ -1239,7 +1239,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "88c7726f5c2a9984675ebb2caaed6cfc1c419ed7"
+    "parentAtRender": "a664038e65e7947903c3eb888a56d0268dae9ab4"
   },
-  "nextExecutableAction": "Use node tests/historical-drawing-browser.mjs to verify the P17 repair. It currently reproduces wrong-task selection and missing clarification. Continue P18 transcript abstention and recovery outage privacy, then physical Galaxy acceptance when available."
+  "nextExecutableAction": "Reproduce the Project Time Machine failure in node tests/web.mjs and trace the approved report from the history response to the rendered article. Rerun the full Edge suite after repair. Continue A03/Q25 recovery outage handling, P18 confirmed field reports and physical Galaxy acceptance. Follow docs/handoffs/ANTIGRAVITY_ENDPOINT_AUDIT.md."
 }

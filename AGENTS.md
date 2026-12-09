@@ -652,3 +652,7 @@ Historical drawing selection returned a different task in a two-task SQL fixture
 ### December 10 | Historical drawing recheck fixture
 
 The office assistant reproduced P17 through a real two-task approval workflow. Use `node tests/historical-drawing-browser.mjs` for independent before/after verification. Two of four question cases failed on application 7c03de5. P17 stays in progress. [Evidence](docs/TEST_EVIDENCE.md)
+
+### December 10 | Release repair and Antigravity handoff
+
+Five drawing scenarios and four typed quantity cases passed in Edge. The integrated repair-tree suite passed 113/113. The full Edge regression stopped at the approved report in Project Time Machine. P17 and P18 remain in progress. The database remains at migration 097. Follow [the endpoint audit and repair prompt](docs/handoffs/ANTIGRAVITY_ENDPOINT_AUDIT.md) from the current working tree. [Evidence](docs/TEST_EVIDENCE.md)

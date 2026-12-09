@@ -36,8 +36,11 @@ const unitPatterns = measures.map(([unit, names]) => ({
 
 const RANGE_BEFORE =
   /\d+(?:\.\d{1,3})?\s*(?:-|to|through|thru|til|till|a|hasta|से|முதல்)\s*$/iu;
-const RANGE_NUMBER =
-  /\b\d+(?:\.\d{1,3})?\s*(?:-|to|through|thru|til|till|a|hasta|से|முதல்)\s*\d+(?:\.\d{1,3})?\b/iu;
+const BOUND_BEFORE =
+  /(?:\b(?:between|entre)\s+\d+(?:\.\d+)?\s+(?:and|y)|\b(?:up\s+to|at\s+(?:most|least)|more\s+than|less\s+than|hasta)|[<>≤≥]=?)\s*$/iu;
+const RANGE_AFTER = /^\s*(?:-|to\b|through\b)\s*\d/iu;
+const INTENDED_WORK =
+  /\b(?:will|would|should|need(?:s|ed)?|require[ds]?|want(?:ed)?|intend(?:s|ed)?|going\s+to)\b/iu;
 const RATE_AFTER =
   /^\s*(?:\/|(?<![\p{L}\p{N}])(?:per|por|प्रति)(?![\p{L}\p{M}\p{N}]))/iu;
 const NEGATED_OR_FUTURE_CLAUSE =
@@ -59,15 +62,12 @@ export function parseTranscriptMeasurement(transcript: string): {
   reason: TranscriptParseReason;
 } {
   const normalized = normalizeTranscriptNumbers(transcript);
-  const clauses = normalized.split(/[.;!\n]+/);
-  let offset = 0;
-  const candidateClauses: { text: string; start: number; end: number }[] = [];
-  for (const rawClause of clauses) {
-    const start = normalized.indexOf(rawClause, offset);
-    const end = start + rawClause.length;
-    candidateClauses.push({ text: rawClause, start, end });
-    offset = end;
-  }
+  // Decimal points and the abbreviation "sq." belong to the measurement.
+  const clauses = [
+    ...normalized.matchAll(
+      /(?:\d+\.\d+|sq\.(?=\s*m)|[^.;!?？。！।\n])+[?？]?/giu,
+    ),
+  ];
 
   const validMatches: {
     quantity: string;
@@ -95,13 +95,23 @@ export function parseTranscriptMeasurement(transcript: string): {
   }
 
   for (const m of rawMatches) {
-    const before = normalized.slice(Math.max(0, m.start - 40), m.start);
-    const after = normalized.slice(m.end, m.end + 24);
-    const clause =
-      candidateClauses.find((c) => m.start >= c.start && m.start <= c.end)
-        ?.text ?? normalized;
+    const sentence = clauses.find(
+      (c) => m.start >= c.index && m.start < c.index + c[0].length,
+    );
+    if (!sentence) continue;
+    const clause = sentence[0];
+    const before = clause.slice(0, m.start - sentence.index);
+    const after = clause.slice(m.end - sentence.index);
+    if (/[?？]$/.test(clause)) {
+      rejectedReasons.add("missing_or_invalid");
+      continue;
+    }
 
-    if (RANGE_BEFORE.test(before) || RANGE_NUMBER.test(clause)) {
+    if (
+      RANGE_BEFORE.test(before) ||
+      BOUND_BEFORE.test(before) ||
+      RANGE_AFTER.test(after)
+    ) {
       rejectedReasons.add("range");
       continue;
     }
@@ -109,7 +119,7 @@ export function parseTranscriptMeasurement(transcript: string): {
       rejectedReasons.add("rate");
       continue;
     }
-    if (NEGATED_OR_FUTURE_CLAUSE.test(clause)) {
+    if (NEGATED_OR_FUTURE_CLAUSE.test(clause) || INTENDED_WORK.test(clause)) {
       rejectedReasons.add("negated_or_future");
       continue;
     }

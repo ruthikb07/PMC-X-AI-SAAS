@@ -586,6 +586,10 @@ export async function checkPhase11Intelligence(
     "Installed 5–8 kg",
     "Installed 8 m³/h",
     "no concrete placed; planned 14.5 m3 tomorrow",
+    "Between 5 and 8 m3",
+    "Will install 8 m3",
+    "Need 8 m3",
+    "Placed 14.5 m3 tomorrow",
     "Subtotal 6.5 m3",
   ]) {
     const res = await call(`${base}/intelligence/voice-draft`, engineer.token, {
@@ -597,6 +601,18 @@ export async function checkPhase11Intelligence(
     assert.equal(res.abstained, true, `Expected abstention for: ${transcript}`);
     assert.equal(res.draft.suggestedQuantity, null);
   }
+  const datedMeasurement = await call(
+    `${base}/intelligence/voice-draft`,
+    engineer.token,
+    {
+      operation: randomUUID(),
+      language: "en",
+      taskId: task.id,
+      transcript: "Placed 8 m3 on 2026-12-09",
+    },
+  );
+  assert.equal(datedMeasurement.abstained, false);
+  assert.equal(datedMeasurement.draft.suggestedQuantity, "8");
   const voiceDevanagari = await call(
     `${base}/intelligence/voice-draft`,
     engineer.token,
@@ -779,6 +795,7 @@ export async function checkPhase11Intelligence(
     query: "Which drawing was current when Pour Slab Level 2 was approved?",
   });
   assert.equal(histAnswer.abstained, false);
+  assert.match(histAnswer.answer, /no pinned drawing/i);
   assert.ok(
     histAnswer.citations.some(
       (c: any) => c.entityId === projDoc.id && c.revision === 1,

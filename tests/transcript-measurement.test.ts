@@ -60,3 +60,32 @@ test("transcript quantities require a single explicit measurement", () => {
     );
   }
 });
+
+test("field drafts distinguish measured work from bounds, dates and intended work", () => {
+  for (const [text, reason] of [
+    ["Between 5 and 8 kg", "range"],
+    ["Up to 8 kg", "range"],
+    ["Installed at most 14,5 metros cúbicos", "range"],
+    ["Will install 8 kg", "negated_or_future"],
+    ["Need 8 kg", "negated_or_future"],
+    ["Placed 14.5 m3 tomorrow", "negated_or_future"],
+    ["Colocar 14,5 metros cúbicos mañana", "negated_or_future"],
+    ["Placed 8 kg?", "missing_or_invalid"],
+  ]) {
+    assert.deepEqual(
+      parseTranscriptMeasurement(text),
+      { measurement: null, reason },
+      text,
+    );
+  }
+  for (const text of [
+    "Placed 8 kg on 2026-12-09",
+    "On floors 1-3, placed 8 kg",
+    "Placed 8 kg. Need 12 kg tomorrow.",
+  ])
+    assert.deepEqual(
+      transcriptMeasurement(text),
+      { quantity: "8", unit: "kg" },
+      text,
+    );
+});

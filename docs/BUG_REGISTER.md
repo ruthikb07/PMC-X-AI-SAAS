@@ -149,3 +149,9 @@ An external contractor previously required project membership to receive an auth
 ### December 10 | P17 observed in the office UI
 
 The assistant displayed S-402 parapet detail R1 when a manager asked which drawing was current when the Foundation slab task was approved. Removing “task” returned the correct historical S-101 R1. With both tasks present and the task name omitted, the assistant also selected S-402 and displayed “Abstained: No”. Reproduce with `node tests/historical-drawing-browser.mjs`. [Browser evidence](TEST_EVIDENCE.md)
+
+### December 10 | Release repair follow-up
+
+- The P17 wrong-task and missing-clarification regressions passed on the repair tree. Five Edge cases passed. Broader source visibility and language coverage still require independent recheck.
+- The P18 range, decimal/time qualifier and date parsing regressions passed at parser/API level. The completed/date, range, future and decimal/time-conflict cases also passed in the typed Edge draft form. Physical voice input remains open.
+- **Unresolved browser failure.** The full Edge suite stopped at Project Time Machine while opening the approved report's evidence and decision times. Reproduce in a fresh synthetic project and trace the selected tab, report ID, history response and rendered controls. Cause and affected user scope remain unknown. [Evidence](TEST_EVIDENCE.md)
