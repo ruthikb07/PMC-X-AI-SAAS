@@ -349,3 +349,7 @@ Concurrent identical control-tower reads now coalesce within their active repeat
 ### Source-view performance audit
 
 Control-tower source views were profiled without changing data. The remaining latency work requires production-shaped multi-project volume before indexing or SQL rewrites can be accepted.
+
+### Control-tower concurrency result
+
+The nine-project local control-tower benchmark now meets the proposed 300 ms p95 target after authorization and overview coalescing. Portfolio p95 remains 629.36 ms. Hosted infrastructure, larger data volume and release gates remain open.

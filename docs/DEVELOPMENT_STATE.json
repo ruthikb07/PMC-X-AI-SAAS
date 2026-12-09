@@ -1,8 +1,8 @@
 {
   "currentPhase": "Cross-phase repair and independent release verification",
-  "currentTask": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available.",
+  "currentTask": "Validate the control-tower identity and overview coalescing under hosted-like concurrency and multi-project data, then run release regressions. Exercise the signed-in S25 workflow when the device is available.",
   "lastSuccessfulBuild": "Migration 095 Next.js production and Firebase builds passed. Android WorkManager development APK compiled for x86_64 (installed and exercised) and ARM64 (built and inspected).",
-  "lastSuccessfulTestExecution": "110/110 integrated checks with zero skips in 200.71s, 2/2 local Firebase checks, and disposable 50-request benchmarks with one-project and nine-project authorized workloads. The nine-project run returned zero errors and control-tower p95 430.42 ms.",
+  "lastSuccessfulTestExecution": "110/110 integrated checks with zero skips in 199.95s. The nine-project 50-request benchmark returned zero errors and control-tower p95 268.84 ms after identity and overview coalescing.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -420,7 +420,7 @@
     {
       "id": "release-gap-repair",
       "status": "actionable",
-      "action": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available."
+      "action": "Validate the control-tower identity and overview coalescing under hosted-like concurrency and multi-project data, then run release regressions. Exercise the signed-in S25 workflow when the device is available."
     },
     {
       "id": "galaxy-s25-ultra-install",
@@ -1233,7 +1233,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "341a92e9bf2f818b296897d33fae5d4b05ca7c97"
+    "parentAtRender": "e7b46bbc3795d4a6b2af6fb48fd6ea872be8d0fe"
   },
-  "nextExecutableAction": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available."
+  "nextExecutableAction": "Validate the control-tower identity and overview coalescing under hosted-like concurrency and multi-project data, then run release regressions. Exercise the signed-in S25 workflow when the device is available."
 }

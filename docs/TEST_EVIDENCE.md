@@ -1091,3 +1091,7 @@ Local EXPLAIN ANALYZE checks on the control-tower source views measured current_
 ### Multi-project control-tower benchmark
 
 The disposable benchmark now accepts BENCH_PROJECTS to add authorized company projects without synthetic financial records. With nine authorized projects and 50 concurrent reads, all portfolio and control-tower requests returned HTTP 200 with zero errors. Portfolio p95 was 665.90 ms and control-tower p95 was 430.42 ms. The one-project control-tower p95 was 417.19 ms. This confirms the in-flight coalescing behavior remains stable across project aggregation. The fixture is still smaller than production scale.
+
+### December 9 - Identity and overview coalescing
+
+The control-tower route now coalesces both session identity validation and the authorized repeatable-read overview. Identity entries are keyed by a SHA-256 hash of the presented authorization or cookie headers and are removed after the promise settles. The nine-project disposable benchmark passed 50 portfolio and 50 control-tower reads with zero errors. Control-tower p95 was 268.84 ms, below the proposed 300 ms target, and portfolio p95 was 629.36 ms. The full PostgreSQL/API suite passed 110/110 in 199.95 seconds with zero skips. This is a local result and requires hosted-scale confirmation.

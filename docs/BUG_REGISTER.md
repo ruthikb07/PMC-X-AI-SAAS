@@ -113,3 +113,7 @@ The local Firebase emulator did not provide a client IP through the Next proxy, 
 ### Repeated control-tower read contention
 
 Identical concurrent overview requests each opened a repeatable-read transaction and repeated five read queries. At 50 concurrent reads this caused queueing and control-tower p95 near 866 ms. The overview route now coalesces identical in-flight requests by user, project and filter set. It shares only the active transaction result and removes the entry when the request settles, so it introduces no stale cache. A 50-request run reduced p95 to 417.19 ms with 50 successful responses. Hosted performance remains open.
+
+### Repeated control-tower identity validation
+
+Concurrent overview requests still performed the same Better Auth session and MFA checks before reaching the overview coalescer. A credential-hash keyed in-flight identity layer now shares only concurrent validation for the same presented authorization headers and removes the entry after settlement. It does not cache completed identities. The nine-project benchmark reduced control-tower p95 to 268.84 ms at 50 requests with zero errors.

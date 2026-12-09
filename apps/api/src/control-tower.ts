@@ -833,6 +833,26 @@ async function computeControlTower(
 }
 
 const controlTowerOverviewInFlight = new Map<string, Promise<unknown>>();
+const controlTowerIdentityInFlight = new Map<
+  string,
+  ReturnType<typeof identity>
+>();
+
+async function controlTowerIdentity(req: IncomingMessage) {
+  const presented =
+    req.headers.authorization ?? req.headers.cookie ?? "anonymous";
+  const key = createHash("sha256").update(presented).digest("hex");
+  const existing = controlTowerIdentityInFlight.get(key);
+  if (existing) return existing;
+  const pending = identity(req);
+  controlTowerIdentityInFlight.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    if (controlTowerIdentityInFlight.get(key) === pending)
+      controlTowerIdentityInFlight.delete(key);
+  }
+}
 
 @Controller("v1/projects/:p/control-tower")
 export class ControlTowerController {
@@ -843,7 +863,7 @@ export class ControlTowerController {
     @Param("p") p: string,
     @Query() query: unknown,
   ) {
-    const user = await identity(req);
+    const user = await controlTowerIdentity(req);
     const key = JSON.stringify({ p, userId: user.id, query });
     const existing = controlTowerOverviewInFlight.get(key);
     if (existing) return existing;

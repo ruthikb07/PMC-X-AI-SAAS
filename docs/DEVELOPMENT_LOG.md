@@ -462,3 +462,7 @@ Read-only EXPLAIN ANALYZE checks identified the profitability, contractor metric
 ### December 9 - Multi-project performance fixture
 
 Extended the disposable benchmark with bounded authorized project seeding. The nine-project workload completed without response or persistence errors. Control-tower p95 changed from 417.19 ms to 430.42 ms, so no speculative index migration was introduced.
+
+### December 9 - Control-tower identity contention repair
+
+Added ephemeral identity single-flight validation for concurrent identical credentials. Combined with overview coalescing, the nine-project control-tower benchmark reached 268.84 ms p95 at 50 requests with zero errors. Full regressions passed. Hosted-scale validation remains open.
