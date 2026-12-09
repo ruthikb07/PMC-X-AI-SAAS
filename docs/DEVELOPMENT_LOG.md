@@ -458,3 +458,7 @@ Added authorization-scoped in-flight coalescing for identical control-tower over
 ### December 9 - Control-tower source plan audit
 
 Read-only EXPLAIN ANALYZE checks identified the profitability, contractor metrics and delivery performance views as the largest single-project source paths. Existing primary and composite keys cover the activity revision lookup. Deferred index changes until a production-shaped multi-project fixture produces a measured missing access path.
+
+### December 9 - Multi-project performance fixture
+
+Extended the disposable benchmark with bounded authorized project seeding. The nine-project workload completed without response or persistence errors. Control-tower p95 changed from 417.19 ms to 430.42 ms, so no speculative index migration was introduced.

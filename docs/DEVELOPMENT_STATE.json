@@ -2,7 +2,7 @@
   "currentPhase": "Cross-phase repair and independent release verification",
   "currentTask": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available.",
   "lastSuccessfulBuild": "Migration 095 Next.js production and Firebase builds passed. Android WorkManager development APK compiled for x86_64 (installed and exercised) and ARM64 (built and inspected).",
-  "lastSuccessfulTestExecution": "110/110 integrated checks with zero skips in 200.71s, 2/2 local Firebase checks, corrected disposable 50-request benchmark with zero unexpected responses and control-tower p95 reduced to 417.19 ms through in-flight coalescing, and dedicated Edge portfolio isolation.",
+  "lastSuccessfulTestExecution": "110/110 integrated checks with zero skips in 200.71s, 2/2 local Firebase checks, and disposable 50-request benchmarks with one-project and nine-project authorized workloads. The nine-project run returned zero errors and control-tower p95 430.42 ms.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -1233,7 +1233,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "fc909c3362430c747dbfe363c0b1cdc58fefa3d8"
+    "parentAtRender": "341a92e9bf2f818b296897d33fae5d4b05ca7c97"
   },
   "nextExecutableAction": "Profile residual control-tower latency at hosted-like scale, concentrating on project_profitability_by_currency, contractor_currency_metrics and purchase_delivery_performance plans, then add only measured indexes or query changes. Exercise the signed-in S25 workflow when the device is available."
 }

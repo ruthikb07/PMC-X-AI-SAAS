@@ -1087,3 +1087,7 @@ Captured query timings averaged 0.94 ms for visible projects, 28.22 ms for opera
 ### Read-only source-view plan audit
 
 Local EXPLAIN ANALYZE checks on the control-tower source views measured current_activities at 3.47 ms, purchase_delivery_performance at 8.51 ms, contractor_currency_metrics at 13.55 ms and project_profitability_by_currency at 16.68 ms for one project. The existing activity revision primary key already covers project, code and revision. No additive index was introduced without a plan showing a missing access path. The next performance task focuses on production-shaped multi-project data and the remaining view dependencies.
+
+### Multi-project control-tower benchmark
+
+The disposable benchmark now accepts BENCH_PROJECTS to add authorized company projects without synthetic financial records. With nine authorized projects and 50 concurrent reads, all portfolio and control-tower requests returned HTTP 200 with zero errors. Portfolio p95 was 665.90 ms and control-tower p95 was 430.42 ms. The one-project control-tower p95 was 417.19 ms. This confirms the in-flight coalescing behavior remains stable across project aggregation. The fixture is still smaller than production scale.

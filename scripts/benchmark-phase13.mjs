@@ -145,6 +145,19 @@ try {
   const pr = await (
     await req(`/v1/companies/${co.id}/projects`, token, { name: "Bench Site" })
   ).json();
+  const extraProjectCount = Number(process.env.BENCH_PROJECTS ?? 0);
+  if (
+    !Number.isInteger(extraProjectCount) ||
+    extraProjectCount < 0 ||
+    extraProjectCount > 50
+  )
+    throw Error("BENCH_PROJECTS must be an integer from 0 through 50.");
+  for (let i = 0; i < extraProjectCount; i++) {
+    const extra = await req(`/v1/companies/${co.id}/projects`, token, {
+      name: `Bench Site ${String(i + 2).padStart(2, "0")}`,
+    });
+    if (!extra.ok) throw Error(`Extra project setup failed: ${extra.status}`);
+  }
   const base = `/v1/projects/${pr.id}`;
   const inv = await (
     await req(`${base}/invitations`, token, {
@@ -285,6 +298,7 @@ try {
           totalMemGb: Number((os.totalmem() / 1024 ** 3).toFixed(2)),
         },
         volume: {
+          projects: extraProjectCount + 1,
           seeded,
           afterBurst: persisted,
         },
