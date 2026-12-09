@@ -626,3 +626,7 @@ The company portfolio now preserves typed schedule links and lags. Edge verified
 ### December 9 � Dashboard authorization and financial reporting
 
 The control tower rechecks session, MFA and live project grants on every request in its own transaction. PostgreSQL may reuse statement plans independently of user data. An unapproved budget, or incomplete budget coverage in a currency, now gives unavailable budget comparisons across the API, web, Excel and PDF. The database schema stays at 095. Local web and Android remain the priority. See [test results](docs/TEST_EVIDENCE.md) and the [next action](docs/NEXT_ACTION.md).
+
+### December 9 · Controlled drawing recall
+
+Migration 096 prevents a field report from using an addressed construction or work-instruction copy after all such copies of that revision have been withdrawn. A fresh issue permits new work and an exact replay of an already accepted report retains its ID. Web and Android now verify downloaded bytes before submitting the receipt digest. Edge and Android API 36 exercised recall through their normal clients. L11 remains in progress for contractor-only external access. [Evidence](docs/TEST_EVIDENCE.md) · [Next action](docs/NEXT_ACTION.md)

@@ -474,3 +474,7 @@ Ran the coalesced control-tower benchmark across 25 authorized projects. All rea
 ### December 9 · Repair dashboard authorization and incomplete financial comparisons
 
 Removed cross-request sharing of identity and result snapshots. Named SQL statements reuse parsing and planning work without sharing request results. Added a two-account, fixed-rate benchmark with posted transactions and per-response checks. The fixture exposed zero-filled unapproved budgets. Preserved missing values through project and currency aggregation, web, XLSX and PDF. A restarted local Functions worker served the corrected build and the regression passed in Edge. See [evidence](TEST_EVIDENCE.md).
+
+### December 9 Â· Active controlled copies
+
+Added authorized original and PDF page delivery for an active controlled copy, SHA-256 verification in both clients, current copy status on Android reconnect, and persisted enforcement against withdrawn work instructions. Verified named project members on the web and Android API 36. The next slice is an independently authorized contractor recipient. [Evidence](TEST_EVIDENCE.md)

@@ -188,7 +188,7 @@ export class DocumentsController {
                   cd.recipient_count,cd.acknowledged_count,cd.superseded,
                   cd.withdrawn_at,cd.withdrawal_reason,cd.issued_at,issuer.name AS issuer_name,
                   wb.name AS withdrawn_by_name,
-                  cd.document_digest,
+                  cd.document_digest, rev.page_count,
                   EXISTS(
                     SELECT 1 FROM controlled_distribution_recipients r
                     WHERE r.distribution_id=cd.id AND r.member_id=$2
@@ -207,6 +207,7 @@ export class DocumentsController {
                   ) AS can_acknowledge
            FROM controlled_distribution_register cd
            JOIN documents d ON d.id=cd.document_id
+           JOIN document_revisions rev ON rev.document_id=d.id AND rev.revision=cd.document_revision
            LEFT JOIN current_document_filings cf ON cf.document_id=cd.document_id
            JOIN "user" issuer ON issuer.id=cd.actor
            LEFT JOIN "user" wb ON wb.id=cd.withdrawn_by
@@ -427,6 +428,63 @@ export class DocumentsController {
       return row;
     });
   }
+  private async activeCopy(req: IncomingMessage, p: string, dist: string) {
+    const u = await identity(req);
+    id.parse(dist);
+    return transaction(async (db) => {
+      const ac = await projectAccess(db, p, u.id);
+      const row = (
+        await db.query(
+          `SELECT cd.withdrawn_at, cd.superseded, r.media_type, r.object_key, r.page_count
+         FROM controlled_distribution_register cd
+         JOIN documents d ON d.id=cd.document_id AND d.project_id=cd.project_id
+         JOIN document_revisions r ON r.document_id=d.id AND r.revision=cd.document_revision
+         WHERE cd.project_id=$1 AND cd.id=$2 AND ($3 OR (
+           ${fieldReadableDocument} AND EXISTS (
+             SELECT 1 FROM controlled_distribution_recipients recipient
+             WHERE recipient.distribution_id=cd.id AND recipient.member_id=$4)))`,
+          [p, dist, ac.role === "manager", u.id],
+        )
+      ).rows[0];
+      if (!row) throw new NotFoundException();
+      if (row.withdrawn_at || row.superseded)
+        throw new ConflictException(
+          "This controlled copy is no longer active.",
+        );
+      return row;
+    });
+  }
+  @Get("controlled-distributions/:dist/file/pages/:page")
+  @Header("Cache-Control", "private, no-store")
+  async controlledPage(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("dist") dist: string,
+    @Param("page") raw: string,
+  ) {
+    const file = await this.activeCopy(req, p, dist);
+    const page = revisionNumber.parse(raw);
+    if (file.media_type !== "application/pdf" || page > file.page_count)
+      throw new NotFoundException("Page unavailable.");
+    return new StreamableFile(
+      await pdfWorker(await readPhoto(file.object_key), page),
+      { type: "image/png" },
+    );
+  }
+  @Get("controlled-distributions/:dist/file")
+  @Header("Cache-Control", "private, no-store")
+  @Header("X-Content-Type-Options", "nosniff")
+  async controlledFile(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("dist") dist: string,
+  ) {
+    const file = await this.activeCopy(req, p, dist);
+    return new StreamableFile(await readPhoto(file.object_key), {
+      type: file.media_type,
+      disposition: "attachment",
+    });
+  }
   @Post("controlled-distributions/:dist/acknowledge")
   async acknowledgeControlled(
     @Req() req: IncomingMessage,
@@ -531,6 +589,7 @@ export class DocumentsController {
       const row = (
         await db.query(
           `SELECT d.id,d.name,d.audience,r.revision,r.digest,
+                  field_instruction_copy_available(d.project_id,d.id,r.revision,$4) AS copy_available,
                   (SELECT max(r2.revision) FROM document_revisions r2 WHERE r2.document_id=d.id) AS current_revision,
                   COALESCE(cf.classification,'general') AS classification,
                   COALESCE(cf.managers_only,false) AS managers_only
@@ -538,7 +597,7 @@ export class DocumentsController {
            JOIN document_revisions r ON r.document_id=d.id AND r.revision=$3
            LEFT JOIN current_document_filings cf ON cf.document_id=d.id
            WHERE d.project_id=$1 AND d.id=$2`,
-          [p, d, revision],
+          [p, d, revision, u.id],
         )
       ).rows[0];
       if (
@@ -554,10 +613,12 @@ export class DocumentsController {
         revision: row.revision,
         currentRevision: row.current_revision,
         superseded,
-        usableAsWorkInstruction: !superseded,
+        usableAsWorkInstruction: !superseded && row.copy_available,
         message: superseded
           ? `Revision ${row.revision} is superseded by Revision ${row.current_revision}. Do not use for active site execution.`
-          : `Revision ${row.revision} is current and cleared for authorized execution.`,
+          : !row.copy_available
+            ? "Your controlled work copy has been withdrawn. Request a new issue."
+            : `Revision ${row.revision} is current.`,
       };
     });
   }

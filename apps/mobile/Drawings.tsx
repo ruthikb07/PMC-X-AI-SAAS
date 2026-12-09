@@ -1,7 +1,16 @@
 import DocumentPreview from "./DocumentPreview";
-import React, { useCallback, useEffect, useState } from "react";
-import { Text, View, Pressable, TextInput, StyleSheet } from "react-native";
-import { randomUUID } from "expo-crypto";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AppState,
+  Text,
+  View,
+  Pressable,
+  TextInput,
+  StyleSheet,
+} from "react-native";
+import NetInfo from "@react-native-community/netinfo";
+import { CryptoDigestAlgorithm, digest, randomUUID } from "expo-crypto";
+import { verifiedCopyDigest } from "../../packages/sync/controlled-copy";
 import {
   useDocumentSearch,
   initialDocumentFilters,
@@ -19,6 +28,7 @@ type MobileControlledDist = {
   withdrawn_at: string | null;
   can_acknowledge: boolean;
   document_digest: string;
+  page_count: number | null;
 };
 export default function Drawings({
   origin,
@@ -39,24 +49,67 @@ export default function Drawings({
     [opened, setOpened] = useState(""),
     [distributions, setDistributions] = useState<MobileControlledDist[]>([]),
     [repoNotice, setRepoNotice] = useState("");
+  const latest = useRef(0);
+  const live = useRef(false);
   const loadRepo = useCallback(async () => {
+    if (!live.current) return;
+    const version = ++latest.current;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(base + "/repository", {
+        signal: controller.signal,
+        cache: "no-store",
         headers: { Authorization: "Bearer " + token },
         credentials: "omit",
       });
-      if (!res.ok) {
-        setDistributions([]);
-        return;
-      }
+      if (!res.ok) throw Error();
       const data = await res.json();
-      setDistributions(data.distributions ?? []);
+      if (version === latest.current) {
+        setDistributions(data.distributions ?? []);
+        setRepoNotice((previous) =>
+          previous === "Live controlled copy status unavailable."
+            ? ""
+            : previous,
+        );
+      }
     } catch {
-      setDistributions([]);
+      if (version === latest.current) {
+        setDistributions([]);
+        setRepoNotice("Live controlled copy status unavailable.");
+      }
+    } finally {
+      clearTimeout(timeout);
     }
   }, [base, token]);
   useEffect(() => {
-    void loadRepo();
+    let connected = false;
+    let active = AppState.currentState === "active";
+    function update() {
+      live.current = active && connected;
+      latest.current++;
+      setDistributions([]);
+      setRepoNotice(
+        live.current ? "" : "Reconnect to verify controlled copies.",
+      );
+      if (live.current) void loadRepo();
+    }
+    const disconnect = NetInfo.addEventListener((state) => {
+      connected = state.isConnected === true;
+      update();
+    });
+    const subscription = AppState.addEventListener("change", (state) => {
+      active = state === "active";
+      update();
+    });
+    const timer = setInterval(() => void loadRepo(), 15000);
+    return () => {
+      latest.current++;
+      live.current = false;
+      clearInterval(timer);
+      disconnect();
+      subscription.remove();
+    };
   }, [loadRepo]);
   function choose(next: DocumentFilters) {
     setOpened("");
@@ -68,6 +121,12 @@ export default function Drawings({
   async function confirmControlled(dist: MobileControlledDist) {
     setRepoNotice("");
     try {
+      const verifiedDigest = await verifiedCopyDigest(
+        base + "/controlled-distributions/" + dist.id + "/file",
+        dist.document_digest,
+        (bytes) => digest(CryptoDigestAlgorithm.SHA256, bytes),
+        token,
+      );
       const res = await fetch(
         base + "/controlled-distributions/" + dist.id + "/acknowledge",
         {
@@ -79,7 +138,7 @@ export default function Drawings({
           body: JSON.stringify({
             operation: randomUUID(),
             note: "Confirmed active controlled revision on mobile",
-            verifiedDigest: dist.document_digest,
+            verifiedDigest,
           }),
         },
       );
@@ -91,6 +150,7 @@ export default function Drawings({
       await loadRepo();
     } catch (e) {
       setRepoNotice((e as Error).message);
+      await loadRepo();
     }
   }
   const button = (name: string, press: () => void, selected?: boolean) => (
@@ -200,10 +260,14 @@ export default function Drawings({
       {search.page?.next &&
         !search.loading &&
         button("Load more documents", () => void search.more())}
+      {!!repoNotice && (
+        <Text accessibilityRole="alert" style={s.label}>
+          {repoNotice}
+        </Text>
+      )}
       {distributions.length > 0 && (
         <View style={{ gap: 8 }}>
           <Text style={s.title}>Controlled copies</Text>
-          {!!repoNotice && <Text style={s.error}>{repoNotice}</Text>}
           {distributions.map((dist) => (
             <View key={dist.id} style={s.button}>
               <Text style={s.action}>
@@ -217,6 +281,21 @@ export default function Drawings({
                     ? `Superseded (R${dist.document_revision} < R${dist.current_revision}) · blocked for active work`
                     : dist.instruction}
               </Text>
+              {!dist.withdrawn_at &&
+                !dist.superseded &&
+                button("Open controlled copy · " + dist.copy_series, () =>
+                  setOpened(opened === dist.id ? "" : dist.id),
+                )}
+              {!dist.withdrawn_at && !dist.superseded && opened === dist.id && (
+                <DocumentPreview
+                  key={dist.id}
+                  path={base + "/controlled-distributions/" + dist.id + "/file"}
+                  token={token}
+                  name={dist.document_name}
+                  revision={dist.document_revision}
+                  pages={dist.page_count}
+                />
+              )}
               {dist.can_acknowledge &&
                 button(
                   "Confirm controlled receipt · " + dist.copy_series,

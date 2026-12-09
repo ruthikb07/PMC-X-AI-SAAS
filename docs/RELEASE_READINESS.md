@@ -359,3 +359,7 @@ The nine-project local control-tower benchmark now meets the proposed 300 ms p95
 ### Multi-project performance boundary
 
 Nine authorized projects met the proposed control-tower p95 target locally. Twenty-five projects measured 326.45 ms p95 with zero errors. Hosted infrastructure and production-shaped data remain required for an SLO decision.
+
+### Controlled distribution checkpoint
+
+Named project members passed controlled copy delivery and recall on web and Android API 36. External contractor-only distribution remains open under L11. The checked-in release scope remains 182 locally verified requirements, 21 in progress and one deferred. Migration 096 has local application and integration evidence. Cold recovery evidence currently extends through 095.

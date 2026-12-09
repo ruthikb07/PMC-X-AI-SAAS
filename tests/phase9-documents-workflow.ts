@@ -230,6 +230,12 @@ export async function checkPhase9DocumentsWorkflowLifecycle(
     eng.token,
   );
   assert.equal(wiCheckR1.superseded, true);
+  await call(
+    base + "/documents/controlled-distributions/" + dist1.id + "/file",
+    eng.token,
+    undefined,
+    409,
+  );
   assert.equal(wiCheckR1.usableAsWorkInstruction, false);
   assert.equal(wiCheckR1.currentRevision, 2);
 
@@ -308,6 +314,68 @@ export async function checkPhase9DocumentsWorkflowLifecycle(
   );
 
   // Historical R1 bytes remain accessible to authorized members with exact SHA-256
+  const fieldCheck =
+    base + "/documents/" + wiDoc.id + "/2/work-instruction-check";
+  const recalled = await call(fieldCheck, eng.token);
+  assert.equal(recalled.superseded, false);
+  assert.equal(recalled.usableAsWorkInstruction, false);
+  const fieldReport = {
+    operation: randomUUID(),
+    task_id: task.id,
+    work_date: "2026-12-08",
+    quantity: "1",
+    notes: "Checked R2 work copy",
+    photo: imgR2,
+    workInstructionId: wiDoc.id,
+    workInstructionRevision: 2,
+  };
+  await call(base + "/reports", eng.token, fieldReport, 409);
+  const replacement = await call(
+    base + "/documents/controlled-distributions",
+    owner.token,
+    {
+      operation: randomUUID(),
+      documentId: wiDoc.id,
+      documentRevision: 2,
+      copySeries: "CC-SLAB-REISSUE",
+      purpose: "work_instruction",
+      instruction: "Resume work with the reviewed opening",
+      acknowledgeBy: "2027-06-21",
+      recipients: [eng.id],
+    },
+  );
+  assert.equal(
+    (await call(fieldCheck, eng.token)).usableAsWorkInstruction,
+    true,
+  );
+  const submitted = await call(base + "/reports", eng.token, fieldReport);
+  await call(
+    base +
+      "/documents/controlled-distributions/" +
+      replacement.id +
+      "/withdraw",
+    owner.token,
+    {
+      operation: randomUUID(),
+      reason: "Field work complete",
+    },
+  );
+  assert.equal(
+    (await call(base + "/reports", eng.token, fieldReport)).id,
+    submitted.id,
+  );
+  await call(
+    base + "/documents/controlled-distributions/" + dist2.id + "/file",
+    eng.token,
+    undefined,
+    409,
+  );
+  await call(
+    base + "/documents/controlled-distributions/" + dist2.id + "/file",
+    outsider.token,
+    undefined,
+    404,
+  );
   const repoCheck = await call(base + "/documents/repository", eng.token);
   assert.ok(
     repoCheck.documents.some(

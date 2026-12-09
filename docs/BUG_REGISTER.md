@@ -123,3 +123,7 @@ Concurrent overview requests still performed the same Better Auth session and MF
 The two in-flight sharing changes described above are superseded. Overlapping requests could consume an earlier authorization decision and project snapshot. Removed shared identity and overview promises and checked concurrent owner, manager, engineer and outsider reads after a grant change. Reuse is confined to SQL statements on database connections.
 
 A posted expense with no approved budget displayed a numeric zero budget and variance. The disposable API fixture failed with `'0.00' !== null` before the fix. Unapproved or incomplete budgets now produce null budget and variance while preserving actual costs. Edge running the previously loaded local Functions worker reproduced the same zeros. After the local worker reload, Edge, Excel and PDF passed against the corrected backend.
+
+### Withdrawn copies retained active field instructions
+
+The report trigger checked the document revision but omitted the recipient's withdrawal history. Migration 096 applies the same eligibility rule to the status endpoint and persisted reports, with distribution row locks for concurrent withdrawal. Archive access stays governed by the repository. The clients previously echoed the receipt digest from repository metadata. Both now calculate it from the authorized file, clear or refresh live copy status and suppress withdrawn instructions. Edge, PostgreSQL and Android evidence is in [test evidence](TEST_EVIDENCE.md).

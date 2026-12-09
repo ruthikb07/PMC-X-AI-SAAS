@@ -641,3 +641,9 @@ Project engineers can retrieve a package only while every pinned file is visible
 ### Dashboard budget coverage
 
 The control tower returns `null` for `budgetTotal`, `budgetVariance` and `forecastVariance` when the currency lacks an approved budget. Currency-wide budget comparisons require approved budgets for every contributing project in the filtered currency. Approved zero values remain numeric decimal strings. Posted costs and other independently known amounts stay visible.
+
+### Issued controlled drawing copies
+
+Under `/v1/projects/:p/documents/controlled-distributions/:dist`, `GET /file` returns the original issued attachment and `GET /file/pages/:page` returns a rendered PDF page. Both authorize the project and the issue on each request. Project managers can inspect an issue. Other project members need named recipient access and current document visibility. Supersession or withdrawal returns HTTP 409. Historical revision reads continue under repository authorization. A file already saved outside the app remains in the recipient's possession.
+
+Migration 096 checks whether the field actor has a current construction or work-instruction issue for the referenced revision when a previously addressed issue has been withdrawn. Another live issue of that revision to the same person permits its use. Uncontrolled documents continue to follow existing project rules. An accepted report and its idempotent replay preserve their original history.

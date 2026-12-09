@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useDocumentSearch } from "../../../packages/sync/use-document-search";
 import type {
   RevisionScope,
@@ -8,6 +14,7 @@ import type {
 } from "../../../packages/contracts/document-search";
 import PdfPages from "./pdf-pages";
 import { readImage } from "./read-image";
+import { verifiedCopyDigest } from "../../../packages/sync/controlled-copy";
 import type { Drawing } from "../../../packages/contracts/views";
 type RepoFolder = {
   id: string;
@@ -92,21 +99,58 @@ export default function Drawings({
     [issued, setIssued] = useState(""),
     [repoStatus, setRepoStatus] = useState(""),
     [busy, setBusy] = useState(false);
-  async function reload() {
+  const requestNumber = useRef(0);
+  const reload = useCallback(async () => {
+    const version = ++requestNumber.current;
     const [docsRes, repoRes] = await Promise.all([
-      fetch(base + "?includePdf=true", { cache: "no-store" }),
-      fetch(base + "/repository", { cache: "no-store" }),
-    ]);
+      fetch(base + "?includePdf=true", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }),
+      fetch(base + "/repository", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }),
+    ]).catch((error) => {
+      if (version === requestNumber.current) setRepo(null);
+      throw error;
+    });
+    const docs = docsRes.ok ? await docsRes.json() : null;
+    const repository = repoRes.ok ? await repoRes.json() : null;
+    if (version !== requestNumber.current) return;
+    setRepo(repository);
     if (!docsRes.ok && manager) {
       setRows(null);
       throw Error("Cannot load drawing register.");
     }
-    if (docsRes.ok) setRows(await docsRes.json());
-    if (repoRes.ok) setRepo(await repoRes.json());
-  }
-  useEffect(() => {
-    void reload().catch((e) => setError((e as Error).message));
+    if (docsRes.ok) setRows(docs);
+    if (!repoRes.ok) {
+      setRepo(null);
+      throw Error("Document distribution status unavailable.");
+    }
   }, [base, manager]);
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible" && navigator.onLine)
+        void reload().catch((e) => setError((e as Error).message));
+      else {
+        requestNumber.current++;
+        setRepo(null);
+      }
+    };
+    refresh();
+    const interval = setInterval(refresh, 15000);
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      requestNumber.current++;
+      clearInterval(interval);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [reload]);
   async function issue(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!rows || busy) return;
@@ -162,6 +206,32 @@ export default function Drawings({
       await Promise.all([reload(), search.refresh()]);
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function confirmReceipt(dist: ControlledDist) {
+    const path = "/controlled-distributions/" + dist.id;
+    setBusy(true);
+    setError("");
+    try {
+      const verifiedDigest = await verifiedCopyDigest(
+        base + path + "/file",
+        dist.document_digest,
+        (bytes) => crypto.subtle.digest("SHA-256", bytes),
+      );
+      await postRepo(
+        path + "/acknowledge",
+        {
+          operation: crypto.randomUUID(),
+          note: "Confirmed controlled copy read and understood",
+          verifiedDigest,
+        },
+        "Controlled copy read receipt recorded.",
+      );
+    } catch (e) {
+      setError((e as Error).message);
+      await reload().catch(() => setRepo(null));
     } finally {
       setBusy(false);
     }
@@ -653,7 +723,19 @@ export default function Drawings({
                     ? `SUPERSEDED — R${dist.document_revision} replaced by R${dist.current_revision}. Do not use for active site work.`
                     : `Active controlled copy · ${dist.acknowledged_count} of ${dist.recipient_count} read receipts`}
               </p>
-              <p>{dist.instruction}</p>
+              {!dist.withdrawn_at && !dist.superseded && (
+                <>
+                  <p>{dist.instruction}</p>
+                  <a
+                    href={
+                      base + "/controlled-distributions/" + dist.id + "/file"
+                    }
+                    download
+                  >
+                    Download active controlled copy
+                  </a>
+                </>
+              )}
               <ul>
                 {repo.recipients
                   .filter((rc) => rc.distribution_id === dist.id)
@@ -670,17 +752,7 @@ export default function Drawings({
               {dist.can_acknowledge && (
                 <button
                   disabled={busy}
-                  onClick={() =>
-                    void postRepo(
-                      "/controlled-distributions/" + dist.id + "/acknowledge",
-                      {
-                        operation: crypto.randomUUID(),
-                        note: "Confirmed controlled copy read and understood",
-                        verifiedDigest: dist.document_digest,
-                      },
-                      "Controlled copy read receipt recorded.",
-                    )
-                  }
+                  onClick={() => void confirmReceipt(dist)}
                 >
                   Confirm controlled receipt
                 </button>

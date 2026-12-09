@@ -109,7 +109,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "95",
+          "96",
         );
       },
     );
