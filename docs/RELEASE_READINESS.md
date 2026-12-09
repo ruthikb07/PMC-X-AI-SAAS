@@ -341,3 +341,7 @@ The local Windows evidence race is repaired and verified under concurrent upload
 ### Browser rate-limit test repair
 
 Local Edge acceptance now uses isolated test identities and passed after the prior shared-bucket timeout. Hosted proxy configuration still requires verification before production rate-limit behavior can be accepted.
+
+### Control-tower contention repair
+
+Concurrent identical control-tower reads now coalesce within their active repeatable-read transaction. Local p95 improved to 417.19 ms at 50 concurrent reads with zero errors. Hosted scaling and the proposed 300 ms read target remain open.

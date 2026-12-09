@@ -1079,3 +1079,7 @@ A profiling-enabled disposable benchmark reproduced an intermittent HTTP 500 dur
 ### Browser authentication isolation
 
 The portfolio Edge regression previously timed out after the local sign-up bucket was exhausted. Each browser context now has a distinct reserved test identity through x-forwarded-for. The rerun passed portfolio isolation, schedule baseline parity, earlier and later finish forecasts, missing evidence and access revocation. The test-only header is confined to tests and does not alter production authentication configuration.
+
+### December 9 - Control-tower in-flight coalescing
+
+Captured query timings averaged 0.94 ms for visible projects, 28.22 ms for operations, 73.55 ms for finance, 45.04 ms for procurement and 22.34 ms for contractors. The dominant aggregate cost came from repeating the same five-query snapshot across concurrent requests. The overview route now shares an in-flight repeatable-read result only for the same authorized user, project and filters. The disposable 50-request benchmark passed with 50 HTTP 200 responses, zero errors, portfolio p95 618.07 ms and control-tower p95 417.19 ms. The full PostgreSQL/API regression passed 110/110 in 200.71 seconds with zero skips. Local Firebase Functions and Storage passed 2/2.

@@ -832,6 +832,8 @@ async function computeControlTower(
   };
 }
 
+const controlTowerOverviewInFlight = new Map<string, Promise<unknown>>();
+
 @Controller("v1/projects/:p/control-tower")
 export class ControlTowerController {
   @Get()
@@ -842,10 +844,20 @@ export class ControlTowerController {
     @Query() query: unknown,
   ) {
     const user = await identity(req);
-    return transaction(async (db) => {
+    const key = JSON.stringify({ p, userId: user.id, query });
+    const existing = controlTowerOverviewInFlight.get(key);
+    if (existing) return existing;
+    const pending = transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       return computeControlTower(db, p, user.id, query);
     });
+    controlTowerOverviewInFlight.set(key, pending);
+    try {
+      return await pending;
+    } finally {
+      if (controlTowerOverviewInFlight.get(key) === pending)
+        controlTowerOverviewInFlight.delete(key);
+    }
   }
 
   @Get("export.xlsx")

@@ -109,3 +109,7 @@ Concurrent local evidence writes for identical bytes could both reach rename. Wi
 ### Local browser authentication rate-limit flake
 
 The local Firebase emulator did not provide a client IP through the Next proxy, so Better Auth grouped multiple browser accounts into one rate-limit bucket. The shared Edge test helper now assigns each test browser context a reserved documentation IP through the test-only forwarded header. The dedicated portfolio workflow passed after this change. Production proxy configuration remains an environment gate and the application does not trust arbitrary client IPs in its server configuration.
+
+### Repeated control-tower read contention
+
+Identical concurrent overview requests each opened a repeatable-read transaction and repeated five read queries. At 50 concurrent reads this caused queueing and control-tower p95 near 866 ms. The overview route now coalesces identical in-flight requests by user, project and filter set. It shares only the active transaction result and removes the entry when the request settles, so it introduces no stale cache. A 50-request run reduced p95 to 417.19 ms with 50 successful responses. Hosted performance remains open.
