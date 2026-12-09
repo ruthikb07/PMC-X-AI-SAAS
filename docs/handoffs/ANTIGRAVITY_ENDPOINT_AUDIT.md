@@ -37,6 +37,8 @@ Use the existing test framework where it can carry this evidence. A table-driven
 
 ### A. Historical drawing selection — P17
 
+Run the independent regression first with `node tests/historical-drawing-browser.mjs` against the local web application. On the reviewed build, two of four questions failed. Preserve the unnamed-task clarification case and the older-task R1 citation check after S-101 advances to R2. Run the same test against the repaired candidate.
+
 Start at `apps/api/src/project-intelligence.ts` in the historical approval query. Seed one project with two tasks: **Foundation slab** approved first, **Roof parapet** approved later. Link different issued drawings and revisions to their respective reports. Ask through the normal web assistant, “Which drawing was current when the Foundation slab task was approved?” The earlier audit ran the source SQL over this fixture and it selected Roof parapet when the word “task” was present. Preserve the failing web/API result and the actual source IDs.
 
 Resolve the named task before choosing its relevant approval. Define meaningful behavior if a task has multiple approved reports, an amendment, no pinned instruction, an ambiguous name, or no accessible revision. A manager and assigned engineer must each see a result consistent with their current grants. A withdrawn active copy may have different historical access rights; exercise both paths. If the data proves only that a drawing existed at the time, say exactly that. Never label an unrelated contemporary drawing as the task's approved instruction. Add cases with reversed approval order, shared task-name words and a follow-up after a role change. Verify the displayed citation opens the correct revision and the answer remains correct after reload.

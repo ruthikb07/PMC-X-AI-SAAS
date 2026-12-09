@@ -486,3 +486,7 @@ Added limited external drawing claims, receipt history, policy checks and web/An
 ### December 9 | Independent release gap handoff
 
 Repeated 110 integrated and two Firebase checks on application commit 6df17de. Additional probes found failures outside those tests. The [report](handoffs/LAUNCH_GAP_REPORT.md) and [master repair prompt](handoffs/ANTIGRAVITY_RELEASE_REPAIR.md) cover the 21 open requirements and the evidence for independent review. First repair the reproduced retention replay discrepancy. Product requirement counts and release decision remain unchanged.
+
+### December 10 | Two-task historical drawing regression
+
+Added a standalone Edge acceptance test with separately approved field records, distinct instructions and a later drawing revision. Two controls passed; two questions exposed the open task-selection and ambiguity defects. Application source unchanged. [Test evidence](TEST_EVIDENCE.md)

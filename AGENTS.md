@@ -648,3 +648,7 @@ Executed Passes 1–8 against `f5e9916` (reviewed `6df17de`) while preserving al
 ### December 9 | Independent candidate recheck at 7c03de5
 
 Historical drawing selection returned a different task in a two-task SQL fixture, reopening P17. Additional transcript probes still confuse planned, ranged and dated measurements. See [the defect register](docs/BUG_REGISTER.md) and [next action](docs/NEXT_ACTION.md). Native acceptance on the S25, authorized target operations, sign-off and deferred iOS remain open.
+
+### December 10 | Historical drawing recheck fixture
+
+The office assistant reproduced P17 through a real two-task approval workflow. Use `node tests/historical-drawing-browser.mjs` for independent before/after verification. Two of four question cases failed on application 7c03de5. P17 stays in progress. [Evidence](docs/TEST_EVIDENCE.md)

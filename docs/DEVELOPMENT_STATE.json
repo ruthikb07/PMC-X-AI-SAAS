@@ -1,6 +1,6 @@
 {
   "currentPhase": "Release repair complete; awaiting independent Codex verification and external hardware/ops/domain gates",
-  "currentTask": "Fix P17 historical drawing lookup for projects with several approved tasks and P18 field transcript abstention. Verify both through user entry points. Recheck recovery outage privacy, then run physical Galaxy acceptance when available.",
+  "currentTask": "Use node tests/historical-drawing-browser.mjs to verify the P17 repair. It currently reproduces wrong-task selection and missing clarification. Continue P18 transcript abstention and recovery outage privacy, then physical Galaxy acceptance when available.",
   "lastSuccessfulBuild": "Migration 097 deployed locally. Root, mobile and web type checks, Firebase Functions build, optimized Next.js build, unsigned release AAB (54.81 MB, SHA-256 94C782F52059D20E4754F7F77016AA580A83CF310A77AC64ED899542F12A7BCA), x86_64 debug APK (SHA-256 39BDCEFE7EDAFFB5D4C9198F73CB0067260D8CAD3C319FC12FD483B2F89DC294), SBOM (1191 components) and zero-vulnerability production audit passed.",
   "lastSuccessfulTestExecution": "Release-repair candidate verified: 112/112 PostgreSQL/API tests + recovery-adapter tests, 2/2 Firebase Functions/Storage tests, web 72-tab suite + Edge MFA/recovery + contractor-copy + control-tower budget/XLSX/PDF checks, 7 Android API 36 emulator suites (incl. android_recovery.py & background WorkManager), Pass 7 load benchmark (250 paced 50/s reads p95 79.31 ms, 0 errors), and 097 cold recovery drill. See docs/TEST_EVIDENCE.md and docs/RELEASE_REPAIR_REPORT.md.",
   "knownBugs": [
@@ -420,7 +420,7 @@
     {
       "id": "independent-codex-recheck",
       "status": "actionable",
-      "action": "Fix P17 historical drawing lookup for projects with several approved tasks and P18 field transcript abstention. Verify both through user entry points. Recheck recovery outage privacy, then run physical Galaxy acceptance when available."
+      "action": "Use node tests/historical-drawing-browser.mjs to verify the P17 repair. It currently reproduces wrong-task selection and missing clarification. Continue P18 transcript abstention and recovery outage privacy, then physical Galaxy acceptance when available."
     },
     {
       "id": "release-gap-repair",
@@ -1239,7 +1239,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "7c03de551cbc074007ef361861589ad1e7afc130"
+    "parentAtRender": "88c7726f5c2a9984675ebb2caaed6cfc1c419ed7"
   },
-  "nextExecutableAction": "Fix P17 historical drawing lookup for projects with several approved tasks and P18 field transcript abstention. Verify both through user entry points. Recheck recovery outage privacy, then run physical Galaxy acceptance when available."
+  "nextExecutableAction": "Use node tests/historical-drawing-browser.mjs to verify the P17 repair. It currently reproduces wrong-task selection and missing clarification. Continue P18 transcript abstention and recovery outage privacy, then physical Galaxy acceptance when available."
 }
