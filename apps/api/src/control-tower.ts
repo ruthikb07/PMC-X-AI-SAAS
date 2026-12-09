@@ -68,7 +68,7 @@ export const CONTROL_TOWER_KPI_DICTIONARY: ControlTowerKpiMeta[] = [
     correctionRule:
       "Latest approved budget revision; reversed expenditures are excluded from actual cost.",
     missingDataRule:
-      "0.00 when no expenditure exists; null/0.00 budget when no approved budget is published in that currency.",
+      "Actual cost is zero when no expenditure exists. Budget and budget variance are unavailable until each contributing project has an approved budget in that currency.",
   },
   {
     key: "forecastEac",
@@ -219,8 +219,9 @@ async function computeControlTower(
 
   // Schedule, Operational & Health Signals per authorized project
   const opsRows = (
-    await db.query(
-      `WITH scope AS (
+    await db.query({
+      name: "tower-operations-v1",
+      text: `WITH scope AS (
         SELECT id, name FROM projects WHERE id = ANY($1::uuid[])
       ), approved_reports AS (
         SELECT r.project_id, r.task_id, sum(r.quantity) AS quantity
@@ -331,14 +332,15 @@ async function computeControlTower(
       LEFT JOIN cal_agg ca ON ca.project_id = s.id
       LEFT JOIN base b ON b.project_id = s.id
       ORDER BY lower(s.name), s.id`,
-      [projectIds],
-    )
+      values: [projectIds],
+    })
   ).rows;
 
   // Financial & Forecast Rows (Phase 4 exact definitions + optional [from, to] transaction window)
   const finRows = (
-    await db.query(
-      `WITH base_prof AS (
+    await db.query({
+      name: "tower-finance-v1",
+      text: `WITH base_prof AS (
         SELECT * FROM project_profitability_by_currency
         WHERE project_id = ANY($1::uuid[])
           AND ($2::text = 'all' OR currency = $2)
@@ -423,14 +425,15 @@ async function computeControlTower(
       LEFT JOIN po_stats ps USING (project_id, currency)
       LEFT JOIN sup_bal sb USING (project_id, currency)
       ORDER BY bp.project_id, bp.currency`,
-      [projectIds, filters.currency, fromDate, toDate],
-    )
+      values: [projectIds, filters.currency, fromDate, toDate],
+    })
   ).rows;
 
   // Procurement Analytics per project/currency
   const procRows = (
-    await db.query(
-      `WITH req_counts AS (
+    await db.query({
+      name: "tower-procurement-v1",
+      text: `WITH req_counts AS (
         SELECT mr.project_id, count(DISTINCT mr.id)::int AS req_count
         FROM material_requisitions mr WHERE mr.project_id = ANY($1::uuid[])
         GROUP BY mr.project_id
@@ -489,14 +492,15 @@ async function computeControlTower(
       LEFT JOIN sup sp ON sp.project_id = k.project_id AND sp.currency = k.currency
       LEFT JOIN reord rd ON rd.project_id = k.project_id
       ORDER BY k.project_id, k.currency`,
-      [projectIds, filters.currency, fromDate, toDate],
-    )
+      values: [projectIds, filters.currency, fromDate, toDate],
+    })
   ).rows;
 
   // Contractor Performance across authorized projects (from contractor_performance_metrics)
   const contRows = (
-    await db.query(
-      `SELECT f.project_id,f.contractor_id,c.code,cr.name,cr.trade,cr.active,f.currency,
+    await db.query({
+      name: "tower-contractors-v1",
+      text: `SELECT f.project_id,f.contractor_id,c.code,cr.name,cr.trade,cr.active,f.currency,
           f.effective_order_value::text,f.approved_variations_count,f.reversed_bills_count,
           f.certified_net_payable::text,f.cleared_paid::text,s.tasks_overdue,s.ncr_open,s.defects_total,
           s.schedule_score::text,s.quality_score::text,s.commercial_score::text,s.composite_score::text
@@ -506,8 +510,8 @@ async function computeControlTower(
         CROSS JOIN LATERAL contractor_period_metrics(f.project_id,f.contractor_id,$3::date,$4::date) s
         WHERE f.project_id=ANY($1::uuid[]) AND ($2::text='all' OR f.currency=$2)
         ORDER BY f.project_id,c.code,f.contractor_id,f.currency`,
-      [projectIds, filters.currency, fromDate, toDate],
-    )
+      values: [projectIds, filters.currency, fromDate, toDate],
+    })
   ).rows;
 
   // Build project cards with schedule variance + health indicators
@@ -588,10 +592,10 @@ async function computeControlTower(
         estimateRevision: f.estimate_revision as number | null,
         estimateTotal: (f.estimate_total as string | null) ?? null,
         budgetRevision: f.budget_revision as number | null,
-        budgetTotal: String(f.budget_total ?? "0.00"),
+        budgetTotal: f.budget_total as string | null,
         committedCost: String(f.committed_cost ?? "0.00"),
         actualCost: String(f.actual_cost ?? "0.00"),
-        budgetVariance: String(f.budget_variance ?? "0.00"),
+        budgetVariance: f.budget_variance as string | null,
         forecastRevision: f.forecast_revision as number | null,
         forecastEac: (f.forecast_eac as string | null) ?? null,
         forecastEtc: (f.forecast_etc as string | null) ?? null,
@@ -650,6 +654,7 @@ async function computeControlTower(
       committed: bigint;
       actual: bigint;
       budgetVar: bigint;
+      allHaveBudget: boolean;
       eacSum: bigint;
       etcSum: bigint;
       forecastVarSum: bigint;
@@ -670,6 +675,7 @@ async function computeControlTower(
         committed: 0n,
         actual: 0n,
         budgetVar: 0n,
+        allHaveBudget: true,
         eacSum: 0n,
         etcSum: 0n,
         forecastVarSum: 0n,
@@ -681,6 +687,7 @@ async function computeControlTower(
         poCommitted: 0n,
         supOutstanding: 0n,
       };
+      if (c.budgetTotal === null) cur.allHaveBudget = false;
       cur.budget += toCents(c.budgetTotal);
       cur.committed += toCents(c.committedCost);
       cur.actual += toCents(c.actualCost);
@@ -708,10 +715,10 @@ async function computeControlTower(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([currency, sum]) => ({
       currency,
-      budgetTotal: fromCents(sum.budget),
+      budgetTotal: sum.allHaveBudget ? fromCents(sum.budget) : null,
       committedCost: fromCents(sum.committed),
       actualCost: fromCents(sum.actual),
-      budgetVariance: fromCents(sum.budgetVar),
+      budgetVariance: sum.allHaveBudget ? fromCents(sum.budgetVar) : null,
       forecastEac:
         sum.allHaveForecast && sum.hasAnyForecast
           ? fromCents(sum.eacSum)
@@ -721,7 +728,7 @@ async function computeControlTower(
           ? fromCents(sum.etcSum)
           : null,
       forecastVariance:
-        sum.allHaveForecast && sum.hasAnyForecast
+        sum.allHaveBudget && sum.allHaveForecast && sum.hasAnyForecast
           ? fromCents(sum.forecastVarSum)
           : null,
       billedRevenueNet: fromCents(sum.billedNet),
@@ -832,28 +839,6 @@ async function computeControlTower(
   };
 }
 
-const controlTowerOverviewInFlight = new Map<string, Promise<unknown>>();
-const controlTowerIdentityInFlight = new Map<
-  string,
-  ReturnType<typeof identity>
->();
-
-async function controlTowerIdentity(req: IncomingMessage) {
-  const presented =
-    req.headers.authorization ?? req.headers.cookie ?? "anonymous";
-  const key = createHash("sha256").update(presented).digest("hex");
-  const existing = controlTowerIdentityInFlight.get(key);
-  if (existing) return existing;
-  const pending = identity(req);
-  controlTowerIdentityInFlight.set(key, pending);
-  try {
-    return await pending;
-  } finally {
-    if (controlTowerIdentityInFlight.get(key) === pending)
-      controlTowerIdentityInFlight.delete(key);
-  }
-}
-
 @Controller("v1/projects/:p/control-tower")
 export class ControlTowerController {
   @Get()
@@ -863,21 +848,11 @@ export class ControlTowerController {
     @Param("p") p: string,
     @Query() query: unknown,
   ) {
-    const user = await controlTowerIdentity(req);
-    const key = JSON.stringify({ p, userId: user.id, query });
-    const existing = controlTowerOverviewInFlight.get(key);
-    if (existing) return existing;
-    const pending = transaction(async (db) => {
+    const user = await identity(req);
+    return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       return computeControlTower(db, p, user.id, query);
     });
-    controlTowerOverviewInFlight.set(key, pending);
-    try {
-      return await pending;
-    } finally {
-      if (controlTowerOverviewInFlight.get(key) === pending)
-        controlTowerOverviewInFlight.delete(key);
-    }
   }
 
   @Get("export.xlsx")

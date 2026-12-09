@@ -637,3 +637,7 @@ Project engineers can retrieve a package only while every pinned file is visible
 - `GET /v1/security/mfa`, `POST /v1/security/mfa/enroll`, `/verify`, `/challenge`, and `/disable` manage AES-256-GCM encrypted TOTP devices and single-use backup codes (`apps/api/src/security-ops.ts`).
 - `POST /v1/security/recovery/request` and `/confirm` issue single-use recovery tokens (delivered via `cos-local-recovery-*.json` in loopback development) and revoke all active sessions on password reset (`minPasswordLength: 12`). `POST /v1/security/account/anonymize` anonymizes mutable user profile rows while preserving immutable audit history.
 - `GET /v1/ops/health`, `GET /v1/ops/companies/:c/metrics`, `POST /v1/ops/projects/:p/legal-hold`, and `POST /v1/ops/companies/:c/retention-run` expose operational health, hold toggles, and safe disposal of expired unredeemed invitations outside held projects.
+
+### Dashboard budget coverage
+
+The control tower returns `null` for `budgetTotal`, `budgetVariance` and `forecastVariance` when the currency lacks an approved budget. Currency-wide budget comparisons require approved budgets for every contributing project in the filtered currency. Approved zero values remain numeric decimal strings. Posted costs and other independently known amounts stay visible.

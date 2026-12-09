@@ -470,3 +470,7 @@ Added ephemeral identity single-flight validation for concurrent identical crede
 ### December 9 - Twenty-five-project boundary
 
 Ran the coalesced control-tower benchmark across 25 authorized projects. All reads succeeded. Control-tower p95 was 326.45 ms, above the proposed 300 ms target and close to the nine-project result of 268.84 ms. Deferred speculative indexes and moved the next action to production-shaped volume and hosted-like validation.
+
+### December 9 · Repair dashboard authorization and incomplete financial comparisons
+
+Removed cross-request sharing of identity and result snapshots. Named SQL statements reuse parsing and planning work without sharing request results. Added a two-account, fixed-rate benchmark with posted transactions and per-response checks. The fixture exposed zero-filled unapproved budgets. Preserved missing values through project and currency aggregation, web, XLSX and PDF. A restarted local Functions worker served the corrected build and the regression passed in Edge. See [evidence](TEST_EVIDENCE.md).

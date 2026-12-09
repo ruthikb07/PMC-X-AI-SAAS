@@ -15,10 +15,10 @@ type KpiMeta = {
 
 type CurrencyRow = {
   currency: string;
-  budgetTotal: string;
+  budgetTotal: string | null;
   committedCost: string;
   actualCost: string;
-  budgetVariance: string;
+  budgetVariance: string | null;
   forecastEac: string | null;
   forecastEtc: string | null;
   forecastVariance: string | null;
@@ -322,10 +322,10 @@ export default function ControlTower({
                   {data.currencyTotals.map((cur) => (
                     <tr key={cur.currency}>
                       <td>{cur.currency}</td>
-                      <td>{cur.budgetTotal}</td>
+                      <td>{cur.budgetTotal ?? "Unavailable"}</td>
                       <td>{cur.committedCost}</td>
                       <td>{cur.actualCost}</td>
-                      <td>{cur.budgetVariance}</td>
+                      <td>{cur.budgetVariance ?? "Unavailable"}</td>
                       <td>{cur.forecastEac ?? "Missing"}</td>
                       <td>{cur.forecastVariance ?? "N/A"}</td>
                       <td>{cur.billedRevenueNet}</td>
@@ -382,8 +382,9 @@ export default function ControlTower({
               </p>
               {p.currencies.map((c) => (
                 <p key={c.currency}>
-                  <strong>{c.currency}</strong>: Budget {c.budgetTotal} · Actual{" "}
-                  {c.actualCost} (Var {c.budgetVariance}) · Forecast EAC{" "}
+                  <strong>{c.currency}</strong>: Budget{" "}
+                  {c.budgetTotal ?? "Unavailable"} · Actual {c.actualCost} (Var{" "}
+                  {c.budgetVariance ?? "Unavailable"}) · Forecast EAC{" "}
                   {c.forecastEac ?? c.missingForecastReason} · Earned Net{" "}
                   {c.billedRevenueNet} · Actual Margin {c.actualMargin} ·
                   Forecast Margin {c.forecastMargin ?? "Unavailable"} · Net Cash{" "}

@@ -103,11 +103,6 @@ export async function checkPhase10ControlTower(
     basis: "Project A budget INR 100,000",
     lines: [{ code: "CIV-01", revision: 1, amount: "100000.00" }],
   });
-  await call(projA.base + "/budgets/" + bgtA.id + "/review", manager.token, {
-    operation: randomUUID(),
-    decision: "approved",
-    reason: "Approve Alpha INR budget",
-  });
   const expA = await call(projA.base + "/expenditures", owner.token, {
     operation: randomUUID(),
     reference: "EXP-CT-A1",
@@ -132,6 +127,24 @@ export async function checkPhase10ControlTower(
       expectedVersion: 0,
     },
   );
+  const pending = await call(
+    projA.base + "/control-tower?projectId=" + projA.id,
+    manager.token,
+  );
+  for (const row of [
+    pending.projects[0].currencies[0],
+    pending.currencyTotals[0],
+  ]) {
+    assert.equal(row.actualCost, "25000.00");
+    assert.equal(row.budgetTotal, null);
+    assert.equal(row.budgetVariance, null);
+    assert.equal(row.forecastVariance, null);
+  }
+  await call(projA.base + "/budgets/" + bgtA.id + "/review", manager.token, {
+    operation: randomUUID(),
+    decision: "approved",
+    reason: "Approve Alpha INR budget",
+  });
   const custA = await call(projA.base + "/receivables/customers", owner.token, {
     operation: randomUUID(),
     code: "CLIENT-CT",
@@ -525,9 +538,25 @@ export async function checkPhase10ControlTower(
     owner.token,
     {},
   );
-  const ctAfterGrantRev = await call(
-    projA.base + "/control-tower",
-    manager.token,
+  const overview = projA.base + "/control-tower";
+  const [ctAfterGrantRev, ownerOverview] = await Promise.all([
+    call(overview, manager.token),
+    call(overview, owner.token),
+    call(overview, engineer.token, undefined, 403),
+    call(overview, outsider.token, undefined, 404),
+  ]);
+  const beta = ownerOverview.projects.find(
+    (p: { id: string }) => p.id === projB.id,
+  );
+  assert.ok(beta);
+  assert.equal(
+    beta.currencies.find((c: { currency: string }) => c.currency === "USD")
+      .actualCost,
+    "10000.00",
+  );
+  assert.deepEqual(
+    ctAfterGrantRev.availableProjects.map((p: { id: string }) => p.id),
+    [projA.id],
   );
   assert.equal(ctAfterGrantRev.projects.length, 1);
   assert.equal(ctAfterGrantRev.currencyTotals.length, 1);

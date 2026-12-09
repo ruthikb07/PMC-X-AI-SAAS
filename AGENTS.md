@@ -622,3 +622,7 @@ The dedicated Android API 36 emulator delivered a queued camera report through W
 ### December 9 - Portfolio forecast, workbook dependencies and load verification
 
 The company portfolio now preserves typed schedule links and lags. Edge verified the approved finish and both earlier and later forecasts after edits. Local workspace and standalone Firebase production dependency audits returned zero findings after the workbook updates. The corrected load harness measured a 427.84 ms p95 for 15 concurrent control-tower reads. The S25 was absent from the latest ADB inventory. [Test evidence](docs/TEST_EVIDENCE.md).
+
+### December 9 · Dashboard authorization and financial reporting
+
+The control tower rechecks session, MFA and live project grants on every request in its own transaction. PostgreSQL may reuse statement plans independently of user data. An unapproved budget, or incomplete budget coverage in a currency, now gives unavailable budget comparisons across the API, web, Excel and PDF. The database schema stays at 095. Local web and Android remain the priority. See [test results](docs/TEST_EVIDENCE.md) and the [next action](docs/NEXT_ACTION.md).

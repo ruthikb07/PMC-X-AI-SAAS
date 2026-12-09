@@ -1,6 +1,8 @@
 import { spawn, execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import os from "node:os";
 import { resolve } from "node:path";
 import pg from "pg";
@@ -66,6 +68,11 @@ async function runConcurrent(label, concurrency, fn, expectBusy = false) {
 }
 
 const root = new URL(process.env.DATABASE_URL);
+const pacedSeconds = Number(process.env.BENCH_READ_SECONDS ?? 0);
+if (!Number.isInteger(pacedSeconds) || pacedSeconds < 0 || pacedSeconds > 60)
+  throw Error("BENCH_READ_SECONDS must be an integer from 0 through 60.");
+if (pacedSeconds && !(Number(process.env.BENCH_PROJECTS) > 0))
+  throw Error("Paced reads require at least one additional managed project.");
 if (!["127.0.0.1", "localhost", "[::1]"].includes(root.hostname))
   throw Error("Use a loopback PostgreSQL server for the disposable benchmark.");
 const dbName = "bench13_" + randomBytes(4).toString("hex");
@@ -152,11 +159,66 @@ try {
     extraProjectCount > 50
   )
     throw Error("BENCH_PROJECTS must be an integer from 0 through 50.");
+  const costsByProject = new Map();
+  async function postFixture(path, actor, body) {
+    const response = await req(path, actor, body);
+    if (!response.ok)
+      throw Error(`Fixture request ${path} failed: ${response.status}`);
+    return response.json();
+  }
   for (let i = 0; i < extraProjectCount; i++) {
     const extra = await req(`/v1/companies/${co.id}/projects`, token, {
       name: `Bench Site ${String(i + 2).padStart(2, "0")}`,
     });
     if (!extra.ok) throw Error(`Extra project setup failed: ${extra.status}`);
+    const { id } = await extra.json();
+    const site = `/v1/projects/${id}`;
+    const invitation = await postFixture(site + "/invitations", token, {
+      email: engEmail,
+      role: "manager",
+    });
+    await postFixture("/v1/join", engToken, { code: invitation.code });
+    await postFixture(site + "/cost-codes", token, {
+      operation: randomUUID(),
+      code: "SITE",
+      name: "Site costs",
+      description: "Field expenses",
+      active: true,
+      expectedRevision: 0,
+    });
+    const doc = await postFixture(site + "/documents", token, {
+      name: "Site expense receipt",
+      expectedRevision: 0,
+      audience: "project",
+      image: imageFixture("png", 101),
+    });
+    const currency = i % 2 === 0 ? "INR" : "USD";
+    const amount = `${100 + i}.25`;
+    const expense = await postFixture(site + "/expenditures", token, {
+      operation: randomUUID(),
+      reference: "BENCH-EXP-1",
+      incurredOn: new Date().toISOString().slice(0, 10),
+      currency,
+      amount,
+      code: "SITE",
+      codeRevision: 1,
+      document: doc.id,
+      documentRevision: 1,
+      basis: "Site receipt",
+      sourceKind: null,
+      sourceId: null,
+    });
+    await postFixture(
+      site + "/expenditures/" + expense.id + "/events",
+      engToken,
+      {
+        operation: randomUUID(),
+        expectedVersion: 0,
+        action: "post",
+        reason: "Verified the site receipt",
+      },
+    );
+    costsByProject.set(id, { currency, amount });
   }
   const base = `/v1/projects/${pr.id}`;
   const inv = await (
@@ -287,6 +349,72 @@ try {
     ),
   );
 
+  async function checkSnapshot(owner) {
+    const anchor = owner ? pr.id : costsByProject.keys().next().value;
+    const snapshot = await req(
+      `/v1/projects/${anchor}/control-tower`,
+      owner ? token : engToken,
+    );
+    assert.equal(snapshot.status, 200);
+    const { projects } = await snapshot.json();
+    assert.equal(projects.length, extraProjectCount + Number(owner));
+    assert.equal(
+      projects.some((row) => row.id === pr.id),
+      owner,
+    );
+    for (const [id, expected] of costsByProject) {
+      const project = projects.find((row) => row.id === id);
+      assert.ok(project);
+      assert.equal(project.currencies.length, 1);
+      assert.equal(project.currencies[0].currency, expected.currency);
+      assert.equal(project.currencies[0].actualCost, expected.amount);
+      assert.equal(project.currencies[0].budgetTotal, null);
+      assert.equal(project.currencies[0].budgetVariance, null);
+    }
+  }
+  await checkSnapshot(true);
+  let pacedReads;
+  if (pacedSeconds) {
+    const rate = 50;
+    const started = performance.now();
+    const count = pacedSeconds * rate;
+    const samples = await Promise.all(
+      Array.from({ length: count }, async (_, index) => {
+        const scheduled = started + (index * 1000) / rate;
+        await delay(Math.max(0, scheduled - performance.now()));
+        const sent = performance.now();
+        try {
+          await checkSnapshot(index % 2 === 0);
+          return {
+            latency: performance.now() - scheduled,
+            dispatchLag: sent - scheduled,
+          };
+        } catch (error) {
+          return {
+            error: error.message,
+            latency: performance.now() - scheduled,
+            dispatchLag: sent - scheduled,
+          };
+        }
+      }),
+    );
+    const failures = samples.filter((s) => s.error);
+    const sorted = samples.map((s) => s.latency).sort((a, b) => a - b);
+    pacedReads = {
+      scheduledRequestsPerSecond: rate,
+      scheduledSeconds: pacedSeconds,
+      requests: count,
+      errors: failures.length,
+      wallMs: Math.round(performance.now() - started),
+      maxDispatchDelayMs: Math.round(
+        Math.max(...samples.map((s) => s.dispatchLag)),
+      ),
+      p50Ms: percentile(sorted, 50),
+      p95Ms: percentile(sorted, 95),
+      p99Ms: percentile(sorted, 99),
+      ...(failures.length ? { firstError: failures[0].error } : {}),
+    };
+  }
   console.log(
     JSON.stringify(
       {
@@ -299,10 +427,12 @@ try {
         },
         volume: {
           projects: extraProjectCount + 1,
+          projectsWithPostedExpenses: costsByProject.size,
           seeded,
           afterBurst: persisted,
         },
         measurements: results,
+        pacedReads,
         proposedProductionSloTargets: {
           readEndpointsP95Ms: "< 300ms at p95 under 50 req/s",
           writeTransactionsP95Ms: "< 600ms at p95 under 25 req/s",
@@ -314,6 +444,7 @@ try {
     ),
   );
   if (
+    pacedReads?.errors ||
     results.some((sample) => sample.errors) ||
     !burst.busy ||
     !burst.accepted ||

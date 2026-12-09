@@ -1,5 +1,7 @@
 # Construction OS · Final Independent Audit & Multi-Phase Handoff (Phase 15)
 
+**Superseded Phase 15 checkpoint.** Its 201/204 claim below predates the release gap review. The current requirement-by-requirement record is 182 locally verified, 21 in progress and one deferred. Product release remains on hold. [Current matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) � [Release decision](RELEASE_READINESS.md)
+
 **Checkpoint branch:** `main` (local commits, zero remote push)  
 **Baseline anchor:** `06e9c49` (migration `080` cold restore)  
 **Migration range executed cleanly:** `001_pilot.sql` through `091_phase15_wbs_boards_issues_collaboration.sql` (`91` migrations; Phase 4–15 added `081`–`091`)

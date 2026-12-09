@@ -655,10 +655,10 @@ export async function renderCommercialWorkbook(
 
 export type ControlTowerCurrencyRow = {
   currency: string;
-  budgetTotal: string;
+  budgetTotal: string | null;
   committedCost: string;
   actualCost: string;
-  budgetVariance: string;
+  budgetVariance: string | null;
   forecastEac: string | null;
   forecastEtc: string | null;
   forecastVariance: string | null;

@@ -117,3 +117,9 @@ Identical concurrent overview requests each opened a repeatable-read transaction
 ### Repeated control-tower identity validation
 
 Concurrent overview requests still performed the same Better Auth session and MFA checks before reaching the overview coalescer. A credential-hash keyed in-flight identity layer now shares only concurrent validation for the same presented authorization headers and removes the entry after settlement. It does not cache completed identities. The nine-project benchmark reduced control-tower p95 to 268.84 ms at 50 requests with zero errors.
+
+### Dashboard grant freshness and unapproved budgets
+
+The two in-flight sharing changes described above are superseded. Overlapping requests could consume an earlier authorization decision and project snapshot. Removed shared identity and overview promises and checked concurrent owner, manager, engineer and outsider reads after a grant change. Reuse is confined to SQL statements on database connections.
+
+A posted expense with no approved budget displayed a numeric zero budget and variance. The disposable API fixture failed with `'0.00' !== null` before the fix. Unapproved or incomplete budgets now produce null budget and variance while preserving actual costs. Edge running the previously loaded local Functions worker reproduced the same zeros. After the local worker reload, Edge, Excel and PDF passed against the corrected backend.

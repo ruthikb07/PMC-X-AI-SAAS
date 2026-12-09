@@ -458,10 +458,10 @@ export type ControlTowerPdfData = {
   digest: string;
   currencyTotals: {
     currency: string;
-    budgetTotal: string;
+    budgetTotal: string | null;
     committedCost: string;
     actualCost: string;
-    budgetVariance: string;
+    budgetVariance: string | null;
     forecastEac: string | null;
     forecastVariance: string | null;
     billedRevenueNet: string;
@@ -563,7 +563,7 @@ export async function renderControlTowerPdf(
           .fontSize(8.8)
           .fillColor("#222b32")
           .text(
-            `Budget: ${cur.budgetTotal} | Committed: ${cur.committedCost} | Actual: ${cur.actualCost} | Budget Var: ${cur.budgetVariance}`,
+            `Budget: ${cur.budgetTotal ?? "Unavailable"} | Committed: ${cur.committedCost} | Actual: ${cur.actualCost} | Budget Var: ${cur.budgetVariance ?? "Unavailable"}`,
             left,
             doc.y + 2,
             { width },
