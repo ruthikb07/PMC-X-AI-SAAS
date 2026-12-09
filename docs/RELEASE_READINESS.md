@@ -333,3 +333,7 @@ The three earlier workbook advisories are resolved in both local production depe
 ### 50-request performance evidence
 
 The local performance harness now matches its stated 50-request read workload. All reads returned successfully, but local p95 exceeded the proposed 300 ms target for portfolio (599.71 ms) and control tower (926.37 ms). A pool-size experiment worsened both measurements and was reverted. Hosted SLOs remain unverified.
+
+### Concurrent evidence write repair
+
+The local Windows evidence race is repaired and verified under concurrent upload pressure. Release still requires an isolated Edge acceptance run without shared local authentication rate-limit state, along with the open performance, physical Android, iOS and domain gates.

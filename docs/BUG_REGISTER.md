@@ -101,3 +101,7 @@ In a SQLite reproduction, a duplicate acknowledgment removed a newer queued repo
 ### Portfolio, package resolution and load-test repairs
 
 Company forecasts silently reduced typed schedule links to finish-to-start with zero lag. The portfolio now passes the persisted links to the shared scheduler. The generated Firebase npm package also dropped the workspace workbook dependency overrides. Both package roots now resolve the patched versions. The load test previously printed fixed seed counts and could succeed after unexpected HTTP errors. It now checks database counts, classifies the specific upload-worker busy response, consumes response bodies for timings and fails on unexpected outcomes. [Regression evidence](TEST_EVIDENCE.md).
+
+### Windows content-addressed storage race
+
+Concurrent local evidence writes for identical bytes could both reach rename. Windows returned EPERM for the second writer and the API returned HTTP 500. writeLocal now reads the existing target after a rename failure and accepts it only when the bytes match the submitted content. The corrected 12-upload burst persisted four accepted documents, classified eight expected busy responses and produced zero unexpected responses. A wrong existing object still raises the original error.

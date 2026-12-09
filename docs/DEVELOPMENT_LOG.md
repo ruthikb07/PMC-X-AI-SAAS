@@ -442,3 +442,7 @@ Resolved the three ExcelJS dependency findings in both package managers, correct
 ### December 9 - Performance evidence correction
 
 Raised the disposable read benchmark from 20/15 to 50/50 concurrent requests to match its declared target. All responses remained successful, with p95 599.71 ms for portfolio and 926.37 ms for control tower. A pool-size experiment was measured and reverted after worsening latency. Query-plan profiling is the next performance task.
+
+### December 9 - Windows storage race repair
+
+Reproduced and repaired a concurrent content-addressed evidence rename race that caused HTTP 500 under upload pressure. Verified the fix with the disposable benchmark, 110 integrated tests and local Firebase Storage tests. The next action remains query-plan profiling for control-tower latency. The Edge retry exposed a local authentication rate-limit timing dependency and needs an isolated test bucket.

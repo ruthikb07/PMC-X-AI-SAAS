@@ -154,6 +154,17 @@ async function writeLocal(key: string, clean: Buffer) {
   await writeFile(tmp, clean);
   try {
     await rename(tmp, file);
+  } catch (error) {
+    // Content-addressed evidence can be written by concurrent requests. On
+    // Windows, the second rename may report EPERM while the first writer has
+    // already installed the identical bytes. Reuse that verified object.
+    let existing: Buffer;
+    try {
+      existing = await readFile(file);
+    } catch {
+      throw error;
+    }
+    if (!existing.equals(clean)) throw error;
   } finally {
     await unlink(tmp).catch(() => {});
   }
