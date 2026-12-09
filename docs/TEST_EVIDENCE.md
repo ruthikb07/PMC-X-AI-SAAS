@@ -1095,3 +1095,7 @@ The disposable benchmark now accepts BENCH_PROJECTS to add authorized company pr
 ### December 9 - Identity and overview coalescing
 
 The control-tower route now coalesces both session identity validation and the authorized repeatable-read overview. Identity entries are keyed by a SHA-256 hash of the presented authorization or cookie headers and are removed after the promise settles. The nine-project disposable benchmark passed 50 portfolio and 50 control-tower reads with zero errors. Control-tower p95 was 268.84 ms, below the proposed 300 ms target, and portfolio p95 was 629.36 ms. The full PostgreSQL/API suite passed 110/110 in 199.95 seconds with zero skips. This is a local result and requires hosted-scale confirmation.
+
+### 25-project control-tower boundary
+
+A disposable company with 25 authorized projects and one populated project completed 50 portfolio and 50 control-tower reads with zero errors. Portfolio p95 was 668.28 ms and control-tower p95 was 326.45 ms. The nine-project control-tower p95 was 268.84 ms. This establishes a local boundary near the proposed 300 ms target and supports hosted, production-shaped profiling before further SQL changes.

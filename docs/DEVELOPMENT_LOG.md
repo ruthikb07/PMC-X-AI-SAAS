@@ -466,3 +466,7 @@ Extended the disposable benchmark with bounded authorized project seeding. The n
 ### December 9 - Control-tower identity contention repair
 
 Added ephemeral identity single-flight validation for concurrent identical credentials. Combined with overview coalescing, the nine-project control-tower benchmark reached 268.84 ms p95 at 50 requests with zero errors. Full regressions passed. Hosted-scale validation remains open.
+
+### December 9 - Twenty-five-project boundary
+
+Ran the coalesced control-tower benchmark across 25 authorized projects. All reads succeeded. Control-tower p95 was 326.45 ms, above the proposed 300 ms target and close to the nine-project result of 268.84 ms. Deferred speculative indexes and moved the next action to production-shaped volume and hosted-like validation.

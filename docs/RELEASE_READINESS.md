@@ -353,3 +353,7 @@ Control-tower source views were profiled without changing data. The remaining la
 ### Control-tower concurrency result
 
 The nine-project local control-tower benchmark now meets the proposed 300 ms p95 target after authorization and overview coalescing. Portfolio p95 remains 629.36 ms. Hosted infrastructure, larger data volume and release gates remain open.
+
+### Multi-project performance boundary
+
+Nine authorized projects met the proposed control-tower p95 target locally. Twenty-five projects measured 326.45 ms p95 with zero errors. Hosted infrastructure and production-shaped data remain required for an SLO decision.
