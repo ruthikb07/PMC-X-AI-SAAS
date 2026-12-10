@@ -263,7 +263,7 @@ async function historicalDrawingAnswer(
       .match(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/g) ?? [],
   );
   const namedById = tasks.filter((task) => ids.has(task.id));
-  const matches = namedById.length
+  const candidateMatches = namedById.length
     ? namedById
     : tasks.filter((task) => {
         const name = normalizedWords(task.name);
@@ -273,6 +273,24 @@ async function historicalDrawingAnswer(
           words.includes(" " + name + " ")
         );
       });
+  const matches =
+    namedById.length || candidateMatches.length <= 1
+      ? candidateMatches
+      : candidateMatches.filter((candidate) => {
+          const cWords = normalizedWords(candidate.name);
+          let remaining = words;
+          for (const other of candidateMatches) {
+            if (other.id === candidate.id) continue;
+            const oWords = normalizedWords(other.name);
+            if (
+              oWords.length > cWords.length &&
+              (" " + oWords + " ").includes(" " + cWords + " ")
+            ) {
+              remaining = remaining.replaceAll(" " + oWords + " ", " ");
+            }
+          }
+          return remaining.includes(" " + cWords + " ");
+        });
   if (matches.length !== 1) {
     result.clarification =
       "Specify one accessible task by its full name or task ID.";
@@ -306,7 +324,7 @@ async function historicalDrawingAnswer(
       `SELECT d.id,d.name,dr.revision,dr.digest FROM documents d
      JOIN LATERAL (SELECT revision,digest FROM document_revisions
        WHERE project_id=d.project_id AND document_id=d.id
-         AND (($4::uuid IS NOT NULL AND revision=$5) OR ($4 IS NULL AND issued_at <= $6))
+         AND (($4::uuid IS NOT NULL AND revision=$5) OR ($4 IS NULL AND issued_at <= $6::timestamptz))
        ORDER BY revision DESC LIMIT 1) dr ON true
      WHERE d.project_id=$1 AND ($4 IS NULL OR d.id=$4)
        AND ($2 OR (${fieldReadableDocument} AND field_instruction_copy_available(d.project_id,d.id,dr.revision,$3)))

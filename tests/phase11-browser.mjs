@@ -114,4 +114,114 @@ export async function checkVoiceDraftQuantities(page, taskId) {
       .waitFor();
     assert.equal(await reviewedQuantity.inputValue(), expected, transcript);
   }
+
+  // Verify stale pending draft response never overwrites newer user edits (P18 race guard)
+  let releaseDelayed;
+  const delayedGate = new Promise((resolve) => {
+    releaseDelayed = resolve;
+  });
+  let interceptedFirst = false;
+  await page.route("**/intelligence/voice-draft", async (route) => {
+    if (!interceptedFirst) {
+      interceptedFirst = true;
+      await delayedGate;
+    }
+    await route.continue();
+  });
+  try {
+    await page
+      .getByLabel("Voice transcript", { exact: true })
+      .fill("Placed 6 m3");
+    await page
+      .getByRole("button", { name: "Generate voice draft", exact: true })
+      .click();
+    await page
+      .getByLabel("Voice transcript", { exact: true })
+      .fill("Placed 14.5 m3");
+    releaseDelayed();
+    await page.waitForTimeout(250);
+    assert.equal(
+      await page.getByLabel("Voice transcript", { exact: true }).inputValue(),
+      "Placed 14.5 m3",
+    );
+    assert.equal(
+      await page.locator('[aria-label="Voice draft review"]').count(),
+      0,
+    );
+  } finally {
+    await page.unroute("**/intelligence/voice-draft");
+  }
+
+  // Generate draft for newer transcript cleanly and verify manager read-only guidance
+  await page
+    .getByRole("button", { name: "Generate voice draft", exact: true })
+    .click();
+  await page
+    .locator('[aria-label="Voice draft review"]')
+    .getByText("Clean notes: Placed 14.5 m3", { exact: true })
+    .waitFor();
+  assert.equal(await reviewedQuantity.inputValue(), "14.5");
+  await page
+    .locator('[aria-label="Voice draft review"]')
+    .getByText(/requires the assigned engineer account/)
+    .waitFor();
+}
+
+export async function checkEngineerVoicePersistence(fieldPage, taskId) {
+  await fieldPage
+    .getByLabel("Voice target task", { exact: true })
+    .selectOption(taskId);
+  await fieldPage
+    .getByLabel("Voice transcript", { exact: true })
+    .fill("Placed 14.5 m3");
+  await fieldPage
+    .getByRole("button", { name: "Generate voice draft", exact: true })
+    .click();
+  await fieldPage
+    .locator('[aria-label="Voice draft review"]')
+    .getByText("Clean notes: Placed 14.5 m3", { exact: true })
+    .waitFor();
+  const reviewedQuantity = fieldPage.getByLabel("Human-reviewed quantity", {
+    exact: true,
+  });
+  assert.equal(await reviewedQuantity.inputValue(), "14.5");
+  await reviewedQuantity.fill("12.25");
+  await fieldPage
+    .getByLabel("Confirmed site notes", { exact: true })
+    .fill("Human-confirmed slab pour 12.25 m3");
+  await fieldPage
+    .getByLabel("Confirmed report photo", { exact: true })
+    .setInputFiles({
+      name: "voice-confirm.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    });
+  const [reportRes] = await Promise.all([
+    fieldPage.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        /\/v1\/projects\/[^/]+\/reports$/.test(new URL(r.url()).pathname),
+    ),
+    fieldPage
+      .getByRole("button", {
+        name: "Confirm and submit field report",
+        exact: true,
+      })
+      .click(),
+  ]);
+  assert.equal(reportRes.status(), 201);
+  const createdReport = await reportRes.json();
+  assert.ok(createdReport.id);
+  await fieldPage
+    .locator('[aria-label="Confirmed field report status"]')
+    .getByText(createdReport.id)
+    .waitFor();
+  await fieldPage.reload();
+  await fieldPage.getByRole("button", { name: "Reports", exact: true }).click();
+  await fieldPage
+    .getByText(/12\.25.*Human-confirmed slab pour 12\.25 m3/)
+    .waitFor();
 }

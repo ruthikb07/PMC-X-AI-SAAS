@@ -768,7 +768,19 @@ export async function checkCashLedgerReconciliation(
   assert.equal(Number(inrSheetRow[17]), 1000); // Customer Receipts
   assert.equal(Number(inrSheetRow[18]), 650); // Net Project Cash
 
-  // 8. Reopen Control Tower PDF & IPC PDF and verify decompressed text matches exact figures
+  const usdSheetRow = recSheet
+    .getSheetValues()
+    .find((r) => Array.isArray(r) && r[1] === "USD") as unknown[];
+  assert.ok(usdSheetRow, "Commercial Excel must keep USD in its own row");
+  assert.equal(Number(usdSheetRow[8]), 0); // Contractor Cleared
+  assert.equal(Number(usdSheetRow[12]), 0); // Supplier Cleared
+  assert.equal(Number(usdSheetRow[13]), 120); // Direct Expenditure (Posted)
+  assert.equal(Number(usdSheetRow[14]), 120); // Direct Expenditure Cleared
+  assert.equal(Number(usdSheetRow[15]), 0); // Remaining Direct Payable
+  assert.equal(Number(usdSheetRow[17]), 500); // Customer Receipts
+  assert.equal(Number(usdSheetRow[18]), 380); // Net Project Cash
+
+  // 8. Reopen Control Tower PDF & IPC PDF and verify decompressed text matches exact labels, currency & figures
   const ctPdfRes = await fetch(
     `${origin}${base}/control-tower/export.pdf?projectId=${p}`,
     {
@@ -777,10 +789,14 @@ export async function checkCashLedgerReconciliation(
   );
   assert.equal(ctPdfRes.status, 200);
   const ctPdfText = extractPdfText(Buffer.from(await ctPdfRes.arrayBuffer()));
-  assert.ok(ctPdfText.includes("650.00"));
-  assert.ok(ctPdfText.includes("1000.00"));
-  assert.ok(ctPdfText.includes("350.00"));
-  assert.ok(ctPdfText.includes("380.00"));
+  assert.match(
+    ctPdfText,
+    /Currency:\s*INR[\s\S]{0,400}Budget:\s*Unavailable[\s\S]{0,400}Net Cash:\s*650\.00\s*\(In:\s*1000\.00,\s*Out:\s*350\.00\)/,
+  );
+  assert.match(
+    ctPdfText,
+    /Currency:\s*USD[\s\S]{0,400}Budget:\s*Unavailable[\s\S]{0,400}Net Cash:\s*380\.00\s*\(In:\s*500\.00,\s*Out:\s*120\.00\)/,
+  );
 
   const ipcPdfRes = await fetch(
     `${origin}${base}/payment-certificates/${ipc.id}/export.pdf`,
@@ -790,7 +806,34 @@ export async function checkCashLedgerReconciliation(
   );
   assert.equal(ipcPdfRes.status, 200);
   const ipcPdfText = extractPdfText(Buffer.from(await ipcPdfRes.arrayBuffer()));
-  assert.ok(ipcPdfText.includes("IPC-R3-200"));
-  assert.ok(ipcPdfText.includes("200.00"));
-  assert.ok(db);
+  assert.match(
+    ipcPdfText,
+    /IPC-R3-200[\s\S]{0,800}Gross Certified Value[\s\S]{0,200}INR 200\.00/,
+  );
+
+  // 9. Reconcile PostgreSQL source rows directly against API cash-flow IDs (excluding voided entries)
+  const dbInrOutflows = (
+    await db.query(
+      `SELECT id FROM payment_disbursement_register WHERE project_id=$1 AND currency='INR' AND status='cleared'
+       UNION ALL
+       SELECT id FROM supplier_payment_register WHERE project_id=$1 AND currency='INR' AND status='cleared'
+       UNION ALL
+       SELECT id FROM direct_expense_payment_register WHERE project_id=$1 AND currency='INR' AND status='cleared'`,
+      [p],
+    )
+  ).rows.map((r) => r.id as string);
+  assert.equal(dbInrOutflows.length, 3);
+  const inrAllPeriods = await call(
+    `${base}/cash-flow?currency=INR`,
+    owner.token,
+  );
+  const entryIds = new Set(
+    (inrAllPeriods.sources as Array<{ id: string }>).map((e) => e.id),
+  );
+  for (const srcId of dbInrOutflows) {
+    assert.ok(
+      entryIds.has(srcId),
+      `Missing source outflow ${srcId} in cash-flow sources`,
+    );
+  }
 }

@@ -4,7 +4,8 @@ import { chromium } from "playwright-core";
 // command line and out of browser screenshots.
 let input = "";
 for await (const chunk of process.stdin) input += chunk;
-const { email, password, workflow } = JSON.parse(input);
+const { email, password, workflow, expectedNote, expectedProgress } =
+  JSON.parse(input);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
   const page = await browser.newPage();
@@ -136,13 +137,15 @@ try {
     await button("Reports").click();
     await page
       .locator("article.report p")
-      .filter({ hasText: "North bay formwork checked" })
+      .filter({ hasText: expectedNote || "North bay formwork checked" })
       .waitFor();
     await button("Record decision").click();
     await page.getByText("approved", { exact: true }).waitFor();
     await button("Overview").click();
     await page.reload();
-    await page.getByText("1.375 / 12 m³", { exact: true }).waitFor();
+    await page
+      .getByText(expectedProgress || "1.375 / 12 m³", { exact: true })
+      .waitFor();
     await button("Activity").click();
     await page.getByText("report approved", { exact: true }).waitFor();
   }

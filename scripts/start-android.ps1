@@ -72,7 +72,7 @@ adb -s $serial reverse tcp:8081 tcp:8081
 Confirm-ExitCode 'Connecting to Metro'
 function Test-Metro {
     try {
-        $response = Invoke-WebRequest 'http://127.0.0.1:8081/status' -TimeoutSec 2
+        $response = Invoke-WebRequest 'http://127.0.0.1:8081/status' -UseBasicParsing -TimeoutSec 2
         $body = $response.Content
         if ($body -is [byte[]]) { $body = [Text.Encoding]::UTF8.GetString($body) }
         return $body -eq 'packager-status:running'

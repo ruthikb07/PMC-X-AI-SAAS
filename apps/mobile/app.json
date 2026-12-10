@@ -31,6 +31,7 @@
       "./plugins/with-release-signing.cjs",
       "./plugins/with-windows-cmake.cjs",
       "./plugins/with-sqlcipher-runtime.cjs",
+      "./plugins/with-android-speech.cjs",
       "expo-secure-store",
       [
         "expo-sqlite",
@@ -43,7 +44,7 @@
         {
           "cameraPermission": "Attach site photographs to your daily progress report.",
           "photosPermission": "Select evidence for your daily progress report.",
-          "microphonePermission": false
+          "microphonePermission": "Optional on-device voice note dictation for daily progress reports."
         }
       ]
     ]

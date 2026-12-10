@@ -225,6 +225,64 @@ export async function checkPhase13SecurityOps(
   const newMgrToken = signRes.headers.get("set-auth-token")!;
   assert.ok(newMgrToken);
 
+  // Non-enumerating parity on absent email + private owner-only recovery delivery outbox diagnostics
+  const absentRecovery = await call(
+    "/v1/security/recovery/request",
+    undefined,
+    {
+      email: `nonexistent-${randomUUID()}@example.test`,
+    },
+  );
+  assert.equal(absentRecovery.accepted, true);
+  assert.equal(absentRecovery.deliveryMode, recReq.deliveryMode);
+  assert.equal(absentRecovery.message, recReq.message);
+
+  await call(
+    `/v1/ops/companies/${companyId}/recovery-deliveries`,
+    newMgrToken,
+    undefined,
+    403,
+  );
+  await call(
+    `/v1/ops/companies/${companyId}/recovery-deliveries`,
+    outsider.token,
+    undefined,
+    403,
+  );
+  // Dispatch a recovery request for the company owner (without confirming) so it appears
+  // in company-scoped diagnostics while unrelated users stay excluded.
+  await call("/v1/security/recovery/request", undefined, {
+    email: owner.email,
+  });
+  consumeLastRecoveryTokenForTest(owner.email);
+
+  const opsDeliveries = (await call(
+    `/v1/ops/companies/${companyId}/recovery-deliveries`,
+    owner.token,
+  )) as Array<{
+    userId: string;
+    deliveryMode: string;
+    status: string;
+    tokenCiphertext?: unknown;
+  }>;
+  assert.ok(
+    !opsDeliveries.some((d) => d.userId === manager.id),
+    "Unscoped user must not appear in another company's delivery diagnostics",
+  );
+  assert.ok(
+    opsDeliveries.some(
+      (d) => d.userId === owner.id && d.status === "delivered",
+    ),
+  );
+  assert.ok(opsDeliveries.every((d) => !("tokenCiphertext" in d)));
+  const retryResult = await call(
+    `/v1/ops/companies/${companyId}/recovery-deliveries/retry`,
+    owner.token,
+    {},
+  );
+  assert.equal(typeof retryResult.attempted, "number");
+  assert.equal(typeof retryResult.remainingPending, "number");
+
   // 4. Legal holds, retention disposal governance, export governance & anonymization (Q24)
   const pHold = (
     await call(`/v1/companies/${companyId}/projects`, owner.token, {

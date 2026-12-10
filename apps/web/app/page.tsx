@@ -651,6 +651,8 @@ export default function Home() {
     [error, setError] = useState(""),
     [code, setCode] = useState("");
   const generation = useRef(0),
+    workspaceGeneration = useRef(0),
+    navigationGeneration = useRef(0),
     selected = useRef(""),
     tabRef = useRef<Tab>("Overview"),
     wsRef = useRef<Workspace | null>(null),
@@ -658,6 +660,7 @@ export default function Home() {
   const [deliveryFilter, setDeliveryFilter] = useState<DeliveryFilter>("all");
   const [valuationOrder, setValuationOrder] = useState("");
   function navigateTab(nextTab: Tab, mode: "push" | "replace" = "push") {
+    ++navigationGeneration.current;
     tabRef.current = nextTab;
     setTab(nextTab);
     syncUrl(selected.current, nextTab, mode);
@@ -669,6 +672,7 @@ export default function Home() {
     historyMode: "push" | "replace" = "replace",
     targetTab?: Tab,
   ) {
+    ++navigationGeneration.current;
     setValuationOrder(order);
     setDeliveryFilter(filter);
     const gen = ++generation.current;
@@ -705,11 +709,14 @@ export default function Home() {
     preferred?: string,
     preferredTab?: Tab,
     historyMode: "push" | "replace" = "replace",
+    navigationAtStart = navigationGeneration.current,
   ) {
+    const attempt = ++workspaceGeneration.current;
     let w: Workspace;
     try {
       w = await request<Workspace>("/v1/workspace");
     } catch (e) {
+      if (attempt !== workspaceGeneration.current) return;
       if ((e as { code?: string }).code !== "MFA_REQUIRED") throw e;
       setMfaPending(true);
       setError("");
@@ -717,10 +724,17 @@ export default function Home() {
       setWs(null);
       return;
     }
+    if (attempt !== workspaceGeneration.current) return;
     setMfaPending(false);
     setRegister(false);
     wsRef.current = w;
     setWs(w);
+    // Refresh membership while preserving a later choice if it is still authorized.
+    if (
+      navigationAtStart !== navigationGeneration.current &&
+      w.projects.some((p) => p.id === selected.current)
+    )
+      return;
     const chosen =
       (preferred && w.projects.some((p) => p.id === preferred)
         ? preferred
@@ -732,15 +746,19 @@ export default function Home() {
     await select(chosen, "all", "", historyMode, preferredTab);
   }
   useEffect(() => {
+    let mounted = true;
     const initial = readUrlState();
     tabRef.current = initial.tab;
     setTab(initial.tab);
     load(initial.project || undefined, initial.tab, "replace")
       .catch((e) => {
-        if (e.status !== 401) setError(e.message);
+        if (mounted && e.status !== 401) setError(e.message);
       })
-      .finally(() => setBusy(false));
+      .finally(() => {
+        if (mounted) setBusy(false);
+      });
     function onPopState() {
+      ++navigationGeneration.current;
       const state = readUrlState();
       setDefectSource(null);
       setInboxCandidate(null);
@@ -765,7 +783,12 @@ export default function Home() {
         syncUrl(validProject, safeTab, "replace");
     }
     window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+    return () => {
+      mounted = false;
+      ++workspaceGeneration.current;
+      ++generation.current;
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
   const base = "/v1/projects/" + project;
   function accessError(id: string, e: unknown) {
@@ -774,6 +797,7 @@ export default function Home() {
     if ((e as { code?: string }).code === "MFA_REQUIRED") setMfaPending(true);
     if (status === 401 || status === 403 || status === 404) {
       ++generation.current;
+      ++workspaceGeneration.current;
       selected.current = "";
       setProject("");
       dataRef.current = null;
@@ -1085,6 +1109,7 @@ export default function Home() {
               try {
                 await request("/api/auth/sign-out", {});
                 ++generation.current;
+                ++workspaceGeneration.current;
                 selected.current = "";
                 dataRef.current = null;
                 setData(null);
@@ -1703,11 +1728,12 @@ export default function Home() {
                     title="Create project"
                     label="Create project"
                     submit={async (v) => {
+                      const navigation = navigationGeneration.current;
                       const p = await request<Named>(
                         "/v1/companies/" + v.company + "/projects",
                         { name: v.name },
                       );
-                      await load(p.id, "Project setup", "push");
+                      await load(p.id, "Project setup", "push", navigation);
                     }}
                   >
                     <Choice
@@ -1724,8 +1750,9 @@ export default function Home() {
                   title="Join project"
                   label="Accept invitation"
                   submit={async (v) => {
+                    const navigation = navigationGeneration.current;
                     const p = await request<Named>("/v1/join", v);
-                    await load(p.id, "Overview", "push");
+                    await load(p.id, "Overview", "push", navigation);
                   }}
                 >
                   <Field name="code" label="Invitation code" />

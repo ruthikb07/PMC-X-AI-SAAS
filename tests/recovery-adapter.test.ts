@@ -6,9 +6,12 @@ import type { AddressInfo } from "node:net";
 import { ServiceUnavailableException } from "@nestjs/common";
 import { hashPassword } from "better-auth/crypto";
 import { pool } from "../apps/api/src/config.ts";
-import { SecurityOpsController } from "../apps/api/src/security-ops.ts";
+import {
+  SecurityOpsController,
+  processPendingRecoveryDeliveries,
+} from "../apps/api/src/security-ops.ts";
 
-test("recovery delivery fails closed in production and supports signed webhook retry with rollback", async () => {
+test("recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox", async () => {
   const controller = new SecurityOpsController();
   const userId = randomUUID();
   const email = `recovery-adapter-${userId}@example.test`;
@@ -28,11 +31,29 @@ test("recovery delivery fails closed in production and supports signed webhook r
   );
 
   let failWebhook = true;
+  let redirectWebhook = false;
+  let slowWebhook = false;
+  let redirectedRequests = 0;
   const delivered: { body: string; sig: string | undefined }[] = [];
   const server = createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on("data", (c) => chunks.push(c));
     req.on("end", () => {
+      if (req.url === "/redirected") redirectedRequests++;
+      if (redirectWebhook && req.url === "/recover") {
+        res.writeHead(307, { location: "/redirected" });
+        res.end();
+        return;
+      }
+      if (slowWebhook) {
+        setTimeout(() => {
+          if (!res.writableEnded) {
+            res.statusCode = 202;
+            res.end("late");
+          }
+        }, 3200);
+        return;
+      }
       if (failWebhook) {
         res.statusCode = 503;
         res.end("delivery unavailable");
@@ -65,27 +86,98 @@ test("recovery delivery fails closed in production and supports signed webhook r
     );
     const port = (server.address() as AddressInfo).port;
     process.env.COS_RECOVERY_WEBHOOK_URL = `http://127.0.0.1:${port}/recover`;
-    process.env.COS_RECOVERY_WEBHOOK_SECRET = "test-webhook-secret-value";
-
+    const localUrl = process.env.COS_RECOVERY_WEBHOOK_URL;
+    const absent = { email: randomUUID() + "@example.test" };
+    delete process.env.COS_RECOVERY_WEBHOOK_SECRET;
     await assert.rejects(
-      () => controller.requestRecovery({ email }),
-      (err: unknown) => err instanceof ServiceUnavailableException,
+      () => controller.requestRecovery(absent),
+      ServiceUnavailableException,
+      "Delivery requires its own signing key before looking up an account",
     );
-    const tokenRowsAfterFail = Number(
-      (
-        await pool.query(
-          "SELECT count(*) FROM identity_recovery_tokens WHERE user_id=$1",
-          [userId],
-        )
-      ).rows[0].count,
+    process.env.COS_RECOVERY_WEBHOOK_SECRET = process.env.BETTER_AUTH_SECRET;
+    await assert.rejects(
+      () => controller.requestRecovery(absent),
+      ServiceUnavailableException,
+      "The authentication secret cannot also sign recovery delivery",
     );
-    assert.equal(tokenRowsAfterFail, 0);
+    process.env.COS_RECOVERY_WEBHOOK_SECRET = randomBytes(32).toString("hex");
+    process.env.COS_RECOVERY_WEBHOOK_URL = "http://recovery.example.invalid";
+    await assert.rejects(
+      () => controller.requestRecovery(absent),
+      ServiceUnavailableException,
+      "External recovery delivery requires TLS",
+    );
+    process.env.COS_RECOVERY_WEBHOOK_URL = localUrl;
 
-    // 3. Recovery retry succeeds once webhook accepts, emitting valid HMAC-SHA256 signature and confirming reset
+    // 2. Webhook delivery outage (503, redirect refusal, timeout) must return IDENTICAL public response
+    //    for both existing and absent emails while recording failed outbox state privately.
+    const existingOutageRes = await controller.requestRecovery({ email });
+    const absentOutageRes = await controller.requestRecovery(absent);
+    assert.deepEqual(existingOutageRes, absentOutageRes);
+    assert.equal(existingOutageRes.accepted, true);
+    assert.equal(existingOutageRes.deliveryMode, "webhook");
+
+    const failedRows = (
+      await pool.query(
+        `SELECT id, status, last_http_status, last_error_code, token_ciphertext
+         FROM identity_recovery_deliveries WHERE user_id=$1`,
+        [userId],
+      )
+    ).rows;
+    assert.equal(failedRows.length, 1);
+    assert.equal(failedRows[0].status, "failed");
+    assert.equal(Number(failedRows[0].last_http_status), 503);
+    assert.equal(failedRows[0].last_error_code, "webhook_http_error");
+    assert.ok(failedRows[0].token_ciphertext);
+    assert.ok(!String(failedRows[0].token_ciphertext).includes("cosrec_"));
+
     failWebhook = false;
-    const res = await controller.requestRecovery({ email });
-    assert.equal(res.accepted, true);
-    assert.equal(res.deliveryMode, "webhook");
+    redirectWebhook = true;
+    const redirectExisting = await controller.requestRecovery({ email });
+    const redirectAbsent = await controller.requestRecovery(absent);
+    assert.deepEqual(redirectExisting, redirectAbsent);
+    assert.equal(redirectedRequests, 0);
+    assert.equal(delivered.length, 0);
+
+    // Repeating a request cancels the older undelivered ('failed') row and its un-sent token
+    const deliveryStatusesAfterRepeat = (
+      await pool.query(
+        `SELECT status, last_error_code, token_ciphertext IS NOT NULL AS has_cipher
+         FROM identity_recovery_deliveries WHERE user_id=$1 ORDER BY created_at ASC`,
+        [userId],
+      )
+    ).rows;
+    assert.equal(deliveryStatusesAfterRepeat.length, 2);
+    assert.equal(deliveryStatusesAfterRepeat[0].status, "cancelled");
+    assert.equal(deliveryStatusesAfterRepeat[0].has_cipher, false);
+    assert.equal(deliveryStatusesAfterRepeat[1].status, "failed");
+    assert.equal(
+      deliveryStatusesAfterRepeat[1].last_error_code,
+      "webhook_unreachable",
+    );
+
+    // 3. Timeout handling persists webhook_timeout and does not leak account existence
+    redirectWebhook = false;
+    slowWebhook = true;
+    const slowExisting = await controller.requestRecovery({ email });
+    const slowAbsent = await controller.requestRecovery(absent);
+    assert.deepEqual(slowExisting, slowAbsent);
+    const timeoutRow = (
+      await pool.query(
+        `SELECT status, last_error_code FROM identity_recovery_deliveries
+         WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1`,
+        [userId],
+      )
+    ).rows[0];
+    assert.equal(timeoutRow.status, "failed");
+    assert.equal(timeoutRow.last_error_code, "webhook_timeout");
+    slowWebhook = false;
+
+    // 4. Worker/operator retry succeeds once webhook recovers, wiping ciphertext & enabling reset
+    const retried = await processPendingRecoveryDeliveries({
+      ignoreSchedule: true,
+    });
+    assert.ok(retried.delivered >= 1);
     assert.equal(delivered.length, 1);
     const expectedSig = createHmac(
       "sha256",
@@ -95,20 +187,51 @@ test("recovery delivery fails closed in production and supports signed webhook r
       .digest("hex");
     assert.equal(delivered[0].sig, expectedSig);
 
-    const payload = JSON.parse(delivered[0].body) as { token: string };
+    const deliveredOutboxRow = (
+      await pool.query(
+        `SELECT status, token_ciphertext IS NOT NULL AS has_cipher
+         FROM identity_recovery_deliveries WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1`,
+        [userId],
+      )
+    ).rows[0];
+    assert.equal(deliveredOutboxRow.status, "delivered");
+    assert.equal(deliveredOutboxRow.has_cipher, false);
+
+    // 5. Failed retry after a valid delivered instruction must NOT invalidate the delivered token!
+    const deliveredPayload = JSON.parse(delivered[0].body) as { token: string };
+    failWebhook = true;
+    await controller.requestRecovery({ email });
+    failWebhook = false;
     const confirmed = await controller.confirmRecovery({
-      token: payload.token,
+      token: deliveredPayload.token,
       newPassword: "Recovered-" + randomBytes(12).toString("hex") + "!",
     });
     assert.equal(confirmed.recovered, true);
+
+    // Confirming cancels any lingering failed retry delivery
+    const postConfirmFailed = Number(
+      (
+        await pool.query(
+          `SELECT count(*) FROM identity_recovery_deliveries
+           WHERE user_id=$1 AND status IN ('pending','failed')`,
+          [userId],
+        )
+      ).rows[0].count,
+    );
+    assert.equal(postConfirmFailed, 0);
   } finally {
-    process.env.NODE_ENV = prevEnv;
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
     if (prevUrl === undefined) delete process.env.COS_RECOVERY_WEBHOOK_URL;
     else process.env.COS_RECOVERY_WEBHOOK_URL = prevUrl;
     if (prevSecret === undefined)
       delete process.env.COS_RECOVERY_WEBHOOK_SECRET;
     else process.env.COS_RECOVERY_WEBHOOK_SECRET = prevSecret;
     await new Promise<void>((resolve) => server.close(() => resolve()));
+    await pool.query(
+      "DELETE FROM identity_recovery_deliveries WHERE user_id=$1",
+      [userId],
+    );
     await pool.query("DELETE FROM identity_recovery_tokens WHERE user_id=$1", [
       userId,
     ]);

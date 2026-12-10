@@ -48,6 +48,339 @@ const recoveryConfirmSchema = z.strictObject({
   token: z.string().trim().min(20).max(200),
   newPassword: z.string().min(12).max(256),
 });
+
+function recoveryWebhook() {
+  const raw = process.env.COS_RECOVERY_WEBHOOK_URL?.trim();
+  if (!raw) {
+    if (process.env.NODE_ENV !== "production") return null;
+    throw new ServiceUnavailableException(
+      "Password recovery delivery provider is not configured.",
+    );
+  }
+  const url = URL.canParse(raw) ? new URL(raw) : null;
+  const signingKey = process.env.COS_RECOVERY_WEBHOOK_SECRET;
+  const localHttp =
+    url?.protocol === "http:" && ["127.0.0.1", "[::1]"].includes(url.hostname);
+  if (
+    !url ||
+    (url.protocol !== "https:" && !localHttp) ||
+    url.username ||
+    url.password ||
+    !signingKey ||
+    Buffer.byteLength(signingKey.trim()) < 32 ||
+    signingKey === process.env.BETTER_AUTH_SECRET
+  ) {
+    throw new ServiceUnavailableException(
+      "Password recovery delivery configuration is invalid.",
+    );
+  }
+  return { url, signingKey };
+}
+
+type RecoveryWebhookConfig = NonNullable<ReturnType<typeof recoveryWebhook>>;
+
+async function sendRecoveryWebhook(
+  webhook: RecoveryWebhookConfig,
+  payload: Record<string, unknown>,
+): Promise<{
+  delivered: boolean;
+  httpStatus: number | null;
+  errorCode: string | null;
+}> {
+  const body = JSON.stringify(payload);
+  const headers = {
+    "content-type": "application/json",
+    "x-cos-recovery-signature": createHmac("sha256", webhook.signingKey)
+      .update(body)
+      .digest("hex"),
+  };
+  let res: Response;
+  try {
+    res = await fetch(webhook.url, {
+      method: "POST",
+      headers,
+      body,
+      redirect: "error",
+      signal: AbortSignal.timeout(2500),
+    });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    return {
+      delivered: false,
+      httpStatus: null,
+      errorCode:
+        name === "TimeoutError" || name === "AbortError"
+          ? "webhook_timeout"
+          : "webhook_unreachable",
+    };
+  }
+  if (!res.ok) {
+    return {
+      delivered: false,
+      httpStatus: res.status,
+      errorCode: "webhook_http_error",
+    };
+  }
+  return {
+    delivered: true,
+    httpStatus: res.status,
+    errorCode: null,
+  };
+}
+
+async function expireStaleRecoveryDeliveries(db: {
+  query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }>;
+}) {
+  await db.query(
+    `WITH expired AS (
+       UPDATE identity_recovery_deliveries
+       SET status='expired',
+           token_ciphertext=NULL,
+           last_error_code=COALESCE(last_error_code, 'expired_before_delivery'),
+           updated_at=clock_timestamp()
+       WHERE status IN ('pending', 'failed') AND expires_at <= clock_timestamp()
+       RETURNING token_id
+     )
+     UPDATE identity_recovery_tokens t
+     SET used_at=COALESCE(t.used_at, clock_timestamp())
+     FROM expired e
+     WHERE t.id=e.token_id`,
+  );
+}
+
+async function attemptRecoveryDelivery(
+  deliveryId: string,
+  webhook: RecoveryWebhookConfig | null,
+): Promise<"delivered" | "failed" | "skipped"> {
+  const claimed = await transaction(async (db) => {
+    const row = (
+      await db.query(
+        `SELECT d.id, d.token_id, d.user_id, d.email, d.delivery_mode,
+                d.token_ciphertext, d.expires_at, t.created_at AS token_created_at,
+                (d.expires_at <= clock_timestamp()) AS expired_now
+         FROM identity_recovery_deliveries d
+         JOIN identity_recovery_tokens t ON t.id=d.token_id
+         WHERE d.id=$1 AND d.status IN ('pending', 'failed')
+         FOR UPDATE OF d`,
+        [deliveryId],
+      )
+    ).rows[0] as
+      | {
+          id: string;
+          token_id: string;
+          user_id: string;
+          email: string;
+          delivery_mode: string;
+          token_ciphertext: string | null;
+          expires_at: string;
+          token_created_at: string;
+          expired_now: boolean;
+        }
+      | undefined;
+    if (!row) return null;
+    if (row.expired_now || !row.token_ciphertext) {
+      await db.query(
+        `UPDATE identity_recovery_deliveries
+         SET status='expired',
+             token_ciphertext=NULL,
+             last_error_code=COALESCE(last_error_code, 'expired_before_delivery'),
+             updated_at=clock_timestamp()
+         WHERE id=$1`,
+        [deliveryId],
+      );
+      await db.query(
+        `UPDATE identity_recovery_tokens
+         SET used_at=COALESCE(used_at, clock_timestamp())
+         WHERE id=$1`,
+        [row.token_id],
+      );
+      return null;
+    }
+    await db.query(
+      `UPDATE identity_recovery_deliveries
+       SET status='dispatching',
+           attempts=attempts+1,
+           last_attempt_at=clock_timestamp(),
+           updated_at=clock_timestamp()
+       WHERE id=$1`,
+      [deliveryId],
+    );
+    return row;
+  });
+
+  if (!claimed) return "skipped";
+
+  let delivered = false;
+  let httpStatus: number | null = null;
+  let errorCode: string | null = "dispatch_failed";
+
+  try {
+    const plainToken = decryptSecret(String(claimed.token_ciphertext));
+    if (claimed.delivery_mode === "local-mailbox") {
+      writeFileSync(
+        recoveryMailPath(String(claimed.email)),
+        JSON.stringify({ token: plainToken, issuedAt: Date.now() }),
+        "utf8",
+      );
+      delivered = true;
+      httpStatus = null;
+      errorCode = null;
+    } else if (!webhook) {
+      delivered = false;
+      httpStatus = null;
+      errorCode = "provider_unconfigured";
+    } else {
+      const outcome = await sendRecoveryWebhook(webhook, {
+        channel: "password_recovery",
+        deliveryId: claimed.id,
+        email: String(claimed.email),
+        token: plainToken,
+        expiresAt: claimed.expires_at,
+      });
+      delivered = outcome.delivered;
+      httpStatus = outcome.httpStatus;
+      errorCode = outcome.errorCode;
+    }
+  } catch {
+    delivered = false;
+    httpStatus = null;
+    errorCode = "unexpected_dispatch_error";
+  }
+
+  await transaction(async (db) => {
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 903))", [
+      claimed.user_id,
+    ]);
+    if (delivered) {
+      await db.query(
+        `UPDATE identity_recovery_deliveries
+         SET status='delivered',
+             token_ciphertext=NULL,
+             delivered_at=clock_timestamp(),
+             last_http_status=$2,
+             last_error_code=NULL,
+             updated_at=clock_timestamp()
+         WHERE id=$1`,
+        [deliveryId, httpStatus],
+      );
+      // Supersede older outstanding tokens only after this delivery actually succeeded
+      await db.query(
+        `UPDATE identity_recovery_tokens
+         SET used_at=clock_timestamp()
+         WHERE user_id=$1 AND id<>$2 AND used_at IS NULL AND created_at <= $3`,
+        [claimed.user_id, claimed.token_id, claimed.token_created_at],
+      );
+      await db.query(
+        `UPDATE identity_recovery_deliveries
+         SET status='cancelled',
+             token_ciphertext=NULL,
+             last_error_code='superseded_after_newer_delivery',
+             updated_at=clock_timestamp()
+         WHERE user_id=$1 AND id<>$2 AND status IN ('pending','failed') AND created_at <= $3`,
+        [claimed.user_id, deliveryId, claimed.token_created_at],
+      );
+    } else {
+      await db.query(
+        `UPDATE identity_recovery_deliveries
+         SET status='failed',
+             last_http_status=$2,
+             last_error_code=$3,
+             next_attempt_at=clock_timestamp() + (interval '15 seconds' * LEAST(GREATEST(attempts, 1), 8)),
+             updated_at=clock_timestamp()
+         WHERE id=$1 AND status='dispatching'`,
+        [deliveryId, httpStatus, errorCode ?? "dispatch_failed"],
+      );
+    }
+  });
+
+  return delivered ? "delivered" : "failed";
+}
+
+export async function processPendingRecoveryDeliveries(options?: {
+  limit?: number;
+  companyId?: string;
+  ignoreSchedule?: boolean;
+}) {
+  const webhook = recoveryWebhook();
+  const limit = Math.min(Math.max(options?.limit ?? 25, 1), 100);
+  const companyFilterSql = options?.companyId
+    ? `AND (
+         d.user_id IN (SELECT owner_id FROM companies WHERE id=$2)
+         OR d.user_id IN (
+           SELECT m.user_id FROM members m
+           JOIN projects p ON p.id=m.project_id
+           WHERE p.company_id=$2
+         )
+       )`
+    : "";
+  const scheduleSql = options?.ignoreSchedule
+    ? ""
+    : "AND d.next_attempt_at <= clock_timestamp()";
+
+  const dueIds = await transaction(async (db) => {
+    await expireStaleRecoveryDeliveries(db);
+    const params: unknown[] = options?.companyId
+      ? [limit, options.companyId]
+      : [limit];
+    return (
+      await db.query(
+        `SELECT d.id
+         FROM identity_recovery_deliveries d
+         WHERE d.status IN ('pending', 'failed')
+           AND d.expires_at > clock_timestamp()
+           ${scheduleSql}
+           ${companyFilterSql}
+         ORDER BY d.created_at ASC
+         LIMIT $1`,
+        params,
+      )
+    ).rows.map((r) => String(r.id));
+  });
+
+  let delivered = 0;
+  let failed = 0;
+  let skipped = 0;
+  for (const deliveryId of dueIds) {
+    const res = await attemptRecoveryDelivery(deliveryId, webhook);
+    if (res === "delivered") delivered++;
+    else if (res === "failed") failed++;
+    else skipped++;
+  }
+
+  const remainingPending = await transaction(async (db) => {
+    const params: unknown[] = options?.companyId ? [options.companyId] : [];
+    const scopeSql = options?.companyId
+      ? `AND (
+           d.user_id IN (SELECT owner_id FROM companies WHERE id=$1)
+           OR d.user_id IN (
+             SELECT m.user_id FROM members m
+             JOIN projects p ON p.id=m.project_id
+             WHERE p.company_id=$1
+           )
+         )`
+      : "";
+    return Number(
+      (
+        await db.query(
+          `SELECT count(*)::int AS cnt
+           FROM identity_recovery_deliveries d
+           WHERE d.status IN ('pending', 'failed')
+             AND d.expires_at > clock_timestamp()
+             ${scopeSql}`,
+          params,
+        )
+      ).rows[0]?.cnt ?? 0,
+    );
+  });
+
+  return {
+    attempted: dueIds.length,
+    delivered,
+    failed,
+    skipped,
+    remainingPending,
+  };
+}
 const legalHoldSchema = z.strictObject({
   operation: id,
   active: z.boolean(),
@@ -363,86 +696,95 @@ export class SecurityOpsController {
   @Post("recovery/request")
   async requestRecovery(@Body() raw: unknown) {
     const v = recoveryRequestSchema.parse(raw);
-    const webhookUrl = process.env.COS_RECOVERY_WEBHOOK_URL?.trim() || "";
-    if (process.env.NODE_ENV === "production" && !webhookUrl) {
-      throw new ServiceUnavailableException(
-        "Password recovery delivery provider is not configured.",
-      );
-    }
-    return transaction(async (db) => {
+    const webhook = recoveryWebhook();
+    const deliveryMode = webhook ? "webhook" : "local-mailbox";
+    const destinationHost = webhook ? webhook.url.host : null;
+
+    const queued = await transaction(async (db) => {
       const u = (
         await db.query(
-          'SELECT id,email FROM "user" WHERE lower(email)=lower($1)',
+          `SELECT u.id, u.email
+           FROM "user" u
+           JOIN "account" a ON a."userId"=u.id AND a."providerId"='credential'
+           WHERE lower(u.email)=lower($1)
+           LIMIT 1`,
           [v.email],
         )
       ).rows[0];
-      if (u) {
-        const plainToken = `cosrec_${randomBytes(24).toString("hex")}`;
-        const tokenDigest = sha256Hex(plainToken);
-        const expiresAtRow = (
-          await db.query(
-            `INSERT INTO identity_recovery_tokens(user_id,token_digest,expires_at)
-             VALUES($1,$2,clock_timestamp() + interval '15 minutes')
-             RETURNING expires_at`,
-            [u.id, tokenDigest],
-          )
-        ).rows[0];
-        if (webhookUrl) {
-          const payload = JSON.stringify({
-            channel: "password_recovery",
-            email: String(u.email),
-            token: plainToken,
-            expiresAt: expiresAtRow.expires_at,
-          });
-          const signingKey =
-            process.env.COS_RECOVERY_WEBHOOK_SECRET ||
-            process.env.BETTER_AUTH_SECRET ||
-            "";
-          const headers: Record<string, string> = {
-            "content-type": "application/json",
-          };
-          if (signingKey) {
-            headers["x-cos-recovery-signature"] = createHmac(
-              "sha256",
-              signingKey,
-            )
-              .update(payload)
-              .digest("hex");
-          }
-          let res: Response;
-          try {
-            res = await fetch(webhookUrl, {
-              method: "POST",
-              headers,
-              body: payload,
-              signal: AbortSignal.timeout(5000),
-            });
-          } catch {
-            throw new ServiceUnavailableException(
-              "Password recovery delivery service is unreachable.",
-            );
-          }
-          if (!res.ok) {
-            throw new ServiceUnavailableException(
-              "Password recovery delivery service rejected the dispatch.",
-            );
-          }
-        } else {
-          writeFileSync(
-            recoveryMailPath(String(u.email)),
-            JSON.stringify({ token: plainToken, issuedAt: Date.now() }),
-            "utf8",
-          );
-        }
-      }
-      // Constant non-enumerating response without leaking email existence or token
-      return {
-        accepted: true,
-        deliveryMode: webhookUrl ? "webhook" : "local-mailbox",
-        message:
-          "If an eligible account matches that email, an out-of-band recovery token has been dispatched.",
-      };
+      if (!u) return null;
+
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 903))",
+        [u.id],
+      );
+      await expireStaleRecoveryDeliveries(db);
+
+      // Cancel un-delivered retries before creating a new outbox entry; keep already-delivered valid tokens intact until new dispatch succeeds
+      await db.query(
+        `WITH cancelled AS (
+           UPDATE identity_recovery_deliveries
+           SET status='cancelled',
+               token_ciphertext=NULL,
+               last_error_code='superseded_before_delivery',
+               updated_at=clock_timestamp()
+           WHERE user_id=$1 AND status IN ('pending', 'failed')
+           RETURNING token_id
+         )
+         UPDATE identity_recovery_tokens t
+         SET used_at=clock_timestamp()
+         FROM cancelled c
+         WHERE t.id=c.token_id AND t.used_at IS NULL`,
+        [u.id],
+      );
+
+      const plainToken = `cosrec_${randomBytes(24).toString("hex")}`;
+      const tokenDigest = sha256Hex(plainToken);
+      const tokRow = (
+        await db.query(
+          `INSERT INTO identity_recovery_tokens(user_id,token_digest,expires_at)
+           VALUES($1,$2,clock_timestamp() + interval '15 minutes')
+           RETURNING id, expires_at`,
+          [u.id, tokenDigest],
+        )
+      ).rows[0];
+      const delRow = (
+        await db.query(
+          `INSERT INTO identity_recovery_deliveries(
+             token_id, user_id, email, delivery_mode, destination_host,
+             status, token_ciphertext, expires_at
+           )
+           VALUES($1,$2,$3,$4,$5,'pending',$6,$7)
+           RETURNING id`,
+          [
+            tokRow.id,
+            u.id,
+            String(u.email),
+            deliveryMode,
+            destinationHost,
+            encryptSecret(plainToken),
+            tokRow.expires_at,
+          ],
+        )
+      ).rows[0];
+      return { deliveryId: String(delRow.id) };
     });
+
+    if (queued) {
+      try {
+        await attemptRecoveryDelivery(queued.deliveryId, webhook);
+      } catch {
+        // Delivery failure stays recorded in identity_recovery_deliveries for private operator retry;
+        // public response must stay identical regardless of email existence or provider outage.
+      }
+    }
+
+    // Constant non-enumerating response without leaking email existence, token, or delivery status
+    return {
+      accepted: true,
+      deliveryMode,
+      message:
+        "If an eligible account matches that email, an out-of-band recovery token has been dispatched.",
+    };
   }
 
   @Post("recovery/confirm")
@@ -472,6 +814,15 @@ export class SecurityOpsController {
       }
       await db.query(
         "UPDATE identity_recovery_tokens SET used_at=clock_timestamp() WHERE user_id=$1 AND used_at IS NULL",
+        [tok.user_id],
+      );
+      await db.query(
+        `UPDATE identity_recovery_deliveries
+         SET status='cancelled',
+             token_ciphertext=NULL,
+             last_error_code='confirmed_with_existing_token',
+             updated_at=clock_timestamp()
+         WHERE user_id=$1 AND status IN ('pending', 'failed')`,
         [tok.user_id],
       );
       // Revoke ALL active sessions for that identity on password recovery
@@ -797,5 +1148,92 @@ export class OpsController {
       );
       return batch;
     });
+  }
+
+  @Get("companies/:c/recovery-deliveries")
+  @Header("Cache-Control", "private, no-store")
+  async listRecoveryDeliveries(
+    @Req() req: IncomingMessage,
+    @Param("c") c: string,
+  ) {
+    id.parse(c);
+    const user = await identity(req);
+    return transaction(async (db) => {
+      const co = (
+        await db.query("SELECT owner_id FROM companies WHERE id=$1", [c])
+      ).rows[0];
+      if (!co) throw new NotFoundException("Organization unavailable.");
+      if (co.owner_id !== user.id) {
+        throw new ForbiddenException("Organization owner required.");
+      }
+      await expireStaleRecoveryDeliveries(db);
+      const rows = (
+        await db.query(
+          `SELECT d.id, d.user_id, d.delivery_mode, d.destination_host, d.status,
+                  d.attempts, d.last_http_status, d.last_error_code,
+                  d.created_at::text, d.last_attempt_at::text,
+                  d.next_attempt_at::text, d.delivered_at::text,
+                  d.expires_at::text
+           FROM identity_recovery_deliveries d
+           WHERE d.user_id = $2
+              OR d.user_id IN (
+                SELECT m.user_id FROM members m
+                JOIN projects p ON p.id=m.project_id
+                WHERE p.company_id=$1
+              )
+           ORDER BY d.created_at DESC
+           LIMIT 50`,
+          [c, co.owner_id],
+        )
+      ).rows;
+      return rows.map((r) => ({
+        id: r.id,
+        userId: r.user_id,
+        deliveryMode: r.delivery_mode,
+        destinationHost: r.destination_host,
+        status: r.status,
+        attempts: Number(r.attempts),
+        lastHttpStatus:
+          r.last_http_status === null ? null : Number(r.last_http_status),
+        lastErrorCode: r.last_error_code,
+        createdAt: r.created_at,
+        lastAttemptAt: r.last_attempt_at,
+        nextAttemptAt: r.next_attempt_at,
+        deliveredAt: r.delivered_at,
+        expiresAt: r.expires_at,
+      }));
+    });
+  }
+
+  @Post("companies/:c/recovery-deliveries/retry")
+  async retryRecoveryDeliveries(
+    @Req() req: IncomingMessage,
+    @Param("c") c: string,
+  ) {
+    id.parse(c);
+    const user = await identity(req);
+    await transaction(async (db) => {
+      const co = (
+        await db.query("SELECT owner_id FROM companies WHERE id=$1", [c])
+      ).rows[0];
+      if (!co) throw new NotFoundException("Organization unavailable.");
+      if (co.owner_id !== user.id) {
+        throw new ForbiddenException("Organization owner required.");
+      }
+    });
+    const summary = await processPendingRecoveryDeliveries({
+      companyId: c,
+      ignoreSchedule: true,
+      limit: 25,
+    });
+    await transaction(async (db) => {
+      await audit(db, c, null, user.id, "ops.recovery.retry", c, 1, {
+        attempted: String(summary.attempted),
+        delivered: String(summary.delivered),
+        failed: String(summary.failed),
+        remainingPending: String(summary.remainingPending),
+      });
+    });
+    return summary;
   }
 }

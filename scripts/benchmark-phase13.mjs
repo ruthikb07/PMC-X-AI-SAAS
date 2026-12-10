@@ -102,12 +102,20 @@ const child = spawn(
   ["--import", "tsx", "apps/api/src/main.ts"],
   { env, stdio: "pipe", windowsHide: true },
 );
-for (let i = 0; i < 60; i++) {
+let benchReady = false;
+for (let i = 0; i < 180; i++) {
+  if (child.exitCode !== null) break;
   try {
     const r = await fetch(env.WEB_ORIGIN + "/v1/health");
-    if (r.ok) break;
+    if (r.ok) {
+      benchReady = true;
+      break;
+    }
   } catch {}
   await new Promise((r) => setTimeout(r, 250));
+}
+if (!benchReady) {
+  throw Error("Benchmark API server failed to become ready within 45s.");
 }
 
 async function req(path, token, body) {

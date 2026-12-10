@@ -44,15 +44,15 @@ def request(path, data=None, token=None):
 
 def screen():
     # Accessibility hierarchy is used for real native interactions. Never persist password fields.
-    for attempt in range(3):
+    for attempt in range(6):
         try:
             adb("shell","uiautomator","dump","/data/local/tmp/construction-ui.xml")
             raw=adb("exec-out","cat","/data/local/tmp/construction-ui.xml")
             return ET.fromstring(raw)
         except (subprocess.SubprocessError, ET.ParseError):
-            if attempt == 2:
+            if attempt == 5:
                 raise
-            time.sleep(1)
+            time.sleep(1.5)
 
 def find(label, *, timeout=22, by_id=False, allow_scroll=False, editable=False):
     until=time.monotonic()+timeout

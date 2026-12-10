@@ -80,6 +80,7 @@ test("field drafts distinguish measured work from bounds, dates and intended wor
   }
   for (const text of [
     "Placed 8 kg on 2026-12-09",
+    "On 2026-12-09 - 8 kg",
     "On floors 1-3, placed 8 kg",
     "Placed 8 kg. Need 12 kg tomorrow.",
   ])
@@ -88,4 +89,30 @@ test("field drafts distinguish measured work from bounds, dates and intended wor
       { quantity: "8", unit: "kg" },
       text,
     );
+});
+
+test("held-out multilingual, rate, range and negation cases behave conservatively", () => {
+  for (const [text, reason] of [
+    ["Between 5.25 and 8.5 kg", "range"],
+    ["Approx. 14.5 m3 remaining", "range"],
+    ["Necesitamos 12 kg mañana", "negated_or_future"],
+    ["उद्या 10 किलो स्टील लागेल", "negated_or_future"],
+    ["நாளை 8 கன மீட்டர் தேவை", "negated_or_future"],
+    ["20 मीटर प्रति तास", "rate"],
+    ["8 kg per shift", "rate"],
+    ["Poured 5 m3 in slab A; placed 6 m3 in slab B", "ambiguous_multiple"],
+  ]) {
+    assert.deepEqual(
+      parseTranscriptMeasurement(text),
+      { measurement: null, reason },
+      text,
+    );
+  }
+  for (const [text, expected] of [
+    ["Poured 14.500 cubic meters", { quantity: "14.500", unit: "m³" }],
+    ["Colocado 7,25 kilogramos", { quantity: "7.25", unit: "kg" }],
+    ["இன்று ௧௪.௫ கன மீட்டர்", { quantity: "14.5", unit: "m³" }],
+  ] as const) {
+    assert.deepEqual(transcriptMeasurement(text), expected, text);
+  }
 });

@@ -283,15 +283,16 @@ export default function ProjectCalendars({
 }) {
   const url = "/v1/projects/" + project + "/calendars";
   const [data, setData] = useState<Register | null>(null),
-    [edit, setEdit] = useState(""),
+    [edit, setEdit] = useState<Calendar>(),
     [selected, setSelected] = useState(""),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [formSeq, setFormSeq] = useState(0);
-  const live = useRef(false),
+  const generation = useRef(0),
     retry = useRef<{ key: string; operation: string } | null>(null);
   async function load(body?: Record<string, unknown>) {
+    const attempt = ++generation.current;
     setBusy(true);
     setError("");
     setNotice("");
@@ -308,7 +309,7 @@ export default function ProjectCalendars({
         match = saved.code + "/" + saved.revision;
       }
       const r = await request<Register>(url);
-      if (live.current) {
+      if (attempt === generation.current) {
         setData(r);
         setSelected(
           (old) =>
@@ -318,31 +319,31 @@ export default function ProjectCalendars({
               ? r.calendars[0].code + "/" + r.calendars[0].revision
               : ""),
         );
-        setFormSeq((n) => n + 1);
         if (match) {
-          setEdit("");
+          setEdit(undefined);
+          setFormSeq((n) => n + 1);
           setNotice("Calendar revision " + match + " published.");
+          retry.current = null;
         }
-        retry.current = null;
       }
     } catch (e) {
-      if (live.current) {
+      if (attempt === generation.current) {
         if ([401, 403, 404].includes((e as { status: number }).status))
           setData(null);
         setError((e as Error).message);
       }
     } finally {
-      if (live.current) setBusy(false);
+      if (attempt === generation.current) setBusy(false);
     }
   }
   useEffect(() => {
-    live.current = true;
     void load();
     return () => {
-      live.current = false;
+      ++generation.current;
     };
   }, [url, request]);
   const keys = [...new Set(data?.calendars.map((c) => c.code))],
+    latestEdit = data?.calendars.find((c) => c.code === edit?.code),
     active = data?.calendars.find(
       (c) => c.code + "/" + c.revision === selected,
     );
@@ -364,8 +365,13 @@ export default function ProjectCalendars({
                 Calendar to edit
                 <select
                   aria-label="Calendar to edit"
-                  value={edit}
-                  onChange={(e) => setEdit(e.target.value)}
+                  value={edit?.code ?? ""}
+                  disabled={busy}
+                  onChange={(e) =>
+                    setEdit(
+                      data.calendars.find((c) => c.code === e.target.value),
+                    )
+                  }
                 >
                   <option value="">New calendar</option>
                   {keys.map((k) => (
@@ -373,9 +379,22 @@ export default function ProjectCalendars({
                   ))}
                 </select>
               </label>
+              {edit && latestEdit && latestEdit.revision !== edit.revision && (
+                <p role="status">
+                  This draft uses revision {edit.revision}. Loading the latest
+                  revision replaces your draft.{" "}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setEdit(latestEdit)}
+                  >
+                    Load revision {latestEdit.revision} into editor
+                  </button>
+                </p>
+              )}
               <Editor
-                key={edit + ":" + formSeq}
-                current={data.calendars.find((c) => c.code === edit)}
+                key={JSON.stringify([edit?.code, edit?.revision, formSeq])}
+                current={edit}
                 busy={busy}
                 save={(v) => void load(v)}
               />

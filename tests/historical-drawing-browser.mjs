@@ -3,6 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import test from "node:test";
 import { chromium } from "playwright-core";
 import { imageFixture } from "./image.mjs";
+import { checkEngineerVoicePersistence } from "./phase11-browser.mjs";
 
 const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
@@ -229,6 +230,211 @@ test("Historical drawing answers in Edge", async (t) => {
           ),
         );
       }
+    },
+  );
+
+  await t.test(
+    "Shared task-name words resolve longest unambiguous task phrase",
+    async () => {
+      const bareFoundation = await approveAgainstDrawing(
+        "Foundation",
+        "S-100 lean concrete",
+        30,
+      );
+      const slabSpecific = await ask(
+        "Which drawing was current when the Foundation slab task was approved? Report ID " +
+          slab.report,
+      );
+      assert.equal(slabSpecific.answer.abstained, false);
+      assert.deepEqual(
+        slabSpecific.docs.map((c) => [c.entityId, c.revision]),
+        [[foundation, 1]],
+      );
+      const bothNamed = await ask(
+        "Which drawing was current when Foundation and Foundation slab were approved?",
+      );
+      assert.equal(bothNamed.answer.abstained, true);
+      assert.ok(
+        bothNamed.rendered.includes("Specify one accessible task"),
+        bothNamed.rendered,
+      );
+      const shortOnly = await ask(
+        "Which drawing was current when Foundation was approved?",
+      );
+      assert.equal(shortOnly.answer.abstained, false);
+      assert.deepEqual(
+        shortOnly.docs.map((c) => [c.entityId, c.revision]),
+        [[bareFoundation.drawing, 1]],
+      );
+    },
+  );
+
+  await t.test(
+    "Legacy unpinned report states register limitation honestly",
+    async () => {
+      const legacyTask = await post(office.context, base + "/tasks", {
+        name: "Legacy apron",
+        location_id: location.id,
+        package_id: workPackage.id,
+        assignee: field.id,
+        unit: "m³",
+        planned: "5.000",
+        due: workDate,
+      });
+      const legacyReport = await post(field.context, base + "/reports", {
+        operation: randomUUID(),
+        task_id: legacyTask.id,
+        work_date: workDate,
+        quantity: "1.500",
+        notes: "Legacy report before drawing pinning",
+        photo: imageFixture("jpeg", 95),
+      });
+      await post(office.context, `${base}/reports/${legacyReport.id}/review`, {
+        decision: "approved",
+        reason: "Approved legacy progress",
+        version: 1,
+      });
+      const res = await ask(
+        "Which drawing was current when Legacy apron was approved?",
+      );
+      assert.equal(res.answer.abstained, false);
+      assert.ok(
+        res.rendered.includes("has no pinned drawing") &&
+          res.rendered.includes("does not establish which sheet was used"),
+        res.rendered,
+      );
+      assert.ok(res.docs.length >= 1);
+    },
+  );
+
+  await t.test(
+    "Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history",
+    async () => {
+      const curb = await approveAgainstDrawing(
+        "Curb beam",
+        "S-303 curb detail",
+        115,
+      );
+      const fieldPage = await field.context.newPage();
+      await fieldPage.goto(url.href);
+      await fieldPage
+        .getByLabel("Assistant role", { exact: true })
+        .selectOption("document");
+
+      async function askAsField(question) {
+        await fieldPage
+          .getByLabel("Question or search query", { exact: true })
+          .fill(question);
+        const [response] = await Promise.all([
+          fieldPage.waitForResponse(
+            (r) =>
+              r.request().method() === "POST" &&
+              new URL(r.url()).pathname === base + "/intelligence/ask",
+          ),
+          fieldPage
+            .getByRole("button", {
+              name: "Ask grounded assistant",
+              exact: true,
+            })
+            .click(),
+        ]);
+        assert.equal(response.status(), 201);
+        const answer = await response.json();
+        const panel = fieldPage.locator(
+          '[aria-label="Assistant grounded response"]',
+        );
+        await panel.getByText(answer.answer, { exact: true }).waitFor();
+        return { answer, rendered: await panel.innerText() };
+      }
+
+      const q =
+        "Which drawing was current when the Curb beam task was approved?";
+      const savedOp = randomUUID();
+      const beforeWithdrawRes = await field.context.request.post(
+        `${origin}${base}/intelligence/ask`,
+        {
+          headers: { Origin: origin },
+          data: { operation: savedOp, assistantRole: "document", query: q },
+        },
+      );
+      assert.equal(beforeWithdrawRes.status(), 201);
+      const beforeWithdrawAnswer = await beforeWithdrawRes.json();
+      assert.equal(beforeWithdrawAnswer.abstained, false);
+      assert.ok(beforeWithdrawAnswer.id);
+
+      // Manager issues and withdraws a controlled copy of S-303 R1 (current revision) addressed to field engineer
+      const dist = await post(
+        office.context,
+        base + "/documents/controlled-distributions",
+        {
+          operation: randomUUID(),
+          documentId: curb.drawing,
+          documentRevision: 1,
+          copySeries: "WC-101",
+          purpose: "work_instruction",
+          instruction: "Issue R1 before withdrawal check",
+          acknowledgeBy: workDate,
+          recipients: [field.id],
+        },
+      );
+      await post(
+        office.context,
+        `${base}/documents/controlled-distributions/${dist.id}/withdraw`,
+        {
+          operation: randomUUID(),
+          reason: "Withdrawn R1 work instruction for revision control",
+        },
+      );
+
+      // Engineer's new UI query AND saved operation replay / overview both deny access to withdrawn revision
+      const afterWithdrawField = await askAsField(q);
+      assert.equal(afterWithdrawField.answer.abstained, true);
+      assert.ok(
+        afterWithdrawField.rendered.includes("no accessible drawing revision"),
+        afterWithdrawField.rendered,
+      );
+      const savedReplay = await field.context.request.post(
+        `${origin}${base}/intelligence/ask`,
+        {
+          headers: { Origin: origin },
+          data: { operation: savedOp, assistantRole: "document", query: q },
+        },
+      );
+      assert.equal(savedReplay.status(), 403);
+      const fieldOverview = await field.context.request.get(
+        `${origin}${base}/intelligence/overview`,
+      );
+      assert.equal(fieldOverview.status(), 200);
+      const ovJson = await fieldOverview.json();
+      assert.ok(
+        !ovJson.recentLogs.some((l) => l.id === beforeWithdrawAnswer.id),
+      );
+
+      // Manager retains historical repository access after reload
+      await page.reload();
+      await page
+        .getByLabel("Assistant role", { exact: true })
+        .selectOption("document");
+      const managerAfter = await ask(q);
+      assert.equal(managerAfter.answer.abstained, false);
+      assert.deepEqual(
+        managerAfter.docs.map((c) => [c.entityId, c.revision]),
+        [[curb.drawing, 1]],
+      );
+
+      // Verify end-to-end engineer human confirmation and report persistence from AI voice draft
+      const voiceTask = await post(office.context, base + "/tasks", {
+        name: "Voice pour confirmation",
+        location_id: location.id,
+        package_id: workPackage.id,
+        assignee: field.id,
+        unit: "m³",
+        planned: "20.000",
+        due: workDate,
+      });
+      await fieldPage.reload();
+      await checkEngineerVoicePersistence(fieldPage, voiceTask.id);
+      await fieldPage.close();
     },
   );
 });

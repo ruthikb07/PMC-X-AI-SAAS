@@ -271,6 +271,13 @@ export default function ProjectIntelligence({
     null,
   );
   const [editedVoiceQty, setEditedVoiceQty] = useState("");
+  const [voiceConfirmTaskId, setVoiceConfirmTaskId] = useState("");
+  const [voiceConfirmDate, setVoiceConfirmDate] = useState("");
+  const [voiceConfirmNotes, setVoiceConfirmNotes] = useState("");
+  const [voiceConfirmPhotoB64, setVoiceConfirmPhotoB64] = useState("");
+  const [voiceConfirmedReportId, setVoiceConfirmedReportId] = useState("");
+  const voiceSeq = useRef(0);
+  const voicePhotoSelection = useRef(0);
   const [dictating, setDictating] = useState(false);
   const [dictationStatus, setDictationStatus] = useState(
     "Typed mode ready; tap Dictate via microphone if your browser provides speech recognition.",
@@ -460,7 +467,10 @@ export default function ProjectIntelligence({
     );
     rec.onresult = (ev) => {
       const spoken = ev.results?.[0]?.[0]?.transcript?.trim() ?? "";
-      if (spoken) setVoiceTranscript(spoken);
+      if (spoken) {
+        invalidateVoiceDraft();
+        setVoiceTranscript(spoken);
+      }
       setDictating(false);
       setDictationStatus(
         spoken
@@ -480,23 +490,108 @@ export default function ProjectIntelligence({
     rec.start();
   }
 
+  function invalidateVoiceDraft() {
+    voiceSeq.current++;
+    setBusy(false);
+    setVoiceResult(null);
+    setEditedVoiceQty("");
+    setVoiceConfirmedReportId("");
+  }
+
+  function handleVoiceConfirmPhoto(e: ChangeEvent<HTMLInputElement>) {
+    const selection = ++voicePhotoSelection.current;
+    setVoiceConfirmPhotoB64("");
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (voicePhotoSelection.current !== selection) return;
+      const result = String(reader.result ?? "");
+      const idx = result.indexOf(",");
+      setVoiceConfirmPhotoB64(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => {
+      if (voicePhotoSelection.current === selection)
+        setError("Could not read this photograph. Select it again.");
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function onVoiceDraft(e: FormEvent) {
     e.preventDefault();
+    const seq = ++voiceSeq.current;
+    const submittedTranscript = voiceTranscript;
+    const submittedTaskId = voiceTaskId;
+    const submittedLang = voiceLang;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    setVoiceConfirmedReportId("");
+    try {
+      const res = await request<VoiceDraftResponse>(`${base}/voice-draft`, {
+        operation: crypto.randomUUID(),
+        transcript: submittedTranscript,
+        language: submittedLang,
+        ...(submittedTaskId ? { taskId: submittedTaskId } : {}),
+      });
+      if (voiceSeq.current !== seq) return;
+      setVoiceResult(res);
+      setEditedVoiceQty(res.draft.suggestedQuantity ?? "");
+      setVoiceConfirmTaskId(res.draft.taskId ?? submittedTaskId ?? "");
+      setVoiceConfirmDate(res.draft.workDate);
+      setVoiceConfirmNotes(res.draft.cleanNotes);
+      setNotice(
+        "Voice draft prepared. Review, confirm quantity/photo, and submit manually.",
+      );
+    } catch (err) {
+      if (voiceSeq.current !== seq) return;
+      setError((err as Error).message);
+    } finally {
+      if (voiceSeq.current === seq) setBusy(false);
+    }
+  }
+
+  async function onConfirmVoiceReport(e: FormEvent) {
+    e.preventDefault();
+    if (!voiceConfirmTaskId) {
+      setError("Select a task before submitting the confirmed report.");
+      return;
+    }
+    const qty = editedVoiceQty.trim();
+    if (!/^(?:0|[1-9]\d{0,11})(?:\.\d{1,3})?$/.test(qty) || Number(qty) <= 0) {
+      setError("Enter a positive decimal quantity (up to 3 decimals).");
+      return;
+    }
+    if (!voiceConfirmNotes.trim()) {
+      setError("Enter site notes before submitting the confirmed report.");
+      return;
+    }
+    if (!voiceConfirmPhotoB64) {
+      setError(
+        "Attach a PNG or JPEG photograph before submitting the confirmed report.",
+      );
+      return;
+    }
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const res = await request<VoiceDraftResponse>(`${base}/voice-draft`, {
-        operation: crypto.randomUUID(),
-        transcript: voiceTranscript,
-        language: voiceLang,
-        ...(voiceTaskId ? { taskId: voiceTaskId } : {}),
-      });
-      setVoiceResult(res);
-      setEditedVoiceQty(res.draft.suggestedQuantity ?? "");
-      setNotice(
-        "Voice draft prepared. Review and edit before manual field submission.",
+      const created = await request<{ id: string }>(
+        `/v1/projects/${project}/reports`,
+        {
+          operation: crypto.randomUUID(),
+          task_id: voiceConfirmTaskId,
+          work_date: voiceConfirmDate || new Date().toISOString().slice(0, 10),
+          quantity: qty,
+          notes: voiceConfirmNotes.trim(),
+          photo: voiceConfirmPhotoB64,
+        },
       );
+      setVoiceConfirmedReportId(created.id);
+      setNotice(
+        `Confirmed field report ${created.id} submitted for independent review.`,
+      );
+      await load();
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -1043,11 +1138,12 @@ export default function ProjectIntelligence({
                 <select
                   aria-label="Voice language"
                   value={voiceLang}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    invalidateVoiceDraft();
                     setVoiceLang(
                       e.target.value as "en" | "hi" | "ta" | "mr" | "es",
-                    )
-                  }
+                    );
+                  }}
                 >
                   <option value="en">English (en)</option>
                   <option value="hi">Hindi (hi)</option>
@@ -1061,7 +1157,10 @@ export default function ProjectIntelligence({
                 <select
                   aria-label="Voice target task"
                   value={voiceTaskId}
-                  onChange={(e) => setVoiceTaskId(e.target.value)}
+                  onChange={(e) => {
+                    invalidateVoiceDraft();
+                    setVoiceTaskId(e.target.value);
+                  }}
                 >
                   <option value="">Auto-match from transcript</option>
                   {tasks.map((t) => (
@@ -1078,7 +1177,10 @@ export default function ProjectIntelligence({
                   aria-label="Voice transcript"
                   placeholder="e.g. Completed 18.5 m3 pour on Slab Level 2"
                   value={voiceTranscript}
-                  onChange={(e) => setVoiceTranscript(e.target.value)}
+                  onChange={(e) => {
+                    invalidateVoiceDraft();
+                    setVoiceTranscript(e.target.value);
+                  }}
                   required
                 />
               </label>
@@ -1123,6 +1225,73 @@ export default function ProjectIntelligence({
                 <p className="muted">
                   Clean notes: {voiceResult.draft.cleanNotes}
                 </p>
+                {manager ? (
+                  <p className="muted">
+                    Field report submission requires the assigned engineer
+                    account; managers review submitted reports in Reports.
+                  </p>
+                ) : (
+                  <form
+                    onSubmit={onConfirmVoiceReport}
+                    aria-label="Confirm voice report submission"
+                  >
+                    <label>
+                      Confirmed report task
+                      <select
+                        aria-label="Confirmed report task"
+                        value={voiceConfirmTaskId}
+                        onChange={(e) => setVoiceConfirmTaskId(e.target.value)}
+                      >
+                        <option value="">Select task</option>
+                        {tasks.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name} ({t.unit})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Confirmed work date
+                      <input
+                        type="date"
+                        aria-label="Confirmed work date"
+                        value={voiceConfirmDate}
+                        onChange={(e) => setVoiceConfirmDate(e.target.value)}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Confirmed site notes
+                      <input
+                        type="text"
+                        aria-label="Confirmed site notes"
+                        value={voiceConfirmNotes}
+                        onChange={(e) => setVoiceConfirmNotes(e.target.value)}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Confirmed report photo (PNG/JPEG)
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg"
+                        aria-label="Confirmed report photo"
+                        onChange={handleVoiceConfirmPhoto}
+                      />
+                    </label>
+                    <button type="submit" disabled={busy}>
+                      Confirm and submit field report
+                    </button>
+                    {voiceConfirmedReportId && (
+                      <p
+                        role="status"
+                        aria-label="Confirmed field report status"
+                      >
+                        Persisted field report ID: {voiceConfirmedReportId}
+                      </p>
+                    )}
+                  </form>
+                )}
               </div>
             )}
 

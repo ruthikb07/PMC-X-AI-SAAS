@@ -6,6 +6,8 @@
 |---|---|
 | DATABASE_URL | Private PostgreSQL connection. Use separate migration and restricted runtime credentials for deployment |
 | BETTER_AUTH_SECRET | High-entropy secret from a secret manager. Keep a protected copy for recovery |
+| COS_RECOVERY_WEBHOOK_URL | Authorized recovery delivery adapter. External adapters require HTTPS. A literal loopback HTTP address is supported for a same-machine relay or QA fixture. Configure the final receiving URL directly because redirects are rejected. |
+| COS_RECOVERY_WEBHOOK_SECRET | Dedicated high-entropy HMAC-SHA256 secret of at least 32 bytes shared with the adapter. Provision separately from the authentication secret. An unset provider uses the local development mailbox outside production. |
 | WEB_ORIGIN | Exact origin used for cookies and origin checks. Default http://127.0.0.1:3210 |
 | API_PORT / API_LISTEN | API port and bind address. Defaults 4210 and loopback |
 | API_INTERNAL_ORIGIN | Next’s private API rewrite destination. Set at web build time when using a different host |

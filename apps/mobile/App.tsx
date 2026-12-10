@@ -45,6 +45,12 @@ import Receiving from "./Receiving";
 import BatchHistory from "./BatchHistory";
 import Requisitions from "./Requisitions";
 import Attendance from "./Attendance";
+import {
+  SUPPORTED_TRANSCRIPT_LANGUAGES,
+  captureAndroidSpeech,
+  evaluateSpeechDraft,
+  type TranscriptLanguage,
+} from "./speech-dictation";
 type Page =
   | "Today"
   | "Notifications"
@@ -129,9 +135,15 @@ function FieldApp() {
   const [draft, setDraft] = useState<store.Draft | null>(null),
     [saved, setSaved] = useState<store.Saved[]>([]),
     [working, setWorking] = useState(true),
-    [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
+    [lastSyncAt, setLastSyncAt] = useState<string | null>(null),
+    [speechLang, setSpeechLang] = useState<TranscriptLanguage>("en"),
+    [speechNote, setSpeechNote] = useState(""),
+    [speechStatus, setSpeechStatus] = useState(
+      "On-device voice/text draft ready; manual entry always works offline.",
+    );
   const writes = useRef(Promise.resolve()),
-    syncing = useRef(false);
+    syncing = useRef(false),
+    draftSeq = useRef(0);
   const valid = (ss: Session) => ss.token === current.current?.token;
   const [backgroundScheduled, setBackgroundScheduled] = useState(false);
   useEffect(() => {
@@ -178,6 +190,8 @@ function FieldApp() {
     setRecoverMode(false);
     setRecoveryToken("");
     setNewPassword("");
+    setSpeechNote("");
+    draftSeq.current++;
     selected.current = "";
     setPage("Today");
     try {
@@ -584,6 +598,7 @@ function FieldApp() {
   }
   function update(patch: Partial<store.Draft>) {
     if (!session || !project || !draft) return;
+    draftSeq.current++;
     const next = { ...draft, ...patch };
     setDraft(next);
     writes.current = writes.current
@@ -593,6 +608,64 @@ function FieldApp() {
       setMessage("Draft could not be saved: " + e.message),
     );
   }
+  function applyTranscriptText(transcript: string, seqAtStart?: number) {
+    if (!session || !project || !draft) return;
+    if (seqAtStart !== undefined && draftSeq.current !== seqAtStart) {
+      setSpeechStatus(
+        "Draft changed while dictation ran; kept your manual edits intact.",
+      );
+      return;
+    }
+    const clean = transcript.trim();
+    if (!clean) {
+      setSpeechStatus("Enter or dictate a site note to analyze.");
+      return;
+    }
+    const activeTask = overview?.tasks.find((t) => t.id === draft.task_id);
+    const analyzed = evaluateSpeechDraft(clean, activeTask?.unit);
+    setSpeechNote(clean);
+    setSpeechStatus(analyzed.statusMessage);
+    const nextNotes = draft.notes.trim()
+      ? draft.notes.trim() + " · " + clean
+      : clean;
+    if (analyzed.suggestedQuantity) {
+      update({ quantity: analyzed.suggestedQuantity, notes: nextNotes });
+    } else {
+      update({ notes: nextNotes });
+    }
+  }
+  async function dictateWorkNote() {
+    if (!draft) return;
+    const seq = draftSeq.current;
+    setSpeechStatus("Opening device speech recognizer (prefer offline)...");
+    const outcome = await captureAndroidSpeech(speechLang);
+    if (outcome.status === "ok") {
+      applyTranscriptText(outcome.transcript, seq);
+      return;
+    }
+    if (outcome.status === "permission_denied") {
+      setSpeechStatus(
+        "Microphone permission denied; existing draft kept and manual entry remains available.",
+      );
+      return;
+    }
+    if (outcome.status === "unavailable") {
+      setSpeechStatus(
+        "Speech recognition unavailable on this device (" +
+          outcome.reason +
+          "); type a quick transcript note or enter quantity manually.",
+      );
+      return;
+    }
+    setSpeechStatus("Dictation cancelled; existing draft unchanged.");
+  }
+  const SPEECH_LANG_ORDER: TranscriptLanguage[] = [
+    "en",
+    "hi",
+    "ta",
+    "mr",
+    "es",
+  ];
   async function photo() {
     const value = await captureFieldPhoto();
     if (value) update({ photo: value });
@@ -1298,6 +1371,43 @@ function FieldApp() {
                 <Text style={s.sub}>
                   {overview?.tasks.find((t) => t.id === draft.task_id)?.name}
                 </Text>
+                <View style={[s.card, { padding: 10, gap: 6 }]}>
+                  <Text style={s.label}>
+                    Voice or quick note draft (offline OK)
+                  </Text>
+                  <View style={{ flexDirection: "row", gap: 8 }}>
+                    <View style={{ flex: 1 }}>
+                      <Btn
+                        onPress={() => {
+                          const nextIdx =
+                            (SPEECH_LANG_ORDER.indexOf(speechLang) + 1) %
+                            SPEECH_LANG_ORDER.length;
+                          setSpeechLang(SPEECH_LANG_ORDER[nextIdx]);
+                        }}
+                      >
+                        {"Speech language: " +
+                          SUPPORTED_TRANSCRIPT_LANGUAGES[speechLang].label}
+                      </Btn>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Btn onPress={safely(dictateWorkNote)}>
+                        Dictate work note
+                      </Btn>
+                    </View>
+                  </View>
+                  <Input
+                    label="Transcript or quick note"
+                    value={speechNote}
+                    change={setSpeechNote}
+                  />
+                  <Btn onPress={() => applyTranscriptText(speechNote)}>
+                    Analyze transcript draft
+                  </Btn>
+                  {speechStatus !==
+                    "On-device voice/text draft ready; manual entry always works offline." && (
+                    <Text style={s.text}>{speechStatus}</Text>
+                  )}
+                </View>
                 <Input
                   label="Work date (YYYY-MM-DD)"
                   value={draft.work_date}
