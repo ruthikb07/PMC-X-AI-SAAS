@@ -15,17 +15,13 @@ export type SpeechCaptureOutcome =
   | { status: "unavailable"; reason: string };
 
 type NativeVoiceModule = {
-  isSpeechAvailable?: () => Promise<boolean>;
-  startDictation?: (
-    languageTag: string,
-    preferOffline: boolean,
-  ) => Promise<{
+  isLocalSpeechAvailable?: () => Promise<boolean>;
+  startLocalDictation?: (languageTag: string) => Promise<{
     status: "ok" | "cancelled" | "unavailable";
     transcript: string;
     reason?: string;
     audioProcessing?: string;
   }>;
-  cancelDictation?: () => Promise<boolean>;
 };
 
 export async function captureAndroidSpeech(
@@ -35,8 +31,11 @@ export async function captureAndroidSpeech(
     return { status: "unavailable", reason: "android_only_module" };
   }
   const mod = NativeModules.VoiceDictation as NativeVoiceModule | undefined;
-  if (!mod?.startDictation) {
-    return { status: "unavailable", reason: "native_module_unlinked" };
+  if (!mod?.startLocalDictation || !(await mod.isLocalSpeechAvailable?.())) {
+    return {
+      status: "unavailable",
+      reason: "on_device_recognizer_unavailable",
+    };
   }
   const permission = await PermissionsAndroid.request(
     PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
@@ -52,12 +51,12 @@ export async function captureAndroidSpeech(
     return { status: "permission_denied" };
   }
   const locale = SUPPORTED_TRANSCRIPT_LANGUAGES[language].androidLocale;
-  const res = await mod.startDictation(locale, true);
+  const res = await mod.startLocalDictation(locale);
   if (res.status === "ok" && res.transcript.trim()) {
     return {
       status: "ok",
       transcript: res.transcript.trim(),
-      audioProcessing: res.audioProcessing ?? "android_device_prefer_offline",
+      audioProcessing: res.audioProcessing ?? "android_on_device",
     };
   }
   if (res.status === "unavailable") {

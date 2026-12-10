@@ -10,6 +10,21 @@ import {
 import type { Task } from "../../../packages/contracts/views";
 import type { Request } from "./rfqs";
 
+type LocalDictation = {
+  processLocally?: boolean;
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult:
+    | ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
+    | null;
+  onerror: ((ev: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+};
+
 type Citation = {
   kind: string;
   entityId: string;
@@ -276,13 +291,25 @@ export default function ProjectIntelligence({
   const [voiceConfirmNotes, setVoiceConfirmNotes] = useState("");
   const [voiceConfirmPhotoB64, setVoiceConfirmPhotoB64] = useState("");
   const [voiceConfirmedReportId, setVoiceConfirmedReportId] = useState("");
+  const [voiceSubmissionLocked, setVoiceSubmissionLocked] = useState(false);
   const voiceSeq = useRef(0);
   const voicePhotoSelection = useRef(0);
   const [dictating, setDictating] = useState(false);
   const [dictationStatus, setDictationStatus] = useState(
     "Typed mode ready; tap Dictate via microphone if your browser provides speech recognition.",
   );
-  const recognitionRef = useRef<{ stop?: () => void } | null>(null);
+  const recognitionRef = useRef<LocalDictation | null>(null);
+  useEffect(
+    () => () => {
+      const rec = recognitionRef.current;
+      if (rec) {
+        rec.onresult = rec.onerror = rec.onend = null;
+        rec.abort();
+        recognitionRef.current = null;
+      }
+    },
+    [base],
+  );
 
   // Photo draft state
   const [photoTaskId, setPhotoTaskId] = useState("");
@@ -388,61 +415,14 @@ export default function ProjectIntelligence({
   function toggleDictation() {
     if (dictating && recognitionRef.current?.stop) {
       recognitionRef.current.stop();
-      setDictating(false);
-      setDictationStatus("Microphone dictation stopped.");
       return;
     }
+    const speechWindow = window as unknown as {
+      SpeechRecognition?: new () => LocalDictation;
+      webkitSpeechRecognition?: new () => LocalDictation;
+    };
     const SpeechRec =
-      (
-        window as unknown as {
-          SpeechRecognition?: new () => {
-            lang: string;
-            interimResults: boolean;
-            maxAlternatives: number;
-            onresult:
-              | ((ev: {
-                  results: ArrayLike<ArrayLike<{ transcript: string }>>;
-                }) => void)
-              | null;
-            onerror: ((ev: { error?: string }) => void) | null;
-            onend: (() => void) | null;
-            start: () => void;
-            stop: () => void;
-          };
-          webkitSpeechRecognition?: new () => {
-            lang: string;
-            interimResults: boolean;
-            maxAlternatives: number;
-            onresult:
-              | ((ev: {
-                  results: ArrayLike<ArrayLike<{ transcript: string }>>;
-                }) => void)
-              | null;
-            onerror: ((ev: { error?: string }) => void) | null;
-            onend: (() => void) | null;
-            start: () => void;
-            stop: () => void;
-          };
-        }
-      ).SpeechRecognition ||
-      (
-        window as unknown as {
-          webkitSpeechRecognition?: new () => {
-            lang: string;
-            interimResults: boolean;
-            maxAlternatives: number;
-            onresult:
-              | ((ev: {
-                  results: ArrayLike<ArrayLike<{ transcript: string }>>;
-                }) => void)
-              | null;
-            onerror: ((ev: { error?: string }) => void) | null;
-            onend: (() => void) | null;
-            start: () => void;
-            stop: () => void;
-          };
-        }
-      ).webkitSpeechRecognition;
+      speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!SpeechRec) {
       setDictationStatus(
         "Speech recognition unavailable in this browser/device mode; enter or paste transcript manually below.",
@@ -457,14 +437,19 @@ export default function ProjectIntelligence({
       es: "es-ES",
     };
     const rec = new SpeechRec();
+    if (!("processLocally" in rec)) {
+      setDictationStatus(
+        "On-device speech recognition is unavailable. Type or paste your field note.",
+      );
+      return;
+    }
+    rec.processLocally = true;
     rec.lang = localeMap[voiceLang];
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     recognitionRef.current = rec;
     setDictating(true);
-    setDictationStatus(
-      `Listening (${rec.lang}) via browser speech recognizer; only transcript text is sent to Construction OS.`,
-    );
+    setDictationStatus(`Listening on this device (${rec.lang}).`);
     rec.onresult = (ev) => {
       const spoken = ev.results?.[0]?.[0]?.transcript?.trim() ?? "";
       if (spoken) {
@@ -485,13 +470,26 @@ export default function ProjectIntelligence({
       );
     };
     rec.onend = () => {
+      recognitionRef.current = null;
       setDictating(false);
     };
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      recognitionRef.current = null;
+      setDictating(false);
+      setDictationStatus(
+        "On-device speech recognition could not start. Type or paste your field note.",
+      );
+    }
   }
 
   function invalidateVoiceDraft() {
+    if (voiceSubmissionLocked && !voiceConfirmedReportId) return;
     voiceSeq.current++;
+    voicePhotoSelection.current++;
+    setVoiceConfirmPhotoB64("");
+    setVoiceSubmissionLocked(false);
     setBusy(false);
     setVoiceResult(null);
     setEditedVoiceQty("");
@@ -519,6 +517,8 @@ export default function ProjectIntelligence({
 
   async function onVoiceDraft(e: FormEvent) {
     e.preventDefault();
+    if (voiceSubmissionLocked && !voiceConfirmedReportId) return;
+    invalidateVoiceDraft();
     const seq = ++voiceSeq.current;
     const submittedTranscript = voiceTranscript;
     const submittedTaskId = voiceTaskId;
@@ -553,6 +553,7 @@ export default function ProjectIntelligence({
 
   async function onConfirmVoiceReport(e: FormEvent) {
     e.preventDefault();
+    if (!voiceResult || busy || voiceConfirmedReportId) return;
     if (!voiceConfirmTaskId) {
       setError("Select a task before submitting the confirmed report.");
       return;
@@ -572,6 +573,7 @@ export default function ProjectIntelligence({
       );
       return;
     }
+    setVoiceSubmissionLocked(true);
     setBusy(true);
     setError("");
     setNotice("");
@@ -579,9 +581,9 @@ export default function ProjectIntelligence({
       const created = await request<{ id: string }>(
         `/v1/projects/${project}/reports`,
         {
-          operation: crypto.randomUUID(),
+          operation: voiceResult.id,
           task_id: voiceConfirmTaskId,
-          work_date: voiceConfirmDate || new Date().toISOString().slice(0, 10),
+          work_date: voiceConfirmDate,
           quantity: qty,
           notes: voiceConfirmNotes.trim(),
           photo: voiceConfirmPhotoB64,
@@ -593,7 +595,15 @@ export default function ProjectIntelligence({
       );
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      const { status, message } = err as Error & { status?: number };
+      if (status && status >= 400 && status < 500) {
+        setVoiceSubmissionLocked(false);
+        setError(message);
+      } else {
+        setError(
+          "The report could not be confirmed. Retry this submission to retrieve the same report.",
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -1133,66 +1143,70 @@ export default function ProjectIntelligence({
               {data.validatedCapabilities.voiceInputMode}
             </p>
             <form onSubmit={onVoiceDraft} aria-label="Voice draft generator">
-              <label>
-                Language
-                <select
-                  aria-label="Voice language"
-                  value={voiceLang}
-                  onChange={(e) => {
-                    invalidateVoiceDraft();
-                    setVoiceLang(
-                      e.target.value as "en" | "hi" | "ta" | "mr" | "es",
-                    );
-                  }}
-                >
-                  <option value="en">English (en)</option>
-                  <option value="hi">Hindi (hi)</option>
-                  <option value="ta">Tamil (ta)</option>
-                  <option value="mr">Marathi (mr)</option>
-                  <option value="es">Spanish (es)</option>
-                </select>
-              </label>
-              <label>
-                Target task (optional)
-                <select
-                  aria-label="Voice target task"
-                  value={voiceTaskId}
-                  onChange={(e) => {
-                    invalidateVoiceDraft();
-                    setVoiceTaskId(e.target.value);
-                  }}
-                >
-                  <option value="">Auto-match from transcript</option>
-                  {tasks.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} ({t.unit})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Voice transcript
-                <input
-                  type="text"
-                  aria-label="Voice transcript"
-                  placeholder="e.g. Completed 18.5 m3 pour on Slab Level 2"
-                  value={voiceTranscript}
-                  onChange={(e) => {
-                    invalidateVoiceDraft();
-                    setVoiceTranscript(e.target.value);
-                  }}
-                  required
-                />
-              </label>
-              <button type="button" disabled={busy} onClick={toggleDictation}>
-                {dictating ? "Stop microphone" : "Dictate via microphone"}
-              </button>
-              <button type="submit" disabled={busy}>
-                Generate voice draft
-              </button>
-              <p className="muted" role="status">
-                {dictationStatus}
-              </p>
+              <fieldset
+                disabled={voiceSubmissionLocked && !voiceConfirmedReportId}
+              >
+                <label>
+                  Language
+                  <select
+                    aria-label="Voice language"
+                    value={voiceLang}
+                    onChange={(e) => {
+                      invalidateVoiceDraft();
+                      setVoiceLang(
+                        e.target.value as "en" | "hi" | "ta" | "mr" | "es",
+                      );
+                    }}
+                  >
+                    <option value="en">English (en)</option>
+                    <option value="hi">Hindi (hi)</option>
+                    <option value="ta">Tamil (ta)</option>
+                    <option value="mr">Marathi (mr)</option>
+                    <option value="es">Spanish (es)</option>
+                  </select>
+                </label>
+                <label>
+                  Target task (optional)
+                  <select
+                    aria-label="Voice target task"
+                    value={voiceTaskId}
+                    onChange={(e) => {
+                      invalidateVoiceDraft();
+                      setVoiceTaskId(e.target.value);
+                    }}
+                  >
+                    <option value="">Auto-match from transcript</option>
+                    {tasks.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({t.unit})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Voice transcript
+                  <input
+                    type="text"
+                    aria-label="Voice transcript"
+                    placeholder="e.g. Completed 18.5 m3 pour on Slab Level 2"
+                    value={voiceTranscript}
+                    onChange={(e) => {
+                      invalidateVoiceDraft();
+                      setVoiceTranscript(e.target.value);
+                    }}
+                    required
+                  />
+                </label>
+                <button type="button" disabled={busy} onClick={toggleDictation}>
+                  {dictating ? "Stop microphone" : "Dictate via microphone"}
+                </button>
+                <button type="submit" disabled={busy || dictating}>
+                  Generate voice draft
+                </button>
+                <p className="muted" role="status">
+                  {dictationStatus}
+                </p>
+              </fieldset>
             </form>
 
             {voiceResult && (
@@ -1218,6 +1232,7 @@ export default function ProjectIntelligence({
                   <input
                     type="text"
                     aria-label="Human-reviewed quantity"
+                    disabled={voiceSubmissionLocked}
                     value={editedVoiceQty}
                     onChange={(e) => setEditedVoiceQty(e.target.value)}
                   />
@@ -1239,6 +1254,7 @@ export default function ProjectIntelligence({
                       Confirmed report task
                       <select
                         aria-label="Confirmed report task"
+                        disabled={voiceSubmissionLocked}
                         value={voiceConfirmTaskId}
                         onChange={(e) => setVoiceConfirmTaskId(e.target.value)}
                       >
@@ -1255,6 +1271,7 @@ export default function ProjectIntelligence({
                       <input
                         type="date"
                         aria-label="Confirmed work date"
+                        disabled={voiceSubmissionLocked}
                         value={voiceConfirmDate}
                         onChange={(e) => setVoiceConfirmDate(e.target.value)}
                         required
@@ -1265,6 +1282,7 @@ export default function ProjectIntelligence({
                       <input
                         type="text"
                         aria-label="Confirmed site notes"
+                        disabled={voiceSubmissionLocked}
                         value={voiceConfirmNotes}
                         onChange={(e) => setVoiceConfirmNotes(e.target.value)}
                         required
@@ -1276,10 +1294,14 @@ export default function ProjectIntelligence({
                         type="file"
                         accept="image/png,image/jpeg"
                         aria-label="Confirmed report photo"
+                        disabled={voiceSubmissionLocked}
                         onChange={handleVoiceConfirmPhoto}
                       />
                     </label>
-                    <button type="submit" disabled={busy}>
+                    <button
+                      type="submit"
+                      disabled={busy || !!voiceConfirmedReportId}
+                    >
                       Confirm and submit field report
                     </button>
                     {voiceConfirmedReportId && (

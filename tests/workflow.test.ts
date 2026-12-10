@@ -49,6 +49,7 @@ import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
+import { createServer, type AddressInfo } from "node:net";
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -75,11 +76,15 @@ test(
     root.pathname = "/" + name;
     const evidence = resolve(".local/test-evidence", name);
     await mkdir(evidence, { recursive: true });
+    const reservation = createServer();
+    reservation.listen(0, "127.0.0.1");
+    await once(reservation, "listening");
+    const port = (reservation.address() as AddressInfo).port;
     const env = {
       ...process.env,
       DATABASE_URL: root.href,
-      WEB_ORIGIN: "http://127.0.0.1:43219",
-      API_PORT: "43219",
+      WEB_ORIGIN: `http://127.0.0.1:${port}`,
+      API_PORT: String(port),
       API_LISTEN: "127.0.0.1",
       S3_BUCKET: "",
       COS_FIREBASE_BUCKET: "",
@@ -89,6 +94,7 @@ test(
     const db = new Pool({ connectionString: root.href });
     let child: ReturnType<typeof spawn> | undefined;
     t.after(async () => {
+      if (reservation.listening) reservation.close();
       if (child && child.exitCode === null) {
         const ended = once(child, "exit");
         child.kill();
@@ -113,6 +119,9 @@ test(
           "98",
         );
       },
+    );
+    await new Promise<void>((resolve, reject) =>
+      reservation.close((error) => (error ? reject(error) : resolve())),
     );
     child = spawn(
       process.execPath,
@@ -157,7 +166,7 @@ test(
       return text ? JSON.parse(text) : {};
     }
     async function account(label: string) {
-      const email = label + "@example.test";
+      const email = label + "-" + name + "@example.test";
       const password = randomBytes(24).toString("hex");
       const registration = {
         method: "POST",

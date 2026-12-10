@@ -72,3 +72,8 @@ In the web app, use **Contractors** to record an active contact and their email 
 The recipient signs in with their own matching account and claims the drawing in **Project setup → Contractor drawing inbox** on web or **Account → Contractor drawings** on Android. They can read the drawing without joining the project. The office can withdraw a delivery and retain its history.
 
 Before stopping the local Firebase launcher for cold restore, save the emulator data with `firebase emulators:export <local-directory> --project demo-construction-os`. Set `COS_FIREBASE_IMPORT_DIR` to that directory when starting `node scripts/start-local.mjs`. The launcher checks for Firebase export metadata and passes the snapshot to the local emulators. The 097 drill compared the identity, revision, digest and availability of previously claimed contractor copies.
+## Password recovery delivery worker
+
+Webhook-mode password reset requests commit encrypted delivery instructions to PostgreSQL and return immediately. Run `node --env-file=.env --import tsx scripts/recovery-deliveries.ts` under the same service environment as the API. The local Firebase launcher starts the worker when a recovery webhook is configured. For a scheduled job, add `--once` to process one batch. In local mailbox mode the developer receives the instruction immediately.
+
+The worker reuses the delivery ID after a crash. The receiving provider must deduplicate this ID before sending a message. Delivery is successful when the provider accepts the signed request. A provider receipt or an end-user inbox check is separately required for hosted acceptance. Monitor worker liveness, failed deliveries and queue age. A claim can be retried after one minute. Expired instructions lose their encrypted token.

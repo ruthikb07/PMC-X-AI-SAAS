@@ -69,6 +69,10 @@ async function runConcurrent(label, concurrency, fn, expectBusy = false) {
 
 const root = new URL(process.env.DATABASE_URL);
 const pacedSeconds = Number(process.env.BENCH_READ_SECONDS ?? 0);
+const enforceReadSlo = process.argv.includes("--enforce-read-slo");
+const readP95TargetMs = 300;
+if (enforceReadSlo && !pacedSeconds)
+  throw Error("Set BENCH_READ_SECONDS to measure the paced read target.");
 if (!Number.isInteger(pacedSeconds) || pacedSeconds < 0 || pacedSeconds > 60)
   throw Error("BENCH_READ_SECONDS must be an integer from 0 through 60.");
 if (pacedSeconds && !(Number(process.env.BENCH_PROJECTS) > 0))
@@ -420,6 +424,8 @@ try {
       p50Ms: percentile(sorted, 50),
       p95Ms: percentile(sorted, 95),
       p99Ms: percentile(sorted, 99),
+      meetsReadTarget:
+        !failures.length && percentile(sorted, 95) < readP95TargetMs,
       ...(failures.length ? { firstError: failures[0].error } : {}),
     };
   }
@@ -442,7 +448,7 @@ try {
         measurements: results,
         pacedReads,
         proposedProductionSloTargets: {
-          readEndpointsP95Ms: "< 300ms at p95 under 50 req/s",
+          readEndpointsP95Ms: `< ${readP95TargetMs}ms at p95 under 50 req/s`,
           writeTransactionsP95Ms: "< 600ms at p95 under 25 req/s",
           fileUploadsP95Ms: "< 1200ms at p95 for <= 4.5MB raster/PDF",
         },
@@ -451,6 +457,10 @@ try {
       2,
     ),
   );
+  if (enforceReadSlo && !pacedReads.meetsReadTarget)
+    throw Error(
+      `Read SLO missed: measured p95 ${pacedReads.p95Ms} ms, target below ${readP95TargetMs} ms; ${pacedReads.errors} request errors.`,
+    );
   if (
     pacedReads?.errors ||
     results.some((sample) => sample.errors) ||

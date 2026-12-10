@@ -1,3 +1,6 @@
+// Metro provides this compile-time flag in native bundles.
+declare const __DEV__: boolean;
+
 export const origin = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(
   /\/$/,
   "",
@@ -33,7 +36,18 @@ export async function api<T>(
   }).catch(() => {
     throw Error(serviceUnavailable);
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => {
+    throw Object.assign(
+      Error(
+        res.status === 401
+          ? "Sign in again to continue."
+          : res.status === 403
+            ? "Access to this resource was denied."
+            : serviceUnavailable,
+      ),
+      { status: res.status },
+    );
+  });
   if (!res.ok)
     throw Object.assign(Error(data.message ?? "Request failed."), {
       status: res.status,

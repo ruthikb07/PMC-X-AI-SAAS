@@ -2,16 +2,34 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { execFile, execFileSync } from "node:child_process";
+import { promisify } from "node:util";
+import { Pool } from "pg";
 import type { AddressInfo } from "node:net";
 import { ServiceUnavailableException } from "@nestjs/common";
 import { hashPassword } from "better-auth/crypto";
-import { pool } from "../apps/api/src/config.ts";
-import {
-  SecurityOpsController,
-  processPendingRecoveryDeliveries,
-} from "../apps/api/src/security-ops.ts";
-
-test("recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox", async () => {
+test("recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox", async (t) => {
+  const originalDatabase = process.env.DATABASE_URL!;
+  const url = new URL(originalDatabase);
+  assert.ok(["127.0.0.1", "localhost"].includes(url.hostname));
+  const admin = new Pool({ connectionString: originalDatabase });
+  const name = "cos_recovery_test_" + randomBytes(8).toString("hex");
+  await admin.query("CREATE DATABASE " + name);
+  t.after(async () => {
+    process.env.DATABASE_URL = originalDatabase;
+    await admin.query("DROP DATABASE " + name + " WITH (FORCE)");
+    await admin.end();
+  });
+  url.pathname = "/" + name;
+  process.env.DATABASE_URL = url.href;
+  execFileSync(process.execPath, [
+    "--import",
+    "tsx",
+    "apps/api/src/migrate.ts",
+  ]);
+  const { pool } = await import("../apps/api/src/config.ts");
+  const { SecurityOpsController, processPendingRecoveryDeliveries } =
+    await import("../apps/api/src/security-ops.ts");
   const controller = new SecurityOpsController();
   const userId = randomUUID();
   const email = `recovery-adapter-${userId}@example.test`;
@@ -34,11 +52,13 @@ test("recovery delivery fails closed on bad config, stays uniform on outage, and
   let redirectWebhook = false;
   let slowWebhook = false;
   let redirectedRequests = 0;
+  let providerRequests = 0;
   const delivered: { body: string; sig: string | undefined }[] = [];
   const server = createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on("data", (c) => chunks.push(c));
     req.on("end", () => {
+      providerRequests++;
       if (req.url === "/redirected") redirectedRequests++;
       if (redirectWebhook && req.url === "/recover") {
         res.writeHead(307, { location: "/redirected" });
@@ -116,6 +136,16 @@ test("recovery delivery fails closed on bad config, stays uniform on outage, and
     assert.deepEqual(existingOutageRes, absentOutageRes);
     assert.equal(existingOutageRes.accepted, true);
     assert.equal(existingOutageRes.deliveryMode, "webhook");
+    assert.equal(
+      providerRequests,
+      0,
+      "The public request must complete without contacting the provider",
+    );
+    await promisify(execFile)(
+      process.execPath,
+      ["--import", "tsx", "scripts/recovery-deliveries.ts", "--once"],
+      { env: { ...process.env, NODE_ENV: "test" } },
+    );
 
     const failedRows = (
       await pool.query(
@@ -136,6 +166,7 @@ test("recovery delivery fails closed on bad config, stays uniform on outage, and
     const redirectExisting = await controller.requestRecovery({ email });
     const redirectAbsent = await controller.requestRecovery(absent);
     assert.deepEqual(redirectExisting, redirectAbsent);
+    assert.equal((await processPendingRecoveryDeliveries()).failed, 1);
     assert.equal(redirectedRequests, 0);
     assert.equal(delivered.length, 0);
 
@@ -162,9 +193,10 @@ test("recovery delivery fails closed on bad config, stays uniform on outage, and
     const slowExisting = await controller.requestRecovery({ email });
     const slowAbsent = await controller.requestRecovery(absent);
     assert.deepEqual(slowExisting, slowAbsent);
+    assert.equal((await processPendingRecoveryDeliveries()).failed, 1);
     const timeoutRow = (
       await pool.query(
-        `SELECT status, last_error_code FROM identity_recovery_deliveries
+        `SELECT id, status, last_error_code FROM identity_recovery_deliveries
          WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1`,
         [userId],
       )
@@ -173,12 +205,25 @@ test("recovery delivery fails closed on bad config, stays uniform on outage, and
     assert.equal(timeoutRow.last_error_code, "webhook_timeout");
     slowWebhook = false;
 
-    // 4. Worker/operator retry succeeds once webhook recovers, wiping ciphertext & enabling reset
-    const retried = await processPendingRecoveryDeliveries({
+    // Simulate a worker exiting after the database claim, before acknowledging delivery.
+    await pool.query(
+      "UPDATE identity_recovery_deliveries SET status='dispatching', last_attempt_at=clock_timestamp() WHERE id=$1",
+      [timeoutRow.id],
+    );
+    await processPendingRecoveryDeliveries({
       ignoreSchedule: true,
     });
-    assert.ok(retried.delivered >= 1);
+    assert.equal(delivered.length, 0, "An active claim belongs to its worker");
+    await pool.query(
+      "UPDATE identity_recovery_deliveries SET last_attempt_at=clock_timestamp()-interval '2 minutes' WHERE id=$1",
+      [timeoutRow.id],
+    );
+    await Promise.all([
+      processPendingRecoveryDeliveries({ ignoreSchedule: true }),
+      processPendingRecoveryDeliveries({ ignoreSchedule: true }),
+    ]);
     assert.equal(delivered.length, 1);
+    assert.equal(JSON.parse(delivered[0].body).deliveryId, timeoutRow.id);
     const expectedSig = createHmac(
       "sha256",
       process.env.COS_RECOVERY_WEBHOOK_SECRET,
@@ -201,6 +246,7 @@ test("recovery delivery fails closed on bad config, stays uniform on outage, and
     const deliveredPayload = JSON.parse(delivered[0].body) as { token: string };
     failWebhook = true;
     await controller.requestRecovery({ email });
+    assert.equal((await processPendingRecoveryDeliveries()).failed, 1);
     failWebhook = false;
     const confirmed = await controller.confirmRecovery({
       token: deliveredPayload.token,

@@ -637,7 +637,7 @@ function FieldApp() {
   async function dictateWorkNote() {
     if (!draft) return;
     const seq = draftSeq.current;
-    setSpeechStatus("Opening device speech recognizer (prefer offline)...");
+    setSpeechStatus("Listening with on-device speech recognition…");
     const outcome = await captureAndroidSpeech(speechLang);
     if (outcome.status === "ok") {
       applyTranscriptText(outcome.transcript, seq);

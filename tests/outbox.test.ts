@@ -17,6 +17,32 @@ import type {
 import { randomUUID } from "node:crypto";
 import { imageFixture } from "./image.mjs";
 import { fieldDay } from "../packages/contracts/field-day.ts";
+
+test("native API preserves HTTP status when an unavailable gateway returns plain text", async (t) => {
+  const previous = process.env.EXPO_PUBLIC_API_URL;
+  process.env.EXPO_PUBLIC_API_URL = "https://field.example.invalid";
+  try {
+    const { api, serviceUnavailable } = await import("../apps/mobile/api.ts");
+    let status = 503;
+    t.mock.method(
+      globalThis,
+      "fetch",
+      async () => new Response("Internal Server Error", { status }),
+    );
+    await assert.rejects(api("/v1/workspace", null), {
+      message: serviceUnavailable,
+      status,
+    });
+    status = 403;
+    await assert.rejects(api("/v1/workspace", null), {
+      message: "Access to this resource was denied.",
+      status,
+    });
+  } finally {
+    if (previous === undefined) delete process.env.EXPO_PUBLIC_API_URL;
+    else process.env.EXPO_PUBLIC_API_URL = previous;
+  }
+});
 import { defectInput } from "../packages/contracts/defects.ts";
 import { repairPayload } from "../apps/mobile/snag-repair.ts";
 import {

@@ -156,9 +156,7 @@ test("self-service password recovery from Edge sign-in screen revokes prior sess
     await p3
       .getByRole("button", { name: "Request recovery token", exact: true })
       .click();
-    await p3
-      .getByText(/out-of-band recovery token has been dispatched/i)
-      .waitFor();
+    await p3.getByText(/recovery instructions will be sent/i).waitFor();
 
     const token = readAndClearLocalRecoveryToken(email);
     await p3.getByLabel("Recovery token", { exact: true }).fill(token);
@@ -199,8 +197,39 @@ test("self-service password recovery from Edge sign-in screen revokes prior sess
       .getByRole("button", { name: "AI intelligence", exact: true })
       .click();
     await p3.getByRole("button", { name: /Dictate via microphone/i }).waitFor();
-    await p3.getByRole("button", { name: /Dictate via microphone/i }).click();
-    await p3.getByText(/Speech recognition|Microphone capture/i).waitFor();
+    const microphone = p3.getByRole("button", {
+      name: /Dictate via microphone/i,
+    });
+    // An installed vendor recognizer alone does not guarantee private audio processing.
+    await p3.evaluate(() => {
+      window.speechStarts = [];
+      window.SpeechRecognition = class {
+        start() {
+          window.speechStarts.push(this.processLocally);
+        }
+      };
+    });
+    await microphone.click();
+    await p3
+      .getByText(/on-device speech recognition is unavailable/i)
+      .waitFor();
+    assert.deepEqual(await p3.evaluate(() => window.speechStarts), []);
+    await p3.evaluate(() => {
+      window.SpeechRecognition = class {
+        processLocally = false;
+        start() {
+          window.speechStarts.push(this.processLocally);
+          this.onresult({ results: [[{ transcript: "Placed 3 kg" }]] });
+          this.onend();
+        }
+      };
+    });
+    await microphone.click();
+    assert.deepEqual(await p3.evaluate(() => window.speechStarts), [true]);
+    assert.equal(
+      await p3.getByLabel("Voice transcript", { exact: true }).inputValue(),
+      "Placed 3 kg",
+    );
   } finally {
     await browser.close();
   }

@@ -1,8 +1,8 @@
 {
   "currentPhase": "Cross-phase release repair and endpoint/source audit",
-  "currentTask": "All local code repairs (A03/Q25 outbox & uniform outage, P17 shared-task & withdrawn copy replay, P18 5-lang parser/web-race/Android speech, Drawings visibility mount) and emulator/web/recovery checks pass. Next: physical Galaxy S25 Ultra USB acceptance (P18 mic + Q04/Q10), owner release keystore (Q04), live SMTP/SMS & hosted DR (A03/Q17/Q20), legal/Node 24 alignment (Q21), domain sign-off (Q19), and external Codex second-pass replay (Q18).",
+  "currentTask": "December 11 release repairs cover report retry, recovery authorization, crash recovery, background delivery and private speech. Continue the independent release checks in the actionable queue.",
   "lastSuccessfulBuild": "Migration 098 deployed locally (097->098 upgrade verified). Root/mobile/web typechecks, Firebase Functions build, Next.js webpack production build, arm64-v8a debug APK (SHA-256 660015F122E8A7AC06C3AD3A86C4101BD4219B01B1355235E74427E7CFD25CC9), x86_64 debug APK (SHA-256 DF25F812B418E35B42D3F4CB894790A0C9D74470687D13EBD139B22EE478B8D6), unsigned release AAB (54.82 MB, SHA-256 3D618D24AC35A4F30EE401BAE4CCE153FC6165E8C6E565493BAF992C337FDAC4), Android/iOS Hermes exports (2.8 MB each), SBOM (1191 components) and zero-vulnerability production audit passed.",
-  "lastSuccessfulTestExecution": "December 10 endpoint-audit candidate: 114/114 integrated checks, 2/2 Firebase tests, 72-tab Edge web.mjs, 13/13 Playwright Edge tests (8/8 historical-drawing-browser + MFA + workspace nav + calendars), contractor-copy-browser, control-tower-budget-browser, 7/7 ConstructionOS_API36 Android suites (incl. android_voice_draft.py), BENCH_PROJECTS=2 load test, and migration 098 cold restore passed. See docs/TEST_EVIDENCE.md and docs/ENDPOINT_AUDIT_REPORT.md.",
+  "lastSuccessfulTestExecution": "December 11: 114/114 integrated PostgreSQL, API and shared tests passed; the separate recovery-worker CLI and 13/13 native transport, outbox and transcript checks passed. See docs/TEST_EVIDENCE.md for browser, Android and current limitations.",
   "knownBugs": [
     "See docs/BUG_REGISTER.md"
   ],
@@ -420,7 +420,7 @@
     {
       "id": "independent-codex-recheck",
       "status": "actionable",
-      "action": "Run external Codex independent second-pass replay on the candidate commit (Q18), execute physical Galaxy S25 Ultra USB hardware acceptance with Android microphone dictation (Q04, Q10, P18), supply owner release keystore (Q04), provision live SMTP/SMS & hosted target DR (A03, Q17, Q20), complete Node 24/SBOM legal disposition (Q21), and record domain reviewer sign-offs (Q19)."
+      "action": "Profile the 50 requests/second read benchmark on an otherwise idle local backend against the recorded latency target (Q20). Independently replay the candidate (Q18). Verify on-device speech with a real local language pack and the field workflow on the physical S25 (P18/Q04/Q10). Release signing, hosted mail delivery and DR, legal review and domain acceptance remain open."
     },
     {
       "id": "release-gap-repair",
@@ -1239,7 +1239,7 @@
   "currentGitCommit": {
     "ref": "HEAD",
     "resolveWith": "node scripts/controller.mjs",
-    "parentAtRender": "cc3f5534fa54ba6d122436662a4ef2999e35285e"
+    "parentAtRender": "dba6b6e56aa6bf331cc43d403a35cdcb808e2e7c"
   },
-  "nextExecutableAction": "Run external Codex independent second-pass replay on the candidate commit (Q18), execute physical Galaxy S25 Ultra USB hardware acceptance with Android microphone dictation (Q04, Q10, P18), supply owner release keystore (Q04), provision live SMTP/SMS & hosted target DR (A03, Q17, Q20), complete Node 24/SBOM legal disposition (Q21), and record domain reviewer sign-offs (Q19)."
+  "nextExecutableAction": "Profile the 50 requests/second read benchmark on an otherwise idle local backend against the recorded latency target (Q20). Independently replay the candidate (Q18). Verify on-device speech with a real local language pack and the field workflow on the physical S25 (P18/Q04/Q10). Release signing, hosted mail delivery and DR, legal review and domain acceptance remain open."
 }

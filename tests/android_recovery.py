@@ -47,7 +47,7 @@ def run():
     enter("Email", email)
     tap("Send recovery token")
     find(
-        "If an eligible account matches that email, an out-of-band recovery token has been dispatched.",
+        "If an eligible account matches that email, recovery instructions will be sent.",
         timeout=20,
     )
     token = consume_local_recovery_token(email)

@@ -112,16 +112,25 @@ def ensure_test_sign_in():
     assert adb("shell","pm","path",APP).startswith("package:")
     # The caller explicitly selects this disposable AVD. Do not clear existing signed-in field data.
     launch()
-    try:
-        find("Field sign in",timeout=20)
-    except AssertionError:
-        tap("Account")
-        find("Refresh projects",timeout=15)
-        nodes=screen().iter("node")
-        if not any(re.fullmatch(r"(field|manager)[0-9a-f]{12}@example\.test",n.get("text","")) for n in nodes):
-            raise AssertionError("An unrelated account is open on the test emulator.")
-        tap("Sign out and clear device data",allow_scroll=True)
-        find("Field sign in")
+    # A cold Metro bundle can precede the first native screen. Wait for a known
+    # state instead of treating an empty accessibility tree as a signed-in user.
+    deadline=time.monotonic()+120
+    while time.monotonic()<deadline:
+        labels={n.get(k,"") for n in screen().iter("node") for k in ("text","content-desc")}
+        if "Field sign in" in labels:
+            return
+        if "Account" in labels:
+            break
+        time.sleep(.5)
+    else:
+        raise AssertionError("The emulator did not reach sign-in or the account tab.")
+    tap("Account")
+    find("Refresh projects",timeout=15)
+    nodes=screen().iter("node")
+    if not any(re.fullmatch(r"(field|manager)[0-9a-f]{12}@example\.test",n.get("text","")) for n in nodes):
+        raise AssertionError("An unrelated account is open on the test emulator.")
+    tap("Sign out and clear device data",allow_scroll=True)
+    find("Field sign in")
 
 def run():
     ensure_test_sign_in()

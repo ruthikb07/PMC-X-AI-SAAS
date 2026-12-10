@@ -67,6 +67,14 @@ test("field drafts distinguish measured work from bounds, dates and intended wor
     ["Up to 8 kg", "range"],
     ["Installed at most 14,5 metros cúbicos", "range"],
     ["Will install 8 kg", "negated_or_future"],
+    ["Could install 8 kg", "negated_or_future"],
+    ["8 kg still to be installed", "negated_or_future"],
+    ["8 kg left to install", "negated_or_future"],
+    ["8 kg was rejected", "negated_or_future"],
+    ["La semana que viene colocaremos 8 kg", "negated_or_future"],
+    ["8 किलो लगाना बाकी है", "negated_or_future"],
+    ["8 किलो बसवणे बाकी आहे", "negated_or_future"],
+    ["8 கிலோ மீதமுள்ளது", "negated_or_future"],
     ["Need 8 kg", "negated_or_future"],
     ["Placed 14.5 m3 tomorrow", "negated_or_future"],
     ["Colocar 14,5 metros cúbicos mañana", "negated_or_future"],
@@ -83,6 +91,7 @@ test("field drafts distinguish measured work from bounds, dates and intended wor
     "On 2026-12-09 - 8 kg",
     "On floors 1-3, placed 8 kg",
     "Placed 8 kg. Need 12 kg tomorrow.",
+    "Installed 8 kg. Another 12 kg left to install.",
   ])
     assert.deepEqual(
       transcriptMeasurement(text),

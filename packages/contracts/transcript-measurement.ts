@@ -52,7 +52,9 @@ const BOUND_BEFORE =
   /(?:\b(?:between|entre)\s+\d+(?:\.\d{1,3})?\s+(?:and|y)|\b(?:up\s+to|at\s+(?:most|least)|more\s+than|less\s+than|approx\.?|approximately|about|around|hasta|como\s+m[aá]ximo|al\s+menos)\s*|[<>≤≥]=?)\s*$/iu;
 const RANGE_AFTER = /^\s*(?:-|to\b|through\b)\s*\d/iu;
 const INTENDED_WORK =
-  /\b(?:will|would|should|need(?:s|ed)?|require[ds]?|want(?:ed)?|intend(?:s|ed)?|going\s+to)\b/iu;
+  /\b(?:will|would|could|might|should|need(?:s|ed)?|require[ds]?|want(?:ed)?|intend(?:s|ed)?|going\s+to|to\s+be\s+\w+ed|left\s+to|remaining|rejected|semana\s+que\s+viene)\b/iu;
+const REMAINING_WORK =
+  /(?<![\p{L}\p{M}])(?:बाकी|शेष|उर्वरित|மீதமுள்ளது|மீதம்|pendientes?|restantes?|rechazad[oa]s?)(?![\p{L}\p{M}])/iu;
 const RATE_AFTER =
   /^\s*(?:\/|(?<![\p{L}\p{N}])(?:per|por|प्रति|ताशी|दर|மணிக்கு)(?![\p{L}\p{M}\p{N}]))/iu;
 const RATE_CLAUSE =
@@ -133,7 +135,11 @@ export function parseTranscriptMeasurement(transcript: string): {
       rejectedReasons.add("rate");
       continue;
     }
-    if (NEGATED_OR_FUTURE_CLAUSE.test(clause) || INTENDED_WORK.test(clause)) {
+    if (
+      NEGATED_OR_FUTURE_CLAUSE.test(clause) ||
+      INTENDED_WORK.test(clause) ||
+      REMAINING_WORK.test(clause)
+    ) {
       rejectedReasons.add("negated_or_future");
       continue;
     }

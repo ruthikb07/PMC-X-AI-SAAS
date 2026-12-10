@@ -283,6 +283,69 @@ export async function checkPhase13SecurityOps(
   assert.equal(typeof retryResult.attempted, "number");
   assert.equal(typeof retryResult.remainingPending, "number");
 
+  // A second current assignment still grants access; historical assignments alone do not.
+  const scopeCompany = await call("/v1/companies", owner.token, {
+    name: "Recovery grant regression",
+  });
+  const scopeRoute = `/v1/ops/companies/${scopeCompany.id}/recovery-deliveries`;
+  const projects: string[] = [];
+  for (const name of ["East site", "West site"]) {
+    const project = await call(
+      `/v1/companies/${scopeCompany.id}/projects`,
+      owner.token,
+      { name },
+    );
+    const site = "/v1/projects/" + project.id;
+    const invitation = await call(site + "/invitations", owner.token, {
+      email: outsider.email,
+      role: "engineer",
+    });
+    await call("/v1/join", outsider.token, { code: invitation.code });
+    projects.push(site);
+  }
+  await call("/v1/security/recovery/request", undefined, {
+    email: outsider.email,
+  });
+  consumeLastRecoveryTokenForTest(outsider.email);
+  const deliveryForMember = async () =>
+    (await call(scopeRoute, owner.token)).find(
+      (row: { userId: string }) => row.userId === outsider.id,
+    );
+  await call(
+    projects[0] + "/members/" + outsider.id + "/revoke",
+    owner.token,
+    {},
+  );
+  const memberDelivery = await deliveryForMember();
+  assert.ok(memberDelivery, "Another active project still grants diagnostics");
+  await call(
+    projects[1] + "/members/" + outsider.id + "/revoke",
+    owner.token,
+    {},
+  );
+  assert.equal(
+    await deliveryForMember(),
+    undefined,
+    "Revocation from the last project removes diagnostics",
+  );
+  // Put this isolated fixture in the retry queue. An unauthorized run must not touch it.
+  await db.query(
+    "UPDATE identity_recovery_deliveries SET status='failed' WHERE id=$1",
+    [memberDelivery.id],
+  );
+  const formerMemberRetry = await call(scopeRoute + "/retry", owner.token, {});
+  assert.equal(formerMemberRetry.attempted, 0);
+  assert.equal(formerMemberRetry.remainingPending, 0);
+  assert.equal(
+    (
+      await db.query(
+        "SELECT status FROM identity_recovery_deliveries WHERE id=$1",
+        [memberDelivery.id],
+      )
+    ).rows[0].status,
+    "failed",
+  );
+
   // 4. Legal holds, retention disposal governance, export governance & anonymization (Q24)
   const pHold = (
     await call(`/v1/companies/${companyId}/projects`, owner.token, {

@@ -16,15 +16,19 @@ function extractPdfText(pdfBytes: Buffer): string {
   assert.equal(pdfBytes.subarray(0, 5).toString("latin1"), "%PDF-");
   const raw = pdfBytes.toString("latin1");
   const streams: string[] = [];
-  const pattern = /stream\r?\n([\s\S]*?)endstream/g;
-  for (const match of raw.matchAll(pattern)) {
-    const trimmed = match[1].replace(/\r?\n$/, "");
-    const chunk = Buffer.from(trimmed, "latin1");
-    try {
-      streams.push(inflateSync(chunk).toString("latin1"));
-    } catch {
-      streams.push(match[1]);
-    }
+  // PDFKit writes a direct byte length. A compressed checksum can itself end
+  // in CR, so trimming apparent line breaks can corrupt a valid payment PDF.
+  const pattern = /\/Length\s+(\d+)\b([^<>]*?)>>\s*stream\r?\n/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(raw))) {
+    const end = pattern.lastIndex + Number(match[1]);
+    const chunk = pdfBytes.subarray(pattern.lastIndex, end);
+    assert.match(raw.slice(end, end + 12), /^\r?\nendstream/);
+    const bytes = match[2].includes("/FlateDecode")
+      ? inflateSync(chunk)
+      : chunk;
+    streams.push(bytes.toString("latin1"));
+    pattern.lastIndex = end;
   }
   const combined = streams.join("\n");
   // Decode both WinAnsi hex <...> strings (used by PDFKit) and literal (...) strings

@@ -128,29 +128,51 @@ async function sendRecoveryWebhook(
   };
 }
 
-async function expireStaleRecoveryDeliveries(db: {
-  query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }>;
-}) {
+async function expireStaleRecoveryDeliveries(
+  db: {
+    query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }>;
+  },
+  scope?: { companyId: string } | { userId: string },
+) {
+  const predicate = scope
+    ? " AND " +
+      ("companyId" in scope ? companyRecoveryAccess("$1") : "d.user_id=$1")
+    : "";
   await db.query(
     `WITH expired AS (
-       UPDATE identity_recovery_deliveries
+       UPDATE identity_recovery_deliveries d
        SET status='expired',
            token_ciphertext=NULL,
            last_error_code=COALESCE(last_error_code, 'expired_before_delivery'),
            updated_at=clock_timestamp()
-       WHERE status IN ('pending', 'failed') AND expires_at <= clock_timestamp()
+       WHERE status IN ('pending', 'failed', 'dispatching') AND expires_at <= clock_timestamp() ${predicate}
        RETURNING token_id
      )
      UPDATE identity_recovery_tokens t
      SET used_at=COALESCE(t.used_at, clock_timestamp())
      FROM expired e
      WHERE t.id=e.token_id`,
+    scope ? ["companyId" in scope ? scope.companyId : scope.userId] : [],
   );
+}
+
+// A normal provider call has a 2.5 second timeout. Preserve live claims while allowing
+// another worker to recover a process crash using the original delivery ID.
+const claimableRecoveryDelivery = `(d.status IN ('pending', 'failed') OR
+  (d.status='dispatching' AND d.last_attempt_at <= clock_timestamp() - interval '1 minute'))`;
+
+function companyRecoveryAccess(companyParameter: "$1" | "$2") {
+  return `(d.user_id IN (SELECT owner_id FROM companies WHERE id=${companyParameter})
+    OR EXISTS (
+      SELECT 1 FROM members m JOIN projects p ON p.id=m.project_id
+      WHERE p.company_id=${companyParameter} AND m.user_id=d.user_id AND m.revoked_at IS NULL
+    ))`;
 }
 
 async function attemptRecoveryDelivery(
   deliveryId: string,
   webhook: RecoveryWebhookConfig | null,
+  companyId?: string,
 ): Promise<"delivered" | "failed" | "skipped"> {
   const claimed = await transaction(async (db) => {
     const row = (
@@ -160,9 +182,10 @@ async function attemptRecoveryDelivery(
                 (d.expires_at <= clock_timestamp()) AS expired_now
          FROM identity_recovery_deliveries d
          JOIN identity_recovery_tokens t ON t.id=d.token_id
-         WHERE d.id=$1 AND d.status IN ('pending', 'failed')
+         WHERE d.id=$1 AND ${claimableRecoveryDelivery}
+           ${companyId ? "AND " + companyRecoveryAccess("$2") : ""}
          FOR UPDATE OF d`,
-        [deliveryId],
+        companyId ? [deliveryId, companyId] : [deliveryId],
       )
     ).rows[0] as
       | {
@@ -196,16 +219,16 @@ async function attemptRecoveryDelivery(
       );
       return null;
     }
-    await db.query(
+    const claim = await db.query(
       `UPDATE identity_recovery_deliveries
        SET status='dispatching',
            attempts=attempts+1,
            last_attempt_at=clock_timestamp(),
            updated_at=clock_timestamp()
-       WHERE id=$1`,
+       WHERE id=$1 RETURNING attempts`,
       [deliveryId],
     );
-    return row;
+    return { ...row, attempt: claim.rows[0].attempts };
   });
 
   if (!claimed) return "skipped";
@@ -247,10 +270,17 @@ async function attemptRecoveryDelivery(
     errorCode = "unexpected_dispatch_error";
   }
 
-  await transaction(async (db) => {
+  return transaction(async (db) => {
     await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 903))", [
       claimed.user_id,
     ]);
+    const activeClaim = await db.query(
+      `SELECT id FROM identity_recovery_deliveries
+       WHERE id=$1 AND status='dispatching' AND attempts=$2
+         AND expires_at > clock_timestamp() FOR UPDATE`,
+      [deliveryId, claimed.attempt],
+    );
+    if (!activeClaim.rowCount) return "skipped" as const;
     if (delivered) {
       await db.query(
         `UPDATE identity_recovery_deliveries
@@ -276,7 +306,7 @@ async function attemptRecoveryDelivery(
              token_ciphertext=NULL,
              last_error_code='superseded_after_newer_delivery',
              updated_at=clock_timestamp()
-         WHERE user_id=$1 AND id<>$2 AND status IN ('pending','failed') AND created_at <= $3`,
+         WHERE user_id=$1 AND id<>$2 AND status IN ('pending','failed','dispatching') AND created_at <= $3`,
         [claimed.user_id, deliveryId, claimed.token_created_at],
       );
     } else {
@@ -291,9 +321,8 @@ async function attemptRecoveryDelivery(
         [deliveryId, httpStatus, errorCode ?? "dispatch_failed"],
       );
     }
+    return delivered ? ("delivered" as const) : ("failed" as const);
   });
-
-  return delivered ? "delivered" : "failed";
 }
 
 export async function processPendingRecoveryDeliveries(options?: {
@@ -304,21 +333,17 @@ export async function processPendingRecoveryDeliveries(options?: {
   const webhook = recoveryWebhook();
   const limit = Math.min(Math.max(options?.limit ?? 25, 1), 100);
   const companyFilterSql = options?.companyId
-    ? `AND (
-         d.user_id IN (SELECT owner_id FROM companies WHERE id=$2)
-         OR d.user_id IN (
-           SELECT m.user_id FROM members m
-           JOIN projects p ON p.id=m.project_id
-           WHERE p.company_id=$2
-         )
-       )`
+    ? "AND " + companyRecoveryAccess("$2")
     : "";
   const scheduleSql = options?.ignoreSchedule
     ? ""
     : "AND d.next_attempt_at <= clock_timestamp()";
 
   const dueIds = await transaction(async (db) => {
-    await expireStaleRecoveryDeliveries(db);
+    await expireStaleRecoveryDeliveries(
+      db,
+      options?.companyId ? { companyId: options.companyId } : undefined,
+    );
     const params: unknown[] = options?.companyId
       ? [limit, options.companyId]
       : [limit];
@@ -326,7 +351,7 @@ export async function processPendingRecoveryDeliveries(options?: {
       await db.query(
         `SELECT d.id
          FROM identity_recovery_deliveries d
-         WHERE d.status IN ('pending', 'failed')
+         WHERE ${claimableRecoveryDelivery}
            AND d.expires_at > clock_timestamp()
            ${scheduleSql}
            ${companyFilterSql}
@@ -341,7 +366,11 @@ export async function processPendingRecoveryDeliveries(options?: {
   let failed = 0;
   let skipped = 0;
   for (const deliveryId of dueIds) {
-    const res = await attemptRecoveryDelivery(deliveryId, webhook);
+    const res = await attemptRecoveryDelivery(
+      deliveryId,
+      webhook,
+      options?.companyId,
+    );
     if (res === "delivered") delivered++;
     else if (res === "failed") failed++;
     else skipped++;
@@ -350,21 +379,14 @@ export async function processPendingRecoveryDeliveries(options?: {
   const remainingPending = await transaction(async (db) => {
     const params: unknown[] = options?.companyId ? [options.companyId] : [];
     const scopeSql = options?.companyId
-      ? `AND (
-           d.user_id IN (SELECT owner_id FROM companies WHERE id=$1)
-           OR d.user_id IN (
-             SELECT m.user_id FROM members m
-             JOIN projects p ON p.id=m.project_id
-             WHERE p.company_id=$1
-           )
-         )`
+      ? "AND " + companyRecoveryAccess("$1")
       : "";
     return Number(
       (
         await db.query(
           `SELECT count(*)::int AS cnt
            FROM identity_recovery_deliveries d
-           WHERE d.status IN ('pending', 'failed')
+           WHERE ${claimableRecoveryDelivery}
              AND d.expires_at > clock_timestamp()
              ${scopeSql}`,
           params,
@@ -717,7 +739,7 @@ export class SecurityOpsController {
         "SELECT pg_advisory_xact_lock(hashtextextended($1, 903))",
         [u.id],
       );
-      await expireStaleRecoveryDeliveries(db);
+      await expireStaleRecoveryDeliveries(db, { userId: u.id });
 
       // Cancel un-delivered retries before creating a new outbox entry; keep already-delivered valid tokens intact until new dispatch succeeds
       await db.query(
@@ -769,7 +791,9 @@ export class SecurityOpsController {
       return { deliveryId: String(delRow.id) };
     });
 
-    if (queued) {
+    // The local developer mailbox is synchronous so its contents are immediately
+    // available. Network delivery belongs to the durable recovery worker.
+    if (queued && !webhook) {
       try {
         await attemptRecoveryDelivery(queued.deliveryId, webhook);
       } catch {
@@ -783,7 +807,7 @@ export class SecurityOpsController {
       accepted: true,
       deliveryMode,
       message:
-        "If an eligible account matches that email, an out-of-band recovery token has been dispatched.",
+        "If an eligible account matches that email, recovery instructions will be sent.",
     };
   }
 
@@ -822,7 +846,7 @@ export class SecurityOpsController {
              token_ciphertext=NULL,
              last_error_code='confirmed_with_existing_token',
              updated_at=clock_timestamp()
-         WHERE user_id=$1 AND status IN ('pending', 'failed')`,
+         WHERE user_id=$1 AND status IN ('pending', 'failed', 'dispatching')`,
         [tok.user_id],
       );
       // Revoke ALL active sessions for that identity on password recovery
@@ -1166,7 +1190,7 @@ export class OpsController {
       if (co.owner_id !== user.id) {
         throw new ForbiddenException("Organization owner required.");
       }
-      await expireStaleRecoveryDeliveries(db);
+      await expireStaleRecoveryDeliveries(db, { companyId: c });
       const rows = (
         await db.query(
           `SELECT d.id, d.user_id, d.delivery_mode, d.destination_host, d.status,
@@ -1175,15 +1199,10 @@ export class OpsController {
                   d.next_attempt_at::text, d.delivered_at::text,
                   d.expires_at::text
            FROM identity_recovery_deliveries d
-           WHERE d.user_id = $2
-              OR d.user_id IN (
-                SELECT m.user_id FROM members m
-                JOIN projects p ON p.id=m.project_id
-                WHERE p.company_id=$1
-              )
+           WHERE ${companyRecoveryAccess("$1")}
            ORDER BY d.created_at DESC
            LIMIT 50`,
-          [c, co.owner_id],
+          [c],
         )
       ).rows;
       return rows.map((r) => ({

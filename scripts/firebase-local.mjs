@@ -51,8 +51,20 @@ const run = spawn(
 );
 const workerStop = new AbortController();
 const worker = runReviewEscalations(env.DATABASE_URL, workerStop.signal);
+const recovery = env.COS_RECOVERY_WEBHOOK_URL
+  ? spawn(
+      process.execPath,
+      ["--import", "tsx", "scripts/recovery-deliveries.ts"],
+      {
+        env,
+        stdio: "inherit",
+        windowsHide: true,
+      },
+    )
+  : undefined;
 run.on("exit", async (code) => {
   workerStop.abort();
+  recovery?.kill();
   await worker;
   process.exitCode = code ?? 1;
 });

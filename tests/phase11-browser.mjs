@@ -199,6 +199,27 @@ export async function checkEngineerVoicePersistence(fieldPage, taskId) {
         "base64",
       ),
     });
+  // Commit the real first request, then lose its acknowledgement at the client.
+  const endpoint = "**/v1/projects/*/reports";
+  const submit = fieldPage.getByRole("button", {
+    name: "Confirm and submit field report",
+    exact: true,
+  });
+  let firstReportId;
+  let firstOperation;
+  await fieldPage.route(
+    endpoint,
+    async (route) => {
+      firstOperation = route.request().postDataJSON().operation;
+      const saved = await route.fetch();
+      assert.equal(saved.status(), 201);
+      firstReportId = (await saved.json()).id;
+      await route.abort("failed");
+    },
+    { times: 1 },
+  );
+  await submit.click();
+  await fieldPage.getByRole("alert").waitFor();
   const [reportRes] = await Promise.all([
     fieldPage.waitForResponse(
       (r) =>
@@ -214,11 +235,18 @@ export async function checkEngineerVoicePersistence(fieldPage, taskId) {
   ]);
   assert.equal(reportRes.status(), 201);
   const createdReport = await reportRes.json();
-  assert.ok(createdReport.id);
+  assert.ok(firstReportId);
+  assert.equal(
+    createdReport.id,
+    firstReportId,
+    "A retry must recover the first persisted report",
+  );
+  assert.equal(reportRes.request().postDataJSON().operation, firstOperation);
   await fieldPage
     .locator('[aria-label="Confirmed field report status"]')
     .getByText(createdReport.id)
     .waitFor();
+  assert.equal(await submit.isEnabled(), false);
   await fieldPage.reload();
   await fieldPage.getByRole("button", { name: "Reports", exact: true }).click();
   await fieldPage
