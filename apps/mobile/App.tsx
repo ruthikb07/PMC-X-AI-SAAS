@@ -24,20 +24,29 @@ import { sendQueuedRow } from "./queued-delivery";
 import { configureBackgroundDelivery } from "./background-delivery";
 import NetInfo from "@react-native-community/netinfo";
 import type {
-  Workspace,
+  Workspace as SharedWorkspace,
   Overview,
-  Project,
+  Project as SharedProject,
   Task,
 } from "../../packages/contracts/views";
 import * as store from "./store";
 import Drawings from "./Drawings";
+import DocumentPreview from "./DocumentPreview";
 import ContractorInbox from "./ContractorInbox";
 import Warranties from "./Warranties";
 import Certificates from "./Certificates";
 import ReviewInbox from "./ReviewInbox";
 import Notifications from "./Notifications";
 import SiteExecution from "./SiteExecution";
-import { origin, api, serviceUnavailable, type Session } from "./api";
+import {
+  origin,
+  originError,
+  api,
+  authenticationFailure,
+  observeAuthentication,
+  serviceUnavailable,
+  type Session,
+} from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
 import Materials from "./Materials";
@@ -51,6 +60,14 @@ import {
   evaluateSpeechDraft,
   type TranscriptLanguage,
 } from "./speech-dictation";
+import {
+  capabilities,
+  hasCapability,
+  type ProjectCapability,
+  type ProjectRole,
+} from "../../packages/contracts/roles";
+type Project = Omit<SharedProject, "role"> & { role: ProjectRole };
+type Workspace = Omit<SharedWorkspace, "projects"> & { projects: Project[] };
 type Page =
   | "Today"
   | "Notifications"
@@ -74,6 +91,112 @@ type Page =
   | "Snag repairs"
   | "Receiving"
   | "Batch history";
+const pageCapabilities: Partial<Record<Page, ProjectCapability>> = {
+  Inspections: "quality",
+  Defects: "quality",
+  Incidents: "quality",
+  "Snag repairs": "quality",
+  "Work permits": "quality",
+  "Safety observations": "quality",
+  Receiving: "procurement",
+  Requisitions: "procurement",
+  Materials: "procurement",
+  "Batch history": "procurement",
+  Measurements: "commercial",
+  Attendance: "field",
+  "Site execution": "field",
+  Warranties: "field",
+  Certificates: "field",
+};
+export function mobilePageAllowed(role: ProjectRole | undefined, page: Page) {
+  if (page === "Account" || page === "Today") return true;
+  if (!role) return false;
+  if (page === "Tasks") return hasCapability(role, "overview");
+  if (page === "Documents") return hasCapability(role, "issuedDocuments");
+  if (page === "Review inbox") return role === "manager";
+  if (page === "Capture") return hasCapability(role, "field");
+  if (page === "Notifications")
+    return role !== "client_viewer" && hasCapability(role, "overview");
+  const capability = pageCapabilities[page];
+  return (
+    !!capability &&
+    (hasCapability(role, capability) || hasCapability(role, "field"))
+  );
+}
+function lostProjectAccess(
+  previous: ProjectRole,
+  next: ProjectRole | undefined,
+) {
+  return (
+    !next ||
+    capabilities[previous]?.some(
+      (capability) => !hasCapability(next, capability),
+    )
+  );
+}
+
+type IssuedRevision = {
+  id: string;
+  name: string;
+  revision: number;
+  page_count: number | null;
+};
+function IssuedDocuments({
+  project,
+  session,
+}: {
+  project: string;
+  session: Session;
+}) {
+  const [rows, setRows] = useState<IssuedRevision[]>([]);
+  const [opened, setOpened] = useState<IssuedRevision | null>(null);
+  const [message, setMessage] = useState("Loading issued drawings�");
+  const [attempt, refresh] = useState(0);
+  const path = "/v1/projects/" + project + "/documents";
+  useEffect(() => {
+    const controller = new AbortController();
+    setRows([]);
+    setOpened(null);
+    setMessage("Loading issued drawings�");
+    api<IssuedRevision[]>(
+      path + "?includePdf=true",
+      session,
+      undefined,
+      controller.signal,
+    )
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setRows(data);
+        setMessage(data.length ? "" : "No issued drawings.");
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setMessage(error.message);
+      });
+    return () => controller.abort();
+  }, [path, session, attempt]);
+  return (
+    <View>
+      <Text style={s.sub}>Issued drawings</Text>
+      {!!message && <Text style={s.text}>{message}</Text>}
+      <Btn onPress={() => refresh((n) => n + 1)}>Refresh issued drawings</Btn>
+      {rows.map((row) => (
+        <Btn key={row.id + ":" + row.revision} onPress={() => setOpened(row)}>
+          {row.name + " � Rev " + row.revision}
+        </Btn>
+      ))}
+      {opened && (
+        <DocumentPreview
+          key={opened.id + ":" + opened.revision}
+          path={origin + path + "/" + opened.id + "/" + opened.revision}
+          token={session.token}
+          name={opened.name}
+          revision={opened.revision}
+          pages={opened.page_count}
+        />
+      )}
+    </View>
+  );
+}
 const today = () => {
   const d = new Date();
   return [
@@ -119,9 +242,12 @@ function FieldApp() {
     [project, setProject] = useState<Project | null>(null),
     [overview, setOverview] = useState<Overview | null>(null);
   const selected = useRef(""),
-    [page, setPage] = useState<Page>("Today"),
+    [requestedPage, setPage] = useState<Page>("Today"),
     [message, setMessage] = useState(""),
     [online, setOnline] = useState(false);
+  const role = overview?.role ?? project?.role;
+  const allowed = (target: Page) => mobilePageAllowed(role, target);
+  const page = allowed(requestedPage) ? requestedPage : "Today";
   const [pendingMfa, setPendingMfa] = useState<Session | null>(null),
     [factor, setFactor] = useState("");
   const [email, setEmail] = useState(""),
@@ -147,7 +273,7 @@ function FieldApp() {
   const valid = (ss: Session) => ss.token === current.current?.token;
   const [backgroundScheduled, setBackgroundScheduled] = useState(false);
   useEffect(() => {
-    if (!session) {
+    if (!session || !ws) {
       setBackgroundScheduled(false);
       return;
     }
@@ -163,12 +289,15 @@ function FieldApp() {
     return () => {
       currentScreen = false;
     };
-  }, [session]);
+  }, [session, ws]);
   async function reloadQueue(ss: Session) {
     const rows = await store.drafts(ss.owner);
     if (valid(ss)) setSaved(rows);
   }
-  async function clear(ss: Session) {
+  async function clear(
+    ss: Session,
+    reason: "wipe" | "expired" | "mfa" = "wipe",
+  ) {
     if (!valid(ss)) return;
     current.current = null;
     setWorking(true);
@@ -195,6 +324,17 @@ function FieldApp() {
     selected.current = "";
     setPage("Today");
     try {
+      if (reason !== "wipe") {
+        await SecureStore.setItemAsync("field-owner", ss.owner);
+        await SecureStore.deleteItemAsync("field-session");
+        await configureBackgroundDelivery(false).catch(() => false);
+        await writes.current.catch(() => {});
+        if (reason === "mfa") setPendingMfa(ss);
+        setMessage(
+          "Sign in again to resume synchronization. Your unsent work is saved.",
+        );
+        return;
+      }
       await SecureStore.setItemAsync("field-pending-cleanup", ss.owner);
       await writes.current.catch(() => {});
       await finishCleanup();
@@ -209,6 +349,8 @@ function FieldApp() {
     await SecureStore.deleteItemAsync("field-session");
     await configureBackgroundDelivery(false).catch(() => false);
     await store.purge(owner);
+    await SecureStore.deleteItemAsync("field-owner");
+    await SecureStore.deleteItemAsync("field-paused-token");
     await SecureStore.deleteItemAsync("field-pending-cleanup");
   }
   async function select(ss: Session, p: Project) {
@@ -220,16 +362,20 @@ function FieldApp() {
     const show = (v: Overview | null) => {
       if (valid(ss) && selected.current === p.id) setOverview(v);
     };
-    show(await store.cached(ss.owner, p.id));
+    const snapshot = await store.cached<Overview>(ss.owner, p.id);
+    if (snapshot?.role === p.role) show(snapshot);
     try {
       const { data } = await api<Overview>("/v1/projects/" + p.id, ss);
       if (valid(ss)) {
+        if (lostProjectAccess(p.role, data.role))
+          await store.purge(ss.owner, p.id);
+        if (!valid(ss)) return;
         await store.cache(ss.owner, p.id, data);
         show(data);
       }
     } catch (e) {
       if (await handleFactorRequest(ss, e)) return;
-      if ([401, 403, 404].includes((e as { status: number }).status)) {
+      if ([403, 404].includes((e as { status: number }).status)) {
         await clear(ss);
         throw Error("Project access changed. Sign in again.");
       }
@@ -237,8 +383,11 @@ function FieldApp() {
     }
   }
   async function load(ss: Session) {
-    if (ss.until <= Date.now()) {
-      await clear(ss);
+    if (
+      ss.until <= Date.now() ||
+      (await SecureStore.getItemAsync("field-paused-token")) === ss.token
+    ) {
+      await clear(ss, "expired");
       throw Error("Session expired. Sign in again.");
     }
     let w = await store.cached<Workspace>(ss.owner, "workspace");
@@ -247,20 +396,13 @@ function FieldApp() {
       fresh = (await api<Workspace>("/v1/workspace", ss)).data;
     } catch (e) {
       if (await handleFactorRequest(ss, e)) return;
-      if ((e as { status: number }).status === 401) {
-        await clear(ss);
-        throw Error("Sign in again.");
-      }
       if (!w) throw e;
     }
     if (fresh && valid(ss)) {
       const authorized = new Map(fresh.projects.map((p) => [p.id, p.role]));
       const revoked =
-        w?.projects.filter(
-          (previous) =>
-            !authorized.has(previous.id) ||
-            (previous.role === "manager" &&
-              authorized.get(previous.id) === "engineer"),
+        w?.projects.filter((previous) =>
+          lostProjectAccess(previous.role, authorized.get(previous.id)),
         ) ?? [];
       try {
         for (const previous of revoked)
@@ -293,23 +435,34 @@ function FieldApp() {
     };
   }
   useEffect(() => {
+    if (!origin) {
+      setMessage(originError);
+      setWorking(false);
+      return;
+    }
+    const unsubscribeAuth = observeAuthentication(handleFactorRequest);
     finishCleanup()
       .then(() => SecureStore.getItemAsync("field-session"))
       .then(async (raw) => {
         if (raw) {
           const ss = JSON.parse(raw) as Session;
           current.current = ss;
-          setSession(ss);
+          await prepareOwner(ss);
           await load(ss);
+          if (valid(ss)) setSession(ss);
         }
       })
       .catch((e) => setMessage(e.message))
       .finally(() => setWorking(false));
-    return NetInfo.addEventListener((state) =>
+    const unsubscribeNet = NetInfo.addEventListener((state) =>
       setOnline(
         state.isConnected === true && state.isInternetReachable !== false,
       ),
     );
+    return () => {
+      unsubscribeAuth();
+      unsubscribeNet();
+    };
   }, []);
   async function sync(ss: Session) {
     if (syncing.current || !valid(ss)) return;
@@ -328,10 +481,6 @@ function FieldApp() {
           if (!valid(ss)) return;
           if (await handleFactorRequest(ss, e)) return;
           const status = (e as { status: number }).status;
-          if (status === 401) {
-            await clear(ss);
-            throw Error("Session expired. Sign in again.");
-          }
           if ([403, 404].includes(status)) {
             if (row.task.startsWith(store.snagPrefix)) {
               try {
@@ -356,9 +505,7 @@ function FieldApp() {
               } catch (check) {
                 if (await handleFactorRequest(ss, check)) return;
                 if (
-                  ![401, 403, 404].includes(
-                    (check as { status: number }).status,
-                  )
+                  ![403, 404].includes((check as { status: number }).status)
                 ) {
                   setMessage("Waiting to check snag assignment.");
                   waitingForRetry = true;
@@ -366,8 +513,16 @@ function FieldApp() {
                 }
               }
             }
-            await clear(ss);
-            throw Error("Project access changed. Sign in again.");
+            // A denied write may reflect a changed assignment or a read-only role.
+            // Only the authorized project overview can confirm loss of membership.
+            await api("/v1/projects/" + row.project, ss);
+            if (valid(ss))
+              await store.markQueuedConflict(
+                ss.owner,
+                row,
+                "Submission access changed. Review this entry.",
+              );
+            continue;
           }
           if (status === 400 || status === 409)
             await store.markQueuedConflict(ss.owner, row, (e as Error).message);
@@ -385,6 +540,10 @@ function FieldApp() {
           if (p) {
             const result = await api<Overview>("/v1/projects/" + p.id, ss);
             if (valid(ss) && selected.current === p.id) {
+              if (p.role !== result.data.role) {
+                await load(ss);
+                return;
+              }
               await store.cache(ss.owner, p.id, result.data);
               setOverview(result.data);
               setMessage((previous) =>
@@ -398,7 +557,7 @@ function FieldApp() {
       }
     } catch (e) {
       if (await handleFactorRequest(ss, e)) return;
-      if ([401, 403, 404].includes((e as { status: number }).status)) {
+      if ([403, 404].includes((e as { status: number }).status)) {
         await clear(ss);
         throw Error("Access changed. Sign in again.");
       }
@@ -408,19 +567,23 @@ function FieldApp() {
     }
   }
   useEffect(() => {
-    if (!session) return;
-    const tick = () => {
+    if (!session || !ws) return;
+    const tick = async () => {
       if (!valid(session) || AppState.currentState !== "active") return;
-      if (Date.now() >= session.until) {
-        void clear(session).catch((e) => setMessage(e.message));
+      if (
+        Date.now() >= session.until ||
+        (await SecureStore.getItemAsync("field-paused-token")) === session.token
+      ) {
+        void clear(session, "expired").catch((e) => setMessage(e.message));
         return;
       }
       if (online) void sync(session).catch((e) => setMessage(e.message));
     };
-    tick();
-    const interval = setInterval(tick, 30000);
+    const run = () => void tick().catch((e) => setMessage(e.message));
+    run();
+    const interval = setInterval(run, 30000);
     const sub = AppState.addEventListener("change", (v) => {
-      if (v === "active") tick();
+      if (v === "active") run();
     });
     return () => {
       clearInterval(interval);
@@ -453,7 +616,8 @@ function FieldApp() {
     const write = writes.current
       .catch(() => {})
       .then(async () => {
-        if (!valid(ss)) throw Error("Session changed. Sign in again.");
+        if (!valid(ss) || selected.current !== project || !allowed(page))
+          throw Error("Session or project access changed.");
         await store.saveOutbox(ss.owner, project, key, draft);
         if (queue)
           await store.transition(ss.owner, project, key, "draft", "queued");
@@ -467,35 +631,51 @@ function FieldApp() {
     if (online) await sync(ss);
   }
   async function handleFactorRequest(ss: Session, error: unknown) {
-    if ((error as { code?: string }).code !== "MFA_REQUIRED") return false;
-    if (valid(ss)) await requireFactor(ss);
+    const reason = authenticationFailure(error);
+    if (!reason) return false;
+    if (valid(ss)) await clear(ss, reason);
     return true;
   }
-  async function requireFactor(ss: Session) {
-    current.current = null;
-    selected.current = "";
-    setSession(null);
-    setWs(null);
-    setOverview(null);
-    setProject(null);
-    setSaved([]);
-    setDraft(null);
-    setPage("Today");
-    setFactor("");
-    setPassword("");
-    setPendingMfa(ss);
-    await SecureStore.deleteItemAsync("field-session");
-    await configureBackgroundDelivery(false).catch(() => false);
+  async function reconcileDenial(ss: Session, projectId?: string) {
+    if (!valid(ss)) return;
+    try {
+      const { data } = await api<Workspace>("/v1/workspace", ss);
+      if (!valid(ss)) return;
+      if (projectId && !data.projects.some((p) => p.id === projectId)) {
+        await clear(ss);
+        return;
+      }
+      await load(ss);
+      if (valid(ss)) setMessage("Access to this resource was denied.");
+    } catch (error) {
+      if (!(await handleFactorRequest(ss, error)) && valid(ss))
+        setMessage((error as Error).message);
+    }
+  }
+  async function prepareOwner(ss: Session) {
+    const owner = await SecureStore.getItemAsync("field-owner");
+    const previousOwners = owner
+      ? owner === ss.owner
+        ? []
+        : [owner]
+      : await store.otherOwners(ss.owner);
+    for (const previous of previousOwners) {
+      await SecureStore.setItemAsync("field-pending-cleanup", previous);
+      await finishCleanup();
+    }
+    await SecureStore.setItemAsync("field-owner", ss.owner);
   }
   async function finishSignIn(ss: Session) {
+    await prepareOwner(ss);
+    await SecureStore.deleteItemAsync("field-paused-token");
     await SecureStore.setItemAsync("field-session", JSON.stringify(ss));
     setRegister(false);
     setPendingMfa(null);
     setFactor("");
     setPassword("");
     current.current = ss;
-    setSession(ss);
     await load(ss);
+    if (valid(ss)) setSession(ss);
   }
   async function verifySignIn() {
     if (!pendingMfa) return;
@@ -503,6 +683,9 @@ function FieldApp() {
     try {
       await api("/v1/security/mfa/challenge", pendingMfa, { code: factor });
       await finishSignIn(pendingMfa);
+    } catch (error) {
+      if (authenticationFailure(error) === "expired") setPendingMfa(null);
+      throw error;
     } finally {
       setWorking(false);
     }
@@ -526,8 +709,10 @@ function FieldApp() {
         "/v1/security/session",
         ss,
       );
-      if (data.challengeRequired) await requireFactor(ss);
-      else await finishSignIn(ss);
+      if (data.challengeRequired) {
+        await prepareOwner(ss);
+        setPendingMfa(ss);
+      } else await finishSignIn(ss);
     } finally {
       setWorking(false);
     }
@@ -564,11 +749,12 @@ function FieldApp() {
     }
   }
   async function edit(t: Task, corrects?: string) {
-    if (!session || !project) return;
+    if (!session || !project || !allowed("Capture")) return;
     await writes.current;
     const row = (await store.drafts(session.owner)).find(
       (x) => x.project === project.id && x.task === t.id,
     );
+    if (!valid(session) || selected.current !== project.id) return;
     if (row && row.state !== "draft") {
       setMessage(
         "This report is " + row.state + ". See synchronization status.",
@@ -597,7 +783,15 @@ function FieldApp() {
     setPage("Capture");
   }
   function update(patch: Partial<store.Draft>) {
-    if (!session || !project || !draft) return;
+    if (
+      !session ||
+      !project ||
+      !draft ||
+      !allowed("Capture") ||
+      !valid(session) ||
+      selected.current !== project.id
+    )
+      return;
     draftSeq.current++;
     const next = { ...draft, ...patch };
     setDraft(next);
@@ -609,7 +803,15 @@ function FieldApp() {
     );
   }
   function applyTranscriptText(transcript: string, seqAtStart?: number) {
-    if (!session || !project || !draft) return;
+    if (
+      !session ||
+      !project ||
+      !draft ||
+      !allowed("Capture") ||
+      !valid(session) ||
+      selected.current !== project.id
+    )
+      return;
     if (seqAtStart !== undefined && draftSeq.current !== seqAtStart) {
       setSpeechStatus(
         "Draft changed while dictation ran; kept your manual edits intact.",
@@ -671,7 +873,14 @@ function FieldApp() {
     if (value) update({ photo: value });
   }
   async function queue() {
-    if (!session || !draft || !project) return;
+    if (
+      !session ||
+      !draft ||
+      !project ||
+      !allowed("Capture") ||
+      !valid(session)
+    )
+      return;
     if (
       !draft.photo ||
       !draft.notes.trim() ||
@@ -694,6 +903,14 @@ function FieldApp() {
     await reloadQueue(session);
     if (online) await sync(session);
   }
+  const visibleSaved = saved.filter(
+    (row) =>
+      role !== "client_viewer" &&
+      ws?.projects.some(
+        (p) => p.id === row.project && p.role !== "client_viewer",
+      ),
+  );
+  const tabs: Page[] = ["Today", "Tasks", "Capture", "Documents", "Account"];
   return (
     <SafeAreaView style={s.outer}>
       <StatusBar barStyle="light-content" />
@@ -794,7 +1011,7 @@ function FieldApp() {
               change={setPassword}
               secret
             />
-            <Btn disabled={working} onPress={safely(auth)}>
+            <Btn disabled={working || !origin} onPress={safely(auth)}>
               {register ? "Create account" : "Sign in"}
             </Btn>
             <Btn onPress={() => setRegister(!register)}>
@@ -866,8 +1083,13 @@ function FieldApp() {
                 </Btn>
                 <Btn
                   onPress={safely(async () => {
-                    await api("/api/auth/sign-out", session, {});
-                    await clear(session);
+                    // Lock and mark cleanup before attempting the remote request, even offline.
+                    const cleanup = clear(session);
+                    try {
+                      await api("/api/auth/sign-out", session, {});
+                    } finally {
+                      await cleanup;
+                    }
                   })}
                 >
                   Sign out and clear device data
@@ -890,58 +1112,59 @@ function FieldApp() {
                     Open review inbox
                   </Btn>
                 )}
-                {(overview?.companyId ?? project?.companyId) && (
-                  <Btn onPress={() => setPage("Notifications")}>
-                    Open notifications
-                  </Btn>
-                )}
-                {overview && (
+                {allowed("Notifications") &&
+                  (overview?.companyId ?? project?.companyId) && (
+                    <Btn onPress={() => setPage("Notifications")}>
+                      Open notifications
+                    </Btn>
+                  )}
+                {overview && allowed("Snag repairs") && (
                   <Btn onPress={() => setPage("Snag repairs")}>
                     Open snag repairs
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Work permits") && (
                   <Btn onPress={() => setPage("Work permits")}>
                     Open work permits
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Incidents") && (
                   <Btn onPress={() => setPage("Incidents")}>
                     Open incident reports
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Safety observations") && (
                   <Btn onPress={() => setPage("Safety observations")}>
                     Open safety observations
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Defects") && (
                   <Btn onPress={() => setPage("Defects")}>
                     Open field defects
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Inspections") && (
                   <Btn onPress={() => setPage("Inspections")}>
                     Open inspections
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Attendance") && (
                   <Btn onPress={() => setPage("Attendance")}>
                     Open attendance
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Measurements") && (
                   <Btn onPress={() => setPage("Measurements")}>
                     Open measurements
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Materials") && (
                   <Btn onPress={() => setPage("Materials")}>Open materials</Btn>
                 )}
-                {overview && (
+                {overview && allowed("Receiving") && (
                   <Btn onPress={() => setPage("Receiving")}>Open receiving</Btn>
                 )}
-                {overview && (
+                {overview && allowed("Batch history") && (
                   <Btn onPress={() => setPage("Batch history")}>
                     Open batch history
                   </Btn>
@@ -959,20 +1182,20 @@ function FieldApp() {
                     ? "Background delivery scheduled"
                     : "Automatic delivery when the app is open"}
                 </Text>
-                {overview && (
+                {overview && allowed("Requisitions") && (
                   <Btn onPress={() => setPage("Requisitions")}>
                     Open requisitions
                   </Btn>
                 )}
-                {overview && (
+                {overview && allowed("Site execution") && (
                   <Btn onPress={() => setPage("Site execution")}>
                     Open issues & site instructions
                   </Btn>
                 )}
-                {saved.length === 0 && (
+                {visibleSaved.length === 0 && (
                   <Text style={s.text}>No entries waiting on this device.</Text>
                 )}
-                {saved.map((r) => (
+                {visibleSaved.map((r) => (
                   <View key={r.project + r.task} style={s.card}>
                     <Text style={s.text}>
                       {draftLabel(r, overview)} · {r.state}
@@ -1092,7 +1315,7 @@ function FieldApp() {
                 key={session.owner + project.id}
                 session={session}
                 project={project.id}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Inspections" && project && overview && (
@@ -1113,7 +1336,7 @@ function FieldApp() {
                   cacheProjectSnapshot(session, project.id, key, data)
                 }
                 onQueued={safely(() => finishQueued(session))}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Snag repairs" && project && overview && (
@@ -1133,7 +1356,7 @@ function FieldApp() {
                 cache={(key, data) =>
                   cacheProjectSnapshot(session, project.id, key, data)
                 }
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
                 onQueued={safely(() => finishQueued(session))}
               />
             )}
@@ -1145,7 +1368,7 @@ function FieldApp() {
                   key={session.owner + project.id}
                   project={project.id}
                   session={session}
-                  onDenied={() => void clear(session)}
+                  onDenied={() => void reconcileDenial(session, project?.id)}
                 />
               ) : (
                 <Text style={s.notice}>
@@ -1162,7 +1385,7 @@ function FieldApp() {
                   }
                   companyId={(overview?.companyId ?? project?.companyId)!}
                   session={session}
-                  onDenied={() => void clear(session)}
+                  onDenied={() => void reconcileDenial(session, project?.id)}
                 />
               ) : (
                 <Text style={s.notice}>Reconnect to view notifications.</Text>
@@ -1175,7 +1398,7 @@ function FieldApp() {
                   key={session.owner + project.id}
                   project={project.id}
                   session={session}
-                  onDenied={() => void clear(session)}
+                  onDenied={() => void reconcileDenial(session, project?.id)}
                 />
               ) : (
                 <Text style={s.notice}>
@@ -1193,7 +1416,7 @@ function FieldApp() {
                       previous === serviceUnavailable ? "" : previous,
                     );
                 }}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Incidents" && project && overview && (
@@ -1213,7 +1436,7 @@ function FieldApp() {
                 cache={(key, data) =>
                   cacheProjectSnapshot(session, project.id, key, data)
                 }
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
                 onQueued={safely(() => finishQueued(session))}
               />
             )}
@@ -1234,7 +1457,7 @@ function FieldApp() {
                 cache={(key, data) =>
                   cacheProjectSnapshot(session, project.id, key, data)
                 }
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
                 onQueued={safely(() => finishQueued(session))}
               />
             )}
@@ -1256,7 +1479,7 @@ function FieldApp() {
                   cacheProjectSnapshot(session, project.id, key, data)
                 }
                 onQueued={safely(() => finishQueued(session))}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Attendance" && project && overview && (
@@ -1277,7 +1500,7 @@ function FieldApp() {
                   cacheProjectSnapshot(session, project.id, key, data)
                 }
                 onQueued={safely(() => finishQueued(session))}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Receiving" && project && overview && (
@@ -1295,7 +1518,7 @@ function FieldApp() {
                   )
                 }
                 onQueued={safely(() => finishQueued(session))}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Requisitions" && project && overview && (
@@ -1314,7 +1537,7 @@ function FieldApp() {
                   )
                 }
                 onQueued={safely(() => finishQueued(session))}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Measurements" && project && overview && (
@@ -1333,7 +1556,7 @@ function FieldApp() {
                   )
                 }
                 onQueued={safely(() => finishQueued(session))}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {(page === "Tasks" || (page === "Capture" && !draft)) && (
@@ -1447,7 +1670,7 @@ function FieldApp() {
                 key={session.owner + project.id}
                 project={project.id}
                 session={session}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Warranties" && project && overview && (
@@ -1455,30 +1678,41 @@ function FieldApp() {
                 key={session.owner + project.id}
                 session={session}
                 project={project.id}
-                onDenied={() => clear(session)}
+                onDenied={() => reconcileDenial(session, project?.id)}
               />
             )}
             {page === "Documents" && (
               <>
-                {project && overview && (
+                {project && overview && allowed("Certificates") && (
                   <Btn onPress={() => setPage("Certificates")}>
                     Open handover certificates
                   </Btn>
                 )}
-                {project && overview && (
+                {project && overview && allowed("Warranties") && (
                   <Btn onPress={() => setPage("Warranties")}>
                     Open handover warranties
                   </Btn>
                 )}
-                {project && (
-                  <Drawings
-                    manager={overview?.role === "manager"}
-                    key={project.id}
-                    origin={origin}
-                    project={project.id}
-                    token={session.token}
-                  />
-                )}
+                {project &&
+                  (role && hasCapability(role, "field") ? (
+                    <Drawings
+                      manager={overview?.role === "manager"}
+                      key={project.id}
+                      origin={origin}
+                      project={project.id}
+                      token={session.token}
+                    />
+                  ) : online ? (
+                    <IssuedDocuments
+                      key={session.owner + project.id}
+                      project={project.id}
+                      session={session}
+                    />
+                  ) : (
+                    <Text style={s.notice}>
+                      Reconnect to view issued drawings.
+                    </Text>
+                  ))}
                 <Text style={s.sub}>Report photographs</Text>
                 {!overview?.reports.length && (
                   <Text style={s.text}>No submitted photographs.</Text>
@@ -1513,9 +1747,7 @@ function FieldApp() {
       </ScrollView>
       {session && (
         <View style={s.nav}>
-          {(
-            ["Today", "Tasks", "Capture", "Documents", "Account"] as Page[]
-          ).map((x) => (
+          {tabs.filter(allowed).map((x) => (
             <Pressable
               key={x}
               accessibilityRole="tab"

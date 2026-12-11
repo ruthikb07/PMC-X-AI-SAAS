@@ -36,7 +36,8 @@
       [
         "expo-sqlite",
         {
-          "useSQLCipher": true
+          "useSQLCipher": true,
+          "withSQLiteVecExtension": false
         }
       ],
       [

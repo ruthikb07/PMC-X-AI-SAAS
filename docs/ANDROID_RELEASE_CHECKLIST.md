@@ -1,0 +1,102 @@
+# Android release and Galaxy S25 Ultra acceptance
+
+**Release status — awaiting signed artifacts and physical verification.** Record the Git revision, build profile and ID, version code, SHA-256, signing certificate fingerprint, device model, OS build, kernel page size, operator and date with each run. Use staging accounts, projects and photographs for field tests.
+
+## Build inputs
+
+| Input | Ticket 8 audit |
+| --- | --- |
+| Native toolchain | Expo 58.1.1 and React Native 0.88.1. The installed RN Gradle catalog sets compile SDK 37, target SDK 36, AGP 9.2.1 and NDK 27.1.12297006. The existing x86_64 debug APK manifest reports compile 37 and target 36. |
+| Encrypted storage | `expo-sqlite` 58.0.18 builds its vendored SQLCipher 4.17.0 source. It uses the OpenSSL Prefab `io.github.ronickg:openssl:3.3.2-1` at compile time. The runtime plugin packages the matching AAR's `libcrypto.so`. This build has no separate `sqlcipher-android` artifact. SQLCipher is enabled and SQLite Vec explicitly disabled. |
+| ELF evidence | All 19 libraries in each of the existing x86_64 debug APK and archived arm64 debug APK have 16384-byte alignment on every load segment, including `libcrypto.so` and `libexpo-sqlite.so`. No dependency upgrade was indicated by these binaries. Recheck each new preview and production artifact. |
+| Insets | The app uses `SafeAreaProvider` and `SafeAreaView` from `react-native-safe-area-context` 5.11.1. Device layout, gesture navigation and keyboard checks are below. |
+| Origin | Configure the public `EXPO_PUBLIC_API_ORIGIN` in the matching EAS environment. Replace `https://staging.example.com` and `https://app.example.com` with the approved staging and production origins. If the API validates a different canonical web origin, also set `EXPO_PUBLIC_WEB_ORIGIN` to its approved value. These are public build inputs. Rebuild after changing them. |
+| Developer build | The `development` profile selects an internal development client. A custom Expo development client requires a compatible `expo-dev-client` dependency, currently absent. Add it in a separately authorized manifest and lockfile change before using that profile. Metro with the existing local debug workflow remains available. [Expo build profiles](https://docs.expo.dev/build/eas-json/) |
+| Signing | Supply all four documented local signing settings to sign locally, or leave all four unset for an unsigned release inspection. EAS injects its managed signing configuration after native generation. Keep credentials in owner-controlled storage and verify the artifact's certificate. [Native setup](NATIVE.md) · [EAS Android build process](https://docs.expo.dev/build-reference/android-builds/) |
+
+## Local build and page-size gate
+
+Run PowerShell from the repository root with Node 24, pinned pnpm, the installed Android toolchain and dependencies. Use a clean disposable checkout for native prebuild. The commands below assume the repository's local SDK and JDK have been provisioned as described in [NATIVE.md](NATIVE.md).
+
+```powershell
+$env:ANDROID_HOME = (Resolve-Path .local/toolchains/android-sdk).Path
+$env:JAVA_HOME = (Resolve-Path .local/toolchains/jdk-21).Path
+$env:EXPO_PUBLIC_API_ORIGIN = 'https://staging.example.com' # replace before building
+pnpm --filter @cos/mobile exec expo prebuild --platform android --no-install
+Push-Location apps/mobile/android
+.\gradlew.bat :app:assembleRelease :app:bundleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+Pop-Location
+$artifacts = @(Get-ChildItem apps/mobile/android/app/build/outputs -Recurse -File |
+  Where-Object { $_.Extension -in '.apk', '.aab' -and $_.DirectoryName -match 'release' })
+if (($artifacts.Extension -notcontains '.apk') -or ($artifacts.Extension -notcontains '.aab')) { throw 'Missing release APK or AAB' }
+foreach ($file in $artifacts) {
+  node scripts/verify-android-16kb.mjs $file.FullName
+  if ($LASTEXITCODE) { throw "ELF alignment failed for $file" }
+  Get-FileHash -Algorithm SHA256 $file.FullName
+}
+```
+
+The verifier reads every 64-bit ARM and x86 shared library in the supplied archive. Check the expected ABIs against the release configuration. Verify ZIP packaging separately on the actual deliverables. From the root, point these paths at the downloaded or locally built files.
+
+```powershell
+$apk = (Resolve-Path ./preview.apk).Path
+$aab = (Resolve-Path ./production.aab).Path
+$bt = Join-Path $env:ANDROID_HOME 'build-tools/37.0.0'
+node scripts/verify-android-16kb.mjs $apk
+node scripts/verify-android-16kb.mjs $aab
+& "$bt/zipalign.exe" -c -P 16 -v 4 $apk
+& "$bt/aapt.exe" dump badging $apk
+& "$bt/apksigner.bat" verify --verbose --print-certs $apk
+& "$env:JAVA_HOME/bin/jarsigner.exe" -verify -verbose -certs $aab
+& "$env:JAVA_HOME/bin/keytool.exe" -printcert -jarfile $aab
+java -jar $env:BUNDLETOOL_JAR dump config "--bundle=$aab"
+java -jar $env:BUNDLETOOL_JAR dump manifest "--bundle=$aab" --module=base
+```
+
+Use a provisioned bundletool JAR and JDK on PATH. Require every command to succeed, the APK ZIP check to report success, the bundle config to request `PAGE_ALIGNMENT_16K`, the target SDK to be at least 36, the package to match `com.constructionos.field`, and the AAB signer to match the registered upload certificate. Inspect Play-generated splits and install on a device or emulator reporting `16384` before accepting runtime compatibility. [Android page-size verification](https://developer.android.com/guide/practices/page-sizes)
+
+## Owner-operated EAS builds
+
+From `apps/mobile`, use the authorized Expo account and linked project. Set the public origin in each EAS environment before requesting builds. Leave example values out of distributed artifacts. Preview produces an internal APK for direct installation. Production increments the remote version code and produces an upload-key-signed AAB. Check the remote version counter against any existing Play release. Run the artifact checks above on the downloads. [EAS environments](https://docs.expo.dev/eas/environment-variables/usage/) · [Android App Signing](https://developer.android.com/studio/publish/app-signing)
+
+```powershell
+Set-Location apps/mobile
+eas build --platform android --profile preview
+eas build --platform android --profile production
+```
+
+## Galaxy S25 Ultra field script
+
+Use the staging preview APK. Select the physical device serial printed by ADB. Keep the preview and its staging copy of Construction OS installed through the persistence and expiry steps.
+
+```powershell
+adb devices -l
+$serial = Read-Host 'Galaxy S25 Ultra serial'
+adb -s $serial shell getprop ro.product.model
+adb -s $serial shell getprop ro.build.fingerprint
+adb -s $serial shell getprop ro.build.version.sdk
+adb -s $serial shell getconf PAGE_SIZE
+adb -s $serial install -r $apk
+adb -s $serial shell am start -n com.constructionos.field/.MainActivity
+```
+
+| Step | Acceptance and evidence |
+| --- | --- |
+| 1. HTTPS and MFA | On Android 16, launch without Metro or USB port forwarding. Sign in to the staging host with an engineer, verify an incorrect factor is rejected, then complete MFA and open an assigned project and task. Record build identity and test project ID. |
+| 2. Offline retention | In airplane mode, create an editable daily report with quantity, notes and photo. Queue a second complete report. Force-stop with `adb -s $serial shell am force-stop com.constructionos.field`. Reopen while offline. Compare the first draft and photo and the second queued operation with the originals. |
+| 3. Expiry and replay | Keep the phone offline while an authorized administrator invalidates only that test session. Reconnect and request synchronization. Expect sign-in with field data hidden. Force-stop, reopen, and sign in as the same engineer. Verify exactly one queued report arrives, the photo digest and operation ID match, and the editable draft remains editable. Retry twice and check the server count and audit. Repeat with a pending MFA challenge during dispatch. |
+| 4. Wipe boundaries | With disposable unsent work, switch to a different account after expiry. Switch back and verify the former owner's work was cleared. Repeat with explicit sign-out offline. Separately revoke a project membership, reconnect and verify the confirmed revocation clears the affected local content and prevents file access. |
+| 5. Seven project roles | With each project role, open Today, Tasks and Documents. Check manager review, engineer progress, commercial measurements, planner status, QA/HSE defects and procurement receiving against the server grant. A client viewer must see progress and open an issued image and both pages of a PDF. Verify the absence of capture, defect, incident, snag, receiving and requisition actions. Change a test engineer to viewer and refresh to check a stale capture route. |
+| 6. Voice and permissions | Use a supported installed on-device language pack. Dictate a quantity and note, review the resulting draft, cancel a second dictation, then deny microphone permission. Verify existing text survives and manual entry remains available. Test camera denial and retry. |
+| 7. Insets and back | With gesture navigation, largest supported font/display, keyboard open and both orientations, inspect the status bar, camera cutout, bottom navigation, last form field, PDF controls and submit button. Begin and cancel predictive back, then complete it from a draft and PDF. Check destination and persisted draft after re-entry. Record system navigation mode and screenshots. Repeat with three-button navigation. |
+
+Capture a pass, failure or blocker for each row. Record the S25's actual page size. If it reports 4096, repeat launch, encrypted database open, photo persistence and replay on a separate 16 KB runtime. Record the two devices separately.
+
+## Play Console gates
+
+- **Publisher identity.** Select the correct legal account. For an organization, match legal name and address in the payments profile to the D-U-N-S record and verify contacts and website. Complete any developer identity and package registration prompts for the intended signing identity. [Organization verification](https://support.google.com/googleplay/android-developer/answer/13628312) · [Package ownership](https://support.google.com/googleplay/android-developer/answer/16761055)
+- **Application and signing.** Register the app with the permanent package name `com.constructionos.field`. Enroll in Play App Signing, register the upload certificate, confirm version-code progression, and save recovery arrangements privately. Compare fingerprints for the uploaded AAB and Play-delivered APK against their respective certificates. [Play App Signing](https://developer.android.com/studio/publish/app-signing)
+- **Privacy and Data safety.** Publish a public, accessible privacy policy and link it in the app and Console. Document identity, field photos/files, audit records, optional on-device speech, SDK handling, sharing, encryption, retention and deletion according to the deployed service. Complete Data safety, permissions, content rating and reviewer app access, including an MFA-capable review path. [User data policy](https://support.google.com/googleplay/android-developer/answer/10144311) · [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469)
+- **Account deletion is open.** The mobile sign-up flow creates accounts. Before submission, demonstrate discoverable in-app initiation, a working external deletion-request URL in Console, and fulfillment covering associated data and disclosed legitimate retention. Device sign-out clears local data only. Record the policy URL, deletion test IDs and owner approval. [Account deletion policy](https://support.google.com/googleplay/android-developer/answer/10144311)
+- **Testing and release.** For personal developer accounts created after November 13, 2023, run a closed test with at least 12 testers opted in continuously for 14 days, then apply for production access. Complete the applicable track requirements shown in Console, inspect bundle/pre-launch reports and test an actual Play-delivered install. Production rollout requires publisher approval. [Personal-account testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
+

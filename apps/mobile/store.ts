@@ -208,6 +208,17 @@ export async function markQueuedConflict(
     await db()
   ).runAsync(sql.rejectQueued, message, owner, row.project, row.task, row.body);
 }
+// Older MFA-locked installations can have drafts without a saved session or owner marker.
+export async function otherOwners(owner: string) {
+  const rows = await (
+    await db()
+  ).getAllAsync<{ owner: string }>(
+    "SELECT owner FROM snapshots WHERE owner <> ? UNION SELECT owner FROM drafts WHERE owner <> ?",
+    owner,
+    owner,
+  );
+  return rows.map((row) => row.owner);
+}
 export async function purge(owner: string, project?: string) {
   await db();
   const key = await SecureStore.getItemAsync("field-db-key");

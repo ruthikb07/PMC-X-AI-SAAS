@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import * as SecureStore from "expo-secure-store";
-import type { Session } from "./api";
+import { authenticationFailure, type Session } from "./api";
 import { sendQueuedRow } from "./queued-delivery";
 import { delivered, markQueuedConflict, nextQueued } from "./store";
 
@@ -22,7 +22,10 @@ async function activeSession(): Promise<Session | null> {
   if (await SecureStore.getItemAsync("field-pending-cleanup")) return null;
   const raw = await SecureStore.getItemAsync("field-session");
   const session: Session | null = raw ? JSON.parse(raw) : null;
-  return session?.owner && session.token && session.until > Date.now()
+  return session?.owner &&
+    session.token &&
+    session.until > Date.now() &&
+    (await SecureStore.getItemAsync("field-paused-token")) !== session.token
     ? session
     : null;
 }
@@ -47,11 +50,15 @@ if (tasks && scheduler) {
           await sendQueuedRow(session, row, controller.signal);
         } catch (error) {
           if ((await activeSession())?.token !== session.token) return Success;
-          const { status, message, code } = error as Error & {
+          const { status, message } = error as Error & {
             status?: number;
             code?: string;
           };
-          if (status === 401 || code === "MFA_REQUIRED") return Failed;
+          if (authenticationFailure(error)) {
+            // Bind the pause to this token. A late worker cannot invalidate a new sign-in.
+            await SecureStore.setItemAsync("field-paused-token", session.token);
+            return Success;
+          }
           if (status === 400 || status === 409) {
             await markQueuedConflict(session.owner, row, message);
             continue;
