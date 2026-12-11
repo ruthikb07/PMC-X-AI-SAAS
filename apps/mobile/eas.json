@@ -1,10 +1,16 @@
 {
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development"
+    },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      }
+      },
+      "environment": "preview"
     },
     "simulator": {
       "ios": {
@@ -17,10 +23,15 @@
       },
       "ios": {
         "distribution": "store"
-      }
+      },
+      "environment": "production",
+      "autoIncrement": true
     }
   },
   "submit": {
     "production": {}
+  },
+  "cli": {
+    "appVersionSource": "remote"
   }
 }

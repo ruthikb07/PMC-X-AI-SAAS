@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -20,7 +21,7 @@ import {
   snagEvent,
   snagClosure,
 } from "../../../packages/contracts/snag-lists.ts";
-import { identity, projectAccess, transaction, audit } from "./access.ts";
+import { identity, projectCapability, transaction, audit } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { readPhoto, saveDrawing } from "./storage.ts";
 
@@ -38,7 +39,10 @@ export class SnagListsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const manager = (await projectAccess(db, p, user.id)).role === "manager",
+      const manager = hasCapability(
+          (await projectCapability(db, p, user.id, "quality", true)).role,
+          "quality",
+        ),
         scope = [p, user.id, manager];
       const options = async (sql: string) =>
         manager ? (await db.query(sql, [p])).rows : [];
@@ -110,7 +114,7 @@ export class SnagListsController {
     const u = await identity(req),
       v = snagList.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "quality");
       const op = await qualityOperation(
         db,
         "snag_lists",
@@ -151,7 +155,7 @@ export class SnagListsController {
       v = snagItem.parse(raw);
     id.parse(list);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "quality");
       await lockWalkdown(db, p, list);
       const op = await qualityOperation(
         db,
@@ -195,7 +199,13 @@ export class SnagListsController {
       v = snagEvent.parse(raw);
     id.parse(item);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, v.action !== "repaired");
+      const ac = await projectCapability(
+        db,
+        p,
+        u.id,
+        "quality",
+        v.action === "repaired",
+      );
       const locked = await db.query(
         "SELECT l.id FROM snag_lists l JOIN snag_items i ON i.list_id=l.id WHERE i.project_id=$1 AND i.id=$2 FOR UPDATE OF l",
         [p, item],
@@ -207,7 +217,7 @@ export class SnagListsController {
           [p, item],
         )
       ).rows[0];
-      if (ac.role !== "manager" && s.responsible !== u.id)
+      if (!hasCapability(ac.role, "quality") && s.responsible !== u.id)
         throw new NotFoundException();
       const op = await qualityOperation(
         db,
@@ -280,7 +290,7 @@ export class SnagListsController {
       v = snagClosure.parse(raw);
     id.parse(list);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "quality");
       await lockWalkdown(db, p, list);
       const op = await qualityOperation(
         db,
@@ -317,13 +327,13 @@ export class SnagListsController {
     )
       throw new NotFoundException();
     const key = await transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "quality", true);
       const row = (
         await db.query(
           `SELECT CASE WHEN $5::integer IS NULL THEN d.photo_key ELSE e.photo_key END photo_key FROM snag_item_register i
            JOIN field_defects d ON d.id=i.defect_id LEFT JOIN snag_item_events e ON e.item_id=i.id AND e.revision=$5
            WHERE i.project_id=$1 AND i.id=$2 AND ($3 OR i.responsible=$4)`,
-          [p, item, ac.role === "manager", u.id, revision ?? null],
+          [p, item, hasCapability(ac.role, "quality"), u.id, revision ?? null],
         )
       ).rows[0];
       if (!row?.photo_key) throw new NotFoundException();

@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { imageFixture } from "./image.mjs";
+import { account as browserAccount, post } from "./office-browser.mjs";
 import { inspectWork } from "./inspection-browser.mjs";
 import { checkFieldDefect } from "./defect-browser.mjs";
 import { checkSnagWalkdown } from "./snag-browser.mjs";
@@ -264,6 +265,40 @@ try {
     .getByText("Recorded total · INR 137.56", { exact: true })
     .waitFor();
   await button("Approve baseline").click();
+  await page
+    .getByRole("alert")
+    .filter({
+      hasText: "Another authorized manager must approve this BOQ revision.",
+    })
+    .waitFor();
+  const boqApprover = await browserAccount(browser, "BOQ approver");
+  try {
+    const invitation = await post(page.context(), path + "/invitations", {
+      email: boqApprover.email,
+      role: "manager",
+    });
+    await post(boqApprover.context, "/v1/join", { code: invitation.code });
+    await boqApprover.page.goto(origin);
+    await boqApprover.page
+      .getByRole("button", { name: "Commercial", exact: true })
+      .click();
+    await boqApprover.page
+      .getByRole("button", { name: "Approve baseline", exact: true })
+      .click();
+    await boqApprover.page
+      .getByText("Approved baseline · Revision 1 · INR 137.56", { exact: true })
+      .waitFor();
+    const session = await boqApprover.context.request.get(
+      origin + "/api/auth/get-session",
+    );
+    assert.equal(session.status(), 200);
+    const { user } = await session.json();
+    await post(page.context(), path + "/members/" + user.id + "/revoke", {});
+  } finally {
+    await boqApprover.context.close();
+  }
+  await page.reload();
+  await button("Commercial").click();
   await page
     .getByText("Approved baseline · Revision 1 · INR 137.56", { exact: true })
     .waitFor();

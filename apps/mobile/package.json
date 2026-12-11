@@ -3,6 +3,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
+    "eas-build-post-install": "node --import tsx ../../scripts/deployment-preflight.mjs eas",
     "start": "expo start",
     "typecheck": "tsc --noEmit"
   },

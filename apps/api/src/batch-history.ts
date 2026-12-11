@@ -8,7 +8,7 @@ import {
 } from "@nestjs/common";
 import { z } from "zod";
 import type { IncomingMessage } from "node:http";
-import { identity, projectAccess, transaction } from "./access.ts";
+import { identity, projectCapability, transaction } from "./access.ts";
 
 const pageKey = z.tuple([
   z.iso.datetime({ precision: 6 }),
@@ -34,7 +34,7 @@ export class BatchHistoryController {
   @Get() async index(@Req() req: IncomingMessage, @Param("p") project: string) {
     const actor = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, project, actor.id);
+      await projectCapability(db, project, actor.id, "procurement", true);
       return (
         await db.query(
           `SELECT b.material_id,m.code,m.unit,b.batch FROM (
@@ -59,7 +59,7 @@ export class BatchHistoryController {
     const cursor = after === undefined ? null : pageKey.parse(after.split("|"));
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, project, actor.id);
+      await projectCapability(db, project, actor.id, "procurement", true);
       const item = (
         await db.query(
           `SELECT m.id,m.code,m.unit FROM materials m WHERE m.id=$2 AND m.project_id=$1 AND EXISTS(

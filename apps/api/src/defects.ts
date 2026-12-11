@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   BadRequestException,
   Body,
@@ -14,7 +15,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { id } from "../../../packages/contracts/input.ts";
 import { defectInput } from "../../../packages/contracts/defects.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { readPhoto, saveDrawing } from "./storage.ts";
 
 const visible = "project_id=$1 AND (actor=$2 OR responsible=$2 OR $3)";
@@ -24,8 +25,8 @@ export class DefectsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, user.id),
-        manager = ac.role === "manager";
+      const ac = await projectCapability(db, p, user.id, "quality", true),
+        manager = hasCapability(ac.role, "quality");
       const locations = (
         await db.query(
           "SELECT id,name FROM locations WHERE project_id=$1 ORDER BY name,id",
@@ -60,7 +61,7 @@ export class DefectsController {
       .update(JSON.stringify(v))
       .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id);
+      const ac = await projectCapability(db, p, user.id, "quality", true);
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2 || $3::uuid::text,47))",
         [p, user.id, v.operation],
@@ -124,13 +125,13 @@ export class DefectsController {
     const user = await identity(req);
     id.parse(d);
     const key = await transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id);
+      const ac = await projectCapability(db, p, user.id, "quality", true);
       const row = (
         await db.query(
           "SELECT photo_key FROM field_defect_register WHERE " +
             visible +
             " AND id=$4",
-          [p, user.id, ac.role === "manager", d],
+          [p, user.id, hasCapability(ac.role, "quality"), d],
         )
       ).rows[0];
       if (!row) throw new NotFoundException();

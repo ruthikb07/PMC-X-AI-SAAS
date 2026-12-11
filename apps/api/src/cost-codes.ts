@@ -12,7 +12,7 @@ import {
 } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { boqItem } from "./boq-import.ts";
 
@@ -47,7 +47,7 @@ export class CostCodesController {
   @Get() async register(@Req() req: IncomingMessage, @Param("p") p: string) {
     const u = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "commercial");
       const codes = (
         await db.query(
           `SELECT c.code,c.revision,c.name,c.description,c.active,c.recorded_at,u.name AS author
@@ -76,7 +76,7 @@ export class CostCodesController {
         value === undefined ? undefined : expected.parse(Number(value));
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "commercial");
       const base = (
         await db.query(
           "SELECT b.currency,b.total::text FROM boq_versions b JOIN boq_approvals a USING(project_id,revision) WHERE project_id=$1 AND revision=$2",
@@ -137,7 +137,7 @@ export class CostCodesController {
     const u = await identity(req),
       v = input.parse(raw);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, u.id, true);
+      const access = await projectCapability(db, p, u.id, "commercial");
       const op = await qualityOperation(
         db,
         "cost_code_revisions",
@@ -184,7 +184,7 @@ export class CostCodesController {
     const u = await identity(req),
       v = change.parse(raw);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, u.id, true);
+      const access = await projectCapability(db, p, u.id, "commercial");
       const op = await qualityOperation(
         db,
         "boq_cost_classification_sets",

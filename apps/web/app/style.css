@@ -921,3 +921,24 @@ code {
 .cash-flow .boq-ledger button {
   min-height: 44px;
 }
+
+.policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1rem 4.4%;
+  border-top: 1px solid var(--line);
+}
+.public-policy {
+  max-width: 46rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.public-policy h2 {
+  margin-top: 1.5rem;
+}
+.policy-links a,
+.public-policy a {
+  color: var(--accent);
+  text-decoration: underline;
+}

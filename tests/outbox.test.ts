@@ -19,8 +19,10 @@ import { imageFixture } from "./image.mjs";
 import { fieldDay } from "../packages/contracts/field-day.ts";
 
 test("native API preserves HTTP status when an unavailable gateway returns plain text", async (t) => {
-  const previous = process.env.EXPO_PUBLIC_API_URL;
-  process.env.EXPO_PUBLIC_API_URL = "https://field.example.invalid";
+  const previous = process.env.EXPO_PUBLIC_API_ORIGIN;
+  const priorWeb = process.env.EXPO_PUBLIC_WEB_ORIGIN;
+  process.env.EXPO_PUBLIC_WEB_ORIGIN = process.env.EXPO_PUBLIC_API_ORIGIN =
+    "https://field.cos-qa.in";
   try {
     const { api, serviceUnavailable } = await import("../apps/mobile/api.ts");
     let status = 503;
@@ -39,8 +41,10 @@ test("native API preserves HTTP status when an unavailable gateway returns plain
       status,
     });
   } finally {
-    if (previous === undefined) delete process.env.EXPO_PUBLIC_API_URL;
-    else process.env.EXPO_PUBLIC_API_URL = previous;
+    if (priorWeb === undefined) delete process.env.EXPO_PUBLIC_WEB_ORIGIN;
+    else process.env.EXPO_PUBLIC_WEB_ORIGIN = priorWeb;
+    if (previous === undefined) delete process.env.EXPO_PUBLIC_API_ORIGIN;
+    else process.env.EXPO_PUBLIC_API_ORIGIN = previous;
   }
 });
 import { defectInput } from "../packages/contracts/defects.ts";

@@ -1,0 +1,29 @@
+FROM node:24-bookworm-slim AS manifests
+WORKDIR /app
+RUN npm install --global pnpm@9.7.0
+COPY .npmrc package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/web/package.json apps/web/package.json
+
+FROM manifests AS runtime-deps
+RUN pnpm --filter @cos/web install --prod --frozen-lockfile --ignore-scripts
+
+FROM manifests AS build
+# The shared contracts imported by the web app use the API workspace's pinned Zod.
+COPY apps/api/package.json apps/api/package.json
+RUN pnpm install --frozen-lockfile --ignore-scripts
+ENV PATH="/app/node_modules/.bin:${PATH}" NEXT_TELEMETRY_DISABLED=1
+COPY apps/web apps/web
+COPY packages packages
+ARG API_INTERNAL_ORIGIN
+RUN test -n "$API_INTERNAL_ORIGIN" && pnpm --filter @cos/web build
+
+FROM node:24-bookworm-slim
+WORKDIR /app/apps/web
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 PATH="/app/node_modules/.bin:/app/apps/web/node_modules/.bin:${PATH}"
+COPY --from=runtime-deps /app /app
+COPY --from=build /app/apps/web/next.config.mjs /app/apps/web/public-policy.mjs ./
+COPY --from=build --chown=node:node /app/apps/web/.next ./.next
+USER node
+RUN next --version
+EXPOSE 8080
+CMD ["sh", "-c", "exec next start -H 0.0.0.0 -p ${PORT:-8080}"]

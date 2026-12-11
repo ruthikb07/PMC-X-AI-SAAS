@@ -84,7 +84,7 @@ export async function checkCostCodes(
   };
   await call(url + "/classifications", owner.token, assignment, 409);
   await call(book, owner.token, undefined, 404);
-  await call(base + "/boq/1/approve", owner.token, {});
+  await call(base + "/boq/1/approve", manager.token, {});
   const blank = await call(book, owner.token);
   assert.deepEqual(blank.totals, [{ cost_code: null, amount: blank.total }]);
   await call(
@@ -168,7 +168,7 @@ export async function checkCostCodes(
     expectedRevision: 1,
     operation: randomUUID(),
   });
-  await call(base + "/boq/2/approve", owner.token, {});
+  await call(base + "/boq/2/approve", manager.token, {});
   assert.deepEqual((await call(url + "/baselines/2", owner.token)).totals, [
     { cost_code: null, amount: "137.56" },
   ]);

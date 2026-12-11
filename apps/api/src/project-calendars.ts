@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   BadRequestException,
   Body,
@@ -13,7 +14,7 @@ import {
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 const code = z
   .string()
   .trim()
@@ -55,7 +56,7 @@ export class ProjectCalendarsController {
   @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {
     const u = await identity(req);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "planning", true);
       const calendars = (
         await db.query(
           `SELECT c.code,c.revision,c.name,c.time_zone,c.working_days,c.exceptions,c.reason,c.recorded_at,u.name author,
@@ -63,7 +64,7 @@ export class ProjectCalendarsController {
           [p],
         )
       ).rows;
-      return { manager: ac.role === "manager", calendars };
+      return { manager: hasCapability(ac.role, "planning"), calendars };
     });
   }
   @Get(":code/days") async days(
@@ -81,7 +82,7 @@ export class ProjectCalendarsController {
         "Choose a range of one to 366 calendar days.",
       );
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id);
+      await projectCapability(db, p, u.id, "planning", true);
       const days = (
         await db.query(
           "SELECT day::text,working,exception_reason FROM project_calendar_days($1,$2,$3,$4,$5) ORDER BY day",
@@ -106,7 +107,7 @@ export class ProjectCalendarsController {
       .update(JSON.stringify(v))
       .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,30))",
         [p],

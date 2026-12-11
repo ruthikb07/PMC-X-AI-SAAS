@@ -292,8 +292,17 @@ test("Firebase HTTP function persists a revision and serves its exact bytes only
     manager,
   );
   assert.equal(boqRes.status, 201);
+  const approver = await user("boq-approver");
+  const invitation = await (
+    await json(
+      "/v1/projects/" + project.id + "/invitations",
+      { email: "boq-approver-" + nonce + "@example.test", role: "manager" },
+      manager,
+    )
+  ).json();
+  await json("/v1/join", { code: invitation.code }, approver);
   assert.equal(
-    (await json("/v1/projects/" + project.id + "/boq/1/approve", {}, manager))
+    (await json("/v1/projects/" + project.id + "/boq/1/approve", {}, approver))
       .status,
     201,
   );

@@ -47,7 +47,7 @@ test("account enrollment, separate password session and single-use backup sign-i
   });
   try {
     const ctx = await browser.newContext({
-      extraHTTPHeaders: { "x-forwarded-for": "198.51.100.201" },
+      extraHTTPHeaders: { "x-gcp-connecting-ip": "198.51.100.201" },
     });
     const page = await ctx.newPage();
     const button = (name) => page.getByRole("button", { name, exact: true });
@@ -113,10 +113,10 @@ test("self-service password recovery from Edge sign-in screen revokes prior sess
     // Two active sessions for the same identity across separate browser contexts
     const ipBase = 20 + Math.floor(Math.random() * 180);
     const ctx1 = await browser.newContext({
-      extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${ipBase}` },
+      extraHTTPHeaders: { "x-gcp-connecting-ip": `198.51.100.${ipBase}` },
     });
     const ctx2 = await browser.newContext({
-      extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${ipBase + 1}` },
+      extraHTTPHeaders: { "x-gcp-connecting-ip": `198.51.100.${ipBase + 1}` },
     });
     const p1 = await ctx1.newPage();
     await p1.goto(origin);
@@ -144,7 +144,7 @@ test("self-service password recovery from Edge sign-in screen revokes prior sess
 
     // Unauthenticated client triggers Forgot password? -> Request recovery token -> Reset password
     const ctx3 = await browser.newContext({
-      extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${ipBase + 2}` },
+      extraHTTPHeaders: { "x-gcp-connecting-ip": `198.51.100.${ipBase + 2}` },
     });
     const p3 = await ctx3.newPage();
     await p3.goto(origin);

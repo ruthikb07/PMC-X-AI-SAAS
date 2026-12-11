@@ -1,0 +1,18 @@
+substitutions:
+  _REGION: asia-south1
+  _REPO: cos
+  _TAG: latest
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - Dockerfile.web
+      - -t
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/web:${_TAG}'
+      - '--build-arg=API_INTERNAL_ORIGIN=${_API_INTERNAL_ORIGIN}'
+      - .
+
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/web:${_TAG}'

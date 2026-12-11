@@ -8,6 +8,8 @@ import { Pool } from "pg";
 import type { AddressInfo } from "node:net";
 import { ServiceUnavailableException } from "@nestjs/common";
 import { hashPassword } from "better-auth/crypto";
+import { checkTransactionalEmail } from "./transactional-email.ts";
+import "./docker-ci.ts";
 test("recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox", async (t) => {
   const originalDatabase = process.env.DATABASE_URL!;
   const url = new URL(originalDatabase);
@@ -265,6 +267,7 @@ test("recovery delivery fails closed on bad config, stays uniform on outage, and
       ).rows[0].count,
     );
     assert.equal(postConfirmFailed, 0);
+    await checkTransactionalEmail(t, controller, pool, email);
   } finally {
     if (prevEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = prevEnv;

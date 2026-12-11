@@ -13,7 +13,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 const currency = z.enum(["AED", "EUR", "GBP", "INR", "USD"]);
 const reason = z.string().trim().min(1).max(1500);
 const moneyRegex = /^\d{1,22}(\.\d{1,2})?$/;
@@ -111,7 +111,7 @@ export class PurchaseOrdersController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "procurement");
       const offers = (
         await db.query(
           `SELECT e.offer,e.rfq_number,e.demand_number,e.package,e.supplier,e.supplier_code,e.reference,e.revision,e.currency,e.total::text,e.required_by::text,e.document_id,e.document_revision,e.valid_until::text,e.lines,e.terms,
@@ -167,7 +167,7 @@ export class PurchaseOrdersController {
       { operation, ...v } = limit.parse(body),
       digest = fingerprint(v);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "procurement");
       if (ac.owner_id !== user.id)
         throw new ForbiddenException(
           "Company owner required to set purchasing authority.",
@@ -237,7 +237,7 @@ export class PurchaseOrdersController {
       { operation, ...v } = policySchema.parse(body),
       digest = fingerprint(v);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "procurement");
       if (ac.owner_id !== user.id)
         throw new ForbiddenException(
           "Company owner required to set procurement approval policies.",
@@ -338,7 +338,7 @@ export class PurchaseOrdersController {
       { operation, ...v } = draft.parse(body),
       digest = fingerprint(v);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "procurement");
       await lockOffer(db, p, v.offer);
       const replay = (
         await db.query(
@@ -440,7 +440,7 @@ export class PurchaseOrdersController {
       id = z.uuid().parse(raw),
       v = review.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "procurement");
       const order = (
         await db.query(
           "SELECT author,offer_id,revision FROM purchase_orders WHERE project_id=$1 AND id=$2",
@@ -587,7 +587,7 @@ export class PurchaseOrdersController {
               );
             const activeStep1 = (
               await db.query(
-                "SELECT 1 FROM members WHERE project_id=$1 AND user_id=$2 AND role='manager' AND revoked_at IS NULL",
+                "SELECT 1 FROM members WHERE project_id=$1 AND user_id=$2 AND role IN ('manager','procurement_store') AND revoked_at IS NULL",
                 [p, step1.actor],
               )
             ).rowCount;

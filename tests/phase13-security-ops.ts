@@ -88,7 +88,11 @@ export async function checkPhase13SecurityOps(
   const login = async () => {
     const response = await fetch(origin + "/api/auth/sign-in/email", {
       method: "POST",
-      headers: { Origin: origin, "Content-Type": "application/json" },
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/json",
+        "X-GCP-Connecting-IP": "192.0.2.61",
+      },
       body: JSON.stringify({
         email: engineer.email,
         password: engineer.password,
@@ -641,11 +645,39 @@ export async function checkPhase13SecurityOps(
     { confirmEmail: owner.email, reason: "Owner blocked check" },
     403,
   );
-  const anonRes = await call("/v1/security/account/anonymize", engineer.token, {
-    confirmEmail: engineer.email,
-    reason: "GDPR / DPDP erasure upon project offboarding",
-  });
+  await db.query(
+    `UPDATE "session" SET "createdAt"=now()-interval '1 day' WHERE "userId"=$1`,
+    [engineer.id],
+  );
+  await call(
+    "/v1/security/account/anonymize",
+    engineer.token,
+    { confirmEmail: engineer.email, reason: "Stale session" },
+    403,
+  );
+  const freshDeletion = await login();
+  const anonRes = await call(
+    "/v1/security/account/anonymize",
+    freshDeletion.token,
+    {
+      confirmEmail: engineer.email,
+      reason: "GDPR / DPDP erasure upon project offboarding",
+    },
+  );
   assert.equal(anonRes.anonymized, true);
+  assert.equal(
+    (await db.query('SELECT 1 FROM "account" WHERE "userId"=$1', [engineer.id]))
+      .rowCount,
+    0,
+  );
+  assert.equal(
+    (
+      await db.query("SELECT 1 FROM identity_mfa_devices WHERE user_id=$1", [
+        engineer.id,
+      ])
+    ).rowCount,
+    0,
+  );
   assert.match(anonRes.erasedAlias, /^erased-.*@erased\.invalid$/);
   await call("/v1/workspace", engineer.token, undefined, 401);
   assert.ok(loc.id && invHold.id && invClean.id && newMgrToken);

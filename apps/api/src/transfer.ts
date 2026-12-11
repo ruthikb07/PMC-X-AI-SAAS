@@ -373,7 +373,7 @@ export class TransferController {
       await lockMembership(db, p);
       const ac = await projectAccess(db, p, u.id, true);
       const changed = await db.query(
-        "UPDATE members SET revoked_at=now() WHERE project_id=$1 AND user_id=$2 AND user_id<>$3 AND (role='engineer' OR $4) AND revoked_at IS NULL RETURNING user_id",
+        "UPDATE members SET revoked_at=now() WHERE project_id=$1 AND user_id=$2 AND user_id<>$3 AND (role<>'manager' OR $4) AND revoked_at IS NULL RETURNING user_id",
         [p, member, ac.owner_id, ac.owner_id === u.id],
       );
       if (!changed.rowCount)

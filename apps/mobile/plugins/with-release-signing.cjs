@@ -2,7 +2,7 @@ const { withAppBuildGradle } = require("expo/config-plugins");
 
 // Keep native generation repeatable. Gradle signs local release artifacts only
 // when all four owner-supplied values exist in the build environment.
-function configureReleaseSigning(source) {
+function applySigningConfig(source) {
   if (source.includes("def constructionSigning =")) return source;
   const signingSection = /^( *)signingConfigs \{/m;
   const templateRelease =
@@ -37,6 +37,25 @@ function configureReleaseSigning(source) {
       templateRelease,
       "$1signingConfig signingConfigs.findByName('constructionRelease')",
     );
+}
+
+function configureReleaseSigning(source) {
+  const signed = applySigningConfig(source);
+  if (signed.includes('tasks.register("validateConstructionReleaseOrigins"'))
+    return signed;
+  // The release variant may also be built directly with Gradle outside EAS.
+  return (
+    signed +
+    `
+def validateConstructionReleaseOrigins = tasks.register("validateConstructionReleaseOrigins", Exec) {
+    workingDir rootProject.projectDir.parentFile
+    commandLine "node", "--import", "tsx", "../../scripts/deployment-preflight.mjs", "mobile"
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn validateConstructionReleaseOrigins
+}
+`
+  );
 }
 
 module.exports = (config) =>

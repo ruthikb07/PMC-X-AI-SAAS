@@ -111,6 +111,8 @@ try {
     "096_controlled_instruction_withdrawal.sql",
     "097_contractor_drawing_copies.sql",
     "098_recovery_delivery_outbox.sql",
+    "099_project_reporting_timezone.sql",
+    "100_granular_project_roles.sql",
   ]) {
     const source = await readFile(
       new URL("../../../packages/database/migrations/" + name, import.meta.url),

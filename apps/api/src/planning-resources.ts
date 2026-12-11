@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { code, update, lockNetwork, snapshot } from "./schedule-network.ts";
 const base = z.strictObject({
   expectedRevision: update.shape.expectedRevision,
@@ -93,7 +93,7 @@ async function capacity(db: PoolClient, p: string, v: z.infer<typeof booking>) {
   );
   if (cal.time_zone !== resource.time_zone)
     throw new BadRequestException(
-      "Choose a resource in the activity calendar’s time zone.",
+      "Choose a resource in the activity calendarâ€™s time zone.",
     );
   const old = (
     await db.query(
@@ -164,7 +164,7 @@ export class PlanningResourcesController {
       day = update.shape.earliestStart.parse(date);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id);
+      await projectCapability(db, p, u.id, "planning", true);
       const rows = await db.query(
         `WITH r AS(SELECT DISTINCT ON(code) code,name,kind,capacity,time_zone FROM planning_resources
           WHERE project_id=$1 AND effective_from<=$2 ORDER BY code,effective_from DESC,revision DESC)
@@ -181,7 +181,7 @@ export class PlanningResourcesController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id);
+      await projectCapability(db, p, u.id, "planning", true);
       const resources = (
         await db.query(
           `SELECT r.code,r.revision,r.kind,r.name,r.time_zone,r.capacity,r.effective_from::text,r.reason,u.name author
@@ -209,7 +209,7 @@ export class PlanningResourcesController {
       { operation, ...v } = poolInput.parse(raw),
       fp = digest(v);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await lockNetwork(db, p);
       const old = await replay(db, p, u.id, operation, fp, "resource");
       if (old) return old;
@@ -285,7 +285,7 @@ export class PlanningResourcesController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "planning");
       return capacity(db, p, booking.parse(raw));
     });
   }
@@ -298,7 +298,7 @@ export class PlanningResourcesController {
       { operation, ...v } = confirm.parse(raw),
       fp = digest(["reserve", v]);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await lockNetwork(db, p);
       const old = await replay(db, p, u.id, operation, fp, "allocation");
       if (old) return old;
@@ -359,7 +359,7 @@ export class PlanningResourcesController {
       { operation, ...v } = base.extend({ reference: code }).parse(raw),
       fp = digest(["release", v]);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await lockNetwork(db, p);
       const old = await replay(db, p, u.id, operation, fp, "allocation");
       if (old) return old;

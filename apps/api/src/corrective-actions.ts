@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -15,7 +16,7 @@ import {
   correctivePlan,
   correctiveEvent,
 } from "../../../packages/contracts/corrective-actions.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 @Controller("v1/projects/:p/corrective-actions")
@@ -24,7 +25,10 @@ export class CorrectiveActionsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const manager = (await projectAccess(db, p, user.id)).role === "manager";
+      const manager = hasCapability(
+        (await projectCapability(db, p, user.id, "quality", true)).role,
+        "quality",
+      );
       const cases = manager
         ? (
             await db.query(
@@ -81,7 +85,7 @@ export class CorrectiveActionsController {
     const user = await identity(req),
       v = correctivePlan.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "quality");
       const { existing, fingerprint } = await qualityOperation(
         db,
         "corrective_actions",
@@ -131,11 +135,12 @@ export class CorrectiveActionsController {
       v = correctiveEvent.parse(raw);
     id.parse(plan);
     return transaction(async (db) => {
-      const ac = await projectAccess(
+      const ac = await projectCapability(
         db,
         p,
         user.id,
-        v.action !== "implemented",
+        "quality",
+        v.action === "implemented",
       );
       await db.query(
         "SELECT id FROM corrective_actions WHERE project_id=$1 AND id=$2 FOR UPDATE",
@@ -149,7 +154,7 @@ export class CorrectiveActionsController {
       ).rows[0];
       if (
         !current ||
-        (ac.role !== "manager" && current.responsible !== user.id)
+        (!hasCapability(ac.role, "quality") && current.responsible !== user.id)
       )
         throw new NotFoundException();
       const { existing, fingerprint } = await qualityOperation(

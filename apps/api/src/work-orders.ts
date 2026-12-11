@@ -12,7 +12,7 @@ import type { IncomingMessage } from "node:http";
 import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 
 const percent = z
@@ -115,7 +115,7 @@ export class WorkOrdersController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       const items = (await db.query(availableItems + " ORDER BY code", [p]))
         .rows;
       const contractors = (
@@ -184,7 +184,7 @@ export class WorkOrdersController {
       .update(JSON.stringify(v))
       .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockTerms(db, p);
       const replay = (
         await db.query(
@@ -276,7 +276,7 @@ export class WorkOrdersController {
       id = z.uuid().parse(raw),
       v = decision.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockTerms(db, p);
       const order = (
         await db.query(

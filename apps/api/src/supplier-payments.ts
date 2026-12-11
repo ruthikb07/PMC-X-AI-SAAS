@@ -13,7 +13,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const positiveMoney = z
@@ -86,7 +86,7 @@ export class SupplierPaymentsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
 
       const documents = (
         await db.query(
@@ -170,7 +170,7 @@ export class SupplierPaymentsController {
     const user = await identity(req);
     const v = submission.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockSupplierPayments(db, p);
       const op = await qualityOperation(
         db,
@@ -257,7 +257,7 @@ export class SupplierPaymentsController {
     const id = z.uuid().parse(rawId);
     const v = decision.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockSupplierPayments(db, p);
       const op = await qualityOperation(
         db,

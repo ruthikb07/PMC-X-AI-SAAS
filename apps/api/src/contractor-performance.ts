@@ -13,7 +13,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const commentText = z.string().trim().min(1).max(1600);
@@ -70,7 +70,7 @@ export class ContractorPerformanceController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
 
       const documents = (
         await db.query(
@@ -182,7 +182,7 @@ export class ContractorPerformanceController {
     const user = await identity(req);
     const v = sourceAssignment.parse(raw);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "commercial");
       await lockPerformance(db, p);
       const op = await qualityOperation(
         db,
@@ -234,7 +234,7 @@ export class ContractorPerformanceController {
     const user = await identity(req);
     const v = reviewSubmission.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockPerformance(db, p);
       const op = await qualityOperation(
         db,
@@ -296,7 +296,7 @@ export class ContractorPerformanceController {
     const id = z.uuid().parse(rawId);
     const v = reviewEvent.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockPerformance(db, p);
       const op = await qualityOperation(
         db,

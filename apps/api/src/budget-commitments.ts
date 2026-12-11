@@ -18,9 +18,9 @@ export const commitmentSql = `WITH issued AS (
       JOIN purchase_offer_terms t ON (t.project_id,t.offer)=(p.project_id,p.offer_id)
       WHERE p.project_id=$1 AND d.decision='issued'
     ), budget AS (
-      SELECT b.currency,b.total,b.revision FROM project_budget_proposals b
+      SELECT DISTINCT ON (b.currency) b.currency,b.total,b.revision FROM project_budget_proposals b
       JOIN project_budget_reviews r ON (r.project_id,r.proposal_id)=(b.project_id,b.id)
-      WHERE b.project_id=$1 AND r.decision='approved' ORDER BY b.revision DESC LIMIT 1
+      WHERE b.project_id=$1 AND r.decision='approved' ORDER BY b.currency,b.revision DESC
     ), totals AS (
       SELECT currency,sum(amount) AS amount,
         jsonb_agg(jsonb_build_object('kind',kind,'id',id,'reference',reference,

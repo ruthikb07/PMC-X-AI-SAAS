@@ -11,7 +11,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 const reason = z.string().trim().min(1).max(1000);
 const reversal = z.strictObject({ operation: z.uuid(), reason });
@@ -70,7 +70,7 @@ export class BillReconciliationController {
       bill = z.uuid().parse(rawBill),
       v = reversal.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
         [p],
@@ -126,7 +126,7 @@ export class BillReconciliationController {
       id = z.uuid().parse(rawId),
       v = review.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
         [p],

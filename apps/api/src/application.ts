@@ -5,7 +5,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { ZodError } from "zod";
 import { toNodeHandler } from "better-auth/node";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { auth, webOrigin } from "./config.ts";
+import { auth, trustedOrigins } from "./config.ts";
 import { identity } from "./access.ts";
 import { HttpException } from "@nestjs/common";
 import { PilotController } from "./controller.ts";
@@ -208,10 +208,32 @@ export async function createApplication() {
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("X-Frame-Options", "DENY");
       res.setHeader("Referrer-Policy", "no-referrer");
+      res.setHeader("Vary", "Origin");
+      const site = req.headers.origin;
+      if (site && trustedOrigins.has(site)) {
+        res.setHeader("Access-Control-Allow-Origin", site);
+        res.setHeader("Access-Control-Allow-Credentials", "true");
+        res.setHeader(
+          "Access-Control-Allow-Methods",
+          "GET, HEAD, POST, OPTIONS",
+        );
+        res.setHeader(
+          "Access-Control-Allow-Headers",
+          "Authorization, Content-Type, X-API-Key",
+        );
+        res.setHeader(
+          "Access-Control-Expose-Headers",
+          "Set-Auth-Token, Retry-After, Content-Disposition",
+        );
+        if (req.method === "OPTIONS") {
+          res.writeHead(204);
+          return res.end();
+        }
+      }
       if (
         req.method !== "GET" &&
         req.headers.origin &&
-        req.headers.origin !== webOrigin
+        !trustedOrigins.has(req.headers.origin)
       ) {
         res.writeHead(403);
         return res.end();

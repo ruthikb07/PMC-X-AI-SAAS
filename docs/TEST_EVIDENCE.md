@@ -1,5 +1,110 @@
 # Current verification
 
+## 12 December 2026 · Non-hosting implementation audit
+
+The [review and remaining work](audit/2026-12-12-implementation-review.md) cover candidate `e76a5fa` plus the staged mobile configuration. The audit inventoried 762 files, checked 204 requirement IDs and captured 334 live Nest method/path registrations. [File inventory](audit/2026-12-12-files.csv) · [Registered endpoints](audit/2026-12-12-endpoints.csv).
+
+The [full command transcript](../.local/review-20261212/verification.txt) records the commands, exit codes and raw output on Node 26.14.0 and pnpm 9.7.0. The main suite reported 197 passed, zero failed and zero skipped. Edge exercised the three public routes, the field-to-office workflow and 20 additional tests. The web build needed the root binary directory on PATH. The lost-response Firebase fixture initially failed under `emulators:exec`; both emulator tests passed after clearing the inherited storage host in the test subprocess. Local 50 req/s reads measured 137.03 ms p95 across three projects and 122.80 ms across 25, with 500 requests and zero errors per run. Neither fixture ran against shared customer data.
+
+Current corrective work includes mobile work-log facts and site attribution, project-local site-log dates, idempotent company/project creation, exact-cent conditional review routing and company quota enforcement across transitions. The review distinguishes component and HTTP reproductions from source-only findings. The physical speech and signed standalone gates retain their existing status.
+
+## Ticket 10 staging and Play pre-flight
+
+Local Windows run on 2026-12-11, branch `feat/android-release-candidate`. The deployment check used synthetic configuration. The public-page and browser checks used a local production web build and disposable QA data. Full raw logs are under `.local/ticket10/`.
+
+| Command | Exit | Raw output excerpts | Log |
+| --- | --- | --- | --- |
+| `pnpm lint` | 0 | `All matched files use Prettier code style!` | `lint.log` |
+| `pnpm typecheck` | 0 | `tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck` | `typecheck.log` |
+| `pnpm test` | 0 | `ℹ tests 197`, `ℹ pass 197`, `ℹ fail 0`, `ℹ skipped 0` | `test.log` |
+| `pnpm --filter @cos/web build` | 0 | `✓ Compiled successfully in 22.5s`, `├ ƒ /delete-account`, `├ ƒ /privacy` | `build.log` |
+| `pnpm test:web` | 0 | `ℹ pass 3`, `PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.`, `ℹ pass 20` (both test groups reported `ℹ skipped 0`) | `test-web.log` |
+| `pnpm deploy:preflight` | 0 | `Preflight passed (deployment).` | `preflight.log` |
+| `node .local/ticket10/public-browser.cjs` | 0 | `PASS anonymous footer navigation, hydrated read-only privacy page, configured contact and retention, 390px width, and public deletion form.` | `public-browser.log`, `privacy-mobile.png` |
+| `python .local/ticket10/tls-smoke.py` | 0 | `Untrusted server rejected: DEPTH_ZERO_SELF_SIGNED_CERT`, `Verified CA and peer identity; PostgreSQL pg_stat_ssl: {"ssl": true, "version": "TLSv1.3"}` | `tls-smoke.log` |
+
+Failing-first regression runs recorded 13 failures in `red.log`, three public-page failures in `red-web.log`, one Gradle release failure in `red-gradle.log`, one deployment-role failure in `red-role-preflight.log` and two compatibility failures in `red-compat.log`. The first full runs also exposed auth fixtures still relying on the previous forwarded IP header. The reruns used the configured ingress header with separate fixture addresses. Production auth rate limits stayed in effect.
+
+Both preview and production EAS hooks ran locally. A placeholder mobile web origin exited 1 with `Preflight failed: EXPO_PUBLIC_WEB_ORIGIN must be a public HTTPS web origin.` A production web start without an approved support address exited 1 with `Error: SUPPORT_EMAIL requires a monitored, deliverable support address.` The loopback TLS probe used a disposable PostgreSQL 18.7 server with a private test CA trusted only by the successful client process. Cleanup returned `Disposable browser databases remaining: 0`.
+
+The release owner still needs to supply the actual operator, support mailbox and retention terms, exercise the Mumbai infrastructure and public URLs, and verify the signed artifacts. Container image builds were skipped because this workstation had no Docker or Podman executable. Google Cloud and EAS CLIs were unavailable locally. Check D live speech remains deferred to the signed, cable-free staging APK run. The [owner runbook](CLOUD_DEPLOY.md) includes the hosted smoke tests, signer and alignment checks, and Galaxy steps.
+
+## Ticket 9 Galaxy S25 Ultra retest
+
+2026-12-11, SM-S938B, serial `RZCY10QHMEZ`, local ARM64 debug APK SHA-256 `7090126C03B27F95D464CFADA3630C7D26B30A3EE0CFB19EE2C4BC2084FED79B`. The run used a disposable PostgreSQL database, API on host 4289 and Metro on 18089. See the [physical checklist](ANDROID_RELEASE_CHECKLIST.md#ticket-9-physical-retest-on-2026-12-11). Raw screenshots, UI bounds, insets, app logcat, database readbacks and the journal are local to `.local/ticket9/galaxy-retest/`. The fixture credentials are private.
+
+Checks A, B, C and E passed on the SM-S938B. **Check D is partial.** The owner deferred live dictation until the cable-free, signed standalone staging APK retest. Say “Completed two cubic metres of concrete at Bay C.” Verify Quantity **2**, the recognized Site notes and that cancelling another dictation preserves both fields.
+
+| Check | Physical evidence |
+| --- | --- |
+| A | Gesture report `edc99361-50b4-4821-9f1b-49013bac0b82` (1.125 m³), three-button report `4f02695e-89bb-4309-9f06-e88e542b1f9e` (0.875 m³). Each had a photo digest and appeared once. Both layouts returned to their pre-keyboard bounds. Screenshots `A-*-before-submit.png` and `A-*-dismissed.png`. |
+| B | Reopened draft showed 0.625 and “Ticket 9 back persistence”. The issued two-page PDF closed to Documents and the next edge swipe opened Today. Screenshots `B-*.png`. |
+| C | Confirmed exact offline sign-out message, signed-out cold launch and empty device queue under the same account after MFA sign-in. Screenshots `C-*.png`. |
+| D (partial) | Error 13 recovery showed missing model, download at 25% and 100%, then “Language pack ready. Retry dictation.” Two ADB-triggered attempts ended in `on_device_error_7` with blank quantity and notes. The operator was unavailable for another spoken attempt. Cancellation on app pause preserved “Existing site note for cancellation”. The target utterance, parsed 2 m³ and recognized text remain unverified. Screenshots `D-*.png`. |
+| E | Fresh MFA and confirmation erased the non-owner account. Before and after the normal deletion flow, a temporary local diagnostic bundle read the app’s own SQLCipher store and reported only the draft count and owner presence. The normal application was restored for the deletion and cold-start checks. See `E-counts-*.png`, `E-deleted.png`, `E-cold-signed-out.png` and `E-server.txt`. Original bearer returned 401. |
+
+The first C harness attempt looked for the wrong task label. The retry detected the seeded Bay B draft and dismissed a Samsung Pass prompt before verifying the empty queue. For E, the initial assertion ran before the deletion confirmation rendered. The confirmation and server result were read back without submitting another deletion.
+
+`adb -s RZCY10QHMEZ get-state` exited 0 with `device`. `adb -s RZCY10QHMEZ install -r .local/ticket9/ticket9-arm64-v8a.apk` exited 0 with `Performing Streamed Install` and `Success`. The original settings and permissions matched after restoration (`before.txt` and `after.txt`). Font scale was 1.0, physical density 450 without an override, both rotations 0, gestural overlay enabled, navigation mode 2, airplane mode 0, Wi-Fi 1, and both camera and microphone permissions ungranted. ADB reverse was empty. Both Ticket 9 QA databases reported zero auth sessions and zero database connections. The original host 8081 listener stayed up. The speech pack remains installed for the next test.
+
+`pnpm lint` exited 0.
+
+```text
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+```
+
+`pnpm typecheck` exited 0.
+
+```text
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+```
+
+## Ticket 9 local verification • 2026-12-11
+
+The strict 16 KB runtime check passed on `ConstructionOS_API36_16KB` with the Google APIs x86_64 image and both compatibility overrides verified before installation. The physical Samsung device was not part of this run. APK verification, runtime observations and the physical retest are separate gates.
+
+| Command from repository root | Exit | Raw output excerpt |
+| --- | --- | --- |
+| `node --import tsx --test --test-name-pattern="Ticket 9" tests/android-release.test.ts` before implementation | 1 | `ℹ fail 5` |
+| `node --env-file=.env .local/ticket9/stale.cjs` against a disposable user, before / after | 1 / 0 | `Stale session deletion 201 (expected 403)` / `Stale session deletion 403 (expected 403)` |
+| `pnpm lint` | 0 | `All matched files use Prettier code style!` |
+| `pnpm typecheck` | 0 | `tsc --noEmit` (root, native, web) |
+| `pnpm test` | 0 | `ℹ tests 182`, `ℹ pass 182`, `ℹ fail 0`, `ℹ skipped 0` |
+| `pnpm --filter @cos/web build` | 0 | `├ ○ /delete-account` |
+| `node .local/ticket9/web-smoke.cjs` | 0 | `PASS public route, actual form, required MFA, account deleted, original session revoked.` |
+| `python .local/ticket9/extra-device.py setup` | 0 | `PDF Back closed the preview to Documents. Second Back returned to Today.` |
+| `python .local/ticket9/extra-device.py delete` | 0 | `Mobile fresh-auth deletion cleared local data; cold launch remained signed out.` |
+| `python tests/android_16kb.py .local/ticket9/ticket9-x86_64.apk` | 0 | See raw runtime output below. |
+
+```text
+PAGE_SIZE=16384
+bionic.linker.16kb.app_compat.enabled=false
+pm.16kb.app_compat.disabled=true
+Installed verified x86_64 APK after strict properties.
+SQLCipher-backed draft including photo reopened after process death.
+Keyboard Back and the edge swipe each preserved the draft; tabs returned single-line without a bottom gap. Second Back reached Tasks.
+Exactly one report after two synchronization attempts.
+```
+
+At font scale 1.30 and 540 dpi, the test compared bottom tab bounds before and after keyboard dismissal, checked the scroll area against the tab bar, tapped Submit with the keyboard open and the API disconnected, then verified the replayed photo digest against the authorized download. Both x86_64 and arm64-v8a debug APKs passed ELF and ZIP alignment. Local build and test logs are under `.local/ticket9/`. The Galaxy retest subsequently verified model installation. Live dictation is deferred to the standalone staging APK. Hosted deletion URL, final support/retention disclosures, live staging HTTPS and Play Console verification remain open.
+
+## Galaxy S25 Ultra • Ticket 8 • 2026-12-11
+
+The physical SM-S938B ran local arm64 debug build `9e4a6f5` on Android 17 with 4096-byte kernel pages. See the [seven release checks](ANDROID_RELEASE_CHECKLIST.md#physical-galaxy-run-on-2026-12-11) for physical results, observed failures and the remaining staging and runtime gates. The local run's screenshots, UI bounds, Android insets, build logs and acceptance journal are under `.local/galaxy-ticket8-9e4a6f5/`.
+
 | Check | Observed on 2026-12-06 |
 |---|---|
 | Original revision and runtime | main was clean at 03390fa. Both 4210/v1/health and 3210/v1/health returned HTTP 200 |

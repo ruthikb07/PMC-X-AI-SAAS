@@ -1,3 +1,6 @@
+import "./rbac-roles.ts";
+import { checkStageOne } from "./stage-one.ts";
+import { checkCloudPublishing } from "./cloud-publishing.ts";
 import { checkScheduledOrderCashFlow } from "./cash-flow.ts";
 import { checkCashLedgerReconciliation } from "./cash-ledger-reconciliation.ts";
 import { checkPhase4CommercialLifecycle } from "./phase4-commercial.ts";
@@ -85,6 +88,9 @@ test(
       DATABASE_URL: root.href,
       WEB_ORIGIN: `http://127.0.0.1:${port}`,
       API_PORT: String(port),
+      HOST: "127.0.0.1",
+      PORT: String(port),
+      TRUSTED_IP_HEADERS: " X-GCP-Connecting-IP ",
       API_LISTEN: "127.0.0.1",
       S3_BUCKET: "",
       COS_FIREBASE_BUCKET: "",
@@ -114,9 +120,17 @@ test(
             { env },
           );
         assert.equal(
+          (
+            await db.query(
+              "SELECT count(*) FROM schema_migrations WHERE name < '099'",
+            )
+          ).rows[0].count,
+          "98",
+        );
+        assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "98",
+          "100",
         );
       },
     );
@@ -209,6 +223,12 @@ test(
       })
     ).id;
     const base = "/v1/projects/" + p;
+    await runCase("Stage 1 cloud publishing", (context) =>
+      checkCloudPublishing(context, db, env.WEB_ORIGIN, a.id, a.token, company),
+    );
+    await runCase("Stage 1 financial and pool regressions", (context) =>
+      checkStageOne(context, db, p, a.id),
+    );
     let coordinator: Awaited<ReturnType<typeof account>>;
     await runCase(
       "tenant and project isolation, invitations and replay",
@@ -3064,8 +3084,14 @@ test(
           409,
         );
         await call(path + "/1/approve", b.token, {}, 403);
-        await call(path + "/1/approve", a.token, {});
-        await call(path + "/1/approve", a.token, {});
+        const approvalGrant = await call(base + "/invitations", a.token, {
+          role: "manager",
+          email: c.email,
+        });
+        await call("/v1/join", c.token, { code: approvalGrant.code });
+        await call(path + "/1/approve", c.token, {});
+        await call(path + "/1/approve", c.token, {});
+        await call(base + "/members/" + c.id + "/revoke", a.token, {});
         const next = {
           ...draft,
           expectedRevision: 1,
@@ -3079,7 +3105,7 @@ test(
         assert.equal(current.total, "200.08");
         assert.equal(current.approved_by, null);
         assert.equal(baseline.total, "137.56");
-        assert.equal(baseline.approved_by, a.id);
+        assert.equal(baseline.approved_by, c.id);
         assert.equal(
           (await call(path + "/1", a.token)).items[0].quantity,
           "1.375",
@@ -4184,7 +4210,8 @@ test(
           ],
         };
         await call(path, a.token, draft, 409);
-        await call(root + "/boq/1/approve", a.token, {});
+        await call(root + "/boq/1/approve", a.token, {}, 403);
+        await call(root + "/boq/1/approve", manager2.token, {});
         await call(path, b.token, draft, 404);
         await call(base + "/work-orders", b.token, undefined, 403);
         await call(path, a.token, { ...draft, package: package_id }, 400);
@@ -4303,7 +4330,7 @@ test(
           operation: randomUUID(),
           items: items.map((l) => ({ ...l, rate: "200" })),
         });
-        await call(root + "/boq/2/approve", a.token, {});
+        await call(root + "/boq/2/approve", manager2.token, {});
         await call(
           path + "/" + newer.id + "/decision",
           a.token,
@@ -4489,7 +4516,13 @@ test(
           operation: randomUUID(),
         };
         await call(path, b.token, entry, 409);
-        await call(boq + "/4/approve", a.token, {});
+        const approvalGrant = await call(base + "/invitations", a.token, {
+          role: "manager",
+          email: c.email,
+        });
+        await call("/v1/join", c.token, { code: approvalGrant.code });
+        await call(boq + "/4/approve", c.token, {});
+        await call(base + "/members/" + c.id + "/revoke", a.token, {});
         await call(path, c.token, undefined, 404);
         await call(path, a.token, entry, 403);
         await call(path, b.token, { ...entry, quantity: "1.601" }, 409);
@@ -5402,7 +5435,19 @@ test(
     );
     await runCase(
       "unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access",
-      () => checkRateAnalyses(call, env.WEB_ORIGIN, company, a, b, c, db),
+      async () => {
+        const approver = await account("rate-analysis-boq-approver");
+        await checkRateAnalyses(
+          call,
+          env.WEB_ORIGIN,
+          company,
+          a,
+          b,
+          c,
+          approver,
+          db,
+        );
+      },
     );
     await runCase(
       "customer invoices retain independently posted, corrected and reversed totals with original evidence",
@@ -8755,11 +8800,18 @@ test(
         const suffix = randomBytes(3).toString("hex");
         const p10Mgr = await account("p10-mgr-" + suffix);
         const p10Eng = await account("p10-eng-" + suffix);
+        const p10RestrictedApprover = await account("p10-restricted-" + suffix);
         await checkPhase10ControlTower(
           call,
           env.WEB_ORIGIN,
           db,
-          { owner: a, manager: p10Mgr, engineer: p10Eng, outsider: c },
+          {
+            owner: a,
+            manager: p10Mgr,
+            engineer: p10Eng,
+            outsider: c,
+            restrictedApprover: p10RestrictedApprover,
+          },
           company,
         );
       },

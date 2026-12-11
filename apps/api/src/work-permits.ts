@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   Controller,
@@ -19,7 +20,7 @@ import {
   audit,
   identity,
   lockMembership,
-  projectAccess,
+  projectCapability,
   transaction,
 } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
@@ -40,8 +41,13 @@ async function record(
   const user = await identity(req);
   return transaction(async (db) => {
     await lockMembership(db, p);
-    const access = await projectAccess(db, p, user.id);
-    return write(db, user.id, access.company_id, access.role === "manager");
+    const access = await projectCapability(db, p, user.id, "quality", true);
+    return write(
+      db,
+      user.id,
+      access.company_id,
+      hasCapability(access.role, "quality"),
+    );
   });
 }
 
@@ -51,8 +57,8 @@ export class WorkPermitsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, user.id),
-        scope = [p, user.id, access.role === "manager"];
+      const access = await projectCapability(db, p, user.id, "quality", true),
+        scope = [p, user.id, hasCapability(access.role, "quality")];
       const options = async (sql: string) => (await db.query(sql, [p])).rows;
       const permits = (
         await db.query(

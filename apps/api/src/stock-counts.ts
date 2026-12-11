@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -12,7 +13,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 const observation = z.strictObject({
   operation: z.uuid(),
   warehouse: z
@@ -40,7 +41,13 @@ export class StockCountController {
     const actor = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, actor.id);
+      const access = await projectCapability(
+        db,
+        p,
+        actor.id,
+        "procurement",
+        true,
+      );
       const stores = (
         await db.query(
           "SELECT code,name,revision FROM current_warehouses WHERE project_id=$1 AND active ORDER BY code",
@@ -72,7 +79,7 @@ export class StockCountController {
         )
       ).rows;
       return {
-        manager: access.role === "manager",
+        manager: hasCapability(access.role, "procurement"),
         stores,
         materials,
         lots,
@@ -91,7 +98,13 @@ export class StockCountController {
         .update(JSON.stringify(v))
         .digest("hex");
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, actor.id);
+      const access = await projectCapability(
+        db,
+        p,
+        actor.id,
+        "procurement",
+        true,
+      );
       await db.query(lock, [p]);
       const prior = (
         await db.query(
@@ -156,7 +169,7 @@ export class StockCountController {
       id = z.uuid().parse(rawId),
       v = review.parse(body);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, actor.id, true);
+      const access = await projectCapability(db, p, actor.id, "procurement");
       await db.query(lock, [p]);
       const count = (
         await db.query(

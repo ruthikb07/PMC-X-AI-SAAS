@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -11,7 +12,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 const quantity = z.string().regex(/^\d{1,12}(\.\d{1,3})?$/);
 const entry = z
@@ -56,7 +57,13 @@ export class MaterialUseController {
     const actor = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, actor.id);
+      const access = await projectCapability(
+        db,
+        p,
+        actor.id,
+        "procurement",
+        true,
+      );
       const issues = (
         await db.query(
           `SELECT v.issue_id,v.number,v.reference,v.source_code,v.batch,v.issued_on::text,
@@ -84,7 +91,12 @@ export class MaterialUseController {
           [p],
         )
       ).rows;
-      return { manager: access.role === "manager", issues, entries, returns };
+      return {
+        manager: hasCapability(access.role, "procurement"),
+        issues,
+        entries,
+        returns,
+      };
     });
   }
   @Post() async record(
@@ -98,7 +110,13 @@ export class MaterialUseController {
       .update(JSON.stringify(v))
       .digest("hex");
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, actor.id);
+      const access = await projectCapability(
+        db,
+        p,
+        actor.id,
+        "procurement",
+        true,
+      );
       await db.query(lock, [p]);
       const previous = (
         await db.query(
@@ -161,7 +179,13 @@ export class MaterialUseController {
       .update(JSON.stringify(v))
       .digest("hex");
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, actor.id);
+      const access = await projectCapability(
+        db,
+        p,
+        actor.id,
+        "procurement",
+        true,
+      );
       await db.query(lock, [p]);
       const prior = (
         await db.query(
@@ -224,7 +248,7 @@ export class MaterialUseController {
       id = z.uuid().parse(rawId),
       { reason } = reversal.parse(body);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, actor.id, true);
+      const access = await projectCapability(db, p, actor.id, "procurement");
       await db.query(lock, [p]);
       const item = (
         await db.query(

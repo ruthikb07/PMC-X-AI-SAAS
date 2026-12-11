@@ -11,7 +11,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { identity, transaction, projectAccess, audit } from "./access.ts";
+import { identity, transaction, projectCapability, audit } from "./access.ts";
 
 const profile = z.strictObject({
   operation: z.uuid(),
@@ -36,7 +36,12 @@ abstract class ProjectDirectory {
   @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {
     const user = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(
+        db,
+        p,
+        user.id,
+        this.kind === "supplier" ? "procurement" : "commercial",
+      );
       return (
         await db.query(
           "SELECT DISTINCT ON (c.code) " +
@@ -55,7 +60,12 @@ abstract class ProjectDirectory {
   ) {
     const user = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(
+        db,
+        p,
+        user.id,
+        this.kind === "supplier" ? "procurement" : "commercial",
+      );
       const { rows } = await db.query(
         "SELECT " +
           columns +
@@ -78,7 +88,12 @@ abstract class ProjectDirectory {
       .update(JSON.stringify(v))
       .digest("hex");
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(
+        db,
+        p,
+        user.id,
+        this.kind === "supplier" ? "procurement" : "commercial",
+      );
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,$2))",
         [p, this.kind === "supplier" ? 16 : 7],

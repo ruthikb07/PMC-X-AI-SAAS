@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
@@ -64,7 +64,7 @@ export class ExpendituresController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       const codes = await db.query(
         `SELECT code,revision,name FROM (SELECT DISTINCT ON(code) code,revision,name,active
         FROM cost_code_revisions WHERE project_id=$1 ORDER BY code,revision DESC) c WHERE active ORDER BY code`,
@@ -139,7 +139,7 @@ export class ExpendituresController {
     const user = await identity(req),
       v = input.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "expenditure_entries",
@@ -193,7 +193,7 @@ export class ExpendituresController {
       v = bankPayment.parse(raw);
     z.uuid().parse(id);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "direct_expense_payments",
@@ -241,7 +241,7 @@ export class ExpendituresController {
       v = paymentDecision.parse(raw);
     z.uuid().parse(id);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "direct_expense_payment_events",
@@ -288,7 +288,7 @@ export class ExpendituresController {
       v = event.parse(raw);
     z.uuid().parse(id);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "expenditure_events",

@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   BadRequestException,
   Body,
@@ -19,7 +20,7 @@ import {
   observationOffsetMinutes,
   safetyFollowUp,
 } from "../../../packages/contracts/safety-observations.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { readPhoto, saveDrawing } from "./storage.ts";
 
@@ -30,7 +31,10 @@ export class SafetyObservationsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const manager = (await projectAccess(db, p, user.id)).role === "manager";
+      const manager = hasCapability(
+        (await projectCapability(db, p, user.id, "quality", true)).role,
+        "quality",
+      );
       const scope = [p, user.id, manager];
       const records = (
         await db.query(
@@ -98,7 +102,7 @@ export class SafetyObservationsController {
     const user = await identity(req),
       v = safetyObservation.parse(raw);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id);
+      const access = await projectCapability(db, p, user.id, "quality", true);
       const op = await qualityOperation(
         db,
         "safety_observations",
@@ -160,7 +164,10 @@ export class SafetyObservationsController {
     const user = await identity(req);
     id.parse(observation);
     const key = await transaction(async (db) => {
-      const manager = (await projectAccess(db, p, user.id)).role === "manager";
+      const manager = hasCapability(
+        (await projectCapability(db, p, user.id, "quality", true)).role,
+        "quality",
+      );
       const row = (
         await db.query(
           `SELECT s.photo_key FROM safety_observation_register s WHERE ${visible} AND s.id=$4`,
@@ -184,11 +191,12 @@ export class SafetyObservationsController {
       v = safetyFollowUp.parse(raw);
     id.parse(observation);
     return transaction(async (db) => {
-      const access = await projectAccess(
+      const access = await projectCapability(
         db,
         p,
         user.id,
-        v.action !== "responded",
+        "quality",
+        v.action === "responded",
       );
       const lock = await db.query(
         "SELECT id FROM safety_observations WHERE project_id=$1 AND id=$2 FOR UPDATE",
@@ -198,7 +206,7 @@ export class SafetyObservationsController {
       const row = (
         await db.query(
           `SELECT s.status,s.revision,s.responsible,s.last_actor FROM safety_observation_register s WHERE ${visible} AND s.id=$4`,
-          [p, user.id, access.role === "manager", observation],
+          [p, user.id, hasCapability(access.role, "quality"), observation],
         )
       ).rows[0];
       if (!row) throw new NotFoundException();

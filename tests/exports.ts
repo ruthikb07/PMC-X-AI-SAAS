@@ -119,7 +119,7 @@ export async function checkExports(
         },
       ],
     });
-    await create("/boq/1/approve", {});
+    await create("/boq/1/approve", {}, reviewer.token);
     const contractor = await create("/contractors", {
       code: "STONE-01",
       name: "=Hyperion Stone Works",

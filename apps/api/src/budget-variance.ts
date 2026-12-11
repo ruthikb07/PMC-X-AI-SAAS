@@ -1,10 +1,10 @@
 import type { PoolClient } from "pg";
 
 export const varianceSql = `WITH approved AS (
-      SELECT b.currency,b.revision,b.lines,b.total
+      SELECT DISTINCT ON (b.currency) b.currency,b.revision,b.lines,b.total
       FROM project_budget_proposals b JOIN project_budget_reviews r
         ON (r.project_id,r.proposal_id)=(b.project_id,b.id)
-      WHERE b.project_id=$1 AND r.decision='approved' ORDER BY b.revision DESC LIMIT 1
+      WHERE b.project_id=$1 AND r.decision='approved' ORDER BY b.currency,b.revision DESC
     ), allowances AS (
       SELECT a.currency,c.code,c.name,(l->>'amount')::numeric(32,2) AS allowance
       FROM approved a CROSS JOIN LATERAL jsonb_array_elements(a.lines) l

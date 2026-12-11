@@ -12,15 +12,15 @@ export async function companyPortfolio(
   const records = (
     await db.query(
       `WITH visible AS MATERIALIZED (
-          SELECT p.id,p.name FROM projects p JOIN members m ON m.project_id=p.id
+          SELECT p.id,p.name,p.reporting_timezone FROM projects p JOIN members m ON m.project_id=p.id
           WHERE p.company_id=$1 AND m.user_id=$2 AND m.role='manager' AND m.revoked_at IS NULL
         ), approved AS (
           SELECT r.project_id,r.task_id,sum(r.quantity) AS quantity
           FROM effective_field_reports r JOIN visible v ON v.id=r.project_id GROUP BY r.project_id,r.task_id
         ), due_work AS (
-          SELECT t.project_id,count(*)::int AS overdue FROM tasks t JOIN visible v ON v.id=t.project_id
+          SELECT t.project_id,count(*)::int AS overdue FROM tasks t JOIN visible p ON p.id=t.project_id
           LEFT JOIN approved a ON a.task_id=t.id AND a.project_id=t.project_id
-          WHERE t.due<CURRENT_DATE AND coalesce(a.quantity,0)<t.planned GROUP BY t.project_id
+          WHERE t.due<(CURRENT_TIMESTAMP AT TIME ZONE p.reporting_timezone)::date AND coalesce(a.quantity,0)<t.planned GROUP BY t.project_id
         ), reports_waiting AS (
           SELECT r.project_id,count(*)::int AS pending FROM reports r JOIN visible v ON v.id=r.project_id
           WHERE NOT EXISTS(SELECT 1 FROM reviews d WHERE d.report_id=r.id)

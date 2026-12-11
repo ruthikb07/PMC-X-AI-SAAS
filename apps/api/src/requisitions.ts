@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -12,7 +13,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 const line = z.strictObject({
   material: z.uuid(),
@@ -51,7 +52,7 @@ export class RequisitionsController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "procurement", true);
       const packages = (
         await db.query(
           "SELECT id,name FROM packages WHERE project_id=$1 ORDER BY name,id",
@@ -77,7 +78,7 @@ export class RequisitionsController {
        JOIN current_project_materials cm ON cm.id=m.id LEFT JOIN requisition_reviews v ON v.requisition_id=r.id
        LEFT JOIN "user" a ON a.id=v.reviewer WHERE r.project_id=$1 AND ($3 OR r.requester=$2)
        GROUP BY r.id,k.name,u.name,v.decision,v.reason,v.reviewed_at,a.name ORDER BY r.number DESC,r.revision DESC`,
-          [p, u.id, ac.role === "manager"],
+          [p, u.id, hasCapability(ac.role, "procurement")],
         )
       ).rows;
       return { packages, materials, records };
@@ -94,7 +95,7 @@ export class RequisitionsController {
         .update(JSON.stringify(v))
         .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "procurement", true);
       await db.query(lock, [p]);
       const old = (
         await db.query(
@@ -187,7 +188,7 @@ export class RequisitionsController {
       id = z.uuid().parse(raw),
       v = review.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "procurement");
       await db.query(lock, [p]);
       const record = (
         await db.query(
