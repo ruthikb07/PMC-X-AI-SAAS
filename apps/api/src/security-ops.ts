@@ -871,6 +871,7 @@ export class SecurityOpsController {
 
   @Post("account/anonymize")
   async anonymizeSelf(@Req() req: IncomingMessage, @Body() raw: unknown) {
+    const session = await passwordSession(req);
     const user = await identity(req);
     const v = anonymizeSchema.parse(raw);
     if (v.confirmEmail.toLowerCase() !== String(user.email).toLowerCase()) {
@@ -879,6 +880,25 @@ export class SecurityOpsController {
       );
     }
     return transaction(async (db) => {
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 903))",
+        [user.id],
+      );
+      // Serialize against new credentials and prevent a stale request from
+      // deleting a newly created account with a recycled email.
+      const locked = await db.query(
+        'SELECT email FROM "user" WHERE id=$1 FOR UPDATE',
+        [user.id],
+      );
+      const fresh = await db.query(
+        `SELECT 1 FROM "session" WHERE id=$1 AND "userId"=$2
+        AND "createdAt">clock_timestamp()-interval '5 minutes' AND "expiresAt">clock_timestamp() FOR UPDATE`,
+        [session.session.id, user.id],
+      );
+      if (!fresh.rowCount || locked.rows[0]?.email !== user.email)
+        throw new ForbiddenException(
+          "Sign in again before deleting this account.",
+        );
       const owned = (
         await db.query("SELECT 1 FROM companies WHERE owner_id=$1 LIMIT 1", [
           user.id,
@@ -890,24 +910,34 @@ export class SecurityOpsController {
         );
       }
       const origDigest = sha256Hex(user.email);
-      const anonTag = origDigest.slice(0, 12);
+      const anonTag = sha256Hex(user.id).slice(0, 24);
       await db.query(
         `INSERT INTO account_anonymizations(user_id,original_digest,reason,actor)
          VALUES($1,$2,$3,$1)`,
         [user.id, origDigest, v.reason],
       );
       await db.query(
-        `UPDATE "user" SET name=$2, email=$3, "updatedAt"=clock_timestamp() WHERE id=$1`,
+        `UPDATE "user" SET name=$2, email=$3, image=NULL, "emailVerified"=false, "updatedAt"=clock_timestamp() WHERE id=$1`,
         [user.id, `Erased User ${anonTag}`, `erased-${anonTag}@erased.invalid`],
       );
       await db.query(
         "UPDATE members SET revoked_at=coalesce(revoked_at,clock_timestamp()) WHERE user_id=$1",
         [user.id],
       );
+      await db.query('DELETE FROM "account" WHERE "userId"=$1', [user.id]);
+      await db.query("DELETE FROM identity_mfa_devices WHERE user_id=$1", [
+        user.id,
+      ]);
       await db.query(
-        "UPDATE identity_mfa_devices SET enabled=false, disabled_at=clock_timestamp() WHERE user_id=$1",
+        "DELETE FROM identity_recovery_deliveries WHERE user_id=$1",
         [user.id],
       );
+      await db.query("DELETE FROM identity_recovery_tokens WHERE user_id=$1", [
+        user.id,
+      ]);
+      await db.query("DELETE FROM invitations WHERE lower(email)=lower($1)", [
+        user.email,
+      ]);
       await db.query('DELETE FROM "session" WHERE "userId"=$1', [user.id]);
       return {
         anonymized: true,

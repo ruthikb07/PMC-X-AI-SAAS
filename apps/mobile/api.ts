@@ -54,7 +54,9 @@ export async function api<T>(
     signal,
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
-    throw Error(serviceUnavailable);
+    throw Object.assign(Error(serviceUnavailable), {
+      code: "NETWORK_UNAVAILABLE",
+    });
   });
   const data = await res.json().catch(() => null);
   if (!res.ok || data === null) {

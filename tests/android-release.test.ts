@@ -157,6 +157,14 @@ function fieldHost(
   const requests: string[] = [];
   const deps = {
     react,
+    "react-native": {
+      Keyboard: {
+        addListener: () => ({ remove() {} }),
+        isVisible: () => false,
+      },
+      BackHandler: { addEventListener: () => ({ remove() {} }) },
+    },
+    "./document-back": mobileModule("document-back.ts", { react }),
     "expo-secure-store": secure,
     "./store": store,
     "../../packages/contracts/roles": roles,
@@ -177,7 +185,10 @@ function fieldHost(
         }
         if (path === "/v1/security/session")
           return { data: { challengeRequired: false } };
-        if (path === "/api/auth/sign-out") throw Error("Offline");
+        if (path === "/api/auth/sign-out")
+          throw Object.assign(Error("Offline"), {
+            code: "NETWORK_UNAVAILABLE",
+          });
         if (path === "/v1/workspace")
           return {
             data: {
@@ -476,4 +487,69 @@ test("a release with an invalid origin keeps restored credentials and cached UI 
     false,
   );
   assert.equal(host.rows.length, 2);
+});
+test("Ticket 9 portrait IME uses resize and restores single-line tabs on hide", () => {
+  const config = JSON.parse(readFileSync("apps/mobile/app.json", "utf8"));
+  assert.equal(config.expo.android.softwareKeyboardLayoutMode, "resize");
+  const src = readFileSync("apps/mobile/App.tsx", "utf8");
+  for (const marker of [
+    "keyboardDidHide",
+    "keyboardDidShow",
+    "KeyboardAvoidingView",
+    "numberOfLines={1}",
+    "!keyboardOpen",
+  ])
+    assert.ok(src.includes(marker), marker);
+});
+test("Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation", () => {
+  const { fieldBackDestination } = mobileModule("App.tsx", {});
+  assert.equal(fieldBackDestination(true, "Capture", true), "keyboard");
+  assert.equal(fieldBackDestination(false, "Capture", true), "Tasks");
+  assert.equal(fieldBackDestination(false, "Account", false), "Today");
+  assert.equal(fieldBackDestination(false, "Today", false), null);
+  for (const file of ["Drawings.tsx", "App.tsx"])
+    assert.ok(
+      readFileSync("apps/mobile/" + file, "utf8").includes("useDocumentBack"),
+    );
+});
+test("Ticket 9 offline explicit sign-out reports completed device cleanup", async () => {
+  const host = fieldHost(200);
+  await host.mount();
+  await host.press("Account");
+  await host.press("Sign out and clear device data");
+  assert.ok(
+    elements(host.render()).some((n) =>
+      n.children.includes("Signed out on this device and cleared local data."),
+    ),
+  );
+  assert.equal(host.rows.length, 0);
+});
+test("Ticket 9 speech model download handles scheduled and terminal callbacks", () => {
+  const kt = readFileSync(
+    "apps/mobile/plugins/VoiceDictationModule.kt",
+    "utf8",
+  );
+  for (const key of [
+    "ERROR_LANGUAGE_UNAVAILABLE",
+    "checkRecognitionSupport",
+    "triggerModelDownload",
+    "onProgress",
+    "onScheduled",
+    "onSuccess",
+    "onError",
+  ])
+    assert.ok(kt.includes(key), key);
+});
+test("Ticket 9 self deletion available from Account and public web route", async () => {
+  const host = fieldHost(200);
+  await host.mount();
+  await host.press("Account");
+  assert.ok(
+    elements(host.render()).some((n) => n.children.includes("Delete account")),
+  );
+  assert.ok(
+    readFileSync("apps/web/app/delete-account/page.tsx", "utf8").includes(
+      "Construction OS",
+    ),
+  );
 });

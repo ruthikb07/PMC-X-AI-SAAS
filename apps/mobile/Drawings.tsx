@@ -1,3 +1,4 @@
+import { useDocumentBack } from "./document-back";
 import DocumentPreview from "./DocumentPreview";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -49,6 +50,7 @@ export default function Drawings({
     [opened, setOpened] = useState(""),
     [distributions, setDistributions] = useState<MobileControlledDist[]>([]),
     [repoNotice, setRepoNotice] = useState("");
+  useDocumentBack(!!opened, () => setOpened(""));
   const latest = useRef(0);
   const live = useRef(false);
   const loadRepo = useCallback(async () => {

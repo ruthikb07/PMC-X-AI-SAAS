@@ -181,3 +181,9 @@ Repeat the scheduled test with `python tests/android_notifications_sync.py --rev
 Sign in using the account matching the contractor's issued contact email. Open **Account → Contractor drawings**, enter the private code supplied by the office, then open the drawing. A contractor with zero project memberships can use this inbox. PDF pages and read receipts require a live connection. The office can review the receipt or withdraw delivery from **Drawings → Contractor drawing deliveries**.
 
 The dedicated emulator acceptance command is `python tests/android_contractor_inbox.py`. It creates local test accounts, opens both PDF pages, checks the receipt from a manager account, interrupts the route to the local backend and verifies the withdrawal on reconnection.
+
+## Strict 16 KB emulator run
+
+Use the dedicated `ConstructionOS_API36_16KB` AVD on port 5584 with the API 36 Google APIs x86_64 16 KB image, gesture navigation, a soft keyboard and an emulated rear camera. Start with the field app signed out. Use a local API on port 4279 with web origin `http://127.0.0.1:3279`, the web proxy on port 3279, and Metro on host port 18089. Set Metro's `EXPO_PUBLIC_API_ORIGIN=http://127.0.0.1:4279` and `EXPO_PUBLIC_WEB_ORIGIN=http://127.0.0.1:3279`. The test configures the debug app to use the forwarded Metro port on that AVD.
+
+Run `python tests/android_16kb.py <fresh-x86_64-debug.apk>` from the repository root. The runner verifies the emulator name and page size, sets both compatibility properties and reads them back before installation. It creates disposable accounts, checks keyboard navigation, verifies photo persistence and replay, and restores the display settings.

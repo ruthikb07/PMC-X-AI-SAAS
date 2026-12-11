@@ -50,6 +50,10 @@ export function useWorkspace() {
 
 // Keep membership and authentication alive when Next replaces a section page.
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  if (usePathname() === "/delete-account") return <>{children}</>;
+  return <AuthenticatedWorkspace>{children}</AuthenticatedWorkspace>;
+}
+function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [ws, setWs] = useState<Memberships | null>(null);

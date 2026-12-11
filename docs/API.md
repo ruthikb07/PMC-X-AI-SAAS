@@ -635,7 +635,7 @@ Project engineers can retrieve a package only while every pinned file is visible
 ### Security, MFA, recovery, legal holds and retention
 
 - `GET /v1/security/mfa`, `POST /v1/security/mfa/enroll`, `/verify`, `/challenge`, and `/disable` manage AES-256-GCM encrypted TOTP devices and single-use backup codes (`apps/api/src/security-ops.ts`).
-- `POST /v1/security/recovery/request` and `/confirm` issue single-use recovery tokens (delivered via `cos-local-recovery-*.json` in loopback development) and revoke all active sessions on password reset (`minPasswordLength: 12`). `POST /v1/security/account/anonymize` anonymizes mutable user profile rows while preserving immutable audit history.
+- `POST /v1/security/recovery/request` and `/confirm` issue single-use recovery tokens (delivered via `cos-local-recovery-*.json` in loopback development) and revoke all active sessions on password reset (`minPasswordLength: 12`). `POST /v1/security/account/anonymize` requires a password session created within the preceding five minutes, completed MFA when enrolled, and a matching confirmation email. It blocks company owners, removes credentials, sessions, MFA and recovery material and email invitations, anonymizes the mutable profile and revokes memberships in one transaction. Immutable project and audit records remain.
 - `GET /v1/ops/health`, `GET /v1/ops/companies/:c/metrics`, `POST /v1/ops/projects/:p/legal-hold`, and `POST /v1/ops/companies/:c/retention-run` expose operational health, hold toggles, and safe disposal of expired unredeemed invitations outside held projects.
 
 ### Dashboard budget coverage

@@ -17,6 +17,7 @@
       "buildNumber": "1"
     },
     "android": {
+      "softwareKeyboardLayoutMode": "resize",
       "package": "com.constructionos.field",
       "versionCode": 1,
       "adaptiveIcon": {

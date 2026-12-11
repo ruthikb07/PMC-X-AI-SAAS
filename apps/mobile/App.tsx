@@ -7,6 +7,10 @@ import {
   Image,
   StatusBar,
   AppState,
+  DeviceEventEmitter,
+  Keyboard,
+  KeyboardAvoidingView,
+  BackHandler,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
@@ -30,6 +34,8 @@ import type {
   Task,
 } from "../../packages/contracts/views";
 import * as store from "./store";
+import { useDocumentBack } from "./document-back";
+import DeleteAccount from "./DeleteAccount";
 import Drawings from "./Drawings";
 import DocumentPreview from "./DocumentPreview";
 import ContractorInbox from "./ContractorInbox";
@@ -57,6 +63,7 @@ import Attendance from "./Attendance";
 import {
   SUPPORTED_TRANSCRIPT_LANGUAGES,
   captureAndroidSpeech,
+  requestSpeechModel,
   evaluateSpeechDraft,
   type TranscriptLanguage,
 } from "./speech-dictation";
@@ -150,6 +157,7 @@ function IssuedDocuments({
 }) {
   const [rows, setRows] = useState<IssuedRevision[]>([]);
   const [opened, setOpened] = useState<IssuedRevision | null>(null);
+  useDocumentBack(!!opened, () => setOpened(null));
   const [message, setMessage] = useState("Loading issued drawings�");
   const [attempt, refresh] = useState(0);
   const path = "/v1/projects/" + project + "/documents";
@@ -235,6 +243,15 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+export function fieldBackDestination(
+  keyboardOpen: boolean,
+  page: Page,
+  editing: boolean,
+) {
+  if (keyboardOpen) return "keyboard";
+  if (page === "Capture" && editing) return "Tasks";
+  return page === "Today" ? null : "Today";
+}
 function FieldApp() {
   const [session, setSession] = useState<Session | null>(null),
     current = useRef<Session | null>(null);
@@ -270,6 +287,57 @@ function FieldApp() {
   const writes = useRef(Promise.resolve()),
     syncing = useRef(false),
     draftSeq = useRef(0);
+  const [missingModel, setMissingModel] = useState(false);
+  const [modelBusy, setModelBusy] = useState(false);
+  useEffect(() => {
+    if (!modelBusy) return;
+    const listener = DeviceEventEmitter.addListener(
+      "ConstructionSpeechModelProgress",
+      (p: number) => setSpeechStatus("Downloading language pack: " + p + "%"),
+    );
+    return () => listener.remove();
+  }, [modelBusy]);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", () =>
+      setKeyboardOpen(true),
+    );
+    const hidden = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardOpen(false),
+    );
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  useEffect(() => {
+    if (!session) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      const dest = fieldBackDestination(Keyboard.isVisible(), page, !!draft);
+      if (dest === "keyboard") {
+        Keyboard.dismiss();
+        return true;
+      }
+      if (!dest) return false;
+      if (dest === "Tasks") {
+        const ss = session;
+        void writes.current
+          .then(() => {
+            if (valid(ss)) {
+              setDraft(null);
+              setPage("Tasks");
+            }
+          })
+          .catch(() => setMessage("Could not save this draft. Try again."));
+      } else setPage(dest);
+      return true;
+    });
+    return () => sub.remove();
+  }, [session, page, !!draft]);
+  useEffect(() => {
+    if (page !== "Account") setDeleting(false);
+  }, [page]);
   const valid = (ss: Session) => ss.token === current.current?.token;
   const [backgroundScheduled, setBackgroundScheduled] = useState(false);
   useEffect(() => {
@@ -316,6 +384,7 @@ function FieldApp() {
     setCode("");
     setMessage("");
     setRegister(false);
+    setDeleting(false);
     setRecoverMode(false);
     setRecoveryToken("");
     setNewPassword("");
@@ -839,6 +908,7 @@ function FieldApp() {
   async function dictateWorkNote() {
     if (!draft) return;
     const seq = draftSeq.current;
+    setMissingModel(false);
     setSpeechStatus("Listening with on-device speech recognition…");
     const outcome = await captureAndroidSpeech(speechLang);
     if (outcome.status === "ok") {
@@ -852,6 +922,13 @@ function FieldApp() {
       return;
     }
     if (outcome.status === "unavailable") {
+      if (outcome.reason === "model_missing") {
+        setMissingModel(true);
+        setSpeechStatus(
+          "Offline language pack unavailable. Download it when connected or keep typing.",
+        );
+        return;
+      }
       setSpeechStatus(
         "Speech recognition unavailable on this device (" +
           outcome.reason +
@@ -914,838 +991,894 @@ function FieldApp() {
   return (
     <SafeAreaView style={s.outer}>
       <StatusBar barStyle="light-content" />
-      <ScrollView
-        key={page}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={s.body}
-      >
-        <Text style={s.brand}>▰ Construction OS</Text>
-        <Text style={s.title}>
-          {session
-            ? page
-            : pendingMfa
-              ? "Verify your sign-in"
-              : recoverMode
-                ? "Reset password"
-                : register
-                  ? "Create account"
-                  : "Field sign in"}
-        </Text>
-        {!!message && (
-          <Text accessibilityLiveRegion="polite" style={s.notice}>
-            {message}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <ScrollView
+          key={page}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={s.body}
+        >
+          <Text style={s.brand}>▰ Construction OS</Text>
+          <Text style={s.title}>
+            {session
+              ? page
+              : pendingMfa
+                ? "Verify your sign-in"
+                : recoverMode
+                  ? "Reset password"
+                  : register
+                    ? "Create account"
+                    : "Field sign in"}
           </Text>
-        )}
-        {!session && pendingMfa ? (
-          <>
-            <Input
-              label="Authenticator or backup code"
-              value={factor}
-              change={setFactor}
-              secret
-            />
-            <Btn disabled={working} onPress={safely(verifySignIn)}>
-              Verify sign-in
-            </Btn>
-            <Btn
-              disabled={working}
-              onPress={safely(async () => {
-                try {
-                  await api("/api/auth/sign-out", pendingMfa, {});
-                } finally {
-                  setPendingMfa(null);
-                  setFactor("");
+          {!!message && (
+            <Text accessibilityLiveRegion="polite" style={s.notice}>
+              {message}
+            </Text>
+          )}
+          {!session && pendingMfa ? (
+            <>
+              <Input
+                label="Authenticator or backup code"
+                value={factor}
+                change={setFactor}
+                secret
+              />
+              <Btn disabled={working} onPress={safely(verifySignIn)}>
+                Verify sign-in
+              </Btn>
+              <Btn
+                disabled={working}
+                onPress={safely(async () => {
+                  try {
+                    await api("/api/auth/sign-out", pendingMfa, {});
+                  } finally {
+                    setPendingMfa(null);
+                    setFactor("");
+                  }
+                })}
+              >
+                Cancel sign-in
+              </Btn>
+            </>
+          ) : !session && recoverMode ? (
+            <>
+              <Input label="Email" value={email} change={setEmail} />
+              <Btn
+                disabled={working || !email.trim()}
+                onPress={safely(requestRecovery)}
+              >
+                Send recovery token
+              </Btn>
+              <Input
+                label="Recovery token"
+                value={recoveryToken}
+                change={setRecoveryToken}
+              />
+              <Input
+                label="New password"
+                value={newPassword}
+                change={setNewPassword}
+                secret
+              />
+              <Btn
+                disabled={
+                  working || !recoveryToken.trim() || newPassword.length < 12
                 }
-              })}
-            >
-              Cancel sign-in
-            </Btn>
-          </>
-        ) : !session && recoverMode ? (
-          <>
-            <Input label="Email" value={email} change={setEmail} />
-            <Btn
-              disabled={working || !email.trim()}
-              onPress={safely(requestRecovery)}
-            >
-              Send recovery token
-            </Btn>
-            <Input
-              label="Recovery token"
-              value={recoveryToken}
-              change={setRecoveryToken}
-            />
-            <Input
-              label="New password"
-              value={newPassword}
-              change={setNewPassword}
-              secret
-            />
-            <Btn
-              disabled={
-                working || !recoveryToken.trim() || newPassword.length < 12
-              }
-              onPress={safely(confirmRecovery)}
-            >
-              Confirm password reset
-            </Btn>
-            <Btn
-              disabled={working}
-              onPress={() => {
-                setRecoverMode(false);
-                setMessage("");
-              }}
-            >
-              Back to sign in
-            </Btn>
-          </>
-        ) : !session ? (
-          <>
-            {register && (
-              <Input label="Full name" value={name} change={setName} />
-            )}
-            <Input label="Email" value={email} change={setEmail} />
-            <Input
-              label="Password"
-              value={password}
-              change={setPassword}
-              secret
-            />
-            <Btn disabled={working || !origin} onPress={safely(auth)}>
-              {register ? "Create account" : "Sign in"}
-            </Btn>
-            <Btn onPress={() => setRegister(!register)}>
-              {register ? "Use existing account" : "Register account"}
-            </Btn>
-            {!register && (
+                onPress={safely(confirmRecovery)}
+              >
+                Confirm password reset
+              </Btn>
               <Btn
                 disabled={working}
                 onPress={() => {
-                  setRecoverMode(true);
+                  setRecoverMode(false);
                   setMessage("");
                 }}
               >
-                Forgot password
+                Back to sign in
               </Btn>
-            )}
-          </>
-        ) : (
-          <>
-            <Text style={s.label}>
-              {project?.name ?? "Select a project"}
-              {online ? "" : " · Offline"}
-            </Text>
-            {page === "Account" && (
-              <>
-                <Text style={s.text}>{ws?.user.email}</Text>
-                <ContractorInbox
-                  key={session.owner}
-                  session={session}
-                  online={online}
-                />
-                {ws?.projects.length === 0 && (
-                  <Text style={s.text}>
-                    To start your own project, sign in to the web app with this
-                    email and create a project. Then refresh your projects here.
-                  </Text>
-                )}
-                {ws?.projects.map((p) => (
+            </>
+          ) : !session ? (
+            <>
+              {register && (
+                <Input label="Full name" value={name} change={setName} />
+              )}
+              <Input label="Email" value={email} change={setEmail} />
+              <Input
+                label="Password"
+                value={password}
+                change={setPassword}
+                secret
+              />
+              <Btn disabled={working || !origin} onPress={safely(auth)}>
+                {register ? "Create account" : "Sign in"}
+              </Btn>
+              <Btn onPress={() => setRegister(!register)}>
+                {register ? "Use existing account" : "Register account"}
+              </Btn>
+              {!register && (
+                <Btn
+                  disabled={working}
+                  onPress={() => {
+                    setRecoverMode(true);
+                    setMessage("");
+                  }}
+                >
+                  Forgot password
+                </Btn>
+              )}
+            </>
+          ) : (
+            <>
+              <Text style={s.label}>
+                {project?.name ?? "Select a project"}
+                {online ? "" : " · Offline"}
+              </Text>
+              {page === "Account" && (
+                <>
+                  <Text style={s.text}>{ws?.user.email}</Text>
+                  <ContractorInbox
+                    key={session.owner}
+                    session={session}
+                    online={online}
+                  />
+                  {ws?.projects.length === 0 && (
+                    <Text style={s.text}>
+                      To start your own project, sign in to the web app with
+                      this email and create a project. Then refresh your
+                      projects here.
+                    </Text>
+                  )}
+                  {ws?.projects.map((p) => (
+                    <Btn
+                      key={p.id}
+                      onPress={safely(async () => {
+                        await select(session, p);
+                        setPage("Today");
+                      })}
+                    >
+                      {p.company + " / " + p.name}
+                    </Btn>
+                  ))}
                   <Btn
-                    key={p.id}
+                    disabled={!online || working}
+                    onPress={safely(() => load(session))}
+                  >
+                    Refresh projects
+                  </Btn>
+                  <Text style={s.text}>
+                    Joining someone else’s project? Ask its manager to create an
+                    invitation for the email shown above.
+                  </Text>
+                  <Input
+                    label="Invitation code"
+                    value={code}
+                    change={setCode}
+                  />
+                  <Btn
+                    disabled={!online || working || !code.trim()}
                     onPress={safely(async () => {
-                      await select(session, p);
-                      setPage("Today");
+                      await api("/v1/join", session, { code: code.trim() });
+                      setCode("");
+                      await load(session);
                     })}
                   >
-                    {p.company + " / " + p.name}
+                    Join project
                   </Btn>
-                ))}
-                <Btn
-                  disabled={!online || working}
-                  onPress={safely(() => load(session))}
-                >
-                  Refresh projects
-                </Btn>
-                <Text style={s.text}>
-                  Joining someone else’s project? Ask its manager to create an
-                  invitation for the email shown above.
-                </Text>
-                <Input label="Invitation code" value={code} change={setCode} />
-                <Btn
-                  disabled={!online || working || !code.trim()}
-                  onPress={safely(async () => {
-                    await api("/v1/join", session, { code: code.trim() });
-                    setCode("");
-                    await load(session);
-                  })}
-                >
-                  Join project
-                </Btn>
-                <Btn
-                  onPress={safely(async () => {
-                    // Lock and mark cleanup before attempting the remote request, even offline.
-                    const cleanup = clear(session);
-                    try {
-                      await api("/api/auth/sign-out", session, {});
-                    } finally {
-                      await cleanup;
-                    }
-                  })}
-                >
-                  Sign out and clear device data
-                </Btn>
-              </>
-            )}
-            {page === "Today" && (
-              <>
-                {overview?.archived && (
-                  <Text style={s.notice}>
-                    Archived project · Read-only (
-                    {overview.archiveReason ?? "Locked"})
-                  </Text>
-                )}
-                <Text style={s.sub}>Assigned work</Text>
-                <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
-                <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
-                {overview?.role === "manager" && (
-                  <Btn onPress={() => setPage("Review inbox")}>
-                    Open review inbox
-                  </Btn>
-                )}
-                {allowed("Notifications") &&
-                  (overview?.companyId ?? project?.companyId) && (
-                    <Btn onPress={() => setPage("Notifications")}>
-                      Open notifications
-                    </Btn>
-                  )}
-                {overview && allowed("Snag repairs") && (
-                  <Btn onPress={() => setPage("Snag repairs")}>
-                    Open snag repairs
-                  </Btn>
-                )}
-                {overview && allowed("Work permits") && (
-                  <Btn onPress={() => setPage("Work permits")}>
-                    Open work permits
-                  </Btn>
-                )}
-                {overview && allowed("Incidents") && (
-                  <Btn onPress={() => setPage("Incidents")}>
-                    Open incident reports
-                  </Btn>
-                )}
-                {overview && allowed("Safety observations") && (
-                  <Btn onPress={() => setPage("Safety observations")}>
-                    Open safety observations
-                  </Btn>
-                )}
-                {overview && allowed("Defects") && (
-                  <Btn onPress={() => setPage("Defects")}>
-                    Open field defects
-                  </Btn>
-                )}
-                {overview && allowed("Inspections") && (
-                  <Btn onPress={() => setPage("Inspections")}>
-                    Open inspections
-                  </Btn>
-                )}
-                {overview && allowed("Attendance") && (
-                  <Btn onPress={() => setPage("Attendance")}>
-                    Open attendance
-                  </Btn>
-                )}
-                {overview && allowed("Measurements") && (
-                  <Btn onPress={() => setPage("Measurements")}>
-                    Open measurements
-                  </Btn>
-                )}
-                {overview && allowed("Materials") && (
-                  <Btn onPress={() => setPage("Materials")}>Open materials</Btn>
-                )}
-                {overview && allowed("Receiving") && (
-                  <Btn onPress={() => setPage("Receiving")}>Open receiving</Btn>
-                )}
-                {overview && allowed("Batch history") && (
-                  <Btn onPress={() => setPage("Batch history")}>
-                    Open batch history
-                  </Btn>
-                )}
-                <Text style={s.sub}>Synchronization</Text>
-                <Text style={s.label}>
-                  {online
-                    ? lastSyncAt
-                      ? "Auto-sync active · Last sync " + lastSyncAt
-                      : "Auto-sync active"
-                    : "Auto-sync waiting for connection"}
-                </Text>
-                <Text style={s.label}>
-                  {backgroundScheduled
-                    ? "Background delivery scheduled"
-                    : "Automatic delivery when the app is open"}
-                </Text>
-                {overview && allowed("Requisitions") && (
-                  <Btn onPress={() => setPage("Requisitions")}>
-                    Open requisitions
-                  </Btn>
-                )}
-                {overview && allowed("Site execution") && (
-                  <Btn onPress={() => setPage("Site execution")}>
-                    Open issues & site instructions
-                  </Btn>
-                )}
-                {visibleSaved.length === 0 && (
-                  <Text style={s.text}>No entries waiting on this device.</Text>
-                )}
-                {visibleSaved.map((r) => (
-                  <View key={r.project + r.task} style={s.card}>
-                    <Text style={s.text}>
-                      {draftLabel(r, overview)} · {r.state}
-                    </Text>
-                    <Text style={s.label}>{r.message}</Text>
-                    {r.state === "conflict" &&
-                      r.task.startsWith(store.attendancePrefix) &&
-                      r.project === project?.id && (
-                        <Btn onPress={() => setPage("Attendance")}>
-                          Review attendance conflict
-                        </Btn>
-                      )}
-                    {r.state === "conflict" &&
-                      r.task.startsWith(store.inspectionPrefix) &&
-                      r.project === project?.id && (
-                        <Btn onPress={() => setPage("Inspections")}>
-                          Review inspection conflict
-                        </Btn>
-                      )}
-                    {r.state === "conflict" &&
-                      !r.task.startsWith(store.attendancePrefix) &&
-                      !r.task.startsWith(store.defectPrefix) &&
-                      !r.task.startsWith(store.safetyPrefix) &&
-                      !r.task.startsWith(store.incidentPrefix) &&
-                      !r.task.startsWith(store.snagPrefix) &&
-                      !r.task.startsWith(store.inspectionPrefix) && (
-                        <Btn
-                          onPress={safely(async () => {
-                            const d = JSON.parse(r.body) as store.Draft;
-                            await store.transition(
-                              session.owner,
-                              r.project,
-                              r.task,
-                              "conflict",
-                              "draft",
-                            );
-                            await store.saveOutbox(
-                              session.owner,
-                              r.project,
-                              r.task,
-                              {
-                                ...d,
-                                operation: Crypto.randomUUID(),
-                              },
-                            );
-                            await reloadQueue(session);
-                          })}
-                        >
-                          Reopen as draft
-                        </Btn>
-                      )}
-                    {r.state === "conflict" &&
-                      r.task.startsWith(store.snagPrefix) &&
-                      r.project === project?.id && (
-                        <Btn onPress={() => setPage("Snag repairs")}>
-                          Review snag conflict
-                        </Btn>
-                      )}
-                    {r.state === "conflict" &&
-                      r.task.startsWith(store.incidentPrefix) &&
-                      r.project === project?.id && (
-                        <Btn onPress={() => setPage("Incidents")}>
-                          Review incident conflict
-                        </Btn>
-                      )}
-                    {r.state === "conflict" &&
-                      r.task.startsWith(store.safetyPrefix) &&
-                      r.project === project?.id && (
-                        <Btn onPress={() => setPage("Safety observations")}>
-                          Review safety conflict
-                        </Btn>
-                      )}
-                    {r.state === "conflict" &&
-                      r.task.startsWith(store.defectPrefix) &&
-                      r.project === project?.id && (
-                        <Btn onPress={() => setPage("Defects")}>
-                          Review defect conflict
-                        </Btn>
-                      )}
-                  </View>
-                ))}
-                <Btn onPress={safely(() => sync(session))}>
-                  Retry synchronization
-                </Btn>
-                <Text style={s.sub}>Report updates</Text>
-                {overview?.reports.map((r) => (
-                  <View key={r.id}>
-                    <Text style={s.text}>
-                      {r.task} · {r.status} {r.reason}
-                    </Text>
-                    {overview.role === "engineer" &&
-                      ["approved", "returned"].includes(r.status) && (
-                        <Btn
-                          onPress={safely(async () => {
-                            const t = overview.tasks.find(
-                              (x) => x.id === r.task_id,
-                            );
-                            if (t) await edit(t, r.id);
-                          })}
-                        >
-                          Draft correction
-                        </Btn>
-                      )}
-                  </View>
-                ))}
-              </>
-            )}
-            {page === "Materials" && project && overview && (
-              <Materials
-                key={session.owner + project.id}
-                session={session}
-                project={project.id}
-              />
-            )}
-            {page === "Batch history" && project && overview && (
-              <BatchHistory
-                key={session.owner + project.id}
-                session={session}
-                project={project.id}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Inspections" && project && overview && (
-              <Inspections
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                save={(d, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.inspectionPrefix + d.operation,
-                    d,
-                    queue,
-                  )
-                }
-                cache={(key, data) =>
-                  cacheProjectSnapshot(session, project.id, key, data)
-                }
-                onQueued={safely(() => finishQueued(session))}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Snag repairs" && project && overview && (
-              <SnagRepairs
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                save={(d, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.snagPrefix + d.item,
-                    d,
-                    queue,
-                  )
-                }
-                cache={(key, data) =>
-                  cacheProjectSnapshot(session, project.id, key, data)
-                }
-                onDenied={() => reconcileDenial(session, project?.id)}
-                onQueued={safely(() => finishQueued(session))}
-              />
-            )}
-            {page === "Site execution" &&
-              project &&
-              overview &&
-              (online ? (
-                <SiteExecution
-                  key={session.owner + project.id}
-                  project={project.id}
-                  session={session}
-                  onDenied={() => void reconcileDenial(session, project?.id)}
-                />
-              ) : (
-                <Text style={s.notice}>
-                  Reconnect to manage site instructions and issues.
-                </Text>
-              ))}
-            {page === "Notifications" &&
-              (overview?.companyId ?? project?.companyId) &&
-              (online ? (
-                <Notifications
-                  key={
-                    session.owner +
-                    (overview?.companyId ?? project?.companyId ?? "")
-                  }
-                  companyId={(overview?.companyId ?? project?.companyId)!}
-                  session={session}
-                  onDenied={() => void reconcileDenial(session, project?.id)}
-                />
-              ) : (
-                <Text style={s.notice}>Reconnect to view notifications.</Text>
-              ))}
-            {page === "Review inbox" &&
-              project &&
-              overview?.role === "manager" &&
-              (online ? (
-                <ReviewInbox
-                  key={session.owner + project.id}
-                  project={project.id}
-                  session={session}
-                  onDenied={() => void reconcileDenial(session, project?.id)}
-                />
-              ) : (
-                <Text style={s.notice}>
-                  Reconnect to view private review assignments.
-                </Text>
-              ))}
-            {page === "Work permits" && project && overview && (
-              <WorkPermits
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                onConnected={() => {
-                  if (valid(session) && selected.current === project.id)
-                    setMessage((previous) =>
-                      previous === serviceUnavailable ? "" : previous,
-                    );
-                }}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Incidents" && project && overview && (
-              <Incidents
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                save={(d, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.incidentPrefix + d.operation,
-                    d,
-                    queue,
-                  )
-                }
-                cache={(key, data) =>
-                  cacheProjectSnapshot(session, project.id, key, data)
-                }
-                onDenied={() => reconcileDenial(session, project?.id)}
-                onQueued={safely(() => finishQueued(session))}
-              />
-            )}
-            {page === "Safety observations" && project && overview && (
-              <SafetyObservations
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                save={(d, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.safetyPrefix + d.operation,
-                    d,
-                    queue,
-                  )
-                }
-                cache={(key, data) =>
-                  cacheProjectSnapshot(session, project.id, key, data)
-                }
-                onDenied={() => reconcileDenial(session, project?.id)}
-                onQueued={safely(() => finishQueued(session))}
-              />
-            )}
-            {page === "Defects" && project && overview && (
-              <Defects
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                save={(d, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.defectPrefix + d.operation,
-                    d,
-                    queue,
-                  )
-                }
-                cache={(key, data) =>
-                  cacheProjectSnapshot(session, project.id, key, data)
-                }
-                onQueued={safely(() => finishQueued(session))}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Attendance" && project && overview && (
-              <Attendance
-                key={session.owner + project.id}
-                session={session}
-                project={project.id}
-                save={(draft, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.attendanceKey(draft.day, draft.worker),
-                    draft,
-                    queue,
-                  )
-                }
-                cache={(key, data) =>
-                  cacheProjectSnapshot(session, project.id, key, data)
-                }
-                onQueued={safely(() => finishQueued(session))}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Receiving" && project && overview && (
-              <Receiving
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                save={(draft, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.receiptKey,
-                    draft,
-                    queue,
-                  )
-                }
-                onQueued={safely(() => finishQueued(session))}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Requisitions" && project && overview && (
-              <Requisitions
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                manager={overview.role === "manager"}
-                save={(draft, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.requisitionKey,
-                    draft,
-                    queue,
-                  )
-                }
-                onQueued={safely(() => finishQueued(session))}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Measurements" && project && overview && (
-              <Measurements
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                overview={overview}
-                save={(draft, queue) =>
-                  saveWorkflowDraft(
-                    session,
-                    project.id,
-                    store.measurementKey,
-                    draft,
-                    queue,
-                  )
-                }
-                onQueued={safely(() => finishQueued(session))}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {(page === "Tasks" || (page === "Capture" && !draft)) && (
-              <>
-                {!overview?.tasks.length && (
-                  <Text style={s.text}>
-                    No assigned tasks. Join a project in Account.
-                  </Text>
-                )}
-                {overview?.tasks.map((t) => (
-                  <View key={t.id} style={s.card}>
-                    <Text style={s.label}>
-                      {t.location} · {t.package}
-                    </Text>
-                    <Text style={s.sub}>{t.name}</Text>
-                    <Text style={s.text}>
-                      {Number(t.approved)} / {Number(t.planned)} {t.unit}{" "}
-                      approved
-                    </Text>
-                    {overview.role === "engineer" && !overview.archived && (
-                      <Btn onPress={safely(() => edit(t))}>Record progress</Btn>
-                    )}
-                  </View>
-                ))}
-              </>
-            )}
-            {page === "Capture" && draft && (
-              <>
-                {draft.corrects && (
-                  <Text style={s.notice}>
-                    Correction · Enter the full revised quantity for this
-                    report.
-                  </Text>
-                )}
-                <Text style={s.sub}>
-                  {overview?.tasks.find((t) => t.id === draft.task_id)?.name}
-                </Text>
-                <View style={[s.card, { padding: 10, gap: 6 }]}>
-                  <Text style={s.label}>
-                    Voice or quick note draft (offline OK)
-                  </Text>
-                  <View style={{ flexDirection: "row", gap: 8 }}>
-                    <View style={{ flex: 1 }}>
-                      <Btn
-                        onPress={() => {
-                          const nextIdx =
-                            (SPEECH_LANG_ORDER.indexOf(speechLang) + 1) %
-                            SPEECH_LANG_ORDER.length;
-                          setSpeechLang(SPEECH_LANG_ORDER[nextIdx]);
-                        }}
-                      >
-                        {"Speech language: " +
-                          SUPPORTED_TRANSCRIPT_LANGUAGES[speechLang].label}
-                      </Btn>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Btn onPress={safely(dictateWorkNote)}>
-                        Dictate work note
-                      </Btn>
-                    </View>
-                  </View>
-                  <Input
-                    label="Transcript or quick note"
-                    value={speechNote}
-                    change={setSpeechNote}
-                  />
-                  <Btn onPress={() => applyTranscriptText(speechNote)}>
-                    Analyze transcript draft
-                  </Btn>
-                  {speechStatus !==
-                    "On-device voice/text draft ready; manual entry always works offline." && (
-                    <Text style={s.text}>{speechStatus}</Text>
-                  )}
-                </View>
-                <Input
-                  label="Work date (YYYY-MM-DD)"
-                  value={draft.work_date}
-                  change={(work_date) => update({ work_date })}
-                />
-                <Input
-                  label={
-                    "Quantity (" +
-                    (overview?.tasks.find((t) => t.id === draft.task_id)
-                      ?.unit ?? "") +
-                    ")"
-                  }
-                  value={draft.quantity}
-                  change={(quantity) => update({ quantity })}
-                />
-                <Input
-                  multiline
-                  label="Site notes"
-                  value={draft.notes}
-                  change={(notes) => update({ notes })}
-                />
-                <Btn onPress={safely(photo)}>
-                  {draft.photo ? "Retake photograph" : "Capture photograph"}
-                </Btn>
-                {!!draft.photo && (
-                  <Image
-                    accessibilityLabel="Draft site photograph"
-                    style={s.photo}
-                    source={{ uri: "data:image/jpeg;base64," + draft.photo }}
-                  />
-                )}
-                <Btn onPress={safely(queue)}>Submit daily report</Btn>
-              </>
-            )}
-            {page === "Certificates" && project && overview && (
-              <Certificates
-                key={session.owner + project.id}
-                project={project.id}
-                session={session}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Warranties" && project && overview && (
-              <Warranties
-                key={session.owner + project.id}
-                session={session}
-                project={project.id}
-                onDenied={() => reconcileDenial(session, project?.id)}
-              />
-            )}
-            {page === "Documents" && (
-              <>
-                {project && overview && allowed("Certificates") && (
-                  <Btn onPress={() => setPage("Certificates")}>
-                    Open handover certificates
-                  </Btn>
-                )}
-                {project && overview && allowed("Warranties") && (
-                  <Btn onPress={() => setPage("Warranties")}>
-                    Open handover warranties
-                  </Btn>
-                )}
-                {project &&
-                  (role && hasCapability(role, "field") ? (
-                    <Drawings
-                      manager={overview?.role === "manager"}
-                      key={project.id}
-                      origin={origin}
-                      project={project.id}
-                      token={session.token}
-                    />
-                  ) : online ? (
-                    <IssuedDocuments
-                      key={session.owner + project.id}
-                      project={project.id}
-                      session={session}
-                    />
-                  ) : (
-                    <Text style={s.notice}>
-                      Reconnect to view issued drawings.
-                    </Text>
-                  ))}
-                <Text style={s.sub}>Report photographs</Text>
-                {!overview?.reports.length && (
-                  <Text style={s.text}>No submitted photographs.</Text>
-                )}
-                {overview?.reports.map((r) => (
-                  <View style={s.card} key={r.id}>
-                    <Text style={s.sub}>{r.task}</Text>
-                    <Text style={s.label}>
-                      {r.work_date} · {r.status}
-                    </Text>
-                    <Image
-                      accessibilityLabel={r.notes}
-                      style={s.photo}
-                      source={{
-                        uri:
-                          origin +
-                          "/v1/projects/" +
-                          project?.id +
-                          "/reports/" +
-                          r.id +
-                          "/photo",
-                        headers: { Authorization: "Bearer " + session.token },
-                        cache: "reload",
+                  <Btn onPress={() => setDeleting(true)}>Delete account</Btn>
+                  {deleting && ws && (
+                    <DeleteAccount
+                      email={ws.user.email}
+                      owner={session.owner}
+                      onCancel={() => setDeleting(false)}
+                      onDeleted={async () => {
+                        await clear(session);
+                        setMessage("Account deleted and local data cleared.");
                       }}
                     />
-                  </View>
+                  )}
+                  <Btn
+                    onPress={safely(async () => {
+                      // Lock and mark cleanup before attempting the remote request, even offline.
+                      let offlineRevoke = false;
+                      const cleanup = clear(session);
+                      try {
+                        await api("/api/auth/sign-out", session, {});
+                      } catch (error) {
+                        if (
+                          (error as { code?: string }).code !==
+                          "NETWORK_UNAVAILABLE"
+                        )
+                          throw error;
+                        offlineRevoke = true;
+                      } finally {
+                        await cleanup;
+                      }
+                      if (offlineRevoke)
+                        setMessage(
+                          "Signed out on this device and cleared local data.",
+                        );
+                    })}
+                  >
+                    Sign out and clear device data
+                  </Btn>
+                </>
+              )}
+              {page === "Today" && (
+                <>
+                  {overview?.archived && (
+                    <Text style={s.notice}>
+                      Archived project · Read-only (
+                      {overview.archiveReason ?? "Locked"})
+                    </Text>
+                  )}
+                  <Text style={s.sub}>Assigned work</Text>
+                  <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
+                  <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
+                  {overview?.role === "manager" && (
+                    <Btn onPress={() => setPage("Review inbox")}>
+                      Open review inbox
+                    </Btn>
+                  )}
+                  {allowed("Notifications") &&
+                    (overview?.companyId ?? project?.companyId) && (
+                      <Btn onPress={() => setPage("Notifications")}>
+                        Open notifications
+                      </Btn>
+                    )}
+                  {overview && allowed("Snag repairs") && (
+                    <Btn onPress={() => setPage("Snag repairs")}>
+                      Open snag repairs
+                    </Btn>
+                  )}
+                  {overview && allowed("Work permits") && (
+                    <Btn onPress={() => setPage("Work permits")}>
+                      Open work permits
+                    </Btn>
+                  )}
+                  {overview && allowed("Incidents") && (
+                    <Btn onPress={() => setPage("Incidents")}>
+                      Open incident reports
+                    </Btn>
+                  )}
+                  {overview && allowed("Safety observations") && (
+                    <Btn onPress={() => setPage("Safety observations")}>
+                      Open safety observations
+                    </Btn>
+                  )}
+                  {overview && allowed("Defects") && (
+                    <Btn onPress={() => setPage("Defects")}>
+                      Open field defects
+                    </Btn>
+                  )}
+                  {overview && allowed("Inspections") && (
+                    <Btn onPress={() => setPage("Inspections")}>
+                      Open inspections
+                    </Btn>
+                  )}
+                  {overview && allowed("Attendance") && (
+                    <Btn onPress={() => setPage("Attendance")}>
+                      Open attendance
+                    </Btn>
+                  )}
+                  {overview && allowed("Measurements") && (
+                    <Btn onPress={() => setPage("Measurements")}>
+                      Open measurements
+                    </Btn>
+                  )}
+                  {overview && allowed("Materials") && (
+                    <Btn onPress={() => setPage("Materials")}>
+                      Open materials
+                    </Btn>
+                  )}
+                  {overview && allowed("Receiving") && (
+                    <Btn onPress={() => setPage("Receiving")}>
+                      Open receiving
+                    </Btn>
+                  )}
+                  {overview && allowed("Batch history") && (
+                    <Btn onPress={() => setPage("Batch history")}>
+                      Open batch history
+                    </Btn>
+                  )}
+                  <Text style={s.sub}>Synchronization</Text>
+                  <Text style={s.label}>
+                    {online
+                      ? lastSyncAt
+                        ? "Auto-sync active · Last sync " + lastSyncAt
+                        : "Auto-sync active"
+                      : "Auto-sync waiting for connection"}
+                  </Text>
+                  <Text style={s.label}>
+                    {backgroundScheduled
+                      ? "Background delivery scheduled"
+                      : "Automatic delivery when the app is open"}
+                  </Text>
+                  {overview && allowed("Requisitions") && (
+                    <Btn onPress={() => setPage("Requisitions")}>
+                      Open requisitions
+                    </Btn>
+                  )}
+                  {overview && allowed("Site execution") && (
+                    <Btn onPress={() => setPage("Site execution")}>
+                      Open issues & site instructions
+                    </Btn>
+                  )}
+                  {visibleSaved.length === 0 && (
+                    <Text style={s.text}>
+                      No entries waiting on this device.
+                    </Text>
+                  )}
+                  {visibleSaved.map((r) => (
+                    <View key={r.project + r.task} style={s.card}>
+                      <Text style={s.text}>
+                        {draftLabel(r, overview)} · {r.state}
+                      </Text>
+                      <Text style={s.label}>{r.message}</Text>
+                      {r.state === "conflict" &&
+                        r.task.startsWith(store.attendancePrefix) &&
+                        r.project === project?.id && (
+                          <Btn onPress={() => setPage("Attendance")}>
+                            Review attendance conflict
+                          </Btn>
+                        )}
+                      {r.state === "conflict" &&
+                        r.task.startsWith(store.inspectionPrefix) &&
+                        r.project === project?.id && (
+                          <Btn onPress={() => setPage("Inspections")}>
+                            Review inspection conflict
+                          </Btn>
+                        )}
+                      {r.state === "conflict" &&
+                        !r.task.startsWith(store.attendancePrefix) &&
+                        !r.task.startsWith(store.defectPrefix) &&
+                        !r.task.startsWith(store.safetyPrefix) &&
+                        !r.task.startsWith(store.incidentPrefix) &&
+                        !r.task.startsWith(store.snagPrefix) &&
+                        !r.task.startsWith(store.inspectionPrefix) && (
+                          <Btn
+                            onPress={safely(async () => {
+                              const d = JSON.parse(r.body) as store.Draft;
+                              await store.transition(
+                                session.owner,
+                                r.project,
+                                r.task,
+                                "conflict",
+                                "draft",
+                              );
+                              await store.saveOutbox(
+                                session.owner,
+                                r.project,
+                                r.task,
+                                {
+                                  ...d,
+                                  operation: Crypto.randomUUID(),
+                                },
+                              );
+                              await reloadQueue(session);
+                            })}
+                          >
+                            Reopen as draft
+                          </Btn>
+                        )}
+                      {r.state === "conflict" &&
+                        r.task.startsWith(store.snagPrefix) &&
+                        r.project === project?.id && (
+                          <Btn onPress={() => setPage("Snag repairs")}>
+                            Review snag conflict
+                          </Btn>
+                        )}
+                      {r.state === "conflict" &&
+                        r.task.startsWith(store.incidentPrefix) &&
+                        r.project === project?.id && (
+                          <Btn onPress={() => setPage("Incidents")}>
+                            Review incident conflict
+                          </Btn>
+                        )}
+                      {r.state === "conflict" &&
+                        r.task.startsWith(store.safetyPrefix) &&
+                        r.project === project?.id && (
+                          <Btn onPress={() => setPage("Safety observations")}>
+                            Review safety conflict
+                          </Btn>
+                        )}
+                      {r.state === "conflict" &&
+                        r.task.startsWith(store.defectPrefix) &&
+                        r.project === project?.id && (
+                          <Btn onPress={() => setPage("Defects")}>
+                            Review defect conflict
+                          </Btn>
+                        )}
+                    </View>
+                  ))}
+                  <Btn onPress={safely(() => sync(session))}>
+                    Retry synchronization
+                  </Btn>
+                  <Text style={s.sub}>Report updates</Text>
+                  {overview?.reports.map((r) => (
+                    <View key={r.id}>
+                      <Text style={s.text}>
+                        {r.task} · {r.status} {r.reason}
+                      </Text>
+                      {overview.role === "engineer" &&
+                        ["approved", "returned"].includes(r.status) && (
+                          <Btn
+                            onPress={safely(async () => {
+                              const t = overview.tasks.find(
+                                (x) => x.id === r.task_id,
+                              );
+                              if (t) await edit(t, r.id);
+                            })}
+                          >
+                            Draft correction
+                          </Btn>
+                        )}
+                    </View>
+                  ))}
+                </>
+              )}
+              {page === "Materials" && project && overview && (
+                <Materials
+                  key={session.owner + project.id}
+                  session={session}
+                  project={project.id}
+                />
+              )}
+              {page === "Batch history" && project && overview && (
+                <BatchHistory
+                  key={session.owner + project.id}
+                  session={session}
+                  project={project.id}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Inspections" && project && overview && (
+                <Inspections
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  save={(d, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.inspectionPrefix + d.operation,
+                      d,
+                      queue,
+                    )
+                  }
+                  cache={(key, data) =>
+                    cacheProjectSnapshot(session, project.id, key, data)
+                  }
+                  onQueued={safely(() => finishQueued(session))}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Snag repairs" && project && overview && (
+                <SnagRepairs
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  save={(d, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.snagPrefix + d.item,
+                      d,
+                      queue,
+                    )
+                  }
+                  cache={(key, data) =>
+                    cacheProjectSnapshot(session, project.id, key, data)
+                  }
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                  onQueued={safely(() => finishQueued(session))}
+                />
+              )}
+              {page === "Site execution" &&
+                project &&
+                overview &&
+                (online ? (
+                  <SiteExecution
+                    key={session.owner + project.id}
+                    project={project.id}
+                    session={session}
+                    onDenied={() => void reconcileDenial(session, project?.id)}
+                  />
+                ) : (
+                  <Text style={s.notice}>
+                    Reconnect to manage site instructions and issues.
+                  </Text>
                 ))}
-              </>
-            )}
-          </>
-        )}
-      </ScrollView>
-      {session && (
+              {page === "Notifications" &&
+                (overview?.companyId ?? project?.companyId) &&
+                (online ? (
+                  <Notifications
+                    key={
+                      session.owner +
+                      (overview?.companyId ?? project?.companyId ?? "")
+                    }
+                    companyId={(overview?.companyId ?? project?.companyId)!}
+                    session={session}
+                    onDenied={() => void reconcileDenial(session, project?.id)}
+                  />
+                ) : (
+                  <Text style={s.notice}>Reconnect to view notifications.</Text>
+                ))}
+              {page === "Review inbox" &&
+                project &&
+                overview?.role === "manager" &&
+                (online ? (
+                  <ReviewInbox
+                    key={session.owner + project.id}
+                    project={project.id}
+                    session={session}
+                    onDenied={() => void reconcileDenial(session, project?.id)}
+                  />
+                ) : (
+                  <Text style={s.notice}>
+                    Reconnect to view private review assignments.
+                  </Text>
+                ))}
+              {page === "Work permits" && project && overview && (
+                <WorkPermits
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  onConnected={() => {
+                    if (valid(session) && selected.current === project.id)
+                      setMessage((previous) =>
+                        previous === serviceUnavailable ? "" : previous,
+                      );
+                  }}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Incidents" && project && overview && (
+                <Incidents
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  save={(d, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.incidentPrefix + d.operation,
+                      d,
+                      queue,
+                    )
+                  }
+                  cache={(key, data) =>
+                    cacheProjectSnapshot(session, project.id, key, data)
+                  }
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                  onQueued={safely(() => finishQueued(session))}
+                />
+              )}
+              {page === "Safety observations" && project && overview && (
+                <SafetyObservations
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  save={(d, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.safetyPrefix + d.operation,
+                      d,
+                      queue,
+                    )
+                  }
+                  cache={(key, data) =>
+                    cacheProjectSnapshot(session, project.id, key, data)
+                  }
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                  onQueued={safely(() => finishQueued(session))}
+                />
+              )}
+              {page === "Defects" && project && overview && (
+                <Defects
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  save={(d, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.defectPrefix + d.operation,
+                      d,
+                      queue,
+                    )
+                  }
+                  cache={(key, data) =>
+                    cacheProjectSnapshot(session, project.id, key, data)
+                  }
+                  onQueued={safely(() => finishQueued(session))}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Attendance" && project && overview && (
+                <Attendance
+                  key={session.owner + project.id}
+                  session={session}
+                  project={project.id}
+                  save={(draft, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.attendanceKey(draft.day, draft.worker),
+                      draft,
+                      queue,
+                    )
+                  }
+                  cache={(key, data) =>
+                    cacheProjectSnapshot(session, project.id, key, data)
+                  }
+                  onQueued={safely(() => finishQueued(session))}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Receiving" && project && overview && (
+                <Receiving
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  save={(draft, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.receiptKey,
+                      draft,
+                      queue,
+                    )
+                  }
+                  onQueued={safely(() => finishQueued(session))}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Requisitions" && project && overview && (
+                <Requisitions
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  manager={overview.role === "manager"}
+                  save={(draft, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.requisitionKey,
+                      draft,
+                      queue,
+                    )
+                  }
+                  onQueued={safely(() => finishQueued(session))}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Measurements" && project && overview && (
+                <Measurements
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  overview={overview}
+                  save={(draft, queue) =>
+                    saveWorkflowDraft(
+                      session,
+                      project.id,
+                      store.measurementKey,
+                      draft,
+                      queue,
+                    )
+                  }
+                  onQueued={safely(() => finishQueued(session))}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {(page === "Tasks" || (page === "Capture" && !draft)) && (
+                <>
+                  {!overview?.tasks.length && (
+                    <Text style={s.text}>
+                      No assigned tasks. Join a project in Account.
+                    </Text>
+                  )}
+                  {overview?.tasks.map((t) => (
+                    <View key={t.id} style={s.card}>
+                      <Text style={s.label}>
+                        {t.location} · {t.package}
+                      </Text>
+                      <Text style={s.sub}>{t.name}</Text>
+                      <Text style={s.text}>
+                        {Number(t.approved)} / {Number(t.planned)} {t.unit}{" "}
+                        approved
+                      </Text>
+                      {overview.role === "engineer" && !overview.archived && (
+                        <Btn onPress={safely(() => edit(t))}>
+                          Record progress
+                        </Btn>
+                      )}
+                    </View>
+                  ))}
+                </>
+              )}
+              {page === "Capture" && draft && (
+                <>
+                  {draft.corrects && (
+                    <Text style={s.notice}>
+                      Correction · Enter the full revised quantity for this
+                      report.
+                    </Text>
+                  )}
+                  <Text style={s.sub}>
+                    {overview?.tasks.find((t) => t.id === draft.task_id)?.name}
+                  </Text>
+                  <View style={[s.card, { padding: 10, gap: 6 }]}>
+                    <Text style={s.label}>
+                      Voice or quick note draft (offline OK)
+                    </Text>
+                    <View style={{ flexDirection: "row", gap: 8 }}>
+                      <View style={{ flex: 1 }}>
+                        <Btn
+                          onPress={() => {
+                            const nextIdx =
+                              (SPEECH_LANG_ORDER.indexOf(speechLang) + 1) %
+                              SPEECH_LANG_ORDER.length;
+                            setSpeechLang(SPEECH_LANG_ORDER[nextIdx]);
+                          }}
+                        >
+                          {"Speech language: " +
+                            SUPPORTED_TRANSCRIPT_LANGUAGES[speechLang].label}
+                        </Btn>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Btn onPress={safely(dictateWorkNote)}>
+                          Dictate work note
+                        </Btn>
+                      </View>
+                    </View>
+                    {missingModel && (
+                      <Btn
+                        disabled={modelBusy || !online}
+                        onPress={safely(async () => {
+                          setModelBusy(true);
+                          try {
+                            setSpeechStatus(
+                              await requestSpeechModel(speechLang),
+                            );
+                          } finally {
+                            setModelBusy(false);
+                          }
+                        })}
+                      >
+                        Download offline language pack
+                      </Btn>
+                    )}
+                    <Input
+                      label="Transcript or quick note"
+                      value={speechNote}
+                      change={setSpeechNote}
+                    />
+                    <Btn onPress={() => applyTranscriptText(speechNote)}>
+                      Analyze transcript draft
+                    </Btn>
+                    {speechStatus !==
+                      "On-device voice/text draft ready; manual entry always works offline." && (
+                      <Text style={s.text}>{speechStatus}</Text>
+                    )}
+                  </View>
+                  <Input
+                    label="Work date (YYYY-MM-DD)"
+                    value={draft.work_date}
+                    change={(work_date) => update({ work_date })}
+                  />
+                  <Input
+                    label={
+                      "Quantity (" +
+                      (overview?.tasks.find((t) => t.id === draft.task_id)
+                        ?.unit ?? "") +
+                      ")"
+                    }
+                    value={draft.quantity}
+                    change={(quantity) => update({ quantity })}
+                  />
+                  <Input
+                    multiline
+                    label="Site notes"
+                    value={draft.notes}
+                    change={(notes) => update({ notes })}
+                  />
+                  <Btn onPress={safely(photo)}>
+                    {draft.photo ? "Retake photograph" : "Capture photograph"}
+                  </Btn>
+                  {!!draft.photo && (
+                    <Image
+                      accessibilityLabel="Draft site photograph"
+                      style={s.photo}
+                      source={{ uri: "data:image/jpeg;base64," + draft.photo }}
+                    />
+                  )}
+                  <Btn onPress={safely(queue)}>Submit daily report</Btn>
+                </>
+              )}
+              {page === "Certificates" && project && overview && (
+                <Certificates
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Warranties" && project && overview && (
+                <Warranties
+                  key={session.owner + project.id}
+                  session={session}
+                  project={project.id}
+                  onDenied={() => reconcileDenial(session, project?.id)}
+                />
+              )}
+              {page === "Documents" && (
+                <>
+                  {project && overview && allowed("Certificates") && (
+                    <Btn onPress={() => setPage("Certificates")}>
+                      Open handover certificates
+                    </Btn>
+                  )}
+                  {project && overview && allowed("Warranties") && (
+                    <Btn onPress={() => setPage("Warranties")}>
+                      Open handover warranties
+                    </Btn>
+                  )}
+                  {project &&
+                    (role && hasCapability(role, "field") ? (
+                      <Drawings
+                        manager={overview?.role === "manager"}
+                        key={project.id}
+                        origin={origin}
+                        project={project.id}
+                        token={session.token}
+                      />
+                    ) : online ? (
+                      <IssuedDocuments
+                        key={session.owner + project.id}
+                        project={project.id}
+                        session={session}
+                      />
+                    ) : (
+                      <Text style={s.notice}>
+                        Reconnect to view issued drawings.
+                      </Text>
+                    ))}
+                  <Text style={s.sub}>Report photographs</Text>
+                  {!overview?.reports.length && (
+                    <Text style={s.text}>No submitted photographs.</Text>
+                  )}
+                  {overview?.reports.map((r) => (
+                    <View style={s.card} key={r.id}>
+                      <Text style={s.sub}>{r.task}</Text>
+                      <Text style={s.label}>
+                        {r.work_date} · {r.status}
+                      </Text>
+                      <Image
+                        accessibilityLabel={r.notes}
+                        style={s.photo}
+                        source={{
+                          uri:
+                            origin +
+                            "/v1/projects/" +
+                            project?.id +
+                            "/reports/" +
+                            r.id +
+                            "/photo",
+                          headers: { Authorization: "Bearer " + session.token },
+                          cache: "reload",
+                        }}
+                      />
+                    </View>
+                  ))}
+                </>
+              )}
+            </>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
+      {session && !keyboardOpen && (
         <View style={s.nav}>
           {tabs.filter(allowed).map((x) => (
             <Pressable
@@ -1763,6 +1896,9 @@ function FieldApp() {
               ]}
             >
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
                 style={{
                   color: x === page ? "#89e1c2" : "#c0ccd0",
                   fontWeight: "600",

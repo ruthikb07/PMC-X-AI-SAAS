@@ -15,6 +15,7 @@ export type SpeechCaptureOutcome =
   | { status: "unavailable"; reason: string };
 
 type NativeVoiceModule = {
+  requestLanguageModel?: (locale: string) => Promise<string>;
   isLocalSpeechAvailable?: () => Promise<boolean>;
   startLocalDictation?: (languageTag: string) => Promise<{
     status: "ok" | "cancelled" | "unavailable";
@@ -114,4 +115,13 @@ export function evaluateSpeechDraft(
     reason: "matched",
     statusMessage: `Suggested ${parsed.measurement.quantity} ${parsed.measurement.unit} prefilled from on-device transcript. Verify notes, photo, and quantity before saving.`,
   };
+}
+
+export async function requestSpeechModel(language: TranscriptLanguage) {
+  const mod = NativeModules.VoiceDictation as NativeVoiceModule | undefined;
+  return (
+    mod?.requestLanguageModel?.(
+      SUPPORTED_TRANSCRIPT_LANGUAGES[language].androidLocale,
+    ) ?? "Install the offline language pack in Android speech settings."
+  );
 }
