@@ -17,7 +17,7 @@ export async function account(browser, name) {
       extraHTTPHeaders: {
         // Give Better Auth's local rate limiter a stable, isolated identity.
         // Production proxies provide this header themselves.
-        "x-forwarded-for": `198.51.100.${nextTestIp++}`,
+        "x-gcp-connecting-ip": `198.51.100.${nextTestIp++}`,
       },
     }),
     email = randomBytes(12).toString("hex") + "@example.test";

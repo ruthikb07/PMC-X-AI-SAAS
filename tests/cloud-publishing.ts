@@ -70,7 +70,7 @@ export async function checkCloudPublishing(
           method: "POST",
           headers: {
             Origin: origin,
-            "X-Test-Client-IP": ip,
+            "X-GCP-Connecting-IP": ip,
             "X-Forwarded-For": "192.0.2.99",
             "Content-Type": "application/json",
           },

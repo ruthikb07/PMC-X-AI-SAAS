@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
@@ -6,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 import { transformSync } from "esbuild";
+import * as origins from "../packages/contracts/public-origin.ts";
 import * as roles from "../packages/contracts/roles.ts";
 
 // Run the actual mobile modules while substituting the native host on Node.
@@ -22,7 +24,9 @@ function mobileModule(
   const module = { exports: {} };
   new Function("module", "require", ...Object.keys(globals), code)(
     module,
-    (name: string) => dependencies[name] ?? {},
+    (name: string) =>
+      dependencies[name] ??
+      (name === "../../packages/contracts/public-origin" ? origins : {}),
     ...Object.values(globals),
   );
   return module.exports as Record<string, any>;
@@ -32,6 +36,7 @@ test("release requests require a configured remote HTTPS origin and development 
     value: string | undefined,
     dev: boolean,
     legacy?: string,
+    web = "https://field.cos-qa.in",
   ) {
     let url = "";
     const { api } = mobileModule(
@@ -40,7 +45,11 @@ test("release requests require a configured remote HTTPS origin and development 
       {
         __DEV__: dev,
         process: {
-          env: { EXPO_PUBLIC_API_ORIGIN: value, EXPO_PUBLIC_API_URL: legacy },
+          env: {
+            EXPO_PUBLIC_WEB_ORIGIN: web,
+            EXPO_PUBLIC_API_ORIGIN: value,
+            EXPO_PUBLIC_API_URL: legacy,
+          },
         },
         fetch: async (path: string) => {
           url = path;
@@ -54,6 +63,18 @@ test("release requests require a configured remote HTTPS origin and development 
   for (const invalid of [
     undefined,
     "http://app.example.com",
+    "https://app.example.com",
+    "https://example.org",
+    "https://foo.example.net.",
+    "https://api.test",
+    "https://qa.invalid",
+    "https://office.localhost",
+    "https://192.168.0.2",
+    "https://172.20.1.1",
+    "https://10.0.3.2",
+    "https://[fd00::1]",
+    "https://[::ffff:127.0.0.1]",
+    "https://169.254.169.254",
     "https://localhost",
     "https://127.0.0.1:443",
     "https://10.0.2.2",
@@ -67,8 +88,8 @@ test("release requests require a configured remote HTTPS origin and development 
     );
   }
   assert.equal(
-    await request("https://app.example.com///", false),
-    "https://app.example.com/v1/workspace",
+    await request("https://api.cos-qa.in///", false),
+    "https://api.cos-qa.in/v1/workspace",
   );
   assert.equal(
     await request("http://localhost:3210", true),
@@ -84,6 +105,69 @@ test("release requests require a configured remote HTTPS origin and development 
   );
 });
 
+test("Ticket 10 release requires a separately validated web origin", async () => {
+  for (const web of [
+    undefined,
+    "http://api.cos-qa.in",
+    "https://app.example.org",
+    "https://127.0.0.1",
+    "https://site.test",
+    "https://app.cos-qa.in/path",
+  ]) {
+    const mod = mobileModule(
+      "api.ts",
+      {},
+      {
+        __DEV__: false,
+        process: {
+          env: {
+            EXPO_PUBLIC_API_ORIGIN: "https://api.cos-qa.in",
+            EXPO_PUBLIC_WEB_ORIGIN: web,
+          },
+        },
+      },
+    );
+    assert.equal(mod.origin, "");
+    await assert.rejects(mod.api("/v1/workspace", null), /origin/i);
+  }
+});
+test("Ticket 10 privacy link opens the canonical web page from Account", async () => {
+  const host = fieldHost(200);
+  let opened = "";
+  Object.assign(host.deps["react-native"], {
+    Linking: {
+      openURL: async (url: string) => {
+        opened = url;
+      },
+    },
+  });
+  Object.assign(host.deps["./api"], { webOrigin: "https://field.cos-qa.in" });
+  await host.mount();
+  await host.press("Account");
+  await host.press("Privacy policy");
+  assert.equal(opened, "https://field.cos-qa.in/privacy");
+});
+
+test("Ticket 10 distributed EAS builds run the release origin preflight", () => {
+  const { scripts } = JSON.parse(
+    readFileSync("apps/mobile/package.json", "utf8"),
+  );
+  assert.match(scripts?.["eas-build-post-install"] ?? "", /preflight/);
+});
+test("local Gradle release validates both origins before packaging", () => {
+  const { configureReleaseSigning } = createRequire(import.meta.url)(
+    "../apps/mobile/plugins/with-release-signing.cjs",
+  );
+  const prior = "android {\n    def constructionSigning = [:]\n}";
+  const template =
+    "android {\n    signingConfigs { }\n    release {\n        signingConfig signingConfigs.debug\n    }\n}";
+  for (const source of [prior, template]) {
+    const configured = configureReleaseSigning(source);
+    assert.match(configured, /preReleaseBuild/);
+    assert.match(configured, /deployment-preflight.mjs/);
+    assert.equal(configureReleaseSigning(configured), configured);
+  }
+});
 type Element = { type: any; props: Record<string, any>; children: any[] };
 function elements(tree: any): Element[] {
   if (Array.isArray(tree)) return tree.flatMap(elements);
@@ -417,7 +501,10 @@ test("16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libra
   }
 });
 test("EAS profiles select an internal development client, staging APK and incrementing production AAB", () => {
-  const { build } = JSON.parse(readFileSync("apps/mobile/eas.json", "utf8"));
+  const { build, cli } = JSON.parse(
+    readFileSync("apps/mobile/eas.json", "utf8"),
+  );
+  assert.equal(cli.appVersionSource, "remote");
   assert.equal(build.development?.developmentClient, true);
   assert.equal(build.development.distribution, "internal");
   assert.equal(build.preview.distribution, "internal");

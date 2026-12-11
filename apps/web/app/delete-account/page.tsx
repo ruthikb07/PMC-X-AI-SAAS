@@ -1,6 +1,10 @@
+import { connection } from "next/server";
+import { publicPolicy } from "../../public-policy.mjs";
 import DeletionForm from "./form";
 export const metadata = { title: "Delete your Construction OS account" };
-export default function DeleteAccountPage() {
+export default async function DeleteAccountPage() {
+  await connection();
+  const policy = publicPolicy();
   return (
     <main
       style={{ maxWidth: "44rem", margin: "3rem auto", padding: "0 1.25rem" }}
@@ -28,7 +32,7 @@ export default function DeleteAccountPage() {
         period and any legal hold. Historical records can include information
         originally entered in a report or attachment. An account-erasure record
         retains a digest of the former email and a pseudonymous identifier.
-        Backup copies expire on the operator’s backup rotation.
+        {policy.records} {policy.backups}
       </p>
       <p>
         Deletion from the mobile Account screen also clears that device’s saved
@@ -45,6 +49,11 @@ export default function DeleteAccountPage() {
         you cannot regain access, request verified deletion from the developer
         support contact and provide your account email and company name. Keep
         passwords and backup codes private.
+      </p>
+      <p>
+        Contact {policy.operator} at{" "}
+        <a href={"mailto:" + policy.email}>{policy.email}</a> for verified
+        ownership transfer or deletion assistance.
       </p>
       <a href="/">Open Construction OS sign-in</a>
     </main>

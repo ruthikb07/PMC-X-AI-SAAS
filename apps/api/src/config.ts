@@ -2,6 +2,12 @@ import { Pool } from "pg";
 import { betterAuth } from "better-auth";
 import { bearer } from "better-auth/plugins";
 
+import {
+  databaseOptions,
+  allowedOrigins,
+  clientIpHeaders,
+} from "./deployment-config.ts";
+
 export const webOrigin = process.env.WEB_ORIGIN ?? "http://127.0.0.1:3210";
 const secret = process.env.BETTER_AUTH_SECRET;
 if (!secret || secret.length < 32 || secret.startsWith("GENERATE_"))
@@ -19,19 +25,9 @@ function positiveSetting(name: string, fallback: number) {
     ? value
     : fallback;
 }
-function databaseSsl(mode: string | undefined, connectionString: string) {
-  if (!mode) return undefined;
-  const params = new URL(connectionString).searchParams;
-  if ([...params.keys()].some((key) => key.startsWith("ssl")))
-    throw Error("Configure TLS in DATABASE_SSL or DATABASE_URL, not both.");
-  if (mode === "true" || mode === "require")
-    return { rejectUnauthorized: true };
-  if (mode === "no-verify") return { rejectUnauthorized: false };
-  throw Error("DATABASE_SSL must be require, true or no-verify.");
-}
+export const trustedOrigins = allowedOrigins(webOrigin, process.env);
 export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: databaseSsl(process.env.DATABASE_SSL, process.env.DATABASE_URL),
+  ...databaseOptions(process.env),
   max: positiveSetting("PG_POOL_MAX", 10),
   idleTimeoutMillis: positiveSetting("PG_POOL_IDLE_TIMEOUT_MS", 10000),
   connectionTimeoutMillis: positiveSetting(
@@ -42,15 +38,12 @@ export const pool = new Pool({
 pool.on("error", (error) => {
   console.error("Idle PostgreSQL client disconnected", error.name);
 });
-const ipHeaders = process.env.TRUSTED_IP_HEADERS?.split(",")
-  .map((header) => header.trim().toLowerCase())
-  .filter(Boolean);
 export const auth = betterAuth({
   database: pool,
   secret,
   baseURL: webOrigin,
   basePath: "/api/auth",
-  trustedOrigins: [webOrigin],
+  trustedOrigins: [...trustedOrigins],
   emailAndPassword: { enabled: true, minPasswordLength: 12 },
   plugins: [bearer()],
   session: { expiresIn: 60 * 60 * 24 },
@@ -58,7 +51,7 @@ export const auth = betterAuth({
   advanced: {
     useSecureCookies: webOrigin.startsWith("https://"),
     ipAddress: {
-      ipAddressHeaders: ipHeaders?.length ? ipHeaders : undefined,
+      ipAddressHeaders: clientIpHeaders(process.env),
     },
   },
 });

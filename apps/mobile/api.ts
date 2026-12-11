@@ -1,3 +1,4 @@
+import { publicOrigin } from "../../packages/contracts/public-origin";
 // Metro provides this compile-time flag in native bundles.
 declare const __DEV__: boolean;
 
@@ -30,9 +31,16 @@ function normalizeOrigin(input: string) {
   } catch {}
   return "";
 }
-export const origin = normalizeOrigin(configured);
+const apiOrigin = development
+  ? normalizeOrigin(configured)
+  : publicOrigin(configured);
+const configuredWeb = process.env.EXPO_PUBLIC_WEB_ORIGIN;
+export const webOrigin = development
+  ? normalizeOrigin(configuredWeb ?? apiOrigin)
+  : publicOrigin(configuredWeb);
+export const origin = webOrigin ? apiOrigin : "";
 export const originError =
-  "Configure EXPO_PUBLIC_API_ORIGIN with a remote HTTPS API origin for this build.";
+  "Configure EXPO_PUBLIC_API_ORIGIN and EXPO_PUBLIC_WEB_ORIGIN with valid API and web origins for this build.";
 export type Session = { owner: string; token: string; until: number };
 export const serviceUnavailable =
   "Construction OS is unreachable. Reconnect and refresh to get the latest data.";
@@ -46,7 +54,7 @@ export async function api<T>(
   const res = await fetch(origin + path, {
     method: body === undefined ? "GET" : "POST",
     headers: {
-      Origin: process.env.EXPO_PUBLIC_WEB_ORIGIN ?? origin,
+      Origin: webOrigin,
       "Content-Type": "application/json",
       ...(session ? { Authorization: "Bearer " + session.token } : {}),
     },

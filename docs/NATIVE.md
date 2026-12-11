@@ -65,7 +65,8 @@ For local Android release signing, the generated Gradle configuration reads `CON
 Install Xcode, the selected simulator runtimes and CocoaPods compatible with the Expo SDK. Check out the same source and install the root lockfile. From `apps/mobile`:
 
 ```sh
-export EXPO_PUBLIC_API_URL=https://YOUR-AUTHORIZED-PILOT-HOST
+export EXPO_PUBLIC_API_ORIGIN="${PILOT_API_ORIGIN:?Set the real HTTPS API origin}"
+export EXPO_PUBLIC_WEB_ORIGIN="${PILOT_WEB_ORIGIN:?Set the approved HTTPS web origin}"
 pnpm exec expo prebuild --platform ios
 pnpm exec expo run:ios --device
 ```

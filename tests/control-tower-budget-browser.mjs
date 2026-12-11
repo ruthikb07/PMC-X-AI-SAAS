@@ -16,11 +16,11 @@ const browser = await chromium.launch({
 try {
   const owner = await browser.newContext({
     baseURL: origin,
-    extraHTTPHeaders: { "x-forwarded-for": "198.51.100.220" },
+    extraHTTPHeaders: { "x-gcp-connecting-ip": "198.51.100.220" },
   });
   const reviewer = await browser.newContext({
     baseURL: origin,
-    extraHTTPHeaders: { "x-forwarded-for": "198.51.100.221" },
+    extraHTTPHeaders: { "x-gcp-connecting-ip": "198.51.100.221" },
   });
   async function post(actor, path, data) {
     const response = await actor.request.post(path, {

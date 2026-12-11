@@ -21,7 +21,7 @@ FROM node:24-bookworm-slim
 WORKDIR /app/apps/web
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 PATH="/app/node_modules/.bin:/app/apps/web/node_modules/.bin:${PATH}"
 COPY --from=runtime-deps /app /app
-COPY --from=build /app/apps/web/next.config.mjs ./
+COPY --from=build /app/apps/web/next.config.mjs /app/apps/web/public-policy.mjs ./
 COPY --from=build --chown=node:node /app/apps/web/.next ./.next
 USER node
 RUN next --version

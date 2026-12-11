@@ -88,7 +88,11 @@ export async function checkPhase13SecurityOps(
   const login = async () => {
     const response = await fetch(origin + "/api/auth/sign-in/email", {
       method: "POST",
-      headers: { Origin: origin, "Content-Type": "application/json" },
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/json",
+        "X-GCP-Connecting-IP": "192.0.2.61",
+      },
       body: JSON.stringify({
         email: engineer.email,
         password: engineer.password,

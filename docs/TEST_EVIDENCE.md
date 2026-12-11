@@ -1,5 +1,26 @@
 # Current verification
 
+## Ticket 10 staging and Play pre-flight
+
+Local Windows run on 2026-12-11, branch `feat/android-release-candidate`. The deployment check used synthetic configuration. The public-page and browser checks used a local production web build and disposable QA data. Full raw logs are under `.local/ticket10/`.
+
+| Command | Exit | Raw output excerpts | Log |
+| --- | --- | --- | --- |
+| `pnpm lint` | 0 | `All matched files use Prettier code style!` | `lint.log` |
+| `pnpm typecheck` | 0 | `tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck` | `typecheck.log` |
+| `pnpm test` | 0 | `ℹ tests 197`, `ℹ pass 197`, `ℹ fail 0`, `ℹ skipped 0` | `test.log` |
+| `pnpm --filter @cos/web build` | 0 | `✓ Compiled successfully in 22.5s`, `├ ƒ /delete-account`, `├ ƒ /privacy` | `build.log` |
+| `pnpm test:web` | 0 | `ℹ pass 3`, `PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.`, `ℹ pass 20` (both test groups reported `ℹ skipped 0`) | `test-web.log` |
+| `pnpm deploy:preflight` | 0 | `Preflight passed (deployment).` | `preflight.log` |
+| `node .local/ticket10/public-browser.cjs` | 0 | `PASS anonymous footer navigation, hydrated read-only privacy page, configured contact and retention, 390px width, and public deletion form.` | `public-browser.log`, `privacy-mobile.png` |
+| `python .local/ticket10/tls-smoke.py` | 0 | `Untrusted server rejected: DEPTH_ZERO_SELF_SIGNED_CERT`, `Verified CA and peer identity; PostgreSQL pg_stat_ssl: {"ssl": true, "version": "TLSv1.3"}` | `tls-smoke.log` |
+
+Failing-first regression runs recorded 13 failures in `red.log`, three public-page failures in `red-web.log`, one Gradle release failure in `red-gradle.log`, one deployment-role failure in `red-role-preflight.log` and two compatibility failures in `red-compat.log`. The first full runs also exposed auth fixtures still relying on the previous forwarded IP header. The reruns used the configured ingress header with separate fixture addresses. Production auth rate limits stayed in effect.
+
+Both preview and production EAS hooks ran locally. A placeholder mobile web origin exited 1 with `Preflight failed: EXPO_PUBLIC_WEB_ORIGIN must be a public HTTPS web origin.` A production web start without an approved support address exited 1 with `Error: SUPPORT_EMAIL requires a monitored, deliverable support address.` The loopback TLS probe used a disposable PostgreSQL 18.7 server with a private test CA trusted only by the successful client process. Cleanup returned `Disposable browser databases remaining: 0`.
+
+The release owner still needs to supply the actual operator, support mailbox and retention terms, exercise the Mumbai infrastructure and public URLs, and verify the signed artifacts. Container image builds were skipped because this workstation had no Docker or Podman executable. Google Cloud and EAS CLIs were unavailable locally. Check D live speech remains deferred to the signed, cable-free staging APK run. The [owner runbook](CLOUD_DEPLOY.md) includes the hosted smoke tests, signer and alignment checks, and Galaxy steps.
+
 ## Ticket 9 Galaxy S25 Ultra retest
 
 2026-12-11, SM-S938B, serial `RZCY10QHMEZ`, local ARM64 debug APK SHA-256 `7090126C03B27F95D464CFADA3630C7D26B30A3EE0CFB19EE2C4BC2084FED79B`. The run used a disposable PostgreSQL database, API on host 4289 and Metro on 18089. See the [physical checklist](ANDROID_RELEASE_CHECKLIST.md#ticket-9-physical-retest-on-2026-12-11). Raw screenshots, UI bounds, insets, app logcat, database readbacks and the journal are local to `.local/ticket9/galaxy-retest/`. The fixture credentials are private.

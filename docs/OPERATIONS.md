@@ -8,13 +8,15 @@
 | BETTER_AUTH_SECRET | High-entropy secret from a secret manager. Keep a protected copy for recovery |
 | COS_RECOVERY_WEBHOOK_URL | Authorized recovery delivery adapter. External adapters require HTTPS. A literal loopback HTTP address is supported for a same-machine relay or QA fixture. Configure the final receiving URL directly because redirects are rejected. |
 | COS_RECOVERY_WEBHOOK_SECRET | Dedicated high-entropy HMAC-SHA256 secret of at least 32 bytes shared with the adapter. Provision separately from the authentication secret. An unset provider uses the local development mailbox outside production. |
-| WEB_ORIGIN | Exact origin used for cookies and origin checks. Default http://127.0.0.1:3210 |
+| WEB_ORIGIN / ALLOWED_ORIGINS | Canonical auth origin and optional comma-separated additional exact HTTPS origins. Local canonical default is http://127.0.0.1:3210 |
 | API_PORT / API_LISTEN | API port and bind address. Defaults 4210 and loopback |
 | API_INTERNAL_ORIGIN | Next’s private API rewrite destination. Set at web build time when using a different host |
 | COS_FIREBASE_BUCKET | Evidence bucket selected by the server. The local launcher supplies the demo bucket and emulator connection |
 | S3_BUCKET / S3_REGION / S3_ENDPOINT | Optional standalone S3 adapter. Uses the AWS credential provider chain when explicitly configured |
 | EVIDENCE_DIR | Local development evidence directory. Defaults to .local/evidence relative to API working directory |
-| EXPO_PUBLIC_API_URL / EXPO_PUBLIC_WEB_ORIGIN | Public API base for the device and optional canonical web origin. Values are visible in mobile bundles |
+| EXPO_PUBLIC_API_ORIGIN / EXPO_PUBLIC_WEB_ORIGIN | Both are required public HTTPS origins for distributed mobile builds. EXPO_PUBLIC_API_URL is a development-only fallback. |
+
+For browser acceptance, start the disposable loopback backend with `TRUSTED_IP_HEADERS=x-gcp-connecting-ip`. Browser fixtures use distinct test addresses under that header to model requests from the staging ingress. The rate limiter stays enabled.
 
 ## Local backup and restore
 

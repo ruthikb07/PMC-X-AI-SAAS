@@ -5,20 +5,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 
+export function validEmailFrom(from: string | undefined) {
+  if (!from || /[\r\n]/.test(from)) return false;
+  const address = from.match(/^[^<>\r\n]+ <([^<>]+)>$/)?.[1] ?? from;
+  return z.email().safeParse(address).success;
+}
 export function resendConfig() {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key && !from) return null;
-  const address = from?.match(/^[^<>\r\n]+ <([^<>]+)>$/)?.[1] ?? from;
   const invalid = () =>
     new ServiceUnavailableException("Email delivery configuration is invalid.");
-  if (
-    !key ||
-    !/^[\x21-\x7e]+$/.test(key) ||
-    !from ||
-    /[\r\n]/.test(from) ||
-    !z.email().safeParse(address).success
-  )
+  if (!key || !/^[\x21-\x7e]+$/.test(key) || !from || !validEmailFrom(from))
     throw invalid();
 
   const override = process.env.RESEND_API_BASE_URL;

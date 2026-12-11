@@ -10,7 +10,7 @@
 | Encrypted storage | `expo-sqlite` 58.0.18 builds its vendored SQLCipher 4.17.0 source. It uses the OpenSSL Prefab `io.github.ronickg:openssl:3.3.2-1` at compile time. The runtime plugin packages the matching AAR's `libcrypto.so`. This build has no separate `sqlcipher-android` artifact. SQLCipher is enabled and SQLite Vec explicitly disabled. |
 | ELF evidence | All 19 libraries in each of the existing x86_64 debug APK and archived arm64 debug APK have 16384-byte alignment on every load segment, including `libcrypto.so` and `libexpo-sqlite.so`. No dependency upgrade was indicated by these binaries. Recheck each new preview and production artifact. |
 | Insets | The app uses `SafeAreaProvider` and `SafeAreaView` from `react-native-safe-area-context` 5.11.1. Device layout, gesture navigation and keyboard checks are below. |
-| Origin | Configure the public `EXPO_PUBLIC_API_ORIGIN` in the matching EAS environment. Replace `https://staging.example.com` and `https://app.example.com` with the approved staging and production origins. If the API validates a different canonical web origin, also set `EXPO_PUBLIC_WEB_ORIGIN` to its approved value. These are public build inputs. Rebuild after changing them. |
+| Origin | Set both `EXPO_PUBLIC_API_ORIGIN` and `EXPO_PUBLIC_WEB_ORIGIN` to approved public HTTPS origins in each EAS environment. Placeholder origins fail the release preflight. Rebuild to change these public bundle values. |
 | Developer build | The `development` profile selects an internal development client. A custom Expo development client requires a compatible `expo-dev-client` dependency, currently absent. Add it in a separately authorized manifest and lockfile change before using that profile. Metro with the existing local debug workflow remains available. [Expo build profiles](https://docs.expo.dev/build/eas-json/) |
 | Signing | Supply all four documented local signing settings to sign locally, or leave all four unset for an unsigned release inspection. EAS injects its managed signing configuration after native generation. Keep credentials in owner-controlled storage and verify the artifact's certificate. [Native setup](NATIVE.md) · [EAS Android build process](https://docs.expo.dev/build-reference/android-builds/) |
 
@@ -21,7 +21,10 @@ Run PowerShell from the repository root with Node 24, pinned pnpm, the installed
 ```powershell
 $env:ANDROID_HOME = (Resolve-Path .local/toolchains/android-sdk).Path
 $env:JAVA_HOME = (Resolve-Path .local/toolchains/jdk-21).Path
-$env:EXPO_PUBLIC_API_ORIGIN = 'https://staging.example.com' # replace before building
+$env:EXPO_PUBLIC_API_ORIGIN = Read-Host 'Approved staging API HTTPS origin'
+$env:EXPO_PUBLIC_WEB_ORIGIN = Read-Host 'Approved staging web HTTPS origin'
+node --import tsx scripts/deployment-preflight.mjs mobile
+if ($LASTEXITCODE) { throw 'Invalid release origins' }
 pnpm --filter @cos/mobile exec expo prebuild --platform android --no-install
 Push-Location apps/mobile/android
 .\gradlew.bat :app:assembleRelease :app:bundleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
@@ -57,7 +60,7 @@ Use a provisioned bundletool JAR and JDK on PATH. Require every command to succe
 
 ## Owner-operated EAS builds
 
-From `apps/mobile`, use the authorized Expo account and linked project. Set the public origin in each EAS environment before requesting builds. Leave example values out of distributed artifacts. Preview produces an internal APK for direct installation. Production increments the remote version code and produces an upload-key-signed AAB. Check the remote version counter against any existing Play release. Run the artifact checks above on the downloads. [EAS environments](https://docs.expo.dev/eas/environment-variables/usage/) · [Android App Signing](https://developer.android.com/studio/publish/app-signing)
+From `apps/mobile`, use the authorized Expo account and linked project. Set both public origins using the [staging runbook](CLOUD_DEPLOY.md#8-owner-smoke-tests-and-standalone-android-preview) in each EAS environment before requesting builds. Leave example values out of distributed artifacts. Preview produces an internal APK for direct installation. Production increments the remote version code and produces an upload-key-signed AAB. Check the remote version counter against any existing Play release. Run the artifact checks above on the downloads. [EAS environments](https://docs.expo.dev/eas/environment-variables/usage/) · [Android App Signing](https://developer.android.com/studio/publish/app-signing)
 
 ```powershell
 Set-Location apps/mobile

@@ -10,7 +10,7 @@ let nextTestIp = 1;
 function newUserContext(browser) {
   return browser.newContext({
     baseURL: origin,
-    extraHTTPHeaders: { "x-forwarded-for": "192.0.2." + nextTestIp++ },
+    extraHTTPHeaders: { "x-gcp-connecting-ip": "192.0.2." + nextTestIp++ },
   });
 }
 

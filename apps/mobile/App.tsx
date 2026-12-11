@@ -10,6 +10,7 @@ import {
   DeviceEventEmitter,
   Keyboard,
   KeyboardAvoidingView,
+  Linking,
   BackHandler,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -46,6 +47,7 @@ import Notifications from "./Notifications";
 import SiteExecution from "./SiteExecution";
 import {
   origin,
+  webOrigin,
   originError,
   api,
   authenticationFailure,
@@ -1163,6 +1165,13 @@ function FieldApp() {
                     })}
                   >
                     Join project
+                  </Btn>
+                  <Btn
+                    onPress={safely(async () => {
+                      await Linking.openURL(webOrigin + "/privacy");
+                    })}
+                  >
+                    Privacy policy
                   </Btn>
                   <Btn onPress={() => setDeleting(true)}>Delete account</Btn>
                   {deleting && ws && (

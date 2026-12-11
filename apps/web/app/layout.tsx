@@ -7,6 +7,10 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <WorkspaceProvider>{children}</WorkspaceProvider>
+        <footer aria-label="Construction OS policies" className="policy-links">
+          <a href="/privacy">Privacy policy</a>
+          <a href="/delete-account">Delete account</a>
+        </footer>
       </body>
     </html>
   );

@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import { Text, View } from "react-native";
 import { Btn, Input, s } from "./field-ui";
-import { origin } from "./api";
+import { origin, webOrigin } from "./api";
 import { deleteOwnAccount } from "../../packages/contracts/delete-account";
 export default function DeleteAccount({
   email,
@@ -29,7 +29,7 @@ export default function DeleteAccount({
     try {
       await deleteOwnAccount({
         origin,
-        nativeOrigin: process.env.EXPO_PUBLIC_WEB_ORIGIN ?? origin,
+        nativeOrigin: webOrigin,
         email,
         password,
         factor,

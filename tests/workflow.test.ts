@@ -90,7 +90,7 @@ test(
       API_PORT: String(port),
       HOST: "127.0.0.1",
       PORT: String(port),
-      TRUSTED_IP_HEADERS: " X-Test-Client-IP , x-forwarded-for ",
+      TRUSTED_IP_HEADERS: " X-GCP-Connecting-IP ",
       API_LISTEN: "127.0.0.1",
       S3_BUCKET: "",
       COS_FIREBASE_BUCKET: "",

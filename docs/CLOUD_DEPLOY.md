@@ -2,18 +2,32 @@
 
 Run these steps from the repository root in Bash on an authorized release workstation with the Google Cloud CLI, PostgreSQL 18 client tools and access to DNS. Docker Buildx is optional if you use Cloud Build in Step 4. The two Cloud Run services share one HTTPS origin. The load balancer sends API paths directly to the API service and all other paths to Next.js. Both services, the database, the evidence bucket and the image repository use Mumbai. The global HTTPS frontend terminates TLS at Google's edge.
 
+### Owner inputs and local preflight
+
+Use a dedicated staging project and DNS name. Record the release commit, billing cap, GCS/Cloud SQL retention settings, operator identity, monitored support mailbox, approved project and backup retention periods in days, and verified email sender. Check the periods against actual backup rotation, project closure/disposal practice, legal holds and noncurrent file lifecycle. The lifecycle rule alone does not expire live evidence. Resolve discrepancies before setting `PRIVACY_APPROVED=true`. A local test fixture cannot establish mailbox ownership or policy approval.
+
+Before provisioning, load the following into the release shell from owner-controlled configuration. Keep secrets outside the checkout, process arguments and build logs. Use the same values for the relevant jobs and services below.
+
+| Consumer | Required inputs |
+| --- | --- |
+| API and worker | `WEB_ORIGIN`, private `COS_FIREBASE_BUCKET`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `EMAIL_FROM`, `RESEND_API_KEY`. The migration job maps its separate `MIGRATION_DATABASE_URL` to `DATABASE_URL`. |
+| Web | `API_INTERNAL_ORIGIN` at build and runtime, `PRIVACY_OPERATOR`, `SUPPORT_EMAIL`, `PROJECT_RETENTION_DAYS`, `BACKUP_RETENTION_DAYS`, `PRIVACY_APPROVED=true` at runtime. Use a delimiter absent from the values for the CLI env-list below. |
+| Mobile | `EXPO_PUBLIC_API_ORIGIN` and `EXPO_PUBLIC_WEB_ORIGIN` for each profile. Both can use the same canonical hosted origin. They are public bundle inputs. |
+
+Run `pnpm deploy:preflight` from the root with these environment variables exported. It validates the deployment inputs and both EAS profiles locally. It does not contact cloud providers, verify ownership or issue credentials. For a mobile-only input check run `node --import tsx scripts/deployment-preflight.mjs mobile`. Check the actual Cloud SQL connection name again after provisioning.
+
 ## 1. Select the project and set a budget
 
 Use a billing-enabled Google Cloud project linked to Firebase on the Blaze plan. Replace the values below with the owner's project, public DNS name, billing account, approved monthly amount in the billing currency and immutable release tag.
 
 ```bash
 set -euo pipefail
-PROJECT=your-project-id
+PROJECT=${STAGING_PROJECT:?Set the approved staging project}
 REGION=asia-south1
-DOMAIN=construction.example.com
+DOMAIN=${STAGING_DOMAIN:?Set the approved staging DNS name}
 BILLING=your-billing-account-id
 BUDGET=100USD
-RELEASE=your-release-tag
+RELEASE=$(git rev-parse --verify HEAD)
 ORIGIN="https://$DOMAIN"
 BUCKET="$PROJECT-construction-evidence"
 gcloud config set project "$PROJECT"
@@ -77,7 +91,7 @@ GRANT USAGE ON SCHEMA public TO cos_runtime;
 
 ## 4. Create secrets and publish images
 
-Prepare five private files outside the checkout containing just the values, without trailing newlines. `DATABASE_URL` and `MIGRATION_DATABASE_URL` use the respective roles, percent-encoded passwords and socket path, for example `postgresql://cos_runtime:ENCODED_PASSWORD@localhost/construction?host=%2Fcloudsql%2FPROJECT%3Aasia-south1%3Acos-db`. The Cloud SQL connector authenticates and encrypts the remote hop. Leave `DATABASE_SSL` unset for the Unix socket. For a managed TCP endpoint, use verified TLS with `DATABASE_SSL=require` or `true`, load its CA into Node's trust store if needed and omit competing URL SSL options. `no-verify` disables certificate verification.
+Prepare five private files outside the checkout containing just the values, without trailing newlines. `DATABASE_URL` and `MIGRATION_DATABASE_URL` use the respective roles, percent-encoded passwords and socket path, for example `postgresql://cos_runtime:ENCODED_PASSWORD@localhost/construction?host=%2Fcloudsql%2FPROJECT%3Aasia-south1%3Acos-db`. The Cloud SQL connector authenticates and encrypts the remote hop. The full ASCII `project:region:instance` name must be at most **71 characters**. On Cloud Run the proxy uses a longer underlying socket path. Pass the directory to node-postgres, which appends `/.s.PGSQL.5432`. Omit all URL SSL options and `DATABASE_SSL` for this socket. For a managed TCP endpoint, use verified TLS with `DATABASE_SSL=require` or `true`, load its CA into Node's trust store if needed and omit competing URL SSL options. Remote TCP connections reject disabled or unverified TLS. A private CA can be supplied through the Node trust store or a verified TLS URL with `sslmode=verify-full`.
 
 Use a cryptographically random Better Auth secret of at least 32 bytes. The current intelligence provider is local. Reserve the owner's `AI_API_KEY` in Secret Manager for an authorized external integration. Keep its accessor grant scoped to a future consumer.
 
@@ -148,7 +162,7 @@ SELECT name FROM schema_migrations ORDER BY name DESC LIMIT 1;
 SELECT to_regclass('public."rateLimit"');
 ```
 
-Expect `099_project_reporting_timezone.sql` and `"rateLimit"`. Keep the runtime role outside the migration role and table ownership. The example caps the API at three instances with five connections each. Reserve database capacity for revision overlap, migration jobs and administrators. The web service needs no database, storage or secret grants.
+Expect `100_granular_project_roles.sql` and `"rateLimit"`. Keep the runtime role outside the migration role and table ownership. The example caps the API at three instances with five connections each. Reserve database capacity for revision overlap, migration jobs and administrators. The web service needs no database, storage or secret grants.
 
 ```bash
 EMAIL_FROM="Construction OS <no-reply@$DOMAIN>"
@@ -156,12 +170,12 @@ gcloud run deploy cos-api --region="$REGION" --image="$REGISTRY/api:$RELEASE" --
   --service-account="$API_SA" --set-cloudsql-instances="$INSTANCE" --port=8080 \
   --min=0 --max=3 --concurrency=16 --cpu=2 --memory=2Gi --timeout=120 --no-cpu-throttling \
   --ingress=internal-and-cloud-load-balancing --no-default-url --allow-unauthenticated \
-  --set-env-vars="WEB_ORIGIN=$ORIGIN,COS_FIREBASE_BUCKET=$BUCKET,PG_POOL_MAX=5,TRUSTED_IP_HEADERS=x-client-ip,EMAIL_FROM=$EMAIL_FROM" \
+  --set-env-vars="^|^WEB_ORIGIN=$ORIGIN|ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-$ORIGIN}|COS_FIREBASE_BUCKET=$BUCKET|PG_POOL_MAX=5|TRUSTED_IP_HEADERS=x-gcp-connecting-ip|EMAIL_FROM=$EMAIL_FROM" \
   --set-secrets=DATABASE_URL=DATABASE_URL:1,BETTER_AUTH_SECRET=BETTER_AUTH_SECRET:1,RESEND_API_KEY=RESEND_API_KEY:1
 gcloud run deploy cos-web --region="$REGION" --image="$REGISTRY/web:$RELEASE" \
   --service-account="$WEB_SA" --port=8080 --min=0 --max=3 --concurrency=40 --memory=512Mi \
   --ingress=internal-and-cloud-load-balancing --no-default-url --allow-unauthenticated \
-  --set-env-vars="API_INTERNAL_ORIGIN=$ORIGIN"
+  --set-env-vars="^|^API_INTERNAL_ORIGIN=$ORIGIN|SUPPORT_EMAIL=$SUPPORT_EMAIL|PRIVACY_OPERATOR=$PRIVACY_OPERATOR|PROJECT_RETENTION_DAYS=$PROJECT_RETENTION_DAYS|BACKUP_RETENTION_DAYS=$BACKUP_RETENTION_DAYS|PRIVACY_APPROVED=$PRIVACY_APPROVED"
 ```
 
 Run the recovery worker independently of API requests using the same API image and runtime identity. Each execution handles up to 25 due rows. Monitor failed deliveries and the age of the oldest pending row.
@@ -193,6 +207,8 @@ Project invitations attempt one email after the database commit. The API example
 
 ## 6. Configure HTTPS routing and the trusted client address
 
+Keep `--ingress=internal-and-cloud-load-balancing` and `--no-default-url` on both services. Restrict internal invokers and other ingress paths. Only the trusted frontend may supply the client IP header. Never select `X-Forwarded-For` as an authentication client-address source. Configure the backend header below to replace the entire incoming value. Keep the canonical `WEB_ORIGIN` for Better Auth and use `ALLOWED_ORIGINS` for any additional exact, comma-separated public HTTPS web origins. The native client sends its configured web origin. Never add wildcard hosts or an Origin for every handset. Check that preflight and actual responses both echo the authorized origin, set `Vary: Origin`, allow credentials and expose `Set-Auth-Token`.
+
 Create Mumbai serverless NEGs and global external managed backends. The recommended path uses the Google HTTPS frontend as the first public hop. Configure the API backend to overwrite the client IP header using the connection metadata. This gives Better Auth one valid address independently of user-supplied forwarding chains. [Header replacement](https://docs.cloud.google.com/load-balancing/docs/https/custom-headers-global) · [Cloud Run ingress](https://docs.cloud.google.com/run/docs/securing/ingress)
 
 ```bash
@@ -204,7 +220,7 @@ for service in cos-api cos-web; do
     --network-endpoint-group="$service-neg" --network-endpoint-group-region="$REGION"
 done
 gcloud compute backend-services update cos-api-backend --global \
-  --custom-request-header='X-Client-IP:{client_ip_address}'
+  --custom-request-header='X-GCP-Connecting-IP:{client_ip_address}'
 gcloud compute url-maps create cos-map --default-service=cos-web-backend
 gcloud compute url-maps add-path-matcher cos-map --path-matcher-name=cos-paths \
   --new-hosts="$DOMAIN" --default-service=cos-web-backend \
@@ -232,3 +248,52 @@ Expect a ready response, a credentialed 204 for the exact origin and a 403 for t
 
 For a failed revision, restore service traffic to the previous compatible revision with `gcloud run services update-traffic SERVICE --region="$REGION" --to-revisions=PREVIOUS_REVISION=100`. Leave migration history in place. Use a reviewed forward migration or the tested restore procedure for database recovery.
 
+
+
+## 8. Owner smoke tests and standalone Android preview
+
+After the certificate is active, require all three anonymous GETs to return 200 directly. Check the JSON body and inspect the actual rendered HTML and links in a fresh browser session.
+
+```bash
+for path in /v1/health /delete-account /privacy; do
+  status=$(curl -sS -o /dev/null -w '%{http_code}' "$ORIGIN$path")
+  test "$status" = 200
+done
+curl -fsS "$ORIGIN/v1/health" | jq -e '.status == "ready"'
+```
+
+Verify the public support mailbox and published policy terms, fresh password and MFA deletion on a disposable non-owner, session revocation, and the owner-transfer message for an owner. Check private upload and download with two project roles, a controlled recovery email and single-use redemption, scheduler success, outbox retry after a transient failure and a restore into an isolated database. Record image digests, migration ledger, job executions, restricted ingress, certificate and smoke evidence. Use the rollback procedure above if a gate fails.
+
+The following commands change owner-managed Expo environments or request signed builds. Run from `apps/mobile` only after separate authorization. Confirm the Expo project, keystore fingerprint and current remote version counter against the Play upload key and latest version code. Supply approved HTTPS values for staging and production separately. EAS remote version management and production auto-increment are configured in `eas.json`.
+
+```bash
+eas project:info
+eas env:set preview --name EXPO_PUBLIC_API_ORIGIN --value "$STAGING_API_ORIGIN" --visibility plaintext
+eas env:set preview --name EXPO_PUBLIC_WEB_ORIGIN --value "$STAGING_WEB_ORIGIN" --visibility plaintext
+eas env:set production --name EXPO_PUBLIC_API_ORIGIN --value "$PRODUCTION_API_ORIGIN" --visibility plaintext
+eas env:set production --name EXPO_PUBLIC_WEB_ORIGIN --value "$PRODUCTION_WEB_ORIGIN" --visibility plaintext
+eas build:version:get --platform android --profile production
+eas build --platform android --profile preview
+```
+
+Download the signed internal preview APK into the authorized artifact directory. Return to the repository root. Use the Android Build Tools directory as `BT`. Set `APK`, `AAB` and `BUNDLETOOL_JAR` to the real artifact paths, including the provisioned bundletool JAR. Check the AAB when a production build is separately authorized.
+
+```bash
+node scripts/verify-android-16kb.mjs "$APK"
+"$BT/zipalign" -c -P 16 -v 4 "$APK"
+"$BT/apksigner" verify --verbose --print-certs "$APK"
+"$BT/aapt" dump badging "$APK"
+sha256sum "$APK"
+# Separately authorized production AAB
+node scripts/verify-android-16kb.mjs "$AAB"
+java -jar "$BUNDLETOOL_JAR" validate --bundle="$AAB"
+java -jar "$BUNDLETOOL_JAR" dump config --bundle="$AAB" | grep PAGE_ALIGNMENT_16K
+java -jar "$BUNDLETOOL_JAR" dump manifest --bundle="$AAB" --module=base
+jarsigner -verify -verbose -certs "$AAB"
+keytool -printcert -jarfile "$AAB"
+sha256sum "$AAB"
+```
+
+Require `com.constructionos.field`, the intended version code, a matching approved signing certificate, target SDK at least 36 and passing alignment. Record the actual build ID, digest, version and signer. Deliver the internal APK via the authorized tester link. A matching application ID with a different debug certificate can prevent an in-place install. Preserve any device work before an owner-approved replacement. Disconnect USB, stop Metro, and use Wi-Fi against staging. Cold-launch, sign in with MFA, open an assigned task, take a photo and exercise offline queue/reconnect. Confirm one report, matching photo and persisted edits.
+
+For deferred Check D, open an English progress draft on the SM-S938B. Confirm model readiness and microphone permission. Tap **Dictate work note**, say “Completed two cubic metres of concrete at Bay C.” and pause. Verify Quantity **2** and the actual Site notes before starting and cancelling another dictation. Confirm both fields survive, record the outcome and keep Check D partial if recognition or parsing fails. Recheck sign-out and disposable-account deletion. Enter the verified HTTPS privacy and deletion URLs in the owner’s Play pre-flight worksheet, reconcile Data safety with actual processors/retention, and hold submission for separate approval. [Expo CLI reference](https://docs.expo.dev/eas/cli/) · [Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
