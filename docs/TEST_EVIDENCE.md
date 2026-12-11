@@ -1,5 +1,9 @@
 # Current verification
 
+## Galaxy S25 Ultra • Ticket 8 • 2026-12-11
+
+The physical SM-S938B ran local arm64 debug build `9e4a6f5` on Android 17 with 4096-byte kernel pages. See the [seven release checks](ANDROID_RELEASE_CHECKLIST.md#physical-galaxy-run-on-2026-12-11) for physical results, observed failures and the remaining staging and runtime gates. The local run's screenshots, UI bounds, Android insets, build logs and acceptance journal are under `.local/galaxy-ticket8-9e4a6f5/`.
+
 | Check | Observed on 2026-12-06 |
 |---|---|
 | Original revision and runtime | main was clean at 03390fa. Both 4210/v1/health and 3210/v1/health returned HTTP 200 |

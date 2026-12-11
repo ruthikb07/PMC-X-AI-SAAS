@@ -92,6 +92,22 @@ adb -s $serial shell am start -n com.constructionos.field/.MainActivity
 
 Capture a pass, failure or blocker for each row. Record the S25's actual page size. If it reports 4096, repeat launch, encrypted database open, photo persistence and replay on a separate 16 KB runtime. Record the two devices separately.
 
+### Physical Galaxy run on 2026-12-11
+
+The SM-S938B ran Android 17 (API 37), arm64-v8a, with a 4096-byte kernel page size. The locally built Ticket 8 debug APK at `9e4a6f5` used Metro and the isolated local API over USB. All 19 native libraries passed the ELF alignment check, and the APK passed 16 KB ZIP alignment. APK SHA-256 was `65cf4c3cb117242d068ebfa576c9e391461d12cc311e5744a46c8cb80b98feb8`.
+
+| Check | Physical observations |
+| --- | --- |
+| 1. HTTPS and MFA | The local engineer signed in, rejected an incorrect factor, and opened the assigned project after MFA. A standalone Android 16 release run against live staging HTTPS remains open. |
+| 2. Offline retention | The engineer's editable Bay A draft and queued Bay B report survived a force-stop and an offline cold launch. The operator confirmed the draft contents. |
+| 3. Expiry and replay | The Galaxy required sign-in after session revocation and held a separate queued report at an MFA challenge. Both Bay B operations produced one report and one submission audit each after retries. Downloaded photo digests matched the database. The run did not capture independent operation IDs or photo digests before dispatch. |
+| 4. Wipe boundaries | Account switching, explicit offline sign-out, and confirmed project revocation cleared disposable drafts. The engineer lost access to private drawings after revocation. Offline sign-out reached the sign-in screen and cleared device data, but displayed a misleading unreachable-service notice. |
+| 5. Seven roles | All seven roles opened Today, Tasks, and Documents. The viewer opened an issued image and both PDF pages, with write actions absent. Changing an engineer to viewer closed an already-open capture route. |
+| 6. Voice and permissions | English dictation returned `on_device_error_13` before speech capture. Live transcription and cancellation still require an available on-device language model. Android microphone denial preserved manual quantity and notes across restart and allowed further editing. Camera denial preserved the draft and displayed a permission message. Retrying opened the Samsung camera. |
+| 7. Insets and back | Tested gesture and three-button navigation at font scale 1.30 and 540 dpi. In portrait, the keyboard covered the bottom tabs and the draft submit button could only be reached after dismissal. The bottom tab labels also wrapped at this scale. In landscape, Samsung Keyboard used its full-screen editor. The closed-keyboard captures showed the draft submit button and PDF controls clear of the system bars. Reversing the edge gesture kept the draft and PDF open. The held gesture showed a back arrow without a destination preview. Completing either gesture opened Samsung Home. Bay C retained its quantity and note on re-entry. The APK manifest sets `enableOnBackInvokedCallback` to false. |
+
+The 4096-byte handset cannot close the 16384-byte runtime gate. Repeat launch, encrypted database open, photo persistence and replay on a separately identified 16 KB emulator. The staging HTTPS release pass also remains required.
+
 ## Play Console gates
 
 - **Publisher identity.** Select the correct legal account. For an organization, match legal name and address in the payments profile to the D-U-N-S record and verify contacts and website. Complete any developer identity and package registration prompts for the intended signing identity. [Organization verification](https://support.google.com/googleplay/android-developer/answer/13628312) · [Package ownership](https://support.google.com/googleplay/android-developer/answer/16761055)
