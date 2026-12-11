@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   BadRequestException,
   Body,
@@ -19,7 +20,7 @@ import {
   incidentEvent,
 } from "../../../packages/contracts/safety-incidents.ts";
 import { observationOffsetMinutes } from "../../../packages/contracts/safety-observations.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { readPhoto, saveDrawing } from "./storage.ts";
 
@@ -30,7 +31,10 @@ export class SafetyIncidentsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const manager = (await projectAccess(db, p, user.id)).role === "manager",
+      const manager = hasCapability(
+          (await projectCapability(db, p, user.id, "quality", true)).role,
+          "quality",
+        ),
         scope = [p, user.id, manager];
       const incidents = (
         await db.query(
@@ -92,7 +96,7 @@ export class SafetyIncidentsController {
     const user = await identity(req),
       v = incidentReport.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id);
+      const ac = await projectCapability(db, p, user.id, "quality", true);
       const op = await qualityOperation(
         db,
         "safety_incidents",
@@ -117,7 +121,7 @@ export class SafetyIncidentsController {
           [
             p,
             v.observation,
-            ac.role === "manager",
+            hasCapability(ac.role, "quality"),
             user.id,
             v.location,
             v.package,
@@ -176,11 +180,11 @@ export class SafetyIncidentsController {
     const user = await identity(req);
     id.parse(incident);
     const key = await transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id);
+      const ac = await projectCapability(db, p, user.id, "quality", true);
       const row = (
         await db.query(
           `SELECT i.photo_key FROM safety_incident_register i WHERE ${visible} AND i.id=$4`,
-          [p, user.id, ac.role === "manager", incident],
+          [p, user.id, hasCapability(ac.role, "quality"), incident],
         )
       ).rows[0];
       if (!row?.photo_key) throw new NotFoundException();
@@ -200,11 +204,12 @@ export class SafetyIncidentsController {
       v = incidentEvent.parse(raw);
     id.parse(incident);
     return transaction(async (db) => {
-      const ac = await projectAccess(
+      const ac = await projectCapability(
         db,
         p,
         user.id,
-        v.action !== "investigated",
+        "quality",
+        v.action === "investigated",
       );
       const locked = await db.query(
         "SELECT id FROM safety_incidents WHERE project_id=$1 AND id=$2 FOR UPDATE",
@@ -214,7 +219,7 @@ export class SafetyIncidentsController {
       const row = (
         await db.query(
           `SELECT i.status,i.revision,i.last_actor,i.responsible FROM safety_incident_register i WHERE ${visible} AND i.id=$4`,
-          [p, user.id, ac.role === "manager", incident],
+          [p, user.id, hasCapability(ac.role, "quality"), incident],
         )
       ).rows[0];
       if (!row) throw new NotFoundException();

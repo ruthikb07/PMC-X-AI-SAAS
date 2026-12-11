@@ -9,7 +9,7 @@ import {
 } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { boqItem } from "./boq-import.ts";
 
@@ -60,7 +60,7 @@ export class ReceivablesController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "commercial");
       const customers = await db.query(
         "SELECT id,code,name FROM project_customers WHERE project_id=$1 ORDER BY code",
         [p],
@@ -105,7 +105,7 @@ export class ReceivablesController {
   ) {
     const u = await identity(req);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true),
+      const ac = await projectCapability(db, p, u.id, "commercial"),
         v = customer.parse(raw);
       const op = await qualityOperation(
         db,
@@ -139,7 +139,7 @@ export class ReceivablesController {
   ) {
     const u = await identity(req);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true),
+      const ac = await projectCapability(db, p, u.id, "commercial"),
         v = invoice.parse(raw);
       const op = await qualityOperation(
         db,
@@ -193,7 +193,7 @@ export class ReceivablesController {
   ) {
     const u = await identity(req);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true),
+      const ac = await projectCapability(db, p, u.id, "commercial"),
         v = decision.parse(raw),
         invoiceId = z.uuid().parse(id).toLowerCase();
       const op = await qualityOperation(

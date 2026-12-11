@@ -13,7 +13,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 
 const allocation = z.strictObject({
@@ -132,7 +132,7 @@ export class ContractorBillsController {
       input = claim.parse(body);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       const value = await valueClaim(db, p, input.order, input.allocations);
       const amounts = (
         await db.query(
@@ -157,7 +157,7 @@ export class ContractorBillsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       const orders = (
         await db.query(
           `SELECT o.id,o.reference,c.name contractor,b.currency,o.retention_percent,o.retention_cap,o.deduction_percent,o.deduction_basis FROM work_orders o
@@ -238,7 +238,7 @@ export class ContractorBillsController {
       .update(JSON.stringify(input))
       .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lock(db, p);
       const replay = (
         await db.query(
@@ -312,7 +312,7 @@ export class ContractorBillsController {
       id = z.uuid().parse(raw),
       v = review.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lock(db, p);
       const bill = (
         await db.query(

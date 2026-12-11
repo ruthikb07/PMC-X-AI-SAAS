@@ -10,7 +10,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 const store = z.strictObject({
   code: z
@@ -46,7 +46,7 @@ export class StockDispatchController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id);
+      await projectCapability(db, p, u.id, "procurement", true);
       const stores = (
         await db.query(
           "SELECT code,name,revision FROM current_warehouses WHERE project_id=$1 AND active ORDER BY code",
@@ -88,7 +88,7 @@ export class StockDispatchController {
     const dest = v.kind === "transfer" ? v.destination : null;
     const digest = createHash("sha256").update(JSON.stringify(v)).digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "procurement", true);
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,20))",
         [p],

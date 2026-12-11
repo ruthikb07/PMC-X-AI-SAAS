@@ -44,7 +44,13 @@ try {
       },
     ],
   });
-  await create(base + "/boq/1/approve", {});
+  const approver = await account(browser, "Contractor BOQ approver");
+  const approvalGrant = await create(base + "/invitations", {
+    email: approver.email,
+    role: "manager",
+  });
+  await post(approver.context, "/v1/join", { code: approvalGrant.code });
+  await post(approver.context, base + "/boq/1/approve", {});
   const orders = [];
   for (const code of ["NORTH", "SOUTH"]) {
     const contractor = await create(base + "/contractors", {

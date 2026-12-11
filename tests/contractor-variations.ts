@@ -63,7 +63,7 @@ export async function checkContractorVariations(
     operation: randomUUID(),
     items: [line],
   });
-  await create("/boq/1/approve", {});
+  await call(base + "/boq/1/approve", reviewer.token, {});
   const contractor = await create("/contractors", {
     code: "CLAD",
     name: "Facade Works",

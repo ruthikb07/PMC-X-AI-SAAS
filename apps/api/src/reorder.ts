@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -10,7 +11,7 @@ import {
 import { z } from "zod";
 import { randomUUID, createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 const quantity = z.string().regex(/^\d{1,12}(\.\d{1,3})?$/);
 const input = z.strictObject({
   operation: z.uuid(),
@@ -33,7 +34,13 @@ export class ReorderController {
     const actor = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, actor.id);
+      const access = await projectCapability(
+        db,
+        p,
+        actor.id,
+        "procurement",
+        true,
+      );
       const rules = (
         await db.query(
           `SELECT warehouse_code,warehouse,material_id,code,unit,revision,minimum::text,target::text,enabled,
@@ -41,16 +48,15 @@ export class ReorderController {
           [p],
         )
       ).rows;
-      const history =
-        access.role === "manager"
-          ? (
-              await db.query(
-                `SELECT l.warehouse_code,m.code,l.revision,l.minimum::text,l.target::text,l.enabled,l.reason,l.recorded_at,u.name actor
+      const history = hasCapability(access.role, "procurement")
+        ? (
+            await db.query(
+              `SELECT l.warehouse_code,m.code,l.revision,l.minimum::text,l.target::text,l.enabled,l.reason,l.recorded_at,u.name actor
         FROM warehouse_reorder_levels l JOIN materials m ON m.id=l.material_id JOIN "user" u ON u.id=l.actor WHERE l.project_id=$1 ORDER BY l.recorded_at DESC,l.id`,
-                [p],
-              )
-            ).rows
-          : [];
+              [p],
+            )
+          ).rows
+        : [];
       const stores = (
         await db.query(
           "SELECT code,name,revision,active FROM current_warehouses WHERE project_id=$1 ORDER BY code",
@@ -64,7 +70,7 @@ export class ReorderController {
         )
       ).rows;
       return {
-        manager: access.role === "manager",
+        manager: hasCapability(access.role, "procurement"),
         rules,
         history,
         stores,
@@ -83,7 +89,7 @@ export class ReorderController {
         .update(JSON.stringify(v))
         .digest("hex");
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, actor.id, true);
+      const access = await projectCapability(db, p, actor.id, "procurement");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,20))",
         [p],

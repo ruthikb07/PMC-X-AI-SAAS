@@ -1,9 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type {
-  MeasurementBook,
-  Overview,
-} from "../../../packages/contracts/views";
+import type { MeasurementBook } from "../../../packages/contracts/views";
+import type { ProjectOverview } from "./lib/workspace-routes";
 
 export default function Measurements({
   project,
@@ -11,7 +9,7 @@ export default function Measurements({
   request,
 }: {
   project: string;
-  overview: Overview;
+  overview: ProjectOverview;
   request: <T>(url: string, body?: unknown) => Promise<T>;
 }) {
   const url = "/v1/projects/" + project + "/measurements";

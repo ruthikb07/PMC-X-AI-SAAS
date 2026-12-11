@@ -20,10 +20,11 @@ export async function checkPhase10ControlTower(
     manager: { id: string; token: string; email: string };
     engineer: { id: string; token: string; email: string };
     outsider: { id: string; token: string; email: string };
+    restrictedApprover: { id: string; token: string; email: string };
   },
   companyId: string,
 ) {
-  const { owner, manager, engineer, outsider } = accounts;
+  const { owner, manager, engineer, outsider, restrictedApprover } = accounts;
   const todayUtc = new Date().toISOString().slice(0, 10);
   const photo = imageFixture("png", 251);
 
@@ -38,13 +39,12 @@ export async function checkPhase10ControlTower(
       })
     ).id as string;
     const base = "/v1/projects/" + p;
-    if (inviteMgr) {
-      const inv = await call(base + "/invitations", owner.token, {
-        email: manager.email,
-        role: "manager",
-      });
-      await call("/v1/join", manager.token, { code: inv.code });
-    }
+    const approver = inviteMgr ? manager : restrictedApprover;
+    const inv = await call(base + "/invitations", owner.token, {
+      email: approver.email,
+      role: "manager",
+    });
+    await call("/v1/join", approver.token, { code: inv.code });
     const engInv = await call(base + "/invitations", owner.token, {
       email: engineer.email,
       role: "engineer",
@@ -70,11 +70,9 @@ export async function checkPhase10ControlTower(
         },
       ],
     });
-    await call(
-      base + "/boq/1/approve",
-      inviteMgr ? manager.token : owner.token,
-      {},
-    );
+    await call(base + "/boq/1/approve", approver.token, {});
+    if (!inviteMgr)
+      await call(base + "/members/" + approver.id + "/revoke", owner.token, {});
     await call(base + "/cost-codes", owner.token, {
       operation: randomUUID(),
       code: "CIV-01",
@@ -429,6 +427,16 @@ export async function checkPhase10ControlTower(
   assert.equal(inrTot.billedRevenueNet, "60000.00");
   assert.equal(inrTot.actualMargin, "35000.00");
   assert.equal(inrTot.forecastMargin, "-30000.00");
+  const windowed = await call(
+    projA.base + "/control-tower?currency=INR&from=2099-01-01",
+    manager.token,
+  );
+  assert.equal(windowed.currencyTotals[0].forecastMargin, null);
+  assert.equal(
+    windowed.projects.find((p: any) => p.id === projA.id).currencies[0]
+      .forecastMargin,
+    null,
+  );
   assert.equal(inrTot.netCashFlow, "15000.00");
 
   // USD has no approved cost forecast -> explicit null (never 0)

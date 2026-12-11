@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { projectRoles } from "./roles.ts";
 export const id = z.uuid();
 const name = z.string().trim().min(1).max(140);
 const amount = z
@@ -6,8 +7,11 @@ const amount = z
   .regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,3})?$/)
   .refine((v) => Number(v) > 0);
 export const named = z.strictObject({ name });
+export const projectCreation = named.extend({
+  reportingTimezone: z.string().trim().min(1).max(255).optional(),
+});
 export const invite = z.strictObject({
-  role: z.enum(["engineer", "manager"]).default("engineer"),
+  role: z.enum(projectRoles).default("engineer"),
   email: z
     .email()
     .max(254)

@@ -72,7 +72,7 @@ export async function checkPaymentDisbursements(
         },
       ],
     });
-    await create("/boq/1/approve", {});
+    await create("/boq/1/approve", {}, reviewer.token);
     const contractor = await create("/contractors", {
       code: "MEP-01",
       name: "Volt Engineers",

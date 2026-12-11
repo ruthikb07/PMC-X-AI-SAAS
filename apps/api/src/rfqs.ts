@@ -10,7 +10,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 const issue = z.strictObject({
   requisition: z.uuid(),
@@ -45,7 +45,7 @@ export class QuotationRequestsController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "procurement");
       const suppliers = (
         await db.query(
           "SELECT * FROM (" +
@@ -89,7 +89,7 @@ export class QuotationRequestsController {
     v.recipients.sort((a, b) => a.supplier.localeCompare(b.supplier));
     const digest = createHash("sha256").update(JSON.stringify(v)).digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "procurement");
       // Material and supplier writers take these same locks. Keep this order for combined changes.
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,14))",

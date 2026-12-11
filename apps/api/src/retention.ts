@@ -12,7 +12,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const positiveMoney = z
@@ -152,7 +152,7 @@ export class RetentionController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       const bills = (
         await db.query(
           "SELECT x.*,sum(outstanding) OVER(PARTITION BY work_order,currency)::numeric(32,2) order_outstanding FROM (" +
@@ -263,7 +263,7 @@ export class RetentionController {
     const user = await identity(req),
       v = input.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
         [p],
@@ -327,7 +327,7 @@ export class RetentionController {
       v = decision.parse(body),
       id = z.uuid().parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
         [p],
@@ -386,7 +386,7 @@ export class RetentionController {
     const user = await identity(req);
     const v = payoutSubmission.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockRetentionPayouts(db, p);
       const op = await qualityOperation(
         db,
@@ -468,7 +468,7 @@ export class RetentionController {
     const id = z.uuid().parse(rawId);
     const v = payoutDecision.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockRetentionPayouts(db, p);
       const op = await qualityOperation(
         db,

@@ -1,6 +1,6 @@
 import { Controller, Get, Header, Param, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
-import { identity, projectAccess, transaction } from "./access.ts";
+import { identity, projectCapability, transaction } from "./access.ts";
 
 @Controller("v1/projects/:p/profitability")
 export class ProfitabilityController {
@@ -10,7 +10,7 @@ export class ProfitabilityController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
 
       const currencies = (
         await db.query(

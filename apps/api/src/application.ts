@@ -208,6 +208,27 @@ export async function createApplication() {
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("X-Frame-Options", "DENY");
       res.setHeader("Referrer-Policy", "no-referrer");
+      res.setHeader("Vary", "Origin");
+      if (req.headers.origin === webOrigin) {
+        res.setHeader("Access-Control-Allow-Origin", webOrigin);
+        res.setHeader("Access-Control-Allow-Credentials", "true");
+        res.setHeader(
+          "Access-Control-Allow-Methods",
+          "GET, HEAD, POST, OPTIONS",
+        );
+        res.setHeader(
+          "Access-Control-Allow-Headers",
+          "Authorization, Content-Type, X-API-Key",
+        );
+        res.setHeader(
+          "Access-Control-Expose-Headers",
+          "Set-Auth-Token, Retry-After, Content-Disposition",
+        );
+        if (req.method === "OPTIONS") {
+          res.writeHead(204);
+          return res.end();
+        }
+      }
       if (
         req.method !== "GET" &&
         req.headers.origin &&

@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
@@ -119,7 +119,7 @@ export class ContractorVariationsController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, u.id, true);
+      const access = await projectCapability(db, p, u.id, "commercial");
       const orders = await db.query(
         `SELECT w.id,w.reference,w.scope,b.currency,c.name AS contractor,max(e.version)::int AS version,
           sum(o.amount)::text AS "originalAmount",sum(e.amount)::text AS amount,
@@ -154,7 +154,7 @@ export class ContractorVariationsController {
         [p],
       );
       const managers = await db.query(
-        "SELECT u.id,u.name FROM members m JOIN \"user\" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.role='manager' AND m.revoked_at IS NULL ORDER BY u.name,u.id",
+        "SELECT u.id,u.name FROM members m JOIN \"user\" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.role IN ('manager','commercial_manager') AND m.revoked_at IS NULL ORDER BY u.name,u.id",
         [p],
       );
       const limits = await db.query(
@@ -183,7 +183,7 @@ export class ContractorVariationsController {
     const u = await identity(req),
       v = pricing.parse(raw);
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "commercial");
       await lockProjectTerms(db, p);
       return quote(db, p, v);
     });
@@ -197,7 +197,7 @@ export class ContractorVariationsController {
     const u = await identity(req),
       v = submission.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "commercial");
       const op = await qualityOperation(
         db,
         "contractor_variations",
@@ -255,7 +255,7 @@ export class ContractorVariationsController {
     const u = await identity(req),
       v = authority.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "commercial");
       if (u.id !== ac.owner_id)
         throw new ForbiddenException(
           "Only the company owner can delegate variation approval.",
@@ -271,7 +271,7 @@ export class ContractorVariationsController {
       if (op.existing) return op.existing;
       await lockProjectTerms(db, p);
       const target = await db.query(
-        "SELECT user_id FROM members WHERE project_id=$1 AND user_id=$2 AND role='manager' AND revoked_at IS NULL FOR SHARE",
+        "SELECT user_id FROM members WHERE project_id=$1 AND user_id=$2 AND role IN ('manager','commercial_manager') AND revoked_at IS NULL FOR SHARE",
         [p, v.reviewer],
       );
       if (!target.rowCount)
@@ -324,7 +324,7 @@ export class ContractorVariationsController {
       v = decision.parse(raw);
     z.uuid().parse(id);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "commercial");
       const op = await qualityOperation(
         db,
         "contractor_variation_reviews",

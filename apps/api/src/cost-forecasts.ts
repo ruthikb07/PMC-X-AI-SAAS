@@ -1,6 +1,8 @@
+import { toCents, fromCents } from "../../../packages/contracts/money.ts";
 import {
   Body,
   ConflictException,
+  ForbiddenException,
   Controller,
   Get,
   NotFoundException,
@@ -12,7 +14,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { identity, projectAccess, audit, transaction } from "./access.ts";
+import { identity, projectCapability, audit, transaction } from "./access.ts";
 import { commitmentSql } from "./budget-commitments.ts";
 import { varianceSql } from "./budget-variance.ts";
 import { boqItem } from "./boq-import.ts";
@@ -110,19 +112,6 @@ async function readBasis(db: PoolClient, p: string) {
   });
   return { bases, codes: codes.filter((c) => c.active) };
 }
-function cents(s: string) {
-  const [whole, fraction = ""] = s.split(".");
-  return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
-}
-function money(n: bigint) {
-  const v = n < 0n ? -n : n;
-  return (
-    (n < 0n ? "-" : "") +
-    String(v / 100n) +
-    "." +
-    String(v % 100n).padStart(2, "0")
-  );
-}
 type Basis = Awaited<ReturnType<typeof readBasis>>["bases"][number];
 function snapshot(b: Basis, codes: Code[], v: z.infer<typeof proposal>) {
   const supplied = new Set(v.lines.map((l) => l.code));
@@ -139,8 +128,8 @@ function snapshot(b: Basis, codes: Code[], v: z.infer<typeof proposal>) {
       throw new ConflictException("Refresh the selected cost code.");
     const actual = line?.actual ?? "0.00",
       budget = line?.budget ?? null;
-    const remaining = etc === null ? null : cents(etc),
-      eac = remaining === null ? null : cents(actual) + remaining;
+    const remaining = etc === null ? null : toCents(etc),
+      eac = remaining === null ? null : toCents(actual) + remaining;
     return {
       code,
       revision,
@@ -149,23 +138,27 @@ function snapshot(b: Basis, codes: Code[], v: z.infer<typeof proposal>) {
       budget,
       entries: line?.entries ?? [],
       assumption,
-      etc: remaining === null ? null : money(remaining),
-      eac: eac === null ? null : money(eac),
+      etc: remaining === null ? null : fromCents(remaining),
+      eac: eac === null ? null : fromCents(eac),
       variance:
-        eac === null || budget === null ? null : money(cents(budget) - eac),
+        eac === null || budget === null
+          ? null
+          : fromCents(toCents(budget) - eac),
     };
   });
   const remaining = lines.some((l) => l.etc === null)
     ? null
-    : lines.reduce((a, l) => a + cents(l.etc!), 0n);
-  const eac = remaining === null ? null : remaining + cents(b.actual);
+    : lines.reduce((a, l) => a + toCents(l.etc!), 0n);
+  const eac = remaining === null ? null : remaining + toCents(b.actual);
   return {
     ...b,
     lines,
-    etc: remaining === null ? null : money(remaining),
-    eac: eac === null ? null : money(eac),
+    etc: remaining === null ? null : fromCents(remaining),
+    eac: eac === null ? null : fromCents(eac),
     variance:
-      b.budget === null || eac === null ? null : money(cents(b.budget) - eac),
+      b.budget === null || eac === null
+        ? null
+        : fromCents(toCents(b.budget) - eac),
   };
 }
 async function pinDocument(
@@ -193,7 +186,7 @@ export class CostForecastsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       const basis = await readBasis(db, p);
       const documents = await db.query(
         "SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 GROUP BY d.id ORDER BY d.name,d.id",
@@ -227,7 +220,7 @@ export class CostForecastsController {
     const user = await identity(req),
       v = proposal.parse(raw);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "cost_forecasts",
@@ -302,7 +295,7 @@ export class CostForecastsController {
       v = review.parse(raw);
     z.uuid().parse(id);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "cost_forecast_reviews",
@@ -319,6 +312,12 @@ export class CostForecastsController {
         [p, id],
       );
       if (!f) throw new NotFoundException("Forecast unavailable.");
+      if (f.actor === user.id)
+        throw new ForbiddenException("Independent review required.");
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2,74))",
+        [p, f.currency],
+      );
       if (v.decision === "approved") {
         await pinDocument(db, p, f.document_id, f.document_revision);
         const source = await readBasis(db, p);

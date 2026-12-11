@@ -3,6 +3,7 @@ import {
   ConflictException,
   Controller,
   Get,
+  ForbiddenException,
   NotFoundException,
   Param,
   Post,
@@ -11,7 +12,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 import { boqItem, csvFile, parseBoqCsv } from "./boq-import.ts";
 const version = z.strictObject({
@@ -35,12 +36,19 @@ const pricedLines = `WITH lines AS (
 const history = `SELECT v.id, v.revision, v.currency, v.total, v.author, v.recorded_at,
   a.approved_by, a.approved_at FROM boq_versions v LEFT JOIN boq_approvals a USING (project_id, revision)`;
 
+function assertIndependent(author: string, approver: string) {
+  if (author === approver)
+    throw new ForbiddenException(
+      "Another authorized manager must approve this BOQ revision.",
+    );
+}
+
 @Controller("v1/projects/:p/boq")
 export class BoqController {
   @Get() async list(@Req() req: IncomingMessage, @Param("p") project: string) {
     const actor = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, project, actor.id, true);
+      await projectCapability(db, project, actor.id, "commercial");
       return (
         await db.query(
           history + " WHERE v.project_id=$1 ORDER BY v.revision DESC",
@@ -57,7 +65,7 @@ export class BoqController {
     const actor = await identity(req),
       revision = z.coerce.number().int().positive().max(2147483647).parse(r);
     return transaction(async (db) => {
-      await projectAccess(db, project, actor.id, true);
+      await projectCapability(db, project, actor.id, "commercial");
       const row = (
         await db.query(
           "SELECT id, revision, currency, items, total FROM boq_versions WHERE project_id=$1 AND revision=$2",
@@ -82,7 +90,7 @@ export class BoqController {
   ) {
     const actor = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, project, actor.id, true);
+      await projectCapability(db, project, actor.id, "commercial");
       const { csv } = csvFile.parse(body);
       const items = parseBoqCsv(csv);
       const priced = await db.query(
@@ -112,7 +120,12 @@ export class BoqController {
   ) {
     const actor = await identity(req);
     return transaction(async (db) => {
-      const access = await projectAccess(db, project, actor.id, true);
+      const access = await projectCapability(
+        db,
+        project,
+        actor.id,
+        "commercial",
+      );
       const imported = fromCsv ? importInput.parse(body) : null;
       const input = imported
         ? version.parse({
@@ -199,21 +212,32 @@ export class BoqController {
     const actor = await identity(req),
       revision = z.coerce.number().int().positive().max(2147483647).parse(r);
     return transaction(async (db) => {
-      const access = await projectAccess(db, project, actor.id, true);
+      const access = await projectCapability(
+        db,
+        project,
+        actor.id,
+        "commercial",
+      );
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
         [project],
       );
       const previous = (
         await db.query(
-          "SELECT revision,approved_by FROM boq_approvals WHERE project_id=$1 AND revision=$2",
+          "SELECT a.revision,a.approved_by,v.author FROM boq_approvals a JOIN boq_versions v USING(project_id,revision) WHERE a.project_id=$1 AND a.revision=$2",
           [project, revision],
         )
       ).rows[0];
-      if (previous) return previous;
+      if (previous) {
+        assertIndependent(previous.author, actor.id);
+        return {
+          revision: previous.revision,
+          approved_by: previous.approved_by,
+        };
+      }
       const latest = (
         await db.query(
-          "SELECT id,revision FROM boq_versions WHERE project_id=$1 ORDER BY revision DESC LIMIT 1",
+          "SELECT id,revision,author FROM boq_versions WHERE project_id=$1 ORDER BY revision DESC LIMIT 1",
           [project],
         )
       ).rows[0];
@@ -222,6 +246,7 @@ export class BoqController {
         throw new ConflictException(
           "Only the current revision can be approved.",
         );
+      assertIndependent(latest.author, actor.id);
       const approval = (
         await db.query(
           "INSERT INTO boq_approvals(project_id,revision,approved_by) VALUES($1,$2,$3) RETURNING revision,approved_by",

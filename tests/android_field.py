@@ -173,7 +173,11 @@ def run():
     tap("Retry synchronization",allow_scroll=True);find("Inspect footing pour · approved",allow_scroll=True)
     screenshot("android-approved.png")
     request(base+"/boq",{"operation":str(uuid.uuid4()),"expectedRevision":0,"currency":"INR","items":[{"code":"CON-01","description":"Measured footing concrete","unit":"m³","quantity":"12.000","rate":"100.00"}]},manager)
-    request(base+"/boq/1/approve",{},manager)
+    approver_email="boq-approver-"+uuid.uuid4().hex[:12]+"@example.test"
+    _,approver=request("/api/auth/sign-up/email",{"name":"Native QA BOQ approver","email":approver_email,"password":secrets.token_hex(16)})
+    approval_grant,_=request(base+"/invitations",{"email":approver_email,"role":"manager"},manager)
+    request("/v1/join",{"code":approval_grant["code"]},approver)
+    request(base+"/boq/1/approve",{},approver)
     tap("Open measurements",allow_scroll=True)
     tap("Inspect footing pour · "+report["work_date"]+" · 1.375 m³ · North bay formwork checked")
     tap("CON-01 · Measured footing concrete (m³)")

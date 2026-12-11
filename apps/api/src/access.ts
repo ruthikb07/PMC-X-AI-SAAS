@@ -11,6 +11,12 @@ import type { PoolClient } from "pg";
 import { auth, pool } from "./config.ts";
 import { id } from "../../../packages/contracts/input.ts";
 
+import { requireCapability } from "./permissions.ts";
+import type {
+  ProjectCapability,
+  ProjectRole,
+} from "../../../packages/contracts/roles.ts";
+
 export async function passwordSession(req: IncomingMessage) {
   const session = await auth.api.getSession({
     headers: fromNodeHeaders(req.headers),
@@ -41,13 +47,24 @@ export async function identity(req: IncomingMessage) {
 }
 export async function transaction<T>(fn: (db: PoolClient) => Promise<T>) {
   const db = await pool.connect();
+  let begun = false;
+  let releaseErr: Error | boolean | undefined;
   try {
     await db.query("BEGIN");
+    begun = true;
     const result = await fn(db);
     await db.query("COMMIT");
     return result;
   } catch (e) {
-    await db.query("ROLLBACK");
+    if (begun) {
+      try {
+        await db.query("ROLLBACK");
+      } catch (rollbackError) {
+        releaseErr = rollbackError instanceof Error ? rollbackError : true;
+      }
+    } else {
+      releaseErr = e instanceof Error ? e : true;
+    }
     const code = (e as { code?: string }).code;
     if (code === "P0403") throw new ForbiddenException((e as Error).message);
     if (code === "P0409") throw new ConflictException((e as Error).message);
@@ -56,7 +73,7 @@ export async function transaction<T>(fn: (db: PoolClient) => Promise<T>) {
       throw new BadRequestException("Invalid project relationship or value.");
     throw e;
   } finally {
-    db.release();
+    db.release(releaseErr);
   }
 }
 export async function projectAccess(
@@ -64,6 +81,21 @@ export async function projectAccess(
   project: string,
   user: string,
   manager = false,
+) {
+  return projectCapability(
+    db,
+    project,
+    user,
+    manager ? "administration" : "field",
+  );
+}
+
+export async function projectCapability(
+  db: PoolClient,
+  project: string,
+  user: string,
+  capability: ProjectCapability,
+  allowField = false,
 ) {
   id.parse(project);
   const row = (
@@ -73,9 +105,13 @@ export async function projectAccess(
     )
   ).rows[0];
   if (!row) throw new NotFoundException("Project unavailable.");
-  if (manager && row.role !== "manager")
-    throw new ForbiddenException("Project manager access required.");
-  return row as { company_id: string; role: string; owner_id: string };
+  const member = row as {
+    company_id: string;
+    role: ProjectRole;
+    owner_id: string;
+  };
+  requireCapability(member.role, capability, allowField);
+  return member;
 }
 export async function lockMembership(db: PoolClient, project: string) {
   await db.query(

@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   BadRequestException,
   Body,
@@ -20,7 +21,7 @@ import {
   inspectionInput,
   inspectionReview,
 } from "../../../packages/contracts/inspections.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { saveDrawing, readPhoto } from "./storage.ts";
 import { finalAppointments } from "./final-inspections.ts";
 
@@ -65,8 +66,8 @@ export class InspectionsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, user.id),
-        manager = access.role === "manager";
+      const access = await projectCapability(db, p, user.id, "quality", true),
+        manager = hasCapability(access.role, "quality");
       const templates = (
         await db.query(
           "SELECT DISTINCT ON(code) code,revision,name,items FROM inspection_templates WHERE project_id=$1 ORDER BY code,revision DESC",
@@ -109,7 +110,7 @@ export class InspectionsController {
       v = checklistInput.parse(raw),
       fp = digest(v);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true),
+      const access = await projectCapability(db, p, user.id, "quality"),
         current = await latest(db, p, v.code);
       const old = await replay(
         db,
@@ -153,7 +154,7 @@ export class InspectionsController {
       v = inspectionInput.parse(raw),
       fp = digest(v);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id),
+      const access = await projectCapability(db, p, user.id, "quality", true),
         current = await latest(db, p, v.code);
       const old = await replay(
         db,
@@ -278,7 +279,7 @@ export class InspectionsController {
       v = inspectionReview.parse(raw);
     id.parse(i);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "quality");
       const row = (
         await db.query(
           "SELECT actor,outcomes FROM quality_inspections WHERE project_id=$1 AND id=$2 FOR UPDATE",
@@ -330,11 +331,11 @@ export class InspectionsController {
     const user = await identity(req);
     id.parse(i);
     const key = await transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id);
+      const ac = await projectCapability(db, p, user.id, "quality", true);
       const row = (
         await db.query(
           "SELECT photo_key FROM quality_inspections WHERE project_id=$1 AND id=$2 AND (actor=$3 OR $4)",
-          [p, i, user.id, ac.role === "manager"],
+          [p, i, user.id, hasCapability(ac.role, "quality")],
         )
       ).rows[0];
       if (!row) throw new NotFoundException();

@@ -1,3 +1,4 @@
+import { toCents, fromCents } from "../../../packages/contracts/money.ts";
 import { requireExternalExports } from "./export-policy.ts";
 import {
   BadRequestException,
@@ -37,25 +38,6 @@ const filterSchema = z.strictObject({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
 });
-
-function toCents(value: string | number | null | undefined): bigint {
-  if (value === null || value === undefined || value === "") return 0n;
-  const s = String(value).trim();
-  const neg = s.startsWith("-");
-  const clean = neg ? s.slice(1) : s;
-  const [whole, frac = ""] = clean.split(".");
-  const padded = (frac + "00").slice(0, 2);
-  const abs = BigInt(whole || "0") * 100n + BigInt(padded);
-  return neg ? -abs : abs;
-}
-
-function fromCents(cents: bigint): string {
-  const neg = cents < 0n;
-  const abs = neg ? -cents : cents;
-  const whole = abs / 100n;
-  const frac = (abs % 100n).toString().padStart(2, "0");
-  return `${neg ? "-" : ""}${whole}.${frac}`;
-}
 
 export const CONTROL_TOWER_KPI_DICTIONARY: ControlTowerKpiMeta[] = [
   {
@@ -113,7 +95,7 @@ export const CONTROL_TOWER_KPI_DICTIONARY: ControlTowerKpiMeta[] = [
     formula:
       "Billed Earned Revenue (Net of Output Tax) - Approved Forecast EAC",
     dateBasis:
-      "Latest posted invoices net of tax vs. latest approved forecast EAC",
+      "Lifetime posted invoices net of tax and lifetime approved forecast EAC. Project and portfolio forecast margins are null when either date filter is supplied.",
     sourceRecords: "customer_invoice_register, cost_forecasts",
     correctionRule:
       "Updated when customer invoices post/reverse or forecast EAC revision updates.",
@@ -220,9 +202,8 @@ async function computeControlTower(
   // Schedule, Operational & Health Signals per authorized project
   const opsRows = (
     await db.query({
-      name: "tower-operations-v1",
       text: `WITH scope AS (
-        SELECT id, name FROM projects WHERE id = ANY($1::uuid[])
+        SELECT id, name, reporting_timezone FROM projects WHERE id = ANY($1::uuid[])
       ), approved_reports AS (
         SELECT r.project_id, r.task_id, sum(r.quantity) AS quantity
         FROM effective_field_reports r WHERE r.project_id = ANY($1::uuid[])
@@ -230,8 +211,8 @@ async function computeControlTower(
       ), task_stats AS (
         SELECT t.project_id,
           count(*)::int AS tasks_total,
-          count(*) FILTER (WHERE t.due < CURRENT_DATE AND coalesce(a.quantity,0) < t.planned)::int AS overdue_tasks
-        FROM tasks t
+          count(*) FILTER (WHERE t.due < (CURRENT_TIMESTAMP AT TIME ZONE p.reporting_timezone)::date AND coalesce(a.quantity,0) < t.planned)::int AS overdue_tasks
+        FROM tasks t JOIN scope p ON p.id = t.project_id
         LEFT JOIN approved_reports a ON a.project_id = t.project_id AND a.task_id = t.id
         WHERE t.project_id = ANY($1::uuid[])
         GROUP BY t.project_id
@@ -277,9 +258,9 @@ async function computeControlTower(
         FROM warehouse_reorder_status WHERE project_id = ANY($1::uuid[])
         GROUP BY project_id
       ), past_due_disp AS (
-        SELECT project_id, count(*) FILTER (WHERE status = 'recorded' AND due_date < CURRENT_DATE)::int AS past_due_disbursements
-        FROM payment_disbursement_register WHERE project_id = ANY($1::uuid[])
-        GROUP BY project_id
+        SELECT d.project_id, count(*) FILTER (WHERE d.status = 'recorded' AND d.due_date < (CURRENT_TIMESTAMP AT TIME ZONE p.reporting_timezone)::date)::int AS past_due_disbursements
+        FROM payment_disbursement_register d JOIN scope p ON p.id = d.project_id
+        GROUP BY d.project_id
       ), activities AS (
         SELECT a.project_id, a.code, a.earliest_start, a.duration, a.predecessors, a.dependency_links, a.calendar_code, a.calendar_revision
         FROM current_activities a WHERE a.project_id = ANY($1::uuid[])
@@ -339,7 +320,6 @@ async function computeControlTower(
   // Financial & Forecast Rows (Phase 4 exact definitions + optional [from, to] transaction window)
   const finRows = (
     await db.query({
-      name: "tower-finance-v1",
       text: `WITH base_prof AS (
         SELECT * FROM project_profitability_by_currency
         WHERE project_id = ANY($1::uuid[])
@@ -432,7 +412,6 @@ async function computeControlTower(
   // Procurement Analytics per project/currency
   const procRows = (
     await db.query({
-      name: "tower-procurement-v1",
       text: `WITH req_counts AS (
         SELECT mr.project_id, count(DISTINCT mr.id)::int AS req_count
         FROM material_requisitions mr WHERE mr.project_id = ANY($1::uuid[])
@@ -499,7 +478,6 @@ async function computeControlTower(
   // Contractor Performance across authorized projects (from contractor_performance_metrics)
   const contRows = (
     await db.query({
-      name: "tower-contractors-v1",
       text: `SELECT f.project_id,f.contractor_id,c.code,cr.name,cr.trade,cr.active,f.currency,
           f.effective_order_value::text,f.approved_variations_count,f.reversed_bills_count,
           f.certified_net_payable::text,f.cleared_paid::text,s.tasks_overdue,s.ncr_open,s.defects_total,
@@ -527,7 +505,7 @@ async function computeControlTower(
         : null;
     const myFinances = finRows.filter((f) => f.project_id === row.id);
     const hasOverBudget = myFinances.some(
-      (f) => toCents(f.budget_variance) < 0n,
+      (f) => toCents(f.budget_variance ?? "0") < 0n,
     );
     const hasForecastOverrun = myFinances.some(
       (f) => f.forecast_variance !== null && toCents(f.forecast_variance) < 0n,
@@ -584,9 +562,10 @@ async function computeControlTower(
       const actualMargin = fromCents(
         toCents(f.billed_revenue_net) - toCents(f.actual_cost),
       );
-      const forecastMargin = hasForecast
-        ? fromCents(toCents(f.billed_revenue_net) - toCents(f.forecast_eac))
-        : null;
+      const forecastMargin =
+        hasForecast && !fromDate && !toDate
+          ? fromCents(toCents(f.billed_revenue_net) - toCents(f.forecast_eac))
+          : null;
       return {
         currency: String(f.currency),
         estimateRevision: f.estimate_revision as number | null,
@@ -688,15 +667,15 @@ async function computeControlTower(
         supOutstanding: 0n,
       };
       if (c.budgetTotal === null) cur.allHaveBudget = false;
-      cur.budget += toCents(c.budgetTotal);
+      cur.budget += toCents(c.budgetTotal ?? "0");
       cur.committed += toCents(c.committedCost);
       cur.actual += toCents(c.actualCost);
-      cur.budgetVar += toCents(c.budgetVariance);
+      cur.budgetVar += toCents(c.budgetVariance ?? "0");
       if (c.hasApprovedForecast && c.forecastEac !== null) {
         cur.hasAnyForecast = true;
-        cur.eacSum += toCents(c.forecastEac);
-        cur.etcSum += toCents(c.forecastEtc);
-        cur.forecastVarSum += toCents(c.forecastVariance);
+        cur.eacSum += toCents(c.forecastEac ?? "0");
+        cur.etcSum += toCents(c.forecastEtc ?? "0");
+        cur.forecastVarSum += toCents(c.forecastVariance ?? "0");
       } else {
         cur.allHaveForecast = false;
       }
@@ -737,7 +716,7 @@ async function computeControlTower(
       netCashFlow: fromCents(sum.collected - sum.clearedOut),
       actualMargin: fromCents(sum.billedNet - sum.actual),
       forecastMargin:
-        sum.allHaveForecast && sum.hasAnyForecast
+        sum.allHaveForecast && sum.hasAnyForecast && !fromDate && !toDate
           ? fromCents(sum.billedNet - sum.eacSum)
           : null,
       poCommitted: fromCents(sum.poCommitted),

@@ -15,6 +15,7 @@ export async function checkRateAnalyses(
   owner: Account,
   field: Account,
   other: Account,
+  approver: Account,
   db: Pool,
 ) {
   const project = await call(
@@ -75,7 +76,12 @@ export async function checkRateAnalyses(
   };
   await call(base + "/boq", owner.token, boq);
   await call(url, owner.token, body, 409);
-  await call(base + "/boq/1/approve", owner.token, {});
+  const approvalGrant = await call(base + "/invitations", owner.token, {
+    email: approver.email,
+    role: "manager",
+  });
+  await call("/v1/join", approver.token, { code: approvalGrant.code });
+  await call(base + "/boq/1/approve", approver.token, {});
   const fixed = await call(base + "/boq/1", owner.token);
   await call(history, other.token, undefined, 404);
   await call(url, other.token, body, 404);
@@ -140,7 +146,7 @@ export async function checkRateAnalyses(
     expectedRevision: 1,
     items: [{ ...boq.items[0], rate: "250" }],
   });
-  await call(base + "/boq/2/approve", owner.token, {});
+  await call(base + "/boq/2/approve", approver.token, {});
   assert.deepEqual(await call(base + "/boq/1", owner.token), fixed);
   assert.deepEqual(
     await call(url + "?boqRevision=2&lineCode=RC%2F1", owner.token),
@@ -168,6 +174,7 @@ export async function checkRateAnalyses(
     (await call(base + "/export", owner.token)).boq_rate_analyses.length,
     2,
   );
+  await call(base + "/members/" + approver.id + "/revoke", owner.token, {});
   await call(base + "/members/" + field.id + "/revoke", owner.token, {});
   await call(history, field.token, undefined, 404);
 }

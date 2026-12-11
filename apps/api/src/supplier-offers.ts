@@ -11,7 +11,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { identity, projectAccess, transaction, audit } from "./access.ts";
+import { identity, projectCapability, transaction, audit } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 const money = z.string().regex(/^\d{1,13}(\.\d{1,2})?$/);
 const details = z
@@ -63,7 +63,7 @@ export class SupplierOffersController {
       e = z.uuid().parse(raw);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "procurement");
       const enquiry = await db.query(
         "SELECT id FROM quotation_requests WHERE project_id=$1 AND id=$2",
         [p, e],
@@ -120,7 +120,7 @@ export class SupplierOffersController {
       .update(JSON.stringify([e, v]))
       .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "procurement");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,18))",
         [p],
@@ -215,7 +215,7 @@ export class SupplierOffersController {
         .update(JSON.stringify([e, o, v]))
         .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "procurement");
       for (const seed of [18, 85])
         await db.query(
           "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,$2))",

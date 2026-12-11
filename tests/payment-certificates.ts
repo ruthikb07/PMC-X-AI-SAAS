@@ -70,7 +70,7 @@ export async function checkPaymentCertificates(
       },
     ],
   });
-  await create("/boq/1/approve", {});
+  await create("/boq/1/approve", {}, reviewer.token);
   const contractor = await create("/contractors", {
     code: "CIVIL-1",
     name: "Apex Builders",

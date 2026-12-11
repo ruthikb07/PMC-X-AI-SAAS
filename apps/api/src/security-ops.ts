@@ -20,11 +20,8 @@ import {
   createHmac,
   randomBytes,
 } from "node:crypto";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { access } from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { z } from "zod";
 import {
   audit,
@@ -35,6 +32,12 @@ import {
   transaction,
 } from "./access.ts";
 import { pool } from "./config.ts";
+import {
+  deliverToLocalMailbox,
+  resendConfig,
+  sendEmail,
+} from "./email-delivery.ts";
+export { consumeLastRecoveryTokenForTest } from "./email-delivery.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const id = z.uuid();
@@ -51,12 +54,7 @@ const recoveryConfirmSchema = z.strictObject({
 
 function recoveryWebhook() {
   const raw = process.env.COS_RECOVERY_WEBHOOK_URL?.trim();
-  if (!raw) {
-    if (process.env.NODE_ENV !== "production") return null;
-    throw new ServiceUnavailableException(
-      "Password recovery delivery provider is not configured.",
-    );
-  }
+  if (!raw) return null;
   const url = URL.canParse(raw) ? new URL(raw) : null;
   const signingKey = process.env.COS_RECOVERY_WEBHOOK_SECRET;
   const localHttp =
@@ -78,6 +76,20 @@ function recoveryWebhook() {
 }
 
 type RecoveryWebhookConfig = NonNullable<ReturnType<typeof recoveryWebhook>>;
+
+function recoveryProviders() {
+  const webhook = recoveryWebhook();
+  const resend = resendConfig();
+  if (!webhook && !resend && process.env.NODE_ENV === "production")
+    throw new ServiceUnavailableException(
+      "Password recovery delivery provider is not configured.",
+    );
+  return { webhook, resend };
+}
+
+// Migration 098 has one remote delivery mode. Tag new Resend envelopes so retries
+// keep their original transport. Existing untagged ciphertext belongs to the webhook or mailbox.
+const resendEnvelope = "resend:";
 
 async function sendRecoveryWebhook(
   webhook: RecoveryWebhookConfig,
@@ -171,7 +183,7 @@ function companyRecoveryAccess(companyParameter: "$1" | "$2") {
 
 async function attemptRecoveryDelivery(
   deliveryId: string,
-  webhook: RecoveryWebhookConfig | null,
+  { webhook, resend }: ReturnType<typeof recoveryProviders>,
   companyId?: string,
 ): Promise<"delivered" | "failed" | "skipped"> {
   const claimed = await transaction(async (db) => {
@@ -238,31 +250,39 @@ async function attemptRecoveryDelivery(
   let errorCode: string | null = "dispatch_failed";
 
   try {
-    const plainToken = decryptSecret(String(claimed.token_ciphertext));
+    const encrypted = String(claimed.token_ciphertext);
+    const isResend = encrypted.startsWith(resendEnvelope);
+    const plainToken = decryptSecret(
+      isResend ? encrypted.slice(resendEnvelope.length) : encrypted,
+    );
     if (claimed.delivery_mode === "local-mailbox") {
-      writeFileSync(
-        recoveryMailPath(String(claimed.email)),
-        JSON.stringify({ token: plainToken, issuedAt: Date.now() }),
-        "utf8",
-      );
-      delivered = true;
-      httpStatus = null;
-      errorCode = null;
-    } else if (!webhook) {
-      delivered = false;
-      httpStatus = null;
-      errorCode = "provider_unconfigured";
+      ({ delivered, httpStatus, errorCode } = deliverToLocalMailbox(
+        claimed.email,
+        plainToken,
+      ));
+    } else if (isResend && resend) {
+      ({ delivered, httpStatus, errorCode } = await sendEmail(
+        resend,
+        {
+          to: claimed.email,
+          subject: "Construction OS password recovery",
+          text: `Enter this one-time token on the Construction OS password recovery screen to reset your password. It expires in 15 minutes.\n\n${plainToken}`,
+        },
+        claimed.id,
+      ));
+    } else if (!isResend && webhook) {
+      ({ delivered, httpStatus, errorCode } = await sendRecoveryWebhook(
+        webhook,
+        {
+          channel: "password_recovery",
+          deliveryId: claimed.id,
+          email: String(claimed.email),
+          token: plainToken,
+          expiresAt: claimed.expires_at,
+        },
+      ));
     } else {
-      const outcome = await sendRecoveryWebhook(webhook, {
-        channel: "password_recovery",
-        deliveryId: claimed.id,
-        email: String(claimed.email),
-        token: plainToken,
-        expiresAt: claimed.expires_at,
-      });
-      delivered = outcome.delivered;
-      httpStatus = outcome.httpStatus;
-      errorCode = outcome.errorCode;
+      errorCode = "provider_unconfigured";
     }
   } catch {
     delivered = false;
@@ -330,7 +350,7 @@ export async function processPendingRecoveryDeliveries(options?: {
   companyId?: string;
   ignoreSchedule?: boolean;
 }) {
-  const webhook = recoveryWebhook();
+  const providers = recoveryProviders();
   const limit = Math.min(Math.max(options?.limit ?? 25, 1), 100);
   const companyFilterSql = options?.companyId
     ? "AND " + companyRecoveryAccess("$2")
@@ -368,7 +388,7 @@ export async function processPendingRecoveryDeliveries(options?: {
   for (const deliveryId of dueIds) {
     const res = await attemptRecoveryDelivery(
       deliveryId,
-      webhook,
+      providers,
       options?.companyId,
     );
     if (res === "delivered") delivered++;
@@ -417,24 +437,6 @@ const anonymizeSchema = z.strictObject({
   confirmEmail: z.string().trim().email(),
   reason: z.string().trim().min(1).max(1000),
 });
-
-// Out-of-band local mailer sink for non-production tests (never returned in HTTP responses)
-function recoveryMailPath(email: string): string {
-  const hash = createHash("sha256")
-    .update(email.toLowerCase())
-    .digest("hex")
-    .slice(0, 16);
-  return join(tmpdir(), `cos-local-recovery-${hash}.json`);
-}
-export function consumeLastRecoveryTokenForTest(email: string): string | null {
-  const p = recoveryMailPath(email);
-  if (!existsSync(p)) return null;
-  const parsed = JSON.parse(readFileSync(p, "utf8")) as { token?: string };
-  try {
-    unlinkSync(p);
-  } catch {}
-  return parsed.token ?? null;
-}
 
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 function encodeBase32(buf: Buffer): string {
@@ -718,9 +720,14 @@ export class SecurityOpsController {
   @Post("recovery/request")
   async requestRecovery(@Body() raw: unknown) {
     const v = recoveryRequestSchema.parse(raw);
-    const webhook = recoveryWebhook();
-    const deliveryMode = webhook ? "webhook" : "local-mailbox";
-    const destinationHost = webhook ? webhook.url.host : null;
+    const providers = recoveryProviders();
+    const { webhook, resend } = providers;
+    const deliveryMode = webhook
+      ? "webhook"
+      : resend
+        ? "resend"
+        : "local-mailbox";
+    const destinationHost = (webhook ?? resend)?.url.host ?? null;
 
     const queued = await transaction(async (db) => {
       const u = (
@@ -781,9 +788,10 @@ export class SecurityOpsController {
             tokRow.id,
             u.id,
             String(u.email),
-            deliveryMode,
+            deliveryMode === "resend" ? "webhook" : deliveryMode,
             destinationHost,
-            encryptSecret(plainToken),
+            (deliveryMode === "resend" ? resendEnvelope : "") +
+              encryptSecret(plainToken),
             tokRow.expires_at,
           ],
         )
@@ -793,9 +801,9 @@ export class SecurityOpsController {
 
     // The local developer mailbox is synchronous so its contents are immediately
     // available. Network delivery belongs to the durable recovery worker.
-    if (queued && !webhook) {
+    if (queued && deliveryMode === "local-mailbox") {
       try {
-        await attemptRecoveryDelivery(queued.deliveryId, webhook);
+        await attemptRecoveryDelivery(queued.deliveryId, providers);
       } catch {
         // Delivery failure stays recorded in identity_recovery_deliveries for private operator retry;
         // public response must stay identical regardless of email existence or provider outage.

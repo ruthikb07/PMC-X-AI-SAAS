@@ -10,7 +10,7 @@ import {
 } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
@@ -48,7 +48,7 @@ export class RateAnalysesController {
   ) {
     const user = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       const v = scope
         .extend({ boqRevision: z.coerce.number().pipe(revision) })
         .parse(query);
@@ -72,7 +72,7 @@ export class RateAnalysesController {
   ) {
     const user = await identity(req);
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "commercial");
       const v = input.parse(body);
       const op = await qualityOperation(
         db,

@@ -13,7 +13,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const money = z.string().regex(/^\d{1,30}(\.\d{1,2})?$/);
@@ -68,7 +68,7 @@ export class ContractorFinalAccountsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
 
       const documents = (
         await db.query(
@@ -165,7 +165,7 @@ export class ContractorFinalAccountsController {
     const user = await identity(req);
     const v = submission.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockFinalAccounts(db, p);
       const op = await qualityOperation(
         db,
@@ -283,7 +283,7 @@ export class ContractorFinalAccountsController {
     const id = z.uuid().parse(rawId);
     const v = eventInput.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockFinalAccounts(db, p);
       const op = await qualityOperation(
         db,

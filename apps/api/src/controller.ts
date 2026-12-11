@@ -22,9 +22,11 @@ import { assertCompanyEntitlement } from "./handover-enterprise.ts";
 import { sql } from "drizzle-orm";
 import { insertTask } from "./transfer.ts";
 import { pool } from "./config.ts";
+import { resendConfig, sendEmail } from "./email-delivery.ts";
 import {
   identity,
   projectAccess,
+  projectCapability,
   audit,
   transaction,
   lockMembership,
@@ -77,7 +79,7 @@ export class PilotController {
     @Body() body: unknown,
   ) {
     const u = await identity(req),
-      { name } = input.named.parse(body);
+      { name, reportingTimezone } = input.projectCreation.parse(body);
     input.id.parse(company);
     return transaction(async (db) => {
       if (
@@ -105,8 +107,11 @@ export class PilotController {
       }
       const row = (
         await db.query(
-          "INSERT INTO projects(company_id,name) VALUES($1,$2) RETURNING id,name",
-          [company, name],
+          `INSERT INTO projects(company_id,name,reporting_timezone)
+           VALUES($1,$2,coalesce($3,(SELECT z.name FROM current_organization_settings s
+             JOIN pg_timezone_names z ON z.name=s.timezone WHERE s.company_id=$1),'UTC'))
+           RETURNING id,name,reporting_timezone AS "reportingTimezone"`,
+          [company, name, reportingTimezone],
         )
       ).rows[0];
       await db.query("INSERT INTO members VALUES($1,$2,'manager')", [
@@ -124,7 +129,7 @@ export class PilotController {
   ) {
     const u = await identity(req),
       { email, role } = input.invite.parse(b);
-    return transaction(async (db) => {
+    const invitation = await transaction(async (db) => {
       await lockMembership(db, p);
       const ac = await projectAccess(db, p, u.id, true),
         code = randomBytes(32).toString("base64url");
@@ -132,15 +137,36 @@ export class PilotController {
         throw new ForbiddenException(
           "Only the company owner may appoint project managers.",
         );
-      const { id } = (
+      const config = resendConfig();
+      const { id, project_name } = (
         await db.query(
-          "INSERT INTO invitations(digest,project_id,email,role,issuer) VALUES($1,$2,$3,$4,$5) RETURNING id",
+          `INSERT INTO invitations(digest,project_id,email,role,issuer) VALUES($1,$2,$3,$4,$5)
+           RETURNING id, (SELECT name FROM projects WHERE id=$2) AS project_name`,
           [digest(code), p, email, role, u.id],
         )
       ).rows[0];
       await audit(db, ac.company_id, p, u.id, role + ".invited", id);
-      return { code, id };
+      return { code, id, project_name, config };
     });
+    const { code, id, project_name, config } = invitation;
+    if (config) {
+      void sendEmail(
+        config,
+        {
+          to: email,
+          subject: "Construction OS project invitation",
+          text: `You have been invited to ${project_name} as ${role}. Sign in to Construction OS with this email address and enter this one-time invitation code:\n\n${code}`,
+        },
+        id,
+      ).then((result) => {
+        if (!result.delivered)
+          console.warn(
+            "Project invitation email delivery failed.",
+            result.errorCode,
+          );
+      });
+    }
+    return { code, id };
   }
   @Post("projects/:p/invitations/:id/cancel") async cancelInvitation(
     @Req() req: IncomingMessage,
@@ -153,7 +179,7 @@ export class PilotController {
       await lockMembership(db, p);
       const ac = await projectAccess(db, p, u.id, true);
       const invitation = await db.query(
-        "UPDATE invitations SET cancelled_at=now() WHERE project_id=$1 AND id=$2 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() AND (role='engineer' OR $3) RETURNING id",
+        "UPDATE invitations SET cancelled_at=now() WHERE project_id=$1 AND id=$2 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() AND (role<>'manager' OR $3) RETURNING id",
         [p, id, ac.owner_id === u.id],
       );
       if (!invitation.rowCount)
@@ -186,7 +212,7 @@ export class PilotController {
         "INSERT INTO members(project_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(project_id,user_id) DO UPDATE SET revoked_at=NULL,role=CASE WHEN members.revoked_at IS NULL AND members.role='manager' THEN 'manager' ELSE excluded.role END",
         [i.project_id, u.id, i.role],
       );
-      const ac = await projectAccess(db, i.project_id, u.id);
+      const ac = await projectCapability(db, i.project_id, u.id, "overview");
       await audit(
         db,
         ac.company_id,
@@ -435,14 +461,38 @@ export class PilotController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, u.id),
+      const ac = await projectCapability(db, p, u.id, "overview"),
         manager = ac.role === "manager";
       const rows = async (q: string, params: unknown[] = [p]) =>
         (await db.query(q, params)).rows;
+      if (!manager && ac.role !== "engineer") {
+        const tasks =
+          await rows(`SELECT t.id,t.name,t.unit,t.planned,t.due::text,
+          coalesce(sum(e.quantity),0)::text approved
+          FROM tasks t LEFT JOIN effective_field_reports e ON (e.project_id,e.task_id)=(t.project_id,t.id)
+          WHERE t.project_id=$1 GROUP BY t.id ORDER BY t.due,t.id`);
+        return {
+          role: ac.role,
+          companyId: ac.company_id,
+          companyOwner: ac.owner_id === u.id,
+          tasks,
+          reports: [],
+          members: [],
+          pendingInvitations: [],
+          audit: [],
+          reorderAlerts: [],
+          locations: await rows(
+            "SELECT id,name FROM locations WHERE project_id=$1 ORDER BY name",
+          ),
+          packages: await rows(
+            "SELECT id,name FROM packages WHERE project_id=$1 ORDER BY name",
+          ),
+        };
+      }
       const tasks = await rows(
         `SELECT t.id,t.name,t.assignee,t.unit,t.planned,t.due::text,l.name location,k.name package,
-    coalesce(a.approved,0)::text approved, (t.due<CURRENT_DATE AND coalesce(a.approved,0)<t.planned) overdue
-    FROM tasks t JOIN locations l ON t.location_id=l.id JOIN packages k ON t.package_id=k.id
+    coalesce(a.approved,0)::text approved, (t.due<(CURRENT_TIMESTAMP AT TIME ZONE p.reporting_timezone)::date AND coalesce(a.approved,0)<t.planned) overdue
+    FROM tasks t JOIN projects p ON p.id=t.project_id JOIN locations l ON t.location_id=l.id JOIN packages k ON t.package_id=k.id
     LEFT JOIN (SELECT task_id,sum(quantity) approved FROM effective_field_reports WHERE project_id=$1 GROUP BY task_id) a ON a.task_id=t.id
     WHERE t.project_id=$1 AND ($2 OR t.assignee=$3) ORDER BY t.due,t.id`,
         [p, manager, u.id],
@@ -471,7 +521,7 @@ export class PilotController {
         ),
         pendingInvitations: manager
           ? await rows(
-              "SELECT id,email,role FROM invitations WHERE project_id=$1 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() AND (role='engineer' OR $2) ORDER BY expires_at,id",
+              "SELECT id,email,role FROM invitations WHERE project_id=$1 AND redeemed_at IS NULL AND cancelled_at IS NULL AND expires_at>now() AND (role<>'manager' OR $2) ORDER BY expires_at,id",
               [p, ac.owner_id === u.id],
             )
           : [],

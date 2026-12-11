@@ -1,0 +1,17 @@
+name: construction-os-test
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: construction
+      POSTGRES_PASSWORD: construction-test-only
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:55440:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "construction", "-d", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 10

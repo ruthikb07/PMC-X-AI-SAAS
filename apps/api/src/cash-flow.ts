@@ -1,7 +1,7 @@
 import { Controller, Get, Header, Param, Query, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { identity, projectAccess, transaction } from "./access.ts";
+import { identity, projectCapability, transaction } from "./access.ts";
 
 const month = z.string().regex(/^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$/);
 const filters = z
@@ -20,10 +20,10 @@ const filters = z
 // bank settlements enter cleared cash outflows.
 const cashFlow = `
 WITH budget AS (
-  SELECT b.id,b.currency,b.revision,b.total
+  SELECT DISTINCT ON (b.currency) b.id,b.currency,b.revision,b.total
   FROM project_budget_proposals b JOIN project_budget_reviews r
     ON (r.project_id,r.proposal_id)=(b.project_id,b.id)
-  WHERE b.project_id=$1 AND r.decision='approved' ORDER BY b.revision DESC LIMIT 1
+  WHERE b.project_id=$1 AND r.decision='approved' ORDER BY b.currency,b.revision DESC
 ), issued_contracts AS (
   SELECT w.project_id,w.id,w.reference,b.currency,d.decided_at
   FROM work_orders w JOIN work_order_decisions d ON (d.project_id,d.order_id)=(w.project_id,w.id)
@@ -37,7 +37,8 @@ WITH budget AS (
   WHERE p.project_id=$1 AND d.decision='issued'
 ), deliveries AS (
   SELECT o.*,m.code,sch.due,sch.quantity,l.rate,
-    sum(sch.quantity) OVER(PARTITION BY o.id,l.material_id ORDER BY sch.due) AS cumulative
+    sum(sch.quantity) OVER(PARTITION BY o.id,l.material_id ORDER BY sch.due,sch.ord
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative
   FROM orders o JOIN supplier_offer_lines l ON (l.project_id,l.offer_id)=(o.project_id,o.offer)
   JOIN materials m ON (m.project_id,m.id)=(l.project_id,l.material_id)
   LEFT JOIN LATERAL (
@@ -45,9 +46,9 @@ WITH budget AS (
     WHERE (d.project_id,d.order_id,d.material_id)=(o.project_id,o.id,l.material_id)
     ORDER BY d.revision DESC LIMIT 1
   ) current_schedule ON true
-  CROSS JOIN LATERAL jsonb_to_recordset(coalesce(current_schedule.tranches,
+  CROSS JOIN LATERAL ROWS FROM (jsonb_to_recordset(coalesce(current_schedule.tranches,
     jsonb_build_array(jsonb_build_object('due',o.delivery_on,'quantity',l.quantity))))
-    sch(due date,quantity numeric)
+    AS (due date,quantity numeric)) WITH ORDINALITY AS sch(due,quantity,ord)
 ), certs AS (
   SELECT id,reference,currency,net_payable,certified_at,document_id,document_revision
   FROM payment_certificate_register WHERE project_id=$1 AND status IN ('certified','void_requested')
@@ -99,10 +100,10 @@ WITH budget AS (
     v.document_id,v.document_revision,'committed'
     FROM contractor_variations v JOIN issued_contracts w ON (w.project_id,w.id)=(v.project_id,v.order_id)
     JOIN contractor_variation_reviews r ON (r.project_id,r.variation_id)=(v.project_id,v.id) AND r.decision='approved'
-  UNION ALL SELECT 'purchase_delivery',id,'PO-'||number||' · '||code,currency,
+  UNION ALL SELECT 'purchase_delivery',id,'PO-'||number||' Â· '||code,currency,
     round(cumulative*rate,2)-round((cumulative-quantity)*rate,2),due,document_id,document_revision,'committed'
     FROM deliveries
-  UNION ALL SELECT 'purchase_charges',id,'PO-'||number||' · freight and tax',currency,charges,
+  UNION ALL SELECT 'purchase_charges',id,'PO-'||number||' Â· freight and tax',currency,charges,
     delivery_on,document_id,document_revision,'committed' FROM orders WHERE charges<>0
   UNION ALL SELECT 'certificate',id,reference,currency,net_payable,(certified_at AT TIME ZONE 'UTC')::date,
     document_id,document_revision,'certified' FROM certs
@@ -122,13 +123,13 @@ WITH budget AS (
   UNION ALL SELECT 'undated_supplier_payable',s.id,s.reference,s.currency,s.stated_total-coalesce(p.amount,0),NULL,
     s.document_id,s.document_revision,'supplier_unscheduled'
     FROM sup_invs s LEFT JOIN sup_dated_or_paid p ON p.invoice_id=s.id WHERE s.stated_total>coalesce(p.amount,0)
-  UNION ALL SELECT 'retention_release',id,'Retention · '||reference,currency,approved_released,NULL::date,document_id,document_revision,'retention_payable'
+  UNION ALL SELECT 'retention_release',id,'Retention Â· '||reference,currency,approved_released,NULL::date,document_id,document_revision,'retention_payable'
     FROM ret_rels
   UNION ALL SELECT 'scheduled_retention_payout',id,instrument_reference,currency,amount,due_date,document_id,document_revision,'retention_scheduled'
     FROM ret_pays WHERE status='recorded' AND due_date IS NOT NULL
   UNION ALL SELECT 'cleared_retention_payout',id,instrument_reference,currency,amount,settled_on,document_id,document_revision,'retention_cleared'
     FROM ret_pays WHERE status IN ('cleared','void_requested')
-  UNION ALL SELECT 'undated_retention_payout',r.id,'Retention · '||r.reference,r.currency,r.approved_released-coalesce(p.amount,0),NULL,
+  UNION ALL SELECT 'undated_retention_payout',r.id,'Retention Â· '||r.reference,r.currency,r.approved_released-coalesce(p.amount,0),NULL,
     r.document_id,r.document_revision,'retention_unscheduled'
     FROM ret_rels r LEFT JOIN ret_dated_or_paid p ON p.bill_id=r.id WHERE r.approved_released>coalesce(p.amount,0)
   UNION ALL SELECT 'undated_direct_payable',id,reference,currency,remaining,NULL,document_id,document_revision,'direct_outstanding'
@@ -207,7 +208,7 @@ export class CashFlowController {
     const filter = filters.parse(query);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, project, user.id, true);
+      await projectCapability(db, project, user.id, "commercial");
       const {
         rows: [report],
       } = await db.query(cashFlow, [

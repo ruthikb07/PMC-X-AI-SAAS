@@ -13,7 +13,7 @@ import {
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const currencies = ["AED", "EUR", "GBP", "INR", "USD"] as const;
@@ -112,7 +112,7 @@ export class ContractorContractsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
 
       const contractors = (
         await db.query(
@@ -218,7 +218,7 @@ export class ContractorContractsController {
     const user = await identity(req);
     const v = contractInput.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockContracts(db, p);
       const op = await qualityOperation(
         db,
@@ -300,7 +300,7 @@ export class ContractorContractsController {
     const id = z.uuid().parse(rawId);
     const v = eventInput.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockContracts(db, p);
       const op = await qualityOperation(
         db,
@@ -381,7 +381,7 @@ export class ContractorContractsController {
     const id = z.uuid().parse(rawId);
     const v = amendmentInput.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockContracts(db, p);
       const op = await qualityOperation(
         db,
@@ -455,7 +455,7 @@ export class ContractorContractsController {
     const aid = z.uuid().parse(rawAid);
     const v = amendmentReviewInput.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       await lockContracts(db, p);
       const op = await qualityOperation(
         db,

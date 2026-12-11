@@ -21,6 +21,7 @@ import {
   identity,
   lockMembership,
   projectAccess,
+  projectCapability,
   transaction,
 } from "./access.ts";
 import { pdfWorker } from "./pdf-worker.ts";
@@ -122,7 +123,7 @@ export class DocumentsController {
       z.enum(["true", "false"]).optional().parse(raw) === "true";
     const u = await identity(req);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "issuedDocuments");
       return (
         await db.query(
           "SELECT d.id,d.name,r.revision,r.digest,r.issued_at,r.media_type,r.page_count FROM documents d JOIN document_revisions r ON r.document_id=d.id LEFT JOIN current_document_filings cf ON cf.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' AND (NOT COALESCE(cf.managers_only,false) OR $3) AND ($2 OR r.media_type<>'application/pdf') ORDER BY d.name,r.revision DESC",
@@ -697,7 +698,7 @@ export class DocumentsController {
     id.parse(d);
     const revision = revisionNumber.parse(r);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "issuedDocuments");
       const row = (
         await db.query(
           `SELECT r.object_key,r.media_type,r.page_count FROM document_revisions r JOIN documents d ON d.id=r.document_id WHERE r.project_id=$1 AND r.document_id=$2 AND r.revision=$3 AND ($4 OR ${fieldReadableDocument})`,

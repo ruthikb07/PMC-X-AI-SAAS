@@ -92,7 +92,7 @@ export default function Drawings({
 }: {
   project: string;
   manager: boolean;
-  request: <T>(url: string, body?: unknown) => Promise<T>;
+  request: typeof import("./lib/api-client").request;
 }) {
   const base = "/v1/projects/" + project + "/documents";
   const search = useDocumentSearch(base);
@@ -105,36 +105,27 @@ export default function Drawings({
   const requestNumber = useRef(0);
   const reload = useCallback(async () => {
     const version = ++requestNumber.current;
-    const docsRes = await fetch(base + "?includePdf=true", {
-      cache: "no-store",
-      signal: AbortSignal.timeout(25000),
-    }).catch((error) => {
-      if (version === requestNumber.current) setRepo(null);
-      throw error;
-    });
-    const docs = docsRes.ok ? await docsRes.json() : null;
-    if (version !== requestNumber.current) return;
-    if (!docsRes.ok && manager) {
+    try {
+      const docs = await request<Drawing[]>(
+        base + "?includePdf=true",
+        undefined,
+        AbortSignal.timeout(25000),
+      );
+      if (version !== requestNumber.current) return;
+      setRows(docs);
+      const repository = await request<RepositoryState>(
+        base + "/repository",
+        undefined,
+        AbortSignal.timeout(25000),
+      );
+      if (version === requestNumber.current) setRepo(repository);
+    } catch (error) {
+      if (version !== requestNumber.current) return;
       setRows(null);
-      throw Error("Cannot load drawing register.");
-    }
-    if (docsRes.ok) setRows(docs);
-
-    const repoRes = await fetch(base + "/repository", {
-      cache: "no-store",
-      signal: AbortSignal.timeout(25000),
-    }).catch((error) => {
-      if (version === requestNumber.current) setRepo(null);
-      throw error;
-    });
-    const repository = repoRes.ok ? await repoRes.json() : null;
-    if (version !== requestNumber.current) return;
-    setRepo(repository);
-    if (!repoRes.ok) {
       setRepo(null);
-      throw Error("Document distribution status unavailable.");
+      throw error;
     }
-  }, [base, manager]);
+  }, [base, request]);
   useEffect(() => {
     if (navigator.onLine) {
       void reload().catch((e) => setError((e as Error).message));
@@ -180,17 +171,11 @@ export default function Drawings({
         isPdf ? "Choose a PDF up to 4.5 MB." : undefined,
       );
       const expectedRevision = rows.find((r) => r.name === name)?.revision ?? 0;
-      const res = await fetch(base, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          [isPdf ? "pdf" : "image"]: bytes,
-          expectedRevision,
-        }),
+      const result = await request<{ revision: number }>(base, {
+        name,
+        [isPdf ? "pdf" : "image"]: bytes,
+        expectedRevision,
       });
-      if (!res.ok) throw Error((await res.json()).message ?? "Issue failed.");
-      const result = (await res.json()) as { revision: number };
       setIssued(name + " · Revision " + result.revision + " issued.");
       form.reset();
       await Promise.all([reload(), search.refresh()]);
@@ -206,13 +191,7 @@ export default function Drawings({
     setError("");
     setRepoStatus("");
     try {
-      const res = await fetch(base + path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok)
-        throw Error((await res.json()).message ?? "Repository action failed.");
+      await request(base + path, body);
       setRepoStatus(okText);
       await Promise.all([reload(), search.refresh()]);
     } catch (err) {

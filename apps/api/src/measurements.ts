@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -13,7 +14,7 @@ import type { IncomingMessage } from "node:http";
 import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 const entry = z.strictObject({
   operation: z.uuid(),
@@ -112,7 +113,7 @@ export class MeasurementsController {
   @Get() async list(@Req() req: IncomingMessage, @Param("p") p: string) {
     const actor = await identity(req);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, actor.id);
+      const ac = await projectCapability(db, p, actor.id, "commercial", true);
       const baseline =
         (
           await db.query(
@@ -131,7 +132,7 @@ export class MeasurementsController {
         FROM measurements m JOIN reports r ON r.id=m.report_id JOIN tasks t ON t.id=r.task_id JOIN "user" u ON u.id=m.actor
         LEFT JOIN measurement_reviews v ON v.measurement_id=m.id LEFT JOIN "user" reviewer ON reviewer.id=v.reviewer
         WHERE m.project_id=$1 AND ($2 OR m.actor=$3) ORDER BY m.submitted_at DESC,m.id`,
-          [p, ac.role === "manager", actor.id],
+          [p, hasCapability(ac.role, "commercial"), actor.id],
         )
       ).rows;
       return { baseline, records };
@@ -146,7 +147,7 @@ export class MeasurementsController {
       v = entry.parse(body);
     const hash = createHash("sha256").update(JSON.stringify(v)).digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, actor.id);
+      const ac = await projectCapability(db, p, actor.id, "commercial", true);
       if (ac.role !== "engineer")
         throw new ForbiddenException(
           "A site engineer must enter the measurement.",
@@ -204,7 +205,7 @@ export class MeasurementsController {
       v = decision.parse(body);
     z.uuid().parse(m);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, actor.id, true);
+      const ac = await projectCapability(db, p, actor.id, "commercial");
       await lock(db, p);
       const row = (
         await db.query(

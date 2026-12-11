@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { boqItem } from "./boq-import.ts";
 import { budgetCommitments } from "./budget-commitments.ts";
@@ -46,7 +46,7 @@ export class ProjectBudgetsController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "commercial");
       const proposals = (
         await db.query(
           `SELECT b.id,b.revision,b.currency,b.basis,b.total::text,b.actor,b.recorded_at,u.name AS preparer,
@@ -67,7 +67,7 @@ export class ProjectBudgetsController {
       ).rows;
       const managers = (
         await db.query(
-          "SELECT u.id,u.name FROM members m JOIN \"user\" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.role='manager' AND m.revoked_at IS NULL ORDER BY u.name,u.id",
+          "SELECT u.id,u.name FROM members m JOIN \"user\" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.role IN ('manager','commercial_manager') AND m.revoked_at IS NULL ORDER BY u.name,u.id",
           [p],
         )
       ).rows;
@@ -105,7 +105,7 @@ export class ProjectBudgetsController {
     const u = await identity(req),
       v = limit.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "commercial");
       const op = await qualityOperation(
         db,
         "budget_review_limits",
@@ -152,7 +152,7 @@ export class ProjectBudgetsController {
     const u = await identity(req),
       v = proposal.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "commercial");
       const op = await qualityOperation(
         db,
         "project_budget_proposals",
@@ -200,7 +200,7 @@ export class ProjectBudgetsController {
       v = review.parse(raw);
     z.uuid().parse(id);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "commercial");
       const op = await qualityOperation(
         db,
         "project_budget_reviews",

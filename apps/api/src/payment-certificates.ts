@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const percent = z.string().regex(/^(100(\.0{1,3})?|\d{1,2}(\.\d{1,3})?)$/);
@@ -207,11 +207,11 @@ export class PaymentCertificatesController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "commercial");
       const managers = (
         await db.query(
           `SELECT u.id,u.name FROM members m JOIN "user" u ON u.id=m.user_id
-          WHERE m.project_id=$1 AND m.role='manager' AND m.revoked_at IS NULL ORDER BY u.name,u.id`,
+          WHERE m.project_id=$1 AND m.role IN ('manager','commercial_manager') AND m.revoked_at IS NULL ORDER BY u.name,u.id`,
           [p],
         )
       ).rows;
@@ -346,7 +346,7 @@ export class PaymentCertificatesController {
       v = pricing.parse(raw);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "commercial");
       return computeQuote(db, p, v);
     });
   }
@@ -360,7 +360,7 @@ export class PaymentCertificatesController {
     const user = await identity(req),
       v = submission.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "payment_certificates",
@@ -475,7 +475,7 @@ export class PaymentCertificatesController {
     const user = await identity(req),
       v = authority.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       if (user.id !== ac.owner_id) {
         throw new ForbiddenException(
           "Only the company owner can delegate payment certification authority.",
@@ -492,7 +492,7 @@ export class PaymentCertificatesController {
       if (op.existing) return op.existing;
       await lockCertification(db, p);
       const target = await db.query(
-        "SELECT user_id FROM members WHERE project_id=$1 AND user_id=$2 AND role='manager' AND revoked_at IS NULL FOR SHARE",
+        "SELECT user_id FROM members WHERE project_id=$1 AND user_id=$2 AND role IN ('manager','commercial_manager') AND revoked_at IS NULL FOR SHARE",
         [p, v.reviewer],
       );
       if (!target.rowCount) {
@@ -551,7 +551,7 @@ export class PaymentCertificatesController {
       v = decision.parse(raw);
     z.uuid().parse(id);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "commercial");
       const op = await qualityOperation(
         db,
         "payment_certificate_events",

@@ -100,7 +100,7 @@ export async function checkPhase15Execution(
       },
     ],
   });
-  await call(`${base}/boq/1/approve`, manager.token, {});
+  await call(`${base}/boq/1/approve`, owner.token, {});
   const prop = await call(`${base}/budgets`, manager.token, {
     operation: randomUUID(),
     expectedRevision: 0,

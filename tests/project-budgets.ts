@@ -245,7 +245,7 @@ export async function checkProjectBudgets(
     operation: randomUUID(),
     items: [{ ...line, description: "Lift door", unit: "each" }],
   });
-  await call(base + "/boq/1/approve", owner.token, {});
+  await call(base + "/boq/1/approve", reviewer.token, {});
   const order = await call(base + "/work-orders", owner.token, {
     operation: randomUUID(),
     reference: "WO-LIFT",

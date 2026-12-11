@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -13,7 +14,7 @@ import type { IncomingMessage } from "node:http";
 import { z } from "zod";
 import type { PoolClient } from "pg";
 import type { ScheduledDelivery } from "../../../packages/contracts/views.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 const schedule = z.strictObject({
   operation: z.uuid(),
   order: z.uuid(),
@@ -54,7 +55,7 @@ export class DeliverySchedulesController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "procurement", true);
       const rows = await scheduledDeliveries(db, p);
       const revisions = (
         await db.query(
@@ -75,7 +76,7 @@ export class DeliverySchedulesController {
             ).rows
           : undefined;
       return {
-        manager: ac.role === "manager",
+        manager: hasCapability(ac.role, "procurement"),
         rows,
         revisions,
         receipts: evidence,
@@ -92,7 +93,7 @@ export class DeliverySchedulesController {
     v.tranches.sort((a, b) => a.due.localeCompare(b.due));
     const hash = createHash("sha256").update(JSON.stringify(v)).digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "procurement");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,29))",
         [p],

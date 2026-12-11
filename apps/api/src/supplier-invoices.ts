@@ -13,7 +13,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 const quantity = z
   .string()
   .regex(/^\d{1,12}(\.\d{1,3})?$/)
@@ -65,7 +65,7 @@ export class SupplierInvoicesController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "procurement");
       const orders = (
         await db.query(
           `SELECT q.order_id,q.number,q.supplier,q.material_id,q.name,q.unit,q.code,l.rate,o.currency
@@ -148,7 +148,7 @@ export class SupplierInvoicesController {
         .update(JSON.stringify(v))
         .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "procurement");
       await db.query(lock, [p]);
       const old = (
         await db.query(
@@ -229,7 +229,7 @@ export class SupplierInvoicesController {
       id = z.uuid().parse(raw),
       v = review.parse(body);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "procurement");
       await db.query(lock, [p]);
       const invoice = (
         await db.query(

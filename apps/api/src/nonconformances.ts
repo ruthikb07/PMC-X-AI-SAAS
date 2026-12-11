@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -16,7 +17,7 @@ import {
   caseEvent,
   openCase,
 } from "../../../packages/contracts/nonconformances.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 @Controller("v1/projects/:p/nonconformances")
 export class NonconformancesController {
@@ -24,8 +25,8 @@ export class NonconformancesController {
     const user = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, user.id),
-        manager = ac.role === "manager";
+      const ac = await projectCapability(db, p, user.id, "quality", true),
+        manager = hasCapability(ac.role, "quality");
       const sources = manager
         ? (
             await db.query(
@@ -84,7 +85,7 @@ export class NonconformancesController {
     const user = await identity(req),
       v = openCase.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "quality");
       const { existing, fingerprint } = await qualityOperation(
         db,
         "nonconformances",
@@ -135,7 +136,13 @@ export class NonconformancesController {
       v = caseEvent.parse(raw);
     id.parse(n);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, v.action !== "submitted");
+      const ac = await projectCapability(
+        db,
+        p,
+        user.id,
+        "quality",
+        v.action === "submitted",
+      );
       if (
         !(
           await db.query(
@@ -151,7 +158,7 @@ export class NonconformancesController {
           [p, n],
         )
       ).rows[0];
-      if (ac.role !== "manager" && c.responsible !== user.id)
+      if (!hasCapability(ac.role, "quality") && c.responsible !== user.id)
         throw new NotFoundException();
       const { existing, fingerprint } = await qualityOperation(
         db,

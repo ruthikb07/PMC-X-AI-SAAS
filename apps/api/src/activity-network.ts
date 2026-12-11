@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   BadRequestException,
   Body,
@@ -14,7 +15,7 @@ import {
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { calculateNetwork } from "../../../packages/contracts/critical-path.ts";
 import { code, update, snapshot, lockNetwork } from "./schedule-network.ts";
 const baselineRequest = z.strictObject({
@@ -87,7 +88,7 @@ export class ActivityNetworkController {
       })
       .parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "planning");
       await lockNetwork(db, p);
       const old = (
         await db.query(
@@ -190,7 +191,7 @@ export class ActivityNetworkController {
         })
         .parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "planning");
       await lockNetwork(db, p);
       const retry = (
         await db.query(
@@ -284,7 +285,7 @@ export class ActivityNetworkController {
       .update(JSON.stringify(v))
       .digest("hex");
     return transaction(async (db) => {
-      const access = await projectAccess(db, p, user.id, true);
+      const access = await projectCapability(db, p, user.id, "planning");
       await lockNetwork(db, p);
       const retry = (
         await db.query(
@@ -410,7 +411,13 @@ export class ActivityNetworkController {
       .parse(raw);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const access = await projectAccess(db, p, user.id);
+      const access = await projectCapability(
+        db,
+        p,
+        user.id,
+        "scheduleRead",
+        true,
+      );
       const baseline = (
         await db.query(
           `SELECT b.version,b.name,b.activities FROM schedule_baselines b
@@ -447,7 +454,7 @@ export class ActivityNetworkController {
         WHERE t.project_id=$1 AND ($3 OR t.assignee=$4) AND EXISTS (
           SELECT 1 FROM current_activities a WHERE (a.project_id,a.task_id)=(t.project_id,t.id))
         GROUP BY t.id ORDER BY t.name,t.id`,
-          [p, query.through ?? null, access.role === "manager", user.id],
+          [p, query.through ?? null, access.role !== "engineer", user.id],
         )
       ).rows;
       const linked = new Map<
@@ -486,6 +493,7 @@ export class ActivityNetworkController {
           : null,
         tasks: tasks.map((task) => ({
           ...task,
+          ...(access.role === "client_viewer" ? { reports: [] } : {}),
           activities: linked.get(task.id) ?? [],
         })),
       };
@@ -504,7 +512,7 @@ export class ActivityNetworkController {
       .update(JSON.stringify(proposal))
       .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, user.id, true);
+      const ac = await projectCapability(db, p, user.id, "planning");
       await lockNetwork(db, p);
       const old = (
         await db.query(
@@ -609,7 +617,7 @@ export class ActivityNetworkController {
     const user = await identity(req);
     z.uuid().parse(scenario);
     return transaction(async (db) => {
-      await projectAccess(db, p, user.id, true);
+      await projectCapability(db, p, user.id, "planning");
       const result = await db.query(
         `SELECT s.id,s.name,s.reason,s.network_hash,s.original_finish::text,s.simulated_finish::text,s.changes,s.results,s.recorded_at,u.name author
         FROM schedule_scenarios s JOIN "user" u ON u.id=s.actor WHERE s.project_id=$1 AND s.id=$2`,
@@ -629,7 +637,7 @@ export class ActivityNetworkController {
     const u = await identity(req),
       v = baselineRequest.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await lockNetwork(db, p);
       const previous = (
         await db.query(
@@ -706,7 +714,7 @@ export class ActivityNetworkController {
     const u = await identity(req),
       v = baselineDecision.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await lockNetwork(db, p);
       const baseline = (
         await db.query(
@@ -759,14 +767,25 @@ export class ActivityNetworkController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, u.id);
-      const graph = await snapshot(db, p),
-        tasks = (
-          await db.query(
-            "SELECT id,name FROM tasks WHERE project_id=$1 ORDER BY name,id",
-            [p],
-          )
-        ).rows;
+      const ac = await projectCapability(db, p, u.id, "scheduleRead", true);
+      const graph = await snapshot(db, p);
+      if (ac.role === "client_viewer")
+        return {
+          activities: graph.activities.map(({ code, name, duration }) => ({
+            code,
+            name,
+            duration,
+          })),
+          dates: graph.dates,
+          finish: graph.finish,
+          manager: false,
+        };
+      const tasks = (
+        await db.query(
+          "SELECT id,name FROM tasks WHERE project_id=$1 ORDER BY name,id",
+          [p],
+        )
+      ).rows;
       const history = (
         await db.query(
           `SELECT a.code,a.revision,a.name,a.task_id,a.calendar_code,a.calendar_revision,a.earliest_start::text,a.duration,a.predecessors,a.dependency_links,a.reason,a.recorded_at,u.name author
@@ -782,41 +801,38 @@ export class ActivityNetworkController {
         FROM schedule_baselines b JOIN "user" u ON u.id=b.actor
         LEFT JOIN schedule_baseline_reviews r USING(project_id,version) LEFT JOIN "user" v ON v.id=r.actor
         WHERE b.project_id=$1 AND ($2 OR r.decision='approved') ORDER BY b.version DESC`,
-          [p, ac.role === "manager", u.id],
+          [p, hasCapability(ac.role, "planning"), u.id],
         )
       ).rows;
-      const scenarios =
-        ac.role === "manager"
+      const scenarios = hasCapability(ac.role, "planning")
+        ? (
+            await db.query(
+              "SELECT id,name,network_hash,original_finish::text,simulated_finish::text FROM schedule_scenarios WHERE project_id=$1 ORDER BY recorded_at DESC,id",
+              [p],
+            )
+          ).rows
+        : [];
+      return {
+        ...graph,
+        imports: hasCapability(ac.role, "planning")
           ? (
               await db.query(
-                "SELECT id,name,network_hash,original_finish::text,simulated_finish::text FROM schedule_scenarios WHERE project_id=$1 ORDER BY recorded_at DESC,id",
+                `SELECT i.id,i.reason,i.revisions,i.source_digest,i.recorded_at,u.name author
+          FROM schedule_imports i JOIN "user" u ON u.id=i.actor WHERE i.project_id=$1 ORDER BY i.recorded_at DESC,i.id`,
                 [p],
               )
             ).rows
-          : [];
-      return {
-        ...graph,
-        imports:
-          ac.role === "manager"
-            ? (
-                await db.query(
-                  `SELECT i.id,i.reason,i.revisions,i.source_digest,i.recorded_at,u.name author
-          FROM schedule_imports i JOIN "user" u ON u.id=i.actor WHERE i.project_id=$1 ORDER BY i.recorded_at DESC,i.id`,
-                  [p],
-                )
-              ).rows
-            : [],
-        recoveryPlans:
-          ac.role === "manager"
-            ? (
-                await db.query(
-                  `SELECT id,delay_reference,delay_revision,activity,baseline,baseline_activity_finish::text,cause,document_id,document_revision,evidence_name,
+          : [],
+        recoveryPlans: hasCapability(ac.role, "planning")
+          ? (
+              await db.query(
+                `SELECT id,delay_reference,delay_revision,activity,baseline,baseline_activity_finish::text,cause,document_id,document_revision,evidence_name,
           scenario_name,network_hash,original_finish::text,simulated_finish::text,target_finish::text,target_variance,changes,mitigation,owner_name,author,status,reviewer,review_reason,
           recorded_at,reviewed_at,(actor<>$2 AND status='pending') can_review FROM schedule_recovery_register WHERE project_id=$1 ORDER BY recorded_at DESC,id`,
-                  [p, u.id],
-                )
-              ).rows
-            : [],
+                [p, u.id],
+              )
+            ).rows
+          : [],
         delays: (
           await db.query(
             `SELECT s.reference,s.revision,s.baseline,s.activity,s.activity_revision,s.baseline_finish::text,s.scheduled_finish::text,
@@ -827,21 +843,20 @@ export class ActivityNetworkController {
             [p],
           )
         ).rows,
-        delayDocuments:
-          ac.role === "manager"
-            ? (
-                await db.query(
-                  `SELECT d.id,d.name,r.revision FROM documents d JOIN document_revisions r ON r.document_id=d.id
+        delayDocuments: hasCapability(ac.role, "planning")
+          ? (
+              await db.query(
+                `SELECT d.id,d.name,r.revision FROM documents d JOIN document_revisions r ON r.document_id=d.id
           WHERE d.project_id=$1 AND d.audience='project' ORDER BY d.name,r.revision DESC`,
-                  [p],
-                )
-              ).rows
-            : [],
+                [p],
+              )
+            ).rows
+          : [],
         scenarios,
         tasks,
         history,
         baselines,
-        manager: ac.role === "manager",
+        manager: hasCapability(ac.role, "planning"),
       };
     });
   }
@@ -871,7 +886,7 @@ export class ActivityNetworkController {
       .update(JSON.stringify(canonicalPayload))
       .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await lockNetwork(db, p);
       const old = (
         await db.query(

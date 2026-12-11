@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   Body,
   ConflictException,
@@ -10,7 +11,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { identity, projectAccess, transaction, audit } from "./access.ts";
+import { identity, projectCapability, transaction, audit } from "./access.ts";
 import { scheduledDeliveries } from "./delivery-schedules.ts";
 const code = z
   .string()
@@ -70,7 +71,7 @@ export class ReceivingController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "procurement", true);
       const warehouses = (
         await db.query(
           "SELECT code,revision,name,location,active FROM current_warehouses WHERE project_id=$1 ORDER BY code",
@@ -103,7 +104,7 @@ export class ReceivingController {
         )
       ).rows;
       return {
-        manager: ac.role === "manager",
+        manager: hasCapability(ac.role, "procurement"),
         schedule: {
           asOf: (
             await db.query("SELECT transaction_timestamp() AS stamp")
@@ -126,7 +127,7 @@ export class ReceivingController {
       { operation, ...v } = warehouse.parse(raw),
       digest = hash(v);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "procurement");
       await db.query(lock, [p]);
       const old = (
         await db.query(
@@ -190,7 +191,7 @@ export class ReceivingController {
     );
     const digest = hash(v);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "procurement", true);
       await db.query(lock, [p]);
       const old = (
         await db.query(

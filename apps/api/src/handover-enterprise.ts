@@ -456,6 +456,18 @@ export class ArchivalGuard implements CanActivate {
     if (!match) return true;
     const projectId = match[1];
     const subPath = match[2] ?? "";
+    const actor = await identity(req);
+    const state = (
+      await pool.query(
+        `SELECT m.role,a.archived,a.reason FROM members m
+       LEFT JOIN current_project_archive_state a ON a.project_id=m.project_id
+       WHERE m.project_id=$1 AND m.user_id=$2 AND m.revoked_at IS NULL`,
+        [projectId, actor.id],
+      )
+    ).rows[0];
+    if (!state) throw new NotFoundException("Project unavailable.");
+    if (state.role === "client_viewer")
+      throw new ForbiddenException("This project membership is read-only.");
     if (
       subPath === "handover-packages/archive" &&
       req.body &&
@@ -464,15 +476,9 @@ export class ArchivalGuard implements CanActivate {
     ) {
       return true;
     }
-    const row = (
-      await pool.query(
-        "SELECT archived,reason FROM current_project_archive_state WHERE project_id=$1",
-        [projectId],
-      )
-    ).rows[0];
-    if (row?.archived) {
+    if (state.archived) {
       throw new ConflictException(
-        `Project is archived and read-only (${row.reason}). Restore project to active status to make changes.`,
+        `Project is archived and read-only (${state.reason}). Restore project to active status to make changes.`,
       );
     }
     return true;
@@ -1068,12 +1074,14 @@ export class EnterpriseController {
     if (!isOwner) {
       const mem = (
         await db.query(
-          `SELECT 1 FROM projects p JOIN members m ON m.project_id=p.id
-           WHERE p.company_id=$1 AND m.user_id=$2 AND m.revoked_at IS NULL LIMIT 1`,
+          `SELECT bool_or(m.role IN ('manager','engineer')) AS legacy_access
+           FROM projects p JOIN members m ON m.project_id=p.id
+           WHERE p.company_id=$1 AND m.user_id=$2 AND m.revoked_at IS NULL`,
           [companyId, userId],
         )
-      ).rowCount;
-      if (!mem) throw new NotFoundException("Organization unavailable.");
+      ).rows[0].legacy_access;
+      if (mem == null) throw new NotFoundException("Organization unavailable.");
+      if (!mem) throw new ForbiddenException("Organization access required.");
     }
     return { company: co, isOwner };
   }

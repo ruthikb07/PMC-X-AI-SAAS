@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import {
   code,
   dependencyLink,
@@ -256,7 +256,7 @@ export class ScheduleExchangeController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await requireExternalExports(db, ac.company_id);
       const g = await snapshot(db, p),
         calendars = new Map(
@@ -292,7 +292,7 @@ export class ScheduleExchangeController {
   ) {
     const u = await identity(req);
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "planning");
       const file = fileSchema.parse(raw);
       return {
         ...references(file),
@@ -309,7 +309,7 @@ export class ScheduleExchangeController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await projectAccess(db, p, u.id, true);
+      await projectCapability(db, p, u.id, "planning");
       const { changes, ...preview } = await prepare(db, p, mappings.parse(raw));
       return { ...preview, changed: changes.length };
     });
@@ -323,7 +323,7 @@ export class ScheduleExchangeController {
       { operation, ...v } = commitSchema.parse(raw),
       fingerprint = digest(v);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "planning");
       await lockNetwork(db, p);
       const old = (
         await db.query(

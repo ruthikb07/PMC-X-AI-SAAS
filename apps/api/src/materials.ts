@@ -12,7 +12,7 @@ import {
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 import { boqItem } from "./boq-import.ts";
 const definition = z
   .strictObject({
@@ -40,7 +40,7 @@ export class MaterialsController {
     const u = await identity(req),
       onlyActive = z.enum(["true", "false"]).optional().parse(raw) === "true";
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id);
+      await projectCapability(db, p, u.id, "procurement", true);
       return (
         await db.query(
           "SELECT * FROM current_project_materials WHERE project_id=$1 AND (NOT $2 OR active) ORDER BY code",
@@ -57,7 +57,7 @@ export class MaterialsController {
     const u = await identity(req),
       id = z.uuid().parse(raw);
     return transaction(async (db) => {
-      await projectAccess(db, p, u.id);
+      await projectCapability(db, p, u.id, "procurement", true);
       const history = (
         await db.query(
           `SELECT m.id,m.code,m.unit,r.revision,r.name,r.category,r.specification,r.active,r.recorded_at,u.name author
@@ -81,7 +81,7 @@ export class MaterialsController {
         .update(JSON.stringify(v))
         .digest("hex");
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "procurement");
       await db.query(
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,14))",
         [p],

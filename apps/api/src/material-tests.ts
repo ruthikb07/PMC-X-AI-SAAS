@@ -1,3 +1,4 @@
+import { hasCapability } from "../../../packages/contracts/roles.ts";
 import {
   BadRequestException,
   Body,
@@ -19,7 +20,7 @@ import {
   sampleInput,
   resultInput,
 } from "../../../packages/contracts/material-tests.ts";
-import { audit, identity, projectAccess, transaction } from "./access.ts";
+import { audit, identity, projectCapability, transaction } from "./access.ts";
 
 async function retry(
   db: PoolClient,
@@ -54,7 +55,7 @@ export class MaterialTestsController {
     const u = await identity(req);
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "quality", true);
       const lots = (
         await db.query(
           "SELECT receipt_id,material_id,batch,delivery_reference,delivery_on::text,code,name,revision,specification,order_number,supplier FROM material_sample_sources WHERE project_id=$1 ORDER BY delivery_on DESC,receipt_id,code,batch",
@@ -82,7 +83,7 @@ export class MaterialTestsController {
         )
       ).rows;
       return {
-        manager: ac.role === "manager",
+        manager: hasCapability(ac.role, "quality"),
         lots,
         samples,
         results,
@@ -98,7 +99,7 @@ export class MaterialTestsController {
     const u = await identity(req),
       v = sampleInput.parse(raw);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "quality", true);
       const { existing, fingerprint } = await retry(
         db,
         "material_samples",
@@ -148,7 +149,7 @@ export class MaterialTestsController {
       v = resultInput.parse(raw);
     id.parse(sample);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id);
+      const ac = await projectCapability(db, p, u.id, "quality", true);
       const { existing, fingerprint } = await retry(
         db,
         "material_lab_results",
@@ -221,7 +222,7 @@ export class MaterialTestsController {
       v = inspectionReview.parse(raw);
     id.parse(result);
     return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
+      const ac = await projectCapability(db, p, u.id, "quality");
       const row = (
         await db.query(
           "SELECT actor FROM material_lab_results WHERE project_id=$1 AND id=$2 FOR UPDATE",
