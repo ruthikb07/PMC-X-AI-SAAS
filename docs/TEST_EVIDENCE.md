@@ -1,5 +1,13 @@
 # Current verification
 
+## 12 December 2026 · Non-hosting implementation audit
+
+The [review and remaining work](audit/2026-12-12-implementation-review.md) cover candidate `e76a5fa` plus the staged mobile configuration. The audit inventoried 762 files, checked 204 requirement IDs and captured 334 live Nest method/path registrations. [File inventory](audit/2026-12-12-files.csv) · [Registered endpoints](audit/2026-12-12-endpoints.csv).
+
+The [full command transcript](../.local/review-20261212/verification.txt) records the commands, exit codes and raw output on Node 26.14.0 and pnpm 9.7.0. The main suite reported 197 passed, zero failed and zero skipped. Edge exercised the three public routes, the field-to-office workflow and 20 additional tests. The web build needed the root binary directory on PATH. The lost-response Firebase fixture initially failed under `emulators:exec`; both emulator tests passed after clearing the inherited storage host in the test subprocess. Local 50 req/s reads measured 137.03 ms p95 across three projects and 122.80 ms across 25, with 500 requests and zero errors per run. Neither fixture ran against shared customer data.
+
+Current corrective work includes mobile work-log facts and site attribution, project-local site-log dates, idempotent company/project creation, exact-cent conditional review routing and company quota enforcement across transitions. The review distinguishes component and HTTP reproductions from source-only findings. The physical speech and signed standalone gates retain their existing status.
+
 ## Ticket 10 staging and Play pre-flight
 
 Local Windows run on 2026-12-11, branch `feat/android-release-candidate`. The deployment check used synthetic configuration. The public-page and browser checks used a local production web build and disposable QA data. Full raw logs are under `.local/ticket10/`.

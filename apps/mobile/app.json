@@ -23,7 +23,10 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#08111a"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -49,6 +52,12 @@
           "microphonePermission": "Optional on-device voice note dictation for daily progress reports."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6f1500ce-9245-42b1-88e3-38baa96fb705"
+      }
+    },
+    "owner": "ruthik04s-team"
   }
 }

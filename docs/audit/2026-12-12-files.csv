@@ -1,0 +1,763 @@
+﻿path,kind,bytes,lines,working_tree_sha256,structural observations (up to 12)
+.dockerignore,text/configuration,188,19,bddbfe47ba172dbff6ffeff38327485d7fdfeb50084350110436cb929f06732a,
+.env.example,text/configuration,2055,44,e3a840448b7ab29e3944ae66c402d34bcac9ce81353305b77dbdec9f543a6309,
+.gitattributes,text/configuration,48,3,7b65ce5c8cacd1358acc87430a4717e7e97c3bafe36439b1c8c5aab9207f5452,
+.github/workflows/ci.yml,text/configuration,2570,78,46a4a387a03477f74cac94377205c3809148895316f95330286a9d3a33909a3d,
+.github/workflows/pilot.yml,text/configuration,686,22,9aaecec60105791d0326e65689b632eacff0c819488bafda7e27fefb5f021518,
+.gitignore,text/configuration,165,16,7b25af6698eed29746b217d32dfe85f51d795ac577af110c565afa3e810dd8d9,
+.npmrc,text/configuration,82,5,551b7bcac659e8b791dc2e8e9cd6de5aa9a42037bde952be27a6ce4213976365,
+AGENTS.md,document,3714,73,b507b0e43628aa490798718f4927628d21aeb48192872d36984cbd0a57107d8c,AGENTS.md — Construction OS | Start here | Product and data | Engineering invariants | Delivery and verification
+CODING_AGENT_PROMPT.md,document,9334,41,62b8ec73932d787ba19e463891d4769a254b0cb61304de2387279d0d5202b005,"Master implementation prompt — Construction OS | 1. Mission and non-negotiable deliverables | 2. UI and user experience | 3. Open-source reuse and architecture | 4. Implement in working vertical slices, not only plans | 5. Verify web, Android and iOS independently | 6. Persistent memory and handoff"
+Dockerfile.api,text/configuration,1773,32,f14db7766506440f514e9e79e722f486c9376441754ec19da3f31500a8b98215,
+Dockerfile.web,text/configuration,1191,29,3c922e858c292f3369910acf83b34659d5397951e3ca0570bd724028ac08813e,
+PDR.md,document,24819,215,cdec4daca0d57ee57b27d0666acfa7d4526341873279092ceb6beee3eb2b49df,PDR — Product Definition & Requirements | Construction OS | Independent construction lifecycle management platform | Confirmed autonomous production scope | 1. Product goal | 2. Scope and separation (confirmed direction) | 3. Functional product map | 4. First pilot release — a complete vertical slice | 5. UX direction and screen inventory — Option D confirmed | 6. Unified project information architecture | 7. Proposed technical approach (not locked) | 8. Differentiation roadmap — innovative capabilities | 9. Roadmap and go/no-go milestones
+PRD.md,document,559,9,d3e4c3a544af782552bc5af7ee782100689c303c96054303a15e1d449acea0d0,PRD — Product Requirements Document
+README.md,document,19281,163,687c08360a56d8cf9a652fe23f4e5695691358243d10d76974dd4f456afc1c59,Construction OS | Run on Windows x64 | Try the workflow | Verify | User guides | Repository | Reading workforce productivity | Field quality inspections | Work permits | Requests for information | Document submittals | Distribute issued documents
+apps/api/package.json,JSON,656,28,6c4c54666cb16601e0c9f732c7a275d0ad8b7948a353af6b96b5ad12b91b9430,name | private | type | dependencies | devDependencies
+apps/api/src/access.ts,program,4343,136,64fa34c840b6f447292d0e37732fd4e6d7f835df731114ae1a8eda08c6d7547e,passwordSession | sessionNeedsMfa | identity | transaction | projectAccess | projectCapability | lockMembership | audit
+apps/api/src/activity-network.ts,program,35124,979,e0506e78c4c7af0e757402b499d0f74ef38cff0f808a075aa4ebf981bf441dd6,ActivityNetworkController | Pinned
+apps/api/src/application.ts,program,10537,269,e0ca3eb7c0ac57319b35fa74a6c5c3b3f5c2c9fee55423519c512095e3ced936,InvalidInput | PilotModule | createApplication
+apps/api/src/attendance.ts,program,11493,307,1f61db7b2140e9ee265570c9db4f42ee1a89e1cf1b71f6bcc4fbeabf69af94d2,retry | AttendanceController
+apps/api/src/baseline-history.ts,program,2029,37,e09ff981afe978b1f0f268b094907109d6d5539a421029024f1c4601da8fca6d,baselineHistory
+apps/api/src/batch-history.ts,program,4213,117,73e47a2a58993f681b4c41742fc9e11aa0fd48cadfaea36f5114536248816d37,BatchHistoryController
+apps/api/src/bill-reconciliation.ts,program,6091,181,afffefa30e4fb5f822139609da7219ffa4109865f419eca51c96826836d4de01,latestAccepted | BillReconciliationController
+apps/api/src/boq-import.ts,program,2846,100,5a53a4cb190db195d579bb5701771ff083e337416bd52778a877ec4b07f2e846,parseBoqCsv
+apps/api/src/boq.ts,program,8688,268,bd1d7ac6a91380b44d1b4ab4b9092fcffd50af00e358f43e70493632bbf17016,assertIndependent | BoqController
+apps/api/src/budget-commitments.ts,program,2196,39,43f099ab127e63f456f2950cb13a2295ed6ad71f77fb6f415f05ba97595f257c,budgetCommitments
+apps/api/src/budget-variance.ts,program,2453,42,d0ea5e222f325cb809e942566d9951daff31da68c8a1b43f93d0efc77bf15252,budgetVariance
+apps/api/src/cash-flow.ts,program,15356,223,4d02f0cecc8ba1d24fc8786447ba0dc68161aa87a0d7bf9cd0b2ae4893757659,CashFlowController
+apps/api/src/certificates.ts,program,5549,163,7706745d8a59d64d3c0c638d3bfa42807f97e6ad6beb053cf252040aced5ed78,CertificatesController
+apps/api/src/company-portfolio.ts,program,6612,104,0ca101c38ac840f13f2a251726b38622f045cc9293e0cd8dcdfed62dbfbb947e,companyPortfolio
+apps/api/src/config.ts,program,1898,57,ef562ee5a58c20bb2479ac91202083a193fe234687ce74515df15bd3ac53d590,positiveSetting
+apps/api/src/contractor-bills.ts,program,16744,395,bb3bc599da24c09866b4ff43776ed1185ab67711e168554f6d6748ef9719b6b4,Allocation | valueClaim | ContractorBillsController
+apps/api/src/contractor-contracts.ts,program,17605,511,7cf57e5ed53c80732965ea38ca7cc702c010512e7e002d1fa83c7445991927a5,lockContracts | ContractorContractsController
+apps/api/src/contractor-copies.ts,program,9932,309,8f7886b5a6d3793873acc30871e0beb4f9ecb48c8efeef161941103aa0696543,lockCopy | holderCopy | ContractorCopyController | ContractorInboxController
+apps/api/src/contractor-final-accounts.ts,program,14458,359,f459d61ed3cef7239e5991f527e0b82ccdefc7d24138e4c134fc54a254466f14,lockFinalAccounts | ContractorFinalAccountsController
+apps/api/src/contractor-performance.ts,program,12014,363,cb458125d5b0d79410694bfcaa134cf839b1b8ee4a4d9fb5e5fad19ab6d1f5fc,lockPerformance | ContractorPerformanceController
+apps/api/src/contractor-variations.ts,program,13929,403,9e13f0be852958d663e1d8011630358547763426112ae2ff518653cf4dfb848e,lockProjectTerms | quote | pinDocument | ContractorVariationsController
+apps/api/src/contractors.ts,program,5114,172,d1c4ec7b1517f547b6e5a26d0f96aa5606cc0aef5bc09873da55351c57f5e859,ContractorsController | SuppliersController
+apps/api/src/control-tower.ts,program,40453,950,af0fc214a0030c5303de2872b2b3fede8571e9aa9a3b524942ed188b3426cc4b,ControlTowerContractorRow | ControlTowerCurrencyRow | ControlTowerKpiMeta | ControlTowerOperationalRow | ControlTowerProcurementRow | ControlTowerProjectFinanceRow | computeControlTower | ControlTowerController
+apps/api/src/controller.ts,program,20534,549,39b1b772068be7aa9b066186b73bcd7756463f328e46680ee6c0325f2aa6c1bd,PilotController
+apps/api/src/corrective-actions.ts,program,7399,218,ba07c85835a1fb39991ea2a0220c20410d6e4d7b98b66197fd106877744c5920,CorrectiveActionsController
+apps/api/src/cost-codes.ts,program,9635,275,91e5187c349334f6baa4212ce8b138456a4eefa978869eda3477a3354aeb1d7d,CostCodesController
+apps/api/src/cost-forecasts.ts,program,11870,357,f302600f19e25fdd6e060cf33f4cf328b3f94b1f4dd1f72ef2a180185e57bb1d,Code | CostLine | CostGroup | OrderGroup | readBasis | Basis | snapshot | pinDocument | CostForecastsController
+apps/api/src/customer-receipts.ts,program,6391,183,f9344658e1d00515d14d137efb5c92aeeb6a4446acf717060fa76cb87a98ae40,CustomerReceiptsController
+apps/api/src/defects.ts,program,4977,144,20d40f16a0fc7286ec46a352f1497766c6c9477fcbe85237f5cdef7902419f28,DefectsController
+apps/api/src/delivery-schedules.ts,program,4940,143,98debb6d61cbd9052f2cd9438f577d6b409f17abcf20b1bb46c288d4b6f09978,scheduledDeliveries | DeliverySchedulesController
+apps/api/src/deployment-config.ts,program,3867,99,7170076769394b6fcd2326332ece510d2e24ea0a00b9c690b71325fd50a59f1e,databaseOptions | allowedOrigins | clientIpHeaders
+apps/api/src/document-approvals.ts,program,27815,783,2a735ecae46520c7a06079fdac131bf9f6ef8a76970c2c971ac9cb412f899488,candidateRows | DocumentApprovalsController
+apps/api/src/document-search.ts,program,4629,132,2ea01405f7e25916cfd05c49788d8d229647f4e7d670b35617b50ffcb1233766,decode | searchDocuments
+apps/api/src/document-visibility.ts,program,676,15,c4cc88b5d9f1e066463802bda6879223af068ec088db362e1729ca7c876a5bdb,
+apps/api/src/documents.ts,program,25792,746,f5e7427f035caa08c163ea23859c19fa93191da2517ac21437b2cf4b8a6bfff0,storeDocument | DocumentsController
+apps/api/src/email-delivery.ts,program,3493,110,acb07d7f9eaaa0bb7b2f165e1b7335c219aed65c027a4cd32c023e566764aff7,validEmailFrom | resendConfig | sendEmail | recoveryMailPath | deliverToLocalMailbox | consumeLastRecoveryTokenForTest
+apps/api/src/equipment.ts,program,12983,391,c331beddbb4d4a7907065962e2b7d69792905f16a6171f4c364df247a6671e2a,replay | checkShift | EquipmentController
+apps/api/src/expenditures.ts,program,11752,327,57aa62b4306ff318e2d9b8b6bf0b1a1dc3e54ba879ff23fc33fa45059427abb2,ExpendituresController
+apps/api/src/export-excel.ts,program,24826,1022,7fc7f94674ff669b5490df559b48111c6d4a5b9c2008f5f691a13a0888d6667a,SummaryCurrencyRow | BoqVariationRow | MeasurementBookRow | CertificateWorkbookRow | DisbursementWorkbookRow | ProfitabilityWorkbookRow | ReconciliationWorkbookRow | CommercialWorkbookData | safeText | num | styleAndFitSheet | cents
+apps/api/src/export-pdf.ts,program,18487,662,9e43aee1f25eafd0124bb5ecda1c4aca5871e64a6990a3f7431b8a470652d841,PdfAllocation | PdfTranche | PdfEvent | IpcPdfData | ensureSpace | drawKeyValueRow | renderIpcPdf | ControlTowerPdfData | renderControlTowerPdf
+apps/api/src/export-policy.ts,program,501,17,ae278d6b19b3c6b95b47d83f734dd8312e0d8f5a8c1b5df2f81b9662604df266,requireExternalExports
+apps/api/src/exports.ts,program,27532,492,d5a159768414e7289c4a0cb8a9658b7629b913210a2eb301d9fba181e1be2f38,ExportsController
+apps/api/src/field-history.ts,program,3461,73,2e5892212937e730ef8e3010447d69ce858f0815b9569e754d4423fd790c0495,fieldHistory
+apps/api/src/final-inspections.ts,program,4973,144,38dd1e6efc752460c5fb67124c691144257d88da8cebcc47f26affa08643c856,finalAppointments | FinalInspectionsController
+apps/api/src/financial-reconciliation.ts,program,14642,229,21929d566e0a823a119c635ea054dd319603f5397e7f3a784e111ea9395eda7f,FinancialReconciliationController
+apps/api/src/firebase.ts,program,587,16,61637cf32f8814db71c4bbf5063566c0d52e89b50acb3cbb93ab06c15361a55e,
+apps/api/src/handover-checklists.ts,program,6793,219,fe49ab70fce75dccb173508eb9f156228b0e219bba109c138be901775f83814d,HandoverChecklistsController
+apps/api/src/handover-enterprise.ts,program,55909,1713,3bcede074fe8d3503c27149a73b9c9a80d62553f34b208abefc60e01a712f929,sha256Hex | stableJson | PinnedDocument | StoredManifest | verifyStoredManifest | assertCompanyEntitlement | emitCompanyNotification | sendSignedWebhookAttempt | ArchivalGuard | HandoverPackagesController | EnterpriseController | ExternalIntegrationController
+apps/api/src/information-requests.ts,program,6699,186,a10aee253641b093cd8aeaf6d1b6c13970a1645f00ef5a8bb6f1250312b9c686,InformationRequestsController
+apps/api/src/inspections.ts,program,12006,348,8c6a2b273cb8d183b04f89ae36554af042efe4862ba5307020685d81b2c7e5d6,latest | replay | InspectionsController
+apps/api/src/main.ts,program,207,6,df4d98648401dc8e4fa5292bd06f988443dc1fa44cae3bd5186c27064fb5735e,
+apps/api/src/maintenance.ts,program,8423,229,670d57e41cb6118a8b0d96f56b77420af6c48b5a16fcf72d5f75b82d2a40af82,MaintenanceController
+apps/api/src/material-risk.ts,program,2297,40,1cf92c301921cfcbf4c68024e0ef646312c50363dca09d5d7a2193d96a474d70,materialRiskBrief
+apps/api/src/material-tests.ts,program,8961,267,75354890e88fb53dbd86e6532a81d05a0e1983dd54997032b73c68cd08bc70c3,retry | MaterialTestsController
+apps/api/src/material-use.ts,program,9529,286,410dec8284649f8dce8a6503c80be80d2f13107ec8281c045e8e1db661a8b97b,MaterialUseController
+apps/api/src/materials.ts,program,5208,160,2635d2b1029fdd8a1f1fad838557ea1ef459f13c64d38d4d91c426580918f62a,MaterialsController
+apps/api/src/measurements.ts,program,9168,255,1977488ee00e2db2eff1d9a4a5ece6b550b0baf201fab9e4d861919b9f49d552,checkAvailable | MeasurementsController
+apps/api/src/meetings.ts,program,5553,175,c84c068d4096ac641c3bec4e51a9d91112507beff37a26e0bab40f38c77bfbb7,MeetingRegister | MeetingsController
+apps/api/src/migrate.ts,program,5445,156,918f06589546a73dca6fa0a6c2611395a67a089bf8b4b97dbe29b8c56f2171e5,
+apps/api/src/nonconformances.ts,program,8092,225,458b076675d0320e85d3629fa82a671e9d9e047837c21bea2f378156bf5d19ac,NonconformancesController
+apps/api/src/payment-certificates.ts,program,25514,702,48c0e783a0259195f96a8c83d4ca63eb326bb44b8eccac6bf14e52268ece6020,lockCertification | computeQuote | PaymentCertificatesController
+apps/api/src/payment-disbursements.ts,program,16113,442,6b17a1a332d4ec5758206192c2326302636e2725f454ee117c90aad5acb990ee,lockDisbursements | PaymentDisbursementsController
+apps/api/src/pdf-worker.ts,program,3059,97,dae75f8d5d9df5a004fdc9cbcb824ee81e7ecd9f93b1ae8433c94c812a097f34,pdfWorker
+apps/api/src/permissions.ts,program,469,19,03a60d2cd8de85a5fb90d45d6ca1f7d7892db67aa4a11018c33be9b5c55e1a5c,ProjectCapability | ProjectRole | requireCapability
+apps/api/src/planning-resources.ts,program,13902,390,1b6a4c40b1b7afe94b6de437f37aaa1da028fb1eaa9e6c74ad24634fba45ec77,replay | capacity | PlanningResourcesController
+apps/api/src/productivity.ts,program,1698,41,c1ab2ef5ebd743cf60a49e1ecd72d7d66be89228f2a98aa400eb511a75b23ac7,ProductivityController
+apps/api/src/profitability.ts,program,2993,65,494e59505248c424cbfdd1e69659a62a7561caabdee5bfb69e6fcbd5fb02ae2e,ProfitabilityController
+apps/api/src/project-budgets.ts,program,7736,224,6f7f94eb8a320fb0be04d661826c9f2d41bd13510ac8f92dfbfb944798d1f387,ProjectBudgetsController
+apps/api/src/project-calendars.ts,program,5015,159,cbbf3f6e376603091bfe664006a9cff205d1430ef9efa3fc5905e081f0540a81,ProjectCalendarsController
+apps/api/src/project-estimates.ts,program,13017,380,3824efe0aba7e6112576c6d96b9b410244a55c040d137c1766fc3f8e2880be5c,lockEstimate | ProjectEstimatesController
+apps/api/src/project-execution.ts,program,48698,1569,2e8d688b7f009347208683bde9938ac80c021bc0bd783590204232979df20820,assertEntityInProject | emitNotification | ProjectExecutionController
+apps/api/src/project-intelligence.ts,program,61255,1768,39d2b4ce738851ab99186ba8cdb2374d4c9196625614c9c13b6da519a18fdbff,readSavedAnswer | Citation | IntelligenceProvider | sanitizeUntrustedText | searchTerms | normalizedWords | historicalDrawingAnswer | toCents | fromCents | computeDependencyAndReadiness | computeFinancialDiscrepancies | computeHistoricalComparisons
+apps/api/src/purchase-orders.ts,program,24248,631,3a88832c9991d8d992a806d2a87635e55ce3fb05ea1dc569a8093677e714c9cb,toCents | lockOffer | PurchaseOrdersController
+apps/api/src/quality-operation.ts,program,3781,127,8215ceebda135d2e679b4867e09a36af71e4168212fe5b3c4354ab755f6cb8a4,qualityOperation
+apps/api/src/rate-analyses.ts,program,3323,116,7bdbd7f9309d5984e9033c585fbd347c55b12eddde9e144eeffce43552d0fa1c,RateAnalysesController
+apps/api/src/receivables.ts,program,7359,234,7e9755438768858affa93c2790bb044b5439562e1436ef309f8810a6358f9a12,ReceivablesController
+apps/api/src/receiving.ts,program,9478,258,c6e0a96606a550bbd6f9491b79b50bd1f6e4671039222c5d801d20b0ad72ee81,ReceivingController
+apps/api/src/rentals.ts,program,10106,277,a9e6d995e447b71a829ae257fc51309951d83fb68621843ac3baad2704c1b626,RentalController
+apps/api/src/reorder.ts,program,5282,157,e3af1f8706be1c885cedaf4f402903b1d077e51558fe0ed892208c41e7dfaa47,ReorderController
+apps/api/src/requisitions.ts,program,8964,247,8c05fe70a4310679e44eadea877e8c710af8f95315a3f495062fa5f046e7400c,RequisitionsController
+apps/api/src/retention.ts,program,19703,543,3b92efe0bdecfa2c3d85c035366e391fb2f9dd5ee259369ddedd5867e75a94bc,lockRetentionPayouts | Terms | eligible | RetentionController
+apps/api/src/rfqs.ts,program,6485,155,7113ea8d6a5b69f75ce7b6857db4d1a895c517b684b8b682c747c4e23c4236b5,QuotationRequestsController
+apps/api/src/safety-incidents.ts,program,10535,286,8f5cc2dd438faef387ad75087d062190be2b86d2b7dcd9c4c86f1ecd6ad2648d,SafetyIncidentsController
+apps/api/src/safety-observations.ts,program,9218,270,efc6cc0eaf94ea9c8ce21a04f7c8966c6ed0ce33885bf6c74fc8bc8b0d9609e9,SafetyObservationsController
+apps/api/src/schedule-exchange.ts,program,12703,390,94be923f72bcbfacd3069c4ea20fb83073e2b91090cee5a60b3a08a9dd50f1c6,DependencyLink | File | references | verifyCoverage | inputs | prepare | ScheduleExchangeController
+apps/api/src/schedule-network.ts,program,2427,72,e47438c6edcb6a9ce556a6f40c9f92c5913dc9d4468d526e3d286d1894d42d41,snapshot | lockNetwork
+apps/api/src/security-ops.ts,program,43038,1296,e1ad324083b85b6cb516009cce765c1a4cfc81f6932fb19ee9e5709ee5197cbb,recoveryWebhook | RecoveryWebhookConfig | recoveryProviders | sendRecoveryWebhook | expireStaleRecoveryDeliveries | companyRecoveryAccess | attemptRecoveryDelivery | processPendingRecoveryDeliveries | encodeBase32 | decodeBase32 | mfaKey | encryptSecret
+apps/api/src/snag-lists.ts,program,11991,346,09eb2433c6b7c7c5fa806cf78699163d6e650f41fb02cb0e4a336aaab63e5de3,lockWalkdown | SnagListsController
+apps/api/src/stock-counts.ts,program,8059,217,c7fa731b0ed9e32aea9c867c5f79f259fc99e57f352732ed2573d4e50a42b273,StockCountController
+apps/api/src/stock-dispatches.ts,program,5674,164,a2a91781800b9246d02406f69273e28d254ff62727cdf447f5dc6537c4894352,StockDispatchController
+apps/api/src/storage.ts,program,6845,216,4ac2c033709e9a3a5147acb978e1fd46e54618802bc760f3edf954d296b40eaa,storageBucket | retryEvidenceTransport | DecodedImage | inspectImage | saveDrawing | writeDocumentBytes | writeLocal | readPhoto
+apps/api/src/submittals.ts,program,8624,275,e24d6e9110fc358650bbb96d18992cccd2aa5abcff3245a2690edd6bd706368e,Submission | addRevision | SubmittalsController
+apps/api/src/supplier-invoices.ts,program,10794,276,2a6ea4996edc20e34a765c5d39d020712f27371e8bdd249c33d4a13c6c9d7391,SupplierInvoicesController
+apps/api/src/supplier-offers.ts,program,10244,277,4c39d1e17a4eb204bfbaa497a16f4adafa8096665904b1e2b23a735b93170e6a,SupplierOffersController
+apps/api/src/supplier-payments.ts,program,10886,332,d273142dcd758cf8f103a2182cc0be96879724dc1f0865655aaa60baf54d5996,lockSupplierPayments | SupplierPaymentsController
+apps/api/src/transcript-measurement.ts,program,219,7,07f438ec0b7d01196167fce036f3e2ff88b725a40ccb5f616e5306e305751b58,TranscriptLanguage | TranscriptParseReason
+apps/api/src/transfer.ts,program,13029,393,c952f2cda0135ac7b9a6c5ce77a496e869e62d2a54574542e3cad19eba5a720e,insertTask | TransferController
+apps/api/src/transmittals.ts,program,12625,316,a68f2360f201903dc7ad232d9a8f796d72843c6fabc6020898c5e3f02dc1a8b8,TransmittalsController
+apps/api/src/validate-image.mjs,program,1305,37,af4eb243f660d3804bf2c31fd00630741eae4e5aeb909e5abb3dc0b2de3ac354,
+apps/api/src/warranties.ts,program,4839,134,37763fc4ba2e9a04ec2177d325eadb8fe60744e95586986840d7b12a713caf6a,WarrantiesController
+apps/api/src/work-orders.ts,program,13086,343,4f3f67dfdad651a1dcfc98d958263c01a57026e1cecd30e9e1a9d48bae593c7d,lockTerms | checkTerms | WorkOrdersController
+apps/api/src/work-permits.ts,program,8347,251,0013538bb111ecd18c0896166bb1af8f50281cb44abb8a82e4fd6deab9bd3af9,record | WorkPermitsController
+apps/api/src/workflow-inbox.ts,program,3216,89,af64e51a779c74bd831e3041d3fcabd2a4ab6915ea600f2a09a3d5d95b914ef6,WorkflowInboxController
+apps/mobile/App.tsx,program,68598,1924,ed88e984f211bfe846d6e5d5ae0101bfeb3fbdeae3f4b8587a137ccb0310abc5,Session | TranscriptLanguage | ProjectCapability | ProjectRole | Project | Workspace | Page | mobilePageAllowed | lostProjectAccess | IssuedRevision | IssuedDocuments | draftLabel
+apps/mobile/Attendance.tsx,program,12887,435,e7381858c34a2b693f0f4a7d3ec20fd397d4603788cf4f54061f4dffcf8ea300,Snapshot | Props | today | snapshot | Attendance | read | open | DayForm | update | queue
+apps/mobile/BatchHistory.tsx,program,7106,216,d3f5cab30a9f4918bad4c53d4112f9edff39fbf721f503d8332ebf441a9bfb55,MaterialBatch | BatchTrace | BatchHistory | read
+apps/mobile/Certificates.tsx,program,6719,206,8bd1f8e9ed476ba9226109bc9c708075947368c521f76458230f72212b139f86,Certificates | load
+apps/mobile/ContractorInbox.tsx,program,6639,214,20d148702c625e12a0bb73a81ef5c2ee173fd9336186bedf3bc754b79387da6d,Copy | LiveCopies | submit | ContractorInbox
+apps/mobile/Defects.tsx,program,13181,442,363049d408e6269ed2dfbb678e35f718e847b4a64cfc61abf2949bc391d5a74c,DefectInput | DefectRegister | DefectDraft | Props | Defects | load | back | DefectEditor | edit | change | run
+apps/mobile/DeleteAccount.tsx,program,2651,99,bc4c9ad13c39b0556dd7f6fa8abeff59a2ca8fd7e4aa1d9ff48dfdaa60ebc215,DeleteAccount | remove
+apps/mobile/DocumentPreview.tsx,program,3195,121,bf995261b7d18fd92c308af4370cfc3aeace6442ba0ab35cc4012566786d29dd,DocumentPreview | navigate
+apps/mobile/Drawings.tsx,program,10930,338,498b83f4e527a1a7a84f04c320e5b16006347b7f3bf8e2eac076bba91c0efe08,DocumentFilters | MobileControlledDist | Drawings | update | choose | confirmControlled
+apps/mobile/Incidents.tsx,program,14813,481,8d6e77838a73d85404c89588567181fe5d90474acf0dc52826b99cef8008dd19,IncidentDraft | Props | Incidents | load | back | IncidentEditor
+apps/mobile/Inspections.tsx,program,19660,654,8eeb0d5e0ac0238aa6e11989a4a91899236a9cc54717f5edd1cbbb104c0780c2,InspectionDraft | Props | today | Inspections | load | InspectionEditor | answer | act | Observed | run | viewPhoto | review
+apps/mobile/Materials.tsx,program,2197,73,b52150f03774ee7e5e1ea0b43a321ff7dbe8657f10df097489f2362c328545e7,Materials
+apps/mobile/Measurements.tsx,program,10891,339,a0b95a506c42e03e6e402e12988f9b82771bea95aa2f61d365766f9122dfcf97,Props | Measurements | refresh | open | edit | action
+apps/mobile/Notifications.tsx,program,3673,122,7360243b8b232dca7f9a8d94de3997ed54e74066d020620f6676e08430e056d9,Notifications | load | markRead
+apps/mobile/Receiving.tsx,program,12183,379,5e1ebb22f6ed0bf708c8e031b8b30ff397414a1a6ac185edd400aea1cdccfda5,Props | Receiving | refresh | run | edit | updateLine | submit
+apps/mobile/Requisitions.tsx,program,11867,359,817161c6c83206f1f65eb101ffcd77faa1934ea2de15263c1a8e0ff903d22133,Props | Requisitions | refresh | run | edit | queue | quantity | review
+apps/mobile/ReviewInbox.tsx,program,8545,256,03750421d5772261e959acccf988a6df58bb36371d51d1b7f0b406e73e344523,DocumentCandidate | InboxPage | Notice | Decision | ReviewInbox | run | load | open | decide
+apps/mobile/SafetyObservations.tsx,program,12472,413,c6b945bce0198af3688c80f40508b27822e3295a4ec2cd5ab229814de5614fdc,SafetyDraft | Props | SafetyObservations | load | back | SafetyEditor
+apps/mobile/SiteExecution.tsx,program,7254,239,5d64b0496c34d0b7714fb46c010771f967c30363518592e6fb2f8b0150e14041,ExecutionMobileData | SiteExecution | load | act
+apps/mobile/SnagRepairs.tsx,program,12994,445,df0b5198435d90a327c2c8e491281fc0d0f5033b3641b7e4c375db23c24d7c75,SnagRepairDraft | Props | Item | SnagRepairs | load | back | RepairDetail | edit | act | viewPhoto
+apps/mobile/Warranties.tsx,program,6041,184,cf8394216338a36a74b56025ab7fa1af94f2f1b3d8eef77d3b2b7242c47972df,Warranties | load | open
+apps/mobile/WorkPermits.tsx,program,10354,339,89366b82c1238300ed9cc7b74ce35e55487a28af5ee79b8ecbd36acd9c56863f,FieldAction | Pending | Props | WorkPermits | choose | showEvidence | submit
+apps/mobile/api.ts,program,3479,107,f9a3315591d182d0411276e7cef77b5305e499e6f217a39725cb5ea2d1134405,normalizeOrigin | Session | api | authenticationFailure | AuthListener | observeAuthentication
+apps/mobile/app.json,JSON,1696,63,b3d77c0606cc16c5d18d3aeee2a8f9bfc42c15116c6eeab5e6a759d64b920191,expo
+apps/mobile/assets/adaptive-icon.png,binary asset,10360,,04495ae702d1d9d1cbe20694825ef85d0a8f669bdebf4bfefc78c8343350cf53,PNG 1024 x 1024
+apps/mobile/assets/favicon.png,binary asset,190,,533f87be5f8e2be2fd253827396c923d2b7fbe95fd76f0efc40db056a35b163d,PNG 48 x 48
+apps/mobile/assets/icon.png,binary asset,10361,,2760eb3dd8e581bd2a8045b4bbdbc2735f5adf86488a7a038facede999cdbb55,PNG 1024 x 1024
+apps/mobile/assets/splash-icon.png,binary asset,10361,,2760eb3dd8e581bd2a8045b4bbdbc2735f5adf86488a7a038facede999cdbb55,PNG 1024 x 1024
+apps/mobile/background-delivery.ts,program,3806,99,08029001c74e0c5268562b35582dbf31030e10b77dd504dbeb3cb18e5a24b396,activeSession | configureBackgroundDelivery
+apps/mobile/document-back.ts,program,496,16,88cdb429c30c783bc5a154d0c0ee51f50eba3e26d35de1d99f7ac19719b4f8e1,useDocumentBack
+apps/mobile/eas.json,JSON,666,37,dc1edd6725dae32a8e816be270019516f55fdcd5b15ab5ce7c563d1772732fb3,build | submit | cli
+apps/mobile/field-photo.ts,program,899,29,67e81b02d1fefc557b2608ad820747caa6cb403f076e8fb8dbd367a537634437,captureFieldPhoto
+apps/mobile/field-ui.tsx,program,2193,90,a85eaed3b66510ea71808224498a096b69d04f8f4420311c847c3c7eafeb3368,Btn | Input
+apps/mobile/incident-draft.ts,program,2263,74,3e9123a9131068abc182dfa2e04e7ef29dda13702313045cbf42e26b2a8b3d4c,IncidentCategory | IncidentRegister | Incident | IncidentDraft | eligibleIncidentSources | incidentPayload | fieldIncidentRegister
+apps/mobile/index.js,program,99,3,af10e01cf5fa6d399a83829926cc80d935c1dca8fb01313ab7cb54aab84c028b,
+apps/mobile/inspection-draft.ts,program,1874,64,5dd2c788d1fff7f1c506433537a57be64423e47344b72d908b48e2d50a21dc17,Checklist | InspectionRecord | InspectionRegister | InspectionDraft | newObservation | staleObservation | inspectionPayload
+apps/mobile/original-photo.ts,program,848,30,59163072760d457fcf39efcd2e42b692e672b275a990e7621af78678b412c934,originalPhoto | privateImage
+apps/mobile/package.json,JSON,761,28,c61e90aad9a53f34f4b896d77cd84fc32a98d5b4e6284a407409db1c1806fb5f,name | private | main | scripts | dependencies | devDependencies
+apps/mobile/plugins/VoiceDictationModule.kt,program,8022,173,d6dd153ded877bd9f977e41032e7f9e4e5945ea6769abc19d7bbefe9e220afda,VoiceDictationModule
+apps/mobile/plugins/with-android-speech.cjs,program,2863,95,d74e1c76f9ff0735e600e5a47f176ea9a87e6a98ffc063693c56e4898991a1b0,VoiceDictationPackage
+apps/mobile/plugins/with-release-signing.cjs,program,2644,66,bb04377d2d0bbcaad8c41acb7d3e67f145fc0bca6073b55be0ac1a6e4d88730f,applySigningConfig | suppliedSigningValues | configureReleaseSigning | validateConstructionReleaseOrigins
+apps/mobile/plugins/with-sqlcipher-runtime.cjs,program,1358,34,af703f550d3a9c4f252dd80fd33a1bfa2a27bb70008c5915b86f318f18a4090f,constructionCryptoDirectory | unpackSqlCipherRuntime | abi
+apps/mobile/plugins/with-windows-cmake.cjs,program,567,15,c53f0ec1782dd44582399d69d3c7a1eea9f531ff4197d803bcdbae8b1293fe2a,
+apps/mobile/queued-delivery.ts,program,725,30,6553b281087e931e0800f09c5351a9e44957a8055c7bfe115a509bd6edb2537e,Saved | sendQueuedRow
+apps/mobile/safety-draft.ts,program,1612,51,5262a54bcda7ea2eb1e5ba70332e9c3007cd88a1264c6e9b5421b52e5d04b233,SafetyRegister | Observation | SafetyDraft | observedTime | safetyPayload | fieldSafetyRegister
+apps/mobile/snag-repair.ts,program,1245,48,7afecee9c0f96b17ef5e0ff4cc36bf54dcdcf75c74180a63acc1b6e9ef78f14e,SnagRegister | SnagRepairDraft | repairPayload | assignedSnags
+apps/mobile/speech-dictation.ts,program,4623,127,5fbe315b3ddd0f9825d40f9be14aa5d3c32143493a4ffec68529956bc4a22643,TranscriptLanguage | TranscriptParseReason | SpeechCaptureOutcome | NativeVoiceModule | captureAndroidSpeech | evaluateSpeechDraft | requestSpeechModel
+apps/mobile/store.ts,program,7560,255,6f4ec878a64579535bcf9e46f9ca76bf89769d3017b1508afc22cdbab298e6ab,Draft | Saved | open | cache | cached | save | queuedWorkflow | attendanceKey | WorkflowDraft | discardObservation | discardAttendanceEdit | MeasurementDraft
+apps/mobile/tsconfig.json,JSON,125,7,d57a2d77d8609c761cc0ea826a80da7a92ef370ce751025ccfb6f704c45962bd,extends | compilerOptions
+apps/mobile/use-field-draft.ts,program,1315,43,b086a3842ab6db874f7cb1a318465403532a64ce2f18bffcb5fa172dcc560e2f,useFieldDraft | edit | change | run
+apps/web/AGENTS.md,document,1028,17,a88ee6ff03e0224bf7fbd2c8047bddea8500b0f4bc8cd367bf7ba2378308cc75,This is NOT the Next.js you know | Next.js upgrade reminders
+apps/web/app/activity-network.tsx,program,25345,774,89c45fdeb1ca31404733198c07643aaa74e0d805552cf8c58306b487c085f70a,ActivityInput | ActivityDates | DependencyLink | DependencyType | Activity | ActivityNetworkData | Data | variance | Baselines | Editor | togglePred | submit
+apps/web/app/attendance.tsx,program,15799,475,747a72776c0eb5143980f9555c765e3db306939977f4f1ec2b85eb5da864f6c4,localDay | DayEntry | Attendance | save
+apps/web/app/batch-history.tsx,program,5665,184,10b8fbc523c9e2f0d433784cff6b3fe166617c5ea83818b55516b0d98dc7bd09,MaterialBatch | BatchTrace | BatchHistory | load | read
+apps/web/app/boq-import.tsx,program,3772,137,985221576cd8344eb1be92ac3f80b29ea20d4c6eb65d92bc16c85c136d6fbac4,Preview | BoqImport | inspect | commit
+apps/web/app/boq.tsx,program,10750,356,2468003eb386735193f42c30bdd5416eaf551054b18a214d58b1f4d2313a86fc,Line | Revision | Schedule | Request | Boq | load | save
+apps/web/app/budget-variance.tsx,program,5356,156,d00875ca029415d4bdbbc89768b52bc2f1cec7850fb0d08381d7599f4959bed9,Entry | Amounts | Variance | BudgetVariance
+apps/web/app/cash-flow.tsx,program,13852,408,ae5980fd899cd20e1a37fa8d30c9e7f2a85079cee3db5c98a14bb27bdfbddb94,Period | Totals | Source | Report | ProjectTotals | CashFlow | apply | showPeriod
+apps/web/app/certificates.tsx,program,11599,350,f1eb2ba9f1bcc504a795134945f8e405a2b64a0fd87e76ab57166847708b85fe,Option | Editor | Certificates | save
+apps/web/app/components/activity.tsx,program,515,18,e270ea6eb0f0c892870c69545e0ed824d763d8985b45f95f2bbb52fa1fd706f4,Activity
+apps/web/app/components/auth.tsx,program,7647,255,552d72b8cb5d67eb7e611feadf3cf76875739a414ad41f427937085c74d32954,AccountAuthenticator | AuthGate
+apps/web/app/components/forms.tsx,program,1782,85,51983c757236310d0e6d8b33c85db61b09f454d5534620ea80f6bfb77bde1b9b,Fields | Entry | run | Field | Choice
+apps/web/app/components/overview.tsx,program,3238,98,32e78a26f439f6097fa369c33654d867c69373c8009a9984052e8bf210e75f39,Overview
+apps/web/app/components/project-setup.tsx,program,7750,233,954497353cd4a57569349da8b453ee53786991da619d202c1a2a287b07ad0681,ProjectSetup
+apps/web/app/components/read-only.tsx,program,2910,93,6c5fd08d1cb72859459bed81f0523d713833cca05bafeb18f767286d71432e42,Props | useRead | IssuedDrawings | Schedule | ClientSchedule
+apps/web/app/components/reports.tsx,program,1856,67,cea2746679ce659d670c0d2759d23ac01cd7578a79703beeaed36e35ad1e4214,Reports | reportCard
+apps/web/app/components/sidebar.tsx,program,2262,74,b3b865dd502925e06337c50f7dfdb9af2f7c51204f365d06cdaf7ed59183738c,Sidebar
+apps/web/app/components/workspace-context.tsx,program,5941,208,89cd3e09b8245ec624b01bceccdc50250f859f02349f42cf35c3f12c17885300,ReactNode | Tab | RouteOptions | Memberships | Session | useWorkspace | WorkspaceProvider | AuthenticatedWorkspace | changeMembership
+apps/web/app/components/workspace-shell.tsx,program,6648,208,e39c55f958a6804bf6a6705b2cd60c057dff8cba72c1b61fa39885f56d363291,RouteOptions | Tab | ProjectOverview | ScreenProps | WorkspaceShell | post
+apps/web/app/contractor-bills.tsx,program,24092,673,dc02f890e792a8449a2903c7059e060d5d8264944ab2509e85a1c0ebbf258466,Request | Source | NetAmounts | BillWithholding | PricingLeg | AppliedRates | Bill | Register | Preview | ContractorBills | run | reload
+apps/web/app/contractor-drawings.tsx,program,12933,412,f7eead9532630cdd63c179aa90422b7a2bac7152013d345461bee82cc5903f2f,FormEvent | Request | Status | Issue | OfficeCopy | InboxCopy | Contact | DrawingRevision | hex | useRegister | ContractorDeliveries | issue
+apps/web/app/contractor-performance.tsx,program,18415,535,4af98e59aa11bef99692559441a335875450ab34e35c0507db00506f48365342,ContractorMetric | PerformanceReview | SharedSource | Register | checkedRegister | ContractorPerformance | run | assignSource | submitReview | decideReview
+apps/web/app/contractors.tsx,program,6380,212,3ec8240a215b434ea1a7e8d9d5d448a496386161d3e57e3d60464019a761ae2f,Profile | Request | ProjectDirectory | load | act | submit
+apps/web/app/contracts.tsx,program,24347,696,8b9cd87fb38ab93de330fb22d0e00d97929d4b28d1d7de701c69e0f75001bd15,Amendment | ContractRecord | Register | Contracts | run | submitContract | decideContract | submitAmendment | reviewAmendment
+apps/web/app/control-tower.tsx,program,17175,528,813c22d652025a96a0f7e9e282296bab25fc2e532d5e683d0a4c2f594f6968af,KpiMeta | CurrencyRow | ProjectCurrencyDetail | ProjectNode | ProcurementItem | ContractorItem | ControlTowerData | DrillTab | ControlTower | triggerExport
+apps/web/app/corrective-actions.tsx,program,11243,345,21fad30f42ebc5b7a3bd7af48f5be5b27b7cf7963c818762e44e27f3e80db1c5,Step | CorrectiveActions | load | submit
+apps/web/app/cost-codes.tsx,program,12592,371,e171af3031fc4d9c48d4d759e9906482fac64d8ca222862f9d1ad0e03e4adb3c,Code | Register | Ledger | CostCodes | load | save
+apps/web/app/cost-forecasts.tsx,program,21409,611,4a6bb3fa87310fe89addbdc0ca9dfeb9f0c4f2c42fa96d38604387fabe7f1011,Code | Evidence | Entry | Order | Line | Basis | Estimate | Forecast | Register | DraftLine | cents | money
+apps/web/app/customer-receipts.tsx,program,13166,423,bcb73189699ee8fcf9c891bc65cadfaf631037a3112ba8a7aa2570fa45881584,Balance | Action | Receipt | Register | Review | CustomerReceipts | perform | record
+apps/web/app/defects.tsx,program,8096,248,63013dcc9ad1a4b91b18e1e82083b92138a3f8903e3c6879089ebf9ddcd295bd,Defects | run | submit
+apps/web/app/delete-account/form.tsx,program,2059,69,d68a15892e1dcfa77a50eb3e2c57dbb5d2a565db7d190ab978565f9cc9f62106,DeletionForm | submit
+apps/web/app/delete-account/page.tsx,program,2860,61,f7ccd5df012cb8ea5cdc1022aa4345803a31c53e98c67601a0b99dbcf66e47d2,DeleteAccountPage
+apps/web/app/delivery-schedules.tsx,program,13295,359,812997fda9057d65054af21f02a1a2208086308a94f870d53d3fa2a3ca4faf53,Tranche | Register | DeliveryFilter | DeliverySchedules | run | select | edit | save
+apps/web/app/document-approvals.tsx,program,17481,478,0c6614ba7f513412b08c71d34cd181a57103c4fba486e9ed7fd6132e49dad5e1,Manager | Policy | WorkflowAuthority | DocumentCandidate | Register | DocumentApprovals | act
+apps/web/app/document-policy.tsx,program,23345,726,1e3f28a717519e10b01fd6dec512154b7e8bffc796009d26ec133e5d3e64ba55,Manager | Route | PolicyStep | WorkflowAuthority | Policy | DocumentPolicy | DraftStep | toDraftSteps | AuthorityEditor | submitAuthority | PolicyEditor | record
+apps/web/app/drawings.tsx,program,28254,782,c8f92fac7131fb6b0099618354f3cc8fdd593874072698e04959fc94e7c2afbc,FormEvent | RepoFolder | RepoDoc | ControlledDist | ControlledRecipient | RepoMember | RepositoryState | Drawings | issue | postRepo | confirmReceipt
+apps/web/app/equipment.tsx,program,18689,620,e6dce8dd39e21a43da704fe03e584ba6629b97d159f1e26c5ecdc0aa4bbe2cfe,Asset | Shift | Day | Save | minutes | form | Assets | ShiftForm | Equipment | save
+apps/web/app/estimates.tsx,program,19139,556,e71330cc4f15517a11180779929e74a635c9f2828706e1b232bfbb03b1b6c59d,BoqBaselineItem | BoqBaseline | EstimateLine | EstimateRecord | Register | DraftLine | Estimates | run | selectBaseline | submitEstimate | reviewEstimate
+apps/web/app/expenditures.tsx,program,26386,701,90d0348bd85d2f3fb819afd561cd0d196bd416ebab5043258c43fdba47cd2aa1,SourceKind | Source | Event | Entry | Payment | Register | Expenditures | perform | submit | decide
+apps/web/app/export-download.ts,program,928,30,7b30c015d24e4268458ab5f40f6b5270c637bf2687221d37d3db7ee1a98e4588,downloadExport
+apps/web/app/field-history.tsx,program,6413,217,276e8553bb08c974fc97f8be31064563d9bf5ce9e9544dc23141c6f1dedb1962,HistoricalBaseline | Snapshot | FieldHistory
+apps/web/app/final-accounts.tsx,program,14949,433,e704c86e4a4eb656bca5475bb3799106648c1562547220bf91f43f1f97985e46,OrderSummary | FinalAccount | Register | FinalAccounts | run | submitAccount | decideAccount
+apps/web/app/final-inspections.tsx,program,5212,159,4329b7ef538a7d5eb1fe30abf1d4449ea2ad93697703cd8154ae3e103310a362,FinalInspections | submit
+apps/web/app/financial-reconciliation.tsx,program,6807,206,1a62bafbf4474fad3d304dd1b343fd64fe833dfec73be7d8e688f09d6175faab,StageRow | Discrepancy | Report | FinancialReconciliation
+apps/web/app/handover-checklists.tsx,program,12468,373,7c858384d86dd8d345b3c0c6ab569b846375839c21d94e816eda25fdf676f5bd,Option | List | Action | Event | Register | Editor | HandoverChecklists | save
+apps/web/app/handover-enterprise.tsx,program,28199,971,7511023f15e0ec046bb1be08cd038108b3375247ca7178046623fa64997aaeb9,FormEvent | HandoverPackage | ManifestVerification | ArchiveEvent | HandoverPackagesData | EnterpriseOverview | HandoverPackagesPanel | verifyManifest | onCompile | onReview | onArchiveToggle | EnterpriseAdminPanel
+apps/web/app/historical-baselines.tsx,program,3456,124,6238663f31bdcf5ce7d9a2446e413bb5e1d206a501f72c21231c8b1cdb7e61c3,HistoricalBaseline | HistoricalBaselines
+apps/web/app/incidents.tsx,program,15457,442,008ffc40060712713437a7ff452f5a49d6509ca562775a7b466fb82cb2c6136a,Editor | Incidents | open | update | submit | action
+apps/web/app/information-requests.tsx,program,10988,340,dab24302e656489f13c19efcac59d7f3cbf6a16c4b3d4821264ccf06645ff311,Editor | InformationRequests | open | load | submit | action
+apps/web/app/inspections.tsx,program,15584,456,8046149f71f39b4af33149a0d1eee0c0e8e5d52a914189c6f6106e54f87770dc,Draft | Inspections | run | save | publish | submit | review
+apps/web/app/layout.tsx,program,612,17,ddf107e834a0f75f0f9589f635bde9d8139346117559b35f5be535893958467b,Layout
+apps/web/app/lib/api-client.ts,program,1707,66,c700ce3e94892c8daacd66120a2716a3cbf88fed27d26f82c57d858f7c826e18,ApiError | request
+apps/web/app/lib/workspace-routes.ts,program,16646,700,6d0e777cb6fc8de6bcc059b1cb8a6c3fa13051903bf4d0fe3d2a893eb61ba9a4,ProjectCapability | ProjectRole | ProjectOverview | RouteOptions | ScreenProps | Loader | adapt | route | WorkspaceRoute | Tab | canOpen | findSection
+apps/web/app/maintenance.tsx,program,12468,416,70dfb9329ccb0fd13a9b7bed3e3916c49a8d7bcb1c7fb521824bced22e324ad7,RecordRow | Data | Save | fields | Schedule | Completion | Maintenance | save
+apps/web/app/material-risk.tsx,program,4707,153,73a89f89b5f2720eef1a3468fa4180263ca3608a56b05e3159a7c117c4cf796d,Brief | MaterialRisk
+apps/web/app/material-tests.tsx,program,12675,350,f1018467e5e78cfb34a4b61f39f4f94aeb653127dfea8a9fd8736303c842c54b,MaterialTests | refresh | write | fields
+apps/web/app/material-use.tsx,program,13374,403,efacee76c35a17f4dbbf8ddba21f70584219a147e37cfdbcdf5123b81f2bcb5f,Issue | Entry | ReturnSlip | Register | MaterialUse | run | record | reverse
+apps/web/app/materials.tsx,program,8355,267,739bd24da28f9c83e9d351c4025adfe98b0c8ccefdda1836a3b9c743e667036a,Request | Materials | refresh | act | save
+apps/web/app/measurements.tsx,program,7627,216,6bd1d69d7e7df066a9409c04be9df32d9efba01f3e8ac9d68bfcbe083ba8ea40,Measurements | write
+apps/web/app/meetings.tsx,program,12163,355,b905f6bf45db2f04a1fcbbf8fd95781c0f89f1fc23b422a123660c75748b62ad,Action | Editor | Meetings | refresh | open | submit
+apps/web/app/nonconformances.tsx,program,12252,364,12e29c43d17087bccfaa2c0fc47fcd8c9c85ccbbe1615388fcf0f5ff5e2b356c,fields | Nonconformances | run | assignFields | cancel | transition
+apps/web/app/page.tsx,program,592,18,24a40dcb6d26c66fa4001b9f7d43cc28236c01c77ac02ceae2a104670892f31f,Home
+apps/web/app/payment-certificates.tsx,program,35601,1049,af12a557ffeb7083e87288f8ff2472e2e1e07653aa59c6dfcc43a8d89bf3f2c4,EligibleBill | Supersedable | Quote | CertEvent | Certificate | Register | Breakdown | PaymentCertificates | refresh | mutate | buildDraftFields | onSubmitDraft
+apps/web/app/payment-disbursements.tsx,program,27514,760,a5c5cd8aeb0ffadad5c26c576115080dd6549840374b27fa593f6c4130610252,Balance | DisbursementEvent | Disbursement | CurrencyReconciliation | Register | PaymentDisbursements | pickPayable | refresh | mutate
+apps/web/app/pdf-pages.tsx,program,2277,84,13fcf8a64874879fc380146b7dac960832f1348459aad7072e204a9a9a4b046f,PdfPages
+apps/web/app/planning-resources.tsx,program,23044,630,164f55f5f9fa26ff3af985321358b6a9823670e4314a4563db4680e9d062f7dd,Resource | Allocation | Register | Preview | Daily | PlanningResources | failed | run | write
+apps/web/app/portfolio.tsx,program,7245,215,fc6c41a5b32d53e1e2b269ae9789ce0b99b37ea45cc8b3c97a6778fabed2e367,Signal | Destination | varianceLabel | Portfolio | load
+apps/web/app/privacy/page.tsx,program,3647,74,cf5a3f79c762687f3d0c1ae36f40d4dc6b89365d81d97d118099385cd5ab5793,PrivacyPage
+apps/web/app/productivity.tsx,program,6008,208,d5337cbfa8dc7fc3bf5b587f9093dcb692ab7843dbe20c0748d33ae5dc2fe592,Labor | Day | TimeEntries | Productivity
+apps/web/app/profitability.tsx,program,7811,219,2599e09810f7060b0bbe1c2d30308d98ae25b6ace99b165ec34a1d73bb2b015d,CurrencyProfitability | Report | Profitability
+apps/web/app/project-budgets.tsx,program,19159,540,6451a9104512b616317faa225efe262380780b8f9504d6541b675f4b0b615fdb,Cost | Line | Proposal | Limit | Register | decimalTotal | ProjectBudgets | save | submit | review
+apps/web/app/project-calendars.tsx,program,13019,442,6e398104df9ee526a684c40517eebc8ef89c7f6f63b87856b4680bf6bdf81f25,Exception | Calendar | Register | Editor | change | submit | Preview | CalendarPreview | preview | ProjectCalendars | load
+apps/web/app/project-execution.tsx,program,33722,1050,0c56e02d823205f32e1f847621f2705160ba0b923fc9bf0717e083825e5dcb13,ExecutionState | GraphData | ProjectExecutionWorkspace | runAction | onCreateWbs | onCreateSubtask | onToggleSubtask | onMoveKanban | onCreateIssue | onIssueTransition | onCreateInstruction | onInstructionAction
+apps/web/app/project-intelligence.tsx,program,47357,1425,cc76ab16c9b51273faef2122d3538476aaf42b543e9cc80dca57baa4eef7f53b,ChangeEvent | FormEvent | LocalDictation | Citation | IntelligenceOverview | AskResponse | VoiceDraftResponse | PhotoDraftResponse | ProjectIntelligence | onAsk | onSaveMemory | onSimulate
+apps/web/app/projects/[projectId]/[section]/page.tsx,program,1037,33,c8438b4b69bba16795055d7572928a46de9be3eb0031e5b144d1eb78a566b6f4,Section
+apps/web/app/projects/[projectId]/page.tsx,program,293,11,7c11ac8dac2d609aae83e3ecdcbc2e06223f4664311330e96f319c5c3fd3c28b,Project
+apps/web/app/purchase-orders.tsx,program,22039,665,c0b0dd3ca7bf4c3e11f8ff92fa3e57cdba0ef5c8392fae46c9f38fc525b76ff3,Item | Offer | Limit | Policy | Order | Register | lines | download | PurchaseOrders | act | operation | saveLimit
+apps/web/app/rate-analysis.tsx,program,8961,322,2fe6131d1ca2be229457e1add5f94ea569fc50db455c8157978c502c515723de,Resource | Analysis | ItemAnalysis | start | edit | save | RateAnalysis
+apps/web/app/read-image.ts,program,438,12,03927287b738cb28cf80dae3cfe38b2c505d9f8c1d9361635f3f3ca8044114bc,readImage
+apps/web/app/receivables.tsx,program,15028,445,cdb3b8b6af2d582e24f8db914424aa6390a9c3c5521a3d0ac54e56341f8a1f40,Action | Entry | Register | Receivables | perform | submit | edit
+apps/web/app/receiving.tsx,program,14315,407,67274c7956ff9f864fa2e7574b408cc5cf56238f56b474c8103f2404a978bcfb,Receiving | run | operation | saveWarehouse | receive
+apps/web/app/rentals.tsx,program,15196,490,2ca5a0895d56044c7010c05b218a055edfc82c1add303572991ed15a89b59c11,Asset | Supplier | Hire | Data | Save | fields | quote | Booking | Movement | Rentals | save
+apps/web/app/reorder.tsx,program,9426,294,e7e9895ff71ff8053a18352c95dcfb0ffae287e32c9ab7ddb8f3a333e2162248,Rule | Register | Reorder | run | save
+apps/web/app/requisitions.tsx,program,10311,303,b98c28880c57254e1eed67fae5dd97ea3c70d17f348b6aef39163d532a150262,Request | RecordRow | Requisitions | run | submit
+apps/web/app/retention.tsx,program,23060,629,40f7c6b8e3172f8e1ae8efc8d63733f69fafd6488ed59a068f5cf9f8c5350a26,Request | Ledger | Retention | perform | form | submit
+apps/web/app/rfqs.tsx,program,8745,273,be4445c789782004cedf062f996a037d175a76da4c48266468aabff7925238e2,Supplier | Recipient | Enquiry | Register | Request | download | QuotationRequests | refresh | submit
+apps/web/app/safety-observations.tsx,program,11884,339,7d2b041fcec1225094976e2710b9ed0d070fc2530e9c902f68fcfc6df15c8472,Editor | SafetyObservations | open | update | submit
+apps/web/app/schedule-delays.tsx,program,8753,295,fc1f4f78086df51dd3d118e50c84a42040052f15c716db160f3b61e723f5d101,DelayRevision | DelayEditor | ScheduleDelays
+apps/web/app/schedule-exchange.tsx,program,11475,350,afa8d1574089abb7b7740f9dea1773ea760b4aafbcea327f47e427f8fdc8ea07,Reference | Inspection | revisionCount | Inputs | Preview | ScheduleExchange | run | inspect | payload | describe | dates
+apps/web/app/schedule-progress.tsx,program,7348,228,611f240f955c2b4ce43cc779acdda93a9511e90b24ddf7aa49e0280abaa68c7a,Report | Link | Progress | ScheduleProgress | apply
+apps/web/app/schedule-recovery.tsx,program,7916,238,a55dedbbfe53717fea33085f2dacca8f2c99ec10ef0655e7a36a43e84d5f6727,RecoveryPlan | ScheduleRecovery
+apps/web/app/schedule-scenarios.tsx,program,10057,316,073c8e68212790f32a291036f8c39c3e62ef339955cad0144ac927794a9998b2,Change | Saved | ScheduleScenarios | add | submit
+apps/web/app/schedule-timeline.tsx,program,8391,262,d4ac8b35bccfeaed6b55b89bd41d9b56806417af721d09a5a51572ab196f6034,Interval | Mark | ScheduleTimeline | select | navigate
+apps/web/app/site-form.tsx,program,1159,42,9ffb4c4a9bb08feba7a30e187ac3422178fee2ac55748e370c9b738513dd89a4,localDateTime | offsetText | siteTimestamp | select
+apps/web/app/snag-lists.tsx,program,16321,460,7482405de6a5e806f30ed1ca52740f9a83c608f6c55ed898b225fd215999e07f,Editor | SnagLists | update | submit | select
+apps/web/app/stock-counts.tsx,program,9946,308,c1f492afc223dd93f946e1fd8cafb4fe1d92da45d5a4f3544417028be66b9ee9,Count | Register | StockCounts | run | submit | review
+apps/web/app/stock-dispatches.tsx,program,10319,314,50347b0de2bc72c4629c379727cd62369a9a98333faec2e664cdb800ba214fa8,Register | StockDispatches | refresh | run | post
+apps/web/app/style.css,text/configuration,16238,944,2682305f117ff3861a51752bdd8f7a35d1f0a3efca8d33cc3dc9cce45222d701,
+apps/web/app/submittals.tsx,program,11969,359,daec2e4206fac5f42ec308d025b44670432ee3f42cdc4fe7eb63846ca9577ffa,Editor | Submittals | refresh | open | submit
+apps/web/app/supplier-invoices.tsx,program,21529,629,64c6f71e2428892c3722d9aad5f103a13c49b44a3f7d5ac69fa50c7a1efac490,Order | Lot | Invoice | Reconciliation | ReconciledLine | Register | SupplierInvoices | run | submit
+apps/web/app/supplier-offers.tsx,program,20064,588,ae66ea82ec824916dbda688d5f311d59c66b8c8edff614bbb42a35ff7542ad1d,Offer | Award | Book | SupplierOffers | reload | submit
+apps/web/app/supplier-payments.tsx,program,14564,470,25c37a37a178dd0ace0c8e976e424d274c37163a2b563fbd3402ab6a1c3a1108,Balance | Payment | Register | SupplierPayments | run | recordPayment | decidePayment | SupplierPaymentCard
+apps/web/app/transmittals.tsx,program,14439,403,f27db89fb12664d21349bc007ae60a1634032bd6420b8bc08686ae0bc2098108,Editor | Transmittals | refresh | open | submit
+apps/web/app/variations.tsx,program,23356,692,8c70814793b8bd50a5a9bd1936a6da04c9ab2510d7e2be1fc6fa6c1e185b0019,Terms | Order | Variation | Quote | Register | Mutation | Variations | run | submit | Limits
+apps/web/app/warranties.tsx,program,10539,330,457871bf8201f78bbb5c99a6b640988a22dbb4efa947c5226663c0fb62587111,Source | Warranties | save
+apps/web/app/work-orders.tsx,program,18693,546,c5f5289b7d96f2c5a0c7296e5faac002a3e9cfe50d18a096abd17e2371a159ab,Request | Item | ContractOption | Order | Ledger | WorkOrders | run | record | change
+apps/web/app/work-permits.tsx,program,12881,387,cc2db7d027c495805ffc42438cadb0f731e08ade70f9a92efc45a564e673525d,FormEvent | Editor | WorkPermits | open | submit | evidence
+apps/web/app/workflow-inbox.tsx,program,4743,167,ccb9ce9563afa81841f1221003c7e3a249fda5a94d5d116f882eac7cc33808ae,Notice | InboxPage | WorkflowInbox | acknowledge
+apps/web/next-env.d.ts,program,288,7,1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b,
+apps/web/next.config.mjs,program,545,17,1c03704dfed69de1f5ba19732d89b62b25eb8d6851b2c63c9d122e16de2c404b,config
+apps/web/package.json,JSON,436,19,a20fd488d25a9c0f00e6df3091d888738a03c6d81329f31feb27eb99a26f88c9,name | private | scripts | dependencies | devDependencies
+apps/web/public-policy.mjs,program,2200,55,d86dfe8cb3675c8e1e38fafc4ecefd63fda329fc16702dc3c8a1484740e8024a,publicPolicy | days
+apps/web/tsconfig.json,JSON,680,37,6dd433c967712fa3180669192a88ce8bcdddfad27b0908bee5c7d768ce313a3d,compilerOptions | include | exclude
+cloudbuild.api.yaml,text/configuration,335,17,42f796f0897ca495fcb4947929fd3ec4f966ddb0296fd41bbd64f0fad2f3ed82,
+cloudbuild.web.yaml,text/configuration,401,18,c823ba7cb113005b80df3731615d8466f32fe480aed31fd9a62fe9c328cd2429,
+docker-compose.test.yml,text/configuration,433,17,1a218e28d19d15a4c165323af011d929bd8be903fccb69a23adf2801ef4702b9,
+docs/ACCEPTANCE.md,document,7562,47,8ca13867f50b2c7767bc510d7c34323fc812e06477a6d4056d7f9ead7d38c06b,Construction OS acceptance · 2026-12-06
+docs/ANDROID_RELEASE_CHECKLIST.md,document,17788,135,d8b58084778ef373783937de779246d9b187394598fa8e35c993b706ad617ff6,Android release and Galaxy S25 Ultra acceptance | Build inputs | Local build and page-size gate | Owner-operated EAS builds | Galaxy S25 Ultra field script | Play Console gates
+docs/API.md,document,109447,663,87f454966cfc091165878f0fbdee249da980708fe62d50afbbafb5949aefef85,Pilot API v1 | Project contractor directory | Bill of quantities | Measurement book | Contractor work orders | Project manager appointments | Contractor running-account bills | Reconciliation of accepted contractor bills | Contract-specific withholding | Retention movements | Project material register | Material requisitions
+docs/AUDIT_INVENTORY_SUMMARY.md,document,1054,14,dba58275f1fc45f7ecf5046747f8f218c06e97469225dea23664fc26bddd4ec9,Source Review Ledger & Endpoint Inventory Summary | Non-source repository groups (classified separately)
+docs/BASELINE.md,document,43660,793,b9b36bb8fe0d5b392992a43bc2896b762034ef9f828343281fc1e26ab3457be3,Construction OS baseline · 11 December 2026 | Environment and isolation | Reproducing with Docker on Linux | Local results | Test inventory | Raw command output | Final Git scope
+docs/BLOCKER_REGISTER.md,document,2982,12,5a10a0947e1ee9870fdd1738fee77bfdbf47776f0a74d46d1686f009d04f3cc3,Blocker register
+docs/BUG_REGISTER.md,document,29148,180,d58bb2d452255540eaaa11fec26779acdd688cc6fcc9304691d1edea89176cfb,Bug register | Findings after the 091 audit
+docs/CLOUD_DEPLOY.md,document,26221,299,3930c4ea304e34009eebcb0efd05fd6e858f0fd9d3949908363cfecb2a092ab3,"Deploy Construction OS to Mumbai | 1. Select the project and set a budget | 2. Create service accounts and private storage | 3. Provision PostgreSQL 18 | 4. Create secrets and publish images | 5. Migrate, then deploy | 6. Configure HTTPS routing and the trusted client address | 7. Verify the hosted revision before releasing access | 8. Owner smoke tests and standalone Android preview | Separately authorized production AAB"
+docs/DEPENDENCY_REGISTER.md,document,5316,27,dcf9ddac00081c6feb0b117285d10dda4ef18f90039b8c0f523651d7802ce91c,Dependency register
+docs/DEVELOPMENT_LOG.md,document,55896,509,646b3d5bf2bb6ca0acbbfc52d05251ac43a9d16e19ee7c4cc77425e836d0a3d3,Development log | 2026-12-06 Â· Local Firebase and Android environment | 2026-12-06 Â· Native Android field acceptance | 2026-12-06 Â· BOQ baseline | 2026-12-06 Â· Bulk BOQ import | 2026-12-06 Â· Measurement book | 2026-12-06 Â· Native measurement book | 2026-12-06 Â· Project contractor profiles | 2026-12-06 Â· Contractor work orders | 2026-12-06 Â· Manager appointments for independent reviews | 2026-12-06 Â· Gross running-account valuation | 2026-12-06 Â· Reviewed contractor bill reversals
+docs/DEVELOPMENT_STATE.json,JSON,66157,1245,7db5818fa45800fa246c934484615665e3d1529855caadb00652caee4b7791a3,currentPhase | currentTask | lastSuccessfulBuild | lastSuccessfulTestExecution | knownBugs | migrationStatus | web | android | ios | coverage | evidence | queue
+docs/ENDPOINT_AUDIT_REPORT.md,document,17670,130,36e9bef8e3f7953e9917b4685f5d590bf806d9dc86fcee2e002b166b98401d16,"Construction OS — Endpoint Audit, Release Repair & Codex Recheck Report | 1. Reconciled Requirement Matrix Counts (`docs/DEVELOPMENT_STATE.json`) | 2. Source Review Ledger & Endpoint Inventory Summary | 3. Defects Reproduced, Repaired & Regressions (`F-*`) | 4. Cross-Module & Financial Control Ledger Verification | 5. Build Artifacts, Security & Supply-Chain Disposition | 6. 28-Checkpoint Rubric Self-Assessment (`71.250 / 100` Unrounded) | 7. Scoped Launch Verdicts | 8. Independent Replay Commands for Codex (`Q18`)"
+docs/EQUIPMENT_GUIDE.md,document,4137,28,96c8ac69d80668a92fac3c1f6b1dcf7968884600d4eeef7ebfcc8c6850d0981a,Plant and equipment guide | Register a machine and record a shift | Schedule and complete maintenance | Record an equipment hire
+docs/FEATURE_REGISTRY.md,document,967,23,e47a632162aadf8250968f235f79b499d605bf033a472103fd467143e8aa4e94,Feature registry
+docs/FINAL_INDEPENDENT_AUDIT.md,document,8877,75,9ce16357006c5ddbc1ed847591ca0e6a201733a6eb08cc3fbc8b8ee979a696a6,Construction OS · Final Independent Audit & Multi-Phase Handoff (Phase 15) | 1. Canonical PDR & Requirements Completeness Audit | 2. Phase 15 Repairs & Vertical Slice Evidence (`091`) | 3. Defects Discovered & Fixed Across Phases 13–15 | 4. Commit Ledger & Verification Reproduction (`06e9c49` → Phase 15) | Stop start-local.mjs before running cold recovery & Android standalone checks: | 5. Honest Release Decision
+docs/MASTER_EXECUTION_PLAN.md,document,2407,23,25f200009680f77e75e5d7eaf58746c8439e4b461971016d5031534431159846,Master execution plan
+docs/NATIVE.md,document,24269,190,58de19ef4252e0af2c1fda7883f6f00196e6df3c7190d1de881137d21d9be467,"Android, iPhone and iPad | Local Android toolchain checkpoint · 2026-12-06 | Android development | iOS on a Mac | Acceptance run on each target | Strict 16 KB emulator run"
+docs/NEXT_ACTION.md,document,589,5,48e854295ff3a17cf6948ad59f791aa61597c397f038382d166e75c11d8b6087,Next executable action
+docs/OPERATIONS.md,document,12300,81,cbcbc7bd47dbe567499a69f457e9322df1e9f8453041fc12e943b3cd5230fdcd,Local operation and deployment preparation | Configuration | Local backup and restore | Local Firebase operations | Standalone API and S3 deployment alternative | Open operational work | Effective valuations in recovery | Password recovery delivery worker
+docs/RELEASE_READINESS.md,document,46991,375,1f3016b6e73b6bec42dff9ad3f5e5df199a05adad9824f3f48b2a2bd440a3ed5,"Release readiness | Phase 13 verification · Performance, security, licensing and operations readiness (`496d7a3` → pending Phase 13 commit) | Phase 14 verification · Web and Android acceptance and release preparation (`8170862` → pending Phase 14 commit) | Phase 15 verification · Final independent audit and Phase 1–3 closure (`b2973ae` → pending Phase 15 commit) | Reopened release decision following cross-phase verification"
+docs/RELEASE_REPAIR_REPORT.md,document,16511,107,1c577a06caf533976f855739e76a2cbeeff5c5c1b800d64e2617372972b7ffb1,"Release Repair Report & Codex Recheck Package | 1. Defect & Fix Ledger (Passes 1–7) | 2. Verification Matrix Summary & Coverage Count | 3. Pass 6 & Pass 7 Measurements (Artifacts, Load, SBOM & Audit) | 4. Rubric Scoring Worksheet (Total: `71.25 / 100`) | 5. Final Verification Run (Pass 8 — Frozen Source State) | 6. Scoped Launch Verdicts | 7. Independent Codex Recheck Reproduction Guide"
+docs/REQUIREMENTS_TRACEABILITY_MATRIX.md,document,24021,210,2db79bb67d68e5b8400ddc023914db32d11d8c1aa92be58810e890e69519d64b,Requirements traceability
+docs/TEST_EVIDENCE.md,document,239623,1288,3625fc9be64af4661769a7a6887badaf6e9d9349a719427b5cd10d473742b0e5,"Current verification | Ticket 10 staging and Play pre-flight | Ticket 9 Galaxy S25 Ultra retest | Ticket 9 local verification • 2026-12-11 | Galaxy S25 Ultra • Ticket 8 • 2026-12-11 | 2026-12-08 · Physical Galaxy S25 Ultra install | Phase 13 · Performance, security, licensing and operations readiness (`496d7a3` → pending Phase 13 commit) | Phase 14 · Web and Android acceptance and release preparation (`8170862` → pending Phase 14 commit) | Phase 15 · Final independent audit, Phase 1–3 execution slice & integrated regression (`b2973ae` → pending Phase 15 commit) | Cross-phase repairs after the 091 audit | December 9 · Cold recovery through migration 095 | December 10 | Historical drawing and typed field-draft repairs"
+docs/USER_AND_ADMIN_GUIDE.md,document,5645,46,ebbc6d26b708077559741e151a549c11395324ddf460c44cee139faaeca8935a,"Construction OS · User, Administrator, Installation & Deployment Guide | 1. Local Installation & Verification Setup (Windows + Android SDK) | 2. Field & Office User Instructions | 3. Administrator & Security Operations Instructions | 4. Android Release Signing & Deferred iOS Instructions"
+docs/architecture/LOCAL_RUNTIME.md,document,1399,7,51fb45cbc9da1b6a9976156c7b1ab1cd9c41fb579ec76b37748952268886d9b9,Local runtime
+docs/archive/AGENTS-legacy.md,document,94331,668,cd5f97f4d0dec1ebea7aaaa241138ae4d7d08d3fdb4b9d75444006906e4f0141,"AGENTS.md — Construction OS | Living AI project memory | Current operating directive · 2026-12-06 | 1. Permanent product mission | 2. Confirmed decisions and hard boundaries | 3. Source of truth and workflow rules | 4. Original proposed architecture and current pilot selection | 5. Delivery goals and phase gates | 6. How every coding AI must work | 7. Current milestone and UI decision gate | 8. Historical v0.2.2 verification | 9. Work log (newest first) | 10. Open decisions, blockers and next actions"
+docs/audit/endpoint-inventory.json,JSON,340371,8880,c9c963da3976f4a022ab3b70786cfa1398b5affdaf96b338f9aa28519112a2db,candidate | generatedAt | denominators | rows
+docs/audit/source-review-ledger.json,JSON,308147,7299,6a5d4c677818e174e9d92edb7645c379ac31b9dad63b42e673066c32ab3dac56,candidate | generatedAt | classificationCounts | denominators | rows
+docs/decisions/001-pilot-architecture.md,document,3638,20,4076c3110f1c8aa393ba9ea61a7158f9c268b7b9888084c3d41675459c2fd6ea,Pilot architecture decisions · 2026-12-06
+docs/decisions/002-firebase-and-execution.md,document,1492,9,06335e0d04faefa6c85538cba159cbf6d9bc51bbb553df1a61d10ad0b1c10ac3,Local Firebase backend and Android setup
+docs/decisions/003-activity-scheduling.md,document,4517,29,f135a2147877d9ee0177197b695fc0a8e330eb5d46b2482d67183f3baf94b8fd,Whole-day activity scheduling | Internal planning baselines | Web timeline | What-if assumptions | Resource availability
+docs/decisions/004-private-pdf-pages.md,document,2947,19,34a888b107fbad6847074bcd8d0318c0bdd424dc7b4efbb54de1409f26d13c97,Private PDF revisions and page previews | Local decision | Renderer selection | Operation
+docs/decisions/005-ordered-document-approval.md,document,1932,21,435ed5742138cf9f2cee55b793aa026a9affd37318bedb0142111037e3fab96e,Ordered document approval policies | Decision | Rationale | Limits
+docs/decisions/006-evidence-based-risk.md,document,1215,7,ae0411e121977aa81cef68f7edd33cd9d2d183ab79e3bbe88a6cc6e129af5cdc,Project risk briefings
+docs/design/README.md,document,19969,248,76db43cb38314f2ebdf37371be05ca8bbcfe2342c5add79408e5af9a1cc676f1,Option D review
+docs/design/android-approved.png,binary asset,126204,,382581f4036d0416260cfe8ae7e6947d52f41bcd54acd13fbc3a5d3252ddd687,PNG 1080 x 2400
+docs/design/android-batch-history.png,binary asset,200265,,9b6ae6586b89cd0b6fad06f1b36e3fe56d1ae25a7b1c4c13c99cf60e9aa39ce8,PNG 1080 x 2400
+docs/design/android-certificate-history.png,binary asset,202908,,58c8081f9971467c3b1e8af3d7e6a238f6c5cbae42414f386ae93561835b61f2,PNG 1080 x 2400
+docs/design/android-crew-attendance.png,binary asset,188458,,c014e4a3ba31956dfcb5ac1118521b94fb1c9d596f1f41db66834b85a00e6301,PNG 1080 x 2400
+docs/design/android-delivery-schedule.png,binary asset,200933,,f7c5ec9cb99ce318075c7c9dab52193686e10fc92be08444d23aa9f69f00a251,PNG 1080 x 2400
+docs/design/android-document-search.png,binary asset,137450,,f2608065da88bc142c48da83f4a55ab8a3b016e6d60749133cf3059cde9ce6f1,PNG 1080 x 2400
+docs/design/android-draft.png,binary asset,363501,,3fd3f52ad328709bea57ca975fd4664a6f0bd68260e4856f168b6201871e0fe2,PNG 1080 x 2400
+docs/design/android-field-defect.png,binary asset,283293,,427717d1039728d63ee6296856f6f02933294a461a163305445a945d02841b89,PNG 1080 x 2400
+docs/design/android-final-inspection.png,binary asset,186231,,f323e722179117ad183d56a06d2e0e2ca8d199f95fcc36a4b704e44cedff33ac,PNG 1080 x 2400
+docs/design/android-incident-report.png,binary asset,319586,,ae4ca42173da991042e4df686e7aa12aae1774d9962196963ecb4c0358ceaa0f,PNG 1080 x 2400
+docs/design/android-materials.png,binary asset,112448,,2309507ae89f97b61b5435bc3a1894b827fd3b2ae4fdc65f9e0ddb0647170941,PNG 1080 x 2400
+docs/design/android-measurement.png,binary asset,139615,,8d52c1502472ef9dd37c37b6a88119edfae25f3bb51d5b0658563af47d5b7a56,PNG 1080 x 2400
+docs/design/android-overdue-review.png,binary asset,149072,,5bc4b1eb3aa5282c929b6f939b971e443c224b30d60aa38af8393fbc84125c5d,PNG 1080 x 2400
+docs/design/android-pdf-pages.png,binary asset,180843,,7d6e85130870b51718454ad9d4cfd8bb6035872cc10d12b372ca751322791c02,PNG 1080 x 2400
+docs/design/android-quality-inspection.png,binary asset,279816,,23a47e2f56c4f462d55ccfbcc349e0a662c78fb7a0513b2390108780241ba96d,PNG 1080 x 2400
+docs/design/android-receiving.png,binary asset,153352,,56732e14a00457f6ee1708346bf9a86b3dfd670a1606b706cf05dc809da12a9b,PNG 1080 x 2400
+docs/design/android-requisition.png,binary asset,167250,,00406379a5f8a665741de029dd0c9ce5227a0ac27153db3da28debb60a337395,PNG 1080 x 2400
+docs/design/android-review-inbox.png,binary asset,142866,,53c8e2797f00673bd64aa5ec9888f321b68157a8e68c0daf35356f7f6c607d79,PNG 1080 x 2400
+docs/design/android-safety-observation.png,binary asset,343460,,6b43a8bc0a1e7a4fbbfb23e20ebb6003703dfb34af7452a86bf8bfe6f2114cb0,PNG 1080 x 2400
+docs/design/android-snag-repair.png,binary asset,358339,,c04436d93a33218b0e1b76df08667ba92f9c188a701d9ccd04261bb16dda6338,PNG 1080 x 2400
+docs/design/android-warranty-register.png,binary asset,192569,,4f90923a8176c00521ea378408c96400c1dc3e9b2da9e26a3a6a013e48923ba5,PNG 1080 x 2400
+docs/design/android-work-permit.png,binary asset,220259,,bb47e0862f5259cab6fad4ef167d73e1a158f60f27a5d3c08f94cd810d96ceb5,PNG 1080 x 2400
+docs/design/construction-os-settlement-walkthrough.mp4,binary asset,885064,,e47c4e28d2ced3d5150c48f577087d440f4d911b0c664aca11e259024798523a,byte inventory
+docs/design/handover-manifest-verification.png,binary asset,14080,,4552c57a1fe813070ec811477df5de9acb7b65a2b3bef6b159f538a2be85d2fa,PNG 918 x 295
+docs/design/mobile-capture.html,text/configuration,1904,3,d497eab8cbf0e8f381f125e04d235373ade7cdaa0710565e14c8404dd8b0af71,
+docs/design/mobile-design-preview.png,binary asset,26578,,d3c85ace882e4a1e8556d08d320e0fcd7382b974281d096782ad4ac4b9995007,PNG 390 x 844
+docs/design/web-activity-network.png,binary asset,92310,,6db8c6aa2b8ddbc4fdc635c6688342912806ae06f56d88f5003e16339a276fdd,PNG 1110 x 1667
+docs/design/web-as-built-pack.png,binary asset,26325,,4bc268a2de5cafa50bde9ff776595924266673f3eaeec101ac55d1a095ddb8d0,PNG 918 x 558
+docs/design/web-baseline-history.png,binary asset,23955,,48793c6b76c26da7cbdc483145febf7480cfcbd884e98a8c00365918e598f07b,PNG 1064 x 388
+docs/design/web-batch-history.png,binary asset,105094,,b040f5b5266d397fee66c9bc521870fa4f3b5da0dffd381822d5abeefbba1d54,PNG 1064 x 2070
+docs/design/web-bill-reversal.png,binary asset,201241,,9a8f5f02d4f846b76d5c7431622e8cb9b4d2571e94b3f0294dde9566aaebf4cd,PNG 1280 x 4505
+docs/design/web-boq-import.png,binary asset,196828,,8ef57c24b139cfdc3688d30a2630d816223d2d2b337f1dfbb5e2218039e6f15e,PNG 1440 x 4505
+docs/design/web-boq.png,binary asset,191627,,ad9bce9d810b11c1d59f02b890cab584ddfe4825146d4b3998fd4baf2219e138,PNG 1440 x 4505
+docs/design/web-budget-variance.png,binary asset,21966,,e296dfa38f8b1a3bede1b0e01b0abbfcfe87e7d1562a56de441fdc0eab3a922e,PNG 918 x 406
+docs/design/web-cash-flow.png,binary asset,266844,,76646c8c9e4b9a1c1b74ea692dfab186662b37d114b781eb141c5d8ca248f566,PNG 1440 x 4505
+docs/design/web-certificate-history.png,binary asset,40025,,f5561c447daf435275dae4cd64681de9a3448374f76245764d2a3225e0196f60,PNG 322 x 942
+docs/design/web-committed-orders.png,binary asset,16223,,5d62062f9ed86b9a311f0d77c2fec963e376456ba54b31286a05483080ad1801,PNG 1064 x 215
+docs/design/web-company-portfolio.png,binary asset,32030,,102cdd2ebd2aafb7e873744886cbe8ecdb89bba027c11484dbd032e787556f5d,PNG 976 x 655
+docs/design/web-completion-checklist.png,binary asset,36091,,116b71acf16e2e8b1a990f80d98bde6149d15955986680437fcfbe0068c7dfc4,PNG 918 x 383
+docs/design/web-conditional-review.png,binary asset,22563,,d21aeaa0392cf40fd4d562868219d2f0dd21287dd9968c7c4b490f01db9b3dd7,PNG 846 x 487
+docs/design/web-contractor-bill.png,binary asset,193672,,836aa67847f8d187cf5d33fc6d2122a9e97d3be3d7fdfbb18f8e3fd577977956,PNG 1280 x 4505
+docs/design/web-contractor-valuations.png,binary asset,28019,,d1b76feffbd0cd15158a6c087f060b55cd2dbb5c1ec14e6fb8808999d387a41b,PNG 1064 x 515
+docs/design/web-contractor-variation.png,binary asset,24525,,a717467efb3945f6bd2fae65d3c14647de49f20859bc74241c2ba42cf9e16d91,PNG 1064 x 289
+docs/design/web-contractors.png,binary asset,179676,,4d6deee831c75ef37e24bf6550485240ac0cbd741fbbd9b02aa502f6a0100dd5,PNG 1440 x 4505
+docs/design/web-corrective-action.png,binary asset,50988,,98735124231da934b46f314ceab0a8828e6854e8dbbd75e12888559708bdb150,PNG 1064 x 466
+docs/design/web-cost-classification.png,binary asset,33210,,3e0ef05b1c6a756ab7cb24a3bef87d6d38842ae7e908e9089f7e337d331914c9,PNG 356 x 740
+docs/design/web-cost-forecast.png,binary asset,47985,,0dbaef2312e887d549891a12c24d02ddaabf0632be9d7c7495947d4c08690f47,PNG 1064 x 596
+docs/design/web-crew-attendance.png,binary asset,56464,,63059a89a95b73b2474d69173687d59f19b22eb2357380e353db0cbd68a856b2,PNG 1110 x 1281
+docs/design/web-customer-receipts.png,binary asset,45327,,8e59deb67ece9bc67220f0b8df054bb6c457cd1dcd19ff50f468560c1a4ad857,PNG 1110 x 836
+docs/design/web-delivery-performance.png,binary asset,42219,,ec2df81a01fb00f1c3861d96f59b0452f6398a24b3bba56a934d679153af6167,PNG 1110 x 638
+docs/design/web-delivery-schedule.png,binary asset,39743,,770ef04f7fdfe4a2a738a4050e5903536591e49efcf50cc372b6a16e5db1a0bd,PNG 1110 x 636
+docs/design/web-document-approval.png,binary asset,15837,,e0dfc61db3499e968cf5890e9391563592834d87a6713d99e35f11cd09523dd3,PNG 1064 x 362
+docs/design/web-document-chain.png,binary asset,24151,,4b0096fd7f72c2c10bae408ae37e99e57045fc47938c432330efcf093c824c58,PNG 846 x 534
+docs/design/web-document-search.png,binary asset,30379,,97f6853413bc80bd5eb43f46619686e5e095772a90b9d33408f285dbdac3aa35,PNG 560 x 635
+docs/design/web-duplicate-invoice.png,binary asset,28940,,dc25958862c24943fa83d800d8ce2f9fc859e60b221d77438dd2c36013376bde,PNG 1064 x 405
+docs/design/web-equipment-maintenance.png,binary asset,28977,,4462c54d0b5a1e07e155b891a7ba115511a7bb8e668caf1b1b331b165308eead,PNG 1064 x 276
+docs/design/web-equipment-rental.png,binary asset,47375,,085f59d5b186b72e62327dd1a82d1fb0ad32fdc087a0c62742583fd441b8c9f9,PNG 1064 x 404
+docs/design/web-expenditure-review.png,binary asset,29819,,9877a83050f6d0f55c72f988c3fb8669c86f915b8a62ef8ba02749c556deeb6b,PNG 1064 x 230
+docs/design/web-field-defect.png,binary asset,20218,,652cb4d1d40b37ef330b86ef89a92a4fd1bd7435809da6d00735702118cf1e00,PNG 964 x 360
+docs/design/web-field-history.png,binary asset,50786,,df6e0f0849ab98f6c6c9161ec46029538402a5aad6f2b5421ceffa6556add55e,PNG 356 x 1051
+docs/design/web-final-inspection.png,binary asset,12971,,b7eebd1a2f43baf2f541ccbbc551209fada1974ca003653be35effd77949eb61,PNG 872 x 166
+docs/design/web-gantt-narrow.png,binary asset,25707,,38393e4507e6ced07fc2220653583ccc20abf54b69d56bd37a2c08dd60c73396,PNG 322 x 670
+docs/design/web-gantt.png,binary asset,28363,,f87081a34c7224a896b2e41041f07a8aa79a0336a93ae861233d33ec99584c28,PNG 1064 x 542
+docs/design/web-handover-warranty.png,binary asset,41882,,9536e3bc8320733d7bd3ffeeae00a9f326724742bad7f91a2fbc8f9e053d2b98,PNG 322 x 889
+docs/design/web-incident-investigation.png,binary asset,61912,,322979702b2f3e2091b67fd99cac06ce034f4e67c428077eb8beb9b2fc9e3410,PNG 1064 x 892
+docs/design/web-machine-utilization.png,binary asset,7455,,283ada9054bb346692604dd7b32abbb7ddb7d963e640b57282dccff7c431b93a,PNG 1064 x 114
+docs/design/web-material-register.png,binary asset,180741,,72c60c93387edc3794392cb5464f24b16a5ec5d2044dd7b7b6d59b4410007f79,PNG 1440 x 4505
+docs/design/web-material-return.png,binary asset,73734,,15b6a8096012c96869168b87bee16682e8bf5b0f88c3d7126dc19cf3bde344d6,PNG 1110 x 1439
+docs/design/web-material-risk.png,binary asset,48191,,c54d2f8e7b1e43acbbd778e55c17c7544f74ed87aea535644b2d22172c1e4d3e,PNG 1110 x 521
+docs/design/web-material-tests.png,binary asset,32597,,d16dfcbdb8548a250a5d0a6c924158842e9cee3f5d647aa581b23c9b898d81a4,PNG 1110 x 473
+docs/design/web-material-use.png,binary asset,63853,,e9ab487f8d610f479aabbe4df6a9c538f828928f6f7ccf0480046fce5d19a212,PNG 1110 x 1302
+docs/design/web-measurement.png,binary asset,166325,,49d0808b7b7016cb1d8636c7a7052b4d3b8d1cf45d76800e815d090c9289ef90,PNG 1440 x 4505
+docs/design/web-meeting-minutes.png,binary asset,55784,,33cab38c0f534644fb166ae453d386ebfe39547c61e2f42b7c6cb0b929fd5759,PNG 918 x 860
+docs/design/web-narrow.png,binary asset,56590,,8e3f3a95315d49278187614c79736d61a958d2b093d65527a8f4b51651b79ad9,PNG 390 x 1414
+docs/design/web-nonconformance.png,binary asset,46699,,c338f7a6e290209b9324f3f05c92d4af29146405a3b9ab3bf40a2abf79081a95,PNG 1064 x 592
+docs/design/web-overdue-document.png,binary asset,13378,,4b430a7d7bfb2a26b9afc07ebf5325d6f41da65c3a10e9bf258642b03de9a4dd,PNG 846 x 248
+docs/design/web-overview.png,binary asset,187325,,28cc7996616ca7b82967c00163c91f2ff572b8b5a0051255d7bb7a7ff8aa2b45,PNG 1440 x 4505
+docs/design/web-payment-certificate.png,binary asset,243781,,36b2e93d071e6155e679c4b72e0da3cc185b4857d7c315c363c1dc71096e126c,PNG 1440 x 4505
+docs/design/web-payment-disbursement.png,binary asset,251576,,9843056fb36629f1c0b255f41e8b3cd807ff7961e4dbf804f59406bfd77b10bb,PNG 1440 x 4505
+docs/design/web-pdf-pages.png,binary asset,33290,,6df4d42490b6e6e8454812d9d6fa5c9cf96946cb6a24594772888cf428e4f0af,PNG 514 x 687
+docs/design/web-portfolio-schedule.png,binary asset,52828,,657c1b75e270dc45b846b6740c81b4c18196b00058b73ed9af27f3e9256df3d3,PNG 976 x 1040
+docs/design/web-project-budget.png,binary asset,64750,,68ccee9847914d416e079502179f2d265b58a1de090e3eaad39cf3ece563977e,PNG 1110 x 1030
+docs/design/web-project-calendar.png,binary asset,39685,,1a87df18c514e82127627ca034fcbec101761e9b2e7f3bc5c0127bebe5a109be,PNG 1110 x 868
+docs/design/web-purchase-order.png,binary asset,195565,,e5999874366ea74054b53fb4782bb58201b037410e711db4c279abdade81487f,PNG 1440 x 4505
+docs/design/web-purchase-reconciliation.png,binary asset,23989,,6d38335c4ce2cba7a5dcf03026038d191ef1f7008f7aa117e5f0a68f49de9352,PNG 1064 x 249
+docs/design/web-quality-inspections.png,binary asset,67842,,4bccfc30491627712ebfb70864362e421d6d63a627ebbd6ad907d6b90b8a53f5,PNG 1110 x 1131
+docs/design/web-quotation-request.png,binary asset,197339,,62c34bf8ffce128f173f341081b0732fcfa8fc63f46a6474788213746df566f9,PNG 1440 x 4505
+docs/design/web-rate-analysis.png,binary asset,31034,,022e445a2b4b60b9f2b1d5f4bae259edb6f56473320d37cbb2817bb5cea653ed,PNG 322 x 773
+docs/design/web-receivables.png,binary asset,56251,,1f8cb48ea3e9bfce670e472e34fe18ffc66d5918f6b74d6e7df4ef42c04fcb90,PNG 1110 x 951
+docs/design/web-receiving.png,binary asset,184516,,f90477b44c686c5e567c93b16e2a999be3106c7fbff28433a4e5ae0a23c6a52a,PNG 1440 x 4505
+docs/design/web-recovery-plan.png,binary asset,28365,,cbbc1a3da09c4db6120d5259eac4bbcc14e96f8c0798c094bc8eb2ae85163d3c,PNG 1018 x 347
+docs/design/web-reorder-alerts.png,binary asset,42331,,be17511a19425b7e11285b5e56d643b99b1ba070bd53e51e1243bc9540545986,PNG 1110 x 769
+docs/design/web-requisition.png,binary asset,184873,,6ec7e874c7e984452237ba08f60d530a3329939a5cd1dc898cfa6a7c37b915d4,PNG 1280 x 4505
+docs/design/web-resource-availability.png,binary asset,14913,,3c37d4814e5b52571a99a84e399d64dc7f13015470e77bbff4d2981b4a24792b,PNG 1018 x 355
+docs/design/web-retention-release.png,binary asset,218251,,ea6ee82e40c694d63c9d6bd01a9755003a672c9a4b4987eeea063e1dba905ff2,PNG 1280 x 4505
+docs/design/web-rfi-history.png,binary asset,45322,,2e69099affac6a9c563ebd48baa9fa130346eeffb4d187a58029f96a65a0ef3e,PNG 918 x 753
+docs/design/web-safety-observation.png,binary asset,37615,,be005e3fbf1bb93d2cc7e3d57aeea5314e875f7e8267a38a284c8107d5a3a78a,PNG 1064 x 576
+docs/design/web-schedule-baseline.png,binary asset,41557,,e8d052821ea45daf12e1611cd8c96212f6c4e6bcce85dfdccb1ec8ed327bf11c,PNG 1064 x 608
+docs/design/web-schedule-delay.png,binary asset,35055,,a8b583ec80923ad3a4f8743831497e5a638cc0d6d59608f81383af7cd0a4f600,PNG 1018 x 392
+docs/design/web-schedule-exchange.png,binary asset,82216,,5d0534f6d399fed52d51abd603c3c4a39a862061988adade716ce7db246f0ec1,PNG 1064 x 1188
+docs/design/web-schedule-scenario.png,binary asset,39468,,0062232cb2baf555e4e08b8667b38114203fc53782fe1c3ca146b184bc6bde84,PNG 1064 x 586
+docs/design/web-scheduled-field-progress.png,binary asset,56212,,c41f572bf5ac3e5403e0fa46fab4d1738949cc7f03dfeeeab4b7a4c84aea8774,PNG 1064 x 875
+docs/design/web-snag-walkdown.png,binary asset,52183,,ddaa0c1723e406d0cb8bd4a4706cd8ab6a1694e1480ff0c357cadfc4323b1ac9,PNG 1064 x 601
+docs/design/web-stock-count.png,binary asset,34070,,af46e2a418e693ebba640542227179561334850df49c6217bb3c919065baa14f,PNG 1064 x 877
+docs/design/web-stock-dispatches.png,binary asset,226857,,a9854958b23b3a4ae29d4fca4c582085048404a88a9d5b45208d65d19abede3a,PNG 1440 x 4505
+docs/design/web-submittal-review.png,binary asset,42527,,8aa8cf7a992940c55673a844ce763138e564bf665c4970cb620b5c008e193700,PNG 918 x 619
+docs/design/web-supplier-invoice.png,binary asset,20388,,c885b27a1a5a71f4cf82f0e372e06958405801f910c38121afa73e542a9ab43d,PNG 1064 x 239
+docs/design/web-supplier-offers.png,binary asset,80610,,91e305a637816d634cad50180f4ae298bea882af928610b552826dd838a9fc3b,PNG 1440 x 920
+docs/design/web-suppliers.png,binary asset,180559,,5d40e2f930d0da99b310b1edc151d7e552074a9c932939f662dd4e3b52c89a70,PNG 1440 x 4505
+docs/design/web-transmittal.png,binary asset,30952,,6e04619203c4637f82183911af26a35f8c31c483ad3b53d3971520d22297da20,PNG 1064 x 563
+docs/design/web-work-order.png,binary asset,182722,,75876971a2a760aa13d61a37c8eea038e98c3bfe8d9b0510daffe0f23124582f,PNG 1440 x 4505
+docs/design/web-work-permit.png,binary asset,37756,,6308b8128dc31c2d4c50b450f1d9e8bc4386a74a2e35c8f96e1e9a3ab88693ef,PNG 918 x 666
+docs/design/web-workflow-inbox.png,binary asset,12696,,b4765a551401801bb90b053fd5c4f66026c675a92e0355650b4d84ab3fc6e37e,PNG 846 x 248
+docs/design/web-workforce-productivity.png,binary asset,25206,,42dc8c6ee462eb5defd2ca68667deff3cb8f90fa281e1e3fd40be1788809b99f,PNG 1064 x 359
+docs/handoffs/ANTIGRAVITY_ENDPOINT_AUDIT.md,document,30451,182,e36a33fa6fafe6580958ceff15973c035ba788814afb0b4238a90bea2b3e8037,Antigravity assignment — audit and repair Construction OS end to end | 1. Recover the correct starting point | 2. Establish what “every endpoint and every line” covers | 3. Repair the known failures first | 4. Review and exercise every product area | 5. Apply the repair loop to each finding | 6. Earn the platform and operational points | 7. Build and recheck the exact candidate | 8. Return the evidence needed for a genuine rating
+docs/handoffs/ANTIGRAVITY_PHASE_PROMPTS.md,document,33714,213,89785e8c7771ff16a71356fc97c3a0ffd1fc5d67f7780f2c0097b36b38f35d6f,"Construction OS · Antigravity phase prompts | Phase 4 · Commercial and contractor management | Phase 5 · Procurement and inventory | Phase 6 · Planning and scheduling | Phase 7 · Workforce and equipment | Phase 8 · Quality and safety | Phase 9 · Document management and configurable workflows | Phase 10 · Business intelligence and control tower | Phase 11 · AI and project intelligence | Phase 12 · Handover and enterprise capabilities | Phase 13 · Performance, security and operations | Phase 14 · Web and Android acceptance and release preparation"
+docs/handoffs/ANTIGRAVITY_RELEASE_REPAIR.md,document,22767,118,9519f0b23c55bf6363e7c6f3117aaf5d46f341b40f7b80bac8c42e3acfbac7cb,Antigravity master prompt for Construction OS release repair | Assignment and authority
+docs/handoffs/LAUNCH_GAP_REPORT.md,document,13437,52,8f8618b11d02b8a4aa783b047400389e7c63c09f1db34666938ea71e92dfda58,Construction OS launch gap report | Findings with concrete evidence | All 21 open requirements | Evidence that already has value | What would change the launch decision
+docs/licenses/THIRD_PARTY_NOTICES.txt,text/configuration,1320994,27793,d47a55d142288e8c55909b7bff3acc317c123749e7e78f4dc773e85fafa08d35,
+docs/licenses/android-openssl-NOTICE.txt,text/configuration,10175,177,7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a,
+docs/licenses/androidx-work-LICENSE.txt,text/configuration,10175,178,809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0,
+docs/licenses/pdf-renderer-NOTICES.txt,text/configuration,116956,2194,0f7b4c689effeab1d9906e832bed3cd6e924b3f2782e65aa2d7b76b02ca67eb4,
+docs/licenses/register.json,JSON,231663,11270,bdffa8fde48dd667008dce7e882283c57d271ca8dc6c2b82c1353e49259064f6,array
+docs/licenses/sbom.cdx.json,JSON,594343,21120,3dc91e21244fa0f904d7cf9a3af8ef0b1996161341347e9266ed9e7c230426fb,bomFormat | specVersion | version | metadata | components
+docs/product-scope.tsv,text/configuration,4277,18,dc0d7a5431db1d92f3a30374cc99a50adad2309a2cda80732ea5b4bb287cd3a8,
+docs/releases/LOCAL_MILESTONES.md,document,334,5,dc3300677cc1298e53e4cd8b76cf7f998dc93abfa1924320418fde69435fbe9b,Local milestone history
+docs/research/OPEN_SOURCE_RESEARCH.md,document,32778,212,5d2466e0c14d7acc7493b4eb862495724eb64a2671625e588dbc146959571b75,"Construction OS — GitHub open-source research and reuse decision report | 1. Executive decision | 2. Selection method and evidence levels | 3. Construction-native systems and whole-app references | 4. Recommended reusable components (web, mobile, backend) | 5. Proposed architecture and integration map | 6. Production acceleration strategy | In each checkout: git rev-parse HEAD; inspect LICENSE, README, manifests, tests. | Pin approved commits/releases before copying or installing anything. | 7. Option D original UI direction (confirmed concept, exact design pending) | 8. Our differentiators — build rather than buy | 9. License and supply-chain gate"
+docs/research/PILOT_EVALUATION.md,document,5993,34,2e33c00f827d06ecd80c6dec03cb287bb514a6adb4e5557236f826b3b1f3f7b6,Dependency and upstream evaluation · 2026-12-06 | Pinned production candidates under evaluation | Distribution evidence
+docs/security/CORRECTIVE_ACTIONS.md,document,551,3,1bc5a89b585235cce217466776a27409415dbb3804a4aeb803f9ffc4939cdd7b,Corrective action enforcement
+docs/security/FIREBASE_STORAGE.md,document,904,5,3d5c60fab65bf7188178fd0999b252c40bd5bcf8a81bede3b82452ccf79ee4c8,Firebase storage assurance
+firebase.json,JSON,614,34,944f9c138bc6d23ef59bd859c512e00b6f5519db841d1821e9c4b8f49d197e98,functions | storage | emulators
+history/AGENTS-v0.1.0.md,document,10979,104,6c1fbc61f21d46e318580f2e3506cefb0c44b17883afeb20fb35eba727b7b00f,"AGENTS.md — Construction OS | Living AI project memory | 1. Permanent product mission | 2. Confirmed decisions and hard boundaries | 3. Source of truth and workflow rules | 4. Proposed architecture (requires approval before implementation) | 5. Delivery goals and phase gates | 6. How every coding AI must work | 7. Current milestone and UI decision gate | 8. Current verified state | 9. Work log (newest first) | 10. Open decisions, blockers and next actions"
+history/AGENTS-v0.2.0.md,document,14193,119,a44d6d54a7b87aaaaa9a94349bc140e2cc93861ca6d48083cb3d90659ee2c9e4,"AGENTS.md — Construction OS | Living AI project memory | 1. Permanent product mission | 2. Confirmed decisions and hard boundaries | 3. Source of truth and workflow rules | 4. Proposed architecture (requires approval before implementation) | 5. Delivery goals and phase gates | 6. How every coding AI must work | 7. Current milestone and UI decision gate | 8. Current verified state | 9. Work log (newest first) | 10. Open decisions, blockers and next actions"
+history/AGENTS-v0.2.1.md,document,16771,131,27e71a3c14b01bb0851e72a7e0d5ea9e156c8a003f3f4e53f0df8ca5185fce8f,"AGENTS.md — Construction OS | Living AI project memory | 1. Permanent product mission | 2. Confirmed decisions and hard boundaries | 3. Source of truth and workflow rules | 4. Proposed architecture (requires approval before implementation) | 5. Delivery goals and phase gates | 6. How every coding AI must work | 7. Current milestone and UI decision gate | 8. Current verified state | 9. Work log (newest first) | 10. Open decisions, blockers and next actions"
+history/AGENTS-v0.2.2.md,document,18869,140,8d3f9b54aa343927bb28841e484fb6176dcb69240d645c4d45ce441c3d01534b,"AGENTS.md — Construction OS | Living AI project memory | 1. Permanent product mission | 2. Confirmed decisions and hard boundaries | 3. Source of truth and workflow rules | 4. Original proposed architecture and current pilot selection | 5. Delivery goals and phase gates | 6. How every coding AI must work | 7. Current milestone and UI decision gate | 8. Current verified state | 9. Work log (newest first) | 10. Open decisions, blockers and next actions"
+history/PDR-v0.1.0.md,document,19080,193,49c61a8f4cd306434222019bad1a7e1d6841b9b6c1293d68045fc80250fe6084,PDR — Product Definition & Requirements | Construction OS | Independent construction lifecycle management platform | 1. Product goal | 2. Scope and separation (confirmed direction) | 3. Functional product map | 4. First pilot release — a complete vertical slice | 5. UX direction and screen inventory — pending owner selection | 6. Unified project information architecture | 7. Proposed technical approach (not locked) | 8. Differentiation roadmap — innovative capabilities | 9. Roadmap and go/no-go milestones | 10. Pilot success metrics (proposed; establish baseline before targets)
+history/PDR-v0.2.0.md,document,21725,202,674fe68fb2631ac7bbaf985ad499cb070f39b72701bce55f9d2bbd4ebc77c593,PDR — Product Definition & Requirements | Construction OS | Independent construction lifecycle management platform | 1. Product goal | 2. Scope and separation (confirmed direction) | 3. Functional product map | 4. First pilot release — a complete vertical slice | 5. UX direction and screen inventory — Option D confirmed | 6. Unified project information architecture | 7. Proposed technical approach (not locked) | 8. Differentiation roadmap — innovative capabilities | 9. Roadmap and go/no-go milestones | 10. Pilot success metrics (proposed; establish baseline before targets)
+history/PDR-v0.2.1.md,document,23051,205,dd75da746b2ef13eddcd16e27b35c4e7e389479439c4ff4294361b252978ac8c,PDR — Product Definition & Requirements | Construction OS | Independent construction lifecycle management platform | 1. Product goal | 2. Scope and separation (confirmed direction) | 3. Functional product map | 4. First pilot release — a complete vertical slice | 5. UX direction and screen inventory — Option D confirmed | 6. Unified project information architecture | 7. Proposed technical approach (not locked) | 8. Differentiation roadmap — innovative capabilities | 9. Roadmap and go/no-go milestones | 10. Pilot success metrics (proposed; establish baseline before targets)
+history/PDR-v0.2.2.md,document,23843,207,fe8afc9106e6f8d877d44b0e3d32c95a26c02a7e091d919478a7f45e9fd7f74c,PDR — Product Definition & Requirements | Construction OS | Independent construction lifecycle management platform | 1. Product goal | 2. Scope and separation (confirmed direction) | 3. Functional product map | 4. First pilot release — a complete vertical slice | 5. UX direction and screen inventory — Option D confirmed | 6. Unified project information architecture | 7. Proposed technical approach (not locked) | 8. Differentiation roadmap — innovative capabilities | 9. Roadmap and go/no-go milestones | 10. Pilot success metrics (proposed; establish baseline before targets)
+history/PRD-v0.2.0.md,document,389,5,71d5bb702db9734265c39360a91beee5b3913a431e295dd4db689a08cabf6d9f,PRD — Product Requirements Document
+history/PRD-v0.2.1.md,document,389,5,b1bcda54c44d8f717e01b36584dcd67d6e1941f746bc55b1a727269204c59ae6,PRD — Product Requirements Document
+history/PRD-v0.2.2.md,document,480,7,b8718cb415ed1d1904e02093dbac1a74f93b35eaf894e280a57b34199c9e45c0,PRD — Product Requirements Document
+infra/firebase/storage.rules,text/configuration,225,7,498f9e55b4edb0a01f09b66bcc39f0bc0d4f920c918e10434b36b5b210b5f77b,
+infra/gcs-lifecycle.json,JSON,193,12,d7a43dad4b8a62cf08cd5d94003d7601799259ee8c09ce369fc3d5a5188a2f9c,rule
+package.json,JSON,2150,49,5544cde709359c1ccaf6eb94b864fadfcc57c77125900ec4f914f34b6f4bed05,name | private | version | packageManager | type | scripts | devDependencies | optionalDependencies | pnpm
+packages/contracts/attendance.ts,program,1282,59,1c0c97919eb08556946fe16fb3bd958accbe660a5bc3c159c35b405058734990,AttendanceWorker | AttendanceEntry | AttendanceDay | AttendanceDraft
+packages/contracts/batch-history.ts,program,1622,64,07cd50d6924ed42128a4aaa27da9979147681e7ec587377044015bd87403807c,MaterialBatch | BatchEvent | BatchTrace
+packages/contracts/certificates.ts,program,716,28,f95143e9d7ebcee62949df41340f2816f2bc2e641eb11411681cab50124c1a1f,Certificate
+packages/contracts/corrective-actions.ts,program,1953,70,20deddee4836b95cd80737e2ba6113b40395de00642cd0cecdec818d8f8a2058,CorrectiveStatus | CorrectiveRegister
+packages/contracts/critical-path.ts,program,9242,261,61dc58ae0a9921e17fc6f25f1ec5b1d989f5b64e5f0eb9cd4a7c8f3a0f6ecdd0,DependencyType | DependencyLink | ActivityInput | normalizeDependencyLinks | formatDependencyLabel | formatActivityDependencies | CalendarInput | ActivityDates | calendarDayVariance | WorkCalendar | calculateNetwork
+packages/contracts/defects.ts,program,1144,40,69da6adff8c65eddd256cd49b66b3260535a49c57cd3dbfffaf01d336eb40bb0,DefectInput | DefectRecord | DefectRegister
+packages/contracts/delete-account.ts,program,2302,60,033fbb124abf85b830f41149096bcea1e95c8ece2c81bb7836b5682dbd7be18f,deleteOwnAccount | post
+packages/contracts/document-inbox.ts,program,1627,62,3e6a2f71e744d001c5d4f2b1ff18e9964b8ec77c652ef3803e95c8a17cbaef2f,Notice | InboxPage | DocumentCandidate
+packages/contracts/document-search.ts,program,858,29,04fea7df8dd706dc00b52df02936aacb1e9b44dc95a0442624126f13b24b2483,RevisionScope | DocumentAudience | DocumentClassification | DocumentSearchPage
+packages/contracts/field-day.ts,program,319,12,f81fa6466a3c85accb8966927dc126b28bc85349e45eb6a88b4df68885a76ddc,fieldDay
+packages/contracts/information-requests.ts,program,2545,96,3aba68df0739802d8d2f95c30fcad6eef1a6501216de0dd1ed0a76f230e4b228,Option | InformationAction | InformationRegister
+packages/contracts/input.ts,program,1774,63,eeca59fff2553fd201cde9a1e02d5714a0ffb9d009da190f104eada73e73ee7d,
+packages/contracts/inspections.ts,program,2859,114,f937507486eb8911573b03e7327ec616259822623e335b3322c9e5827f8f1851,Checklist | InspectionRecord | InspectionRegister | FinalInspection
+packages/contracts/material-tests.ts,program,2114,89,f670547fa87b0733558f3c93c7ea281b5b79ca44953dcdea662cb45a4ec87549,SampleLot | MaterialSample | LabRecord | MaterialTestRegister
+packages/contracts/meetings.ts,program,2258,84,583d9c95396cc3ae8cfb7785905033582c119d6128bd1832a2dcfc5318f727ad,MeetingEvent | MeetingRegister
+packages/contracts/money.ts,program,709,21,e1551f66549e4bacc5960d18d78673012a5fbbf39a895d58ebbb1011c0e2b379,toCents | fromCents
+packages/contracts/nonconformances.ts,program,2207,85,c1d318eec70ebe50eccd88b3accc081eededa0dced1cb4ab748059b27a211700,CaseSource | CaseRecord | CaseHistory | CaseRegister
+packages/contracts/permit-labels.ts,program,771,23,1d8c0790eb2a9302b38dfe6f3e1f2d436f02e415538953a39e86d84b51a12a3a,
+packages/contracts/public-origin.ts,program,2019,68,ec72369ca84b404bb88550afdc3ef9b2e016a989a5216c47fc3b535519408b12,publicOrigin | releaseOrigins
+packages/contracts/roles.ts,program,1392,49,e365f927cc5fcd7bdce667f8f29d2bfaceb5f2601c6bfab3295bc74d85077bf3,ProjectRole | Domain | ProjectCapability | hasCapability
+packages/contracts/safety-incidents.ts,program,2812,104,6e50f3874232616b094e12c14a2d1bd3a250c30be7fe4c07df53e7b5235bb23e,IncidentAction | IncidentCategory | IncidentRegister
+packages/contracts/safety-observations.ts,program,2580,93,f67e613fbceb85ff0567703bdf544130042565fff08dcb759edf961a34d17a04,observationOffsetMinutes | SafetyAction | SafetyRegister
+packages/contracts/snag-lists.ts,program,2632,109,ebc1cdd7a035cdb138d0aae026d3fffce8f80c62c1ba58ddb3151ef7fffd8940,Option | SnagStatus | SnagRegister
+packages/contracts/submittals.ts,program,2276,85,f2217fe34cd89ce8758502258a8675f9da2a419b542822995d4edb95cc07401a,SubmittalDecision | SubmittalCategory | Option | SubmittalRegister
+packages/contracts/transcript-measurement.ts,program,7562,182,80250606264d88aa34c2bf4f730e7bc119ab0f5f8262f58dce27f42810aeb64d,TranscriptLanguage | normalizeTranscriptNumbers | TranscriptParseReason | parseTranscriptMeasurement | transcriptMeasurement
+packages/contracts/transmittals.ts,program,2419,91,35a5705582d3fa63a8e932feabcb1dd34269ffecd2a1d3853531b1dfff5ca9df,TransmittalRegister
+packages/contracts/views.ts,program,5597,265,a4f631d656dd3599522160f161df07a71aad92de2b094bea46ebb474eb5d1b12,Named | Project | Workspace | Task | Report | Overview | Drawing | MeasurementBook | Material | RequisitionDraft | RequisitionRegister | ReceiptLine
+packages/contracts/warranties.ts,program,550,24,c23e542627bee587ef5aed8540a049424ff53d1ea2ee63bb9070d29d7064b945,Warranty
+packages/contracts/work-permits.ts,program,2963,111,510cc371bebeda084ccaf2efe6157f03709c2d9de6a9206b54fcf244c404808b,PermitAction | Option | PermitRegister
+packages/database/migrations/001_pilot.sql,migration,3516,53,47122b67d70370dd4a843c619bf1d40a88583b16f4a12dc3252b4a500766ada7,companies | projects | members | invitations | locations | packages | tasks | reports | reviews | audit | deny_change | protect_reports
+packages/database/migrations/002_documents.sql,migration,787,11,96e33def0b189d26a399d4a2ebb38c48c293450a96602048208982d2fbd80f38,documents | document_revisions | protect_document_revisions
+packages/database/migrations/003_corrections.sql,migration,619,9,9dbbc6b71e4be986de0d262dcdfc9646799f7a4deb2054968a04be83ab1287b1,replacements | protect_replacements
+packages/database/migrations/004_members_and_imports.sql,migration,368,6,2add5b0b2e7ea80711c688c4ce15729c8a7ef108292fa2dc73f2a2b1986d7103,task_imports
+packages/database/migrations/005_boq.sql,migration,1180,26,d0ba4875d639261acb80a95a71f51c896e5f1e073be123af9b934b8831e1eb56,boq_versions | boq_approvals | protect_boq_versions | protect_boq_approvals
+packages/database/migrations/006_measurements.sql,migration,1663,33,fb4c873707ac778d2529cd8a63b7193ecae9d02da25980ef1f91e6e8717e4838,measurements | measurement_reviews | protect_measurements | protect_measurement_reviews
+packages/database/migrations/007_contractors.sql,migration,1142,24,01610f930646c00c4c3959c3410cd8c59206550643a6cd136270eb68471be47c,contractors | contractor_revisions | protect_contractor_identity | protect_contractor_revisions
+packages/database/migrations/008_work_orders.sql,migration,3312,63,f496a9a4af95411f6e36cb7bf741d1267aa0757511f04a6db0c3402f8f94538b,work_orders | work_order_lines | check_order_line_count | work_order_decisions | protect_work_orders | protect_work_order_lines | protect_work_order_decisions
+packages/database/migrations/009_project_invitations.sql,migration,383,6,8b394ab2b15b2c5a45b2ff2d190b48fca5798015c7e4e206f55128ea37fddfb4,
+packages/database/migrations/010_contractor_bills.sql,migration,3884,56,efef80f47c537b704cef54be4b15b3fe06292f8977cbbadbd9a5cdcfff988d00,contractor_bills | contractor_bill_allocations | contractor_bill_reviews | seal_contractor_bill | check_bill_total | check_bill_open | immutable_contractor_bills | immutable_bill_allocations | immutable_bill_reviews | independent_bill_reviewer | check_bill_reviewer
+packages/database/migrations/011_bill_reconciliation.sql,migration,1824,23,92d3cfca648ad34875c03d4a3b54fd85ea607d2a23baa93c5f2d9ba1ac4a9b09,contractor_bill_reversals | contractor_reversal_reviews | effective_contractor_bill_reviews | immutable_bill_reversals | immutable_reversal_reviews
+packages/database/migrations/012_contract_withholdings.sql,migration,1773,30,f2916841a92df8ac0932028bb9f6d5752d0a25a8c852bae2e0850f0aaabae797,contract_withholdings_v1 | contractor_bill_withholdings
+packages/database/migrations/013_retention_releases.sql,migration,1984,26,b0e6f09a6df5f487faa38f5ddeefcb571d9c7a54778874cede48d23aee10051b,retention_requests | retention_reviews | approved_retention_movements | protect_retention_requests | protect_retention_reviews
+packages/database/migrations/014_material_register.sql,migration,1560,23,94e8014df9b1b768934607f6fa3d0d90877decae271737b298c40f093474921f,materials | material_revisions | current_project_materials | immutable_materials | immutable_material_revisions
+packages/database/migrations/015_material_requisitions.sql,migration,3052,45,659e39803017b65c982705e6fcd3fc45f5f1de6e5ec336c0b4e421cd6010c438,material_requisitions | requisition_lines | requisition_reviews | seal_requisition | check_requisition_lines | check_requisition_complete | immutable_requisitions | immutable_requisition_lines | immutable_requisition_reviews
+packages/database/migrations/016_suppliers.sql,migration,1146,24,303cb7db2cf0c1ae974fe36b1625d84ae3880962e748d91299eb4d88939358af,suppliers | supplier_revisions | protect_supplier_identity | protect_supplier_revisions
+packages/database/migrations/017_quotation_requests.sql,migration,2313,34,bf7db7e08feffc57a90d05cdded3dadc197cba83aa6305a3b2b9ccf0a6f5d2d0,quotation_requests | quotation_recipients | seal_quotation_request | seal_quotation_recipients | validate_quotation_request | immutable_quotation_request | immutable_quotation_recipient
+packages/database/migrations/018_supplier_offers.sql,migration,3738,51,a3d4064b4b6aaaf6d1b41e24754fcbe4dba3041fbbfa134024d9f32c12d254d6,immutable_document_audience | supplier_offers | supplier_offer_lines | seal_supplier_offer | validate_offer | seal_offer_lines | immutable_offer | immutable_offer_lines
+packages/database/migrations/019_purchase_orders.sql,migration,6785,78,dc85df03ca87397aa0e7ec255945de00b6851d9876e57fb5454868eff83849e6,purchase_approval_limits | purchase_orders | purchase_order_decisions | immutable_purchase_limits | immutable_purchase_orders | immutable_purchase_decisions | purchase_offer_terms | issued_purchase_quantities | eligible_purchase_offers | check_purchase_issue | verify_purchase_issue
+packages/database/migrations/020_warehouse_receipts.sql,migration,5885,62,b91a88a4eeb1df397d56a80ee74cd39319a87080c7f8f080d8d1b9b65c739030,warehouse_revisions | current_warehouses | goods_receipts | goods_receipt_lines | purchase_delivery_lines | seal_goods_receipt | check_receipt | seal_receipt_lines | immutable_warehouses | immutable_goods_receipts | immutable_receipt_lines | inventory_movements
+packages/database/migrations/021_stock_dispatches.sql,migration,3535,44,b7f731bcc0d743cbf9488e0f9a3043116add5f536856e5ebbf8131e6cd7b0b56,stock_dispatches | inventory_movements | validate_stock_dispatch | check_dispatch | immutable_dispatch
+packages/database/migrations/022_package_material_use.sql,migration,2949,40,8343c3b55875aaaa0049587371c45aa3c1306b433aea6863e2803518fe666a01,package_material_use | material_use_reversals | package_issue_balances | validate_package_use | validate_use | immutable_use | immutable_use_reversal
+packages/database/migrations/023_package_returns.sql,migration,3238,41,73fe0bc3712473960a24f27509f0121043910d52f243d126de8aa1a92cf03efc,package_material_returns | package_issue_balances | inventory_movements | validate_package_return | check_package_return | immutable_package_return
+packages/database/migrations/024_physical_stock_counts.sql,migration,4477,54,93a6c421fad6dc0355b5553b91f8fe67c2278766cd1a9e3668c4a6794c620d40,physical_stock_counts | stock_count_reviews | inventory_movements | warehouse_stock | stock_count_lots | require_current_count | validate_physical_stock_count | snapshot_stock_count | check_stock_count_review | immutable_counts | immutable_count_reviews
+packages/database/migrations/025_batch_history.sql,migration,3104,35,59cd9338b2a5bb21d6c5ada8abe5dfe4085443a95212d42f5ad51ddf1a863bdb,material_batch_events
+packages/database/migrations/026_warehouse_reorder_levels.sql,migration,2123,27,1bbc47aa035f5ab2016629d571d99203928c552e462ebf3431368f6bb64d9ef5,warehouse_reorder_levels | immutable_reorder_levels | warehouse_reorder_status
+packages/database/migrations/027_supplier_invoices.sql,migration,7872,86,53dc575f025c17dc4b5e2ad4f71559672882bcc66077b9b324c4ca91450392f8,supplier_invoices | supplier_invoice_lines | supplier_invoice_allocations | supplier_invoice_reviews | invoice_receipt_capacity | invoice_line_comparison | invoice_comparison | check_supplier_invoice | validate_invoice | immutable_invoice
+packages/database/migrations/028_purchase_reconciliation.sql,migration,3039,45,03695538d14aff2b492047316cfe7387eb73c12cdf741282715fc3cac9519348,purchase_line_reconciliation | purchase_reconciliation | invoice_goods_overage | check_invoice_goods_ceiling | enforce_issued_goods_value
+packages/database/migrations/029_delivery_schedules.sql,migration,4095,47,6ec86cd697cfad99080f0966bee0498ed1def6a290684a86b25ac3b4e68c9aba,delivery_schedules | check_delivery_schedule | validate_delivery_schedule | immutable_delivery_schedule | purchase_delivery_schedule_status
+packages/database/migrations/030_project_calendars.sql,migration,2953,37,f7a0532c8af5dfb04e0b0fa70fb6fa1d167912246b364a9b6b99aea58569b641,project_calendars | check_project_calendar | validate_project_calendar | immutable_project_calendar | project_calendar_days
+packages/database/migrations/031_activity_network.sql,migration,3049,32,37d1f9caeb7d6375758816249ed9c044a4d61698c2e1c2070c1d9b64ae73b0a0,activity_revisions | current_activities | validate_activity_revision | check_activity_revision | immutable_activity_revision
+packages/database/migrations/032_schedule_baselines.sql,migration,1586,32,39aed714297d1db531c51dc9b57eca144252ffcf07c1aa454d0a020e1d53a8d6,schedule_baselines | schedule_baseline_reviews | immutable_schedule_baseline | immutable_schedule_review
+packages/database/migrations/033_schedule_scenarios.sql,migration,1069,19,e458a341edfdbe65e4e409d3c6b0ae74c0dba9df87c43f3ef6d7728e1616aef1,schedule_scenarios | immutable_schedule_scenario
+packages/database/migrations/034_effective_field_reports.sql,migration,370,7,ae51bbad208b814081f0b9bc448185aca5ebbf654c83cf845d03ffad752bc275,effective_field_reports
+packages/database/migrations/035_schedule_delays.sql,migration,2813,50,3b6282e60c6c965a76d71e4e012d272e17f4e9fc7059553b66b7b660f1975abc,schedule_delay_revisions | immutable_schedule_delay | validate_schedule_delay | check_schedule_delay
+packages/database/migrations/036_schedule_recovery.sql,migration,2877,45,3b22424a9ac03b685352eb9bf4a3d948920bb50fbf08fe0131b5577747b6fdac,schedule_recovery_plans | schedule_recovery_reviews | schedule_recovery_register | immutable_schedule_recovery_plan | immutable_schedule_recovery_review
+packages/database/migrations/037_schedule_exchange.sql,migration,3041,43,d213dfe3cdd98473edb71a329b4c9a9bd2b4025ea3b80977315d72d49fb120de,schedule_imports | immutable_schedule_import | validate_activity_revision | validate_activity_graph_statement | check_activity_graph
+packages/database/migrations/038_planning_resources.sql,migration,7076,80,f021a579241ac0b55ff9eb26b726056d1162d5832f3cb7de73ed7ab8637b3039,planning_resources | planning_allocations | current_planning_allocations | planning_resource_demand | planning_capacity_days | check_planning_resource | check_planning_allocation | validate_planning_resource | validate_planning_allocation | immutable_planning_resource | immutable_planning_allocation
+packages/database/migrations/039_crew_attendance.sql,migration,6045,67,568c49d939d50b49956e4374dc9b613a0b1c49ca4b7e583e07d08aed60a674b5,workforce_roster | crew_attendance | current_crew_attendance | validate_roster_change | validate_attendance_change | check_workforce_roster | check_crew_attendance | immutable_workforce_roster | immutable_crew_attendance
+packages/database/migrations/040_equipment_shifts.sql,migration,8118,84,ab38b7cea775f5fbff326eb91b1d357f750963b1e1c1d87b33a7478afafc4886,equipment_assets | equipment_shifts | current_equipment_shifts | check_equipment_asset | check_equipment_shift | validate_equipment_asset | validate_equipment_shift | immutable_equipment_asset | immutable_equipment_shift
+packages/database/migrations/041_equipment_maintenance.sql,migration,4575,48,fba8402723cdbd74958e36ad8fa0b167fafa34b3e8c33d58fb7394940ffdbdd7,equipment_maintenance | current_equipment_maintenance | check_equipment_maintenance | validate_equipment_maintenance | immutable_equipment_maintenance
+packages/database/migrations/042_equipment_hires.sql,migration,6539,68,dbee432d966d83f7cbba5062a964dae2c2718d8f619251cce4d3a973816785eb,equipment_hires | current_equipment_hires | equipment_hire_estimate | equipment_hire_register | check_equipment_hire | validate_equipment_hire | immutable_equipment_hire
+packages/database/migrations/043_workforce_productivity.sql,migration,1694,24,a156cf29951a2bd8c295a78f49dba3466fdcb72fadac164bcf91b4102e574035,productivity_labor_sources | workforce_productivity
+packages/database/migrations/044_quality_inspections.sql,migration,4337,54,bc51ff1c1a9215007eb94e61cd1c5b2105f090810377400a8e3ea605409b7afd,inspection_templates | quality_inspections | inspection_reviews | validate_quality_observation | validate_quality_review | check_inspection | check_inspection_review | immutable_inspection_templates | immutable_quality_inspections | immutable_inspection_reviews
+packages/database/migrations/045_material_tests.sql,migration,5725,71,c851ab25b6e79c7c595f4b845090a0df6e56757e740e9b34a4eaa0080fead5ca,material_sample_sources | material_samples | material_lab_results | material_lab_reviews | validate_material_sample | validate_lab_result | validate_lab_review | check_material_sample | check_lab_result | check_lab_review | immutable_material_samples | immutable_lab_results
+packages/database/migrations/046_nonconformance.sql,migration,6926,80,07ce63ba757511c2619c832241b8820d7911f3be4d5a9a541b4ffd0c6662d05e,nonconformance_sources | nonconformances | nonconformance_events | nonconformance_register | check_nonconformance | check_nonconformance_event | valid_nonconformance | valid_nonconformance_event | immutable_nonconformances | immutable_nonconformance_events
+packages/database/migrations/047_field_defects.sql,migration,4658,61,330f995b4db7410dea1ecfc2aa874d3e48e0a7e4400ec3455c777ace22e33e26,field_defects | immutable_field_defects | nonconformance_sources | nonconformance_case_sources | check_nonconformance | check_defect_assignment_date | check_defect_target | field_defect_register
+packages/database/migrations/048_defect_local_day.sql,migration,337,5,2f8340a8178aba60016e21fb17e08c557e9e4576addb10566c4559b65343a7c6,
+packages/database/migrations/049_corrective_actions.sql,migration,5576,74,8ddc7c27a2094cf0173ce8193724a57c990c895e1c1caf0cd745562c11aadbba,corrective_actions | corrective_action_events | corrective_action_register | check_corrective_assignment | check_corrective_plan | check_corrective_event | valid_corrective_plan | valid_corrective_event | immutable_corrective_actions | immutable_corrective_events
+packages/database/migrations/050_snag_lists.sql,migration,8525,129,e6d52e21eb59cbbc70b30a999c8135af5c3f28661e17a8e064e1c74d81088a3b,snag_lists | snag_items | snag_item_events | snag_closures | snag_item_register | snag_manager | check_snag_list | lock_open_snag_list | check_snag_owner | check_snag_item | check_snag_event | check_snag_closure
+packages/database/migrations/051_snag_repair_photos.sql,migration,2263,33,9991ca81b546027e2501e1020eed17016f670daa9b87413cee3bc3956d1d0de2,check_snag_event
+packages/database/migrations/052_safety_observations.sql,migration,5487,77,9776a836540b1b81e37dda43d14065c83d860eb3b1f759e1530b56db80df205a,safety_observations | safety_observation_events | safety_observation_register | check_safety_follow_up | validate_safety_follow_up | immutable_safety_observations | immutable_safety_follow_up
+packages/database/migrations/053_safety_incidents.sql,migration,6757,93,6b6420598bd11de297e8dcbf26f77a6cd9b0dfaffa8eef008baeb126c19148d2,safety_incidents | check_incident_source | validate_incident_source | safety_incident_events | safety_incident_register | check_incident_event | validate_incident_event | immutable_safety_incidents | immutable_incident_events
+packages/database/migrations/054_work_permits.sql,migration,11931,153,0975229ca599aac0fca1b72a317c4a11207644b9de99e08baa9e2808f182db30,bump_permit_membership_epoch | permit_membership_removed | permit_appointments | latest_permit_appointments | current_permit_issuers | work_permits | permit_decisions | work_permit_register | immutable_permit_appointments | immutable_work_permits | immutable_permit_decisions | permit_evidence_current
+packages/database/migrations/055_information_requests.sql,migration,6986,84,3d53e568fcd1a0556687d4a2f5671a3737f77a7d64a41014cd62ce029375dd9d,information_requests | information_request_events | information_request_register | permit_evidence_current | check_rfi_request | validate_rfi_request | check_rfi_event | validate_rfi_event | immutable_rfi_requests | immutable_rfi_events
+packages/database/migrations/056_submittals.sql,migration,7995,100,4bd0ab27f3a6dfe8e7e34a116579fba4d0ee5cae7c9a55c2d1e04b161a1fd9bd,submittals | submittal_revisions | submittal_files | submittal_reviews | submittal_register | check_submittal_revision | validate_submittal_revision | check_submittal_file | validate_submittal_file | ensure_submittal_files | check_submittal_review | validate_submittal_review
+packages/database/migrations/057_transmittals.sql,migration,7652,98,2f6495e951a670f72155236359ff7be6ccf54e568add8ee3a4cbde8ae37cbe2f,transmittals | transmittal_files | transmittal_recipients | transmittal_events | check_transmittal_issue | validate_transmittal_issue | check_transmittal_attachment | validate_transmittal_file | validate_transmittal_recipient | seal_transmittal | check_transmittal_event | validate_transmittal_event
+packages/database/migrations/058_meeting_minutes.sql,migration,7589,91,2bd7657be209d277bb4b65ef46af9d6c0cc07b2df3a59e35b3d9d34fd38920b9,meeting_minutes | meeting_attendees | meeting_actions | meeting_action_events | meeting_member_name | validate_meeting_minutes | check_meeting_minutes | validate_minute_item | check_meeting_attendee | check_meeting_action | seal_meeting_minutes | meeting_action_register
+packages/database/migrations/059_pdf_documents.sql,migration,394,6,da48d5725b95b0873fe8682144cb2dd84b7b837eba65d905d70931fa7ddb41b7,
+packages/database/migrations/060_document_approvals.sql,migration,6759,79,8cf30f79346215bc1d6de064b965d1efe869f6893f8d49e00a4f8cd1fcf64d12,document_candidates | document_candidate_reviews | validate_document_candidate | validate_candidate | guard_reviewed_document_issue | guard_reviewed_issue | publish_document_review | publish_review | protect_document_candidates | protect_document_reviews
+packages/database/migrations/061_document_review_chains.sql,migration,8969,109,edc53893313f228b6719742ad328d82299ef752a305be1ef9890e07003d37555,document_review_chains | protect_document_review_chains | validate_document_review_chain | validate_chain | document_review_progress | validate_document_candidate | validate_document_review_step | validate_review_step | publish_document_review | require_completed_document_chain | require_completed_chain
+packages/database/migrations/062_document_review_inbox.sql,migration,3069,43,807425061f8713eb7c52f65470a830ccc5eafd5eaac4484f1285299d7864b0e0,document_review_notifications | document_review_receipts | protect_review_notifications | protect_review_receipts | notify_document_reviewer | deliver_candidate_assignment | deliver_document_decision
+packages/database/migrations/063_document_review_escalations.sql,migration,3870,63,24e097f61e44e1432d6220f9976db5f613537a70b6991efba6a1043ff9fd5b7b,check_review_escalation_recipient | check_escalation_recipient | stamp_review_deadline | stamp_review_assignment | pending_document_escalations | deliver_overdue_document_reviews
+packages/database/migrations/064_conditional_document_routes.sql,migration,5477,76,f2401899380f9160bb77e6c0805834e050787b55d3996463b8369b6a5042dcb6,effective_document_route | validate_document_review_chain | validate_document_candidate | require_completed_document_chain
+packages/database/migrations/065_delivery_line_performance.sql,migration,546,9,7273ace10b63a0199ccb8548fb8d40f02497a239b61386f18f3b13a4f44b4f09,purchase_delivery_performance
+packages/database/migrations/066_handover_warranties.sql,migration,2264,41,ff4652c801afeb2a74eadeccdeff5d67e2ba606e74e7ad4d56385264dbe1b200,warranty_revisions | validate_warranty_revision | validate_warranty | immutable_warranty
+packages/database/migrations/067_as_built_handover.sql,migration,1130,17,19b2a4c36b207843ec39d6e05fd4eedb58a71104b49421f5e27a23bf2fc37f46,require_as_built_package | validate_as_built_package
+packages/database/migrations/068_handover_checklists.sql,migration,6714,73,8186ad49d6b54d016394e39f6a0b9c152891eb47982490fe5dc57520ae5e33f0,handover_checklists | handover_check_events | handover_checklist_closures | validate_handover_check | validate_checklist | validate_check_event | validate_check_closure | immutable_checklist | immutable_check_event | immutable_check_closure
+packages/database/migrations/069_final_inspection_appointments.sql,migration,5561,61,805cb16c5ff6f4afdd57a5844d4af89f5d67c1f66ad55bbcab0daf10168e2ca5,final_inspection_appointments | final_inspection_cancellations | check_final_appointment | validate_final_appointment | validate_final_cancellation | validate_final_observation | immutable_final_appointments | immutable_final_cancellations
+packages/database/migrations/070_handover_certificates.sql,migration,4342,60,3455e44a951058d3364b46b4311ba3fe3be5bc003f4755fff168c97208eca71b,handover_certificate_revisions | handover_certificate_withdrawals | validate_handover_certificate | check_certificate_revision | check_certificate_withdrawal | immutable_certificate_revisions | immutable_certificate_withdrawals
+packages/database/migrations/071_cost_codes.sql,migration,5814,83,8cf56ea1119e7e2c902f44577a0a24e27192caec267c99d23fe4b1b724ade70d,cost_code_revisions | boq_cost_classification_sets | boq_cost_classifications | validate_cost_code_revision | validate_cost_code_revision | validate_cost_classification_set | validate_cost_classification_set | check_boq_cost_snapshot | check_boq_cost_line | check_boq_cost_line | immutable_cost_code_revisions | immutable_cost_classification_sets
+packages/database/migrations/072_project_budgets.sql,migration,7510,83,ce98428dbad0a01759a470720cd8ada86369f8beff3294989774f98deb5967e5,budget_review_limits | project_budget_proposals | project_budget_reviews | validate_project_budget_write | validate_budget_limit | validate_budget_proposal | validate_budget_review | immutable_budget_limits | immutable_budget_proposals | immutable_budget_reviews
+packages/database/migrations/073_actual_expenditure.sql,migration,8777,128,977c08db582efd3dd1eeab8c21f0a38aa575f199029b03d29fb155b2c37eab68,expenditure_entries | expenditure_events | expenditure_register | eligible_expenditure_sources | validate_expenditure_basis | validate_expenditure_write | expenditure_entry_check | expenditure_event_check | immutable_expenditure_entries | immutable_expenditure_events
+packages/database/migrations/074_cost_forecasts.sql,migration,2552,39,4fc1efb47637c8195510219340ee9ec141a5359c74d0862f3ab9b2910a5da7e2,cost_forecasts | cost_forecast_reviews | validate_forecast_review | validate_forecast_decision | immutable_cost_forecasts | immutable_cost_forecast_reviews
+packages/database/migrations/075_contractor_variations.sql,migration,13234,181,91e12a6f5047c498af96ba4a126183bb0009a6c8a058433bff31aae2637024d5,contractor_variations | variation_review_limits | contractor_variation_reviews | approved_variation_lines | effective_work_order_lines | contract_value_at | variation_quote | guard_contractor_variation | validate_variation | validate_variation_review | freeze_variation | freeze_variation_review
+packages/database/migrations/076_payment_certificates.sql,migration,16748,317,8d1afb83940e51b92dd8ae6384b274ef35bf2cd095683aae5ad0aed924ecb7c5,payment_certification_limits | payment_certificates | payment_certificate_events | payment_certificate_register | eligible_certification_bills | validate_payment_certificate_write | validate_certification_limit | validate_payment_certificate | validate_payment_certificate_event | immutable_certification_limits | immutable_payment_certificates | immutable_payment_certificate_events
+packages/database/migrations/077_payment_disbursements.sql,migration,12433,237,2f552d4f7f0d3149b4411b49a51fdf2d8ecb2b3689f53be6fd329ddae2b131ff,payment_disbursements | payment_disbursement_events | payment_disbursement_register | certified_payment_balances | validate_payment_disbursement_write | guard_certificate_disbursements_on_void | validate_payment_disbursement | validate_payment_disbursement_event | zz_guard_certificate_disbursement_void | immutable_payment_disbursements | immutable_payment_disbursement_events
+packages/database/migrations/078_boq_rate_analyses.sql,migration,3486,60,2b5a3d1c3f892e09b8857092f1bc7212e61e5980a8e2b8307da6ef8ea6423441,boq_rate_analyses | derive_boq_rate_analysis | derive_rate_analysis | protect_rate_analysis
+packages/database/migrations/079_customer_receivables.sql,migration,7150,98,6339e99591eb7a6345544165c9d4aca1b40ff12e028ea9f389d24849ae18dad6,project_customers | customer_invoices | customer_invoice_events | customer_invoice_register | check_customer_invoice_evidence | check_customer_receivable | customer_check | customer_invoice_check | customer_invoice_review_check | immutable_project_customers | immutable_customer_invoices | immutable_customer_invoice_events
+packages/database/migrations/080_customer_receipts.sql,migration,8127,99,6e5da858715e9a3df6555850275f9d955bf1f7888063d0549e384a6dc44a7bbc,customer_receipts | customer_receipt_events | customer_receipt_register | customer_receipt_allocations | customer_invoice_balances | check_customer_receipt | guard_allocated_invoice | zz_guard_allocated_invoice | receipt_check | receipt_review_check | immutable_customer_receipts | immutable_customer_receipt_events
+packages/database/migrations/081_project_estimates.sql,migration,9346,169,4113952aab354096c3d6490509225dc5e39b65cef1445592bd10f3130a29eb02,project_estimates | project_estimate_reviews | project_estimate_register | validate_project_estimate_write | validate_project_estimate | validate_project_estimate_review | immutable_project_estimates | immutable_project_estimate_reviews
+packages/database/migrations/082_contractor_contracts.sql,migration,18700,334,650f3dbc0759c479c2efaf5763d78fec75ef648974f47fdf20d50bc7ff94792b,contractor_contracts | contractor_contract_events | contractor_contract_amendments | contractor_contract_amendment_reviews | contractor_contract_register | effective_contractor_contracts | validate_contractor_contract_write | validate_work_order_contract_link | validate_contractor_contract | validate_contractor_contract_event | validate_contractor_contract_amendment | validate_contractor_contract_amendment_review
+packages/database/migrations/083_settlements_retention_and_final_billing.sql,migration,37618,682,e603da1e482f53bbb2bd039440dab7883d496e6d6c82ee60e054b50f5582a5a3,supplier_payments | supplier_payment_events | supplier_payment_register | supplier_invoice_balances | validate_supplier_payment_write | validate_supplier_payment | validate_supplier_payment_event | immutable_supplier_payments | immutable_supplier_payment_events | retention_payouts | retention_payout_events | retention_payout_register
+packages/database/migrations/084_profitability_performance_and_reconciliation.sql,migration,24099,447,e772a3e6046df959c32f5e77d2abb7e7d39571484bde5959cfb8f783daee5434,project_profitability_by_currency | contractor_performance_metrics | contractor_performance_reviews | contractor_performance_review_events | contractor_performance_review_register | validate_contractor_performance_write | validate_contractor_performance_review | validate_contractor_performance_event | immutable_contractor_performance_reviews | immutable_contractor_performance_events
+packages/database/migrations/085_procurement_approval_chains.sql,migration,9326,191,af8761991f8319a83052ac30468f86bde867017718e50205c560e6337ed815f5,purchase_approval_policies | purchase_policy_limit_links | purchase_order_approval_events | supplier_offer_awards | validate_purchase_approval_event | validate_supplier_offer_award | check_purchase_issue | check_purchase_approval_event | check_supplier_offer_award | immutable_purchase_approval_policies | immutable_purchase_policy_limit_links | immutable_purchase_order_approval_events
+packages/database/migrations/086_activity_dependency_links.sql,migration,2440,61,8c2f32b5df0da2f7ee53815fc9531a4093f30321412a82bbe034c15b9986c56b,current_activities | validate_activity_dependency_links | check_activity_dependency_links
+packages/database/migrations/087_document_repository_and_workflow_engine.sql,migration,35005,747,6780f9fa7aefc1dfe32905aba35358a2d38f340c3a90f6feac9f89a4a9735e88,document_folders | validate_document_folder | validate_document_folder_insert | immutable_document_folders | document_filings | validate_document_filing | validate_document_filing_insert | immutable_document_filings | current_document_filings | controlled_distributions | controlled_distribution_recipients | controlled_distribution_events
+packages/database/migrations/088_ai_project_intelligence.sql,migration,5242,111,f85b016df35ed7ae1fe7b1a8134c3da0b634b42c277bac13e4795a32a505df4b,ai_project_memory_notes | validate_ai_memory_note | validate_ai_memory_insert | immutable_ai_project_memory_notes | ai_commercial_simulations | validate_ai_commercial_simulation | validate_ai_commercial_sim_insert | immutable_ai_commercial_simulations | ai_intelligence_logs | immutable_ai_intelligence_logs
+packages/database/migrations/089_handover_and_enterprise.sql,migration,11933,249,8d873bf207b35610a31b5d4f3aa7b19c4825804537eef91190e3d44168b3e766,organization_settings_revisions | immutable_organization_settings | current_organization_settings | organization_entitlement_revisions | immutable_organization_entitlements | current_organization_entitlements | organization_master_data_revisions | immutable_organization_master_data | current_organization_master_data | enterprise_notification_preferences | immutable_enterprise_notification_preferences | enterprise_notifications
+packages/database/migrations/090_security_operations_and_retention.sql,migration,2871,66,cac247ff706007a54a9ade172da3cc749ab858b3e44d15796f769832e938c762,identity_mfa_devices | identity_recovery_tokens | project_legal_holds | immutable_project_legal_holds | current_project_legal_holds | data_disposal_batches | immutable_data_disposal_batches | account_anonymizations | immutable_account_anonymizations
+packages/database/migrations/091_phase15_wbs_boards_issues_collaboration.sql,migration,10548,232,c910ed6e9a850f70a033b637aebe6e700f97e97a2003529adab889525d6022ab,wbs_nodes | task_subtasks | task_board_states | task_board_events | protect_task_board_events | project_issues | project_issue_events | protect_project_issue_events | site_instructions | site_instruction_events | protect_site_instruction_events | daily_work_logs
+packages/database/migrations/092_session_mfa.sql,migration,607,11,f2a7fb6473d955eafaa9900924293b129ad747076d5d4512237be3a6b44e8bd0,identity_mfa_session_proofs
+packages/database/migrations/093_contractor_performance_evidence.sql,migration,19581,255,e1cef24ec6ecdbfef8b2afd66bee136eff1c30dab918dc2616e4f2eb553fff0f,contractor_order_currencies | contractor_currency_metrics | contractor_field_sources | contractor_source_assignments | validate_contractor_source_assignment | validate_contractor_source_assignment | immutable_contractor_source_assignments | contractor_attributed_sources | contractor_period_metrics | contractor_performance_metrics | validate_contractor_performance_write
+packages/database/migrations/094_direct_expense_settlements.sql,migration,14214,231,60e95d4f219320eb8557c9a8191e3cd163ddc26a7df21f0a9b45a0cca9446ae2,direct_expense_payments | direct_expense_payment_events | direct_expense_payment_register | validate_direct_expense_payment | direct_payment_validate | direct_payment_event_validate | immutable_direct_payments | immutable_direct_payment_events | guard_settled_expense_reversal | guard_direct_expense_reversal | project_profitability_by_currency
+packages/database/migrations/095_intelligence_responses.sql,migration,228,4,30951a33f054333a348900e4873d4b4353728708640cf8abbff9af0759af9c6c,
+packages/database/migrations/096_controlled_instruction_withdrawal.sql,migration,1724,31,eb6cf401a7b5450a240eb40713035e276fc49029cb317455f8a9a83ebfe47ce1,field_instruction_copy_available | check_report_work_instruction
+packages/database/migrations/097_contractor_drawing_copies.sql,migration,4018,65,b2feaba883c1757b49e85436c4f8cc97e0b946e53a14e1be1f161188c37fd39b,contractor_drawing_copies | contractor_drawing_events | immutable_contractor_drawing_copies | immutable_contractor_drawing_events | contractor_drawing_register
+packages/database/migrations/098_recovery_delivery_outbox.sql,migration,1168,26,6bbe0cd05074f354bc3a55a7a79e24c79bc0c53617b4aa22537c86272dd4df81,identity_recovery_deliveries
+packages/database/migrations/099_project_reporting_timezone.sql,migration,1172,27,e820ab702538b7695f7e6953541669cb7d91b26f4441b4c230f70fe1663cdf44,validate_project_reporting_timezone | validate_reporting_timezone
+packages/database/migrations/100_granular_project_roles.sql,migration,2577,42,264b0bf360d73e289ae342092e94c76061db4a4cf89f70ca4a4e8530b32c06ba,
+packages/sync/controlled-copy.ts,program,715,21,1c2acf4c6d02ac9d05b8df582a7f0b47438ebcf836f34d8a423c2820320234a7,verifiedCopyDigest
+packages/sync/outbox.ts,program,1372,18,6acc69945f61741c4ecbcaa78c12a966edb56b2955e54f5afa77799c8e4fee42,
+packages/sync/use-document-search.ts,program,3395,109,64dd88a747898f5c27507a22ad61a6c5dd969a4ddd1913745272e1542e77f551,DocumentFilters | useDocumentSearch
+pnpm-lock.yaml,text/configuration,388603,11363,773ae3cdef546c6a6063bf185ed7864ce07f3c095b93efda684fade6ea0007c3,
+pnpm-workspace.yaml,text/configuration,37,4,f2ba901d1edd7ef26100668973fb3540e21445de5706ac3bf47a9a9c2dff6f42,
+scripts/android-env.ps1,text/configuration,614,9,ae0a9ed8712b22f8c39daa06af1a2d46e1e3aa66616a56987612352835ee49ce,
+scripts/audit-inventory.mjs,program,36586,996,c1a5390392b6b00c823a49700fc2323d1d83d1b43acfd1b292ab911580587b09,classifyFile | countLines | blobHash | normalizePath | discoverDeclaredEndpoints | readAll | matchPathInCode
+scripts/benchmark-phase13.mjs,program,15649,480,d3940a23b5d4014d4563cb21731d59c8a90987dd2b157206123e8cb68281236d,percentile | runConcurrent | req | postFixture | checkSnapshot
+scripts/bootstrap-android.py,program,2556,46,749dcbbfb208d29751da10fc3a4f793373ef9e293530da01bff25b8755fa43f6,install | checksum
+scripts/build-functions.mjs,program,2166,66,1cee5efc9f0fe759c803f9f37b36eaae88ff8aef63e273e0ea93fc7b51a7358b,
+scripts/controller.mjs,program,4289,131,e3c37f5022254390249d760bbcfeeb68686d24dd61179511ebf6e6af9fd6fa19,
+scripts/deployment-preflight.mjs,program,3853,111,d8a66dd69e057fceb180b2ea0a01343fa102962afd8596791b535309dc89919a,validate
+scripts/firebase-local.mjs,program,2287,70,06c53d572449c8a54b5f8910dfb898210950b49875c3baf47f6e203abf17bfaf,
+scripts/postgres.mjs,program,2267,79,ac4514a1f83878ca6059de663a8906c4b925c880e36c403dadd9865d33a635cf,
+scripts/recovery-deliveries.ts,program,1005,27,a3ae56f42456343bb1295ff1224c505b6160fce4207e4e16af306ac638fb9b43,
+scripts/recovery-drill.mjs,program,46389,867,71d8f86bb3dd71e2680323432ebdb835a273fd3b354c2bdad8ad2571f80800ed,run | snapshot
+scripts/review-escalations.mjs,program,1334,47,c1e84a6836d4c3b5cb3ea0ea5a6c8ed5d6d0bc14fc62de31f1555dddf2c26ced,runReviewEscalations
+scripts/sbom.mjs,program,5075,167,5268de92df4443737cf1d2ee66c715277717c71cea513bd95aae73949f6bb85d,walk
+scripts/setup-pdf.mjs,program,2653,84,06999662bd0e8e342b0abe2db729af4c6d6b0a971684a5bf0fd69f3ce475e36e,
+scripts/start-android.ps1,text/configuration,5464,113,fec29c685ed6ebc483f73a45cedbd88dc658e292b873c88f213bbeb90c816e60,
+scripts/start-local.mjs,program,1829,64,40a4f41ae2346d3106c527d0b669aae90260807525b0ad36e4312c6d2db0381b,healthy | start | wait
+scripts/verify-android-16kb.mjs,program,4300,118,96b4d162b0c6ddb4590dca3d9e19f4e9d4f2bb7b6551cb8463f92b999a8c2b45,centralDirectory | loadAlignments | library
+tests/android-inbox-office.mjs,test program,1499,43,c330b86848eda6b9662ed522de50d40a306600fe18291c99944ab840f33ff52b,
+tests/android-release.test.ts,test program,21325,642,47c884e47dd9ba69a75407d11e9267144491cf3f7bfd85f3191676f940a3db1a,mobileModule | request | Element | elements | fieldHost | mount | press | archive
+tests/android-review.mjs,test program,6764,154,d853b4d11063abd5a0d0183247ee2bb0dac4f9668032b809d525db99937f586a,
+tests/android_16kb.py,test program,8833,186,4b9d684eed109e5d901733f293a53e7caadf2571d9bcc609d5721298711e85d5,strict_runtime | bounds | system_ime | tab_geometry | visible_button | check_keyboard_back | run
+tests/android_archival.py,test program,1547,53,71d0f4aa6bb209f1856f303a4f0ae48a4ea0ee738d0a18713a53ece6cda5b94e,run
+tests/android_attendance.py,test program,5581,113,6b6eb5bbaad762b6d9d94993e4fb0ba082b3ef3dff71cfe025a258473748bf0f,top | relaunch | run | post | entries
+tests/android_batch_history.py,test program,2298,48,3a527b9530fef19abdd24b2175ad89e672255906a81442c22b144b2d66bc9923,run
+tests/android_certificates.py,test program,3520,73,973309efba5276a2354e85da11a593e8310c53bb1f411d295151240408dbddc7,run | upload
+tests/android_contractor_inbox.py,test program,3958,88,aa92dc8fb1d497da95eb9cf241755bbf8b6dee82eb86a5d8804123fc2526e842,labels | run
+tests/android_controlled_copy.py,test program,2738,49,55d5b5dd68d6ee3e017a2a09132eb1dbceaf66aadff0213753e596f29b79c59a,run
+tests/android_defects.py,test program,3492,82,ee05419dd9585a8b80ea7145fd1b5b003dc43d6ec2b04100b87099a4f9acb7c3,press | run
+tests/android_delivery_schedule.py,test program,3082,66,7a9b7896823f2af1fe902b59b5b26e45dcbe198232264aa4e86c4b7b5f5da4e3,run | publish
+tests/android_document_search.py,test program,2319,46,b1bc7b54224550360c828cc037316782640d32a1723b3d183bd42bd8feb70037,run
+tests/android_field.py,test program,12478,230,62b525389c519d8ebed4ac157504353e26b2f82b1b2b3eee64e03934d64a9922,adb | request | screen | find | tap | enter | launch | screenshot | fixture | ensure_test_sign_in | run
+tests/android_final_inspections.py,test program,4017,92,6660396a437d2e4c3b2b63d6cde861140b764af31a5633ee116546d5a64129eb,run | issue
+tests/android_incidents.py,test program,6224,135,e8c2d72ad1bd9a809460036957c3d0340be31375052eccb9b25a945afc6a2417,press | report | run
+tests/android_inspections.py,test program,6769,136,5e295f812568f9082fc7e307ac4d2b88eee08a0173f80f50c0baa689cf62b37b,press | capture | camera_files | switch_user | run | issue | records | wait_count | open_inspections | start | queue_offline
+tests/android_materials.py,test program,1525,38,bbfd7b8ee6093617bc38f8d25d07a9c738334fe386ba566f9a6f191771befec0,run
+tests/android_mfa.py,test program,1814,50,385ae1b3c10369d746a9a7f7bcc1ab441d710dc837c735bbfa8c8331637171ce,run | password_sign_in
+tests/android_notifications_sync.py,test program,7979,214,6463d64564b6a51efc5ae6f061118519a547ad4d58c4ed3ebb3e6787c6b47ff7,scheduled_os_job | run_os_job | assert_field_backgrounded | run
+tests/android_overdue_review.py,test program,2580,52,c3cc5be6ab02ba9ed86bc73d2bccdb94b35184e2aae847beae7cdf5c6fa8fc74,run
+tests/android_pdf_pages.py,test program,2531,55,628fa79ab2632c0bd607936f858bc76d55731a498483e93b15a0088f55578cbc,check_color | run
+tests/android_permits.py,test program,4734,91,38dddbbee27f4641157dffefe35cbe536561282eb8cd26e0d2a0f882ad5d5775,press | run
+tests/android_project_onboarding.py,test program,1729,54,d4feb07ea26b8295a579d16df6b7870f912795c98df2ba1c7a08e3103ef43540,account | project | run
+tests/android_receiving.py,test program,6868,137,276d18240dbcab49a41a5e96b066b3122455afdd7dea866d4cdf06d2ba5e5793,prepare_delivery | post | run
+tests/android_recovery.py,test program,2809,88,9a1f6d7b1545b20cb495157456e298bf95770a5c0f0e96ad6fd1d37bc0f1069a,consume_local_recovery_token | run
+tests/android_requisitions.py,test program,3122,70,0c68b20232422635003cd598cce7473f766e9e6826705b5d740f3e46d7e4481b,run
+tests/android_review_inbox.py,test program,3486,70,76c8cb4340390cbe78c1082ce0dce55803c00fc18e3addf35dd9b150164cc78b,run
+tests/android_safety.py,test program,5918,129,63adb3bc1cac69ae75b19348e32eab298bc2382dc49558ebb30e4a3f0fc2e6fa,press | fill_report | run
+tests/android_site_execution.py,test program,2742,88,8fdecb0c0ab89754e281fee63f8681078203b86f59e8f84f82425925beabba6d,run
+tests/android_snags.py,test program,8236,176,9d6d18ad93c1efbf8008a64a191b7a98f00ed0e0fe66d4be0410d720a9d56eb2,press | reopen_offline_item | run | post | create
+tests/android_voice_draft.py,test program,6953,202,3ca9080e0030c40bb2e7246140d77cf6bdb3eb688724bd9d342e2b7e3e3d7783,replace_input | run
+tests/android_warranties.py,test program,2999,60,fdd2f7eb316fa9f48c635b9dfbc871b7519f9ae08b714c40ed8c5ce3356f4c84,run
+tests/as-built-browser.mjs,test program,4406,113,2a14f02b7f642e1333e43150d35b584a44c42caccd53a4b75260bbe3f4b5cf22,checkAsBuiltPack
+tests/budget-variance-browser.mjs,test program,1927,51,c0c55bec523f408670a891f85cf9bf28f2465af5d9408a14932e69e3a0733455,checkBudgetVarianceBrowser
+tests/budget-variance.ts,test program,7285,249,7163a4fd7fd17ad86c1c62362466745071144a4854d06f8fd010d169dd0c3a48,Account | Call | Amounts | Line | Currency | checkBudgetVariance | snapshot | amounts | line | enter | event
+tests/cash-flow.ts,test program,5085,180,d7dc87bb8ba882f41b02137e46845a9cefaa57b6168b455026e24a030d2959d4,Call | Entry | Balance | Month | Report | checkBudgetCashFlow | checkCashSettlement | checkCashFlowSourceDates | checkScheduledOrderCashFlow
+tests/cash-ledger-reconciliation.ts,test program,27284,843,bd0488d5845036c7ab388b4fdc33d58af79a62606dc4d8ae6e0d349dbfa03651,Call | extractPdfText | checkCashLedgerReconciliation
+tests/certificate-browser.mjs,test program,5061,131,b4a34e95e5dbc9a2c2a21d5f2eea08488844001e8f363346353a56df9879cc4d,checkCertificateBrowser | issue
+tests/certificates.ts,test program,5530,174,0727563aa838b22a7e57981d4707e485832cecaa00cf74b237ed6992998c96be,Account | Call | checkCertificates
+tests/closeout-browser.mjs,test program,3619,87,4ccfa3acad44c455a80f83c2a42954e7073cbeef4538b62545603ed577462bd9,checkCompletionBrowser | submit
+tests/cloud-publishing.ts,test program,13336,386,78ab6bddf158d7b216e339fc7c7529df9c899e194ab936f8427431571ec238c2,checkCloudPublishing
+tests/company-portfolio.ts,test program,6106,183,6ad3864ab8bc880ebb424a2c7a9444989df160b9f2a7d6ff537593da95cb96a9,Account | Call | checkPortfolio | grant
+tests/contractor-attribution-browser.mjs,test program,5739,170,89de9a002cd6664ca02276ddcdfbc16c48327178e14eb2cc0ec06c35c7278149,
+tests/contractor-copy-browser.mjs,test program,11455,329,f2a22d3145c5351af8fc2dfdcc3db7285d38e1cacaad526182ce12d6ac3f2a6b,post | get | denied | account | setExportPolicy | reviseContractor | selectMatching | issueAndClaim | fileDrawing
+tests/contractor-variations.ts,test program,8804,272,0070fb5ec57243b176832483c153a821bfc9b9113d0a9ed2fe20e52eafb1aee9,Account | Call | checkContractorVariations
+tests/control-tower-budget-browser.mjs,test program,4843,149,c008ae771debd5296674ce62bde9fe9d240ba585d2be7a9ce794f2feb25da768,post | register
+tests/controlled-copy-browser.mjs,test program,5496,149,b75f7da60e5fa3688444a03c5f3e9b9d459d1c99e2847f4bcdea79e9d230cdab,post | account
+tests/corrective-browser.mjs,test program,3670,90,12ad9f19100e6ef392cae4cafd481d6a7a5277ace8c7b11d3ed5874af3e24914,checkCorrectiveAction | implement
+tests/cost-code-browser.mjs,test program,2240,57,485fa9365ff358c08fc38837b88f44a8c1ba69bd2644f33e927a4b56ee681a3c,checkCostClassification
+tests/cost-codes.ts,test program,5513,187,b8b59c031a15273a010bc4d8a0a0a7e58d2df2d9107dc100380c98d9824c1a8d,Account | Call | checkCostCodes
+tests/cost-forecast-browser.mjs,test program,3338,84,3fdafa98c38e8cf2a1db5c1f795810f71d718b712ab8d28f90120edae0894393,amounts | checkForecastReview | checkHistoricalForecast
+tests/cost-forecasts.ts,test program,6858,231,9a78cdd373f69fc8a59144a55ff73d0cefb3b17ad6bb051a84ae85a9eebccf39,Account | Call | checkCostForecasts | spend | proposal | review | get
+tests/critical-path.test.ts,test program,7289,206,a801538ec6cb2bcdb8fabbc7b7dcd06f49bae32b8fba71c7e2028cb4280e44cd,ActivityInput | CalendarInput | activity | enumerate
+tests/customer-receipts-browser.mjs,test program,3618,94,2578ed6874b1c7abfbc99014161f04dcf20b4b9bd0296a918096efbcae1fe8a7,checkCustomerReceiptsBrowser
+tests/customer-receipts.ts,test program,5635,179,1433ccf940ff7ddcb66e19d7b5cf9d9670498c9e0be2155a8354a7878f96f477,Call | checkCustomerReceipts
+tests/defect-browser.mjs,test program,4609,111,9100f5461369c2ab8aaa2caecab1be01c0a745812b40e047c7a87afcd006962f,checkFieldDefect
+tests/direct-expense-browser.mjs,test program,6409,201,29cc469b87733668299f99c362e3e65288929ca9a67d5304b62c2297663c6ade,
+tests/docker-ci.ts,test program,3206,90,f06cc38569d5acb23c28c002fb236be6094f982ab339ba63ed6614f70ef9d74f,Step
+tests/document-approval-browser.mjs,test program,2631,67,6a967bfe6ca68f59b9ef3f9bd12d3fdc0b764e42aab50d002cc9315f382f670a,checkDocumentApprovalBrowser | submit | decide
+tests/document-approvals.ts,test program,16843,565,bffcd67d25ffbe2df9f14809f074727b6eb5f20c164aef0c5c1958d14c365d0f,Account | Call | checkDocumentChains | checkConditionalRoutes | checkDocumentApprovals
+tests/document-chain-browser.mjs,test program,9647,249,1161ae6942ff8d6fc08d7d664d7720c9e8425a2bbf884c4f89eea8041dd859e2,register | savePolicy | configure
+tests/document-search-browser.mjs,test program,2537,67,51f15683c62d27d8cb6ecece74e92047b6f1d54fdac8ad4b91675244f6741a51,checkDocumentSearch
+tests/document-search.ts,test program,3630,114,33ec23c637155e5f39aa207952bfe96d8caff5b3f724e4d53b038eae8cabde1f,Account | Call | checkDocumentSearch
+tests/expenditure-browser.mjs,test program,3984,99,207c139ca44b385294251a3dd12c5ec0f24faf837c2bab6ab3689a96c0ca4ec5,checkExpenditureBrowser
+tests/expenditures.ts,test program,10762,324,dbcdc791fee36a95bcd0c7ec99791dea491e89c0bca9e8b8c176b4a08fe3f281,Account | Call | checkContractorExpenditure | checkExpenditures
+tests/export-browser.mjs,test program,2286,56,98db8c5b670ea74538320a9a1bfe92645cb6506468729a46eee3d4e40134066d,checkExportBrowser
+tests/exports.ts,test program,15836,497,bead4de3718fee7a7767a325311cea9d31865be2be8b16501f1ef3370b6eca07,DisbursementWorkbookRow | Account | Call | extractPdfStrings | checkExports
+tests/final-inspection-browser.mjs,test program,3445,82,123caa2cb918cd39303bb2335e73d3af87240173848eec42b4b2e08877dec58f,checkFinalWalkdown
+tests/final-inspections.ts,test program,5507,179,deb2c0c3fc4f42ecf4c5471d79202c63eea5e5f244b1079d3134757d5a3bf778,Account | Call | checkFinalInspections
+tests/firebase.test.ts,test program,10909,321,3d3a2f1549072c1a592ca1d046e402df019004ad98cd3483af06c7addb8e769c,
+tests/fixtures/coordination-sheets-r2.pdf,binary asset,1969,,cb18c4497f6a740e0b2e454e251d107758e9c37d1add4080c41f981db3f22a95,byte inventory
+tests/fixtures/coordination-sheets.pdf,binary asset,2433,,827a057370c941cafd711a7f8200844a9abd56746fef9b9db8bfc3fb1a6ca6e8,byte inventory
+tests/handover-checklists.ts,test program,5552,193,a9dad452ca64566d50e9108263aabcd4a98491b1729dfc38a71364f63123eca5,Account | Call | checkCloseout
+tests/handover-warranties.ts,test program,5352,168,d9f67d02cdc8d92ca64ea4c3e34afa701f7874610499fa46622f86345cb873ad,Account | Call | checkWarranties
+tests/historical-drawing-browser.mjs,test program,15277,440,51b58df192b58e74d201420d7dd7e5919a28c0134927927b904d5a52fc458e41,post | signUp | approveAgainstDrawing | ask | askAsField
+tests/image.d.mts,text/configuration,73,1,88fe1b95b14c2914b4063bd635dcf4026eb4c1f60baeb9d432ca308e5324856e,
+tests/image.mjs,test program,344,12,d9984419a58b9f6295d5d023626f3cf1c6459c0275e303f626cab8e8e66a81f1,imageFixture
+tests/incident-browser.mjs,test program,5743,142,062bb964922540d648a5c2dc28cc3cb1aa391d0bf132be7f6a163192db33d056,checkIncident | history | submit
+tests/information-requests.ts,test program,5466,183,74da92f23c4ecf42aebf9189b1c3c2e221ade5ef056a55d480beadecdd9a09ce,Account | Call | checkInformationRequests
+tests/inspection-browser.mjs,test program,4720,124,99261de642e29ce9183486bee907244a69aed3b81c118561b65e1553ee43a039,inspectWork
+tests/material-test-browser.mjs,test program,3079,77,d07c58ca1040e01632ca67b24fdc24c5954250399b158fbc31537c696a8f0f32,checkMaterialTest
+tests/meeting-browser.mjs,test program,4194,100,ff41c303206ff21949bed195bc6ab32983e98ae00f5fb81daed805fa1e9b69e5,checkMeeting | follow
+tests/meetings.ts,test program,5916,187,061d784213fc853c3d6ed17a43f629f36ec20067c59a46a67bfe67217879a76a,Account | Call | checkMeetings
+tests/mfa-browser.mjs,test program,9608,236,5ae11b269dcd36abbff1d536c8bdd183d882ebb06835726bbef84ae9e8885742,readAndClearLocalRecoveryToken | authenticatorCode | passwordSignIn
+tests/nonconformance-browser.mjs,test program,4074,91,141fc5e4e68694498291631007befc7b80c495051d303a3a56843c1f2143cb91,checkNonconformance | submit | review
+tests/office-browser.mjs,test program,1148,30,9be361a8f224bfe76857b35e522f16bbc83add99654bcec7378ec0373498d819,post | account
+tests/outbox.test.ts,test program,21889,704,e93a90736a06399800e27fc1c737f39a3c1f057735fa9c6fab494d7c030607d9,
+tests/overdue-restart.mjs,test program,4661,147,792f82f29654d3b3e9f3d9addecbc0611e8559752e1e434909b6fcd085b59f87,post | account
+tests/payment-certificate-browser.mjs,test program,6118,163,f5b4ec72c9963bd1e363e990fe721f1d031ebf78b6303ade2952a1c3d551ab2d,selectMatching | checkPaymentCertificationBrowser
+tests/payment-certificates.ts,test program,14315,491,fd95b0e979dd701a1468829527366d395477a9b0a7e2b86c32ec499f8966c71a,Account | Call | checkPaymentCertificates
+tests/payment-disbursement-browser.mjs,test program,5489,152,2cd3d73405f7fb24df52d814b8c6460dfd66a024aa42393cc2d781b048592f69,selectMatching | checkPaymentDisbursementBrowser
+tests/payment-disbursements.ts,test program,17148,591,9b0801e5f57c4c318d53ddf5a6da39c40ba465db23c956411cadb20f56f46202,Account | Call | checkPaymentDisbursements
+tests/pdf-browser.mjs,test program,3068,79,80ebd479965eeef3919f74f8f6307bdd1ceb1e576cd329755e90743be7b42a05,checkPdfPages | verify
+tests/pdf-documents.ts,test program,3691,110,36f2f05b470a58846e318922bacdcbe996bdf38e1d04fba399c90566e94a5508,User | Call | checkPdf
+tests/pdf-renderer-evaluation.mjs,test program,4787,144,8cc1f6b2f8a3d2676163a9e17520a1df886e9b6457e277d86b00cf75ee46a936,
+tests/permit-browser.mjs,test program,4808,122,15b63200a0c5f77668e34a1b29961dcb4862fa92d1f5b5555e58ba029d2efabf,checkPermit
+tests/phase10-browser.mjs,test program,2040,68,98fafdcfc9607838af85b0d8b17038294db05e30683722fa421cdde2b63edc57,checkPhase10Browser
+tests/phase10-control-tower.ts,test program,18282,578,8edcaf53ea528189a07ee3addf301629bc2592b37d6a30f49954a51a2c8cded7,Call | checkPhase10ControlTower | setupProject
+tests/phase11-ai-intelligence.ts,test program,26202,851,70162cb897b9efe74a91eec5a7e07a85c49c09b8401eae7a49d45b6c40de006d,Call | checkPhase11Intelligence
+tests/phase11-browser.mjs,test program,8881,255,3e026d10aae133af4d3fdbf0c0a23c453e022ba51e8f3cc7340f384f1588c768,checkPhase11Browser | checkVoiceDraftQuantities | checkEngineerVoicePersistence
+tests/phase12-browser.mjs,test program,4804,144,5a29336f330a7ca63bc1cbd9aae5dc3669ba0c725bc4f68fb4a1faf24f4b7939,checkPhase12Browser | saveSettings
+tests/phase12-handover-enterprise.ts,test program,23089,737,03ae46ff539f6e63cfb1dcd9dc0ef066b48f72ea780d586a9d1a1645512a4568,Call | checkPhase12HandoverEnterprise
+tests/phase13-security-ops.ts,test program,22018,684,a4ab62f592401aff69c9ffc1e590809a220c56c0092a87fadecf1ade9c1167c2,Call | checkPhase13SecurityOps
+tests/phase15-browser.mjs,test program,4257,117,155816c01732c4474a1cde6dcba132bf11433c1898d7a78c034cbcbf4be94447,checkPhase15Browser
+tests/phase15-execution.ts,test program,14095,486,11fba505a068dfb359ce0e0f943de3e004cc908c8649e10961183a1ef53e7b76,Call | checkPhase15Execution
+tests/phase4-browser.mjs,test program,7154,182,080c25df44b6bc6c76a4999a98b6afbba9ff54783d817a41934244327192b5d8,selectMatching | assertZeroOverflow390 | checkPhase4Browser
+tests/phase4-commercial.ts,test program,40837,1350,d7ef047e2c57124bcf78d9b82190951af214c01522a326e7c372b0c1e1c12845,Call | checkPhase4CommercialLifecycle
+tests/phase5-browser.mjs,test program,2675,70,f1de006aeae8de75c4421d92c12c95c0003b06cb5a8ef7b479ce8cd4a9e3b12f,checkPhase5Browser
+tests/phase5-procurement.ts,test program,18840,596,6840e58e7f8113a506023802171d3e2dc9e7ca5e5948138548b4200f1e3f8241,CallFn | User | checkPhase5ProcurementLifecycle
+tests/phase6-browser.mjs,test program,2573,71,00fd9bbfce651c31bbcb4f29427505bf6a12c405b3d14ae4ea356588057aeea2,checkPhase6Browser
+tests/phase6-scheduling.ts,test program,13428,437,ba3e9a984c64b9f8c9f6928c42f49d89bfc2ec50d6b7af95a0add72043b03bd7,CallFn | User | checkPhase6SchedulingLifecycle
+tests/phase9-browser.mjs,test program,4565,119,1d5a43fdb16548cba73d6d0124390b627e50c44cd6234f1d6a98260c01c5b112,checkPhase9Browser
+tests/phase9-documents-workflow.ts,test program,21577,728,5aedb89cad62292d760e263d4a7863e56188921db996f0c8db36e967aad4c7c3,CallFn | User | checkPhase9DocumentsWorkflowLifecycle
+tests/portfolio-browser.mjs,test program,6363,184,1fffbf935c151a6f57843e600ce10a4caa6161c0ee8e8034f32c1978cdac11e4,project | grant
+tests/project-budget-browser.mjs,test program,4773,113,5aa6a304d9fd3f0f8c7c8abb90df844dc193c58cadd03cef63c69db19187ce59,checkBudgetBrowser | submit | review
+tests/project-budgets.ts,test program,8681,286,5c876445e272a78df32cbdc35870eba9cce68484e2427dbab20d96c796ed00dd,Account | Call | checkProjectBudgets
+tests/public-policy.mjs,test program,1325,36,3da5e16483755b02b115beaa2c1e3cab8105fba9e07125d8b18546f16757531d,
+tests/rate-analyses.ts,test program,5186,180,881f61be7dd9cdc113343b8dc51d17c1eb3a05fc9f110dc5c044f410054d903e,Account | Call | checkRateAnalyses
+tests/rate-analysis-browser.mjs,test program,2116,51,08b9cbd003c56515fd928c6dfc9a6d3ca2c5fc9ff71b5e87d2440b1551ac49ae,checkRateAnalysis
+tests/rbac-roles.ts,test program,20797,629,ab54aa90a80ace87df5bbf45c7f500677fa7f5fb5cd54393386c1e9582aef1f6,call | signup
+tests/receivables-browser.mjs,test program,4366,110,4aa4ca2fdc95e708634c292e4034bcf8c27e7425b4817264192dcad9162318ad,checkReceivablesBrowser
+tests/receivables.ts,test program,6894,226,792cfdc82b45331cd33f15f5aa4c0ad494e56b2a4010d9a47ce544631f4560b2,Account | Call | checkReceivables
+tests/recovery-adapter.test.ts,test program,11907,292,ba4baf7aeef75e191b8ef27b3bb6d4532d4c4978efd092f34e184c124f5493e5,
+tests/review-escalations.ts,test program,4743,159,35f4eb656ed57a0d59496722fc409dc0de55d76b055675eff31d18777650ac11,Account | Call | prepareEscalations
+tests/rfi-browser.mjs,test program,4763,125,d30032e16194c3ea466a22be3fc9aa112fa8e2070938fb4579c04471b00c730a,checkRfi | issue | answer
+tests/safety-browser.mjs,test program,3932,96,141f10bf357d4adeb29f87a4cb6ba7d367066875c99be2ebb9136e8901913667,checkSafetyObservation
+tests/snag-browser.mjs,test program,4413,105,e6fb20b11020d7960d96c8a1b0b924bffbf8e3a5895c0ca0d735372e884f83a2,checkSnagWalkdown | submit
+tests/stage-one.ts,test program,11674,326,624a6c5ba7de3d5646693496c2181e29eb45547047f773fea60221ae01d3ca4b,checkStageOne
+tests/staging.test.ts,test program,8488,253,586c4f5660b291c493ceabcca4ab635e42990d948eb631a75a693df3d3a43db2,config
+tests/submittal-browser.mjs,test program,4754,129,14f0a9d1421a9f0a273cc4499c31a2f6fd82bf0c4da069b12b5822e5d84e7503,checkSubmittal | issue | submit
+tests/submittals.ts,test program,6713,227,151da8e30bfef15bd700009fbb3d193d166d017477aaca3965a23e3b5fc5d6b9,Account | Call | checkSubmittals | issue
+tests/transactional-email.ts,test program,11459,312,09427f3d74d3be5d1b687b97fe1a7d085eef80d9d4514043e1359681aa240eb5,checkTransactionalEmail | Mail
+tests/transcript-measurement.test.ts,test program,4312,127,62cbbe7e7773baa8b094d8188c73359880603778e7fca09809b24148118e2e7e,
+tests/transmittal-browser.mjs,test program,3916,98,87c4e263abac4022238ff0497d04884849778dc3b4a73590b572597c7d0884c8,checkTransmittal
+tests/transmittals.ts,test program,9835,307,a6587edc5f9da9aa32cbe75de2b2f01dcced06272b8e39dca109e4064567ddc5,Account | Call | checkTransmittals | issueDoc
+tests/variation-browser.mjs,test program,3207,79,b5a8ccef3d9c7419c604ec09ccb5506473096c5da3ef352530284c455c5926ed,selectMatching | checkVariationBrowser
+tests/variation-controls.ts,test program,6075,222,e9e0a2247943aaf71bad1f147b39be72e820d76ac9d4796acda8a84b07b7857d,VariationCall | checkVariationControls | propose | review
+tests/warranty-browser.mjs,test program,3344,79,e6694c80cadf5903bcdca2999d6129d417ae9296d0959a40e9270425fa4ffc9e,checkWarrantyBrowser
+tests/web-routes.test.ts,test program,1869,66,dd5cf49c046ef58ab17fe108e88d24748c784b05ed1ed16c1c63d761061c54a7,
+tests/web.mjs,test program,111848,2808,9634423eef37c88a67cc8f6a6425700c696d6e3765e591e10ded38b541e6738a,field | assign | submit | recordUse | schedule | openValuations | previewBooking | setupAttendance | retentionRequest
+tests/work-permits.ts,test program,9105,284,8803f521934198a26ef561c58362b6983ff436cc9abca6be07c358811cc8daca,Account | Call | workPermitAcceptance
+tests/workflow.test.ts,test program,327397,8887,90a59db2bace9165a9920626cf92db0f89a5c0ad000548aabceacc715842242b,call | account | issue | checkPortfolioGross
+tests/workspace-navigation-browser.mjs,test program,12654,339,32547ef3269d36ff8d44d9a52d07adc840c46580715d41d1fb73ba74c90fdd85,newUserContext | workspace | post | expectRoute | submit
+tools/pdf-renderer/RenderPdf.java,program,3275,65,1fe4d7d0639921bf14c945391a19d0567d45b5076c0eacc5b017dd2a475f47fc,
+tools/pdf-renderer/components.json,JSON,2739,97,631a3c8b605178472a7eff015961d9ffdba4805a30702c972410280ceb87e5c5,array
+tsconfig.json,JSON,375,18,05134ca4b0ed220d9497e7c85cb864d57eb68c496871a558f7ebf78307231686,compilerOptions | include
