@@ -1,0 +1,104 @@
+name: Apple simulator checks
+on:
+  push:
+    branches: [codex/apple-verification-20261220]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 55
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_NO_DOTENV: '1'
+      COCOAPODS_DISABLE_STATS: 'true'
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check iPhone and iPad availability
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          pod --version
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          python3 - "$RUNNER_TEMP/devices.json" >> "$GITHUB_ENV" <<'PY'
+          import json, sys, re
+          data = json.load(open(sys.argv[1]))["devices"]
+          for key in sorted(data, key=lambda k: list(map(int, re.findall(r"\d+", k))), reverse=True):
+              if ".iOS-" not in key:
+                  continue
+              phones = [d for d in data[key] if d["name"].startswith("iPhone")]
+              tablets = [d for d in data[key] if d["name"].startswith("iPad")]
+              if phones and tablets:
+                  print("PHONE=" + phones[0]["udid"])
+                  print("TABLET=" + tablets[0]["udid"])
+                  print("Testing", key, phones[0]["name"], tablets[0]["name"], file=sys.stderr)
+                  break
+          else:
+              sys.exit("An installed iOS runtime with both device families is required")
+          PY
+      - name: Prepare Expo and native dependencies
+        run: |
+          set -euo pipefail
+          npm install --global pnpm@9.7.0 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+          cd apps/mobile
+          pnpm exec expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+      - name: Build unsigned iOS simulator app
+        working-directory: apps/mobile/ios
+        run: |
+          set -euo pipefail
+          workspace=( *.xcworkspace )
+          test "${#workspace[@]}" -eq 1
+          xcodebuild -quiet -workspace "$workspace" -scheme "${workspace%.xcworkspace}" \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/products" CODE_SIGNING_ALLOWED=NO build
+          app=( "$RUNNER_TEMP"/products/Build/Products/Release-iphonesimulator/*.app )
+          test "${#app[@]}" -eq 1 && test -d "$app" || exit 1
+          echo "BUNDLE=$app" >> "$GITHUB_ENV"
+      - name: Install and launch on both simulators
+        run: |
+          set -euo pipefail
+          for device in "$PHONE" "$TABLET"; do
+            xcrun simctl boot "$device"
+            xcrun simctl bootstatus "$device" -b
+            xcrun simctl install "$device" "$BUNDLE"
+            xcrun simctl launch "$device" com.constructionos.field
+            sleep 8
+            xcrun simctl spawn "$device" launchctl list | awk '$1 ~ /^[0-9]+$/ && /com\.constructionos\.field/ {print; found=1} END {exit !found}'
+            xcrun simctl shutdown "$device"
+          done
+      - name: Check sign in, registration and recovery on iPhone and iPad
+        run: |
+          set -euo pipefail
+          brew install mobile-dev-inc/tap/maestro
+          cat > "$RUNNER_TEMP/entry.yaml" <<'FLOW'
+          appId: com.constructionos.field
+          ---
+          - launchApp
+          - assertVisible: "Field sign in"
+          - tapOn: "Register account"
+          - assertVisible: "Create account"
+          - tapOn: "Use existing account"
+          - tapOn: "Forgot password"
+          - assertVisible: "Send recovery token"
+          - tapOn: "Back to sign in"
+          - assertVisible: "Field sign in"
+          FLOW
+          fail=0
+          for device in "$PHONE" "$TABLET"; do
+            xcrun simctl boot "$device"
+            xcrun simctl bootstatus "$device" -b
+            maestro --device "$device" test "$RUNNER_TEMP/entry.yaml" || fail=1
+            xcrun simctl shutdown "$device"
+          done
+          exit "$fail"
