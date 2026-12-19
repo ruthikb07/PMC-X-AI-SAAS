@@ -50,7 +50,7 @@ jobs:
           npm install --global pnpm@9.7.0 --ignore-scripts
           pnpm install --frozen-lockfile --ignore-scripts
           cd apps/mobile
-          pnpm exec expo prebuild --platform ios --no-install
+          node "$(node -p "require.resolve('expo/bin/cli')")" prebuild --platform ios --no-install
           cd ios
           pod install
       - name: Build unsigned iOS simulator app
