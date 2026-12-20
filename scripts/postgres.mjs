@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { resolve, join } from "node:path";
+import { Client } from "pg";
 if (process.platform !== "win32")
   throw Error(
     "Use a local PostgreSQL server and set DATABASE_URL for this platform.",
@@ -65,8 +66,37 @@ if (!existsSync(join(data, "PG_VERSION"))) {
     unlinkSync(file);
   }
 }
+// A restricted Windows process may not see a server started by the desktop
+// account. Refuse to restart an unverified or inaccessible instance.
+async function localClusterReady() {
+  const db = new Client({
+    host: url.hostname,
+    port: Number(url.port),
+    database: "postgres",
+    user: url.username,
+    password: decodeURIComponent(url.password),
+    connectionTimeoutMillis: 3000,
+    query_timeout: 3000,
+  });
+  try {
+    await db.connect();
+    const { rows } = await db.query("SHOW data_directory");
+    if (resolve(rows[0].data_directory).toLowerCase() !== data.toLowerCase())
+      throw Error("A different PostgreSQL cluster is using the local port.");
+    console.log("Verified the running Construction OS database on loopback.");
+    return true;
+  } catch (error) {
+    if (error.code === "ECONNREFUSED") return false;
+    throw error;
+  } finally {
+    await db.end();
+  }
+}
 if (process.argv.includes("--stop")) run("pg_ctl", ["-D", data, "-w", "stop"]);
-else if (run("pg_ctl", ["-D", data, "status"], true) !== 0)
+else if (
+  run("pg_ctl", ["-D", data, "status"], true) !== 0 &&
+  !(await localClusterReady())
+)
   run("pg_ctl", [
     "-D",
     data,

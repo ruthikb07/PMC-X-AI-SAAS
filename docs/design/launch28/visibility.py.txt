@@ -1,0 +1,19 @@
+import zipfile, pathlib, urllib.request, urllib.error
+root=pathlib.Path('.')
+for directory in ('apps/web/app','apps/web/public','apps/api/src','apps/mobile'):
+ for p in (root/directory).rglob('*'):
+  if p.suffix not in ('.ts','.tsx','.js','.html','.mjs','.json','.css') or {'node_modules','.next','android','ios','.expo','dist'}&set(p.parts):continue
+  data=p.read_bytes()
+  assert all(i not in data for i in [b'launch28/plan.html',b'What will hosting cost?',b'Prepare your trial settings']),p
+print('No shipping source references the offline planner page or title.')
+for zip_name in ['Cloud-561c97337023','Mac-6e4b662221f5']:
+ with zipfile.ZipFile('.local/verification-kits/Construction-OS-'+zip_name+'.zip') as z:
+  assert not [n for n in z.namelist() if 'launch28' in n or 'plan.html' in n]
+  print(zip_name,'excludes planner')
+for path in ['/docs/design/launch28/plan.html','/plan.html','/design/launch28/plan.html']:
+ try:
+  r=urllib.request.urlopen("http://127.0.0.1:3680"+path,timeout=12)
+  status=r.status
+ except urllib.error.HTTPError as e: status=e.code
+ print(path,status)
+ assert status==404

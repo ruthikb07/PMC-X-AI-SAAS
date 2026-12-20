@@ -130,7 +130,7 @@ test(
         assert.equal(
           (await db.query("SELECT count(*) FROM schema_migrations")).rows[0]
             .count,
-          "100",
+          "102",
         );
       },
     );
@@ -5524,6 +5524,60 @@ test(
             ["Supplier evidence", 1],
           ],
         );
+        const binary = async (
+          token: string,
+          metadata: string,
+          pixels: Buffer,
+          status: number,
+        ) => {
+          const response = await fetch(env.WEB_ORIGIN + route, {
+            method: "POST",
+            headers: {
+              Origin: env.WEB_ORIGIN,
+              Authorization: "Bearer " + token,
+              "Content-Type": "application/octet-stream",
+            },
+            body: Buffer.concat([Buffer.from(metadata + "\n"), pixels]),
+          });
+          assert.equal(response.status, status);
+          if (status === 201) assert.deepEqual(await response.json(), d);
+        };
+        const meta = JSON.stringify({
+          v: 1,
+          name: original.name,
+          expectedRevision: 0,
+          kind: "image",
+        });
+        const bytes = Buffer.from(photo, "base64");
+        await binary(a.token, meta, bytes, 201);
+        await binary(b.token, meta, bytes, 403);
+        await binary(c.token, meta, bytes, 404);
+        await binary(a.token, meta, Buffer.from(second, "base64"), 409);
+        for (const bad of [
+          "{",
+          "[]",
+          "x".repeat(2050),
+          meta.replace('"v":1', '"v":2'),
+        ])
+          await binary(a.token, bad, bytes, 400);
+        await binary(a.token, meta, Buffer.alloc(4500001), 400);
+        const lookup = route + "/receipt";
+        const proof = {
+          name: original.name,
+          expectedRevision: 0,
+          kind: "image",
+          digest: createHash("sha256")
+            .update(Buffer.from(photo, "base64"))
+            .digest("hex"),
+        };
+        assert.deepEqual(await call(lookup, a.token, proof, 200), d);
+        await call(lookup, b.token, proof, 403);
+        await call(lookup, c.token, proof, 404);
+        await call(lookup, a.token, { ...proof, kind: "pdf" }, 404);
+        await call(lookup, a.token, { ...proof, digest: "0".repeat(64) }, 404);
+        await call(lookup, a.token, { ...proof, audience: "procurement" }, 404);
+        await call(lookup, a.token, { ...proof, expectedRevision: 1 }, 404);
+        await call(lookup, a.token, { ...proof, digest: "invalid" }, 400);
         const url = route + "/" + d.id + "/1";
         await call(url, c.token, undefined, 404);
         const image = await fetch(env.WEB_ORIGIN + url, {

@@ -22,8 +22,25 @@ export async function checkRfi(manager, field, base) {
     assert.equal(res.status(), 201);
   }
   await issue(1);
-  await button(field, "RFIs").click();
-  await button(field, "Open RFI").click();
+  await button(field, "Drawings").click();
+  const drawing = field.getByRole("article", {
+    name: sheet + " R1",
+    exact: true,
+  });
+  await button(drawing, "Start RFI").click();
+  const source = field.getByLabel("Referenced drawing or document");
+  await source.waitFor();
+  const draftUrl = field.url();
+  assert.equal(
+    await source.locator("option:checked").innerText(),
+    sheet + " · R1",
+  );
+  await field.reload();
+  await source.waitFor();
+  assert.equal(
+    await source.locator("option:checked").innerText(),
+    sheet + " · R1",
+  );
   await field.getByLabel("RFI reference").fill("RFI-NORTH");
   await field
     .getByLabel("Subject", { exact: true })
@@ -41,6 +58,15 @@ export async function checkRfi(manager, field, base) {
   await button(field, "Save RFI record").click();
   await record(field).getByText("Awaiting answer", { exact: true }).waitFor();
   await issue(2);
+  const registerUrl = field.url();
+  await field.goto(draftUrl);
+  await field
+    .getByRole("alert")
+    .filter({ hasText: "This revision is no longer available for a new RFI" })
+    .waitFor();
+  assert.equal(await field.getByLabel("RFI reference").count(), 0);
+  await field.goto(registerUrl);
+  await record(field).waitFor();
   await button(manager, "RFIs").click();
   async function answer(text) {
     await button(record(manager), "Submit answer").click();

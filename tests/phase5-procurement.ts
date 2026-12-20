@@ -550,6 +550,20 @@ export async function checkPhase5ProcurementLifecycle(
   assert.equal(rec.accepted_goods, "260.00");
   assert.equal(rec.matched_total, "260.00");
   assert.equal(rec.open_commitment, "40.00");
+  // A project with real purchasing activity must take the populated
+  // analytics path and reconcile with the original order and invoice.
+  const tower = await call(
+    base + "/control-tower?projectId=" + project.id + "&currency=INR",
+    owner.token,
+  );
+  assert.equal(tower.procurementAnalytics.length, 1);
+  const purchase = tower.procurementAnalytics[0];
+  assert.equal(purchase.projectId, project.id);
+  assert.equal(purchase.issuedPoCount, 1);
+  assert.equal(purchase.poCommitted, rec.committed_total);
+  assert.equal(purchase.matchedInvoiceTotal, rec.matched_total);
+  assert.equal(purchase.supplierOutstanding, "260.00");
+  assert.equal(purchase.currency, "INR");
 
   const rcvState = await call(base + "/receiving", owner.token);
   const poLine = rcvState.orders.find((o: any) => o.id === po1Rev2.id).lines[0];

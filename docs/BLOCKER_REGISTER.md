@@ -1,5 +1,11 @@
 # Blocker register
 
+## 20 December 2026 · Local recheck
+
+See the [current measurements](audit/2026-12-20-local.md) and [owner checklist](audit/2026-12-20-gates.md). The local checklist still flags 19 settings. No hosted run, signing, live project email, device acceptance or participant pilot was authorized or established. The current Android AVD booted. Automatic execution review blocked starting the interactive Metro server, so native attendance replay on this revision is outstanding. The initial managed execution failure also remains unverified under an enabled sandbox. Local commands resumed in a session reporting sandboxing disabled.
+
+## Earlier register
+
 | Item | Condition | Owner / Unblocking Action | Work that can continue |
 |---|---|---|---|
 | iOS builds and tests (`Q05`) | Deferred by owner under D-015. Native verification requires authorized macOS/Xcode infrastructure and Apple signing/provisioning. | Owner decision (`D-015`) + Apple/macOS runner | Web, Android and shared backend |

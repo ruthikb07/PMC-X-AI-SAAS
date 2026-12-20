@@ -1,0 +1,16 @@
+appId: com.constructionos.field
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Field sign in"
+    timeout: 90000
+- tapOn: "Register account"
+- assertVisible: "Create account"
+- assertVisible: "Full name"
+- tapOn: "Use existing account"
+- tapOn: "Forgot password"
+- assertVisible: "Reset password"
+- assertVisible: "Send recovery token"
+- tapOn: "Back to sign in"
+- assertVisible: "Field sign in"
+- assertVisible: "Sign in"

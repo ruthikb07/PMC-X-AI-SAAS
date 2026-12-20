@@ -1,0 +1,36 @@
+const fs=require("node:fs"),path=require("node:path"),{spawn}=require("node:child_process"),{once}=require("node:events"),{randomBytes}=require("node:crypto")
+const base=path.resolve(process.argv[2]), mode=process.argv[3]
+const cmd=JSON.parse(fs.readFileSync(path.join(base,'Dockerfile.api'),'utf8').match(/^CMD (.+)$/m)[1]).slice(1)
+const local=new URL(process.env.DATABASE_URL)
+if(local.hostname!=='127.0.0.1'||local.port!=='55438') throw Error('Local PostgreSQL required')
+const url='http://127.0.0.1:4686'
+async function run(index){
+ const tmp=fs.mkdtempSync(path.join(__dirname,'scratch-'))
+ const env={...process.env,PORT:'4686',API_PORT:'4686',HOST:'127.0.0.1',WEB_ORIGIN:url,BETTER_AUTH_SECRET:randomBytes(40).toString('hex'),EVIDENCE_DIR:tmp,TMP:tmp,TEMP:tmp,TMPDIR:tmp,NODE_DISABLE_COMPILE_CACHE:'1',COS_LOCAL_ASSISTANT:'',PG_POOL_MAX:'5'}
+ delete env.NODE_COMPILE_CACHE
+ const since=performance.now()
+ const fd=fs.openSync(path.join(tmp,'api.log'),'w')
+ const child=spawn(process.execPath,cmd,{cwd:base,env,windowsHide:true,stdio:['ignore',fd,fd]})
+ fs.closeSync(fd)
+ const exit=once(child,'exit')
+ let ready=false
+ try{
+  while(performance.now()-since<63000){
+   if(child.exitCode!==null)throw Error('Early exit '+child.exitCode)
+   try{
+    const res=await fetch(url+'/v1/health',{signal:AbortSignal.timeout(1000)})
+    if(res.status===200&&(await res.json()).status==='ready'){
+     const elapsed=Math.round(performance.now()-since)
+     if(!fs.readFileSync(path.join(tmp,'api.log'),'utf8').includes('Nest application successfully started'))throw Error('unexpected responder')
+     console.log(index,'PostgreSQL health ready in',elapsed,'ms');ready=true;break
+    }
+   }catch{}
+   await new Promise(r=>setTimeout(r,150))
+  }
+  if(!ready)throw Error('No ready response in original 63 second window')
+ }finally{child.kill();await exit}
+}
+;(async()=>{
+ console.log(process.version,mode,'fresh temporary and compilation caches each attempt, command',cmd.join(' '))
+ for(let n=1;n<=Number(process.argv[4]||1);n++)await run(n)
+})().catch(e=>{console.error(e.message);process.exitCode=1})

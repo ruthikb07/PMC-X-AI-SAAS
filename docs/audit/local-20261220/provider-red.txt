@@ -1,0 +1,51 @@
+2026-12-20T16:07:10.6855463+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env --import tsx --test tests/project-email-isolation.test.ts
+✖ project capture refuses a provider-enabled process before login or invitations (172.9956ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11474.9442
+
+✖ failing tests:
+
+test at tests\project-email-isolation.test.ts:1:130
+✖ project capture refuses a provider-enabled process before login or invitations (172.9956ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   status: 401
+  -   status: 404
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\project-email-isolation.test.ts:16:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: UnauthorizedException: Sign in to continue.
+        at passwordSession (D:\PMC software XAI\apps\api\src\access.ts:24:23)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async identity (D:\PMC software XAI\apps\api\src\access.ts:39:19)
+        at async localSender (D:\PMC software XAI\apps\api\src\project-email.ts:78:11)
+        at async emailRecipients (D:\PMC software XAI\apps\api\src\project-email.ts:82:18)
+        at async waitForActual (node:assert:615:5)
+        at async strict.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (D:\PMC software XAI\tests\project-email-isolation.test.ts:16:5)
+        at async Test.run (node:internal/test_runner/test:1454:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+      [cause]: undefined
+    },
+    expected: { status: 404 },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+exit 1
+2026-12-20T16:07:22.2553206+05:30

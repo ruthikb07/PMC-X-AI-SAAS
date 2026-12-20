@@ -32,6 +32,11 @@ import {
   transcriptMeasurement,
 } from "./transcript-measurement.ts";
 import { materialRiskBrief } from "./material-risk.ts";
+import {
+  canGenerate,
+  generateAnswer,
+  type Conversation,
+} from "./local-conversation.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
 const id = z.uuid();
@@ -102,6 +107,8 @@ async function readSavedAnswer(
 const askSchema = z.strictObject({
   operation: id,
   assistantRole: assistantRoles,
+  conversation: z.literal(true).optional(),
+  previous: id.optional(),
   query: z.string().trim().min(1).max(2000),
   evalTag: z.string().trim().min(1).max(80).optional(),
 });
@@ -409,6 +416,7 @@ async function computeDependencyAndReadiness(
       `SELECT t.id,t.name,t.unit,t.planned::text,t.due::text,t.package_id,t.location_id,
               l.name AS location,k.name AS package,
               coalesce(a.approved,0)::text AS approved,
+              (coalesce(a.approved,0) < t.planned) AS incomplete,
               (t.due < CURRENT_DATE AND coalesce(a.approved,0) < t.planned) AS overdue
        FROM tasks t
        JOIN locations l ON l.id = t.location_id
@@ -508,10 +516,7 @@ async function computeDependencyAndReadiness(
         const predAct = activities.find((a) => a.code === pc);
         if (predAct && predAct.task_id) {
           const predTask = tasks.find((tk) => tk.id === predAct.task_id);
-          if (
-            predTask &&
-            Number(predTask.approved) < Number(predTask.planned)
-          ) {
+          if (predTask?.incomplete) {
             blockers.push(`Predecessor ${pc} (${predTask.name}) incomplete`);
           }
         }
@@ -930,7 +935,10 @@ export class ProjectIntelligenceController {
   ) {
     const user = await identity(req);
     const v = askSchema.parse(raw);
-    return transaction(async (db) => {
+    const run = async (
+      db: PoolClient,
+      generated?: { key: string; text: string | null },
+    ) => {
       await lockMembership(db, p);
       const ac = await projectAccess(db, p, user.id);
       const manager = ac.role === "manager";
@@ -943,7 +951,9 @@ export class ProjectIntelligenceController {
         v,
       );
       if (op.existing)
-        return readSavedAnswer(db, p, manager, user.id, op.existing.id);
+        return {
+          saved: await readSavedAnswer(db, p, manager, user.id, op.existing.id),
+        };
 
       const querySan = sanitizeUntrustedText(v.query);
       const untrustedSignals: string[] = [...querySan.signals];
@@ -953,7 +963,52 @@ export class ProjectIntelligenceController {
       let uncertaintyReason: string | null = null;
       let conflictingEvidenceDetected = false;
 
-      const keywords = searchTerms(querySan.sanitized);
+      const remainingQuestion =
+        v.conversation &&
+        ["site", "planning"].includes(v.assistantRole) &&
+        /\b(?:left|remaining|still to do|still needed)\b/i.test(
+          querySan.sanitized,
+        ) &&
+        !/\b(?:budget|spend|money|cash|days?|hours?|stock|costs?|time|payments?|invoices?)\b/i.test(
+          querySan.sanitized,
+        );
+      const refersBack =
+        (remainingQuestion &&
+          /^(?:(?:and|so) )?(?:how much(?: work)?(?: is)?(?: still)? (?:left|remaining|still to do|still needed)|what(?:'s| is) (?:left|remaining)|remaining quantity)\??$/i.test(
+            querySan.sanitized.trim(),
+          )) ||
+        /\b(it|its|that|those|they|them|their|this task|this drawing|this one)\b/i.test(
+          querySan.sanitized,
+        ) ||
+        /^(?:and |what about |how about )?(?:when|when is it due|due date|the deadline|the quantity|planned quantity|the progress|progress)\??$/i.test(
+          querySan.sanitized,
+        );
+      const prior =
+        v.conversation && v.previous && refersBack
+          ? await readSavedAnswer(db, p, manager, user.id, v.previous)
+          : undefined;
+      const follow =
+        prior &&
+        !prior.abstained &&
+        !prior.needsSelection &&
+        !prior.untrustedSignalsDetected?.length
+          ? (prior.citations?.[0] as Citation | undefined)
+          : undefined;
+      // A short follow-up refers to the selected record. Matching "it"
+      // as a substring of "Kitchen" or a shared trade such as "concrete"
+      // can introduce other sites' dates and unrelated pending reports.
+      // Explicit new names and broad searches still use normal selection.
+      const selectedTask =
+        follow?.kind === "task" &&
+        ["site", "planning"].includes(v.assistantRole) &&
+        /^(?:(?:and|so|what about|how about) )?(?:when(?: is (?:it|this task) due)?|(?:the |its )?(?:deadline|due date|quantity|planned quantity|progress)|what(?:'s| is) (?:its |the )?(?:progress|deadline|due date|planned quantity|left|remaining)|how much(?: work)?(?: is)?(?: still)? (?:left|remaining|still to do|still needed)|remaining quantity)[?.!]?$/i.test(
+          querySan.sanitized.trim(),
+        )
+          ? follow.entityId
+          : null;
+      const keywords = selectedTask
+        ? []
+        : searchTerms(querySan.sanitized + " " + (follow?.title ?? ""));
       const approvalHistoryQuery =
         /\b(?:when|at|during|as of|historical|history)\b/i.test(
           querySan.sanitized,
@@ -1069,15 +1124,16 @@ export class ProjectIntelligenceController {
         const taskRows = (
           await db.query(
             `SELECT t.id,t.name,t.unit,t.planned::text,t.due::text,
-                    coalesce(a.approved,0)::text AS approved
+                    coalesce(a.approved,0)::text AS approved,
+                    greatest(t.planned - coalesce(a.approved,0),0)::numeric(32,3)::text AS remaining
              FROM tasks t
              LEFT JOIN (
                SELECT task_id,sum(quantity) AS approved FROM effective_field_reports WHERE project_id=$1 GROUP BY task_id
              ) a ON a.task_id=t.id
              WHERE t.project_id=$1 AND ($2 OR t.assignee=$3)
-             AND EXISTS (SELECT 1 FROM unnest($4::text[]) term WHERE strpos(lower(t.name),term)>0)
+             AND (t.id=$5::uuid OR ($5::uuid IS NULL AND EXISTS (SELECT 1 FROM unnest($4::text[]) term WHERE strpos(lower(t.name),term)>0)))
              ORDER BY t.due,t.id LIMIT 30`,
-            [p, manager, user.id, keywords],
+            [p, manager, user.id, keywords, selectedTask],
           )
         ).rows;
         const pendingReports = (
@@ -1112,14 +1168,19 @@ export class ProjectIntelligenceController {
         for (const t of taskRows) {
           if (
             v.assistantRole !== "document" &&
-            keywords.some((kw) => String(t.name).toLowerCase().includes(kw))
+            (selectedTask === t.id ||
+              keywords.some((kw) => String(t.name).toLowerCase().includes(kw)))
           ) {
             citations.push({
               kind: "task",
               entityId: String(t.id),
               revision: 1,
               title: String(t.name),
-              excerpt: `Approved ${t.approved} / Planned ${t.planned} ${t.unit} (Due ${t.due})`,
+              excerpt:
+                `Approved ${t.approved} / Planned ${t.planned} ${t.unit} (Due ${t.due})` +
+                (remainingQuestion
+                  ? ` · ${t.remaining} ${t.unit} remaining`
+                  : ""),
             });
           }
         }
@@ -1272,20 +1333,92 @@ export class ProjectIntelligenceController {
         }
       }
 
+      let needsSelection = false;
+      if (v.conversation) {
+        const q = " " + normalizedWords(querySan.sanitized) + " ";
+        const rank = (c: Citation) => {
+          const title = normalizedWords(c.title);
+          if (title && q.includes(" " + title + " ")) return 2 + title.length;
+          return follow?.entityId === c.entityId && follow.kind === c.kind
+            ? 1
+            : 0;
+        };
+        // Sort before constructing either the search or model response. Re-read
+        // every cited fact under today's permissions, even on a follow-up.
+        citations.sort((a, b) => rank(b) - rank(a));
+        // A broad task search can match several locations. Never infer a
+        // deadline from the arbitrary database order of equally good matches.
+        const candidates = citations.filter((c) => c.kind === "task");
+        if (
+          !abstained &&
+          !untrustedSignals.length &&
+          candidates.length > 1 &&
+          !conflictingEvidenceDetected &&
+          !approvalHistoryQuery &&
+          ["site", "planning"].includes(v.assistantRole)
+        ) {
+          const best = rank(candidates[0]);
+          needsSelection =
+            rank(candidates[1]) === best && best >= rank(citations[0]);
+        }
+      }
+      const remainingTask =
+        remainingQuestion &&
+        !needsSelection &&
+        !abstained &&
+        !conflictingEvidenceDetected &&
+        !untrustedSignals.length &&
+        citations[0]?.kind === "task"
+          ? citations[0]
+          : null;
       const uniqueSignals = Array.from(new Set(untrustedSignals));
-      const answer = abstained
-        ? `Abstained (${v.assistantRole}): ${uncertaintyReason}`
-        : `[${LOCAL_INTELLIGENCE_PROVIDER.id} · ${v.assistantRole}] Grounded summary across ${citations.length} authorized citation(s): ${
-            summaryParts.join(" ") ||
-            citations
-              .slice(0, 3)
-              .map((c) => `${c.title}: ${c.excerpt}`)
-              .join("; ")
-          }`;
+      const answer = needsSelection
+        ? "Which task do you mean? Choose the full name below."
+        : abstained
+          ? `Abstained (${v.assistantRole}): ${uncertaintyReason}`
+          : remainingTask
+            ? `${remainingTask.title} — ${remainingTask.excerpt}. Only approved work counts toward this figure. [1]`
+            : `[${LOCAL_INTELLIGENCE_PROVIDER.id} · ${v.assistantRole}] Grounded summary across ${citations.length} authorized citation(s): ${
+                summaryParts.join(" ") ||
+                citations
+                  .slice(0, 3)
+                  .map((c) => `${c.title}: ${c.excerpt}`)
+                  .join("; ")
+              }`;
 
+      const prompt: Conversation = {
+        question: querySan.sanitized,
+        previousQuestion: follow ? prior.sanitizedQuery : undefined,
+        sources: citations
+          .slice(0, 1)
+          .map(({ kind, title, excerpt }) => ({ kind, title, excerpt })),
+      };
+      const eligible =
+        v.conversation &&
+        !needsSelection &&
+        !abstained &&
+        !conflictingEvidenceDetected &&
+        !approvalHistoryQuery &&
+        !uniqueSignals.length &&
+        canGenerate(prompt) &&
+        (!follow || citations[0]?.entityId === follow.entityId);
+      const key = createHash("sha256")
+        .update(JSON.stringify({ manager, prompt, citations }))
+        .digest("hex");
+      if (!generated && eligible) return { prompt, key };
+      const reply = eligible && generated?.key === key ? generated.text : null;
+      const provider = reply
+        ? {
+            ...LOCAL_INTELLIGENCE_PROVIDER,
+            id: "local-qwen3-1.7b.v1",
+            kind: "local-language-model",
+          }
+        : LOCAL_INTELLIGENCE_PROVIDER;
       const snapshot = {
         assistantRole: v.assistantRole,
-        provider: LOCAL_INTELLIGENCE_PROVIDER,
+        provider,
+        ...(needsSelection ? { needsSelection: true } : {}),
+        ...(follow ? { previous: v.previous } : {}),
         authorityMode: LOCAL_INTELLIGENCE_PROVIDER.authorityMode,
         permissions: {
           canApproveFinancial: false,
@@ -1297,7 +1430,7 @@ export class ProjectIntelligenceController {
         conflictingEvidenceDetected,
         untrustedSignalsDetected: uniqueSignals,
         sanitizedQuery: querySan.sanitized,
-        answer,
+        answer: reply ?? answer,
         citations,
       };
 
@@ -1313,7 +1446,7 @@ export class ProjectIntelligenceController {
             abstained,
             JSON.stringify(citations),
             uniqueSignals,
-            LOCAL_INTELLIGENCE_PROVIDER.id,
+            provider.id,
             v.evalTag ?? null,
             v.operation,
             op.fingerprint,
@@ -1338,8 +1471,15 @@ export class ProjectIntelligenceController {
         },
       );
 
-      return { id: row.id, recordedAt: row.recorded_at, ...snapshot };
-    });
+      return {
+        saved: { id: row.id, recordedAt: row.recorded_at, ...snapshot },
+      };
+    };
+    const first = await transaction((db) => run(db));
+    if (!first.prompt) return first.saved;
+    // Release membership locks before inference. Recheck access, operation and facts before logging.
+    const text = await generateAnswer(first.prompt);
+    return (await transaction((db) => run(db, { key: first.key, text }))).saved;
   }
 
   @Post("memory")

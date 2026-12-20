@@ -1,5 +1,52 @@
 # Android, iPhone and iPad
 
+## Verify Apple devices from Windows
+
+[Apple simulator checks](../.github/workflows/apple-simulators.yml) is a manual workflow for a private GitHub repository. It runs on a hosted Mac. The owner must first make the reviewed sources and workflow available on the default branch. No upload or repository change is automatic. Review [steps, costs and remaining device tests](audit/2026-12-19-launch28.md#apple-verification-from-windows) before using that route. Confirm both reports and both screenshots in the artifact. A Windows WebKit test or a successful iOS export cannot establish native readiness.
+
+## Prepare an Apple simulator check
+
+The [private trial guide](audit/2026-12-19-host27.md#apple-verification) lists the prerequisites and the physical device follow-up. From the repository root, `python scripts/prepare-check-kits.py` prepares private Mac and cloud source ZIPs under `.local/verification-kits`. It makes no remote requests. On an authorized Mac, extract a new Mac copy, open its Mac folder and run `node scripts/verify-apple-mac.mjs` or `pnpm test:apple-mac`. The script installs dependencies, resolves Expo from the mobile workspace and builds an unsigned simulator target. This avoids relying on a global Expo executable or pnpm creating a command shim in the mobile directory. It refuses to replace an existing iOS folder. Review each device report under `.local/apple-evidence`. Missing reports leave verification open. No store upload is involved.
+
+## Save an unfinished entry on this device
+
+From **Today**, choose **Record site conditions** for the diary or **Report an issue**. With the project already available on the phone, enter what you know and choose **Save for later**. Wait for the saved message before closing the app. **Only on this phone** means nobody else can see it. Save again after editing. Unsaved changes can be lost.
+
+1. Choose **Open saved drafts** on Today, or return to **Diary** or **Issues**. Choose **Continue diary** or **Continue issue**.
+2. Check the location, package and day or issue code. Finish the entry and queue it. Check the sync status after reconnecting. If the office already used the same issue code, review and correct your copy.
+3. **Delete draft** asks for confirmation. **Sign out and clear device data** removes local work. Sync any completed entries and keep the session if you still need the drafts. Instructions need an active connection.
+
+[Android emulator evidence and limits](audit/2026-12-14-field-reliability.md) · [Screen comparison](design/field-reliability/index.html)
+
+In CI mode, Metro can return a healthy manifest while serving an older script. Before contacting a phone, `pnpm trial:connect` checks the Android script for the three draft actions. If Metro sends Last-Modified, the check also rejects scripts older than the top-level mobile JS, TS and TSX source files, allowing for HTTP timestamps rounded to seconds. Restart the trial Metro instance on port 18092 if prompted. Keep the expected labels in the script and its tests aligned when changing those controls. This check cannot detect every stale dependency or prove device behavior.
+
+## Samsung field trial on 16 December 2026
+
+**Before signing out**, open **Today** and look at the entries waiting on this device. Finish and send anything you want to keep. If you see **Delete unsent work?**, choose **Keep working** to stay signed in. Check drafts, queued entries and conflicts for all your projects. **Delete and sign out** removes unsent work on this device, including work from other projects. If storage could not be checked, keep working until you can verify it. The app still signs out directly when the local queue is empty. Automatic session expiry and loss of project access have separate recovery rules.
+
+The SM-S938B connected over USB. [Device results and limits](audit/2026-12-16-samsung.md) include a separate debug install with an embedded Android bundle. The regular **COS Field Trial** still depends on the laptop. `pnpm trial:connect` checks installation in the active Android user only. An installation in another profile does not qualify. Switch to the profile with the trial before reconnecting.
+
+## Field trial on 14 December 2026
+
+To reconnect the installed Samsung trial, connect the authorized SM-S938B over USB. With the local workspace and the trial Metro server running, use `pnpm trial:connect` from the repository root, then open **COS Field Trial**. The command checks the local API, Expo Android manifest and actual bundle, then looks for exactly one matching model and the separate pilot package. It maps phone ports 3210 and 8081 to laptop ports 3210 and 18092 without replacing another mapping. It leaves existing sessions and saved work alone. The ordinary emulator instructions further down use a different Metro port.
+
+The [14 December check](audit/2026-12-14-field-reliability.md) could serve the bundles but did not see the Samsung in Windows. If the phone only charges, try a data cable and another port, unlock it, select **Transferring files** and allow debugging on this trusted laptop. A host-only ADB entry is insufficient. If the manifest fails, check that Expo can write its settings directory. The trial used a separate writable offline cache. Do not put login credentials in the project.
+
+If the laptop was restarted, run `pnpm local` and the [local model](OPERATIONS.md) first. For this trial, start Metro from the repository root in a separate PowerShell window and leave it running.
+
+```powershell
+$env:EXPO_PUBLIC_API_ORIGIN = 'http://127.0.0.1:3210'
+$env:EXPO_PUBLIC_WEB_ORIGIN = 'http://127.0.0.1:3210'
+$env:EXPO_OFFLINE = '1'
+pnpm --filter @cos/mobile exec expo start --localhost --port 18092 --max-workers 1
+```
+
+See the [device matrix](audit/2026-12-14-field-trial.md) and [terminal captures](design/field-trial/commands.txt). The two USB devices used a separate ARM64 debug application called **COS Field Trial**, package `com.constructionos.field.pilot`. The normal package and user data were left in place. This debug app depends on Metro and the laptop connection. It is not a release package. Use separate disposable users for each role. Keep the scripted reset, revocation and camera checks confined to read-only emulators. A physical phone with 4 KB pages cannot replace a strict 16 KB emulator.
+
+On **Today**, choose **Record site conditions** for the diary or **Report an issue** for an issue. Use the **Diary**, **Issues** and **Instructions** tabs to switch. The first two keep separate field selections. Use **Find a tool** for specialist actions. The diary and issue form can use a previously loaded project's locations and work packages when disconnected. Confirm the date and, for the diary, the shift. Use **Queue daily work log** or **Queue field issue**. Verify the queue on **Today**. Reconnect and check the result under the other account. If the server rejects the entry, choose **Review site entry** and **Review and correct**. Do not sign out to resolve a queue problem. The explicit sign-out control clears device data.
+
+Repeat these steps on both iOS form factors after the simulator startup checks. Include screen-reader navigation, camera permission refusal and approval, app termination, reconnect after a changed assignment, lost-response retry, the local assistant's source and follow-up, and independent server readback. The MacBook target is the web application in Safari, including Add to Dock. A native macOS binary has not been verified.
+
 Use the root lockfile, Node 24 and pnpm 9.7.0. Work from `apps/mobile` after root installation. Expo SDK 58.1.1 and React Native 0.88.1 are pinned. SecureStore, SQLCipher-enabled SQLite, camera and NetInfo require a compiled native build. EAS profiles are in `eas.json`. Native IDs are provisional until the owner reserves them.
 
 ## Local Android toolchain checkpoint · 2026-12-06
@@ -59,6 +106,32 @@ Run the local web and API beforehand. Port 3210 serves both API routes and authe
 The generated Android project can produce a debug APK with `android/gradlew.bat -p android assembleDebug` on Windows. For an internal installable APK, the EAS preview profile uses internal distribution. The production profile requests an AAB. Configure owner-controlled release signing before generating distribution artifacts. An Android debug signing key is for local development. Do not use the Expo template’s development key for distribution.
 
 For local Android release signing, the generated Gradle configuration reads `CONSTRUCTION_ANDROID_KEYSTORE` (absolute path), `CONSTRUCTION_ANDROID_STORE_PASSWORD`, `CONSTRUCTION_ANDROID_KEY_ALIAS` and `CONSTRUCTION_ANDROID_KEY_PASSWORD` from the owner-controlled build environment. An incomplete set fails configuration. With all four absent the release configuration is unsigned. Development builds use the Android debug identity. Keep signing material outside the repository.
+
+## Apple verification started on 14 December 2026
+
+MacBook uses the responsive web workspace. The manifest requests standalone display, uses a local icon and starts at the sign-in route. Check Safari in a normal window and as an installed web app. On macOS Sonoma or later, use Safari’s **Add to Dock** action. On iPhone and iPad use **Add to Home Screen**. Check the selected project, reload, sign out and launch from the icon. See [Apple’s web app walkthrough](https://developer.apple.com/videos/play/wwdc2023/10120/). Installation, Safari storage and real keyboard behaviour on Apple hardware are open. There is no native macOS binary.
+
+The iPhone and iPad app uses the shared Expo project. An iOS simulator can reach the host at loopback during development. A physical device needs reachable origins. Use approved HTTPS addresses for release builds. On a clean checkout prepare the offline bundle from the repository root. The following commands use example origin strings for a compile check only.
+
+```sh
+export CI=1 EXPO_OFFLINE=1 EXPO_NO_DOTENV=1
+export EXPO_PUBLIC_API_ORIGIN=https://api.cos-qa.in
+export EXPO_PUBLIC_WEB_ORIGIN=https://web.cos-qa.in
+pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/ux14/ios --max-workers 1
+pnpm test:apple
+```
+
+Start a fresh shell before using any real development build. The check reads the iOS metadata and assets, tablet support, simulator profile, SecureStore and SQLCipher settings and generated permission strings. It reports missing native tools separately. This is a JavaScript and configuration check. It does not exercise a camera, database encryption or Keychain.
+
+After building the app on macOS as described below, use a **simulator** build with the app bundle embedded, or start Metro for an ordinary local debug build. Install [Maestro](https://docs.maestro.dev/maestro-cli/maestro-cli-commands-and-options) and both device types in an iOS runtime. From the root run
+
+```sh
+pnpm test:ios-simulators "/absolute/path/to/Construction OS.app"
+```
+
+The script selects the newest available runtime that advertises both iPhone and iPad models. If a runtime omits device metadata, it consults the installed device types. The script checks the bundle ID and platform, creates a fresh iPhone and iPad simulator in sequence, runs the sign-in, registration and recovery screen check, writes screenshots to `.local/apple-evidence/` and removes only the simulators it created. It neither registers an account nor requests a recovery token. The script exits with code 2 on Windows. The Mac script is unverified until run with Xcode. See [Expo’s simulator guidance](https://docs.expo.dev/eas/simulators/how-to/work-without-a-mac/).
+
+On each device separately, follow the acceptance run below and include a live assistant lookup with evidence, switching projects and checking that a client receives only guidance. Include split view and rotation on iPad. Record device, OS, build, API environment and outcome. No store submission or remote build is part of this procedure.
 
 ## iOS on a Mac
 

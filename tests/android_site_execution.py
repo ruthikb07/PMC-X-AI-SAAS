@@ -43,19 +43,37 @@ def run():
     enter("Email", email)
     enter("Password", password)
     tap("Sign in")
-    tap("Open issues & site instructions", allow_scroll=True, timeout=45)
+    tap("Record site conditions", allow_scroll=True, timeout=45)
+    tap("Instructions")
     find("Confirm podium curing blankets", allow_scroll=True)
 
+    top()
+    tap("Issues")
+    find("Issue description", allow_scroll=True, editable=True)
+    enter("Issue code", "FLD-101")
+    find("Issue title", allow_scroll=True, editable=True)
     enter("Issue title", "Loose formwork wedge bay B")
+    find("Issue description", allow_scroll=True, editable=True)
     enter("Issue description", "Tighten wedge and confirm prop plumb.")
     tap("Submit field issue", allow_scroll=True)
     find("FLD-101 · medium · open", allow_scroll=True)
 
+    top()
+    tap("Diary")
+    tap("Night", allow_scroll=True)
+    find("Weather", allow_scroll=True, editable=True)
+    enter("Weather", "Rain")
+    find("Crew count", allow_scroll=True, editable=True)
+    enter("Crew count", "2")
+    find("Equipment count", allow_scroll=True, editable=True)
+    enter("Equipment count", "0")
+    find("Work log summary", allow_scroll=True, editable=True)
     enter("Work log summary", "Completed rebar inspection on bay B.")
     tap("Save daily work log", allow_scroll=True)
     top()
     find("Work log recorded.")
 
+    tap("Instructions")
     tap("Acknowledge site instruction", allow_scroll=True)
     find("SI-MOB-1 · acknowledged", allow_scroll=True)
 
@@ -66,6 +84,10 @@ def run():
     )
     assert any(
         w["summary"] == "Completed rebar inspection on bay B."
+        and w["crew_count"] == 2 and w["equipment_count"] == 0
+        and w["weather"] == "Rain" and w["shift"] == "night"
+        and w["location_id"] == loc_id and w["package_id"] == pkg_id
+        and w["log_date"] == exec_state["projectDate"]
         for w in exec_state["workLogs"]
     )
     assert any(

@@ -1,6 +1,8 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Request } from "./rfqs";
+import { toCents } from "../../../packages/contracts/money";
+import MetricStrip from "./components/metric-strip";
 import { downloadExport } from "./export-download";
 
 type KpiMeta = {
@@ -31,6 +33,49 @@ type CurrencyRow = {
   poCommitted: string;
   supplierOutstanding: string;
 };
+
+function CashPosition({ row }: { row: CurrencyRow }) {
+  const movements = [
+    {
+      label: "Cleared receipts",
+      value: row.collectedCash,
+      className: "receipts",
+    },
+    {
+      label: "Cleared outflows",
+      value: row.clearedOutflows,
+      className: "outflows",
+    },
+  ];
+  const peak = movements.reduce((max, item) => {
+    const cents = toCents(item.value);
+    return cents > max ? cents : max;
+  }, 0n);
+  return (
+    <figure
+      className="cash-position"
+      aria-label={row.currency + " cash position"}
+    >
+      <figcaption>{row.currency} cash position</figcaption>
+      {movements.map((item) => (
+        <div key={item.label}>
+          <div className="cash-label">
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+          </div>
+          <div className="cash-track" aria-hidden="true">
+            <span
+              className={item.className}
+              style={{
+                width: (peak ? (toCents(item.value) * 100n) / peak : 0n) + "%",
+              }}
+            />
+          </div>
+        </div>
+      ))}
+    </figure>
+  );
+}
 
 type ProjectCurrencyDetail = CurrencyRow & {
   estimateRevision: number | null;
@@ -106,7 +151,7 @@ type ContractorItem = {
 type ControlTowerData = {
   asOf: string;
   companyName: string;
-  filtersSummary: string;
+  filters: { currency: string };
   availableProjects: { id: string; name: string }[];
   kpiDictionary: KpiMeta[];
   currencyTotals: CurrencyRow[];
@@ -116,6 +161,7 @@ type ControlTowerData = {
 };
 
 type DrillTab =
+  | "Reports"
   | "Budgets"
   | "Cost forecasts"
   | "Profitability"
@@ -139,9 +185,17 @@ export default function ControlTower({
   const [filterHealth, setFilterHealth] = useState("all");
   const [filterFrom, setFilterFrom] = useState("");
   const [filterTo, setFilterTo] = useState("");
-  const [data, setData] = useState<ControlTowerData | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{
+    url: string;
+    report: ControlTowerData | null;
+    error: string;
+  } | null>(null);
+  const [projectOptions, setProjectOptions] = useState<{
+    anchor: string;
+    projects: ControlTowerData["availableProjects"];
+  } | null>(null);
+  const [exportError, setExportError] = useState("");
+  const sequence = useRef(0);
 
   const queryString = (() => {
     const params = new URLSearchParams();
@@ -156,80 +210,123 @@ export default function ControlTower({
 
   const base = `/v1/projects/${project}/control-tower`;
 
+  const url = base + queryString;
+  // A filter edit changes the requested URL before the loading effect runs.
+  // Never show (or offer an export for) totals from a different request.
+  const current = result?.url === url ? result : null;
+  const busy = !current;
+  const data = current?.report;
+  const error = current?.error || exportError;
+  const options =
+    projectOptions?.anchor === project ? projectOptions.projects : [];
+
   const load = useCallback(async () => {
-    setBusy(true);
-    setError("");
+    const id = ++sequence.current;
+    setResult(null);
+    setExportError("");
     try {
-      const res = await request<ControlTowerData>(base + queryString);
-      setData(res);
+      const report = await request<ControlTowerData>(url);
+      if (id !== sequence.current) return;
+      setProjectOptions({
+        anchor: project,
+        projects: report.availableProjects,
+      });
+      setResult({ url, report, error: "" });
     } catch (e) {
-      setData(null);
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
+      if (id !== sequence.current) return;
+      setProjectOptions(null);
+      setResult({ url, report: null, error: (e as Error).message });
     }
-  }, [base, queryString, request]);
+  }, [url, project, request]);
 
   useEffect(() => {
     void load();
+    return () => {
+      sequence.current++;
+    };
   }, [load]);
 
   async function triggerExport(kind: "xlsx" | "pdf") {
-    setError("");
+    if (!data) return;
+    const id = sequence.current;
+    setExportError("");
     try {
       await downloadExport(
         `${base}/export.${kind}${queryString}`,
         `control-tower-report.${kind}`,
       );
     } catch (e) {
-      setError((e as Error).message);
+      if (id === sequence.current) setExportError((e as Error).message);
     }
   }
 
   return (
     <section
-      className="panel boq safety-register"
+      className="panel boq safety-register tower"
       aria-label="Multi-project executive control tower"
     >
-      <div className="section-head">
-        <h2>Executive Control Tower &amp; Analytics</h2>
-        <div className="record-actions">
-          <button type="button" disabled={busy} onClick={() => void load()}>
-            Refresh control tower
-          </button>
+      <div className="tower-toolbar">
+        <h2>Project health and costs</h2>
+        <div className="tower-actions">
           <button
             type="button"
-            disabled={busy || !data}
-            onClick={() => void triggerExport("xlsx")}
+            aria-label="Refresh control tower"
+            disabled={busy}
+            onClick={() => void load()}
           >
-            Export Control Tower Excel (.xlsx)
+            Refresh
           </button>
-          <button
-            type="button"
-            disabled={busy || !data}
-            onClick={() => void triggerExport("pdf")}
-          >
-            Export Control Tower PDF (.pdf)
-          </button>
+          {(["xlsx", "pdf"] as const).map((kind) => {
+            const label = kind === "xlsx" ? "Excel" : "PDF";
+            return (
+              <button
+                type="button"
+                className="quiet"
+                key={kind}
+                aria-label={`Export Control Tower ${label} (.${kind})`}
+                title={`Download ${label} report`}
+                disabled={busy || !data}
+                onClick={() => void triggerExport(kind)}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+                </svg>
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void load();
-        }}
+      <div
+        className="tower-filters"
+        role="group"
         aria-label="Control tower filters"
       >
         <label>
-          Filter by project
+          Project
           <select
             aria-label="Filter by project"
             value={filterProject}
             onChange={(e) => setFilterProject(e.target.value)}
           >
-            <option value="">All authorized projects</option>
-            {(data?.availableProjects ?? []).map((p) => (
+            <option value="">All projects</option>
+            {filterProject && !options.some((p) => p.id === filterProject) && (
+              <option value={filterProject}>
+                Selected project unavailable
+              </option>
+            )}
+            {options.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
@@ -237,7 +334,7 @@ export default function ControlTower({
           </select>
         </label>
         <label>
-          Filter by currency
+          Currency
           <select
             aria-label="Filter by currency"
             value={filterCurrency}
@@ -252,20 +349,20 @@ export default function ControlTower({
           </select>
         </label>
         <label>
-          Filter by health
+          Health
           <select
             aria-label="Filter by health"
             value={filterHealth}
             onChange={(e) => setFilterHealth(e.target.value)}
           >
-            <option value="all">All health statuses</option>
+            <option value="all">All statuses</option>
             <option value="healthy">Healthy</option>
             <option value="watch">Watch</option>
             <option value="critical">Critical</option>
           </select>
         </label>
         <label>
-          Transaction from date
+          From date
           <input
             aria-label="Transaction from date"
             type="date"
@@ -274,7 +371,7 @@ export default function ControlTower({
           />
         </label>
         <label>
-          Transaction to date
+          To date
           <input
             aria-label="Transaction to date"
             type="date"
@@ -282,24 +379,128 @@ export default function ControlTower({
             onChange={(e) => setFilterTo(e.target.value)}
           />
         </label>
-        <button type="submit" disabled={busy}>
-          Apply filters
-        </button>
-      </form>
+      </div>
+
+      <div className="tower-status">
+        {busy ? (
+          <span role="status">Updating results for these filters…</span>
+        ) : data ? (
+          <span role="note">
+            {data.projects.length}{" "}
+            {data.projects.length === 1 ? "project" : "projects"} ·{" "}
+            {data.filters.currency === "all"
+              ? "All currencies"
+              : data.filters.currency}{" "}
+            · Updated{" "}
+            <time dateTime={data.asOf}>
+              {new Date(data.asOf).toLocaleString()}
+            </time>
+          </span>
+        ) : null}
+        {queryString && (
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => {
+              setFilterProject("");
+              setFilterCurrency("all");
+              setFilterHealth("all");
+              setFilterFrom("");
+              setFilterTo("");
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
 
       {error && <p role="alert">{error}</p>}
-      {!data && !error && <p role="status">Loading control tower metrics…</p>}
 
       {data && (
         <>
-          <p role="note">
-            Scope: {data.filtersSummary} · As of{" "}
-            {new Date(data.asOf).toLocaleString()}
-          </p>
-
-          <h3>Per-Currency Executive &amp; Financial Forecast Rollup</h3>
+          {data.currencyTotals.map((row) => (
+            <MetricStrip
+              key={row.currency}
+              label={row.currency + " financial indicators"}
+              items={[
+                {
+                  label: "Budget variance",
+                  value: row.budgetVariance ?? "Unavailable",
+                  detail: row.currency,
+                },
+                {
+                  label: "Committed cost",
+                  value: row.committedCost,
+                  detail: row.currency,
+                },
+                {
+                  label: "Actual cost",
+                  value: row.actualCost,
+                  detail: row.currency,
+                },
+                {
+                  label: "Net cash flow",
+                  value: row.netCashFlow,
+                  detail: row.currency,
+                },
+              ]}
+            />
+          ))}
+          <div className="tower-panels">
+            <section>
+              {data.currencyTotals.map((row) => (
+                <CashPosition key={row.currency} row={row} />
+              ))}
+              <h3>Portfolio health</h3>
+              {(["healthy", "watch", "critical"] as const).map((status) => {
+                const count = data.projects.filter(
+                  (p) => p.healthStatus === status,
+                ).length;
+                return (
+                  <div className="health-row" key={status} data-health={status}>
+                    <span>{status}</span>
+                    <meter
+                      aria-label={status + " projects"}
+                      min={0}
+                      max={data.projects.length || 1}
+                      value={count}
+                    />
+                    <b>{count}</b>
+                  </div>
+                );
+              })}
+            </section>
+            <section>
+              <h3>Field report queue</h3>
+              {data.projects.some((p) => p.reportsPending > 0) ? (
+                data.projects
+                  .filter((p) => p.reportsPending > 0)
+                  .map((p) => (
+                    <div key={p.id} className="queue-row">
+                      <div>
+                        <strong>{p.name}</strong>
+                        <small>{p.reportsPending} awaiting review</small>
+                      </div>
+                      <button
+                        className="btn-3d-glass"
+                        onClick={() => openProjectTab(p.id, "Reports")}
+                      >
+                        Review reports
+                      </button>
+                    </div>
+                  ))
+              ) : (
+                <p>No field reports await review in this selection.</p>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+      {data && (
+        <>
+          <h3>Totals by currency</h3>
           {!data.currencyTotals.length ? (
-            <p>No financial data matches the selected filter criteria.</p>
+            <p>No financial records match these filters.</p>
           ) : (
             <div style={{ overflowX: "auto" }}>
               <table aria-label="Control tower currency totals">

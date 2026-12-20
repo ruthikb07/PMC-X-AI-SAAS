@@ -9,6 +9,12 @@ const browser = await chromium.launch({ channel: "msedge", headless: true });
 const btn = (scope, name) => scope.getByRole("button", { name, exact: true });
 async function register(page) {
   await page.goto(origin);
+  const toggle = page.getByRole("button", {
+    name: /^(All tools|Simple menu)$/,
+  });
+  await toggle.waitFor();
+  if ((await toggle.getAttribute("aria-expanded")) === "false")
+    await toggle.click();
   await btn(page, "Document approvals").click();
 }
 async function savePolicy(page) {

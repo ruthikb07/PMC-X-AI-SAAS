@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import { select } from "./site-form";
@@ -164,7 +165,10 @@ export default function HandoverChecklists({
             New completion checklist
           </button>
         ) : (
-          <p>Create a work package in Project setup to issue a checklist.</p>
+          <p>
+            Create a work package in Project setup to issue a checklist.{" "}
+            <NextStep to="Project setup" />
+          </p>
         ))}
       {data && editor && (
         <form onSubmit={save}>

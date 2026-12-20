@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construction OS | Pilot review</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,sans-serif;background:#f1f5fd;color:#192845;margin:0}
+main,header>div{max-width:1080px;margin:auto;padding:28px 5%}
+header{background:#19294e;color:white}
+header p{max-width:720px}h1,h2{font-family:Georgia,serif;line-height:1.14;letter-spacing:-.03em}
+h1{font-size:clamp(34px,5vw,58px);margin:22px 0}h2{font-size:32px;margin:6px 0}
+header small,header b{color:#adedd4;letter-spacing:1.1px}header strong{display:block;color:#ffd497}
+a{color:#2545af;font-weight:650;text-underline-offset:4px}
+nav,form,section,article{display:flex;flex-wrap:wrap;gap:16px}
+nav{margin:0 0 26px}
+aside{background:#ffebcd;padding:18px 22px;border-radius:10px;margin:0 0 26px}
+form{margin:23px 0;gap:10px}
+label{font-size:14px;font-weight:650;flex:1 0 155px}
+label:first-child{flex:2 0 208px}
+input,select{display:block;background:#fff;border:1px solid #74837f;border-radius:8px;font:16px system-ui;width:100%;height:46px;padding:8px;margin-top:5px;color:inherit}
+button{margin-top:auto;min-height:46px;padding:9px 17px;cursor:pointer;background:#19294e;color:white;font:inherit;border:0;border-radius:8px}
+:focus-visible{outline:3px solid #3566db;outline-offset:3px}
+#count{font-weight:700}
+article{background:white;padding:18px 20px;border-radius:9px;border:1px solid #dde3df;margin-bottom:10px;align-items:start}
+article>div{flex:1 0 165px}
+h3{font-size:18px;line-height:1.2;margin:7px 0 0}
+article p{flex:2 0 210px;margin:0}
+article small{flex:1 0 120px;color:#465951}
+span{border-radius:4px;background:#d9f1e6;color:#0d5643;padding:3px 7px;font-size:12px;font-weight:700}
+[data-status="Partial"] span{background:#ffebcd;color:#773800}
+[hidden]{display:none}
+footer{margin:30px 0}
+@media(max-width:650px){article{display:block}article p{margin:10px 0}header>div,main{padding:22px 4%}input,select{min-width:0}form label{max-width:100%}}
+</style>
+<header><div><small>CONSTRUCTION OS &nbsp; / &nbsp; 14 DEC 2026</small>
+<h1>7.5/10 &nbsp; A supervised pilot</h1>
+<p>Choose a job, see what comes next and ask about a record. The new workspace is easier to explore. We still need to watch first-time users finish real work without help.</p>
+<strong>Release readiness · 4/10</strong>
+Native Apple verification, physical Android checks and operational sign-off remain open.</div></header>
+<main>
+<nav aria-label="Review evidence"><a href="#filter">Find a feature</a><a href="commands.txt">Commands and results</a><a href="../../audit/2026-12-14-guided-review.md">Review</a></nav>
+<h2>Explore the workspace</h2>
+<p>Choose a view to see the real screen from a local test. The records are fictional. Select an image for full size.</p>
+<label>Screen<select id="screen">
+<option value="overview">Overview · plan the day</option>
+<option value="assistant">Ask AI · check a record</option>
+<option value="directions">Ask AI · understand a term</option>
+<option value="drawings">Drawings · web</option>
+<option value="diary-light">Site diary · light mode</option>
+<option value="diary-night">Site diary · dark mode</option>
+<option value="iPhoneSE-diary">Small phone · site diary</option>
+<option value="iPhone-assistant">Phone · question and source</option>
+<option value="iPad-diary">Tablet · site diary</option>
+<option value="iPhone-saved">Phone · shift details after reload</option>
+<option value="iPad-saved">Tablet · recorded work</option>
+<option value="MacBook-assistant">Laptop · assistant</option>
+<option value="android-assistant">Android emulator · task lookup</option>
+<option value="android-measurement">Android emulator · approved quantity</option></select></label>
+<a id="large" href="overview.png"><img id="preview" src="overview.png" style="width:100%;object-fit:contain;display:block;background:#dfe7f9;max-height:70vh;margin:14px auto;border-radius:14px" alt="Project overview"></a>
+<aside><b>Where the evidence stops</b><br>Phone, tablet and laptop browser views use WebKit on Windows. They do not verify Safari, native Apple apps or real devices. Android screens use the API 36 emulator.</aside>
+<h2>Find a feature</h2>
+<p>All 165 permitted page visits across seven roles were checked at phone width on a new project. 69 features have local evidence for the work described. Three have important limitations. Evidence includes earlier tests. Opening a page does not establish that every action works for every role.</p>
+<form id="filter"><label>Search<input id="query" type="search" placeholder="Try billing, diary or BOQ"></label>
+<label>Role<select id="role"><option value="">All roles</option><option>Manager</option><option>Engineer</option><option>Commercial</option><option>Planner</option><option>Quality and safety</option><option>Stores</option><option>Client</option></select></label>
+<label>Evidence<select id="status"><option value="">All features</option><option value="Partial">Limited</option><option value="Local">Local evidence</option></select></label>
+<button type="reset">Reset</button></form>
+<p id="count" aria-live="polite">72 features</p>
+<article data-status="Partial" data-roles="Manager, Engineer"><div><span>Limited</span><h3>AI intelligence</h3></div><p>Evidence search, citations and draft review. No new photo measurement or proven live speech.</p><small>Manager, Engineer</small></article>
+<article data-status="Partial" data-roles="Manager"><div><span>Limited</span><h3>Material supply risk</h3></div><p>Recorded supply signals and reorder alerts. Predictive accuracy remains unmeasured.</p><small>Manager</small></article>
+<article data-status="Partial" data-roles="Manager, Engineer"><div><span>Limited</span><h3>Issues &amp; site log</h3></div><p>Web log readback, issue transitions and instructions. The live diary requires a connection.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Commercial, Planner, Quality and safety, Stores, Client"><div><span>Local evidence</span><h3>Overview</h3></div><p>Review queue, due dates and task quantities. Overdue filter is new.</p><small>Manager, Engineer, Commercial, Planner, Quality and safety, Stores, Client</small></article>
+<article data-status="Local" data-roles="Manager"><div><span>Local evidence</span><h3>Company portfolio</h3></div><p>Current manager access and portfolio aggregation. Validate with live project volume.</p><small>Manager</small></article>
+<article data-status="Local" data-roles="Manager"><div><span>Local evidence</span><h3>Control tower</h3></div><p>Currency summaries and exports. Keep missing budgets distinct from zero.</p><small>Manager</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Enterprise &amp; webhooks</h3></div><p>Active project limits apply on create, restore and plan changes. Webhooks have local fixture coverage only.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager"><div><span>Local evidence</span><h3>Project Time Machine</h3></div><p>Historical reports, corrections and pinned evidence.</p><small>Manager</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Activity</h3></div><p>Actor and action history. The overview API limits the latest audit events to 100.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Project setup</h3></div><p>Create a company and project, retry after a lost response, invite the team, add a location and package, assign work.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Reports</h3></div><p>Web photo submission and correction, manager return and approval, Android offline capture and retry. Web submission needs connectivity.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>WBS &amp; Kanban</h3></div><p>Task hierarchy, subtasks, board transitions and relationship links.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Planner"><div><span>Local evidence</span><h3>Calendars</h3></div><p>Calendar revisions, workweek exceptions and local dates.</p><small>Manager, Engineer, Planner</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Planner, Client"><div><span>Local evidence</span><h3>Schedule</h3></div><p>Dependencies, resource bookings, baselines and recovery scenarios.</p><small>Manager, Engineer, Planner, Client</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Attendance</h3></div><p>Worker days, revisions, minutes and booking conflicts.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager"><div><span>Local evidence</span><h3>Productivity</h3></div><p>Approved output and historical workforce attribution.</p><small>Manager</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Equipment</h3></div><p>Shift conservation, downtime and asset reservations.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Maintenance</h3></div><p>Maintenance scheduling, service corrections and history.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager"><div><span>Local evidence</span><h3>Rentals</h3></div><p>Hire rates, custody and overlapping bookings.</p><small>Manager</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Commercial</h3></div><p>Find by BOQ or bill of quantities. Import, revision, totals and approval. Changing the selected task keeps the in-page draft.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Estimates</h3></div><p>Estimate submission, review and cost basis.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Cost codes</h3></div><p>Classification of approved quantities and budget variance.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Budgets</h3></div><p>Approved allowances, revisions and variance.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Expenditure</h3></div><p>Independent posting, reversals and currency totals.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Cost forecasts</h3></div><p>Frozen cost sources and remaining costs.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Contractors</h3></div><p>Directory profiles, revision history and access.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Contracts</h3></div><p>Contract approval, settlement terms and limits.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Work orders</h3></div><p>Commitment at approved rates and contractor authority.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Variation orders</h3></div><p>Approved changes and remaining quantities.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Commercial"><div><span>Local evidence</span><h3>Measurements</h3></div><p>Measurements linked to approved evidence with quantity ceilings.</p><small>Manager, Engineer, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Contractor bills</h3></div><p>Running account bills, allocations and independent review.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Payment certification</h3></div><p>Certificates, retention, taxes and ceilings in the fixture.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Payment tracking</h3></div><p>Recorded payment tranches, voids and duplicate references. No bank transfer tested.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Final accounts</h3></div><p>Final account and settlement workflow.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Supplier payments</h3></div><p>Supplier payment workflow and reconciliation.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Cash flow</h3></div><p>Currency totals and independent ledger checks.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Profitability</h3></div><p>Project margin from recorded transactions.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Reconciliation</h3></div><p>API and workbook reconciliation with an independent cash fixture.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Contractor performance</h3></div><p>Contractor performance and attribution. Standalone attribution screen needs replay.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Receivables</h3></div><p>Posted, corrected and reversed customer invoices.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Customer receipts</h3></div><p>Customer receipts and ledger integration.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Commercial"><div><span>Local evidence</span><h3>Retention</h3></div><p>Release, restoration and independent approval.</p><small>Manager, Commercial</small></article>
+<article data-status="Local" data-roles="Manager, Stores"><div><span>Local evidence</span><h3>Suppliers</h3></div><p>Revision history and concurrent submissions.</p><small>Manager, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Stores"><div><span>Local evidence</span><h3>Materials</h3></div><p>Material units, revisions and project isolation.</p><small>Manager, Engineer, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Stores"><div><span>Local evidence</span><h3>Requisitions</h3></div><p>Creation, return, revision and approval.</p><small>Manager, Engineer, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Stores"><div><span>Local evidence</span><h3>Enquiries</h3></div><p>Requests for quotation, offers and evidence.</p><small>Manager, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Stores"><div><span>Local evidence</span><h3>Purchase orders</h3></div><p>Issued terms, review races and demand ceilings.</p><small>Manager, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Stores"><div><span>Local evidence</span><h3>Delivery schedule</h3></div><p>Split deliveries, commitments and late receipts.</p><small>Manager, Engineer, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Stores"><div><span>Local evidence</span><h3>Receiving</h3></div><p>Accepted and rejected quantities, lot balances and history.</p><small>Manager, Engineer, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Stores"><div><span>Local evidence</span><h3>Stock</h3></div><p>Transfers, consumption, physical counts and returns.</p><small>Manager, Engineer, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Stores"><div><span>Local evidence</span><h3>Reorder levels</h3></div><p>Warehouse minimums and shortage alerts.</p><small>Manager, Engineer, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Stores"><div><span>Local evidence</span><h3>Supplier invoices</h3></div><p>Invoice matching and cumulative overbilling checks.</p><small>Manager, Stores</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Inspections</h3></div><p>Inspection evidence, failed items and independent follow-up.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Material tests</h3></div><p>Lot traceability and failed lab records.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Non-conformances</h3></div><p>Nonconformance reassignment and closure.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Corrective actions</h3></div><p>Rework and cause history with independent verification.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Field defects</h3></div><p>Photos, site context, return, reassignment and closure.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Snag lists</h3></div><p>Walkdown evidence, repair and independent check.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Safety observations</h3></div><p>Observations and versioned follow-up.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Incident reports</h3></div><p>Incident evidence, access and investigation review.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Quality and safety"><div><span>Local evidence</span><h3>Work permits</h3></div><p>Permit workflow, independent authority and acknowledgments. Responsible safety review still required.</p><small>Manager, Engineer, Quality and safety</small></article>
+<article data-status="Local" data-roles="Manager, Engineer, Commercial, Planner, Quality and safety, Stores, Client"><div><span>Local evidence</span><h3>Drawings</h3></div><p>Private revisions, issued PDFs and current authorizations.</p><small>Manager, Engineer, Commercial, Planner, Quality and safety, Stores, Client</small></article>
+<article data-status="Local" data-roles="Manager"><div><span>Local evidence</span><h3>Workflow inbox</h3></div><p>Review site reports and document steps. Follow links for eligible material requests, orders and contractor bills. Other specialist approvals stay in their modules.</p><small>Manager</small></article>
+<article data-status="Local" data-roles="Manager"><div><span>Local evidence</span><h3>Document approvals</h3></div><p>Independent steps, pinned reviewers and new one-cent regression.</p><small>Manager</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>RFIs</h3></div><p>Requests for information, reassignment and closure.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Submittals</h3></div><p>Revision bundles and independent review.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Transmittals</h3></div><p>Distribution, receipt and recall.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Meetings</h3></div><p>Issued minutes, decisions and action owners.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Completion checks</h3></div><p>Closeout checklist and final walkdowns.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Warranties</h3></div><p>Terms, evidence and revisions.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Certificates</h3></div><p>Issuer evidence and withdrawal history.</p><small>Manager, Engineer</small></article>
+<article data-status="Local" data-roles="Manager, Engineer"><div><span>Local evidence</span><h3>Handover packages</h3></div><p>Approved packages and archive write restrictions.</p><small>Manager, Engineer</small></article>
+<footer><b>Where to start with AI</b><p>Next, give the owner a weekly draft of decisions due, late work and cost changes. Each claim should open its authorized record. Ask a human to check and send the update. Keep approvals, permits and payments with authorized people.</p><a href="#filter">Back to filters</a></footer>
+</main>
+<script>
+const pick=id=>document.getElementById(id), form=pick('filter');
+const screenChoice=pick('screen');
+screenChoice.addEventListener('change',()=>{
+  const file=screenChoice.value+'.png';
+  pick('large').href=file;
+  pick('preview').alt=screenChoice.selectedOptions[0].textContent;
+  pick('preview').src=file;
+});
+function render(){
+ const query=pick('query').value.toLowerCase().trim(),role=pick('role').value,status=pick('status').value;
+ let count=0;
+ for (const card of document.querySelectorAll('article')){
+  card.hidden=Boolean((role&&!card.dataset.roles.split(', ').includes(role))||(status&&status!==card.dataset.status)||!card.textContent.toLowerCase().includes(query));
+  if(!card.hidden)count++;
+ }
+ pick('count').textContent=count?count+' of 72 features':'No matches. Clear a filter or try another word.';
+}
+form.addEventListener('input',render);
+form.addEventListener('reset',()=>setTimeout(render,0));
+form.addEventListener('submit',event=>event.preventDefault());
+render();
+</script></html>

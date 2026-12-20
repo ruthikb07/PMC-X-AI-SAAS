@@ -1,3 +1,4 @@
+import { fetchWithUploadRetry } from "../../packages/contracts/upload-retry";
 import { publicOrigin } from "../../packages/contracts/public-origin";
 // Metro provides this compile-time flag in native bundles.
 declare const __DEV__: boolean;
@@ -6,7 +7,10 @@ const development = typeof __DEV__ !== "undefined" && __DEV__;
 const configured =
   process.env.EXPO_PUBLIC_API_ORIGIN ??
   (development
-    ? (process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3210")
+    ? (process.env.EXPO_PUBLIC_API_URL ??
+      (process.env.EXPO_OS === "ios"
+        ? "http://127.0.0.1:3210"
+        : "http://10.0.2.2:3210"))
     : "");
 
 function normalizeOrigin(input: string) {
@@ -51,22 +55,40 @@ export async function api<T>(
   signal?: AbortSignal,
 ) {
   if (!origin) throw Error(originError);
-  const res = await fetch(origin + path, {
-    method: body === undefined ? "GET" : "POST",
-    headers: {
-      Origin: webOrigin,
-      "Content-Type": "application/json",
-      ...(session ? { Authorization: "Bearer " + session.token } : {}),
-    },
-    credentials: "omit",
-    signal,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  }).catch(() => {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener("abort", cancel, { once: true });
+  const deadline = setTimeout(cancel, 20000);
+  let res: Response;
+  let data;
+  try {
+    res = await fetchWithUploadRetry(
+      origin + path,
+      {
+        method: body === undefined ? "GET" : "POST",
+        headers: {
+          Origin: webOrigin,
+          "Content-Type": "application/json",
+          ...(session ? { Authorization: "Bearer " + session.token } : {}),
+        },
+        credentials: "omit",
+        signal: controller.signal,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      },
+      body,
+      fetch,
+    );
+    data = await res.json().catch(() => null);
+    if (controller.signal.aborted && res.ok) throw Error(serviceUnavailable);
+  } catch {
     throw Object.assign(Error(serviceUnavailable), {
       code: "NETWORK_UNAVAILABLE",
     });
-  });
-  const data = await res.json().catch(() => null);
+  } finally {
+    clearTimeout(deadline);
+    signal?.removeEventListener("abort", cancel);
+  }
   if (!res.ok || data === null) {
     const error = Object.assign(
       Error(

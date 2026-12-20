@@ -13,12 +13,14 @@ type Preview = {
   }[];
 };
 export default function BoqImport({
+  expanded,
   url,
   revision,
   currency,
   request,
   onImported,
 }: {
+  expanded?: boolean;
   url: string;
   revision: number;
   currency: string;
@@ -78,7 +80,7 @@ export default function BoqImport({
     }
   }
   return (
-    <details className="boq-import">
+    <details className="boq-import" open={expanded || undefined}>
       <summary>Import BOQ from CSV</summary>
       <p>
         Each file supplies all items for a new draft revision. Use UTF-8 with

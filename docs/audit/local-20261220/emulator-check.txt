@@ -1,0 +1,18 @@
+2026-12-20T15:43:08.6877300+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+.local\toolchains\android-sdk\emulator\emulator.exe -accel-check
+software:
+100
+Unknown argument
+software
+XAI\.local\toolchains\android-sdk\emulator\emulator-check.exe:
+100
+Unknown argument
+XAI\.local\toolchains\android-sdk\emulator\emulator-check.exe
+accel:
+0
+WHPX(10.0.26300) is installed and usable.
+accel
+exit 0
+2026-12-20T15:43:10.9069664+05:30

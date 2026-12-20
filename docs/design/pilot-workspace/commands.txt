@@ -1,0 +1,2771 @@
+Construction OS / 14 December 2026 / Windows working tree on 3195339
+Shell commands, exit codes and captured stdout and stderr, including failed attempts.
+The runs are grouped by topic. A repeated command can refer to an earlier state of the working tree.
+The command and captured output are separated by a line containing the raw process exit code.
+PowerShell combined streams were saved as text. Newlines are normalized to LF.
+
+Working directory D:\PMC software XAI except where the output or the notes below specify the temporary test copy.
+Local PATH prepended .local\ui-tools and node_modules\.bin for pnpm 9.7.0. No credentials included.
+WEB_TEST_ORIGIN was http://127.0.0.1:3323 for web acceptance unless the command overrides it.
+Disposable PostgreSQL, Next in production mode on 3323, local API on 4323, review worker, test mail adapter.
+The local QA wrapper selected a unique database, set the two origins, ran pnpm migrate and the production build,
+started the processes, then removed that database after use. Its path and output are included for context.
+The initial pnpm local ran in a restricted shell. The retry used the host. Local Firebase was separate.
+pnpm test:web and the first six extra browser scripts ran in .local\p012\suite, a local copy of package.json
+and the tests directory. This kept the pre-existing reference images intact. JAVA_HOME used .local\toolchains\jdk-21
+and COS_PDF_RUNTIME used .local\pdf-renderer for those browser runs. The final contractor and controlled-copy checks used the root.
+Android API 36 development client on emulator-5582, local Metro on 18086, reverse mappings for 8081 and 3323.
+The historical scan printed local filenames. Those private ID lists are not included.
+
+
+
+============== Reproduction and repair iterations ==============
+
+--- red-setup ---
+$ $env:PILOT_QA_DB=(Get-Content .local/p012/qa-name); node --env-file=.env --test tests/setup-reliability.mjs
+Exit code 1
+✖ legacy duplicate company and project submits resolve to one identity (458.0531ms)
+✖ setup retries survive quota, reject changed facts and isolate users (272.6997ms)
+✖ parallel requests cannot claim the last project slot twice (1070.802ms)
+✖ restoring a project obeys limits and the current entitlement (1270.1998ms)
+✖ a smaller plan cannot strand active projects (1324.9667ms)
+✖ restore and create share a single available place (677.6542ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5467.63
+
+✖ failing tests:
+
+test at tests\setup-reliability.mjs:29:1
+✖ legacy duplicate company and project submits resolve to one identity (458.0531ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'e46dfb17-8a15-47ec-92f9-dc91d841a970'
+  - '84ccb1a5-fd26-4a8c-8b91-b77d6950e6cd'
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:31:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'e46dfb17-8a15-47ec-92f9-dc91d841a970',
+    expected: '84ccb1a5-fd26-4a8c-8b91-b77d6950e6cd',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:35:1
+✖ setup retries survive quota, reject changed facts and isolate users (272.6997ms)
+  AssertionError [ERR_ASSERTION]: companies  Unrecognized key: "operation"
+  
+  400 !== 201
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:17:21
+      at async Promise.all (index 0)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:38:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:64:1
+✖ parallel requests cannot claim the last project slot twice (1070.802ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      201,
+  +   201,
+  +   201,
+  +   201,
+  +   201,
+  +   201,
+  +   201,
+  +   201
+  -   403,
+  -   403,
+  -   403,
+  -   403,
+  -   403,
+  -   403,
+  -   403
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:68:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      201, 201, 201,
+      201, 201, 201,
+      201, 201
+    ],
+    expected: [
+      201, 403, 403,
+      403, 403, 403,
+      403, 403
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:70:1
+✖ restoring a project obeys limits and the current entitlement (1270.1998ms)
+  AssertionError [ERR_ASSERTION]: projects/17c06bcd-2c82-4da8-a34e-605da111c3b8/handover-packages/archive 201
+  
+  201 !== 403
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:17:21
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:76:2)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:85:1
+✖ a smaller plan cannot strand active projects (1324.9667ms)
+  AssertionError [ERR_ASSERTION]: companies/0b460ec8-5bed-4d32-9844-c07688f1f3e2/enterprise/entitlements 201
+  
+  201 !== 409
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:17:21
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:89:2)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:93:1
+✖ restore and create share a single available place (677.6542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      201,
+  +   201
+  -   403
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:99:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 201, 201 ],
+    expected: [ 201, 403 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+
+--- red-ui ---
+$ $env:PILOT_SCREENSHOTS="$pwd\.local\p012\screens"; node --test tests/pilot-browser.mjs
+Exit code 1
+✖ guided setup recovers a lost response across reload and leads to the next task (2695.6113ms)
+✖ engineer submits a photo, corrects a returned report, manager approves in one inbox (2728.8831ms)
+✖ six specialist screens offer focused tasks and preserve the BOQ draft (11209.6259ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17079.0672
+
+✖ failing tests:
+
+test at tests\pilot-browser.mjs:37:1
+✖ guided setup recovers a lost response across reload and leads to the next task (2695.6113ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/pilot-browser.mjs:41:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\pilot-browser.mjs:83:1
+✖ engineer submits a photo, corrects a returned report, manager approves in one inbox (2728.8831ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/pilot-browser.mjs:88:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\pilot-browser.mjs:130:1
+✖ six specialist screens offer focused tasks and preserve the BOQ draft (11209.6259ms)
+  locator.waitFor: Timeout 9000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('group', { name: 'Choose a task' }) to be visible[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\pilot-browser.mjs:137:14) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('group', { name: 'Choose a task' }) to be visible" ]
+  }
+
+
+--- help-red ---
+$ node --import tsx --test tests/task-help.test.ts
+Exit code 1
+✖ plain-language search finds customer collections for managers and hides it for clients (19.1785ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1372.1408
+
+✖ failing tests:
+
+test at tests\task-help.test.ts:1:312
+✖ plain-language search finds customer collections for managers and hides it for clients (19.1785ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'Receivables'
+  - ]
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\task-help.test.ts:7:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'Receivables' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+
+--- help-green ---
+$ node --import tsx --test tests/task-help.test.ts
+Exit code 0
+✔ plain-language search finds customer collections for managers and hides it for clients (8.0079ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 833.2671
+
+
+--- setup-api ---
+$ $env:WEB_TEST_ORIGIN="http://127.0.0.1:4323";$env:PILOT_QA_DB=(Get-Content .local/p012/qa-name); node --env-file=.env --test tests/setup-reliability.mjs
+Exit code 1
+✖ legacy duplicate company and project submits resolve to one identity (409.8165ms)
+✖ setup retries survive quota, reject changed facts and isolate users (360.0756ms)
+✖ parallel requests cannot claim the last project slot twice (130.3131ms)
+✖ restoring a project obeys limits and the current entitlement (169.2759ms)
+✖ a smaller plan cannot strand active projects (135.9342ms)
+✖ restore and create share a single available place (116.6698ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1774.6983
+
+✖ failing tests:
+
+test at tests\setup-reliability.mjs:65:1
+✖ legacy duplicate company and project submits resolve to one identity (409.8165ms)
+  AssertionError [ERR_ASSERTION]: companies Internal server error
+  
+  500 !== 201
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:30:14
+      at async setup (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:40:19)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:66:39)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:71:1
+✖ setup retries survive quota, reject changed facts and isolate users (360.0756ms)
+  AssertionError [ERR_ASSERTION]: companies Internal server error
+  
+  500 !== 201
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:30:14
+      at async Promise.all (index 0)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:75:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:123:1
+✖ parallel requests cannot claim the last project slot twice (130.3131ms)
+  AssertionError [ERR_ASSERTION]: companies Internal server error
+  
+  500 !== 201
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:30:14
+      at async setup (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:40:19)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:124:36)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:136:1
+✖ restoring a project obeys limits and the current entitlement (169.2759ms)
+  AssertionError [ERR_ASSERTION]: companies Internal server error
+  
+  500 !== 201
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:30:14
+      at async setup (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:40:19)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:137:45)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:154:1
+✖ a smaller plan cannot strand active projects (135.9342ms)
+  AssertionError [ERR_ASSERTION]: companies Internal server error
+  
+  500 !== 201
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:30:14
+      at async setup (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:40:19)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:155:45)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\setup-reliability.mjs:162:1
+✖ restore and create share a single available place (116.6698ms)
+  AssertionError [ERR_ASSERTION]: companies Internal server error
+  
+  500 !== 201
+  
+      at file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:30:14
+      at async setup (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:40:19)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:163:45)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- setup-fixed ---
+$ $env:PILOT_QA_DB=(Get-Content .local/p012/qa-name); node --env-file=.env --test tests/setup-reliability.mjs
+Exit code 1
+✔ legacy duplicate company and project submits resolve to one identity (889.052ms)
+One company and project creation audit event each.
+✔ setup retries survive quota, reject changed facts and isolate users (630.7082ms)
+✔ parallel requests cannot claim the last project slot twice (682.1348ms)
+✖ restoring a project obeys limits and the current entitlement (1295.3703ms)
+✔ a smaller plan cannot strand active projects (1092.4306ms)
+✔ restore and create share a single available place (1084.5097ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6065.5537
+
+✖ failing tests:
+
+test at tests\setup-reliability.mjs:136:1
+✖ restoring a project obeys limits and the current entitlement (1295.3703ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 2
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/setup-reliability.mjs:149:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- setup-api3 ---
+$ $env:WEB_TEST_ORIGIN="http://127.0.0.1:4323";$env:PILOT_QA_DB=(Get-Content .local/p012/qa-name); node --env-file=.env --test tests/setup-reliability.mjs
+Exit code 0
+✔ legacy duplicate company and project submits resolve to one identity (997.6721ms)
+One company and project creation audit event each.
+✔ setup retries survive quota, reject changed facts and isolate users (809.0422ms)
+✔ parallel requests cannot claim the last project slot twice (757.2509ms)
+✔ restoring a project obeys limits and the current entitlement (1188.5066ms)
+✔ a smaller plan cannot strand active projects (1050.7617ms)
+✔ restore and create share a single available place (1137.1328ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6320.3721
+
+
+--- self-red ---
+$ $env:WEB_TEST_ORIGIN="http://127.0.0.1:4323"; node --test --test-name-pattern="changing a reporter" tests/pilot-browser.mjs
+Exit code 1
+✖ changing a reporter to manager cannot authorize their own work (11978.1637ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14925.6627
+
+✖ failing tests:
+
+test at tests\pilot-browser.mjs:250:1
+✖ changing a reporter to manager cannot authorize their own work (11978.1637ms)
+  apiRequestContext.post: connect ECONNREFUSED 127.0.0.1:4323
+  Call log:
+  [2m  - → POST http://127.0.0.1:4323/api/auth/sign-up/email[22m
+  [2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0[22m
+  [2m    - accept: */*[22m
+  [2m    - accept-encoding: gzip,deflate,br[22m
+  [2m    - x-gcp-connecting-ip: 198.51.100.10[22m
+  [2m    - Origin: http://127.0.0.1:4323[22m
+  [2m    - content-type: application/json[22m
+  [2m    - content-length: 131[22m
+  
+      at post (D:\PMC software XAI\tests\office-browser.mjs:7:42)
+      at account (D:\PMC software XAI\tests\office-browser.mjs:24:9)
+      at async start (D:\PMC software XAI\tests\pilot-browser.mjs:19:17)
+      at async project (D:\PMC software XAI\tests\pilot-browser.mjs:25:31)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\pilot-browser.mjs:251:36) {
+    name: 'Error',
+    log: [ '  - → POST http://127.0.0.1:4323/api/auth/sign-up/email', '    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '    - accept: */*', '    - accept-encoding: gzip,deflate,br', '    - x-gcp-connecting-ip: 198.51.100.10', '    - Origin: http://127.0.0.1:4323', '    - content-type: application/json', '    - content-length: 131' ],
+    code: 'ECONNREFUSED'
+  }
+
+
+--- self-before ---
+$ $env:WEB_TEST_ORIGIN="http://127.0.0.1:4323"; node --test --test-name-pattern="changing a reporter" tests/pilot-browser.mjs
+Exit code 1
+✖ changing a reporter to manager cannot authorize their own work (7083.7882ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8674.8687
+
+✖ failing tests:
+
+test at tests\pilot-browser.mjs:250:1
+✖ changing a reporter to manager cannot authorize their own work (7083.7882ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 403
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/pilot-browser.mjs:258:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- type1 ---
+$ pnpm typecheck
+Exit code 2
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+app/components/project-setup.tsx(288,16): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'ProjectOverview'.
+  No index signature with a parameter of type 'string' was found on type 'ProjectOverview'.
+app/components/project-setup.tsx(290,20): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'ProjectOverview'.
+  No index signature with a parameter of type 'string' was found on type 'ProjectOverview'.
+app/components/project-setup.tsx(290,33): error TS7006: Parameter 'item' implicitly has an 'any' type.
+D:\PMC software XAI\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @cos/web@ typecheck: `tsc --noEmit`
+Exit status 2
+ ELIFECYCLE  Command failed with exit code 2.
+
+
+--- pilot-build ---
+$ pnpm --filter @cos/web build
+Exit code 1
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 334ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 50s
+  Running TypeScript ...
+app/components/project-setup.tsx(288,16): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'ProjectOverview'.
+  No index signature with a parameter of type 'string' was found on type 'ProjectOverview'.
+app/components/project-setup.tsx(290,20): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'ProjectOverview'.
+  No index signature with a parameter of type 'string' was found on type 'ProjectOverview'.
+app/components/project-setup.tsx(290,33): error TS7006: Parameter 'item' implicitly has an 'any' type.
+Failed to type check.
+
+D:\PMC software XAI\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @cos/web@ build: `next build --webpack`
+Exit status 1
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+
+--- ui2 ---
+$ $env:PILOT_SCREENSHOTS="$pwd\.local\p012\screens"; node --test tests/pilot-browser.mjs
+Exit code 1
+✖ guided setup recovers a lost response across reload and leads to the next task (16271.0086ms)
+✖ engineer submits a photo, corrects a returned report, manager approves in one inbox (7170.5349ms)
+✔ six specialist screens offer focused tasks and preserve the BOQ draft (13419.8038ms)
+✔ changing a reporter to manager cannot authorize their own work (7790.2012ms)
+✔ a new user can find collections by ordinary words and learn what to do (6895.8391ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52897.3782
+
+✖ failing tests:
+
+test at tests\pilot-browser.mjs:64:1
+✖ guided setup recovers a lost response across reload and leads to the next task (16271.0086ms)
+  locator.click: Timeout 9000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: 'Manage project', exact: true })[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\pilot-browser.mjs:108:44) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Manage project', exact: true })" ]
+  }
+
+test at tests\pilot-browser.mjs:143:1
+✖ engineer submits a photo, corrects a returned report, manager approves in one inbox (7170.5349ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/pilot-browser.mjs:148:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- probe ---
+$ $env:PILOT_SCREENSHOTS="$pwd\.local\p012\screens"; node --test --test-name-pattern="guided setup|engineer submits" .local/p012/probe.mjs
+Exit code 1
+Lost Company name We could not confirm the save. Reconnect and submit the same details to check it safely. 1
+Reload Company name http://127.0.0.1:3323/ 1 0 COMPANY ADMINISTRATION
+
+Get started
+
+STEP 2 OF 3
+
+Where are you building?
+
+Name your project and check its local time zone. Next you’ll invite your team.
+
+Set up my project
+I have an invitation
+Create company
+Company name
+Create company
+Create project
+Company
+Choose company
+Elm Builders
+Project name
+Project time zone
+Daily reports use this local date. Use the site’s time zone.
+Create project
+Join project
+Invitation code
+Accept invitation
+Contractor drawing inbox
+Drawing claim code
+Claim drawing
+
+No claimed contractor drawings.
+Lost Project name  3
+Reload Project name http://127.0.0.1:3323/ 1 1 COMPANY ADMINISTRATION
+
+Get started
+
+STEP 2 OF 3
+
+Where are you building?
+
+Name your project and check its local time zone. Next you’ll invite your team.
+
+Set up my project
+I have an invitation
+Create company
+Company name
+Create company
+Create project
+Company
+Choose company
+Elm Builders
+Project name
+Project time zone
+Daily reports use this local date. Use the site’s time zone.
+Create project
+Join project
+Invitation code
+Accept invitation
+Contractor drawing inbox
+Drawing claim code
+Claim drawing
+
+No claimed contractor drawings.
+✖ guided setup recovers a lost response across reload and leads to the next task (23079.3412ms)
+✔ engineer submits a photo, corrects a returned report, manager approves in one inbox (21047.8984ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45498.3555
+
+✖ failing tests:
+
+test at .local\p012\probe.mjs:64:1
+✖ guided setup recovers a lost response across reload and leads to the next task (23079.3412ms)
+  locator.waitFor: Timeout 9000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: 'Manage project', exact: true }).or(getByRole('region', { name: 'Project checklist' })).first() to be visible[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\.local\p012\probe.mjs:114:42) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Manage project', exact: true }).or(getByRole('region', { name: 'Project checklist' })).first() to be visible" ]
+  }
+
+
+--- ui3 ---
+$ $env:PILOT_SCREENSHOTS="$pwd\.local\p012\screens"; node --test --test-name-pattern="guided setup|engineer submits" tests/pilot-browser.mjs
+Exit code 1
+✖ guided setup recovers a lost response across reload and leads to the next task (19335.2717ms)
+✖ engineer submits a photo, corrects a returned report, manager approves in one inbox (25897.1981ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47060.5995
+
+✖ failing tests:
+
+test at tests\pilot-browser.mjs:64:1
+✖ guided setup recovers a lost response across reload and leads to the next task (19335.2717ms)
+  locator.waitFor: Timeout 9000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: 'Manage project', exact: true }).or(getByRole('region', { name: 'Project checklist' })).first() to be visible[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\pilot-browser.mjs:110:42) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Manage project', exact: true }).or(getByRole('region', { name: 'Project checklist' })).first() to be visible" ]
+  }
+
+test at tests\pilot-browser.mjs:146:1
+✖ engineer submits a photo, corrects a returned report, manager approves in one inbox (25897.1981ms)
+  locator.fill: Timeout 9000ms exceeded.
+  Call log:
+  [2m  - waiting for getByLabel('Work notes', { exact: true })[22m
+  
+      at submit (D:\PMC software XAI\tests\pilot-browser.mjs:164:38)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\pilot-browser.mjs:187:3) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByLabel('Work notes', { exact: true })" ]
+  }
+
+
+--- ui4 ---
+$ $env:PILOT_SCREENSHOTS="$pwd\.local\p012\screens"; node --test --test-name-pattern="guided setup|engineer submits" tests/pilot-browser.mjs
+Exit code 0
+✔ guided setup recovers a lost response across reload and leads to the next task (18005.5361ms)
+✔ engineer submits a photo, corrects a returned report, manager approves in one inbox (27178.7059ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46450.8389
+
+
+--- suite1 ---
+$ pnpm test:web
+Exit code 1
+
+> construction-os@0.1.0 test:web D:\PMC software XAI\.local\p012\suite
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (249.894ms)
+✔ public Construction OS links /delete-account (58.3378ms)
+✔ public Construction OS links / (44.5046ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 727.8695
+CONSTRUCTION OS
+Simple menu
+CONTROL TOWER
+◫
+Overview
+◈
+Company portfolio
+⊞
+Control tower
+✧
+AI intelligence
+⚙
+Enterprise & webhooks
+▲
+Material supply risk
+◷
+Project Time Machine
+≣
+Activity
+PLANNING
+⚙
+Project setup
+⊞
+WBS & Kanban
+▦
+Calendars
+⊢
+Schedule
+COMMERCIAL
+₹
+Commercial
+≈
+Estimates
+#
+Cost codes
+◩
+Budgets
+↗
+Expenditure
+∿
+Cost forecasts
+▤
+Contractors
+§
+Contracts
+▣
+Work orders
+±
+Variation orders
+⌗
+Measurements
+◳
+Contractor bills
+☑
+Payment certification
+⇥
+Payment tracking
+✔
+Final accounts
+⇤
+Supplier payments
+⇄
+Cash flow
+◔
+Profitability
+⚖
+Reconciliation
+★
+Contractor performance
+↙
+Receivables
+↓
+Customer receipts
+◲
+Retention
+PROCUREMENT
+◇
+Suppliers
+◰
+Materials
+◱
+Requisitions
+?
+Enquiries
+▤
+Purchase orders
+◷
+Delivery schedule
+↙
+Receiving
+▦
+Stock
+▽
+Reorder levels
+◳
+Supplier invoices
+VAULT & QA
+✓
+Inspections
+⚗
+Material tests
+!
+Non-conformances
+↻
+Corrective actions
+◆
+Field defects
+☑
+Snag lists
+⚑
+Safety observations
+⚠
+Incident reports
+⛨
+Work permits
+▧
+Drawings
+✉
+Workflow inbox
+✍
+Document approvals
+?
+RFIs
+▥
+Submittals
+⇄
+Transmittals
+◫
+Meetings
+✔
+Completion checks
+❖
+Warranties
+★
+Certificates
+▣
+Handover packages
+FIELD
+▤
+Reports
+⚑
+Issues & site log
+◎
+Attendance
+◔
+Productivity
+⚒
+Equipment
+✦
+Maintenance
+◪
+Rentals
+Asha Shah
+manager-fa34f0c3e1b34c@example.test
+Account security
+Sign out
+Field Trial Construction / Procurement
+Project
+Harbour Works
+Manage project
+
+HARBOUR WORKS
+
+Requisitions
+How to use this page
+Material requisitions
+
+Submitted MR-1 · Revision 2.
+
+Refresh requisitions
+Request materials
+Request history
+Show everything
+
+Choose where the materials will be used and when you need them. Enter quantities only for the items required.
+
+New requisition
+Privacy policy
+Delete account
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByRole('heading', { name: 'MR-1 · Revision 2 · submitted' }) to be visible
+
+    at D:\PMC software XAI\.local\p012\suite\tests\web.mjs:650:8 {
+  log: [
+    "  - waiting for getByRole('heading', { name: 'MR-1 · Revision 2 · submitted' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- suite2 ---
+$ pnpm test:web
+Exit code 1
+
+> construction-os@0.1.0 test:web D:\PMC software XAI\.local\p012\suite
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (426.4105ms)
+✔ public Construction OS links /delete-account (55.7258ms)
+✔ public Construction OS links / (56.5047ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 872.3539
+CONSTRUCTION OS
+Simple menu
+CONTROL TOWER
+◫
+Overview
+◈
+Company portfolio
+⊞
+Control tower
+✧
+AI intelligence
+⚙
+Enterprise & webhooks
+▲
+Material supply risk
+◷
+Project Time Machine
+≣
+Activity
+PLANNING
+⚙
+Project setup
+⊞
+WBS & Kanban
+▦
+Calendars
+⊢
+Schedule
+COMMERCIAL
+₹
+Commercial
+≈
+Estimates
+#
+Cost codes
+◩
+Budgets
+↗
+Expenditure
+∿
+Cost forecasts
+▤
+Contractors
+§
+Contracts
+▣
+Work orders
+±
+Variation orders
+⌗
+Measurements
+◳
+Contractor bills
+☑
+Payment certification
+⇥
+Payment tracking
+✔
+Final accounts
+⇤
+Supplier payments
+⇄
+Cash flow
+◔
+Profitability
+⚖
+Reconciliation
+★
+Contractor performance
+↙
+Receivables
+↓
+Customer receipts
+◲
+Retention
+PROCUREMENT
+◇
+Suppliers
+◰
+Materials
+◱
+Requisitions
+?
+Enquiries
+▤
+Purchase orders
+◷
+Delivery schedule
+↙
+Receiving
+▦
+Stock
+▽
+Reorder levels
+◳
+Supplier invoices
+VAULT & QA
+✓
+Inspections
+⚗
+Material tests
+!
+Non-conformances
+↻
+Corrective actions
+◆
+Field defects
+☑
+Snag lists
+⚑
+Safety observations
+⚠
+Incident reports
+⛨
+Work permits
+▧
+Drawings
+✉
+Workflow inbox
+✍
+Document approvals
+?
+RFIs
+▥
+Submittals
+⇄
+Transmittals
+◫
+Meetings
+✔
+Completion checks
+❖
+Warranties
+★
+Certificates
+▣
+Handover packages
+FIELD
+▤
+Reports
+⚑
+Issues & site log
+◎
+Attendance
+◔
+Productivity
+⚒
+Equipment
+✦
+Maintenance
+◪
+Rentals
+Asha Shah
+manager-c1b8f82f285e08@example.test
+Account security
+Sign out
+Field Trial Construction / Field
+Project
+Harbour Works
+Manage project
+
+HARBOUR WORKS
+
+Issues & site log
+How to use this page
+Site diary and issues
+Inspect relationship graph
+Site diary
+Issues
+Instructions
+Discussion
+Show everything
+Daily site work log
+Log date
+Shift
+Choose shift
+Day
+Night
+Extended
+Log location
+Choose one
+North pier
+Log package
+Choose one
+Substructure
+Weather condition
+Crew count
+Equipment count
+Work summary
+Record work log
+Raise project or field issue
+Issue code
+Issue title
+Issue description
+Category
+Site
+Design
+Commercial
+Supply
+Coordination
+Safety
+Severity
+Low
+Medium
+High
+Critical
+Issue location
+Choose one
+North pier
+Issue package
+Choose one
+Substructure
+Issue WBS link
+None
+1.0 · Substructure Works
+Issue owner
+Unassigned
+Asha Shah
+Ravi Kumar
+Submit issue
+Issue formal site instruction
+Instruction location
+Choose one
+North pier
+Instruction package
+Choose one
+Substructure
+Instruction code
+Instruction title
+Instruction details
+Recipient
+Asha Shah (manager)
+Ravi Kumar (manager)
+Linked document revision
+None
+Door clearance schedule (R1)
+Gate crew witness record (R1)
+Gate follow-up sheet (R1)
+Gate product sheet (R1)
+Isolated batch disposition (R1)
+Issuer withdrawal (R1)
+Laboratory certificate LT-42 (R1)
+Lift certificate (R2)
+North pier section (R2)
+Pier access detail (R2)
+Pier edge repair record (R1)
+Pump warranty agreement (R1)
+Retention milestone record (R1)
+WI-EDGE-POUR (R2)
+Weekly coordination sheets (R2)
+Issue site instruction
+Project issues (0)
+Site instructions (0)
+D
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByRole('heading', { name: 'Project issues, site instructions, daily work logs & collaboration', exact: true }) to be visible
+
+    at checkPhase15Browser (D:\PMC software XAI\.local\p012\suite\tests\phase15-browser.mjs:57:6)
+    at async file:///D:/PMC%20software%20XAI/.local/p012/suite/tests/web.mjs:2741:5 {
+  log: [
+    "  - waiting for getByRole('heading', { name: 'Project issues, site instructions, daily work logs & collaboration', exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+
+--- android-diary ---
+$ python -c "import sys; sys.path.insert(0,'tests'); import android_field as f; f.ORIGIN='http://127.0.0.1:3323'; import android_site_execution; android_site_execution.run()"
+Exit code 1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0,'tests'); import android_field as f; f.ORIGIN='http://127.0.0.1:3323'; import android_site_execution; android_site_execution.run()
+                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\tests\android_site_execution.py", line 46, in run
+    tap("Record site conditions", allow_scroll=True, timeout=45)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\tests\android_field.py", line 83, in tap
+    x,y=find(label,**options);adb("shell","input","tap",str(x),str(y))
+        ~~~~^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\tests\android_field.py", line 80, in find
+    raise AssertionError(f"{label!r} unavailable; visible labels: {[x for x in labels if x][:35]}")
+AssertionError: 'Record site conditions' unavailable; visible labels: ['CONSTRUCTION OS', 'Field sign in', 'Access to this resource was denied.', 'Email', 'field860091eb04c0@example.test', 'Password', 'Sign in', 'Sign in', 'Register account', 'Register account', 'Forgot password', 'Forgot password']
+
+
+--- contractor-copy ---
+$ node tests/contractor-copy-browser.mjs
+Exit code 1
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('region', { name: 'Contractor drawing inbox' }).getByText('Withdrawn', { exact: true }) to be visible
+
+    at D:\PMC software XAI\.local\p012\suite\tests\contractor-copy-browser.mjs:243:57 {
+  log: [
+    "  - waiting for getByRole('region', { name: 'Contractor drawing inbox' }).getByText('Withdrawn', { exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0
+
+
+--- lint ---
+$ pnpm lint
+Exit code 1
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+[warn] scripts/check-setup-history.mjs
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- core ---
+$ pnpm test
+Exit code 1
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts
+
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (138.9356ms)
+✔ Ticket 10 release requires a separately validated web origin (12.3774ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (20.5522ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.5744ms)
+✔ local Gradle release validates both origins before packaging (188.1522ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (13.3364ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (22.5017ms)
+✔ background authentication failure pauses later worker executions for that credential (9.4212ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (7.3383ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (279.9433ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.9976ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (11.8583ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (12.6491ms)
+✔ gaining manager access preserves existing engineer drafts (13.341ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (12.1282ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (14.0608ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.3062ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (9.9407ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (12.8446ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.3518ms)
+✔ Ticket 9 self deletion available from Account and public web route (12.9067ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (3.3289ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (0.9717ms)
+✔ release constraints, leap days and invalid networks (0.8782ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.5689ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (30.7464ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (6.6412ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (3.8508ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (3.5712ms)
+✔ defect observations retain the device civil day and offset through queued delivery (2.7996ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (2.8824ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.5055ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (82.5749ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.4436ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (4.316ms)
+✔ Linux CI builds both amd64 images without publishing (5.341ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (1.0516ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (1.4486ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (0.7229ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (1.2806ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.2309ms)
+  ✔ test processes refuse a real Resend destination (0.4232ms)
+  ✔ queued email keeps its transport when a webhook gains priority (23.4909ms)
+  ✔ production worker refuses a pending development mailbox delivery (10.0903ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (140.8983ms)
+✖ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (15376.6759ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (3220.0143ms)
+✔ Cloud SQL sockets reject SSL options (6392.4272ms)
+✔ remote TCP requires verified TLS (10841.8069ms)
+✔ proxy limiters never default or fall back to client forwarding chains (2986.7661ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (4235.8089ms)
+✔ origin list rejects wildcards paths and plaintext (5735.3734ms)
+✔ production web startup rejects missing support and retention approval (85.9184ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1028.4684ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (1.4145ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (8822.473ms)
+✔ EAS preflight preserves the local iOS simulator profile (140.9751ms)
+✔ transcript quantities require a single explicit measurement (36.6234ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (3.2161ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (1.2001ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migration 100 and repeat migration (3568.8945ms)
+✖ PMC project authorization on an upgraded database (13051.7444ms)
+✔ fresh PostgreSQL database applies migrations 001 to 100 twice (5838.2014ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (5166.7405ms)
+✖ field submission, project authorization, immutable review and isolation (10111.3114ms)
+ℹ tests 65
+ℹ suites 0
+ℹ pass 62
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43797.2681
+
+✖ failing tests:
+
+test at tests\recovery-adapter.test.ts:13:1
+✖ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (15376.6759ms)
+  error: relation "setup_receipts" does not exist
+      at D:\PMC software XAI\node_modules\pg\lib\client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async <anonymous> (D:\PMC software XAI\apps\api\src\controller.ts:75:9)
+      at async transaction (D:\PMC software XAI\apps\api\src\access.ts:55:20)
+      at async checkTransactionalEmail (D:\PMC software XAI\tests\transactional-email.ts:237:21)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\recovery-adapter.test.ts:270:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    length: 113,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '39',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1501',
+    routine: 'parserOpenTable'
+  }
+
+test at tests\rbac-roles.ts:12:1
+✖ PMC project authorization on an upgraded database (13051.7444ms)
+  AssertionError [ERR_ASSERTION]: /v1/companies
+  
+  500 !== 201
+  
+      at call (D:\PMC software XAI\tests\rbac-roles.ts:168:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\rbac-roles.ts:190:17)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\workflow.test.ts:62:1
+✖ field submission, project authorization, immutable review and isolation (10111.3114ms)
+  AssertionError [ERR_ASSERTION]: /v1/companies {"statusCode":500,"message":"Internal server error"}
+  
+  500 !== 201
+  
+      at call (D:\PMC software XAI\tests\workflow.test.ts:179:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\workflow.test.ts:218:7)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+ ELIFECYCLE  Test failed. See above for more details.
+
+
+--- core2 ---
+$ pnpm test
+Exit code 1
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts
+
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (127.1706ms)
+✔ Ticket 10 release requires a separately validated web origin (14.2169ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (19.5739ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.5195ms)
+✔ local Gradle release validates both origins before packaging (175.5247ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (16.1872ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (24.4418ms)
+✔ background authentication failure pauses later worker executions for that credential (9.9342ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (8.6282ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (276.6599ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.785ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (12.0328ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (11.7841ms)
+✔ gaining manager access preserves existing engineer drafts (11.7592ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (12.1699ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (12.0311ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.0948ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (9.4512ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (13.5773ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (0.9911ms)
+✔ Ticket 9 self deletion available from Account and public web route (13.5945ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (3.1815ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.047ms)
+✔ release constraints, leap days and invalid networks (0.8704ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.5938ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (30.6335ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (6.7352ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (3.7047ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (3.5566ms)
+✔ defect observations retain the device civil day and offset through queued delivery (2.8632ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (2.9417ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.4981ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (57.947ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (0.9887ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (2.7868ms)
+✔ Linux CI builds both amd64 images without publishing (5.1448ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (1.0653ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (0.7439ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (0.7533ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (0.7011ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.4589ms)
+  ✔ test processes refuse a real Resend destination (0.6475ms)
+  ✔ queued email keeps its transport when a webhook gains priority (27.0175ms)
+  ✔ production worker refuses a pending development mailbox delivery (9.9434ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (117.7893ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (33.7921ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2540.6252ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (17175.303ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (3185.6926ms)
+✔ Cloud SQL sockets reject SSL options (6434.1225ms)
+✔ remote TCP requires verified TLS (10491.4172ms)
+✔ proxy limiters never default or fall back to client forwarding chains (3208.766ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (4666.4681ms)
+✔ origin list rejects wildcards paths and plaintext (5956.4077ms)
+✔ production web startup rejects missing support and retention approval (74.5611ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (892.6665ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (1.1008ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (8395.7683ms)
+✔ EAS preflight preserves the local iOS simulator profile (141.5947ms)
+✔ transcript quantities require a single explicit measurement (38.7197ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (2.808ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (1.0922ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (3650.1004ms)
+  ✔ appointment and cancellation authority covers every PMC role (474.1513ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (57.1285ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (240.833ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (466.5927ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (226.0636ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (104.2129ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (754.3426ms)
+  ✔ read-only project membership rejects writes before input validation (23.6903ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (18.3067ms)
+  ✔ manager can revoke a specialist grant immediately (26.1051ms)
+✔ PMC project authorization on an upgraded database (15920.4516ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (6220.6554ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (5437.9115ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (3.9623ms)
+    ✔ auth requests persist separate proxy client counters (19.7047ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (6383.5422ms)
+    ✔ Cloud Run PORT and HOST select the listener (4013.025ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (738.4307ms)
+    ✔ project creation persists optional and inherited zones (1293.1935ms)
+    ✔ all four reports follow project midnight across the DST change (1006.1984ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (1.3708ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (1.7906ms)
+    ✔ .dockerignore meets the Cloud Run build contract (1.7409ms)
+  ✔ Stage 1 cloud publishing (13466.2113ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (3265.7858ms)
+    ✔ pool bounds and idle disconnect listener (0.1496ms)
+    ✔ evicts client on failed BEGIN (0.2852ms)
+    ✔ evicts client on failed ROLLBACK (0.1103ms)
+    ✔ exact signed decimal cents (0.7153ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (94.9021ms)
+    ✔ commitments retains the latest approved budget in each currency (9.3199ms)
+    ✔ variance retains the latest approved budget in each currency (7.0222ms)
+    ✔ cash flow retains the latest approved budget in each currency (68.3927ms)
+    ✔ same-day tranches conserve rounded order value (18.9211ms)
+    ✔ tower queries leave no session prepared statements (174.3514ms)
+    ✔ forecast rejects its preparer before inserting a review (32.732ms)
+    ✔ forecast review waits for the submission currency lock (203.5963ms)
+  ✔ Stage 1 financial and pool regressions (3932.2397ms)
+  ✔ tenant and project isolation, invitations and replay (69.7469ms)
+  ✔ company portfolio follows current manager grants and approved project facts (2708.765ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1267.9708ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (506.6822ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (529.161ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (223.3223ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (115.7589ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (951.2921ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1290.1912ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (1049.3878ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1157.0688ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (331.6533ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2755.8216ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (494.8122ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (453.5166ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (795.6562ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (970.8427ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (566.0954ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (279.72ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (475.44ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (9018.9344ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (11917.7812ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (170.8644ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (112.3835ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1010.5019ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (1444.6154ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2714.7188ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (1859.1171ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1289.4261ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (3691.1845ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1217.3182ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (533.5509ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (663.4921ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (190.6345ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1077.2524ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (414.5662ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (414.3411ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (189.0543ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (30.8584ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (888.0338ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (101.3114ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (160.7092ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (516.1825ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (630.2141ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1363.331ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3555.7201ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (2148.8787ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (2178.024ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4127.7229ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2394.9794ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (2048.6939ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (1788.0346ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (1116.0457ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (942.9392ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (2169.2286ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1031.011ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (975.9911ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (1957.2114ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (1657.1662ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2168.2065ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1447.9677ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (1617.7967ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (5573.1626ms)
+  ✔ completion checks retain evidence and require independent review before closure (6876.3091ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (9169.9182ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (2597.0117ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (12331.3598ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (3381.9732ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (4280.7654ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (6317.392ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (3403.9808ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (2126.2431ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (835.9361ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (1642.8489ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (2254.4983ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (2626.0067ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (2510.035ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (1260.4805ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (2933.211ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (12528.9152ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (524.3083ms)
+  ✔ atomic import, retry, export and membership revocation (474.442ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (569.9772ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (1644.2734ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (15126.5844ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (12437.0055ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (25007.1772ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (9533.4361ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (21860.4867ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (16318.1212ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (14179.5228ms)
+  ✖ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (3469.8492ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (27775.5514ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (6185.0012ms)
+  ✔ session revocation denies subsequent requests (35.521ms)
+✖ field submission, project authorization, immutable review and isolation (330848.5577ms)
+ℹ tests 197
+ℹ suites 0
+ℹ pass 195
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 356973.0171
+
+✖ failing tests:
+
+test at tests\workflow.test.ts:70:12
+✖ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (3469.8492ms)
+  AssertionError [ERR_ASSERTION]: /v1/companies/7792ee20-ce6e-4c06-967a-6f4675be446a/enterprise/entitlements {"message":"There are 51 active projects. Archive projects before reducing the limit to 50.","error":"Conflict","statusCode":409}
+  
+  409 !== 201
+  
+      at call (D:\PMC software XAI\tests\workflow.test.ts:179:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async checkPhase12HandoverEnterprise (D:\PMC software XAI\tests\phase12-handover-enterprise.ts:167:3)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\workflow.test.ts:8840:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\workflow.test.ts:8833:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+ ELIFECYCLE  Test failed. See above for more details.
+
+
+--- core3 ---
+$ pnpm test
+Exit code 1
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts
+
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (1111.2214ms)
+✔ Ticket 10 release requires a separately validated web origin (96.1807ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (118.134ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (2.773ms)
+✔ local Gradle release validates both origins before packaging (1053.3607ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (70.9955ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (124.7025ms)
+✔ background authentication failure pauses later worker executions for that credential (48.0266ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (97.6347ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (1411.1076ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (3.0063ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (56.4992ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (53.3526ms)
+✔ gaining manager access preserves existing engineer drafts (53.9831ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (59.1747ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (55.3162ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (10.3511ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (50.3918ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (49.9706ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (4.4583ms)
+✔ Ticket 9 self deletion available from Account and public web route (50.4583ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (27.4776ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (9.977ms)
+✔ release constraints, leap days and invalid networks (9.1972ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (9.9967ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (201.0439ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (35.1744ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (15.6055ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (15.8445ms)
+✔ defect observations retain the device civil day and offset through queued delivery (12.3629ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (17.3446ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (3.7224ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (205.014ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (6.3662ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (19.9414ms)
+✔ Linux CI builds both amd64 images without publishing (26.4629ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (3.3922ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (2.126ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (2.7111ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (3.3961ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (5.5423ms)
+  ✔ test processes refuse a real Resend destination (3.9795ms)
+  ✔ queued email keeps its transport when a webhook gains priority (112.9045ms)
+  ✔ production worker refuses a pending development mailbox delivery (44.6788ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (476.5959ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (84.0287ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2540.8185ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (73606.3828ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (19304.3052ms)
+✔ Cloud SQL sockets reject SSL options (47981.0096ms)
+✔ remote TCP requires verified TLS (86340.9916ms)
+✔ proxy limiters never default or fall back to client forwarding chains (39393.2436ms)
+✖ credentialed CORS and Better Auth use the same exact HTTPS origins (30077.3604ms)
+✔ origin list rejects wildcards paths and plaintext (81887.9143ms)
+✔ production web startup rejects missing support and retention approval (440.8241ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (7383.8354ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (3.6921ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (57661.607ms)
+✔ EAS preflight preserves the local iOS simulator profile (477.8007ms)
+✔ transcript quantities require a single explicit measurement (253.0997ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (15.6876ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (2.8736ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (19774.3762ms)
+  ✔ appointment and cancellation authority covers every PMC role (3785.4749ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (797.3467ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (1964.7102ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (6608.266ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (1936.24ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (686.8465ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (6825.6466ms)
+  ✔ read-only project membership rejects writes before input validation (138.8331ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (91.3035ms)
+  ✔ manager can revoke a specialist grant immediately (152.4757ms)
+✔ PMC project authorization on an upgraded database (108565.042ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (79101.0268ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (68393.2677ms)
+✖ field submission, project authorization, immutable review and isolation (124497.1039ms)
+ℹ tests 77
+ℹ suites 0
+ℹ pass 75
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372358.1382
+
+✖ failing tests:
+
+test at tests\staging.test.ts:92:1
+✖ credentialed CORS and Better Auth use the same exact HTTPS origins (30077.3604ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\staging.test.ts:113:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\workflow.test.ts:62:1
+✖ field submission, project authorization, immutable review and isolation (124497.1039ms)
+  AssertionError [ERR_ASSERTION]: Test API did not reach its database health check.
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\workflow.test.ts:162:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+ ELIFECYCLE  Test failed. See above for more details.
+
+
+
+============== Local services and screening ==============
+
+--- migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- functions ---
+$ pnpm firebase:build
+Exit code 0
+
+> construction-os@0.1.0 firebase:build D:\PMC software XAI
+> node scripts/build-functions.mjs
+
+
+
+--- local ---
+$ pnpm local
+Exit code 1
+
+> construction-os@0.1.0 local D:\PMC software XAI
+> node scripts/start-local.mjs
+
+pg_ctl: no server running
+file:///D:/PMC%20software%20XAI/scripts/postgres.mjs:24
+    throw Error(name + " failed (" + r.status + ")");
+          ^
+
+Error: pg_ctl failed (1)
+    at run (file:///D:/PMC%20software%20XAI/scripts/postgres.mjs:24:11)
+    at file:///D:/PMC%20software%20XAI/scripts/postgres.mjs:70:3
+    at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+    at node:internal/modules/esm/loader:383:11
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v26.14.0
+node:internal/errors:999
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Program Files\nodejs\node.exe scripts/postgres.mjs
+    at genericNodeError (node:internal/errors:999:15)
+    at wrappedFn (node:internal/errors:544:14)
+    at checkExecSyncError (node:child_process:999:11)
+    at execFileSync (node:child_process:1035:15)
+    at file:///D:/PMC%20software%20XAI/scripts/start-local.mjs:32:5
+    at ModuleJobSync.run (node:internal/modules/esm/module_job:679:46)
+    at node:internal/modules/run_main:199:19
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 20680,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v26.14.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- local-retry ---
+$ pnpm local
+Exit code 0
+
+> construction-os@0.1.0 local D:\PMC software XAI
+> node scripts/start-local.mjs
+
+pg_ctl: server is running (PID: 17372)
+D:/PMC software XAI/node_modules/@embedded-postgres/windows-x64/native/bin/postgres.exe "-D" "D:/PMC software XAI/.local/postgres" "-p" "55438" "-h" "127.0.0.1"
+Identity and project migrations are current.
+Construction OS is ready at http://127.0.0.1:3210
+
+
+--- history ---
+$ node --env-file=.env scripts/check-setup-history.mjs --local-ids
+Exit code 0
+duplicate_company_names 1
+duplicate_project_names 1
+over_limit 0
+diary_default_pattern 2
+threshold_candidates 2
+self_review 0
+Local record IDs for manual review .local/setup-review-6c8a2830-768c-4c16-86bd-0cfa7341a387.json
+Read-only screening. Matching names, amounts and diary values require human confirmation.
+
+
+--- history2 ---
+$ node --env-file=.env scripts/check-setup-history.mjs --local-ids
+Exit code 0
+duplicate_company_names 1
+duplicate_project_names 1
+over_limit 0
+diary_default_pattern 20
+threshold_candidates 2
+self_review 0
+Local record IDs for manual review .local/setup-review-298f0e6b-fb77-4d99-8962-d9fbd5ec1310.json
+Read-only screening. Matching names, amounts and diary values require human confirmation.
+
+
+--- history-final ---
+$ node --env-file=.env scripts/check-setup-history.mjs
+Exit code 0
+duplicate_company_names 1
+duplicate_project_names 1
+over_limit 0
+diary_default_pattern 20
+threshold_candidates 2
+pinned_reviewers_differ_from_current_exact_rules 1
+self_review 0
+Read-only screening. Matching names, amounts and diary values require human confirmation.
+
+
+--- screened ---
+$ node --env-file=.env scripts/check-setup-history.mjs --local-ids
+Exit code 0
+duplicate_company_names 1
+Companies owned by example.test fixtures 2 of 2
+duplicate_project_names 1
+Companies owned by example.test fixtures 1 of 1
+over_limit 0
+diary_default_pattern 20
+Companies owned by example.test fixtures 20 of 20
+threshold_candidates 2
+Companies owned by example.test fixtures 1 of 1
+pinned_reviewers_differ_from_current_exact_rules 1
+Companies owned by example.test fixtures 1 of 1
+self_review 0
+Local record IDs for manual review .local/setup-review-f512ab74-ff76-4174-bad2-b5fcd909bb78.json
+Read-only screening. Matching names, amounts and diary values require human confirmation.
+
+
+--- firebase ---
+$ pnpm test:firebase
+Exit code 0
+
+> construction-os@0.1.0 test:firebase D:\PMC software XAI
+> tsx --test tests/firebase.test.ts
+
+✔ an interrupted Firebase upload response can replay the identical private object (11761.6259ms)
+✔ Firebase HTTP function persists a revision and serves its exact bytes only after project authorization (18524.4223ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31558.0758
+
+
+
+============== Isolated build and workflow checks ==============
+
+--- pilot3-migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- pilot3-build ---
+$ pnpm --filter @cos/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 146ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 9.6s
+  Running TypeScript ...
+  Finished TypeScript in 6.7s ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/5) ...
+  Generating static pages using 8 workers (1/5) 
+  Generating static pages using 8 workers (2/5) 
+  Generating static pages using 8 workers (3/5) 
+✓ Generating static pages using 8 workers (5/5) in 738ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- qa-pilot3 ---
+$ node --env-file=.env .local/p012/qa.cjs pilot3
+Exit code 0
+migrate 0
+build 0
+Ready pilot3
+Overdue document notifications delivered 1
+Temporary QA database removed
+
+
+--- types ---
+$ pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- lint2 ---
+$ pnpm lint
+Exit code 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- pilot-final ---
+$ $env:PILOT_SCREENSHOTS="$pwd\.local\p012\screens"; pnpm test:pilot
+Exit code 0
+
+> construction-os@0.1.0 test:pilot D:\PMC software XAI
+> node --import tsx --test --test-concurrency=1 tests/task-help.test.mjs tests/setup-reliability.mjs tests/pilot-browser.mjs tests/site-entry.test.mjs
+
+✔ guided setup recovers a lost response across reload and leads to the next task (16222.54ms)
+✔ engineer submits a photo, corrects a returned report, manager approves in one inbox (24385.2451ms)
+✔ six specialist screens offer focused tasks and preserve the BOQ draft (8489.2971ms)
+✔ changing a reporter to manager cannot authorize their own work (2731.8944ms)
+✔ a new user can find collections by ordinary words and learn what to do (7621.5185ms)
+✔ legacy duplicate company and project submits resolve to one identity (2054.4918ms)
+✔ setup retries survive quota, reject changed facts and isolate users (1590.7362ms)
+✔ parallel requests cannot claim the last project slot twice (2510.6133ms)
+✔ restoring a project obeys limits and the current entitlement (2739.1896ms)
+✔ a smaller plan cannot strand active projects (1807.7109ms)
+✔ restore and create share a single available place (1642.8745ms)
+✔ new creation cannot race a plan reduction below current usage (1642.1782ms)
+✔ failed setup rolls back its receipt and explicit new operations permit identical names (1519.0845ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (155.4547ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (40.7101ms)
+✔ a lost diary response reuses the operation only for unchanged facts (23.4616ms)
+✔ plain-language search finds customer collections for managers and hides it for clients (2.9263ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80644.1591
+
+
+--- setup-audit ---
+$ $env:PILOT_QA_DB=(Get-Content .local/p012/qa-name); node --env-file=.env --test tests/setup-reliability.mjs
+Exit code 0
+✔ legacy duplicate company and project submits resolve to one identity (2871.8324ms)
+One company and project creation audit event each.
+✔ setup retries survive quota, reject changed facts and isolate users (2197.7432ms)
+✔ parallel requests cannot claim the last project slot twice (2754.9214ms)
+✔ restoring a project obeys limits and the current entitlement (4680.8561ms)
+✔ a smaller plan cannot strand active projects (6410.2028ms)
+✔ restore and create share a single available place (8092.3633ms)
+✔ new creation cannot race a plan reduction below current usage (5376.3341ms)
+✔ failed setup rolls back its receipt and explicit new operations permit identical names (7044.298ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41230.6584
+
+
+--- suite3 ---
+$ pnpm test:web
+Exit code 0
+
+> construction-os@0.1.0 test:web D:\PMC software XAI\.local\p012\suite
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (195.9646ms)
+✔ public Construction OS links /delete-account (38.5807ms)
+✔ public Construction OS links / (31.5341ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 688.9398
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (362.0796ms)
+  ✔ Foundation slab task (363.8455ms)
+  ✔ Roof parapet task (1191.823ms)
+  ✔ Unspecified task requires clarification (350.9043ms)
+  ✔ Distinguish two approved reports on the same task (3031.2229ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (2987.4367ms)
+  ✔ Legacy unpinned report states register limitation honestly (744.9584ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (7230.8645ms)
+✔ Historical drawing answers in Edge (29097.6467ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (11213.2753ms)
+✔ self-service password recovery from Edge sign-in screen revokes prior sessions and resumes workspace (14653.6469ms)
+✔ simple home starts with a small menu and a searchable full directory (11351.8225ms)
+✔ project invites include specialists and a client sees only authorized work (12087.5827ms)
+✔ daily log records the chosen site, shift, counts and project day through reload (27387.7973ms)
+✔ exact-cent approval boundary selects the correct independent reviewers (10310.8763ms)
+✔ workspace hubs and module search open authorized project routes (6077.4148ms)
+✔ project overview links to common work and finds drawings by site terminology (6544.2203ms)
+✔ App Router sidebar opens a real module path (20609.8947ms)
+✔ App Router direct BOQ link survives reload (12080.6963ms)
+✔ App Router Back and Forward restore project and module (15877.8011ms)
+✔ App Router resolves legacy project and tab links (42531.8625ms)
+✔ App Router navigation and active module fit 390x844 (16781.7109ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (31372.3367ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (26110.8906ms)
+✔ PMC specialists see domain routes and the client opens only published views (36778.3972ms)
+✔ revoked project membership removes the module and explains denied access (34316.769ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 369463.1992
+
+
+--- routes-final ---
+$ node --import tsx tests/pilot-routes.mjs
+Exit code 0
+manager 72 permitted pages checked
+engineer 38 permitted pages checked
+commercial_manager 25 permitted pages checked
+planner 4 permitted pages checked
+qa_hse 11 permitted pages checked
+procurement_store 12 permitted pages checked
+client_viewer 3 permitted pages checked
+165 role and page visits. 0 require review.
+
+
+--- control-tower-budget ---
+$ node tests/control-tower-budget-browser.mjs
+Exit code 0
+Edge after reload, Excel cell values and PDF report text passed.
+
+
+--- contractor-attribution ---
+$ node tests/contractor-attribution-browser.mjs
+Exit code 0
+Edge verified shared contractor assignment, persisted reload, correction and score ownership.
+
+
+--- direct-expense ---
+$ node tests/direct-expense-browser.mjs
+Exit code 0
+Direct expense browser acceptance passed: two managers, partial bank settlement, evidence, date and persisted balance.
+
+
+--- portfolio ---
+$ node tests/portfolio-browser.mjs
+Exit code 0
+PASS: portfolio isolation, office drill-down, earlier and later finishes, matched baseline, missing evidence and access revocation.
+
+
+--- document-chain ---
+$ node tests/document-chain-browser.mjs
+Exit code 0
+PASS: three manager sessions, ordered issuance, deadlines, first issue and subsequent revision routes.
+
+
+--- diary-device ---
+$ python -c "import sys; sys.path.insert(0,'tests'); import android_field as f; f.ORIGIN='http://127.0.0.1:3323'; import android_site_execution; android_site_execution.run()"
+Exit code 0
+PASS: Mobile field issue creation, daily work log, and site instruction acknowledgment verified on ConstructionOS_API36.
+
+
+--- android-field ---
+$ python -c "import sys; sys.path.insert(0,'tests'); import android_field as f; f.ORIGIN='http://127.0.0.1:3323'; f.ART=f.ROOT/'.local/p012/screens'; f.run()"
+Exit code 0
+PASS: Android camera, offline encrypted report and measurement drafts, exactly-once retry, web and native approval, owner manager invitation, live revocation and signed-out relaunch.
+
+
+--- review ---
+$ node -e "const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');(async()=>{const b=await chromium.launch({channel:'msedge'});try{const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(pathToFileURL('docs/design/pilot-workspace/index.html').href);const count=async n=>assert.equal(await p.locator('article:visible').count(),n);await count(72);await p.selectOption('#status','Partial');await count(3);await p.selectOption('#status','');await p.selectOption('#role','Client');await count(3);await p.click('button');await p.waitForFunction(()=>document.querySelector('#count').textContent.startsWith('72'));await count(72);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=390)); console.log('72 destinations, 3 limited, 3 for clients. Reset and phone width verified.')}finally{await b.close()}})()"
+Exit code 0
+72 destinations, 3 limited, 3 for clients. Reset and phone width verified.
+
+
+
+============== Final checks ==============
+
+--- core4 ---
+$ pnpm test
+Exit code 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts
+
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (237.4774ms)
+✔ Ticket 10 release requires a separately validated web origin (12.4886ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (23.2003ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.4661ms)
+✔ local Gradle release validates both origins before packaging (158.6999ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (13.2075ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (21.8793ms)
+✔ background authentication failure pauses later worker executions for that credential (10.9095ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (7.7862ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (269.016ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.7258ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (11.0763ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (10.3941ms)
+✔ gaining manager access preserves existing engineer drafts (9.7272ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (10.4059ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (12.6536ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.7373ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (9.3661ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (11.8985ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (14.6165ms)
+✔ Ticket 9 self deletion available from Account and public web route (15.9031ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (3.0506ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.2664ms)
+✔ release constraints, leap days and invalid networks (1.3361ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.8087ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (29.3206ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (7.8406ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (4.0302ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (4.1083ms)
+✔ defect observations retain the device civil day and offset through queued delivery (3.0557ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (2.9413ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.6845ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (49.1999ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.0656ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (3.9732ms)
+✔ Linux CI builds both amd64 images without publishing (14.7389ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (3.896ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (4.1915ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (3.4499ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (3.3341ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.1447ms)
+  ✔ test processes refuse a real Resend destination (0.506ms)
+  ✔ queued email keeps its transport when a webhook gains priority (23.1454ms)
+  ✔ production worker refuses a pending development mailbox delivery (10.6039ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (119.8964ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (38.7127ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2527.2283ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (16899.4442ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (3992.8774ms)
+✔ Cloud SQL sockets reject SSL options (6851.5129ms)
+✔ remote TCP requires verified TLS (11241.7578ms)
+✔ proxy limiters never default or fall back to client forwarding chains (3312.9578ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (4727.6933ms)
+✔ origin list rejects wildcards paths and plaintext (5894.0847ms)
+✔ production web startup rejects missing support and retention approval (70.4494ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (835.5273ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (2.3312ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (7944.0815ms)
+✔ EAS preflight preserves the local iOS simulator profile (154.7735ms)
+✔ transcript quantities require a single explicit measurement (36.0838ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (3.2885ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (1.4317ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (4196.2303ms)
+  ✔ appointment and cancellation authority covers every PMC role (489.846ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (55.4ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (192.7945ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (327.2747ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (275.4251ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (119.8522ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (869.5573ms)
+  ✔ read-only project membership rejects writes before input validation (27.6157ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (23.5318ms)
+  ✔ manager can revoke a specialist grant immediately (39.7025ms)
+✔ PMC project authorization on an upgraded database (16762.7839ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (6322.9923ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (5442.8967ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (4.5703ms)
+    ✔ auth requests persist separate proxy client counters (20.258ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (5809.5274ms)
+    ✔ Cloud Run PORT and HOST select the listener (4346.6414ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (802.9419ms)
+    ✔ project creation persists optional and inherited zones (1352.0797ms)
+    ✔ all four reports follow project midnight across the DST change (1141.2234ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (2.0155ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (3.0798ms)
+    ✔ .dockerignore meets the Cloud Run build contract (3.5031ms)
+  ✔ Stage 1 cloud publishing (13489.3207ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (3346.5953ms)
+    ✔ pool bounds and idle disconnect listener (0.16ms)
+    ✔ evicts client on failed BEGIN (0.3118ms)
+    ✔ evicts client on failed ROLLBACK (0.1029ms)
+    ✔ exact signed decimal cents (0.7164ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (97.1963ms)
+    ✔ commitments retains the latest approved budget in each currency (9.9618ms)
+    ✔ variance retains the latest approved budget in each currency (8.2526ms)
+    ✔ cash flow retains the latest approved budget in each currency (77.6256ms)
+    ✔ same-day tranches conserve rounded order value (20.2382ms)
+    ✔ tower queries leave no session prepared statements (200.8868ms)
+    ✔ forecast rejects its preparer before inserting a review (139.8609ms)
+    ✔ forecast review waits for the submission currency lock (212.2808ms)
+  ✔ Stage 1 financial and pool regressions (4290.6766ms)
+  ✔ tenant and project isolation, invitations and replay (92.6493ms)
+  ✔ company portfolio follows current manager grants and approved project facts (3551.4955ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1577.0205ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (997.9981ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (605.2595ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (196.7254ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (181.6361ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (867.839ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1156.711ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (853.9947ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1329.928ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (328.8318ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2901.3197ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (339.6925ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (185.665ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (458.7086ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (677.9001ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (455.2643ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (266.2065ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (510.5769ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (8826.3855ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (11441.5366ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (200.9493ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (129.1738ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1213.4468ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (1745.1656ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (1956.5267ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (1905.3723ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1527.7188ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (3989.6134ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1620.6245ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (652.6872ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (740.7669ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (247.3267ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1408.3623ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (319.2258ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (245.7322ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (346.8024ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (43.3984ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1016.5662ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (111.8972ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (167.1978ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (564.4246ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (900.7208ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1827.2582ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3195.6731ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (3313.3357ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (3292.4754ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4673.0444ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2452.7116ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (2507.2551ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (2727.2828ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (1101.458ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1162.0032ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (3090.5648ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1363.2131ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (1235.4027ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (2381.1284ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (1823.8309ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2289.9913ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1483.1261ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (1562.2409ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (2916.8109ms)
+  ✔ completion checks retain evidence and require independent review before closure (1697.9036ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1530.5987ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (485.8412ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1139.6468ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (375.1922ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (1253.486ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (1732.3231ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (1041.1869ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (820.5276ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (286.348ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (907.4526ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (952.0307ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (802.9314ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (1365.2376ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (906.3469ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (1045.5133ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (5733.8278ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (143.6632ms)
+  ✔ atomic import, retry, export and membership revocation (100.0935ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (262.7604ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (1738.5365ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (16470.7168ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (3759.6747ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (22431.0884ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (3412.8701ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (11084.3973ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (13333.6468ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (12026.2153ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (13333.0015ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (16973.6506ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (15368.0148ms)
+  ✔ session revocation denies subsequent requests (36.4486ms)
+✔ field submission, project authorization, immutable review and isolation (263757.3481ms)
+ℹ tests 197
+ℹ suites 0
+ℹ pass 197
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 291894.3986
+
+
+--- pilot4-migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- pilot4-build ---
+$ pnpm --filter @cos/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 30ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.4s
+  Running TypeScript ...
+  Finished TypeScript in 3.1s ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/5) ...
+  Generating static pages using 8 workers (1/5) 
+  Generating static pages using 8 workers (2/5) 
+  Generating static pages using 8 workers (3/5) 
+✓ Generating static pages using 8 workers (5/5) in 385ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- qa-pilot4 ---
+$ node --env-file=.env .local/p012/qa.cjs pilot4
+Exit code 0
+migrate 0
+build 0
+Ready pilot4
+Temporary QA database removed
+
+
+--- contractor-final ---
+$ node tests/contractor-copy-browser.mjs
+Exit code 0
+PASS: contractor PDF delivery and receipt on Edge with zero project memberships, exact retries, per-account claim, recall, export policy, filing, supersession, contractor changes and separate project membership removal.
+
+
+--- controlled ---
+$ node tests/controlled-copy-browser.mjs
+Exit code 0
+PASS: named field download, exact receipt digest, withdrawal, denial of subsequent controlled delivery and authorized archival read.
+
+
+--- client ---
+$ node --import tsx --test tests/web-routes.test.ts
+Exit code 0
+✔ API client includes cookies, serializes a body and forwards cancellation (26.7553ms)
+✔ API errors retain server and proxy details, including MFA (1.5696ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274.7192
+
+
+--- pilot-complete ---
+$ pnpm test:pilot
+Exit code 0
+
+> construction-os@0.1.0 test:pilot D:\PMC software XAI
+> node --import tsx --test --test-concurrency=1 tests/task-help.test.mjs tests/setup-reliability.mjs tests/pilot-browser.mjs tests/site-entry.test.mjs
+
+✔ guided setup recovers a lost response across reload and leads to the next task (5651.3782ms)
+✔ engineer submits a photo, corrects a returned report, manager approves in one inbox (9006.1972ms)
+✔ six specialist screens offer focused tasks and preserve the BOQ draft (7089.0763ms)
+✔ changing a reporter to manager cannot authorize their own work (2495.7631ms)
+✔ a new user can find collections by ordinary words and learn what to do (2585.2809ms)
+✔ purchasing inbox shows a partial load, links to the right request and clears the decision after reload (6480.5866ms)
+✔ legacy duplicate company and project submits resolve to one identity (965.0394ms)
+✔ setup retries survive quota, reject changed facts and isolate users (604.1014ms)
+✔ parallel requests cannot claim the last project slot twice (952.8997ms)
+✔ restoring a project obeys limits and the current entitlement (1547.9739ms)
+✔ a smaller plan cannot strand active projects (1417.7974ms)
+✔ restore and create share a single available place (1351.4011ms)
+✔ new creation cannot race a plan reduction below current usage (1282.52ms)
+✔ failed setup rolls back its receipt and explicit new operations permit identical names (1052.5638ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (118.7241ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (30.7641ms)
+✔ a lost diary response reuses the operation only for unchanged facts (21.009ms)
+✔ plain-language search finds customer collections for managers and hides it for clients (3.4913ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45142.4091
+
+
+--- types-final ---
+$ pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- lint-final ---
+$ pnpm lint
+Exit code 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- normal-build ---
+$ pnpm --filter @cos/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 26ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1763ms
+  Running TypeScript ...
+  Finished TypeScript in 2.7s ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/5) ...
+  Generating static pages using 8 workers (1/5) 
+  Generating static pages using 8 workers (2/5) 
+  Generating static pages using 8 workers (3/5) 
+✓ Generating static pages using 8 workers (5/5) in 391ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- preview ---
+$ node -e "const {chromium}=require('playwright-core'); (async()=>{const b=await chromium.launch({channel:'msedge'});try{const p=await b.newPage();await p.goto('http://127.0.0.1:3210/');await p.getByRole('button',{name:'Sign in',exact:true}).waitFor();const r=await p.request.get('http://127.0.0.1:3210/v1/health'); console.log('Sign in visible',r.status(),await r.text());}finally{await b.close()}})()"
+Exit code 0
+Sign in visible 200 {"status":"ready"}
+
+
+--- diffcheck ---
+$ git diff --check
+Exit code 0
+
+
+--- route-check (initial diagnostic, interrupted manually) ---
+$ node --import tsx tests/pilot-routes.mjs
+The wrapper did not save a process exit file on interruption. Partial raw output follows.
+REVIEW manager / company-portfolio / page.waitForURL: Timeout 12500ms exceeded.
+REVIEW manager / ai-intelligence / page.waitForURL: Timeout 12500ms exceeded.
+REVIEW manager / material-supply-risk / page.waitForURL: Timeout 12500ms exceeded.
+REVIEW manager / activity / page.waitForURL: Timeout 12500ms exceeded.

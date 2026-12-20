@@ -1,4 +1,6 @@
 "use client";
+import { recoveryKey } from "./lib/recovery";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 
@@ -100,6 +102,62 @@ const sourceNames = {
 const docKey = (id: string, revision: number) => id + "/" + revision;
 const sourceKey = (s: Source) => s.kind + "/" + s.id;
 
+type ExpenseDraft = {
+  reference: string;
+  incurredOn: string;
+  code: string;
+  codeRevision: number;
+  currency: string;
+  amount: string;
+  document: string;
+  basis: string;
+  pending?: { key: string; operation: string };
+};
+function readExpense(key: string, data: Register) {
+  const raw = sessionStorage.getItem(key);
+  if (!raw) return null;
+  const draft: ExpenseDraft = JSON.parse(raw);
+  if (
+    !draft ||
+    ![
+      draft.reference,
+      draft.incurredOn,
+      draft.code,
+      draft.currency,
+      draft.amount,
+      draft.document,
+      draft.basis,
+    ].every((v) => typeof v === "string") ||
+    !Number.isInteger(draft.codeRevision) ||
+    !["INR", "AED", "USD", "GBP", "EUR"].includes(draft.currency)
+  )
+    throw Error("Invalid expense recovery copy.");
+  const warnings = [];
+  if (
+    draft.code &&
+    !data.codes.some(
+      (c) => c.code === draft.code && c.revision === draft.codeRevision,
+    )
+  ) {
+    draft.code = "";
+    warnings.push("Select the cost code again. Its revision has changed.");
+  }
+  if (
+    draft.document &&
+    !data.documents.some((d) => docKey(d.id, d.revision) === draft.document)
+  ) {
+    draft.document = "";
+    warnings.push("Select an available document again.");
+  }
+  if (
+    warnings.length ||
+    typeof draft.pending?.key !== "string" ||
+    !/^[0-9a-f-]{36}$/i.test(draft.pending?.operation ?? "")
+  )
+    delete draft.pending;
+  return { draft, warnings };
+}
+
 export default function Expenditures({
   project,
   request,
@@ -117,11 +175,78 @@ export default function Expenditures({
     [notice, setNotice] = useState("");
   const retry = useRef<{ key: string; operation: string } | null>(null);
   const working = useRef(false);
+  const [restored, setRestored] = useState<ExpenseDraft | null>(null);
+  const [recovery, setRecovery] = useState("");
+  const localKey = (viewer: string) =>
+    recoveryKey(viewer, project, "direct-expense");
+  const expenseForm = useRef<HTMLFormElement>(null);
+  function clearDraft() {
+    if (data)
+      try {
+        sessionStorage.removeItem(localKey(data.viewer));
+      } catch {}
+    setRestored(null);
+    setRecovery("");
+  }
+  function remember(form: HTMLFormElement, pending?: ExpenseDraft["pending"]) {
+    if (!data || selectedSource) return;
+    const f = new FormData(form);
+    const text = (name: string) => String(f.get(name) ?? "");
+    const draft: ExpenseDraft = {
+      reference: text("reference"),
+      incurredOn: text("incurredOn"),
+      code: text("code"),
+      codeRevision:
+        data.codes.find((c) => c.code === text("code"))?.revision ?? 0,
+      currency: text("currency"),
+      amount: text("amount"),
+      document: text("document"),
+      basis: text("basis"),
+      pending,
+    };
+    try {
+      sessionStorage.setItem(localKey(data.viewer), JSON.stringify(draft));
+      setRecovery(
+        "Direct expense kept in this tab until you submit or discard it.",
+      );
+    } catch {
+      setRecovery(
+        "This browser could not keep a draft. Stay on this page until you submit.",
+      );
+    }
+  }
+  function receive(value: Register) {
+    setData(value);
+    setEditing(false);
+    setSource("");
+    setRestored(null);
+    setRecovery("");
+    try {
+      const copy = readExpense(localKey(value.viewer), value);
+      if (!copy) return;
+      setRestored(copy.draft);
+      retry.current = copy.draft.pending ?? null;
+      setEditing(true);
+      setRecovery(
+        [
+          "Expense draft restored on this tab.",
+          ...copy.warnings,
+          copy.draft.pending
+            ? "Check the history below. Submitting unchanged details will retry the same entry."
+            : "",
+        ].join(" "),
+      );
+    } catch {
+      setRecovery(
+        "Could not read a saved draft. Check expenditure history before starting again.",
+      );
+    }
+  }
   useEffect(() => {
     let live = true;
     request<Register>(url)
       .then((value) => {
-        if (live) setData(value);
+        if (live) receive(value);
       })
       .catch((e) => {
         if (live) setError(e.message);
@@ -146,15 +271,19 @@ export default function Expenditures({
         const key = JSON.stringify([path, payload]);
         if (retry.current?.key !== key)
           retry.current = { key, operation: crypto.randomUUID() };
+        if (path === url && expenseForm.current && !selectedSource)
+          remember(expenseForm.current, retry.current);
         await request(path, { ...payload, operation: retry.current.operation });
+        if (path === url) clearDraft();
         retry.current = null;
         setNotice(message);
       }
       setEditing(false);
       setSource("");
-      setData(await request<Register>(url));
+      receive(await request<Register>(url));
     } catch (e) {
       if ([401, 403, 404].includes((e as { status?: number }).status ?? 0)) {
+        clearDraft();
         setData(null);
         setEditing(false);
         setSource("");
@@ -221,6 +350,7 @@ export default function Expenditures({
         Refresh expenditure
       </button>
       {notice && <p role="status">{notice}</p>}
+      {recovery && !selectedSource && <p role="status">{recovery}</p>}
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading expenditure…</p>}
       {data && (
@@ -238,7 +368,10 @@ export default function Expenditures({
             !data.sources.some(
               (s) => s.kind === "supplier_invoice" && s.document,
             ) ? (
-            <p>Issue a supporting document before recording expenditure.</p>
+            <p>
+              Issue a supporting document before recording expenditure.{" "}
+              <NextStep to="Drawings" />
+            </p>
           ) : (
             !editing && (
               <button onClick={() => setEditing(true)} disabled={busy}>
@@ -247,23 +380,42 @@ export default function Expenditures({
             )
           )}
           {editing && (
-            <form onSubmit={submit}>
+            <form
+              ref={expenseForm}
+              onSubmit={submit}
+              onChange={(e) => {
+                if (
+                  (e.target as HTMLElement).getAttribute("aria-label") !==
+                  "Commercial source"
+                )
+                  remember(e.currentTarget);
+              }}
+            >
               <fieldset disabled={busy}>
                 <legend>Record expenditure</legend>
                 <label>
                   Expenditure reference
-                  <input name="reference" required />
+                  <input
+                    name="reference"
+                    defaultValue={restored?.reference ?? ""}
+                    required
+                  />
                 </label>
                 <label>
                   Date incurred
-                  <input type="date" name="incurredOn" required />
+                  <input
+                    type="date"
+                    name="incurredOn"
+                    defaultValue={restored?.incurredOn ?? ""}
+                    required
+                  />
                 </label>
                 <label>
                   Cost code
                   <select
                     aria-label="Cost code"
                     name="code"
-                    defaultValue=""
+                    defaultValue={restored?.code ?? ""}
                     required
                   >
                     <option value="" disabled>
@@ -310,7 +462,7 @@ export default function Expenditures({
                       <select
                         aria-label="Currency"
                         name="currency"
-                        defaultValue="INR"
+                        defaultValue={restored?.currency ?? "INR"}
                       >
                         {["INR", "AED", "USD", "GBP", "EUR"].map((c) => (
                           <option key={c}>{c}</option>
@@ -321,6 +473,7 @@ export default function Expenditures({
                       Amount
                       <input
                         name="amount"
+                        defaultValue={restored?.amount ?? ""}
                         inputMode="decimal"
                         pattern="[0-9]+([.][0-9]{1,2})?"
                         required
@@ -348,7 +501,7 @@ export default function Expenditures({
                     <select
                       aria-label="Supporting document"
                       name="document"
-                      defaultValue=""
+                      defaultValue={restored?.document ?? ""}
                       required
                     >
                       <option value="" disabled>
@@ -367,17 +520,25 @@ export default function Expenditures({
                 )}
                 <label>
                   Expenditure basis
-                  <textarea name="basis" required />
+                  <textarea
+                    name="basis"
+                    defaultValue={restored?.basis ?? ""}
+                    required
+                  />
                 </label>
                 <button>Submit expenditure</button>
                 <button
                   type="button"
                   onClick={() => {
+                    clearDraft();
+                    retry.current = null;
                     setSource("");
                     setEditing(false);
                   }}
                 >
-                  Cancel
+                  {recovery && !selectedSource
+                    ? "Discard expense draft"
+                    : "Cancel"}
                 </button>
               </fieldset>
             </form>

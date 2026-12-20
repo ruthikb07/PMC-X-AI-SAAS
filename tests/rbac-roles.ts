@@ -109,14 +109,14 @@ test(
       [p],
     );
     await t.test(
-      "099 membership and pending invitation survive migration 100 and repeat migration",
+      "099 membership and pending invitation survive migrations 100 to 102 and repeat migration",
       async () => {
         migrate();
         migrate();
         assert.equal(
           (await db.query("SELECT count(*)::int n FROM schema_migrations"))
             .rows[0].n,
-          100,
+          102,
         );
         assert.equal(
           (
@@ -143,12 +143,29 @@ test(
       stdio: "ignore",
       windowsHide: true,
     });
-    for (let i = 0; i < 300; i++) {
-      if (api.exitCode !== null) throw Error("Fixture API exited");
-      try {
-        if ((await fetch(origin + "/v1/health")).ok) break;
-      } catch {}
-      await wait(100);
+    // Startup counts against the existing test deadline. Never fall through
+    // to account creation if the upgraded database has not become ready.
+    while (true) {
+      t.signal.throwIfAborted();
+      if (api.exitCode !== null || api.signalCode !== null)
+        throw Error("Fixture API exited before readiness");
+      const health = await fetch(origin + "/v1/health", {
+        signal: t.signal,
+        redirect: "error",
+      }).catch((error: unknown) => {
+        if (
+          (error as { cause?: { code?: string } })?.cause?.code !==
+          "ECONNREFUSED"
+        )
+          throw error;
+        return null;
+      });
+      if (health?.ok) {
+        assert.equal((await health.json()).status, "ready");
+        break;
+      }
+      await health?.body?.cancel();
+      await wait(100, undefined, { signal: t.signal });
     }
     async function call(
       path: string,
@@ -595,7 +612,7 @@ test(
     );
   },
 );
-test("fresh PostgreSQL database applies migrations 001 to 100 twice", async (t) => {
+test("fresh PostgreSQL database applies migrations 001 to 102 twice", async (t) => {
   const source = new URL(process.env.DATABASE_URL!);
   assert.ok(["127.0.0.1", "localhost"].includes(source.hostname));
   const admin = new Pool({ connectionString: source.href });
@@ -622,8 +639,10 @@ test("fresh PostgreSQL database applies migrations 001 to 100 twice", async (t) 
       )
     ).rows;
   const first = await ledger();
-  assert.equal(first.length, 100);
-  assert.equal(first.at(-1)?.name, "100_granular_project_roles.sql");
+  assert.equal(first.length, 102);
+  assert.equal(first.at(-3)?.name, "100_granular_project_roles.sql");
+  assert.equal(first.at(-2)?.name, "101_setup_receipts.sql");
+  assert.equal(first.at(-1)?.name, "102_project_email.sql");
   run();
   assert.deepEqual(await ledger(), first);
 });

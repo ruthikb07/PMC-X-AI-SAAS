@@ -1,4 +1,5 @@
 "use client";
+import { useTaskChoice } from "./components/task-choice";
 import {
   useCallback,
   useEffect,
@@ -255,6 +256,7 @@ export default function ProjectIntelligence({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  const mode = useTaskChoice("ask");
   // Assistant ask state
   const [assistantRole, setAssistantRole] = useState<string>(
     manager ? "project_manager" : "site",
@@ -664,19 +666,22 @@ export default function ProjectIntelligence({
     >
       <div className="section-head">
         <div>
-          <h2>Project AI Intelligence &amp; Grounded Assistants</h2>
-          <p className="muted">
-            Provider:{" "}
-            <strong>
-              {data?.provider.id ?? "local-deterministic-rules.v1"}
-            </strong>{" "}
-            · Mode:{" "}
-            <strong>
-              {data?.provider.authorityMode ?? "read_only_draft_assistant"}
-            </strong>{" "}
-            · Assistants never approve payments, issue permits, or certify
-            construction.
+          <h2>Project questions and drafts</h2>
+          <p>
+            Check the source before acting. Only a person can approve work,
+            issue a permit or authorise a payment.
           </p>
+          <details open={mode.show("details")}>
+            <summary>How answers are prepared</summary>
+            <p>
+              Local rules search records available to your account. Searches are
+              logged.
+            </p>
+            <small>
+              {data?.provider.id ?? "local-deterministic-rules.v1"} ·{" "}
+              {data?.provider.authorityMode ?? "read_only_draft_assistant"}
+            </small>
+          </details>
         </div>
         <button type="button" disabled={busy} onClick={() => void load()}>
           Refresh intelligence
@@ -686,8 +691,34 @@ export default function ProjectIntelligence({
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
 
-      <div className="safety-entry">
-        <h3>1. Role Assistants &amp; Natural-Language Search</h3>
+      {mode.picker({
+        ask: [
+          "Ask a question",
+          "Enter a task name or drawing title. Check the sources below the answer.",
+        ],
+        risk: [
+          "Review risks",
+          "Check the records behind a warning before making a decision.",
+        ],
+        memory: [
+          "Project notes",
+          "Look back at changes and record a lesson for the team.",
+        ],
+        ...(manager
+          ? {
+              scenario: [
+                "Try a scenario",
+                "Explore a change without editing approved figures.",
+              ] as [string, string],
+            }
+          : {}),
+        draft: [
+          "Draft a report",
+          "Check each detail before using a draft in a report.",
+        ],
+      })}
+      <div className="safety-entry" hidden={!mode.show("ask")}>
+        <h3>Search project records</h3>
         <form onSubmit={onAsk} aria-label="Ask AI project assistant">
           <label>
             Assistant role
@@ -696,7 +727,13 @@ export default function ProjectIntelligence({
               value={assistantRole}
               onChange={(e) => setAssistantRole(e.target.value)}
             >
-              {ASSISTANT_ROLES.map(([val, label]) => (
+              {ASSISTANT_ROLES.filter(
+                ([val]) =>
+                  manager ||
+                  !["commercial", "procurement", "risk", "executive"].includes(
+                    val,
+                  ),
+              ).map(([val, label]) => (
                 <option key={val} value={val}>
                   {label}
                 </option>
@@ -796,8 +833,8 @@ export default function ProjectIntelligence({
 
       {data && (
         <>
-          <div className="safety-entry">
-            <h3>2. Predictive Risk &amp; Financial Discrepancy Signals</h3>
+          <div className="safety-entry" hidden={!mode.show("risk")}>
+            <h3>Risks and unusual costs</h3>
             <p className="muted">
               Model label: <strong>{data.predictiveRisk.model}</strong> ·{" "}
               {data.predictiveRisk.disclaimer}
@@ -870,8 +907,8 @@ export default function ProjectIntelligence({
             )}
           </div>
 
-          <div className="safety-entry">
-            <h3>3. Execution Readiness &amp; Dependency Intelligence</h3>
+          <div className="safety-entry" hidden={!mode.show("risk")}>
+            <h3>Work waiting on other tasks</h3>
             <p className="muted">
               CPM Forecast Finish:{" "}
               <strong>
@@ -909,8 +946,8 @@ export default function ProjectIntelligence({
             </div>
           </div>
 
-          <div className="safety-entry">
-            <h3>4. Historical Comparisons &amp; Project Memory Log</h3>
+          <div className="safety-entry" hidden={!mode.show("memory")}>
+            <h3>Past changes and project notes</h3>
             {data.historicalComparisons.scheduleComparison && (
               <p>
                 Latest Baseline v
@@ -1030,8 +1067,8 @@ export default function ProjectIntelligence({
           </div>
 
           {manager && (
-            <div className="safety-entry">
-              <h3>5. Isolated Commercial What-If Simulator</h3>
+            <div className="safety-entry" hidden={!mode.show("scenario")}>
+              <h3>Try a cost or schedule change</h3>
               <p className="muted">
                 Runs deterministic scenario math only (
                 <code>isolated: true</code>,{" "}
@@ -1135,8 +1172,8 @@ export default function ProjectIntelligence({
             </div>
           )}
 
-          <div className="safety-entry">
-            <h3>6. Multilingual Voice Draft &amp; Photo Progress Draft</h3>
+          <div className="safety-entry" hidden={!mode.show("draft")}>
+            <h3>Start from a note or photograph</h3>
             <p className="muted">
               Supported voice languages:{" "}
               {data.validatedCapabilities.voiceLanguages.join(", ")}.{" "}

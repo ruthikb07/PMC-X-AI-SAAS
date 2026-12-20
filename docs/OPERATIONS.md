@@ -1,5 +1,45 @@
 # Local operation and deployment preparation
 
+## Preflight and recovery
+
+Run `pnpm release:checklist` in the intended environment to list missing or unsuitable settings by group without exposing their values. It runs local deployment and mobile configuration checks as well. A value marked present still needs operational proof. The four local signing inputs apply to local Android distribution. An approved remote signing service has its own verification. Leave the development `.env` on loopback. Never use fixture credentials or domains as release values.
+
+The burst test uses 12 simultaneous document images without client retries, then 24 with the same retry helper used by the apps. Each original must be downloaded unchanged with a single revision and issuance audit entry. The test also checks identical replay and a conflicting write. Counts of transient busy responses remain visible. The fixture uses small images, so also test representative camera files before choosing capacity.
+
+## Repeating the dashboard checks
+
+Run `pnpm db:local` on Windows. The benchmark requires a loopback PostgreSQL instance and creates its own temporary database and API process. It reserves a local port, waits for that child process to confirm it is listening, then verifies readiness. The separate port prevents one run's sign-ups or documents from reaching a different test instance. Run performance checks sequentially on an idle machine. Avoid comparing an instrumented run or a simultaneous build to an isolated run.
+
+```powershell
+$env:BENCH_PROJECTS='2'
+$env:BENCH_READ_SECONDS='10'
+node --env-file=.env scripts/benchmark-phase13.mjs --enforce-read-slo --check-dashboard-burst
+node --env-file=.env scripts/benchmark-phase13.mjs --enforce-read-slo --check-dashboard-burst --with-budgets
+node --test tests/dashboard-benchmark.mjs
+```
+
+The project count excludes the anchor. Use 24 for a total of 25 projects. The optional budget test adds an independently approved 1,000.00 budget in each additional project's currency and verifies variance in exact cents. The port isolation test listens on the former fixed port, 43297. Leave that port free for this test. Point `WEB_TEST_ORIGIN` at a separate disposable browser workspace for `node tests/control-tower-refresh.mjs`. It registers a temporary owner, delays a real currency response, then simulates a denied refresh and verifies retry and reset.
+
+## Cold startup on Windows
+
+Run `pnpm local` once from the project root and wait for the ready message before opening [the workspace](http://127.0.0.1:3210). PostgreSQL must be visible to the same Windows account. If the launcher reports that the server is down while the database still accepts connections, check the process permissions before attempting recovery. Keep the existing data directory.
+
+The first Firebase Functions request starts a worker. Repeated health checks during startup can create additional workers. The local emulator defaults to 60 seconds for function discovery. The launcher allows up to 75 seconds for an accepted health probe and 180 seconds per new service, including retries while its port is closed. A probe timeout stops startup. These limits apply only to the development launcher. The dashboard latency target remains unchanged.
+
+Run `node --test tests/local-launcher.test.mjs` to simulate a cold worker without starting services. The simulated ready message is test output. Verify a real session separately at [API health](http://127.0.0.1:3210/v1/health).
+
+## Local conversation and project updates
+
+On this Windows x64 machine the optional model has been installed in the ignored `.local/assistant` directory. Run `pnpm assistant:setup` once on a new workstation. It downloads the pinned [Qwen3 1.7B Q8 model](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF) and [llama.cpp Windows CPU runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) over HTTPS. Verify the product licences before redistributing either. Setup verifies both SHA-256 digests and enables the local Firebase emulator option. No remote inference or cloud credentials are required.
+
+1. Run `pnpm assistant:local` in a terminal and keep it running while using the assistant. The runner checks both downloads and starts llama.cpp on IPv4 loopback port 18382 with its web UI and request logs disabled. The model takes about 2 GB of memory. Use this on a trusted, single-user workstation with the local port reserved for the managed runtime.
+2. Start `pnpm local` as usual. The local Firebase launcher checks the installation marker at startup. Restart the local emulator if it predates setup. The standalone API requires `COS_LOCAL_ASSISTANT=qwen3` in its own environment. Leave it unset on hosted services. Stop the model to return to record search. Do not put AI credentials or addresses in a mobile bundle.
+3. Open a project under a manager or engineer account. Choose **Ask AI**, enter an assigned task name and try **When is it due?** Inspect the cited figures. **Local AI** indicates a model-selected answer. **Record search** indicates a search result. A manager can choose **Draft weekly update**. Edit the draft in the panel and check sources. Nothing is sent automatically.
+
+The local model has a single slot. If busy, unavailable or in doubt, the API falls back to the existing scoped search. A phone uses the same server through the project API. No model is installed on the phone. Test with synthetic data in a disposable workspace. Set `WEB_TEST_ORIGIN` to that loopback origin before `pnpm test:conversation` or `node --test tests/commercial-recovery.mjs`. Both suites create test identities and project records. Do not point them at an everyday project database.
+
+The BOQ editor stores a recovery copy in the current tab's session storage, keyed by user and project, with its expected revision. Same-tab reloads can restore it or show the older items beside a newer revision. Signing out or losing a project clears the corresponding stored data in that tab. This is not a shared, cross-device or permanent backup. Use a private workstation for commercial entry. If storage is blocked, save before navigating away.
+
 ## Configuration
 
 | Variable | Purpose |
@@ -53,7 +93,7 @@ The migration 018 cold restore matched all 46 public tables and 54 referenced ev
 
 ### PDF processing
 
-Install the PDF worker during host provisioning with `node scripts/setup-pdf.mjs` and JDK 21. A host can also install from a directory of the five pinned JARs. Preserve the private original PDF together with the database revision and evidence backup. Page previews are regenerated from that original. For a deployment, provision the worker under a restricted OS identity with job and resource isolation, then verify its page and original endpoints under the deployment's actual grants. [Renderer setup and local limits](decisions/004-private-pdf-pages.md)
+Install the PDF worker during host provisioning with `node scripts/setup-pdf.mjs` and JDK 21. A host can also install from a directory of the five pinned JARs. After a renderer upgrade run `node scripts/setup-pdf.mjs .local/pdf-renderer` to recheck the installed libraries and compile both Java classes. Use `pnpm test:pdf-load` only on a disposable loopback site. Check access, content and timing separately. Preserve the private original PDF together with the database revision and evidence backup. Page previews are regenerated from that original. For a deployment, provision the worker under a restricted OS identity with job and resource isolation, then verify its page and original endpoints under the deployment's actual grants. [Renderer setup and local limits](decisions/004-private-pdf-pages.md)
 
 ### Local review deadline worker
 

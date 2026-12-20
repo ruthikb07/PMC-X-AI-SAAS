@@ -1,0 +1,59 @@
+import {chromium,webkit} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {readFile} from 'node:fs/promises'
+const path=pathToFileURL(resolve("docs/design/launch28/plan.html")).href
+const inputs={domain:'trial.buildco.in',project:'cos-trial-001',operator:'Construction QA',support:'support@buildco.in',sender:'recovery@buildco.in',records:'800',backups:'14'}
+const names=(await readFile('.local/launch28/settings-old.log','utf8')).split(/\r?\n/).filter(l=>l.includes(' — ')).flatMap(l=>l.split(' — ')[1].split(', '))
+assert.equal(names.length,19)
+for(const [engine,name,widths] of [[chromium,'Edge',[320,1366]],[webkit,'WebKit',[390,820]]]){
+ const b=await engine.launch(name==='Edge'?{channel:'msedge'}:{})
+ try{
+ for(const width of widths){
+ const p=await b.newPage({viewport:{width,height:860},acceptDownloads:true})
+ const issues=[]
+ p.on('request',r=>{if(/^http/.test(r.url()))issues.push(r.url())})
+ p.on('pageerror',e=>issues.push(e.message))
+ await p.goto(path)
+ const get=id=>p.locator('#'+id)
+ const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width)
+ await fits()
+ assert.equal(await get('bill').textContent(),'₹12,870')
+ await p.screenshot({path:'.local/launch28/plan-'+width+'.png',fullPage:true})
+ await get('preset').selectOption('pilot')
+ assert.equal(await get('bill').textContent(),'₹23,641')
+ await get('gst').uncheck()
+ assert.equal(await get('bill').textContent(),'₹20,035')
+ await get('gst').check()
+ await get('preset').selectOption("full")
+ assert.equal(await get('bill').textContent(),'₹30,390')
+ await get('hours').fill('2190')
+ await get('extras').selectOption("10000")
+ await fits()
+ assert.ok(await get('download').isDisabled())
+ await get('choices').locator("summary").click()
+ for(const [k,v] of Object.entries(inputs))await get(k).fill(v)
+ for(const [k,v] of [['project','x'],['domain','127.0.0.1'],['domain','user@demo.in'],['operator','TBD'],['support','name@example.org'],['sender','no email'],['records','-1'],['backups','1.5']]){
+  await get(k).fill(v)
+  assert.ok(await get('download').isDisabled(),k)
+  await get(k).fill(inputs[k])
+ }
+ assert.match(await get('state').textContent(),/^10 of 19/)
+ await p.locator("summary",{hasText:"Preview technical"}).click()
+ await fits()
+ const [download]=await Promise.all([p.waitForEvent('download',{timeout:6000}),get('download').click()])
+ const data=await readFile(await download.path(),'utf8')
+ const keys=data.split(/\r?\n/).filter(l=>l.includes('=')).map(l=>l.split('=')[0])
+ assert.equal(new Set(keys).size,10)
+ assert.ok(keys.every(k=>names.includes(k)))
+ assert.doesNotMatch(data,/PRIVACY_APPROVED|API_KEY|PASSWORD|DATABASE_URL|KEYSTORE/)
+ assert.equal(data.split('=https://trial.buildco.in').length,5)
+ await p.reload()
+ assert.ok(await get('download').isDisabled())
+ assert.deepEqual(issues,[])
+ console.log(name,width,'INR estimates, standby, tax, private draft, 10 real setting names, 8 invalid cases, no overflow and no network requests.')
+ await p.close()
+ }
+ }finally{await b.close()}
+}

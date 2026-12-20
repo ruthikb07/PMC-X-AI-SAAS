@@ -121,6 +121,7 @@ try {
 
   for (const { page } of [owner, reviewer]) {
     await page.reload();
+    await page.getByRole("button", { name: "All tools", exact: true }).click();
     await btn(page, "Expenditure").click();
   }
   const card = (page) => page.getByRole("article", { name: ref, exact: true });

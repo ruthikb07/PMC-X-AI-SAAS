@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from android_field import (
     APP, ART, ROOT, ORIGIN, adb, enter, ensure_test_sign_in, find, fixture, launch,
-    request, screenshot, tap,
+    request, screenshot, screen, tap,
 )
 from android_attendance import top
 from android_inspections import capture
@@ -164,8 +164,16 @@ def run():
     press("Open snag repairs")
     request(base + "/members/" + owner + "/revoke", {}, manager)
     top()
-    press("Refresh snag assignments")
-    find("Device data cleared.", timeout=45)
+    # The automatic sync can beat the register refresh to revocation.
+    if not any(n.get("text") == "Field sign in" for n in screen().iter("node")):
+        try:
+            tap("Refresh snag assignments", timeout=8, allow_scroll=True)
+        except AssertionError:
+            find("Field sign in", timeout=8)
+    find("Field sign in",timeout=45)
+    labels = {n.get("text") for n in screen().iter("node")}
+    assert labels.intersection({"Device data cleared.", "Access changed. Sign in again."})
+    assert "Today" not in labels and "Snag repairs" not in labels
     adb("shell", "am", "force-stop", APP)
     launch()
     find("Field sign in", timeout=45)

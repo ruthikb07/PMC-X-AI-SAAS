@@ -1,0 +1,27 @@
+from pathlib import Path
+import re,json,hashlib,subprocess
+out=Path('.local/launch28')
+report=Path('docs/audit/2026-12-19-launch28.md')
+data=report.read_text(encoding="utf-8")
+for link in re.findall(r'\]\(([^)]+)\)',data):
+ if '://' not in link:assert (report.parent/link.split('#')[0]).is_file(),link
+print('Links to local handoffs, tests and guide resolved.')
+names=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z','--','apps','scripts','tests','packages','tools','.github/workflows','package.json','tsconfig.json','pnpm-lock.yaml','pnpm-workspace.yaml','Dockerfile.api','Dockerfile.web','cloudbuild.api.yaml','cloudbuild.web.yaml','.dockerignore']).decode().strip('\0').split('\0')
+assert all(Path(n).is_file() and not Path(n).name.startswith('.env') for n in names)
+m={n:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in sorted(names)}
+assert len([n for n in names if n.startswith('packages/database/migrations/') and n.endswith('.sql')])==101
+(out/'tree.json').write_text(json.dumps(m,indent=2)+'\n',encoding='utf8')
+print(len(m),'file hashes recorded, 101 migrations.')
+for artifact in ['apps/api/dist/main.mjs','apps/api/dist/validate-image.mjs']:
+ b=(out/'final'/'Cloud'/artifact).read_bytes()
+ for kit in ['repeat','again']:
+  assert b==(out/kit/'Cloud'/artifact).read_bytes(),(kit,artifact)
+ print('All three fresh builds match byte for byte:',artifact,hashlib.sha256(b).hexdigest())
+ a=Path(artifact).read_bytes()
+ if a==b: continue
+ assert artifact.endswith('main.mjs')
+ def paths(data):
+  return re.sub(rb'(?m)^((?:// |  "))node_modules/(?:[^/"\n]+/node_modules/)+',rb'\1node_modules/',data)
+ print('Workspace diff lines',sum(x!=y for x,y in zip(a.splitlines(),b.splitlines())))
+ assert paths(a)==paths(b)
+ print('Workspace bytes match after normalizing nested node_modules locations in esbuild comments and package labels.')

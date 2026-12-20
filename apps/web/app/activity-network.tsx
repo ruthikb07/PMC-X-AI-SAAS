@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import ScheduleTimeline from "./schedule-timeline";
@@ -589,6 +590,22 @@ export default function ActivityNetwork({
       {message && <p role="status">{message}</p>}
       {data && (
         <>
+          {data.finish && (
+            <div className="schedule-lead">
+              <ScheduleTimeline data={data} />
+              <section className="schedule-summary">
+                <h3>Schedule position</h3>
+                <dl>
+                  <dt>Calculated finish</dt>
+                  <dd>{data.finish}</dd>
+                  <dt>Activities</dt>
+                  <dd>{data.activities.length}</dd>
+                  <dt>Driving activities</dt>
+                  <dd>{data.dates.filter((day) => day.drivesFinish).length}</dd>
+                </dl>
+              </section>
+            </div>
+          )}
           <PlanningResources
             key={project + "-resources"}
             project={project}
@@ -642,12 +659,14 @@ export default function ActivityNetwork({
                 />
               </details>
             ) : (
-              <p>Publish a working calendar to schedule the first activity.</p>
+              <p>
+                Publish a working calendar to schedule the first activity.{" "}
+                <NextStep to="Calendars" />
+              </p>
             ))}
           {data.finish ? (
             <>
               <h3>Calculated finish · {data.finish}</h3>
-              <ScheduleTimeline data={data} />
               {data.manager && (
                 <ScheduleRecovery
                   data={data}

@@ -39,6 +39,16 @@ def system_ime():
                field.adb("shell","dumpsys","window","displays").splitlines())
 
 
+def wait_keyboard(visible):
+    # IME visibility changes asynchronously, particularly after a density change.
+    deadline = time.monotonic() + 12
+    while time.monotonic() < deadline:
+        if system_ime() == visible:
+            return
+        time.sleep(.2)
+    raise AssertionError(f"Keyboard did not reach visible={visible}")
+
+
 def tab_geometry():
     nodes=list(field.screen().iter("node"))
     tabs=[n for n in nodes if n.get("package")==field.APP and n.get("clickable")=="true"
@@ -56,6 +66,7 @@ def tab_geometry():
 
 
 def visible_button(label):
+    wait_keyboard(True)
     windows=field.adb("shell","dumpsys","window","displays")
     ime=re.search(r'type=ime frame=\[(\d+),(\d+)\]\[\d+,\d+\].*?visible=true',windows)
     assert ime,"Keyboard dismissed prematurely"
@@ -72,21 +83,22 @@ def visible_button(label):
 def check_keyboard_back():
     tabs=tab_geometry()
     field.tap("Site notes",editable=True,allow_scroll=True)
-    assert system_ime()
+    wait_keyboard(True)
     assert not any(n.get("package")==field.APP and n.get("content-desc")=="Today"
                    for n in field.screen().iter("node"))
     field.adb("shell","input","keyevent","4")
     time.sleep(.6)
-    assert not system_ime()
+    wait_keyboard(False)
     assert tab_geometry()==tabs,"Bottom navigation did not return to its original bounds"
     field.find("Strict page size test",allow_scroll=True)
     # Exercise Android's gesture input separately from a hardware Back event.
     assert field.adb("shell","settings","get","secure","navigation_mode")=="2"
     field.tap("Site notes",editable=True,allow_scroll=True)
-    assert system_ime()
+    wait_keyboard(True)
     field.adb("shell","input","swipe","1","700","360","700","420")
     time.sleep(.8)
-    assert not system_ime() and tab_geometry()==tabs
+    wait_keyboard(False)
+    assert tab_geometry()==tabs
     field.find("Strict page size test",allow_scroll=True)
     field.find("Retake photograph",allow_scroll=True)
     field.find("Submit daily report",allow_scroll=True)

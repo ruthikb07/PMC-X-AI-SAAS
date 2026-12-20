@@ -27,8 +27,17 @@ import {
 } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
 import { readPhoto } from "./storage.ts";
+import { fieldReadableDocument } from "./document-visibility.ts";
 
-const visible = `t.project_id=$1 AND ($3 OR EXISTS(SELECT 1 FROM transmittal_recipients mine WHERE mine.transmittal_id=t.id AND mine.member_id=$2))`;
+// A recipient can only receive or acknowledge the complete pinned bundle.
+const visible = `t.project_id=$1 AND ($3 OR (
+  EXISTS(SELECT 1 FROM transmittal_recipients mine WHERE mine.transmittal_id=t.id AND mine.member_id=$2)
+  AND NOT EXISTS(
+    SELECT 1 FROM transmittal_files pin WHERE pin.transmittal_id=t.id
+    AND NOT EXISTS(SELECT 1 FROM documents d WHERE d.project_id=t.project_id
+      AND d.id=pin.document_id AND ${fieldReadableDocument})
+  )
+))`;
 @Controller("v1/projects/:p/transmittals")
 export class TransmittalsController {
   @Get() async register(@Req() req: IncomingMessage, @Param("p") p: string) {
@@ -130,6 +139,20 @@ export class TransmittalsController {
           )
         ).rows;
       } else files = v.source.files;
+      // Check the resolved pins for direct issues and accepted packages.
+      // The filing and membership locks keep this decision valid until commit.
+      const inaccessible = await db.query(
+        `SELECT 1 FROM current_document_filings f
+         WHERE f.project_id=$1 AND f.document_id=ANY($2::uuid[]) AND f.managers_only
+           AND EXISTS (SELECT 1 FROM members m WHERE m.project_id=f.project_id
+             AND m.user_id=ANY($3::text[]) AND m.revoked_at IS NULL AND m.role<>'manager')
+         LIMIT 1`,
+        [p, files.map((file) => file.document), v.recipients],
+      );
+      if (inaccessible.rowCount)
+        throw new ConflictException(
+          "A file is restricted to managers. Choose manager recipients or remove the restricted file.",
+        );
       const result = (
         await db.query(
           `INSERT INTO transmittals(project_id,actor,reference,subject,purpose,instruction,acknowledge_by,submittal_revision_id,file_count,recipient_count,operation,fingerprint)

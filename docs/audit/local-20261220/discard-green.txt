@@ -1,0 +1,31 @@
+2026-12-20T15:27:18.3337597+05:30
+D:\PMC software XAI
+feat/android-release-candidate
+31953394085741b801bfbc53f965a330435b434d
+Dirty baseline per initial.txt. Scoped outbox regression green.
+v26.14.0
+node --import tsx --test tests/outbox.test.ts
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (181.8749ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (27.1797ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (26.0633ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (16.1113ms)
+✔ defect observations retain the device civil day and offset through queued delivery (11.5379ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (11.5209ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (2.0778ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (184.5966ms)
+✔ discarding a reviewed draft cannot delete a later autosave with the same operation (3.0033ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (3.7583ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (12.8181ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (5.9136ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (110.1925ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (3.4398ms)
+✔ queuing a site photo only changes the exact active draft once (1.3516ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4160.8233
+exit code: 0

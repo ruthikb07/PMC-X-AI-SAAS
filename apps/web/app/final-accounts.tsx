@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 
@@ -233,7 +234,10 @@ export default function FinalAccounts({
               </table>
             </div>
           ) : (
-            <p>Issue a work order before preparing a final account.</p>
+            <p>
+              Issue a work order before preparing a final account.{" "}
+              <NextStep to="Work orders" />
+            </p>
           )}
 
           {readyOrders.length > 0 && data.documents.length > 0 && (

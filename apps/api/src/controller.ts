@@ -1,3 +1,5 @@
+import { managedPlans } from "./plan-grant.ts";
+import { dashboardReader } from "./dashboard-read.ts";
 import {
   Body,
   Controller,
@@ -18,11 +20,19 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { companyPortfolio } from "./company-portfolio.ts";
 import { materialRiskBrief } from "./material-risk.ts";
 import { fieldHistory } from "./field-history.ts";
-import { assertCompanyEntitlement } from "./handover-enterprise.ts";
+import {
+  lockProjectCapacity,
+  checkProjectCapacity,
+} from "./handover-enterprise.ts";
 import { sql } from "drizzle-orm";
 import { insertTask } from "./transfer.ts";
 import { pool } from "./config.ts";
 import { resendConfig, sendEmail } from "./email-delivery.ts";
+import {
+  captureProjectEmail,
+  emailRecipients,
+  readProjectEmail,
+} from "./project-email.ts";
 import {
   identity,
   projectAccess,
@@ -52,6 +62,9 @@ export class PilotController {
     );
     return {
       user: { id: u.id, name: u.name, email: u.email },
+      ...(managedPlans() && companies.rows.length
+        ? { managedPlans: true }
+        : {}),
       companies: companies.rows,
       projects: projects.rows,
     };
@@ -61,14 +74,37 @@ export class PilotController {
     @Body() body: unknown,
   ) {
     const u = await identity(req),
-      { name } = input.named.parse(body);
+      { name, operation } = input.companyCreation.parse(body);
+    const fingerprint = digest(JSON.stringify([name]));
+    const key = operation?.toLowerCase() ?? fingerprint;
     return transaction(async (db) => {
+      await db.query('SELECT id FROM "user" WHERE id=$1 FOR NO KEY UPDATE', [
+        u.id,
+      ]);
+      const prior = (
+        await db.query(
+          `SELECT c.id,c.name,r.fingerprint FROM setup_receipts r JOIN companies c ON c.id=r.company_id
+        WHERE r.actor=$1 AND c.owner_id=$1 AND r.project_id IS NULL AND r.request_key=$2`,
+          [u.id, key],
+        )
+      ).rows[0];
+      if (prior) {
+        if (prior.fingerprint !== fingerprint)
+          throw new ConflictException(
+            "This company request was already saved with different details.",
+          );
+        return { id: prior.id, name: prior.name };
+      }
       const row = (
         await db.query(
           "INSERT INTO companies(name,owner_id) VALUES($1,$2) RETURNING id,name",
           [name, u.id],
         )
       ).rows[0];
+      await db.query(
+        "INSERT INTO setup_receipts(actor,company_id,request_key,fingerprint) VALUES($1,$2,$3,$4)",
+        [u.id, row.id, key, fingerprint],
+      );
       await audit(db, row.id, null, u.id, "company.created", row.id);
       return row;
     });
@@ -79,7 +115,12 @@ export class PilotController {
     @Body() body: unknown,
   ) {
     const u = await identity(req),
-      { name, reportingTimezone } = input.projectCreation.parse(body);
+      { name, reportingTimezone, operation } =
+        input.projectCreation.parse(body);
+    const fingerprint = digest(
+      JSON.stringify([name, reportingTimezone ?? null]),
+    );
+    const key = operation?.toLowerCase() ?? fingerprint;
     input.id.parse(company);
     return transaction(async (db) => {
       if (
@@ -91,20 +132,27 @@ export class PilotController {
         ).rowCount
       )
         throw new NotFoundException();
-      await assertCompanyEntitlement(db, company, "core");
-      const ent = (
+      await lockProjectCapacity(db, company);
+      const prior = (
         await db.query(
-          `SELECT max_active_projects,
-                  (SELECT count(*)::int FROM projects p LEFT JOIN current_project_archive_state a ON a.project_id=p.id WHERE p.company_id=$1 AND NOT coalesce(a.archived,false)) AS active_count
-           FROM current_organization_entitlements WHERE company_id=$1`,
-          [company],
+          `SELECT p.id,p.name,p.reporting_timezone AS "reportingTimezone",r.fingerprint
+        FROM setup_receipts r JOIN projects p ON p.id=r.project_id AND p.company_id=r.company_id
+        WHERE r.company_id=$1 AND r.actor=$2 AND r.request_key=$3`,
+          [company, u.id, key],
         )
       ).rows[0];
-      if (ent && Number(ent.active_count) >= Number(ent.max_active_projects)) {
-        throw new ForbiddenException(
-          `Active project quota (${ent.max_active_projects}) reached for organization plan.`,
-        );
+      if (prior) {
+        if (prior.fingerprint !== fingerprint)
+          throw new ConflictException(
+            "This project request was already saved with different details.",
+          );
+        return {
+          id: prior.id,
+          name: prior.name,
+          reportingTimezone: prior.reportingTimezone,
+        };
       }
+      await checkProjectCapacity(db, company);
       const row = (
         await db.query(
           `INSERT INTO projects(company_id,name,reporting_timezone)
@@ -118,10 +166,37 @@ export class PilotController {
         row.id,
         u.id,
       ]);
+      await db.query(
+        "INSERT INTO setup_receipts(actor,company_id,project_id,request_key,fingerprint) VALUES($1,$2,$3,$4,$5)",
+        [u.id, company, row.id, key, fingerprint],
+      );
       await audit(db, company, row.id, u.id, "project.created", row.id);
       return row;
     });
   }
+  @Get("projects/:p/email/recipients") async recipients(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+  ) {
+    return emailRecipients(req, p);
+  }
+
+  @Post("projects/:p/email") async captureEmail(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() body: unknown,
+  ) {
+    return captureProjectEmail(req, p, body);
+  }
+
+  @Get("projects/:p/email/:id") async capturedEmail(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Param("id") id: string,
+  ) {
+    return readProjectEmail(req, p, id);
+  }
+
   @Post("projects/:p/invitations") async invitation(
     @Req() req: IncomingMessage,
     @Param("p") p: string,
@@ -349,15 +424,17 @@ export class PilotController {
         "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,5))",
         [p],
       );
-      if (
-        !(
-          await db.query(
-            "SELECT id FROM reports WHERE id=$1 AND project_id=$2 FOR UPDATE",
-            [r, p],
-          )
-        ).rowCount
-      )
-        throw new NotFoundException();
+      const report = (
+        await db.query(
+          "SELECT actor FROM reports WHERE id=$1 AND project_id=$2 FOR UPDATE",
+          [r, p],
+        )
+      ).rows[0];
+      if (!report) throw new NotFoundException();
+      if (report.actor === u.id)
+        throw new ForbiddenException(
+          "Ask another manager to review your report.",
+        );
       const old = (
         await db.query(
           "SELECT actor,decision,reason FROM reviews WHERE report_id=$1",
@@ -445,14 +522,19 @@ export class PilotController {
       return materialRiskBrief(db, project);
     });
   }
+  private readonly readPortfolio = dashboardReader(
+    (userId, project, _filters: null) =>
+      transaction(async (db) => {
+        await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+        const access = await projectAccess(db, project, userId, true);
+        return companyPortfolio(db, access.company_id, userId);
+      }),
+  );
   @Get("projects/:p/portfolio")
   @Header("Cache-Control", "private, no-store")
   async portfolio(@Req() req: IncomingMessage, @Param("p") project: string) {
     const user = await identity(req);
-    return transaction(async (db) => {
-      const access = await projectAccess(db, project, user.id, true);
-      return companyPortfolio(db, access.company_id, user.id);
-    });
+    return this.readPortfolio(user.id, project, null);
   }
   @Get("projects/:p") async overview(
     @Req() req: IncomingMessage,
@@ -498,14 +580,16 @@ export class PilotController {
         [p, manager, u.id],
       );
       const reports = await rows(
-        `SELECT r.id,r.task_id,t.name task,t.unit,r.quantity,r.work_date::text,r.notes,r.photo_hash,
+        `SELECT r.id,r.actor=$3 AS own,r.task_id,t.name task,t.unit,r.quantity,r.work_date::text,r.notes,r.photo_hash,
     CASE WHEN EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id) THEN 'superseded' ELSE coalesce(v.decision,'submitted') END status,r.corrects,v.reason FROM reports r JOIN tasks t ON t.id=r.task_id LEFT JOIN reviews v ON v.report_id=r.id
     WHERE r.project_id=$1 AND ($2 OR r.actor=$3) ORDER BY r.created_at DESC,r.id`,
         [p, manager, u.id],
       );
       const archiveState = (
         await db.query(
-          "SELECT archived,reason,recorded_at::text FROM current_project_archive_state WHERE project_id=$1",
+          `SELECT a.archived,a.reason,a.recorded_at::text,pr.reporting_timezone,
+            (CURRENT_TIMESTAMP AT TIME ZONE pr.reporting_timezone)::date::text AS project_date
+            FROM projects pr LEFT JOIN current_project_archive_state a ON a.project_id=pr.id WHERE pr.id=$1`,
           [p],
         )
       ).rows[0];
@@ -513,6 +597,8 @@ export class PilotController {
         role: ac.role,
         companyOwner: ac.owner_id === u.id,
         companyId: ac.company_id,
+        projectDate: archiveState.project_date,
+        reportingTimezone: archiveState.reporting_timezone,
         archived: Boolean(archiveState?.archived),
         archiveReason: archiveState?.reason ?? null,
         archivedAt: archiveState?.recorded_at ?? null,

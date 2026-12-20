@@ -325,7 +325,7 @@ function DefectEditor({
                     project,
                     row.task,
                     d.operation,
-                    "conflict",
+                    row,
                   );
                   back();
                 });

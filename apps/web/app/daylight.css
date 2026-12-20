@@ -1,0 +1,1299 @@
+/* The same screen hierarchy works in daylight and in a dark site office. */
+:root {
+  color-scheme: light;
+  --bg: #f3f6fc;
+  --panel: #fff;
+  --elevated: #fff;
+  --line: #dbe2f0;
+  --glass-edge: #dde3ef;
+  --highlight: inset 0 1px 0 #ffffff20;
+  --ink: #192845;
+  --muted: #50617b;
+  --accent: #3253bc;
+  --action: #314fc2;
+  --pale: #e9efff;
+  --teal: #006d62;
+  --teal-bg: #e0f6ef;
+  --orange: #9b480d;
+  --sand: #fff1dd;
+  --danger: #ac233d;
+  --input: #fff;
+  --edge: #b9c6dc;
+  --side: #1b294b;
+  --purple: #673baa;
+  --float: 0 5px 20px #2537600a;
+  --serif: "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #101829;
+  --panel: #1b263c;
+  --elevated: #202e48;
+  --line: #394965;
+  --glass-edge: #394965;
+  --ink: #f5f8ff;
+  --muted: #c1cee6;
+  --accent: #a8c7ff;
+  --action: #354ec2;
+  --pale: #243764;
+  --teal: #80edcf;
+  --teal-bg: #123b3b;
+  --orange: #ffd097;
+  --sand: #413224;
+  --danger: #ffb2bf;
+  --input: #121e34;
+  --edge: #516584;
+  --side: #17233c;
+  --purple: #cfb8ff;
+}
+body {
+  background: var(--bg);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+body h1,
+body h2,
+body h3 {
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+body h1,
+.stage h1 {
+  font-weight: 730;
+  line-height: 1.13;
+  font-size: clamp(1.85rem, 3vw, 2.55rem);
+  letter-spacing: -0.04em;
+}
+body a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+body :is(input, textarea, select, select option) {
+  color: var(--ink);
+  background: var(--input);
+  border-color: var(--edge);
+  font-size: 16px;
+  max-width: 100%;
+}
+body :is(input, select, textarea) {
+  min-height: 44px;
+  border-radius: 9px;
+}
+body :is(input[type="checkbox"], input[type="radio"]) {
+  min-height: 18px;
+  min-width: 18px;
+}
+body label,
+body small,
+.stage main .kicker,
+.stage main .guide p,
+.stage main .task-choice p {
+  color: var(--muted);
+}
+body .kicker {
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  font-size: 12px;
+}
+body :is(button, summary, a) {
+  touch-action: manipulation;
+}
+body button {
+  font-weight: 650;
+  min-height: 44px;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s,
+    color 0.15s;
+}
+body button:not(:disabled):hover {
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px #1c325321;
+}
+body button:not(:disabled):active {
+  transform: scale(0.975);
+  box-shadow: none;
+}
+body button:disabled {
+  cursor: not-allowed;
+}
+body button,
+.stage main :is(.guide, .setup, .report) form button:not(.quiet):not(:disabled),
+body main form button:not(.quiet),
+.stage main .guide-actions button:first-child,
+.access form button {
+  color: #fff;
+  background: var(--action);
+  text-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-shadow: none;
+}
+body button.quiet,
+.stage main .task-choice button,
+.stage main .check-steps button,
+.stage main .overview-actions button,
+.stage main .guide button.quiet {
+  background: var(--pale);
+  color: var(--accent);
+  border-color: transparent;
+}
+body main form button:not(.quiet):not(:disabled):hover,
+.stage main .task-choice button[aria-pressed="true"],
+.stage main .task-choice button:hover,
+.stage main .check-steps button:hover {
+  background: #27429e;
+  color: white;
+}
+body :is(button, a, input, textarea, select, summary):focus-visible,
+.stage main .entry-target {
+  outline: 3px solid #738ff1;
+  outline-offset: 3px;
+}
+.stage main [role="alert"],
+.assistant [role="alert"] {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--panel));
+  padding: 10px 12px;
+  border-left: 3px solid var(--danger);
+}
+.stage main [role="status"],
+.stage main .guide [role="status"] {
+  color: var(--teal);
+}
+body main .late,
+.stage main [data-severity="critical"] {
+  color: var(--danger);
+}
+body main .date,
+body main [data-severity="high"] {
+  color: var(--orange);
+}
+body main .bar {
+  background: var(--line);
+}
+body main .bar span {
+  background: linear-gradient(90deg, #3859d0, #24a795);
+}
+body main table {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+body main th {
+  background: var(--pale);
+  color: var(--ink);
+}
+body main td {
+  color: var(--ink);
+}
+body main tbody tr:hover {
+  background: var(--bg);
+}
+body .shell > aside {
+  --muted: #c5d1e6;
+  --ink: #fff;
+  --accent: #d8e3ff;
+  --line: #394a70;
+  --input: #132142;
+  --edge: #495c86;
+  --pale: #32476d;
+  color: #edf2ff;
+  background: linear-gradient(164deg, #233560, var(--side) 45%, #15223d);
+  border: 0;
+  box-shadow: 0 10px 18px #20345913;
+}
+.shell
+  > aside
+  :is(.brand svg, .kicker, small, label, .hub-list a, .tool-menu h2) {
+  color: var(--muted);
+}
+.shell aside button.quiet,
+.shell aside .menu-choice {
+  color: #eaf0ff;
+  background: #344a78;
+  border-color: #415884;
+}
+.shell aside .tool-menu button {
+  color: #e7edff;
+  background: transparent;
+  border-color: transparent;
+}
+.shell aside .tool-menu button[aria-current] {
+  background: #e6edff;
+  color: #203b97;
+  border-color: #c1d1ff;
+}
+.shell aside .tool-menu button:hover:not([aria-current]),
+.shell aside .hub-list a:hover {
+  background: #344e81;
+  color: white;
+}
+.shell aside .hub-list a:nth-child(3n + 1) svg {
+  color: #8cd9f9;
+}
+.shell aside .hub-list a:nth-child(3n + 2) svg {
+  color: #ffba86;
+}
+.shell aside .hub-list a:nth-child(3n + 3) svg {
+  color: #cdb5ff;
+}
+.shell aside .module-search input::placeholder {
+  color: #bdcbe7;
+}
+.stage > header,
+.stage main .guide,
+.stage main .home-layout section,
+.stage main .panel,
+.stage main .metric,
+.stage main .setup section,
+.stage main .columns > section,
+.stage main .report,
+.stage main .contractor-claim,
+.stage main .safety-entry,
+.stage main .task-choice {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--float);
+  border-radius: 15px;
+}
+.stage main .home-layout .attention {
+  background: var(--sand);
+  border-color: color-mix(in srgb, var(--orange) 23%, var(--panel));
+}
+.stage main .home-layout .first-work,
+.stage main .guide.setup-intro {
+  background: var(--pale);
+}
+.stage main .attention p,
+.stage main .attention h2 {
+  color: var(--orange);
+}
+.stage main .attention button {
+  color: white;
+  background: #ad4b16;
+}
+.stage main .first-work p,
+.stage main .check-steps small,
+.stage main .home-summary .split,
+.stage main .task p {
+  color: var(--muted);
+}
+.stage main .first-work button {
+  background: var(--action);
+  color: white;
+}
+.stage main .overview-actions button {
+  font-size: 15px;
+  padding: 13px;
+  gap: 10px;
+  line-height: 1.35;
+}
+.stage main .overview-actions button:nth-of-type(2) {
+  background: var(--teal-bg);
+  color: var(--teal);
+}
+.stage main .overview-actions button:nth-of-type(3) {
+  background: var(--sand);
+  color: var(--orange);
+}
+.stage main .overview-actions button:nth-of-type(4) {
+  background: color-mix(in srgb, var(--purple) 9%, var(--panel));
+  color: var(--purple);
+}
+.stage main .overview-actions button span {
+  color: inherit;
+}
+.stage main .check-steps button span:first-child {
+  background: var(--panel);
+  color: var(--accent);
+}
+.stage main .check-steps button.ready {
+  background: var(--teal-bg);
+  color: var(--teal);
+}
+.stage main .check-steps button.ready:hover,
+.stage main .check-steps button:hover small {
+  color: inherit;
+}
+.stage main .safety-register .safety-entry {
+  background: var(--bg);
+}
+.stage main .page-guide summary,
+body main .review-link,
+body main .report a,
+body main .contractor-claim summary,
+.stage main .guide .kicker,
+.stage main .task-totals summary {
+  color: var(--accent);
+}
+.stage main .task-choice {
+  padding: 12px;
+}
+.stage main .heading {
+  margin-bottom: 16px;
+}
+.top-tools,
+.path-row,
+.path-actions,
+.day-choices,
+.next-actions,
+.field-steps,
+.chat-title,
+.prompts {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.stage .top-tools {
+  flex-shrink: 0;
+}
+body button.appearance {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+body .ask-trigger,
+.gem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(117deg, #464aca, #773aa8);
+  color: #fff;
+  box-shadow: 0 4px 11px #6634b529;
+  font-size: 15px;
+  padding: 10px 17px;
+  white-space: nowrap;
+}
+.ask-trigger:hover svg {
+  transform: rotate(20deg) scale(1.13);
+}
+.ask-trigger svg {
+  transition: transform 0.25s;
+}
+.stage .day-choices {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stage .day-choices button {
+  flex: 1 1 auto;
+  font-size: 14px;
+  padding: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.stage .day-choices button b {
+  margin-left: 3px;
+}
+.stage .day-choices button[aria-pressed="true"] {
+  background: var(--action);
+  color: white;
+  border-color: var(--action);
+}
+.stage .day-choices button:nth-child(3) {
+  color: var(--danger);
+}
+.stage .day-choices button:nth-child(3)[aria-pressed="true"] {
+  background: #a22442;
+  color: white;
+}
+.shell:has(.focus-work[aria-pressed="true"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell:has(.focus-work[aria-pressed="true"]) > aside {
+  display: none;
+}
+.stage .page-path {
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 13px;
+  padding: 13px 17px;
+  margin-bottom: 19px;
+  overflow-wrap: anywhere;
+}
+.path-row,
+.path-actions,
+.next-actions {
+  flex-wrap: wrap;
+}
+.path-row {
+  justify-content: space-between;
+}
+.path-row strong {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.path-actions select {
+  max-width: min(36vw, 260px);
+}
+.page-path .path-actions button,
+.page-path .path-actions select {
+  background: var(--pale);
+  color: var(--accent);
+  border: 0;
+  font-size: 14px;
+  padding: 9px 12px;
+}
+.page-path .page-guide {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+.stage .page-path .page-guide p {
+  color: var(--muted);
+  max-width: 78ch;
+  font-size: 15px;
+}
+.next-actions a {
+  padding: 9px 0;
+  font-weight: 600;
+}
+.field-steps {
+  position: fixed;
+  bottom: 16px;
+  right: 20px;
+  padding: 9px;
+  background: var(--panel);
+  box-shadow: 0 6px 28px #0e1d4133;
+  border: 1px solid var(--line);
+  z-index: 80;
+  border-radius: 14px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.field-steps button {
+  padding: 8px;
+}
+.field-steps button:last-child,
+.field-steps button:first-of-type {
+  background: var(--pale);
+  color: var(--accent);
+}
+body .assistant {
+  margin: auto 18px auto auto;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  height: min(760px, calc(100dvh - 32px));
+  width: 458px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 24px 80px #091a403b;
+  overflow: hidden;
+}
+.assistant::backdrop {
+  background: #101d4166;
+  backdrop-filter: blur(3px);
+}
+.conversation {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.chat-title {
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  gap: 13px;
+}
+.chat-title small,
+.compose small {
+  display: block;
+  font-size: 13px;
+}
+.chat-title strong {
+  font-size: 18px;
+}
+.gem {
+  border-radius: 15px;
+  padding: 12px;
+}
+.chat-title .dismiss {
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1;
+  min-width: 44px;
+  margin-left: auto;
+  padding: 5px;
+}
+.thread {
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+.chat-intro h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.chat-intro p {
+  color: var(--muted);
+}
+.question {
+  margin: 18px 0 10px auto;
+  width: fit-content;
+  padding: 10px 14px;
+  border-radius: 16px 16px 3px;
+  background: var(--action);
+  color: white;
+  max-width: 90%;
+}
+.response {
+  background: var(--panel);
+  padding: 14px 16px;
+  border-radius: 3px 14px 14px;
+  border: 1px solid var(--line);
+}
+.response .evidence {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  margin: 10px 0 0;
+  background: var(--pale);
+  border-radius: 3px 9px 9px 3px;
+}
+.evidence p,
+.response a {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.response a {
+  display: block;
+  font-weight: 650;
+}
+.compose {
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
+}
+.compose form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 5px;
+}
+.compose input {
+  flex: 1;
+  min-width: 0;
+}
+.compose form button {
+  margin: 0;
+}
+.prompts {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.prompts button {
+  background: var(--pale);
+  color: var(--accent);
+  font-size: 14px;
+  border: 1px solid var(--line);
+  padding: 7px 11px;
+  font-weight: 600;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+body main.entry {
+  max-width: none;
+  min-height: calc(100dvh - 54px);
+  background:
+    radial-gradient(ellipse at top left, #3caecf1c, transparent 60%),
+    radial-gradient(ellipse at 87% 95%, #8e67cb26, transparent 55%), var(--bg);
+}
+body .access {
+  border-radius: 20px;
+  padding: clamp(19px, 3vw, 36px);
+  box-shadow: 0 18px 80px #1e316516;
+  border-top: 5px solid var(--action);
+}
+.access .brand-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 27px;
+}
+.access .brand {
+  margin: 0;
+  color: var(--ink);
+}
+.access .brand svg {
+  color: var(--action);
+}
+.access h1 {
+  font-size: 31px;
+}
+body .access form button {
+  width: 100%;
+}
+body .access .quiet {
+  padding: 10px 12px;
+  font-size: 14px;
+  margin-top: 14px;
+}
+body .access .quiet + .quiet {
+  background: transparent;
+}
+body .policy-links a {
+  color: var(--accent);
+}
+@media (max-width: 780px) {
+  .stage > header {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .stage > header .switch {
+    font-size: 0;
+    gap: 0;
+    flex-basis: 105px;
+  }
+  .stage > header .switch select {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .stage > header .manage {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .stage > header .top-tools {
+    gap: 4px;
+    margin-left: auto;
+  }
+  .stage > header .ask-trigger {
+    font-size: 14px;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .stage .page-path {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .stage .path-actions {
+    gap: 6px;
+    width: 100%;
+  }
+  .page-path .path-actions :is(button, select) {
+    font-size: 14px;
+    min-height: 44px;
+    flex: auto;
+  }
+  .page-path .path-actions select {
+    max-width: 100%;
+    width: 125px;
+    font-size: 16px;
+  }
+  .field-steps {
+    left: 6px;
+    right: 6px;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    gap: 4px;
+    justify-content: center;
+    padding: 6px;
+  }
+  .field-steps span {
+    font-size: 12px;
+  }
+  .field-steps button {
+    font-size: 13px;
+  }
+  .stage .day-choices button {
+    font-size: 14px;
+  }
+  body .assistant {
+    margin: auto 0 0;
+    max-width: 100vw;
+    width: 100%;
+    height: 94dvh;
+    max-height: 98dvh;
+    border-radius: 20px 20px 0 0;
+  }
+  .compose {
+    min-width: 0;
+    padding: 12px 12px max(14px, env(safe-area-inset-bottom));
+  }
+  .conversation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compose .prompts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding: 3px;
+  }
+  .compose .prompts button {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    min-height: 44px;
+  }
+  .compose input {
+    font-size: 16px;
+  }
+  .thread,
+  .chat-title {
+    padding: 13px;
+  }
+  .stage main :is(select, textarea, input) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 440px) {
+  .stage > header .manage {
+    font-size: 0;
+    padding-inline: 9px;
+  }
+  .stage > header .manage::after {
+    content: "Setup";
+    font-size: 13px;
+  }
+  .stage > header .ask-trigger svg {
+    width: 17px;
+  }
+  .stage > header .top-tools .appearance {
+    width: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  body button:not(:disabled):is(:hover, :active),
+  .ask-trigger:hover svg {
+    transform: none;
+  }
+}
+
+/* Dense registers use the same text tokens as the rest of the project. */
+.stage
+  main
+  :is(
+    th,
+    legend,
+    summary,
+    .timeline-label span,
+    .timeline-legend,
+    .activity-dates .driving th,
+    .task .date,
+    .field-entry small,
+    .page-guide,
+    .task small,
+    .section-head small
+  ) {
+  color: var(--muted);
+}
+.stage main :is(.timeline-detail span, .timeline header > span) {
+  color: var(--muted);
+}
+.stage main details > summary {
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 40px;
+  padding-block: 8px;
+}
+.stage main .page-path summary {
+  min-height: 36px;
+  padding-block: 6px;
+}
+.stage main .permit-state[data-state="active"],
+.stage main .saved-items {
+  color: var(--teal);
+}
+.stage
+  main
+  :is(
+    .permit-state[data-state="suspended"],
+    .permit-state[data-state="authority_lapsed"],
+    .permit-state[data-state="holder_unavailable"],
+    .permit-state[data-state="evidence_superseded"]
+  ) {
+  color: var(--orange);
+}
+.stage main .task .late {
+  color: var(--danger);
+}
+.stage main .overview-actions button {
+  border-radius: 10px;
+  margin-block: 5px;
+}
+.stage main .step-link,
+.step-note {
+  display: block;
+  width: fit-content;
+  line-height: 1.35;
+  max-width: 100%;
+  margin-top: 6px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.stage main .step-link {
+  padding: 10px 14px;
+  background: var(--pale);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--accent);
+}
+.stage main .step-link:hover {
+  text-decoration: underline;
+}
+.stage main .task:target {
+  outline: 3px solid var(--accent);
+  outline-offset: 6px;
+}
+.stage main .check-steps button:hover small,
+.stage main .check-steps button:hover {
+  color: white;
+}
+.stage main .check-steps button.ready:hover {
+  color: var(--teal);
+}
+.stage main .check-steps button.ready:hover small {
+  color: inherit;
+}
+.stage main .guide .check-steps button:not(.ready):not(:hover) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.stage main .overview-actions button:nth-of-type(4) {
+  background: #f2edfd;
+  color: #632c98;
+}
+:root[data-theme="night"] .stage main .overview-actions button:nth-of-type(4) {
+  background: #342952;
+  color: #edddff;
+}
+.stage header button.manage,
+.shell aside .profile > button.quiet,
+.shell aside .account-toggle {
+  padding-inline: 12px;
+}
+.stage main :where(.panel, .guide, .boq) > button:first-of-type:not(.quiet) {
+  min-height: 44px;
+}
+.stage .page-path .page-guide {
+  margin: 0;
+}
+.stage .page-path .page-guide[open] {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 10px;
+}
+body .access form button:not(:disabled):hover,
+.stage main .guide form button:not(:disabled):not(.quiet):hover,
+.stage main .setup form button:not(:disabled):not(.quiet):hover {
+  background: #2946af;
+  color: white;
+}
+@media (min-width: 1000px) {
+  .stage
+    main
+    :is(.boq, .panel, .safety-entry)
+    form:not(.record-actions, .timeline-controls):has(> label:nth-of-type(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 16px;
+  }
+  .stage
+    main
+    :is(.boq, .panel, .safety-entry)
+    form:has(> label:nth-of-type(4))
+    > :not(label),
+  .stage
+    main
+    :is(.boq, .panel, .safety-entry)
+    form:has(> label:nth-of-type(4))
+    > label:has(textarea, input[type="file"]) {
+    grid-column: 1/-1;
+  }
+  .stage main form label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .stage main form label :is(input, textarea, select) {
+    width: 100%;
+  }
+  .stage main form label :is(input[type="checkbox"], input[type="radio"]) {
+    width: auto;
+  }
+}
+@media (max-width: 780px) {
+  .stage .page-path {
+    padding: 9px 12px;
+  }
+  .stage .path-actions .focus-work {
+    flex: 0 0 auto;
+  }
+  .stage .path-actions button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .stage .path-actions select {
+    flex: 1 1 110px;
+    min-width: 0;
+    font-size: 15px;
+    max-width: 100%;
+    padding-inline: 6px;
+  }
+  .stage .path-row {
+    gap: 5px;
+  }
+  .stage .path-actions {
+    width: auto;
+    flex: 1 1 180px;
+    justify-content: flex-end;
+  }
+  .stage header button.manage {
+    padding-inline: 7px;
+  }
+  .stage .switch select {
+    padding-inline: 4px;
+  }
+  .shell aside .account-toggle {
+    padding-inline: 10px;
+  }
+}
+
+.form-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.form-choices strong {
+  width: 100%;
+}
+.form-choices button {
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .shell aside .quick-menu {
+    padding-inline: 4px;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .shell aside .quick-menu button {
+    white-space: nowrap;
+    flex: 1 0 auto;
+    padding-inline: 10px;
+    min-height: 44px;
+  }
+  .stage .page-path .path-actions {
+    flex-basis: 100%;
+  }
+}
+
+/* Keep related actions apart even on older forms without a button group. */
+.stage main :where(.panel, article, fieldset, form, .boq) > button + button {
+  margin-inline-start: 8px;
+  margin-block-start: 6px;
+}
+.stage main .panel > button.quiet {
+  background: var(--pale);
+  color: var(--accent);
+}
+.stage main .action-row > button.quiet {
+  padding-inline: 12px;
+}
+@media (max-width: 780px) {
+  .shell aside:has(.tool-controls) .brand-line {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .shell aside:has(.tool-controls) .brand {
+    display: none;
+  }
+  .shell aside:has(.tool-controls) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .shell aside:has(.tool-controls) > :is(.tool-menu, .profile, .departments) {
+    grid-column: 1/-1;
+  }
+  .shell aside:has(.tool-controls) .profile[data-expanded="true"] {
+    order: initial;
+  }
+  .shell aside .tool-controls {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .shell aside .brand-line .account-toggle {
+    min-width: 80px;
+    padding-inline: 8px;
+  }
+  .stage main .heading {
+    margin-bottom: 8px;
+  }
+  .stage main:has(.page-path) {
+    padding-top: 12px;
+  }
+  .stage main .page-path {
+    margin-bottom: 8px;
+  }
+  .stage main .page-path .page-guide {
+    padding-block: 0;
+  }
+  .stage main .page-path .page-guide summary {
+    min-height: 44px;
+    align-content: center;
+  }
+  .stage main .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .stage main .action-row h2 {
+    margin: 0;
+  }
+}
+
+/* The page already has a visible title. Keep the section heading for readers. */
+@media (max-width: 780px) {
+  .stage main .action-row:has(.diary-title) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.stage main .heading.work-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+}
+.stage main .work-title > :is(h1, .kicker) {
+  grid-column: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.stage main .work-title button.work-launch {
+  grid-column: 2;
+  grid-row: 1/3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--pale);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.stage main .work-title button.work-launch:hover {
+  background: var(--action);
+  color: white;
+}
+.work-launch kbd {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+}
+.stage main dialog.work-finder {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(540px, calc(100vw - 24px));
+  max-width: none;
+  max-height: 85dvh;
+  box-sizing: border-box;
+  padding: clamp(14px, 3vw, 24px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 22px 90px #05133438;
+  text-align: left;
+}
+.work-finder::backdrop {
+  background: #0d1b3a80;
+}
+.stage main .work-finder[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.work-finder .finder-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stage main .work-finder h2 {
+  font: 700 clamp(18px, 4vw, 23px)/1.2 var(--serif);
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.stage main .work-finder button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 15px/1.35 var(--serif);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 11px;
+  white-space: normal;
+  box-shadow: none;
+}
+.stage main .work-finder .finder-title button {
+  font-size: 24px;
+  padding: 0;
+  flex: 0 0 44px;
+  justify-content: center;
+  border-radius: 50%;
+}
+.stage main .work-finder input {
+  width: 100%;
+  flex: none;
+  min-height: 48px;
+  font-size: 16px;
+  margin: 0;
+  background: var(--input);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  padding: 10px;
+  border-radius: 10px;
+}
+.work-finder .finder-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.work-finder .finder-groups button svg {
+  flex: none;
+  color: var(--accent);
+}
+.work-finder .finder-groups button:nth-child(3n) svg {
+  color: var(--teal);
+}
+.work-finder .finder-groups button:nth-child(3n + 1) svg {
+  color: var(--orange);
+}
+.work-finder .finder-results {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 84px;
+  padding: 4px;
+}
+.stage main .finder-results button {
+  justify-content: space-between;
+  background: var(--panel);
+  width: 100%;
+  padding-block: 10px;
+}
+.work-finder small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.stage main .work-finder button:is(:hover, [aria-pressed="true"]) {
+  background: var(--pale);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.stage main .work-finder :focus-visible,
+.stage main .work-launch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .work-launch kbd {
+    display: none;
+  }
+  .stage main .work-title button.work-launch {
+    font-size: 13px;
+    gap: 4px;
+    padding: 8px;
+  }
+  .stage main .finder-groups button {
+    font-size: 14px;
+    padding: 8px;
+    gap: 5px;
+  }
+}
+@media (max-width: 420px) {
+  .stage main .work-title > .kicker {
+    grid-column: 1/-1;
+  }
+  .stage main .work-title button.work-launch {
+    grid-row: 2;
+  }
+  .stage main .work-title > h1 {
+    font-size: 21px;
+  }
+}
+
+.shell aside button.menu-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 9px;
+}
+.stage main .work-finder button.finder-ask {
+  flex: none;
+  background: linear-gradient(110deg, #4c46c4, #7833a6);
+  color: #fff;
+}
+.stage main .work-finder button.finder-ask:hover {
+  background: #4537a5;
+  color: #fff;
+}
+.assistant .assistant-swap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.assistant .assistant-swap button {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}

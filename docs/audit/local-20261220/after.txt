@@ -1,0 +1,92 @@
+2026-12-20T15:41:32.7213458+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs after
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:11:33.304Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:11:38.284Z node --import tsx tests/drawing-pdf-load.mjs
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 262, ok: true },
+  { codes: [ 201 ], ms: 268, ok: true },
+  { codes: [ 201 ], ms: 269, ok: true },
+  { codes: [ 201 ], ms: 303, ok: true },
+  { codes: [ 201 ], ms: 334, ok: true },
+  { codes: [ 201 ], ms: 335, ok: true },
+  { codes: [ 201 ], ms: 358, ok: true },
+  { codes: [ 201 ], ms: 298, ok: true },
+  { codes: [ 201 ], ms: 328, ok: true },
+  { codes: [ 201 ], ms: 357, ok: true },
+  { codes: [ 201 ], ms: 282, ok: true },
+  { codes: [ 201 ], ms: 357, ok: true }
+]
+Complete 12 p95 358
+exit 0
+[ { docs: '12', revisions: '12', audits: '12' } ]
+2026-12-20T10:11:40.450Z node --import tsx tests/drawing-pdf-load.mjs
+Twelve PDFs with embedded site photos. Total bytes 51647058
+Local sign-up limit. Waiting 10 seconds before retry.
+[
+  { codes: [ 201 ], ms: 248, ok: true },
+  { codes: [ 201 ], ms: 308, ok: true },
+  { codes: [ 201 ], ms: 276, ok: true },
+  { codes: [ 201 ], ms: 339, ok: true },
+  { codes: [ 201 ], ms: 281, ok: true },
+  { codes: [ 201 ], ms: 272, ok: true },
+  { codes: [ 201 ], ms: 253, ok: true },
+  { codes: [ 201 ], ms: 315, ok: true },
+  { codes: [ 201 ], ms: 302, ok: true },
+  { codes: [ 201 ], ms: 326, ok: true },
+  { codes: [ 201 ], ms: 325, ok: true },
+  { codes: [ 201 ], ms: 246, ok: true }
+]
+Complete 12 p95 339
+exit 0
+[ { docs: '24', revisions: '24', audits: '24' } ]
+2026-12-20T10:11:52.760Z node --import tsx tests/drawing-pdf-load.mjs
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 215, ok: true },
+  { codes: [ 201 ], ms: 265, ok: true },
+  { codes: [ 201 ], ms: 285, ok: true },
+  { codes: [ 201 ], ms: 259, ok: true },
+  { codes: [ 201 ], ms: 256, ok: true },
+  { codes: [ 201 ], ms: 261, ok: true },
+  { codes: [ 201 ], ms: 281, ok: true },
+  { codes: [ 201 ], ms: 216, ok: true },
+  { codes: [ 201 ], ms: 252, ok: true },
+  { codes: [ 201 ], ms: 210, ok: true },
+  { codes: [ 201 ], ms: 278, ok: true },
+  { codes: [ 201 ], ms: 254, ok: true }
+]
+Complete 12 p95 285
+exit 0
+[ { docs: '36', revisions: '36', audits: '36' } ]
+2026-12-20T10:11:54.470Z node --import tsx tests/drawing-load.mjs
+Created 12 local images before starting network requests.
+Local sign-up limit. Waiting 3 seconds before retry.
+Fixture generation ms 10582
+{"name":"Progress 0","size":4302387,"codes":[201,200],"ms":177}
+{"name":"Progress 1","size":4302241,"codes":[201,200],"ms":215}
+{"name":"Progress 2","size":4302436,"codes":[201,200],"ms":178}
+{"name":"Progress 3","size":4303597,"codes":[201,200],"ms":284}
+{"name":"Progress 4","size":4304263,"codes":[201,200],"ms":350}
+{"name":"Progress 5","size":4303996,"codes":[201,200],"ms":284}
+{"name":"Progress 6","size":4303226,"codes":[201,200],"ms":178}
+{"name":"Progress 7","size":4302973,"codes":[201,200],"ms":326}
+{"name":"Progress 8","size":4302872,"codes":[201,200],"ms":333}
+{"name":"Progress 9","size":4303389,"codes":[201,200],"ms":366}
+{"name":"Progress 10","size":4303170,"codes":[201,200],"ms":366}
+{"name":"Progress 11","size":4303779,"codes":[201,200],"ms":296}
+1920x1490 images, total bytes 51638329 verified downloads + denial 12 wall 421
+12 forced post-commit resets, 12 file POSTs + 12 metadata checks under 1KB, same receipts, p95 including retries 366 ms
+200 dashboard reads at 50/s { reads: 200, errors: 0, p95: 72, wall: 4002 } upload wire body bytes 51641201
+exit 0
+[ { docs: '48', revisions: '48', audits: '48' } ]
+Temporary QA database removed
+exit 0
+2026-12-20T15:42:09.3106586+05:30

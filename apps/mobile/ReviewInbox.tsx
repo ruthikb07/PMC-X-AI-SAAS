@@ -172,6 +172,7 @@ export default function ReviewInbox({
               {(["approve", "revise", "reject"] as const).map((value) => (
                 <Btn
                   key={value}
+                  tone={value === "approve" ? "approve" : "glass"}
                   disabled={busy || outcome === value}
                   onPress={() => setOutcome(value)}
                 >

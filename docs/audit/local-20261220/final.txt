@@ -1,0 +1,730 @@
+2026-12-20T16:21:34.2470964+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+git status --short --branch -uall
+## feat/android-release-candidate...origin/feat/android-release-candidate
+ M .dockerignore
+ M .gitignore
+ M Dockerfile.api
+ M Dockerfile.web
+ M apps/api/package.json
+ M apps/api/src/application.ts
+ M apps/api/src/company-portfolio.ts
+ M apps/api/src/control-tower.ts
+ M apps/api/src/controller.ts
+ M apps/api/src/document-approvals.ts
+ M apps/api/src/document-visibility.ts
+ M apps/api/src/documents.ts
+ M apps/api/src/handover-enterprise.ts
+ M apps/api/src/information-requests.ts
+ M apps/api/src/main.ts
+ M apps/api/src/migrate.ts
+ M apps/api/src/pdf-worker.ts
+ M apps/api/src/project-execution.ts
+ M apps/api/src/project-intelligence.ts
+ M apps/api/src/quality-operation.ts
+ M apps/api/src/storage.ts
+ M apps/api/src/submittals.ts
+ M apps/api/src/transmittals.ts
+ M apps/api/src/validate-image.mjs
+ M apps/api/src/work-permits.ts
+ M apps/mobile/App.tsx
+ M apps/mobile/Attendance.tsx
+ M apps/mobile/Defects.tsx
+ M apps/mobile/DocumentPreview.tsx
+ M apps/mobile/Drawings.tsx
+ M apps/mobile/Incidents.tsx
+ M apps/mobile/Inspections.tsx
+ M apps/mobile/ReviewInbox.tsx
+ M apps/mobile/SafetyObservations.tsx
+ M apps/mobile/SiteExecution.tsx
+ M apps/mobile/SnagRepairs.tsx
+ M apps/mobile/WorkPermits.tsx
+ M apps/mobile/api.ts
+ M apps/mobile/field-ui.tsx
+ M apps/mobile/package.json
+ M apps/mobile/store.ts
+ M apps/web/app/activity-network.tsx
+ M apps/web/app/boq-import.tsx
+ M apps/web/app/boq.tsx
+ M apps/web/app/certificates.tsx
+ M apps/web/app/components/auth.tsx
+ M apps/web/app/components/overview.tsx
+ M apps/web/app/components/project-setup.tsx
+ M apps/web/app/components/reports.tsx
+ M apps/web/app/components/sidebar.tsx
+ M apps/web/app/components/workspace-context.tsx
+ M apps/web/app/components/workspace-shell.tsx
+ M apps/web/app/contractor-bills.tsx
+ M apps/web/app/contractor-drawings.tsx
+ M apps/web/app/control-tower.tsx
+ M apps/web/app/cost-codes.tsx
+ M apps/web/app/cost-forecasts.tsx
+ M apps/web/app/customer-receipts.tsx
+ M apps/web/app/defects.tsx
+ M apps/web/app/delete-account/form.tsx
+ M apps/web/app/document-approvals.tsx
+ M apps/web/app/drawings.tsx
+ M apps/web/app/estimates.tsx
+ M apps/web/app/expenditures.tsx
+ M apps/web/app/final-accounts.tsx
+ M apps/web/app/handover-checklists.tsx
+ M apps/web/app/handover-enterprise.tsx
+ M apps/web/app/incidents.tsx
+ M apps/web/app/information-requests.tsx
+ M apps/web/app/inspections.tsx
+ M apps/web/app/layout.tsx
+ M apps/web/app/lib/api-client.ts
+ M apps/web/app/lib/workspace-routes.ts
+ M apps/web/app/material-tests.tsx
+ M apps/web/app/pdf-pages.tsx
+ M apps/web/app/project-execution.tsx
+ M apps/web/app/project-intelligence.tsx
+ M apps/web/app/projects/[projectId]/[section]/page.tsx
+ M apps/web/app/purchase-orders.tsx
+ M apps/web/app/receivables.tsx
+ M apps/web/app/receiving.tsx
+ M apps/web/app/rentals.tsx
+ M apps/web/app/requisitions.tsx
+ M apps/web/app/retention.tsx
+ M apps/web/app/rfqs.tsx
+ M apps/web/app/safety-observations.tsx
+ M apps/web/app/snag-lists.tsx
+ M apps/web/app/stock-dispatches.tsx
+ M apps/web/app/style.css
+ M apps/web/app/warranties.tsx
+ M apps/web/app/work-permits.tsx
+ M apps/web/app/workflow-inbox.tsx
+ M apps/web/package.json
+ M apps/web/public-policy.mjs
+ M docs/API.md
+ M docs/BLOCKER_REGISTER.md
+ M docs/CLOUD_DEPLOY.md
+ M docs/NATIVE.md
+ M docs/NEXT_ACTION.md
+ M docs/OPERATIONS.md
+ M docs/RELEASE_READINESS.md
+ M docs/TEST_EVIDENCE.md
+ M docs/decisions/004-private-pdf-pages.md
+ M docs/design/web-activity-network.png
+ M docs/design/web-as-built-pack.png
+ M docs/design/web-baseline-history.png
+ M docs/design/web-batch-history.png
+ M docs/design/web-bill-reversal.png
+ M docs/design/web-boq-import.png
+ M docs/design/web-boq.png
+ M docs/design/web-budget-variance.png
+ M docs/design/web-cash-flow.png
+ M docs/design/web-certificate-history.png
+ M docs/design/web-committed-orders.png
+ M docs/design/web-completion-checklist.png
+ M docs/design/web-contractor-bill.png
+ M docs/design/web-contractor-valuations.png
+ M docs/design/web-contractor-variation.png
+ M docs/design/web-contractors.png
+ M docs/design/web-corrective-action.png
+ M docs/design/web-cost-classification.png
+ M docs/design/web-cost-forecast.png
+ M docs/design/web-crew-attendance.png
+ M docs/design/web-customer-receipts.png
+ M docs/design/web-delivery-performance.png
+ M docs/design/web-delivery-schedule.png
+ M docs/design/web-document-approval.png
+ M docs/design/web-document-search.png
+ M docs/design/web-duplicate-invoice.png
+ M docs/design/web-equipment-maintenance.png
+ M docs/design/web-equipment-rental.png
+ M docs/design/web-expenditure-review.png
+ M docs/design/web-field-defect.png
+ M docs/design/web-field-history.png
+ M docs/design/web-final-inspection.png
+ M docs/design/web-gantt-narrow.png
+ M docs/design/web-gantt.png
+ M docs/design/web-handover-warranty.png
+ M docs/design/web-incident-investigation.png
+ M docs/design/web-machine-utilization.png
+ M docs/design/web-material-register.png
+ M docs/design/web-material-return.png
+ M docs/design/web-material-risk.png
+ M docs/design/web-material-tests.png
+ M docs/design/web-material-use.png
+ M docs/design/web-measurement.png
+ M docs/design/web-meeting-minutes.png
+ M docs/design/web-narrow.png
+ M docs/design/web-nonconformance.png
+ M docs/design/web-overview.png
+ M docs/design/web-payment-certificate.png
+ M docs/design/web-payment-disbursement.png
+ M docs/design/web-pdf-pages.png
+ M docs/design/web-project-budget.png
+ M docs/design/web-project-calendar.png
+ M docs/design/web-purchase-order.png
+ M docs/design/web-purchase-reconciliation.png
+ M docs/design/web-quality-inspections.png
+ M docs/design/web-quotation-request.png
+ M docs/design/web-rate-analysis.png
+ M docs/design/web-receivables.png
+ M docs/design/web-receiving.png
+ M docs/design/web-recovery-plan.png
+ M docs/design/web-reorder-alerts.png
+ M docs/design/web-requisition.png
+ M docs/design/web-resource-availability.png
+ M docs/design/web-retention-release.png
+ M docs/design/web-rfi-history.png
+ M docs/design/web-safety-observation.png
+ M docs/design/web-schedule-baseline.png
+ M docs/design/web-schedule-delay.png
+ M docs/design/web-schedule-exchange.png
+ M docs/design/web-schedule-scenario.png
+ M docs/design/web-scheduled-field-progress.png
+ M docs/design/web-snag-walkdown.png
+ M docs/design/web-stock-count.png
+ M docs/design/web-stock-dispatches.png
+ M docs/design/web-submittal-review.png
+ M docs/design/web-supplier-invoice.png
+ M docs/design/web-supplier-offers.png
+ M docs/design/web-suppliers.png
+ M docs/design/web-transmittal.png
+ M docs/design/web-work-order.png
+ M docs/design/web-work-permit.png
+ M docs/design/web-workforce-productivity.png
+ M docs/licenses/THIRD_PARTY_NOTICES.txt
+ M docs/licenses/register.json
+ M docs/licenses/sbom.cdx.json
+ M package.json
+ M packages/contracts/input.ts
+ M packages/contracts/views.ts
+ M packages/contracts/work-permits.ts
+ M packages/sync/outbox.ts
+ M packages/sync/use-document-search.ts
+ M pnpm-lock.yaml
+ M scripts/benchmark-phase13.mjs
+ M scripts/deployment-preflight.mjs
+ M scripts/firebase-local.mjs
+ M scripts/postgres.mjs
+ M scripts/setup-pdf.mjs
+ M scripts/start-local.mjs
+ M tests/android-inbox-office.mjs
+ M tests/android-release.test.ts
+ M tests/android-review.mjs
+ M tests/android_16kb.py
+ M tests/android_batch_history.py
+ M tests/android_field.py
+ M tests/android_site_execution.py
+ M tests/android_snags.py
+ M tests/android_voice_draft.py
+ M tests/cloud-publishing.ts
+ M tests/contractor-attribution-browser.mjs
+ M tests/contractor-copy-browser.mjs
+ M tests/control-tower-budget-browser.mjs
+ M tests/direct-expense-browser.mjs
+ M tests/document-chain-browser.mjs
+ M tests/document-search-browser.mjs
+ M tests/firebase.test.ts
+ M tests/information-requests.ts
+ M tests/mfa-browser.mjs
+ M tests/outbox.test.ts
+ M tests/pdf-browser.mjs
+ M tests/pdf-documents.ts
+ M tests/phase10-browser.mjs
+ M tests/phase10-control-tower.ts
+ M tests/phase11-browser.mjs
+ M tests/phase12-handover-enterprise.ts
+ M tests/phase15-browser.mjs
+ M tests/phase5-procurement.ts
+ M tests/portfolio-browser.mjs
+ M tests/rbac-roles.ts
+ M tests/rfi-browser.mjs
+ M tests/staging.test.ts
+ M tests/web.mjs
+ M tests/workflow.test.ts
+ M tests/workspace-navigation-browser.mjs
+ M tools/pdf-renderer/RenderPdf.java
+?? .github/workflows/apple-simulators.yml
+?? apps/api/src/dashboard-read.ts
+?? apps/api/src/image-slots.ts
+?? apps/api/src/local-conversation.ts
+?? apps/api/src/plan-grant.ts
+?? apps/api/src/project-email.ts
+?? apps/mobile/FieldHelp.tsx
+?? apps/web/app/components/approval-queue.tsx
+?? apps/web/app/components/metric-strip.tsx
+?? apps/web/app/components/module-strip.tsx
+?? apps/web/app/components/next-step.tsx
+?? apps/web/app/components/page-guide.tsx
+?? apps/web/app/components/plan-activation.tsx
+?? apps/web/app/components/project-assistant.tsx
+?? apps/web/app/components/project-email.module.css
+?? apps/web/app/components/project-email.tsx
+?? apps/web/app/components/task-choice.tsx
+?? apps/web/app/components/work-finder.tsx
+?? apps/web/app/daylight.css
+?? apps/web/app/lib/daily-guide.ts
+?? apps/web/app/lib/recovery.ts
+?? apps/web/app/lib/task-help.ts
+?? apps/web/app/lib/workspace-hubs.ts
+?? apps/web/app/manifest.ts
+?? apps/web/app/workspace.css
+?? apps/web/public/construction.png
+?? docs/audit/2026-12-13-pilot-decision.md
+?? docs/audit/2026-12-13-product-and-usability-review.md
+?? docs/audit/2026-12-13-screen-matrix.md
+?? docs/audit/2026-12-14-field-reliability.md
+?? docs/audit/2026-12-14-field-trial.md
+?? docs/audit/2026-12-14-guided-review.md
+?? docs/audit/2026-12-14-pilot-review.md
+?? docs/audit/2026-12-14-samsung-followup.md
+?? docs/audit/2026-12-14-screen-matrix.md
+?? docs/audit/2026-12-16-dashboard.md
+?? docs/audit/2026-12-16-field-review.md
+?? docs/audit/2026-12-16-samsung.md
+?? docs/audit/2026-12-19-field26.md
+?? docs/audit/2026-12-19-host27.md
+?? docs/audit/2026-12-19-launch24.md
+?? docs/audit/2026-12-19-launch28.md
+?? docs/audit/2026-12-19-market.md
+?? docs/audit/2026-12-19-repairs.md
+?? docs/audit/2026-12-19-uploads.md
+?? docs/audit/2026-12-20-gates.md
+?? docs/audit/2026-12-20-local.md
+?? docs/audit/local-20261220/README.md
+?? docs/audit/local-20261220/after.txt
+?? docs/audit/local-20261220/android-integrated.txt
+?? docs/audit/local-20261220/android.txt
+?? docs/audit/local-20261220/api-last.txt
+?? docs/audit/local-20261220/api.txt
+?? docs/audit/local-20261220/apple-integrated.txt
+?? docs/audit/local-20261220/apple.txt
+?? docs/audit/local-20261220/attendance.py
+?? docs/audit/local-20261220/avd-app.txt
+?? docs/audit/local-20261220/avd-check.txt
+?? docs/audit/local-20261220/base-api.txt
+?? docs/audit/local-20261220/base-web.txt
+?? docs/audit/local-20261220/before.txt
+?? docs/audit/local-20261220/core-final.txt
+?? docs/audit/local-20261220/core-integrated.txt
+?? docs/audit/local-20261220/core-last.txt
+?? docs/audit/local-20261220/core.txt
+?? docs/audit/local-20261220/default-web.txt
+?? docs/audit/local-20261220/discard-green.txt
+?? docs/audit/local-20261220/discard-red.txt
+?? docs/audit/local-20261220/email-green.txt
+?? docs/audit/local-20261220/email-integrated.txt
+?? docs/audit/local-20261220/email-last.txt
+?? docs/audit/local-20261220/email-red.txt
+?? docs/audit/local-20261220/email.txt
+?? docs/audit/local-20261220/emulator-check.txt
+?? docs/audit/local-20261220/emulator-list.txt
+?? docs/audit/local-20261220/filings-green.txt
+?? docs/audit/local-20261220/filings-red.txt
+?? docs/audit/local-20261220/final-api.txt
+?? docs/audit/local-20261220/final-build.txt
+?? docs/audit/local-20261220/final-check.txt
+?? docs/audit/local-20261220/final-staged.txt
+?? docs/audit/local-20261220/final-stat.txt
+?? docs/audit/local-20261220/format-integrated.txt
+?? docs/audit/local-20261220/format-last.txt
+?? docs/audit/local-20261220/format-privacy.txt
+?? docs/audit/local-20261220/format-tests.txt
+?? docs/audit/local-20261220/format.txt
+?? docs/audit/local-20261220/history-red.txt
+?? docs/audit/local-20261220/initial.txt
+?? docs/audit/local-20261220/ios-integrated.txt
+?? docs/audit/local-20261220/ios.txt
+?? docs/audit/local-20261220/issue-green.txt
+?? docs/audit/local-20261220/issue-red.txt
+?? docs/audit/local-20261220/linked-last.txt
+?? docs/audit/local-20261220/lint-integrated.txt
+?? docs/audit/local-20261220/lint-last.txt
+?? docs/audit/local-20261220/lint.txt
+?? docs/audit/local-20261220/localpg.txt
+?? docs/audit/local-20261220/mixed-after.txt
+?? docs/audit/local-20261220/mixed-before.txt
+?? docs/audit/local-20261220/mixed.mjs
+?? docs/audit/local-20261220/normal-build.txt
+?? docs/audit/local-20261220/pgcheck.txt
+?? docs/audit/local-20261220/preflight.txt
+?? docs/audit/local-20261220/privacy-api.txt
+?? docs/audit/local-20261220/privacy-web.txt
+?? docs/audit/local-20261220/profile.txt
+?? docs/audit/local-20261220/provider-green.txt
+?? docs/audit/local-20261220/provider-red.txt
+?? docs/audit/local-20261220/readfix-api.txt
+?? docs/audit/local-20261220/resume-pg.txt
+?? docs/audit/local-20261220/resume.txt
+?? docs/audit/local-20261220/rewrite-check.txt
+?? docs/audit/local-20261220/rfi-browser.mjs
+?? docs/audit/local-20261220/rfi-browser.txt
+?? docs/audit/local-20261220/rfi-green.txt
+?? docs/audit/local-20261220/rfi-red.txt
+?? docs/audit/local-20261220/rfi-web-final.txt
+?? docs/audit/local-20261220/rfi-write-red.txt
+?? docs/audit/local-20261220/rfi.mjs
+?? docs/audit/local-20261220/sandbox-path.txt
+?? docs/audit/local-20261220/sandbox-runtime.txt
+?? docs/audit/local-20261220/screens.cjs
+?? docs/audit/local-20261220/stop-guard.txt
+?? docs/audit/local-20261220/stop-postgres.txt
+?? docs/audit/local-20261220/trace.cjs
+?? docs/audit/local-20261220/types-final.txt
+?? docs/audit/local-20261220/types-integrated.txt
+?? docs/audit/local-20261220/types-last.txt
+?? docs/audit/local-20261220/types.txt
+?? docs/audit/local-20261220/verify.mjs
+?? docs/audit/local-20261220/web-build.txt
+?? docs/audit/local-20261220/web-final.txt
+?? docs/audit/local-20261220/web-last-build.txt
+?? docs/audit/local-20261220/web-last.txt
+?? docs/audit/local-20261220/web-retry.txt
+?? docs/audit/local-20261220/web.txt
+?? docs/design/dashboard-reliability/commands.txt
+?? docs/design/dashboard-reliability/index.html
+?? docs/design/dashboard-reliability/phone.png
+?? docs/design/dashboard-reliability/tablet.png
+?? docs/design/field-reliability/android-assistant.png
+?? docs/design/field-reliability/commands.txt
+?? docs/design/field-reliability/index.html
+?? docs/design/field-reliability/initial.png
+?? docs/design/field-reliability/issue-draft.png
+?? docs/design/field-trial/Android-assistant.png
+?? docs/design/field-trial/MacBook-assistant.png
+?? docs/design/field-trial/assistant.png
+?? docs/design/field-trial/commands.txt
+?? docs/design/field-trial/iPad-assistant.png
+?? docs/design/field-trial/iPhone-assistant.png
+?? docs/design/field-trial/iPhoneSE-saved.png
+?? docs/design/field-trial/index.html
+?? docs/design/field-trial/overview.png
+?? docs/design/field19/android-assistant.png
+?? docs/design/field19/answer.png
+?? docs/design/field19/attendance-finder.png
+?? docs/design/field19/attendance-today.png
+?? docs/design/field19/commands.txt
+?? docs/design/field19/find-390.png
+?? docs/design/field19/groups-320.png
+?? docs/design/field19/issue-draft.png
+?? docs/design/field19/retained-draft.png
+?? docs/design/field19/start.png
+?? docs/design/field26/ai.cjs.txt
+?? docs/design/field26/archive.cjs.txt
+?? docs/design/field26/backend-bounded.cjs.txt
+?? docs/design/field26/backend-pressure.cjs.txt
+?? docs/design/field26/backend-ship.cjs.txt
+?? docs/design/field26/commands.txt
+?? docs/design/field26/count.cjs.txt
+?? docs/design/field26/distinct-count.cjs.txt
+?? docs/design/field26/distinct.mjs.txt
+?? docs/design/field26/editor16.py.txt
+?? docs/design/field26/final-snapshot.py.txt
+?? docs/design/field26/finalhost.cjs.txt
+?? docs/design/field26/firebase-final.cjs.txt
+?? docs/design/field26/firebase-new.cjs.txt
+?? docs/design/field26/fresh3.cjs.txt
+?? docs/design/field26/generated.py.txt
+?? docs/design/field26/host3.cjs.txt
+?? docs/design/field26/imageio.cjs.txt
+?? docs/design/field26/mixed-binary.mjs.txt
+?? docs/design/field26/mixed.mjs.txt
+?? docs/design/field26/model2.mjs.txt
+?? docs/design/field26/near-binary.mjs.txt
+?? docs/design/field26/near.mjs.txt
+?? docs/design/field26/network-count.cjs.txt
+?? docs/design/field26/network.mjs.txt
+?? docs/design/field26/old.cjs.txt
+?? docs/design/field26/pdf-count.cjs.txt
+?? docs/design/field26/pdf-load.mjs.txt
+?? docs/design/field26/pdf-series-count.cjs.txt
+?? docs/design/field26/pdf-series.mjs.txt
+?? docs/design/field26/pressure.mjs.txt
+?? docs/design/field26/restore.mjs.txt
+?? docs/design/field26/screens-drawing-1366.png
+?? docs/design/field26/screens-drawing-320.png
+?? docs/design/field26/screens-drawing-390.png
+?? docs/design/field26/screens-drawing-820.png
+?? docs/design/field26/screens-simplified.png
+?? docs/design/field26/screens-validation-final.png
+?? docs/design/field26/series.mjs.txt
+?? docs/design/field26/signing.mjs.txt
+?? docs/design/field26/snapshot3.py.txt
+?? docs/design/field26/stalled-target-binary.mjs.txt
+?? docs/design/field26/strict.py.txt
+?? docs/design/field26/testbinary.cjs.txt
+?? docs/design/field26/tree.json
+?? docs/design/field26/ui-host.cjs.txt
+?? docs/design/field26/waves.mjs.txt
+?? docs/design/guided-workspace/MacBook-assistant.png
+?? docs/design/guided-workspace/android-assistant.png
+?? docs/design/guided-workspace/android-measurement.png
+?? docs/design/guided-workspace/assistant.png
+?? docs/design/guided-workspace/commands.txt
+?? docs/design/guided-workspace/diary-light.png
+?? docs/design/guided-workspace/diary-night.png
+?? docs/design/guided-workspace/directions.png
+?? docs/design/guided-workspace/drawings.png
+?? docs/design/guided-workspace/iPad-diary.png
+?? docs/design/guided-workspace/iPad-saved.png
+?? docs/design/guided-workspace/iPhone-assistant.png
+?? docs/design/guided-workspace/iPhone-saved.png
+?? docs/design/guided-workspace/iPhoneSE-diary.png
+?? docs/design/guided-workspace/index.html
+?? docs/design/guided-workspace/overview.png
+?? docs/design/host27/commands.txt
+?? docs/design/host27/compare-build.py.txt
+?? docs/design/host27/compare.py.txt
+?? docs/design/host27/guide-audit.py.txt
+?? docs/design/host27/normal.cjs.txt
+?? docs/design/host27/retry.cjs.txt
+?? docs/design/host27/setup-1366.png
+?? docs/design/host27/setup-390.png
+?? docs/design/host27/setup-test.mjs.txt
+?? docs/design/host27/setup.html
+?? docs/design/host27/snapshot3.py.txt
+?? docs/design/host27/tree.json
+?? docs/design/host27/trial.cjs.txt
+?? docs/design/host27/ui-host.cjs.txt
+?? docs/design/launch24/archive.py.txt
+?? docs/design/launch24/candidate-final.py.txt
+?? docs/design/launch24/candidate.py.txt
+?? docs/design/launch24/commands.txt
+?? docs/design/launch24/doc_review.py.txt
+?? docs/design/launch24/editor16.py.txt
+?? docs/design/launch24/finalhost.cjs.txt
+?? docs/design/launch24/finalqa.cjs.txt
+?? docs/design/launch24/firebase.cjs.txt
+?? docs/design/launch24/fresh2.cjs.txt
+?? docs/design/launch24/model.mjs.txt
+?? docs/design/launch24/model2.mjs.txt
+?? docs/design/launch24/photo-recheck.mjs.txt
+?? docs/design/launch24/photo-status.cjs.txt
+?? docs/design/launch24/photos.mjs.txt
+?? docs/design/launch24/qa2.cjs.txt
+?? docs/design/launch24/qa3.cjs.txt
+?? docs/design/launch24/restore.mjs.txt
+?? docs/design/launch24/screens-simplified.png
+?? docs/design/launch24/screens-validation-final.png
+?? docs/design/launch24/strict.py.txt
+?? docs/design/launch24/tree.json
+?? docs/design/launch28/audit.py.txt
+?? docs/design/launch28/cold.cjs.txt
+?? docs/design/launch28/commands.txt
+?? docs/design/launch28/compare.py.txt
+?? docs/design/launch28/control.cjs.txt
+?? docs/design/launch28/current.cjs.txt
+?? docs/design/launch28/final.cjs.txt
+?? docs/design/launch28/inspect.mjs.txt
+?? docs/design/launch28/plan-1366.png
+?? docs/design/launch28/plan-390.png
+?? docs/design/launch28/plan.html
+?? docs/design/launch28/planner-test.mjs.txt
+?? docs/design/launch28/private.py.txt
+?? docs/design/launch28/tree.json
+?? docs/design/launch28/ui-run.cjs.txt
+?? docs/design/launch28/ui.cjs.txt
+?? docs/design/launch28/visibility.py.txt
+?? docs/design/market22/commands.txt
+?? docs/design/market22/continue-report.png
+?? docs/design/market22/emulator-prior.txt
+?? docs/design/market22/index.html
+?? docs/design/market22/offline-confirmation.png
+?? docs/design/market22/readcode.cjs.txt
+?? docs/design/market22/register.csv
+?? docs/design/market22/report-check.mjs.txt
+?? docs/design/market22/review.py.txt
+?? docs/design/market22/start.png
+?? docs/design/market22/switch-test.diff.txt
+?? docs/design/market22/web-narrow.png
+?? docs/design/pdf29/audits.mjs.txt
+?? docs/design/pdf29/bench.mjs.txt
+?? docs/design/pdf29/class-log.mjs.txt
+?? docs/design/pdf29/commands.txt
+?? docs/design/pdf29/control.cjs.txt
+?? docs/design/pdf29/locks.mjs.txt
+?? docs/design/pdf29/profile.cjs.txt
+?? docs/design/pdf29/queue.mjs.txt
+?? docs/design/pdf29/queue2.mjs.txt
+?? docs/design/pdf29/test.cjs.txt
+?? docs/design/pdf29/timing.cjs.txt
+?? docs/design/pdf29/waves.mjs.txt
+?? docs/design/pilot-workspace/android-approved.png
+?? docs/design/pilot-workspace/android-draft.png
+?? docs/design/pilot-workspace/android-measurement.png
+?? docs/design/pilot-workspace/android-today.png
+?? docs/design/pilot-workspace/approvals.png
+?? docs/design/pilot-workspace/boq.png
+?? docs/design/pilot-workspace/capture.png
+?? docs/design/pilot-workspace/commands.txt
+?? docs/design/pilot-workspace/contractor-bills.png
+?? docs/design/pilot-workspace/index.html
+?? docs/design/pilot-workspace/purchase-orders.png
+?? docs/design/pilot-workspace/receiving.png
+?? docs/design/pilot-workspace/requisitions.png
+?? docs/design/pilot-workspace/setup.png
+?? docs/design/pilot-workspace/stock.png
+?? docs/design/pilot-workspace/welcome.png
+?? docs/design/repair23/archive.py.txt
+?? docs/design/repair23/before-start.png
+?? docs/design/repair23/candidate.py.txt
+?? docs/design/repair23/commands.txt
+?? docs/design/repair23/doc_review.py.txt
+?? docs/design/repair23/editor.py.txt
+?? docs/design/repair23/finalqa.cjs.txt
+?? docs/design/repair23/finder-find-390.png
+?? docs/design/repair23/finder-start.png
+?? docs/design/repair23/firebase.cjs.txt
+?? docs/design/repair23/fresh.cjs.txt
+?? docs/design/repair23/fresh2.cjs.txt
+?? docs/design/repair23/model.mjs.txt
+?? docs/design/repair23/native.py.txt
+?? docs/design/repair23/oldweb.cjs.txt
+?? docs/design/repair23/qa.cjs.txt
+?? docs/design/repair23/qa2.cjs.txt
+?? docs/design/repair23/real-validation.py.txt
+?? docs/design/repair23/restore.mjs.txt
+?? docs/design/repair23/screens-continue-report.png
+?? docs/design/repair23/screens-offline-confirmation.png
+?? docs/design/repair23/screens-simplified.png
+?? docs/design/repair23/screens-validation-final.png
+?? docs/design/repair23/strict.py.txt
+?? docs/design/repair23/tree.json
+?? docs/design/repair23/webqa.cjs.txt
+?? docs/design/samsung-followup/MacBook-assistant.png
+?? docs/design/samsung-followup/clarify-task.png
+?? docs/design/samsung-followup/commands.txt
+?? docs/design/samsung-followup/compact-prompts.png
+?? docs/design/samsung-followup/iPad-assistant.png
+?? docs/design/samsung-followup/iPhoneSE-assistant.png
+?? docs/design/samsung-followup/iPhoneSE-saved.png
+?? docs/design/samsung-followup/selected-task.png
+?? docs/design/samsung20/commands.txt
+?? docs/design/simplified-workspace/after-desktop.png
+?? docs/design/simplified-workspace/after-engineer.png
+?? docs/design/simplified-workspace/after-narrow.png
+?? docs/design/simplified-workspace/before-desktop.png
+?? docs/design/simplified-workspace/before-narrow.png
+?? docs/design/simplified-workspace/commands.txt
+?? docs/design/simplified-workspace/index.html
+?? docs/design/ui-reference/01-control-tower.png
+?? docs/design/ui-reference/02-commercial-billing.png
+?? docs/design/ui-reference/03-procurement-stock.png
+?? docs/design/ui-reference/04-planning-schedule.png
+?? docs/design/ui-reference/05-vault-qa.png
+?? docs/design/ui-reference/06-mobile-field-app.png
+?? docs/design/ui-reference/construction-os-ui-reference.pdf
+?? docs/design/ui-verification/android-capture.png
+?? docs/design/ui-verification/android-drawing.png
+?? docs/design/ui-verification/android-today.png
+?? docs/design/ui-verification/android-voice-prefill.png
+?? docs/design/ui-verification/commands.txt
+?? docs/design/ui-verification/commercial.png
+?? docs/design/ui-verification/control-tower-narrow.png
+?? docs/design/ui-verification/control-tower.png
+?? docs/design/ui-verification/drawing-viewer.png
+?? docs/design/ui-verification/planning-timeline.png
+?? docs/design/ui-verification/procurement.png
+?? docs/design/upload25/after-commit.mjs.txt
+?? docs/design/upload25/ai.cjs.txt
+?? docs/design/upload25/android-api.cjs.txt
+?? docs/design/upload25/api-grace.cjs.txt
+?? docs/design/upload25/backend-ship.cjs.txt
+?? docs/design/upload25/before-web.cjs.txt
+?? docs/design/upload25/candidate-final.py.txt
+?? docs/design/upload25/commands.txt
+?? docs/design/upload25/count.cjs.txt
+?? docs/design/upload25/editor16.py.txt
+?? docs/design/upload25/finalhost.cjs.txt
+?? docs/design/upload25/firebase-final.cjs.txt
+?? docs/design/upload25/fresh2.cjs.txt
+?? docs/design/upload25/fresh3.cjs.txt
+?? docs/design/upload25/host3.cjs.txt
+?? docs/design/upload25/idle-proxy.mjs.txt
+?? docs/design/upload25/idle-web.mjs.txt
+?? docs/design/upload25/idle.mjs.txt
+?? docs/design/upload25/inspect.mjs.txt
+?? docs/design/upload25/model2.mjs.txt
+?? docs/design/upload25/qa3.cjs.txt
+?? docs/design/upload25/receipt-target.mjs.txt
+?? docs/design/upload25/receipt.mjs.txt
+?? docs/design/upload25/restore.mjs.txt
+?? docs/design/upload25/rights-manager.mjs.txt
+?? docs/design/upload25/rights.mjs.txt
+?? docs/design/upload25/screens-drawing-1366.png
+?? docs/design/upload25/screens-drawing-320.png
+?? docs/design/upload25/screens-drawing-390.png
+?? docs/design/upload25/screens-drawing-820.png
+?? docs/design/upload25/screens-simplified.png
+?? docs/design/upload25/screens-validation-final.png
+?? docs/design/upload25/snapshot3.py.txt
+?? docs/design/upload25/speed.mjs.txt
+?? docs/design/upload25/stalled-target.mjs.txt
+?? docs/design/upload25/stalled.mjs.txt
+?? docs/design/upload25/strict.py.txt
+?? docs/design/upload25/tree.json
+?? output/pdf/PMC-product-and-launch-audit.pdf
+?? output/pdf/PMC-technical-evidence.pdf
+?? packages/contracts/project-assistant.ts
+?? packages/contracts/upload-retry.ts
+?? packages/database/migrations/101_setup_receipts.sql
+?? packages/database/migrations/102_project_email.sql
+?? scripts/apple-targets.mjs
+?? scripts/benchmark-api.mjs
+?? scripts/build-api.mjs
+?? scripts/check-apple.mjs
+?? scripts/check-setup-history.mjs
+?? scripts/issue-plan.mjs
+?? scripts/local-assistant.mjs
+?? scripts/prepare-check-kits.py
+?? scripts/trial-connect.mjs
+?? scripts/verify-apple-mac.mjs
+?? scripts/verify-ios-simulators.mjs
+?? tests/ai-field-evaluation.mjs
+?? tests/android_assistant.py
+?? tests/android_find_work.py
+?? tests/android_input_test.py
+?? tests/android_offline_switch.py
+?? tests/android_project_access.py
+?? tests/android_site_conflict.py
+?? tests/android_site_draft.py
+?? tests/apple-entry.yaml
+?? tests/apple-targets.test.mjs
+?? tests/assistant.test.mjs
+?? tests/cloud-ready.mjs
+?? tests/cloud-start.test.mjs
+?? tests/commercial-recovery.mjs
+?? tests/control-tower-refresh.mjs
+?? tests/conversation-guard.test.mjs
+?? tests/conversation-live.mjs
+?? tests/conversation-reference.mjs
+?? tests/dashboard-benchmark.mjs
+?? tests/dashboard-pressure.test.mjs
+?? tests/dashboard-read.test.ts
+?? tests/daylight-browser.mjs
+?? tests/drawing-load-fixtures.mjs
+?? tests/drawing-load-reads.mjs
+?? tests/drawing-load.mjs
+?? tests/drawing-pdf-load.mjs
+?? tests/drawing-recovery-browser.mjs
+?? tests/find-work-browser.mjs
+?? tests/find-work.test.mjs
+?? tests/guided-browser.mjs
+?? tests/local-database.test.mjs
+?? tests/local-launcher.test.mjs
+?? tests/managed-plan-browser.mjs
+?? tests/managed-plans.test.mjs
+?? tests/observed-trial.mjs
+?? tests/pilot-browser.mjs
+?? tests/pilot-routes.mjs
+?? tests/project-email-browser.mjs
+?? tests/project-email-isolation.test.ts
+?? tests/project-loss.test.mjs
+?? tests/release-checklist.test.mjs
+?? tests/setup-reliability.mjs
+?? tests/site-entry.test.mjs
+?? tests/task-help.test.mjs
+?? tests/trial-browser.mjs
+?? tests/trial-connect.test.mjs
+?? tests/upload-burst-live.mjs
+?? tests/upload-pool.mjs
+?? tests/upload-retry.test.mjs
+?? tests/verify-kit.py
+exit 0
+2026-12-20T16:21:34.3033289+05:30

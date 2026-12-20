@@ -1,0 +1,98 @@
+import time, os, sys, re, subprocess, importlib, traceback
+from pathlib import Path
+root=Path.cwd()
+work=root/'.local/launch24'
+sys.path.insert(0,str(root/'tests'))
+sys.path.insert(0,str(work))
+host=(root/'tests/android_field.py').read_text(encoding='utf8').replace('assert avd == "ConstructionOS_API36"','assert avd == "ConstructionOS_API36_16KB"').replace('ROOT = Path(__file__).resolve().parents[1]','ROOT=Path.cwd()')
+(work/'android_field.py').write_text(host,encoding='utf8')
+import android_field as f
+f.ORIGIN='http://127.0.0.1:4673'
+f.ART=work/'screens'
+os.environ['WEB_TEST_ORIGIN']=f.ORIGIN
+f.SERIAL='127.0.0.1:5585'
+assert f.SERIAL=='127.0.0.1:5585' and f.adb('shell','getprop','ro.boot.qemu.avd_name')=='ConstructionOS_API36_16KB'
+assert f.adb("shell","getconf","PAGE_SIZE")=="16384" and f.adb("shell","getprop","pm.16kb.app_compat.disabled")=="true"
+print("Strict 16 KB image, compatibility disabled")
+adb=f.adb
+def forward(*args,**opts):
+    if args==('emu','avd','name'):return adb('shell','getprop','ro.boot.qemu.avd_name')
+    if args[0]=='reverse':args=tuple('tcp:4673' if x=='tcp:3210' or x=='tcp:4673' else x for x in args)
+    return adb(*args,**opts)
+f.adb=forward
+f.ART.mkdir(exist_ok=True)
+os.environ['COS_TEST_LOCAL_AI']='1'
+assert adb('shell','getprop','ro.build.version.sdk')=='36'
+for target in ['android-inbox-office.mjs','android-review.mjs']:
+    path=work/'tests'/target
+    path.parent.mkdir(exist_ok=True)
+    path.write_text((root/'tests'/target).read_text(encoding='utf8').replace('127.0.0.1:3210','127.0.0.1:4673'),encoding='utf8')
+run=subprocess.run
+def helper(args,*a,**kw):
+    if isinstance(args,list) and args[0]=='node' and Path(args[1]).name in ['android-inbox-office.mjs','android-review.mjs']:
+        args[1]=str(work/'tests'/Path(args[1]).name)
+    return run(args,*a,**kw)
+subprocess.run=helper
+write=Path.write_bytes
+def protect(path,data):
+    return write(f.ART/path.name if path.parent==root/'docs/design' else path,data)
+Path.write_bytes=protect
+
+assert sys.argv[1].isidentifier()
+f.adb('reverse','tcp:4673','tcp:4673')
+f.adb('reverse','tcp:8081','tcp:18097')
+f.adb('shell','am','force-stop',f.APP)
+print('API36 read-only emulator, isolated API 4673, Metro 18097',flush=True)
+
+from android_attendance import relaunch, top
+from android_offline_switch import sign_in,add_photo
+f.ensure_test_sign_in()
+email,password,base,manager,_=f.fixture()
+sign_in(email,password)
+top()
+f.tap("Open tasks",allow_scroll=True)
+f.tap("Record progress")
+f.find("Use voice or a quick note")
+assert all(n.get("text","")!="Analyze transcript draft" for n in f.screen().iter("node"))
+f.screenshot("simplified.png")
+f.tap("Use voice or a quick note")
+f.find("Speech language: English")
+f.tap("Speech language: English")
+f.find("Speech language: Hindi")
+f.tap("Hide voice tools")
+f.find("Quantity (m³)",editable=True)
+print("Manual form visible first. Optional speech panel opened, switched languages, then collapsed.",flush=True)
+f.enter("Quantity (m³)","2.2501")
+f.enter("Site notes","Verify on site")
+add_photo()
+f.adb("reverse","--remove","tcp:4673")
+try:
+ relaunch()
+ f.find("Offline · 0 queued",timeout=50)
+ f.tap("Continue report",allow_scroll=True)
+ f.find("2.2501",editable=True,allow_scroll=True)
+ f.find("Draft site photograph",allow_scroll=True)
+ f.tap("Submit daily report",allow_scroll=True)
+ f.find("Check the highlighted fields. This report has not been sent.",allow_scroll=True)
+ assert not f.request(base,token=manager)[0]["reports"]
+ top()
+ f.find("Enter a quantity above zero, with up to 12 digits and 3 decimal places. Use 2.25, for example.",allow_scroll=True)
+ f.screenshot("validation-final.png")
+ print("Offline submission refused locally with field guidance. Original photo and quantity survived restart.",flush=True)
+ f.tap("Quantity (m³)",editable=True,allow_scroll=True)
+ f.adb("shell","input","keyevent","123")
+ f.adb("shell","input","keyevent","67")
+ if "mInputShown=true" in f.adb("shell","dumpsys","input_method","|","grep","mInputShown"): f.adb("shell","input","keyevent","4")
+ f.find("2.250",editable=True,allow_scroll=True)
+ f.tap("Submit daily report",allow_scroll=True)
+ f.find("Offline · 1 queued",allow_scroll=True)
+ assert not f.request(base,token=manager)[0]["reports"]
+finally:
+ f.adb("reverse","tcp:4673","tcp:4673")
+f.tap("Retry synchronization",allow_scroll=True)
+for i in range(40):
+ rows=f.request(base,token=manager)[0]["reports"]
+ if rows:break
+ time.sleep(1)
+assert len(rows)==1 and rows[0]["quantity"]=="2.250" and rows[0]["notes"]=="Verify on site" and rows[0]["photo_hash"]
+print("Corrected quantity, note and photo received once after reconnect.",flush=True)

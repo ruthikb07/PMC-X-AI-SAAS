@@ -327,6 +327,58 @@ export async function checkPhase10ControlTower(
 
   // Project B: USD without approved forecast (verifies explicit missing-data handling)
   const projB = await setupProject("CT-Beta-USD", "USD", true);
+  const expB = await call(projB.base + "/expenditures", owner.token, {
+    operation: randomUUID(),
+    reference: "EXP-CT-B1",
+    incurredOn: todayUtc,
+    currency: "USD",
+    amount: "10000.00",
+    code: "CIV-01",
+    codeRevision: 1,
+    document: projB.docId,
+    documentRevision: 1,
+    basis: "Beta site mobilization",
+    sourceKind: null,
+    sourceId: null,
+  });
+  const unposted = await call(
+    projB.base + "/control-tower?projectId=" + projB.id,
+    manager.token,
+  );
+  assert.deepEqual(unposted.projects[0].currencies, []);
+  await call(
+    projB.base + "/expenditures/" + expB.id + "/events",
+    manager.token,
+    {
+      operation: randomUUID(),
+      action: "post",
+      reason: "Post Beta expenditure",
+      expectedVersion: 0,
+    },
+  );
+
+  // An expense-only project must agree exactly with the full ledger plan.
+  // The combined read includes Alpha's forecast, receipt and approved budget.
+  const betaQuery = projB.base + "/control-tower?projectId=" + projB.id;
+  const betaOnly = async (suffix = "") => {
+    const snapshot = await call(betaQuery + suffix, manager.token);
+    assert.equal(snapshot.projects.length, 1);
+    return snapshot.projects[0];
+  };
+  const direct = await betaOnly();
+  const combined = await call(projB.base + "/control-tower", manager.token);
+  assert.deepEqual(
+    direct,
+    combined.projects.find((row: { id: string }) => row.id === projB.id),
+  );
+  assert.equal(direct.currencies[0].actualCost, "10000.00");
+  assert.equal(direct.currencies[0].budgetTotal, null);
+  assert.deepEqual((await betaOnly("&currency=INR")).currencies, []);
+  assert.equal(
+    (await betaOnly("&from=2099-01-01")).currencies[0].actualCost,
+    "0.00",
+  );
+
   await call(projB.base + "/budgets/limits", owner.token, {
     operation: randomUUID(),
     reviewer: manager.id,
@@ -347,29 +399,18 @@ export async function checkPhase10ControlTower(
     decision: "approved",
     reason: "Approve Beta USD budget",
   });
-  const expB = await call(projB.base + "/expenditures", owner.token, {
-    operation: randomUUID(),
-    reference: "EXP-CT-B1",
-    incurredOn: todayUtc,
-    currency: "USD",
-    amount: "10000.00",
-    code: "CIV-01",
-    codeRevision: 1,
-    document: projB.docId,
-    documentRevision: 1,
-    basis: "Beta site mobilization",
-    sourceKind: null,
-    sourceId: null,
-  });
-  await call(
-    projB.base + "/expenditures/" + expB.id + "/events",
+  const afterBudget = await betaOnly();
+  assert.equal(afterBudget.currencies[0].budgetTotal, "50000.00");
+  assert.equal(afterBudget.currencies[0].budgetVariance, "40000.00");
+  const withOtherLedgers = await call(
+    projB.base + "/control-tower",
     manager.token,
-    {
-      operation: randomUUID(),
-      action: "post",
-      reason: "Post Beta expenditure",
-      expectedVersion: 0,
-    },
+  );
+  assert.deepEqual(
+    afterBudget,
+    withOtherLedgers.projects.find(
+      (row: { id: string }) => row.id === projB.id,
+    ),
   );
 
   // Project C: Restricted project (INR 999,999 budget -> owner ONLY, manager NOT member)

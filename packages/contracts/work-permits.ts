@@ -86,9 +86,9 @@ export type PermitRegister = {
     valid_until: string;
     status: string;
     revision: number;
-    document_id: string;
-    document_revision: number;
-    document_name: string;
+    document_id: string | null;
+    document_revision: number | null;
+    document_name: string | null;
     location: string;
     work_package: string;
     requester: string;

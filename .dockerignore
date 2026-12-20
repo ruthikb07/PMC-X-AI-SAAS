@@ -4,6 +4,7 @@
 node_modules
 **/node_modules
 apps/web/.next
+apps/api/dist
 **/*.tsbuildinfo
 docs/design
 .env
@@ -17,3 +18,27 @@ tests
 docs
 *.log
 .firebase
+
+# Signing materials and local operator configuration
+*.keystore
+**/*.keystore
+*.jks
+**/*.jks
+*.p12
+**/*.p12
+*.p8
+**/*.p8
+*.mobileprovision
+**/*.mobileprovision
+*.pem
+**/*.pem
+*.key
+**/*.key
+credentials.json
+**/credentials.json
+service-account*.json
+**/service-account*.json
+.aws
+**/.aws
+.codex
+**/.codex

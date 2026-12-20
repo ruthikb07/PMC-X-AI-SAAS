@@ -74,7 +74,7 @@ try {
   );
   if (result.error || result.status !== 0)
     throw Error("PDF worker compilation failed.");
-  for (const file of [...jars, "RenderPdf.class"])
+  for (const file of [...jars, "RenderPdf.class", "RenderPdf$Frames.class"])
     await rename(join(work, file), join(target, file));
   console.log(
     "Verified five rendering libraries and compiled the local PDF worker.",

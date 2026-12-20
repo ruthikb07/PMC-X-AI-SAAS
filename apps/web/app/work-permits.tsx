@@ -333,7 +333,11 @@ export default function WorkPermits({
               </p>
               <p>Hazards · {w.hazards}</p>
               <p>Controls · {w.controls}</p>
-              {evidence(w.document_id, w.document_revision, w.document_name)}
+              {w.document_id && w.document_revision && w.document_name ? (
+                evidence(w.document_id, w.document_revision, w.document_name)
+              ) : (
+                <p>Request evidence restricted</p>
+              )}
               <div className="record-actions">
                 {!editor &&
                   w.actions.map((action) => (

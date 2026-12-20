@@ -168,6 +168,9 @@ try {
 
   const fieldPage = await recipient.newPage();
   await fieldPage.goto(origin);
+  await fieldPage
+    .getByText("Have a contractor drawing code?", { exact: true })
+    .click();
   const section = fieldPage.getByRole("region", {
     name: "Contractor drawing inbox",
   });

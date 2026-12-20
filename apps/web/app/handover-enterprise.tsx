@@ -81,6 +81,7 @@ type EnterpriseOverview = {
     export_watermark: string;
     allow_external_exports: boolean;
   } | null;
+  needsPlanApproval?: boolean;
   entitlement: {
     revision: number;
     plan_name: string;
@@ -678,9 +679,13 @@ export function EnterpriseAdminPanel({
             Organization: <strong>{data?.company.name ?? "Loading…"}</strong> ·
             Plan:{" "}
             <strong>
-              {data?.entitlement
-                ? `${data.entitlement.plan_name} (${data.entitlement.status}${data.entitlement.is_expired ? " - expired" : ""})`
-                : "Default full access"}
+              {!data
+                ? "Loading…"
+                : data.needsPlanApproval
+                  ? "Waiting for vendor approval"
+                  : data.entitlement
+                    ? `${data.entitlement.plan_name} (${data.entitlement.status}${data.entitlement.is_expired ? " - expired" : ""})`
+                    : "Local development"}
             </strong>
           </p>
         </div>

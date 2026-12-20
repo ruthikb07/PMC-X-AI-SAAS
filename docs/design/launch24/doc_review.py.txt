@@ -1,0 +1,20 @@
+from pathlib import Path
+import re,json,hashlib
+d=Path('docs')
+files=[d/'audit/2026-12-19-launch24.md',d/'NEXT_ACTION.md',d/'TEST_EVIDENCE.md']
+n=0
+for p in files:
+ data=p.read_text("utf-8")
+ part=data if p==files[0] else data.split("\n\n## ",2)[1]
+ assert "CORECOUNT" not in part and "PERF" not in part
+ for uri in re.findall(r'\]\(([^)]+)\)',part):
+  if uri.startswith('https://'):continue
+  path=(p.parent / uri.split('#')[0]).resolve()
+  assert path.is_file(),(p,uri)
+  n+=1
+print(n,'relative links checked in report and handoff sections')
+m=json.loads((d/'design/launch24/tree.json').read_text("utf-8"))
+for k,v in m.items():assert hashlib.sha256(Path(k).read_bytes()).hexdigest()==v,k
+print(len(m),'current working source hashes match the tested candidate')
+assert sum([8*20,7*15,8*15,5*15,7*10,2*10,7*5,5.5*10])==640
+print('Weighted assessment confirmed at 6.40')

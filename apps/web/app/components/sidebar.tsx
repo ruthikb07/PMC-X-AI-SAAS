@@ -1,58 +1,134 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { navGroups, canOpen, type Tab } from "../lib/workspace-routes";
+import { useState, useEffect } from "react";
 import type { ProjectRole } from "../../../../packages/contracts/roles";
+import { projectUrl, type Tab } from "../lib/workspace-routes";
+import type { WorkspaceHub } from "../lib/workspace-hubs";
 import { AccountAuthenticator, badge } from "./auth";
 import { useWorkspace } from "./workspace-context";
+import ModuleStrip from "./module-strip";
 
 export default function Sidebar({
   project,
-  role,
+  hubs,
   tab,
+  role,
   setError,
 }: {
   project: string;
-  role: ProjectRole;
+  hubs: WorkspaceHub[];
   tab: Tab;
+  role: ProjectRole;
   setError: (message: string) => void;
 }) {
   const { ws, signOut, navigate } = useWorkspace();
-  const selected = useRef<HTMLButtonElement>(null);
+  const [full, setFull] = useState(false);
+  const [account, setAccount] = useState(false);
   useEffect(() => {
-    if (window.matchMedia("(max-width: 680px)").matches)
-      selected.current?.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [tab]);
+    try {
+      setFull(sessionStorage.getItem("cos.fullMenu") === "yes");
+    } catch {
+      /* Private browsing may disable storage. */
+    }
+  }, []);
+  function toggle() {
+    setFull(!full);
+    try {
+      sessionStorage.setItem("cos.fullMenu", full ? "no" : "yes");
+    } catch {
+      /* This visit still works. */
+    }
+  }
+  function open(label: Tab) {
+    navigate(project, label);
+  }
   return (
     <aside>
-      {badge}
-      <div className="rail-label">Workspace</div>
-      <nav aria-label="Workspace modules">
-        {navGroups.map((group) => {
-          const visible = group.items.filter((item) => canOpen(role, item));
-          if (!visible.length) return null;
-          return (
-            <details key={group.label} open className="nav-group">
-              <summary>{group.label}</summary>
-              <div className="nav-items">
-                {visible.map(({ label, icon }) => (
-                  <button
-                    key={label}
-                    ref={label === tab ? selected : null}
-                    aria-current={tab === label ? "page" : undefined}
-                    onClick={() => {
-                      navigate(project, label);
-                    }}
-                  >
-                    <i aria-hidden="true">{icon}</i>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </details>
-          );
-        })}
-      </nav>
-      <div className="profile">
+      <div className="brand-line">
+        {badge}
+        <button
+          className="quiet account-toggle"
+          aria-expanded={account}
+          onClick={() => setAccount(!account)}
+        >
+          Account
+        </button>
+      </div>
+      {project && (
+        <>
+          <div className="tool-controls">
+            <button
+              className="menu-choice"
+              aria-controls="project-tools"
+              aria-expanded={full}
+              onClick={toggle}
+            >
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+              </svg>
+              {full ? "Simple menu" : "All tools"}
+            </button>
+          </div>
+          <ModuleStrip
+            hubs={hubs}
+            role={role}
+            tab={tab}
+            full={full}
+            open={open}
+          />
+          {!full && (
+            <div className="departments">
+              <p className="kicker">Work areas</p>
+              <nav className="hub-list" aria-label="Workspace hubs">
+                {hubs
+                  .filter((hub) =>
+                    hub.items.some((i) => i.label !== "Overview"),
+                  )
+                  .map((hub) => (
+                    <a
+                      key={hub.name}
+                      href={projectUrl(project, hub.entry.label)}
+                      onClick={(event) => {
+                        if (
+                          event.metaKey ||
+                          event.ctrlKey ||
+                          event.shiftKey ||
+                          event.altKey
+                        )
+                          return;
+                        event.preventDefault();
+                        open(hub.entry.label);
+                      }}
+                    >
+                      <svg
+                        aria-hidden="true"
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d={hub.icon} />
+                      </svg>
+                      {hub.name}
+                    </a>
+                  ))}
+              </nav>
+            </div>
+          )}
+        </>
+      )}
+      <div className="profile" data-expanded={account}>
         <strong>{ws.user.name}</strong>
         <small>{ws.user.email}</small>
         <AccountAuthenticator key={ws.user.id} />

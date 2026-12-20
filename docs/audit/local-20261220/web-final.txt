@@ -1,0 +1,65 @@
+2026-12-20T16:02:34.5240522+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs web
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:32:34.844Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+
+> construction-os@0.1.0 test:web D:\PMC software XAI
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (210.6497ms)
+✔ public Construction OS links /delete-account (28.3297ms)
+✔ public Construction OS links / (12.1945ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 377.8914
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (186.823ms)
+  ✔ Foundation slab task (284.5124ms)
+  ✔ Roof parapet task (201.118ms)
+  ✔ Unspecified task requires clarification (268.4969ms)
+  ✔ Distinguish two approved reports on the same task (1004.9706ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (797.5134ms)
+  ✔ Legacy unpinned report states register limitation honestly (271.0449ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (4212.5264ms)
+✔ Historical drawing answers in Edge (10507.1672ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (2966.7954ms)
+✔ self-service password [redacted] from Edge sign-in screen revokes prior sessions and resumes workspace (6223.5493ms)
+✔ simple home starts with a small menu and a searchable full directory (2724.1971ms)
+✔ project invites include specialists and a client sees only authorized work (4144.9888ms)
+✔ daily log records the chosen site, shift, counts and project day through reload (3706.745ms)
+✔ exact-cent approval boundary selects the correct independent reviewers (1726.4677ms)
+✔ workspace hubs and module search open authorized project routes (1979.5564ms)
+✔ project overview links to common work and finds drawings by site terminology (2180.6699ms)
+✔ App Router sidebar opens a real module path (1760.1498ms)
+✔ App Router direct BOQ link survives reload (2346.8724ms)
+✔ App Router Back and Forward restore project and module (2577.94ms)
+✔ App Router resolves legacy project and tab links (2286.7195ms)
+✔ App Router navigation and active module fit 390x844 (2193.9459ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (2923.5763ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (3133.9906ms)
+✔ PMC specialists see domain routes and the client opens only published views (6025.5347ms)
+✔ revoked project membership removes the module and explains denied access (2910.0156ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63342.6666
+pnpm test:web exit 0
+Temporary QA database removed
+exit 0
+2026-12-20T16:08:02.2555335+05:30

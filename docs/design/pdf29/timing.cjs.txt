@@ -1,0 +1,23 @@
+const {channel}=require("node:diagnostics_channel");
+const path=require("node:path"),fs=require("node:fs");
+const out=fs.createWriteStream(path.join(__dirname,"timings.log"));
+let start=Date.now(),count=0;
+function report(kind,n=''){out.write([Date.now()-start,kind,n].join(' ')+'\n')}
+channel('http.server.request.start').subscribe(({request:q,response:r})=>{
+ if (q.method!=='POST'||!q.url.endsWith('/documents'))return;
+ if(count%12===0) start=Date.now()
+ const n=++count;
+ report('begin',n);
+ q.once("end",()=>report('received',n));
+ r.once('finish',()=>report('response'+r.statusCode,n))
+})
+channel('child_process').subscribe(({process:p})=>{
+ const id=count
+ p.once('spawn',()=>{
+  if(!p.spawnargs.includes("RenderPdf"))return;
+  report('child',id);
+  let frames=0
+  p.stdout.on('data',()=>report('frame'+(++frames),id));
+  p.once('close',()=>report('exit',id))
+ })
+})

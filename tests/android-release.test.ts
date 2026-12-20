@@ -7,7 +7,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 import { transformSync } from "esbuild";
+import * as retryUploads from "../packages/contracts/upload-retry.ts";
 import * as origins from "../packages/contracts/public-origin.ts";
+import * as inputs from "../packages/contracts/input.ts";
 import * as roles from "../packages/contracts/roles.ts";
 
 // Run the actual mobile modules while substituting the native host on Node.
@@ -26,11 +28,25 @@ function mobileModule(
     module,
     (name: string) =>
       dependencies[name] ??
-      (name === "../../packages/contracts/public-origin" ? origins : {}),
+      (name === "../../packages/contracts/public-origin"
+        ? origins
+        : name === "../../packages/contracts/upload-retry"
+          ? retryUploads
+          : {}),
     ...Object.values(globals),
   );
   return module.exports as Record<string, any>;
 }
+test("iOS simulator uses the host loopback and release still needs remote origins", () => {
+  for (const dev of [true, false]) {
+    const m = mobileModule(
+      "api.ts",
+      {},
+      { __DEV__: dev, process: { env: { EXPO_OS: "ios" } } },
+    );
+    assert.equal(m.origin, dev ? "http://127.0.0.1:3210" : "");
+  }
+});
 test("release requests require a configured remote HTTPS origin and development keeps emulator routing", async () => {
   async function request(
     value: string | undefined,
@@ -226,6 +242,7 @@ function fieldHost(
     projects: [project],
   };
   const store = {
+    ...mobileModule("store.ts", {}),
     cached: async (_owner: string, key: string) =>
       key === "workspace" ? workspace : null,
     otherOwners: async (owner: string) =>
@@ -252,12 +269,15 @@ function fieldHost(
     "expo-secure-store": secure,
     "./store": store,
     "../../packages/contracts/roles": roles,
+    "../../packages/contracts/input": inputs,
     "@react-native-community/netinfo": {
       addEventListener(callback: (state: unknown) => void) {
         callback({ isConnected: true });
       },
     },
     "./field-ui": { s: {} },
+    "expo-crypto": { randomUUID: () => "b4617e23-14e3-4b35-95e3-5d7166cd69ee" },
+    "./speech-dictation": { SUPPORTED_TRANSCRIPT_LANGUAGES: { en: "English" } },
     "./background-delivery": { configureBackgroundDelivery: async () => false },
     "./api": {
       ...mobileModule("api.ts", {}, { __DEV__: true, process: { env: {} } }),
@@ -599,6 +619,56 @@ test("Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab nav
       readFileSync("apps/mobile/" + file, "utf8").includes("useDocumentBack"),
     );
 });
+for (const state of ["draft", "queued", "conflict", "unreadable"]) {
+  test(`sign-out checks ${state} work across projects before clearing device data`, async () => {
+    const host = fieldHost(200);
+    await host.mount();
+    await host.press("Account");
+    // Simulate a write completed after the last UI refresh, outside the selected project.
+    let checked = "";
+    Object.assign(host.deps["./store"], {
+      drafts: async (owner: string) => {
+        checked = owner;
+        if (state === "unreadable") throw Error("Cannot read local storage");
+        return [{ project: "other", state }];
+      },
+    });
+    type Action = { text: string; onPress?: () => void; style: string };
+    let choices: Action[] = [];
+    Object.assign(host.deps["react-native"], {
+      Alert: {
+        alert(title: string, message: string, buttons: Action[]) {
+          assert.match(title, /unsent work/i);
+          assert.match(message, /this (phone|device)/i);
+          assert.doesNotMatch(message, /other/);
+          choices = buttons;
+        },
+      },
+    });
+    const button = "Sign out and clear device data";
+    await host.press(button);
+    assert.equal(host.rows.length, 2, "One tap must never erase unsent work");
+    assert.equal(checked, host.ss.owner);
+    assert.equal(choices[0]?.style, "cancel");
+    assert.equal(choices[0]?.text, "Keep working");
+    choices[0]?.onPress?.();
+    assert.ok(host.secrets.has("field-session"));
+    assert.equal(host.rows.length, 2);
+    assert.ok(!host.requests.includes("/api/auth/sign-out"));
+    choices = [];
+    await host.press(button);
+    assert.equal(choices[1]?.style, "destructive");
+    assert.equal(choices[1]?.text, "Delete and sign out");
+    choices[1]?.onPress?.();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(host.rows.length, 0);
+    assert.equal(host.secrets.has("field-session"), false);
+    assert.equal(
+      host.requests.filter((p) => p === "/api/auth/sign-out").length,
+      1,
+    );
+  });
+}
 test("Ticket 9 offline explicit sign-out reports completed device cleanup", async () => {
   const host = fieldHost(200);
   await host.mount();
@@ -638,5 +708,381 @@ test("Ticket 9 self deletion available from Account and public web route", async
     readFileSync("apps/web/app/delete-account/page.tsx", "utf8").includes(
       "Construction OS",
     ),
+  );
+});
+
+test("Today keeps specialist tools closed until selected and filters by permitted action", async () => {
+  const host = fieldHost(200);
+  await host.mount();
+  const buttons = () =>
+    elements(host.render())
+      .filter((n) => n.props?.onPress)
+      .map((n) => n.children.join(""));
+  assert.ok(buttons().includes("Record site conditions"));
+  assert.ok(!buttons().includes("Open inspections"));
+  await host.press("Quality and safety");
+  assert.ok(buttons().includes("Open inspections"));
+  assert.ok(!buttons().includes("Open receiving"));
+  const search = elements(host.render()).find(
+    (n) => n.props?.label === "Find a tool",
+  );
+  assert.ok(search);
+  search.props.change("delivery");
+  assert.ok(buttons().includes("Open receiving"));
+  assert.ok(!buttons().includes("Open inspections"));
+  await host.press("Clear search");
+  assert.ok(!buttons().includes("Open receiving"));
+  const client = fieldHost(200, undefined, "client_viewer");
+  await client.mount();
+  const page = elements(client.render());
+  assert.ok(
+    !page.some(
+      (n) =>
+        n.props?.label === "Find a tool" ||
+        n.children.includes("Quality and safety"),
+    ),
+  );
+});
+
+test("the site action opens a single plain-language heading instead of the internal route", async () => {
+  const host = fieldHost(200);
+  await host.mount();
+  await host.press("Report an issue");
+  const tree = elements(host.render());
+  assert.ok(tree.some((n) => n.children.includes("Site diary and issues")));
+  assert.ok(!tree.some((n) => n.children.includes("Site execution")));
+});
+
+test("A field worker finds site work without knowing menu names", async () => {
+  const host = fieldHost(200);
+  await host.mount();
+  const search = elements(host.render()).find(
+    (n) => n.props?.label === "Find a tool",
+  )!;
+  for (const [query, expected] of [
+    ["how do I log a delivery?", "Open receiving"],
+    ["report an accident", "Open incident reports"],
+    ["ask for more materials", "Open requisitions"],
+    ["who worked today", "Open attendance"],
+  ]) {
+    search.props.change(query);
+    const results = elements(host.render())
+      .filter((n) => n.props?.onPress)
+      .map((n) => n.children.join(""));
+    assert.ok(results.includes(expected), query);
+  }
+});
+
+test("Today offers a task before empty sync details and puts the search result before Clear", async () => {
+  const host = fieldHost(200);
+  await host.mount();
+  const tree = elements(host.render());
+  const tool = tree.findIndex((n) => n.props?.label === "Find a tool");
+  const idle = tree.findIndex((n) =>
+    n.children.includes("No entries waiting on this device."),
+  );
+  assert.ok(tool >= 0 && idle > tool, "empty queue is ahead of task search");
+  tree[tool].props.change("who worked today");
+  const buttons = elements(host.render())
+    .filter((n) => n.props?.onPress)
+    .map((n) => n.children.join(""));
+  assert.ok(
+    buttons.indexOf("Open attendance") >= 0 &&
+      buttons.indexOf("Open attendance") < buttons.indexOf("Clear search"),
+  );
+});
+
+async function savedReportHost(
+  state = "draft",
+  project = "p",
+  options: {
+    archived?: boolean;
+    missing?: boolean;
+    role?: string;
+    task?: string;
+  } = {},
+) {
+  const host = fieldHost(200, undefined, options.role ?? "engineer");
+  const original = host.deps["./api"].api;
+  const report = {
+    task_id: "dffd5b93-3b00-4b2a-86ba-a00a46bbd151",
+    operation: "2a60ccbf-9133-4c01-8a0d-8e5f031460fb",
+    notes: "Check frame",
+    photo: "AQIDBAUGBwgJ",
+    quantity: "2.250",
+    work_date: "2026-12-16",
+  };
+  const entry = {
+    project,
+    task: options.task ?? report.task_id,
+    state,
+    body: JSON.stringify(report),
+    message: "",
+  };
+  const pending = [entry];
+  Object.assign(host.deps["./store"], {
+    drafts: async () => pending.slice(),
+  });
+  Object.assign(host.deps["./api"], {
+    api: async (path: string) => {
+      const response = await original(path);
+      if (path === "/v1/workspace") {
+        Object.assign(response.data, {
+          projects: [
+            { id: "p", name: "East", role: options.role ?? "engineer" },
+            { id: "west", name: "West", role: "engineer" },
+          ],
+        });
+      } else if (path.startsWith("/v1/projects/")) {
+        Object.assign(response.data, {
+          reportingTimezone: "Pacific/Kiritimati",
+          projectDate: "2025-01-01",
+          archived: options.archived,
+          tasks: options.missing
+            ? []
+            : [
+                {
+                  id: "dffd5b93-3b00-4b2a-86ba-a00a46bbd151",
+                  name: "Check slab",
+                  approved: "0",
+                  planned: "3.000",
+                  unit: "m³",
+                },
+              ],
+        });
+      }
+      return response;
+    },
+  });
+  await host.mount();
+  const shown = (label: string) =>
+    elements(host.render()).some((e) => e.children.includes(label));
+  return { host, pending, shown };
+}
+test("Today reopens an unsent progress report with the saved photo, notes and quantity", async () => {
+  const { host } = await savedReportHost();
+  await host.press("Continue report");
+  const nodes = elements(host.render());
+  assert.ok(nodes.some((n) => n.props?.value === "Check frame"));
+  assert.ok(nodes.some((n) => n.props?.value === "2.250"));
+  assert.ok(
+    nodes.some(
+      (n) => n.props?.source?.uri === "data:image/jpeg;base64,AQIDBAUGBwgJ",
+    ),
+  );
+  assert.ok(!host.requests.some((p) => p.endsWith("/reports")));
+});
+test("a stale Continue report never opens an empty editor or overwrites newer work", async () => {
+  const { host, pending, shown } = await savedReportHost();
+  pending.length = 0;
+  await host.press("Continue report");
+  assert.ok(shown("This entry changed. Check Today and try again."));
+  assert.ok(!shown("Submit daily report"));
+  assert.ok(!shown("Continue report"));
+});
+test("Today switches projects before offering actions for another site's unsent work", async () => {
+  const { host, shown } = await savedReportHost("draft", "west");
+  assert.ok(!shown("Continue report"));
+  await host.press("Switch to West");
+  assert.ok(host.requests.includes("/v1/projects/west"));
+  assert.ok(shown("Continue report"));
+});
+test("another project's rejected report cannot be changed in the active project", async () => {
+  const { shown } = await savedReportHost("conflict", "west");
+  assert.ok(!shown("Reopen as draft"));
+  assert.ok(shown("Switch to West"));
+});
+test("Today never offers to edit queued, unassigned, archived or read-only reports", async () => {
+  for (const { shown } of [
+    await savedReportHost("queued"),
+    await savedReportHost("draft", "p", { missing: true }),
+    await savedReportHost("draft", "p", { archived: true }),
+    await savedReportHost("draft", "p", { role: "client_viewer" }),
+    await savedReportHost("draft", "p", { role: "manager" }),
+  ])
+    assert.ok(!shown("Continue report"));
+});
+
+test("procurement and commercial drafts keep their own role checks during recovery", async () => {
+  for (const [task, role, action] of [
+    ["goods-receipt", "procurement_store", "Continue receipt"],
+    ["requisition", "procurement_store", "Continue requisition"],
+    ["measurement", "commercial_manager", "Continue measurement"],
+  ] as const) {
+    const specialist = await savedReportHost("conflict", "p", { role, task });
+    assert.ok(specialist.shown("Reopen as draft"), task);
+    const draft = await savedReportHost("draft", "p", { role, task });
+    assert.ok(draft.shown(action), task);
+    const denied = await savedReportHost("conflict", "p", {
+      role: "planner",
+      task,
+    });
+    assert.ok(!denied.shown("Reopen as draft"));
+    assert.ok(!denied.shown(action));
+  }
+});
+
+for (const [name, patch] of [
+  ["valid", {}],
+  ["precision", { quantity: "2.2501" }],
+  ["scientific", { quantity: "2e3" }],
+  ["leading zero", { quantity: "02.25" }],
+  ["invalid date", { work_date: "2026-02-30" }],
+  ["long note", { notes: "q".repeat(2001) }],
+  ["zero", { quantity: "0" }],
+  ["comma", { quantity: "2,25" }],
+  ["lost image", { photo: "bad" }],
+  ["empty notes", { notes: "   " }],
+  [
+    "leap day and boundaries",
+    {
+      work_date: "2028-02-29",
+      quantity: "999999999999.999",
+      notes: "x".repeat(2000),
+    },
+  ],
+] as const) {
+  test(
+    "offline report validation matches the API and keeps invalid drafts: " +
+      name,
+    async () => {
+      const { host, pending, shown } = await savedReportHost();
+      const draft = { ...JSON.parse(pending[0].body), ...patch };
+      pending[0].body = JSON.stringify(draft);
+      const writes: string[] = [];
+      Object.assign(host.deps["./store"], {
+        save: async (_owner: string, _project: string, row: unknown) => {
+          writes.push("save");
+          assert.deepEqual(row, draft);
+        },
+        transition: async () => {
+          writes.push("queue");
+        },
+        queueReport: async (_owner: string, _project: string, row: unknown) => {
+          assert.deepEqual(row, draft);
+          writes.push("queue");
+        },
+        nextQueued: async () => null,
+      });
+      await host.press("Continue report");
+      await host.press("Submit daily report");
+      const valid = inputs.report.safeParse(draft).success;
+      assert.equal(
+        valid,
+        name === "valid" || name === "leap day and boundaries",
+      );
+      assert.deepEqual(writes, valid ? ["queue"] : []);
+      assert.equal(shown("Submit daily report"), !valid);
+      if (!valid) {
+        const ui = elements(host.render());
+        assert.ok(
+          ui.some((n) => n.props?.accessibilityRole === "alert"),
+          "Show an accessible reason beside the field",
+        );
+        assert.ok(ui.some((n) => n.props?.value === draft.quantity));
+        assert.ok(ui.some((n) => n.props?.value === draft.notes));
+        assert.ok(
+          ui.some(
+            (n) =>
+              n.props?.source?.uri === "data:image/jpeg;base64," + draft.photo,
+          ),
+        );
+      }
+    },
+  );
+}
+test("mobile progress keeps database decimal text and the task unit", async () => {
+  const { host } = await savedReportHost();
+  await host.press("Open tasks");
+  assert.ok(
+    elements(host.render()).some((n) =>
+      n.children.join("").includes("0 / 3.000 m³ approved"),
+    ),
+  );
+});
+
+test("report submission never overwrites a newer saved photo or queues it from an older screen", async () => {
+  const { host, pending, shown } = await savedReportHost();
+  const original = JSON.parse(pending[0].body);
+  const replacement = { ...original, photo: "BQIDBAUGBwgJ" };
+  await host.press("Continue report");
+  pending[0].body = JSON.stringify(replacement);
+  let queued = false;
+  Object.assign(host.deps["./store"], {
+    save: async (_owner: string, _project: string, row: unknown) => {
+      pending[0].body = JSON.stringify(row);
+    },
+    transition: async () => {
+      queued = true;
+    },
+    queueReport: async (_owner: string, _project: string, row: unknown) => {
+      if (JSON.stringify(row) !== pending[0].body)
+        throw Error("The saved report changed. Open it again from Today.");
+      queued = true;
+    },
+    nextQueued: async () => null,
+  });
+  await host.press("Submit daily report");
+  assert.equal(queued, false);
+  assert.deepEqual(JSON.parse(pending[0].body), replacement);
+  assert.ok(shown("The saved report changed. Open it again from Today."));
+  await host.press("Today");
+  await host.press("Continue report");
+  assert.ok(
+    elements(host.render()).some(
+      (n) =>
+        n.props?.source?.uri === "data:image/jpeg;base64," + replacement.photo,
+    ),
+    "Recovery opens the newest report after a rejected submission",
+  );
+});
+
+test("the report editor defaults to manual fields and keeps optional speech out of the next report", async () => {
+  const { host, pending } = await savedReportHost();
+  const find = () =>
+    elements(host.render()).find(
+      (n) => n.props?.label === "Transcript or quick note",
+    );
+  await host.press("Continue report");
+  assert.ok(!find(), "Voice tools crowd the manual form");
+  await host.press("Use voice or a quick note");
+  find()!.props.change("Confidential East concrete");
+  await host.press("Hide voice tools");
+  assert.ok(!find());
+  await host.press("Use voice or a quick note");
+  assert.equal(find()!.props.value, "Confidential East concrete");
+  await host.press("Today");
+  pending[0].body = JSON.stringify({
+    ...JSON.parse(pending[0].body),
+    operation: "94e91f24-c7cf-4a62-b836-5fac25a88424",
+  });
+  await host.press("Continue report");
+  assert.ok(!find());
+  await host.press("Use voice or a quick note");
+  assert.equal(find()!.props.value, "");
+});
+test("a new field report uses today's project day even when the cached server snapshot is old", async () => {
+  const { host, pending } = await savedReportHost();
+  pending.length = 0;
+  await host.press("Open tasks");
+  await host.press("Record progress");
+  const expected = new Date(Date.now() + 14 * 3600000)
+    .toISOString()
+    .slice(0, 10);
+  assert.equal(
+    elements(host.render()).find(
+      (n) => n.props?.label === "Work date (YYYY-MM-DD)",
+    )?.props.value,
+    expected,
+  );
+});
+test("the same instant uses the correct calendar day across project time zones and daylight saving", () => {
+  const { reportDay } = mobileModule("App.tsx", {});
+  const at = new Date("2026-03-09T04:30:00Z");
+  assert.equal(reportDay("America/New_York", at), "2026-03-09");
+  assert.equal(reportDay("America/Los_Angeles", at), "2026-03-08");
+  assert.equal(
+    reportDay("Pacific/Kiritimati", new Date("2026-12-31T12:00:00Z")),
+    "2027-01-01",
   );
 });

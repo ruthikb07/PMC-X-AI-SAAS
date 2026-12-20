@@ -1,0 +1,11 @@
+2026-12-20T15:30:16.8127796+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm build:api
+
+> construction-os@0.1.0 build:api D:\PMC software XAI
+> node scripts/build-api.mjs
+
+Built the API entry point and its image worker.
+exit 0
+2026-12-20T15:30:51.7537906+05:30

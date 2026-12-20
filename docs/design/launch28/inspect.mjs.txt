@@ -1,0 +1,10 @@
+import {registerHooks} from 'node:module';
+let files=0, duration=0;
+registerHooks({load(url,context,next){files++;const start=performance.now();try{return next(url,context)}finally{duration+=performance.now()-start}}});
+console.log(process.version,'cold package imports (ordered). No API requests.');
+for(const dep of ['@nestjs/common','@nestjs/core','@nestjs/platform-express','pg','better-auth','better-auth/plugins','better-auth/node','@aws-sdk/client-s3','firebase-admin/app','firebase-admin/storage','sharp','csv-parse/sync','exceljs','pdfkit','drizzle-orm','drizzle-orm/node-postgres','zod']){
+ files=duration=0;
+ const start=performance.now();
+ await import(dep);
+ console.log(dep,Math.round(performance.now()-start),'ms',files,'loader calls',Math.round(duration),'ms in loader');
+}

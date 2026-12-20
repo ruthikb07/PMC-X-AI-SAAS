@@ -1,0 +1,26 @@
+2026-12-20T15:39:06.0761043+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs mixed
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:09:06.447Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:09:12.607Z node docs/audit/local-20261220/mixed.mjs
+{"mimeType":"application/pdf","bytes":2433,"prepare":934,"ack":524,"feedback":550,"visible":586,"exact":true,"outsider":404}
+{"mimeType":"image/jpeg","bytes":618,"prepare":12,"ack":312,"feedback":332,"visible":366,"exact":true,"outsider":404}
+{"mimeType":"image/png","bytes":100,"prepare":25,"ack":372,"feedback":384,"visible":420,"exact":true,"outsider":404}
+{"mimeType":"application/pdf","bytes":2433,"prepare":18,"ack":413,"feedback":433,"visible":468,"exact":true,"outsider":404}
+{"mimeType":"image/jpeg","bytes":618,"prepare":21,"ack":272,"feedback":291,"visible":339,"exact":true,"outsider":404}
+{"mimeType":"image/png","bytes":100,"prepare":38,"ack":243,"feedback":266,"visible":294,"exact":true,"outsider":404}
+{"mimeType":"application/pdf","bytes":2433,"prepare":16,"ack":509,"feedback":516,"visible":550,"exact":true,"outsider":404}
+{"mimeType":"image/jpeg","bytes":618,"prepare":22,"ack":91,"feedback":107,"visible":140,"exact":true,"outsider":404}
+{"mimeType":"image/png","bytes":100,"prepare":15,"ack":363,"feedback":382,"visible":415,"exact":true,"outsider":404}
+Nine original revisions after reload
+exit 0
+[ { docs: '9', revisions: '9', audits: '9' } ]
+Temporary QA database removed
+exit 0
+2026-12-20T15:39:20.9054536+05:30

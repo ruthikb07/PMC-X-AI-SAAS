@@ -1,0 +1,8 @@
+const {spawn}=require("node:child_process"),fs=require("node:fs"),path=require("node:path");
+const env={...process.env,CI:"1",EXPO_OFFLINE:"1",EXPO_NO_DOTENV:"1",EXPO_PUBLIC_WEB_ORIGIN:"http://127.0.0.1:4673",EXPO_PUBLIC_API_ORIGIN:"http://127.0.0.1:4673",EXPO_NO_TELEMETRY:"1"};
+const fd=fs.openSync(path.join(__dirname,"fresh3-process.log"),"w");
+const child=spawn(process.execPath,[path.resolve("node_modules/expo/bin/cli"),"start","--dev-client","--localhost","--port","18097","--clear","--max-workers","1"],{cwd:path.resolve("apps/mobile"),env,stdio:["ignore",fd,fd],windowsHide:true});
+console.log("Offline Metro",child.pid);
+const stop=path.join(__dirname,"fresh3.stop");
+const watch=setInterval(()=>{if(fs.existsSync(stop))child.kill()},1000);
+child.once("exit",(code,signal)=>{clearInterval(watch);console.log("Metro stopped",code,signal);process.exitCode=fs.existsSync(stop)?0:1});

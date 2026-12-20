@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construction OS · Dashboard checks</title>
+<style>
+:root{color:#102c44;background:#f1f4f6;font:17px/1.52 system-ui, sans-serif;--border:#d6dfe5;--alert:#9f3c0b;--ok:#176657}
+*{box-sizing:border-box}body{max-width:1020px;margin:auto;padding:24px clamp(15px,4vw,50px) 50px}
+header,.row,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header{padding-block:0 20px;border-bottom:1px solid var(--border);font-size:14px}
+.brand{font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,55px);letter-spacing:-.042em;line-height:1.08;max-width:760px;margin:32px 0 10px}p{max-width:74ch;margin:10px 0 18px;color:#3e5365}
+h2{font-size:23px;line-height:1.25;margin:6px 0 14px;letter-spacing:-.025em}
+.card{background:white;border-radius:16px;border:1px solid var(--border);padding:clamp(15px,3vw,30px);margin-block:24px}
+.tag{font-size:14px;font-weight:700;padding:6px 12px;border-radius:20px;background:#ffeddc;color:var(--alert)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 22px}
+button,select{font:600 16px system-ui,sans-serif;min-height:46px;padding:9px 14px;border-radius:9px;border:1px solid #b3bfc9;color:inherit;background:white;max-width:100%;cursor:pointer}button[aria-pressed=true]{background:#164b7a;border-color:#164b7a;color:white}
+button:hover,select:hover{border-color:#164b7a}a{color:#164b9e;text-underline-offset:4px}
+:focus-visible{outline:3px solid #b84a04;outline-offset:4px}
+figure{margin:0}.plot{margin-top:16px;border-top:1px solid var(--border)}
+.group{display:grid;align-items:center;grid-template-columns:200px 1fr 107px 72px;padding-block:15px;border-bottom:1px solid var(--border);gap:14px}
+.track{height:15px;background:#e9eef1;border-radius:3px;position:relative}.track::after{content:"";position:absolute;height:26px;top:-6px;left:var(--target);width:2px;background:#172e4c}
+.bar{width:var(--v);height:100%;border-radius:3px;background:var(--ok)}.slow .bar{background:#c85119}
+.outcome{font-size:15px;font-weight:650;color:var(--ok)}.slow .outcome{color:var(--alert)}b{font-variant-numeric:tabular-nums;text-align:right}figcaption,small,footer{font-size:14px;color:#476078}
+figcaption{margin-top:15px}summary{cursor:pointer;font-weight:650;padding:14px 0}details{border-top:1px solid var(--border)}footer a{padding:14px 0}
+@media(max-width:690px){.group{grid-template-columns:1fr auto auto;gap:10px;font-size:15px}.track{grid-column:1/-1;grid-row:2}button{flex:1;min-width:98px}nav{gap:5px}footer{gap:8px}}
+.captures{display:flex;align-items:start;gap:14px;padding:12px 0 22px}.captures img{min-width:0;height:auto;max-width:100%;border-radius:10px;border:1px solid var(--border)}@media(max-width:630px){.captures{flex-direction:column;align-items:center}}
+</style>
+<header><span class="brand">Construction OS</span><span>Dashboard checks · 16 Dec 2026</span></header>
+<h1>Can a manager trust the dashboard?</h1>
+<p>In Edge, a delayed INR response could no longer replace the USD report. A simulated access denial cleared the report and blocked export. Retry restored USD. Clear filters reset the 390 px view without horizontal overflow.</p>
+<section class="card">
+<div class="row"><h2>Response time</h2><span class="tag">Target under 300 ms</span></div>
+<p>Each value shows how long it took for 95% of requests to finish. A and B are separate runs of the same updated code. The vertical line marks the target. Shorter bars are better.</p>
+<nav aria-label="Metric"><button aria-pressed="true">Portfolio</button><button aria-pressed="false">Analytics</button><button aria-pressed="false">Steady traffic</button></nav>
+<figure aria-live="polite"><strong id="description"></strong><div class="plot"></div><figcaption id="counts"></figcaption></figure>
+</section>
+<details><summary>See the new dashboard at phone and tablet widths</summary><p>Edge on Windows, using a temporary account and a single project. These views show how the filters wrap at 390 and 768 pixels. Native device testing remains open.</p><div class="captures"><img src="phone.png" width="390" height="920" loading="lazy" alt="Phone layout with one column of filters and a single row of export buttons"><img src="tablet.png" width="768" height="920" loading="lazy" alt="Tablet layout with an expanded project filter and compact dates"></div></details>
+<section><h2>What the checks cover</h2>
+<details open><summary>Costs and permissions</summary>
+<p>Budget tests create one approved budget per additional project and independently post the expenses. The selected project, currencies, totals and remaining amounts must agree with the source entries. A second account sees fewer projects. A denied request must stay denied.</p></details>
+<details><summary>Why the tests are separate</summary>
+<p>The burst sends 50 requests for one manager at the same time. Steady traffic alternates two accounts at 50 requests per second for ten seconds. The cases use 3 or 25 projects. The counts include one anchor project. Large purchasing registers and dozens of independent users remain untested.</p>
+<p>Measured on one Windows laptop using local services. Other machine activity varied. The comparisons cannot isolate a speedup caused by a single change. The raw log includes all intermediate failures, diagnostic runs and an excluded overlap.</p></details>
+<details><summary>What still needs a field trial</summary>
+<p>Test signed mobile builds on physical devices, observe new users completing work unaided and reconcile larger commercial registers. Release remains on hold.</p></details></section>
+<footer><a href="commands.txt">Raw results</a><a href="../../audit/2026-12-16-dashboard.md">Full assessment</a><a href="../field-reliability/index.html">Earlier field trial</a></footer>
+<script>
+const rows=[{"label": "Before \u00b7 3 projects", "run": "before3", "projects": 3, "budgets": 0, "portfolio": 406.39, "analytics": 684.8, "burstOk": 100, "paced": 97.15, "errors": 0, "paceCount": 500, "exit": 1}, {"label": "3 projects \u00b7 A", "run": "verify3", "projects": 3, "budgets": 0, "portfolio": 507.09, "analytics": 647.38, "burstOk": 100, "paced": 200.04, "errors": 0, "paceCount": 500, "exit": 1}, {"label": "3 projects \u00b7 B", "run": "repeat3", "projects": 3, "budgets": 0, "portfolio": 88.54, "analytics": 175.66, "burstOk": 100, "paced": 56.99, "errors": 0, "paceCount": 500, "exit": 0}, {"label": "3 with budgets \u00b7 A", "run": "verify-budget", "projects": 3, "budgets": 2, "portfolio": 449.13, "analytics": 633.21, "burstOk": 100, "paced": 242.61, "errors": 0, "paceCount": 500, "exit": 1}, {"label": "3 with budgets \u00b7 B", "run": "repeat-budget", "projects": 3, "budgets": 2, "portfolio": 108.53, "analytics": 207.87, "burstOk": 100, "paced": 53.71, "errors": 0, "paceCount": 500, "exit": 0}, {"label": "Before \u00b7 25 projects", "run": "before25", "projects": 25, "budgets": 0, "portfolio": 407.65, "analytics": 329.85, "burstOk": 100, "paced": 103.25, "errors": 0, "paceCount": 500, "exit": 1}, {"label": "25 projects \u00b7 A", "run": "verify25", "projects": 25, "budgets": 0, "portfolio": 517.78, "analytics": 908.06, "burstOk": 100, "paced": 331.72, "errors": 0, "paceCount": 500, "exit": 1}, {"label": "25 projects \u00b7 B", "run": "repeat25", "projects": 25, "budgets": 0, "portfolio": 93.73, "analytics": 163.33, "burstOk": 100, "paced": 57.93, "errors": 0, "paceCount": 500, "exit": 0}, {"label": "25 with budgets \u00b7 A", "run": "verify25-budget", "projects": 25, "budgets": 24, "portfolio": 463.13, "analytics": 692.85, "burstOk": 100, "paced": 288.03, "errors": 0, "paceCount": 500, "exit": 1}, {"label": "25 with budgets \u00b7 B", "run": "repeat25-budget", "projects": 25, "budgets": 24, "portfolio": 82.15, "analytics": 195.75, "burstOk": 100, "paced": 57.75, "errors": 0, "paceCount": 500, "exit": 0}];
+const keys=['portfolio','analytics','paced'];
+const buttons=Array.from(document.querySelectorAll('button'));
+function show(i){
+const key=keys[i],plot=document.querySelector('.plot'),burst=i<2;
+buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+const max=Math.max(330,...rows.map(row=>row[key]))*1.04;
+document.querySelector('#description').textContent=burst?'50 simultaneous requests by one manager':'500 requests split between two accounts';
+plot.style.setProperty('--target',30000/max+'%');plot.replaceChildren();
+for(const row of rows){
+const item=document.createElement('div'),v=row[key],met=v<300&&(burst?row.burstOk===100:row.errors===0);
+item.className='group'+(met?'':' slow');
+item.style.setProperty('--v',100*v/max+'%');
+item.innerHTML='<span>'+row.label+'</span><div class="track" aria-hidden="true"><div class="bar"></div></div><b>'+v.toFixed(2)+' ms</b><span class="outcome">'+(met?'Met':'Missed')+'</span>';plot.append(item)
+}
+document.querySelector('#counts').textContent='Before uses the original queries. A is the first verification. B repeats the same commands after the full test suite. Budget scenarios add approved budgets to every project except the anchor.';
+}
+buttons.forEach((button,index)=>button.addEventListener('click',()=>show(index)));show(0)
+</script>
+</html>

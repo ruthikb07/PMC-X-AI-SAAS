@@ -89,6 +89,7 @@ try {
   });
   const page = await owner.newPage();
   await page.goto(origin);
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
   await page
     .getByRole("button", { name: "Control tower", exact: true })
     .click();
@@ -106,6 +107,34 @@ try {
     "132.75",
     "Unavailable",
   ]);
+  const cash = page.getByRole("figure", { name: "INR cash position" });
+  await cash.waitFor({ timeout: 5000 });
+  assert.match(await cash.innerText(), /Cleared outflows\s+0\.00/);
+  const payment = await post(
+    owner,
+    base + "/expenditures/" + expense.id + "/payments",
+    {
+      operation: randomUUID(),
+      reference: "BANK-SITE-01",
+      settledOn: new Date().toISOString().slice(0, 10),
+      amount: "62.25",
+      document: document.id,
+      documentRevision: 1,
+    },
+  );
+  await post(
+    reviewer,
+    base + "/expenditures/payments/" + payment.id + "/events",
+    {
+      operation: randomUUID(),
+      expectedVersion: 0,
+      action: "clear",
+      reason: "Bank payment verified",
+    },
+  );
+  await page.reload();
+  await cash.getByText("62.25", { exact: true }).waitFor();
+  assert.match(await cash.innerText(), /Cleared outflows\s+62\.25/);
   const download = await owner.request.get(base + "/control-tower/export.xlsx");
   assert.equal(download.status(), 200);
   const book = new ExcelJS.Workbook();

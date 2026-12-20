@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { randomUUID, randomBytes } from "node:crypto";
+const origin = process.env.WEB_TEST_ORIGIN;
+assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+async function request(path, token, body, status = 201, retry = true) {
+  const r = await fetch(origin + path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Origin: origin,
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (retry && path === "/api/auth/sign-up/email" && r.status === 429) {
+    const wait = Number(
+      r.headers.get("Retry-After") ?? r.headers.get("X-Retry-After"),
+    );
+    if (Number.isInteger(wait) && wait > 0 && wait <= 60) {
+      console.log(
+        "Local sign-up limit. Waiting",
+        wait,
+        "seconds before retry.",
+      );
+      await r.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000 + 300));
+      return request(path, token, body, status, false);
+    }
+  }
+  assert.equal(r.status, status, path + " HTTP " + r.status);
+  const value = await r.json();
+  if (path.includes("sign-up"))
+    return { token: r.headers.get("set-auth-token"), user: value.user };
+  return value;
+}
+async function user() {
+  return request(
+    "/api/auth/sign-up/email",
+    null,
+    {
+      name: "Pilot tester",
+      email: randomUUID() + "@example.test",
+      password: randomBytes(20).toString("hex"),
+    },
+    200,
+  );
+}
+
+import jpeg from "jpeg-js";
+import {fetchWithUploadRetry} from "../../packages/contracts/upload-retry.ts";
+import {createHash} from "node:crypto";
+const genStart=performance.now(); const images=[];
+const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
+let state=501;
+const width=1920,height=1080, data=Buffer.alloc(width*height*4);
+for(let i=0;i<12;i++){
+ for(let j=0;j<data.length;j+=4){
+   state=(Math.imul(state,1664525)+1013904223)>>>0;
+   data[j]=state>>>24;data[j+1]=state>>>16;data[j+2]=state>>>8;data[j+3]=255;
+ }
+ const bytes=jpeg.encode({width,height,data},83).data;
+ assert.ok(bytes.length>1000000&&bytes.length<4500000);
+ images.push({name:"Progress "+i,hash:digest(bytes),size:bytes.length,image:bytes.toString("base64")});
+}
+console.log('Created 12 local images before starting network requests.');
+const owner=await user(),outsider=await user();
+const post=(path,body)=>request(path,owner.token,body);
+const co=await post("/v1/companies",{name:"Synthetic photo QA"});
+const project=await post("/v1/companies/"+co.id+"/projects",{name:"Studio QA"});
+const base="/v1/projects/"+project.id+"/documents";
+console.log("Fixture generation ms",Math.round(performance.now()-genStart));const headers={Origin:origin,Authorization:"Bearer "+owner.token,"content-type":"application/json"};
+const starts=performance.now();
+const results=await Promise.all(images.map(async({name,image,hash,size})=>{
+ const body={name,expectedRevision:0,audience:"project",image};
+ const s=performance.now();
+ const codes=[];let receipt;
+ const response=await fetchWithUploadRetry(origin+base,{method:"POST",headers,body:JSON.stringify(body)},body,async (...args)=>{
+  if(codes.length){
+    assert.equal(args[0],origin+base+"/receipt");
+    assert.ok(args[1].body.length<1024);
+  }
+  const r=await fetch(...args).catch(error=>{console.error(name,error.cause?.code);throw error}); codes.push(r.status);
+  if (codes.length===1){
+   assert.equal(r.status,201);
+   receipt=await r.json();
+   throw new TypeError("simulated lost reply after successful insert",{cause:{code:"ECONNRESET"}});
+  }
+  return r;
+ });
+ const ms=Math.round(performance.now()-s);
+ if(response.status!==200)return {name,codes,ms,err:response.status};
+ const {id,revision}=await response.json();
+ assert.equal(revision,1);assert.deepEqual({id,revision},receipt);assert.deepEqual(codes,[201,200]);
+ const url=origin+base+"/"+id+"/1";
+ const download=await fetch(url,{headers});
+ assert.equal(download.status,200);
+ assert.equal(digest(Buffer.from(await download.arrayBuffer())),hash);
+ const denied=await fetch(url,{headers:{Authorization:"Bearer "+outsider.token,Origin:origin}});
+ assert.ok([403,404].includes(denied.status));
+ return {name,size,codes,ms,id};
+}));
+for(const {id,...line} of results)console.log(JSON.stringify(line));
+console.log("1920x1080 images, total bytes",images.reduce((x,y)=>x+y.size,0),"verified downloads + denial",results.filter(x=>x.id).length,"wall", Math.round(performance.now()-starts));
+assert.ok(results.every(x=>x.id));assert.equal(new Set(results.map(x=>x.id)).size,12);
+
+const p95=Math.max(...results.map(i=>i.ms));console.log("12 forced post-commit resets, 12 file POSTs + 12 metadata checks under 1KB, same receipts, p95 including retries",p95,"ms");

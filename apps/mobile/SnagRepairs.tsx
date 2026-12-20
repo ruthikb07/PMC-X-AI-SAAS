@@ -146,7 +146,7 @@ export default function SnagRepairs(props: Props) {
                       project,
                       r.task,
                       JSON.parse(r.body).operation,
-                      r.state as "draft" | "conflict",
+                      r,
                     );
                     back();
                   } catch (e) {
@@ -429,7 +429,7 @@ function RepairDetail({
                   project,
                   row.task,
                   draft.operation,
-                  row.state as "draft" | "conflict",
+                  row,
                 );
                 back();
               })

@@ -6,6 +6,7 @@ import {
   Pressable,
   Image,
   StatusBar,
+  Alert,
   AppState,
   DeviceEventEmitter,
   Keyboard,
@@ -35,6 +36,7 @@ import type {
   Task,
 } from "../../packages/contracts/views";
 import * as store from "./store";
+import { report as reportInput } from "../../packages/contracts/input";
 import { useDocumentBack } from "./document-back";
 import DeleteAccount from "./DeleteAccount";
 import Drawings from "./Drawings";
@@ -57,6 +59,7 @@ import {
 } from "./api";
 import { Btn, Input, s } from "./field-ui";
 import Measurements from "./Measurements";
+import FieldHelp from "./FieldHelp";
 import Materials from "./Materials";
 import Receiving from "./Receiving";
 import BatchHistory from "./BatchHistory";
@@ -100,6 +103,49 @@ type Page =
   | "Snag repairs"
   | "Receiving"
   | "Batch history";
+const fieldGroups: { title: string; tools: [Page, string][] }[] = [
+  {
+    title: "People and progress",
+    tools: [
+      ["Attendance", "Open attendance"],
+      ["Measurements", "Open measurements"],
+    ],
+  },
+  {
+    title: "Quality and safety",
+    tools: [
+      ["Inspections", "Open inspections"],
+      ["Defects", "Open field defects"],
+      ["Snag repairs", "Open snag repairs"],
+      ["Work permits", "Open work permits"],
+      ["Safety observations", "Open safety observations"],
+      ["Incidents", "Open incident reports"],
+    ],
+  },
+  {
+    title: "Materials and deliveries",
+    tools: [
+      ["Materials", "Open materials"],
+      ["Requisitions", "Open requisitions"],
+      ["Receiving", "Open receiving"],
+      ["Batch history", "Open batch history"],
+    ],
+  },
+];
+const toolTerms: Partial<Record<Page, string>> = {
+  Receiving: "log record delivery delivered goods received GRN stock",
+  Requisitions: "ask more request order supplies",
+  "Batch history": "lot trace stock delivery",
+  Attendance: "who worked today people crew worker time shift labour labor",
+  Measurements: "bill quantity measure progress",
+  "Safety observations": "hazard danger risk",
+  "Work permits": "permit clearance",
+  Inspections: "check quality checklist",
+  Incidents: "injury accident near miss",
+  Defects: "defect damage problem",
+  "Snag repairs": "punch fix repair",
+  Materials: "supply items product specification",
+};
 const pageCapabilities: Partial<Record<Page, ProjectCapability>> = {
   Inspections: "quality",
   Defects: "quality",
@@ -207,14 +253,31 @@ function IssuedDocuments({
     </View>
   );
 }
-const today = () => {
-  const d = new Date();
+// Derive the date at capture time. The last project snapshot may be days old offline.
+export function reportDay(timeZone?: string, now = new Date()) {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(now);
+      return ["year", "month", "day"]
+        .map((part) => parts.find((v) => v.type === part)!.value)
+        .join("-");
+    } catch {
+      // Unsupported zone on older devices. Ask for the site date explicitly.
+      return "";
+    }
+  }
+  // Legacy snapshots had no time zone. Leave this editable and show a reminder.
   return [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, "0"),
-    String(d.getDate()).padStart(2, "0"),
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
   ].join("-");
-};
+}
 function draftLabel(row: store.Saved, overview: Overview | null) {
   if (row.task.startsWith(store.incidentPrefix))
     return "Incident " + (JSON.parse(row.body).reference || "Untitled");
@@ -235,7 +298,7 @@ function draftLabel(row: store.Saved, overview: Overview | null) {
     );
   const workflow = store.queuedWorkflow(row.task);
   return workflow.path === "/reports"
-    ? (overview?.tasks.find((t) => t.id === row.task)?.name ?? row.task)
+    ? (overview?.tasks.find((t) => t.id === row.task)?.name ?? "Daily report")
     : workflow.label;
 }
 export default function App() {
@@ -263,7 +326,9 @@ function FieldApp() {
   const selected = useRef(""),
     [requestedPage, setPage] = useState<Page>("Today"),
     [message, setMessage] = useState(""),
-    [online, setOnline] = useState(false);
+    [online, setOnline] = useState(false),
+    [serviceReachable, setServiceReachable] = useState(false);
+  const syncAvailable = online && serviceReachable;
   const role = overview?.role ?? project?.role;
   const allowed = (target: Page) => mobilePageAllowed(role, target);
   const page = allowed(requestedPage) ? requestedPage : "Today";
@@ -288,7 +353,30 @@ function FieldApp() {
     );
   const writes = useRef(Promise.resolve()),
     syncing = useRef(false),
+    pendingSync = useRef<(() => Promise<void>) | null>(null),
     draftSeq = useRef(0);
+  const [expanded, setExpanded] = useState("");
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [reportErrors, setReportErrors] = useState<Record<string, string>>({});
+  function reportError(key: string) {
+    return reportErrors[key] ? (
+      <Text
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        style={s.notice}
+      >
+        {reportErrors[key]}
+      </Text>
+    ) : null;
+  }
+  const [toolQuery, setToolQuery] = useState("");
+  const [siteStart, setSiteStart] = useState<
+    "Diary" | "Issues" | "Instructions"
+  >("Diary");
+  function openSite(section: "Diary" | "Issues" | "Instructions") {
+    setSiteStart(section);
+    setPage("Site execution");
+  }
   const [missingModel, setMissingModel] = useState(false);
   const [modelBusy, setModelBusy] = useState(false);
   useEffect(() => {
@@ -364,14 +452,86 @@ function FieldApp() {
     const rows = await store.drafts(ss.owner);
     if (valid(ss)) setSaved(rows);
   }
+  // Offline autosaves do not trigger a network sync. Refresh after leaving an editor.
+  useEffect(() => {
+    if (page !== "Today" || !session) return;
+    let active = true;
+    void writes.current
+      .then(async () => {
+        if (active && valid(session)) await reloadQueue(session);
+      })
+      .catch(() => {
+        if (active && valid(session))
+          setMessage("Could not refresh saved work. Try again.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, session]);
+  const checkingSignOut = useRef(false);
+  async function requestSignOut(ss: Session) {
+    if (checkingSignOut.current || !valid(ss)) return;
+    checkingSignOut.current = true;
+    try {
+      // The Today list can be stale or filtered by the active project's role.
+      const pending = writes.current;
+      let warning = "";
+      try {
+        await pending;
+        const rows = await store.drafts(ss.owner);
+        if (rows.length || pending !== writes.current)
+          warning =
+            "Signing out deletes drafts and unsent entries for all your projects on this device. Keep working to review or send them first.";
+      } catch {
+        warning =
+          "We couldn’t check your saved work. Signing out may delete drafts and unsent entries on this device.";
+      }
+      if (!valid(ss)) return;
+      if (!warning) return await signOut(ss);
+      Alert.alert(
+        "Delete unsent work?",
+        warning,
+        [
+          { text: "Keep working", style: "cancel" },
+          {
+            text: "Delete and sign out",
+            style: "destructive",
+            onPress: safely(() => signOut(ss)),
+          },
+        ],
+        { cancelable: true },
+      );
+    } finally {
+      checkingSignOut.current = false;
+    }
+  }
+  async function signOut(ss: Session) {
+    if (!valid(ss)) return;
+    // Lock and mark cleanup before attempting the remote request, even offline.
+    let offlineRevoke = false;
+    const cleanup = clear(ss);
+    try {
+      await api("/api/auth/sign-out", ss, {});
+    } catch (error) {
+      if ((error as { code?: string }).code !== "NETWORK_UNAVAILABLE")
+        throw error;
+      offlineRevoke = true;
+    } finally {
+      await cleanup;
+    }
+    if (offlineRevoke)
+      setMessage("Signed out on this device and cleared local data.");
+  }
   async function clear(
     ss: Session,
-    reason: "wipe" | "expired" | "mfa" = "wipe",
+    reason: "wipe" | "expired" | "mfa" | { projects: string[] } = "wipe",
   ) {
     if (!valid(ss)) return;
     current.current = null;
     setWorking(true);
     setSession(null);
+    setToolQuery("");
+    setExpanded("");
     setPendingMfa(null);
     setFactor("");
     setWs(null);
@@ -380,6 +540,7 @@ function FieldApp() {
     setDraft(null);
     setSaved([]);
     setLastSyncAt(null);
+    setServiceReachable(false);
     setEmail("");
     setPassword("");
     setName("");
@@ -395,6 +556,20 @@ function FieldApp() {
     selected.current = "";
     setPage("Today");
     try {
+      if (typeof reason === "object") {
+        // Keep the cleanup marker until the encrypted transaction succeeds.
+        // A restart must finish this before reading any cached workspace.
+        await SecureStore.setItemAsync(
+          "field-pending-cleanup",
+          JSON.stringify({ owner: ss.owner, projects: reason.projects }),
+        );
+        await writes.current.catch(() => {});
+        await finishCleanup();
+        setMessage(
+          "Project access changed. Sign in again. Other projects’ unsent work is saved.",
+        );
+        return;
+      }
       if (reason !== "wipe") {
         await SecureStore.setItemAsync("field-owner", ss.owner);
         await SecureStore.deleteItemAsync("field-session");
@@ -419,13 +594,31 @@ function FieldApp() {
     if (!owner) return;
     await SecureStore.deleteItemAsync("field-session");
     await configureBackgroundDelivery(false).catch(() => false);
-    await store.purge(owner);
-    await SecureStore.deleteItemAsync("field-owner");
+    if (owner.startsWith("{")) {
+      const pending: { owner: string; projects: string[] } = JSON.parse(owner);
+      if (
+        !pending.owner ||
+        !Array.isArray(pending.projects) ||
+        !pending.projects.length ||
+        pending.projects.some((id) => !id)
+      )
+        throw Error("Unable to check saved project access.");
+      for (const id of pending.projects)
+        await store.purge(pending.owner, id, true);
+      await SecureStore.setItemAsync("field-owner", pending.owner);
+    } else {
+      await store.purge(owner);
+      await SecureStore.deleteItemAsync("field-owner");
+    }
     await SecureStore.deleteItemAsync("field-paused-token");
     await SecureStore.deleteItemAsync("field-pending-cleanup");
   }
   async function select(ss: Session, p: Project) {
     if (!valid(ss)) return;
+    if (selected.current !== p.id) {
+      setToolQuery("");
+      setExpanded("");
+    }
     selected.current = p.id;
     setProject(p);
     setOverview(null);
@@ -447,8 +640,10 @@ function FieldApp() {
     } catch (e) {
       if (await handleFactorRequest(ss, e)) return;
       if ([403, 404].includes((e as { status: number }).status)) {
-        await clear(ss);
-        throw Error("Project access changed. Sign in again.");
+        await clear(ss, { projects: [p.id] });
+        throw Error(
+          "Project access changed. Sign in again. Other projects’ unsent work is saved.",
+        );
       }
       setMessage("Showing saved project data.");
     }
@@ -466,10 +661,13 @@ function FieldApp() {
     try {
       fresh = (await api<Workspace>("/v1/workspace", ss)).data;
     } catch (e) {
+      if (valid(ss) && (e as Error).message === serviceUnavailable)
+        setServiceReachable(false);
       if (await handleFactorRequest(ss, e)) return;
       if (!w) throw e;
     }
     if (fresh && valid(ss)) {
+      setServiceReachable(true);
       const authorized = new Map(fresh.projects.map((p) => [p.id, p.role]));
       const revoked =
         w?.projects.filter((previous) =>
@@ -479,7 +677,7 @@ function FieldApp() {
         for (const previous of revoked)
           await store.purge(ss.owner, previous.id);
       } catch {
-        await clear(ss);
+        await clear(ss, { projects: revoked.map((p) => p.id) });
         throw Error("Project access changed. Sign in again.");
       }
       w = fresh;
@@ -536,8 +734,15 @@ function FieldApp() {
     };
   }, []);
   async function sync(ss: Session) {
-    if (syncing.current || !valid(ss)) return;
+    if (!valid(ss)) return;
+    if (syncing.current) {
+      // Reconnect or a manual retry can arrive while an older request is still
+      // unwinding. Coalesce clicks and re-read the outbox after it settles.
+      pendingSync.current = () => sync(ss);
+      return;
+    }
     syncing.current = true;
+    let checkingProject: string | undefined;
     try {
       await writes.current;
       let waitingForRetry = false;
@@ -586,7 +791,9 @@ function FieldApp() {
             }
             // A denied write may reflect a changed assignment or a read-only role.
             // Only the authorized project overview can confirm loss of membership.
+            checkingProject = row.project;
             await api("/v1/projects/" + row.project, ss);
+            checkingProject = undefined;
             if (valid(ss))
               await store.markQueuedConflict(
                 ss.owner,
@@ -609,8 +816,11 @@ function FieldApp() {
         if (selected.current) {
           const p = ws?.projects.find((x) => x.id === selected.current);
           if (p) {
+            checkingProject = p.id;
             const result = await api<Overview>("/v1/projects/" + p.id, ss);
+            checkingProject = undefined;
             if (valid(ss) && selected.current === p.id) {
+              setServiceReachable(true);
               if (p.role !== result.data.role) {
                 await load(ss);
                 return;
@@ -624,17 +834,30 @@ function FieldApp() {
           }
         }
         if (valid(ss) && !waitingForRetry)
-          setLastSyncAt(new Date().toISOString().slice(11, 19) + " UTC");
+          setLastSyncAt(
+            new Date().toLocaleTimeString(undefined, {
+              hour: "numeric",
+              minute: "2-digit",
+            }),
+          );
       }
     } catch (e) {
+      if (valid(ss) && (e as Error).message === serviceUnavailable)
+        setServiceReachable(false);
       if (await handleFactorRequest(ss, e)) return;
       if ([403, 404].includes((e as { status: number }).status)) {
-        await clear(ss);
-        throw Error("Access changed. Sign in again.");
+        if (!checkingProject) throw e;
+        await clear(ss, { projects: [checkingProject] });
+        throw Error(
+          "Project access changed. Sign in again. Other projects’ unsent work is saved.",
+        );
       }
       throw e;
     } finally {
       syncing.current = false;
+      const retry = pendingSync.current;
+      pendingSync.current = null;
+      if (retry) void retry().catch((e) => setMessage(e.message));
     }
   }
   useEffect(() => {
@@ -696,6 +919,37 @@ function FieldApp() {
     writes.current = write;
     return write;
   }
+  async function editSiteEntries(
+    ss: Session,
+    id: string,
+    edit: () => Promise<void>,
+    deliver = false,
+  ) {
+    const write = writes.current
+      .catch(() => {})
+      .then(async () => {
+        if (
+          !valid(ss) ||
+          selected.current !== id ||
+          !allowed("Site execution") ||
+          !overview ||
+          overview.archived
+        )
+          throw Error("Project access changed.");
+        await edit();
+      });
+    writes.current = write;
+    await write;
+    // The local commit has succeeded. A subsequent refresh failure must
+    // not invite a duplicate submit of the same entry.
+    if (!valid(ss)) return;
+    await reloadQueue(ss)
+      .then(() => {
+        if (deliver && online && valid(ss))
+          void sync(ss).catch((e) => setMessage(e.message));
+      })
+      .catch((e) => setMessage(e.message));
+  }
   async function finishQueued(ss: Session) {
     setPage("Today");
     await reloadQueue(ss);
@@ -713,7 +967,7 @@ function FieldApp() {
       const { data } = await api<Workspace>("/v1/workspace", ss);
       if (!valid(ss)) return;
       if (projectId && !data.projects.some((p) => p.id === projectId)) {
-        await clear(ss);
+        await clear(ss, { projects: [projectId] });
         return;
       }
       await load(ss);
@@ -819,13 +1073,18 @@ function FieldApp() {
       setWorking(false);
     }
   }
-  async function edit(t: Task, corrects?: string) {
+  async function edit(t: Task, corrects?: string, expected?: store.Saved) {
     if (!session || !project || !allowed("Capture")) return;
     await writes.current;
     const row = (await store.drafts(session.owner)).find(
       (x) => x.project === project.id && x.task === t.id,
     );
     if (!valid(session) || selected.current !== project.id) return;
+    if (expected && (row?.state !== "draft" || row.body !== expected.body)) {
+      await reloadQueue(session);
+      setMessage("This entry changed. Check Today and try again.");
+      return;
+    }
     if (row && row.state !== "draft") {
       setMessage(
         "This report is " + row.state + ". See synchronization status.",
@@ -838,6 +1097,14 @@ function FieldApp() {
       );
       return;
     }
+    draftSeq.current++;
+    setVoiceOpen(false);
+    setSpeechNote("");
+    setMissingModel(false);
+    setSpeechStatus(
+      "On-device voice/text draft ready; manual entry always works offline.",
+    );
+    setReportErrors({});
     setDraft(
       row
         ? JSON.parse(row.body)
@@ -845,7 +1112,7 @@ function FieldApp() {
             corrects,
             operation: Crypto.randomUUID(),
             task_id: t.id,
-            work_date: today(),
+            work_date: reportDay(overview?.reportingTimezone),
             quantity: "",
             notes: "",
             photo: "",
@@ -864,6 +1131,11 @@ function FieldApp() {
     )
       return;
     draftSeq.current++;
+    setReportErrors((previous) => {
+      const next = { ...previous };
+      for (const key of Object.keys(patch)) delete next[key];
+      return next;
+    });
     const next = { ...draft, ...patch };
     setDraft(next);
     writes.current = writes.current
@@ -948,8 +1220,9 @@ function FieldApp() {
     "es",
   ];
   async function photo() {
+    const sequence = draftSeq.current;
     const value = await captureFieldPhoto();
-    if (value) update({ photo: value });
+    if (value && sequence === draftSeq.current) update({ photo: value });
   }
   async function queue() {
     if (
@@ -960,25 +1233,58 @@ function FieldApp() {
       !valid(session)
     )
       return;
-    if (
-      !draft.photo ||
-      !draft.notes.trim() ||
-      !Number(draft.quantity) ||
-      Number(draft.quantity) <= 0
-    )
-      throw Error("Enter a positive quantity, notes and a photograph.");
+    if (selected.current !== project.id) return;
+    const parsed = reportInput.safeParse(draft);
+    if (!parsed.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        switch (issue.path[0]) {
+          case "work_date":
+            errors.work_date =
+              "Enter a real date in YYYY-MM-DD format, for example 2026-03-15.";
+            break;
+          case "quantity":
+            errors.quantity =
+              "Enter a quantity above zero, with up to 12 digits and 3 decimal places. Use 2.25, for example.";
+            break;
+          case "notes":
+            errors.notes = draft.notes.trim()
+              ? "Shorten the site notes to 2,000 characters or fewer."
+              : "Add a short note about the work.";
+            break;
+          case "photo":
+            errors.photo = draft.photo
+              ? "Retake the photograph. This image cannot be sent."
+              : "Take a photograph of the work.";
+            break;
+          default:
+            errors.report =
+              "This report has an invalid reference. Check the assignment with your manager.";
+        }
+      }
+      setReportErrors(errors);
+      return;
+    }
+    const sequence = draftSeq.current;
     await writes.current;
-    await store.save(session.owner, project.id, draft);
-    await store.transition(
-      session.owner,
-      project.id,
-      draft.task_id,
-      "draft",
-      "queued",
-    );
+    if (!valid(session) || selected.current !== project.id) return;
+    if (sequence !== draftSeq.current)
+      throw Error("Your report changed. Check your edits and submit again.");
+    // Every edit, including the photo, already saves the draft. Submit only that exact row.
+    const submit = store.queueReport(session.owner, project.id, draft);
+    // Other operations wait for completion, but a rejected CAS must not
+    // permanently block the editor, sign-out checks or unrelated deliveries.
+    writes.current = submit.catch(() => {});
+    try {
+      await submit;
+    } catch (error) {
+      if (valid(session)) await reloadQueue(session);
+      throw error;
+    }
+    if (!valid(session) || selected.current !== project.id) return;
     setDraft(null);
     setPage("Today");
-    setMessage("Saved to synchronization queue.");
+    setMessage("Saved on this phone. Waiting to send.");
     await reloadQueue(session);
     if (online) await sync(session);
   }
@@ -989,7 +1295,182 @@ function FieldApp() {
         (p) => p.id === row.project && p.role !== "client_viewer",
       ),
   );
-  const tabs: Page[] = ["Today", "Tasks", "Capture", "Documents", "Account"];
+  function savedAction(row: store.Saved) {
+    if (!session || row.state === "queued") return null;
+    const site = ws?.projects.find((p) => p.id === row.project);
+    if (!site || site.role === "client_viewer") return null;
+    if (site.id !== project?.id) {
+      return (
+        <Btn
+          onPress={safely(async () => {
+            await select(session, site);
+            if (valid(session) && selected.current === site.id)
+              await reloadQueue(session);
+          })}
+        >
+          {"Switch to " + site.name}
+        </Btn>
+      );
+    }
+    if (!overview || overview.archived) return null;
+    const specialist = [
+      [store.receiptKey, "Receiving", "Continue receipt"],
+      [store.requisitionKey, "Requisitions", "Continue requisition"],
+      [store.measurementKey, "Measurements", "Continue measurement"],
+    ] as const;
+    const tool = specialist.find(([key]) => key === row.task);
+    if (tool) {
+      const [, destination, label] = tool;
+      if (!allowed(destination)) return null;
+      if (row.state === "draft")
+        return (
+          <Btn tone="info" onPress={() => setPage(destination)}>
+            {label}
+          </Btn>
+        );
+    } else {
+      if (
+        store.queuedWorkflow(row.task).path !== "/reports" ||
+        overview.role !== "engineer" ||
+        !allowed("Capture")
+      )
+        return null;
+      const task = overview.tasks.find((t) => t.id === row.task);
+      if (!task) return null;
+      if (row.state === "draft")
+        return (
+          <Btn tone="info" onPress={safely(() => edit(task, undefined, row))}>
+            Continue report
+          </Btn>
+        );
+    }
+    if (row.state === "conflict") {
+      return (
+        <Btn
+          onPress={safely(async () => {
+            await writes.current;
+            if (!valid(session) || selected.current !== site.id) return;
+            try {
+              await store.reopenConflict(session.owner, site.id, row);
+            } finally {
+              if (valid(session)) await reloadQueue(session);
+            }
+          })}
+        >
+          Reopen as draft
+        </Btn>
+      );
+    }
+    return null;
+  }
+  const toolFilter = toolQuery.trim().toLowerCase();
+  const toolWords = toolFilter.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const keywords = toolWords.filter(
+    (word) =>
+      !/^(a|an|the|do|i|how|can|where|want|to|for|on|my|is|please|need)$/.test(
+        word,
+      ),
+  );
+  const toolGroups =
+    page === "Today" && overview
+      ? fieldGroups
+          .map((group) => ({
+            ...group,
+            tools: group.tools.filter(([target]) => allowed(target)),
+          }))
+          .filter((group) => group.tools.length)
+      : [];
+  const results = toolGroups.flatMap((group) =>
+    group.tools.filter(([target, label]) =>
+      (keywords.length
+        ? keywords
+        : toolWords.length
+          ? toolWords
+          : [toolFilter]
+      ).every((term) =>
+        (group.title + " " + label + " " + (toolTerms[target] ?? ""))
+          .toLowerCase()
+          .includes(term),
+      ),
+    ),
+  );
+  // Keep unsent entries and conflict actions first. Otherwise show work
+  // before the empty queue, and keep the same card when a send finishes.
+  const siteTools = !!toolGroups.length && (
+    <View key="site-tools" style={s.card}>
+      <Text style={s.sub}>Site tools</Text>
+      {!toolFilter && (
+        <Text style={s.label}>
+          Try “who worked today” or “report an accident”.
+        </Text>
+      )}
+      <Input label="Find a tool" value={toolQuery} change={setToolQuery} />
+      {toolFilter ? (
+        <>
+          {!results.length && (
+            <Text accessibilityLiveRegion="polite" style={s.notice}>
+              No matching tool. Try a shorter word or clear your search.
+            </Text>
+          )}
+          {results.map(([target, label]) => (
+            <Btn key={target} tone="info" onPress={() => setPage(target)}>
+              {label}
+            </Btn>
+          ))}
+          <Btn
+            onPress={() => {
+              setToolQuery("");
+              setExpanded("");
+            }}
+          >
+            Clear search
+          </Btn>
+        </>
+      ) : (
+        toolGroups.map(({ title, tools }) => (
+          <View key={title} style={{ gap: 7 }}>
+            <Btn
+              expanded={expanded === title}
+              tone={expanded === title ? "info" : "glass"}
+              onPress={() => setExpanded(expanded === title ? "" : title)}
+            >
+              {title}
+            </Btn>
+            {expanded === title ? (
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
+                {tools.map(([target, label]) => (
+                  <View key={target} style={{ flexGrow: 1, flexBasis: "46%" }}>
+                    <Btn onPress={() => setPage(target)}>{label}</Btn>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={s.label}>
+                {tools.map(([target]) => target).join(" · ")}
+              </Text>
+            )}
+          </View>
+        ))
+      )}
+    </View>
+  );
+  const conflicts = visibleSaved.filter(
+    (row) => row.state === "conflict",
+  ).length;
+  const tabIcons = {
+    Today: "▦",
+    Tasks: "☷",
+    Capture: "⊙",
+    Documents: "▤",
+    Account: "•••",
+  };
+  const tabs = ["Today", "Tasks", "Capture", "Documents", "Account"] as const;
   return (
     <SafeAreaView style={s.outer}>
       <StatusBar barStyle="light-content" />
@@ -999,10 +1480,43 @@ function FieldApp() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={s.body}
         >
-          <Text style={s.brand}>▰ Construction OS</Text>
-          <Text style={s.title}>
+          <View style={s.masthead}>
+            <Text style={s.brand}>Construction OS</Text>
+            {session && project && overview && role && (
+              <FieldHelp
+                key={session.owner + ":" + project.id + ":" + role + ":" + page}
+                session={
+                  role === "manager" || role === "engineer"
+                    ? session
+                    : undefined
+                }
+                page={page}
+                project={project.id}
+                role={role}
+                online={syncAvailable}
+                archived={!!overview.archived}
+              />
+            )}
+            {session && (
+              <Text style={[s.sync, !syncAvailable && s.offline]}>
+                {syncAvailable ? "Online" : "Offline"} ·{" "}
+                {visibleSaved.filter((row) => row.state === "queued").length}{" "}
+                queued
+              </Text>
+            )}
+          </View>
+          <Text
+            accessibilityRole="header"
+            style={
+              session && page === "Site execution"
+                ? [s.sub, { fontSize: 24 }]
+                : s.title
+            }
+          >
             {session
-              ? page
+              ? page === "Site execution"
+                ? "Site diary and issues"
+                : page
               : pendingMfa
                 ? "Verify your sign-in"
                 : recoverMode
@@ -1011,11 +1525,17 @@ function FieldApp() {
                     ? "Create account"
                     : "Field sign in"}
           </Text>
-          {!!message && (
-            <Text accessibilityLiveRegion="polite" style={s.notice}>
-              {message}
-            </Text>
-          )}
+          {!!message &&
+            !(
+              page === "Site execution" &&
+              session &&
+              !syncAvailable &&
+              message === serviceUnavailable
+            ) && (
+              <Text accessibilityLiveRegion="polite" style={s.notice}>
+                {message}
+              </Text>
+            )}
           {!session && pendingMfa ? (
             <>
               <Input
@@ -1091,7 +1611,11 @@ function FieldApp() {
                 change={setPassword}
                 secret
               />
-              <Btn disabled={working || !origin} onPress={safely(auth)}>
+              <Btn
+                tone="primary"
+                disabled={working || !origin}
+                onPress={safely(auth)}
+              >
                 {register ? "Create account" : "Sign in"}
               </Btn>
               <Btn onPress={() => setRegister(!register)}>
@@ -1185,29 +1709,7 @@ function FieldApp() {
                       }}
                     />
                   )}
-                  <Btn
-                    onPress={safely(async () => {
-                      // Lock and mark cleanup before attempting the remote request, even offline.
-                      let offlineRevoke = false;
-                      const cleanup = clear(session);
-                      try {
-                        await api("/api/auth/sign-out", session, {});
-                      } catch (error) {
-                        if (
-                          (error as { code?: string }).code !==
-                          "NETWORK_UNAVAILABLE"
-                        )
-                          throw error;
-                        offlineRevoke = true;
-                      } finally {
-                        await cleanup;
-                      }
-                      if (offlineRevoke)
-                        setMessage(
-                          "Signed out on this device and cleared local data.",
-                        );
-                    })}
-                  >
+                  <Btn onPress={safely(() => requestSignOut(session))}>
                     Sign out and clear device data
                   </Btn>
                 </>
@@ -1220,13 +1722,79 @@ function FieldApp() {
                       {overview.archiveReason ?? "Locked"})
                     </Text>
                   )}
-                  <Text style={s.sub}>Assigned work</Text>
-                  <Text style={s.big}>{overview?.tasks.length ?? 0}</Text>
-                  <Btn onPress={() => setPage("Tasks")}>Open tasks</Btn>
+                  {!!conflicts && (
+                    <Text accessibilityLiveRegion="polite" style={s.notice}>
+                      {conflicts === 1
+                        ? "1 entry needs"
+                        : String(conflicts) + " entries need"}{" "}
+                      your attention. Review the sync list below.
+                    </Text>
+                  )}
+                  <View style={s.card}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Text style={s.sub}>Assigned work</Text>
+                      <Text style={[s.big, { fontSize: 23, color: "#9BDFFA" }]}>
+                        {overview?.tasks.length ?? "—"}
+                      </Text>
+                    </View>
+                    {overview?.tasks.length === 0 && (
+                      <Text style={s.label}>No tasks assigned yet.</Text>
+                    )}
+                    {overview?.tasks[0] && (
+                      <View>
+                        <Text style={s.text}>{overview.tasks[0].name}</Text>
+                        {overview.tasks[0].location && (
+                          <Text style={s.label}>
+                            {overview.tasks[0].package} ·{" "}
+                            {overview.tasks[0].location}
+                          </Text>
+                        )}
+                      </View>
+                    )}
+                    <Btn tone="primary" onPress={() => setPage("Tasks")}>
+                      Open tasks
+                    </Btn>
+                  </View>
                   {overview?.role === "manager" && (
-                    <Btn onPress={() => setPage("Review inbox")}>
+                    <Btn tone="violet" onPress={() => setPage("Review inbox")}>
                       Open review inbox
                     </Btn>
+                  )}
+                  {overview && allowed("Site execution") && (
+                    <View style={{ gap: 8 }}>
+                      {!overview.archived && (
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            flexWrap: "wrap",
+                            gap: 8,
+                          }}
+                        >
+                          <View style={{ flexBasis: "46%", flexGrow: 1 }}>
+                            <Btn tone="info" onPress={() => openSite("Diary")}>
+                              Record site conditions
+                            </Btn>
+                          </View>
+                          <View style={{ flexBasis: "46%", flexGrow: 1 }}>
+                            <Btn
+                              tone="violet"
+                              onPress={() => openSite("Issues")}
+                            >
+                              Report an issue
+                            </Btn>
+                          </View>
+                        </View>
+                      )}
+                      <Btn onPress={() => openSite("Instructions")}>
+                        Open issues &amp; site instructions
+                      </Btn>
+                    </View>
                   )}
                   {allowed("Notifications") &&
                     (overview?.companyId ?? project?.companyId) && (
@@ -1234,84 +1802,20 @@ function FieldApp() {
                         Open notifications
                       </Btn>
                     )}
-                  {overview && allowed("Snag repairs") && (
-                    <Btn onPress={() => setPage("Snag repairs")}>
-                      Open snag repairs
-                    </Btn>
-                  )}
-                  {overview && allowed("Work permits") && (
-                    <Btn onPress={() => setPage("Work permits")}>
-                      Open work permits
-                    </Btn>
-                  )}
-                  {overview && allowed("Incidents") && (
-                    <Btn onPress={() => setPage("Incidents")}>
-                      Open incident reports
-                    </Btn>
-                  )}
-                  {overview && allowed("Safety observations") && (
-                    <Btn onPress={() => setPage("Safety observations")}>
-                      Open safety observations
-                    </Btn>
-                  )}
-                  {overview && allowed("Defects") && (
-                    <Btn onPress={() => setPage("Defects")}>
-                      Open field defects
-                    </Btn>
-                  )}
-                  {overview && allowed("Inspections") && (
-                    <Btn onPress={() => setPage("Inspections")}>
-                      Open inspections
-                    </Btn>
-                  )}
-                  {overview && allowed("Attendance") && (
-                    <Btn onPress={() => setPage("Attendance")}>
-                      Open attendance
-                    </Btn>
-                  )}
-                  {overview && allowed("Measurements") && (
-                    <Btn onPress={() => setPage("Measurements")}>
-                      Open measurements
-                    </Btn>
-                  )}
-                  {overview && allowed("Materials") && (
-                    <Btn onPress={() => setPage("Materials")}>
-                      Open materials
-                    </Btn>
-                  )}
-                  {overview && allowed("Receiving") && (
-                    <Btn onPress={() => setPage("Receiving")}>
-                      Open receiving
-                    </Btn>
-                  )}
-                  {overview && allowed("Batch history") && (
-                    <Btn onPress={() => setPage("Batch history")}>
-                      Open batch history
-                    </Btn>
-                  )}
+                  {visibleSaved.length === 0 && siteTools}
                   <Text style={s.sub}>Synchronization</Text>
                   <Text style={s.label}>
-                    {online
+                    {syncAvailable
                       ? lastSyncAt
-                        ? "Auto-sync active · Last sync " + lastSyncAt
+                        ? "Auto-sync active · Last checked at " + lastSyncAt
                         : "Auto-sync active"
-                      : "Auto-sync waiting for connection"}
+                      : "Waiting for a connection"}
                   </Text>
                   <Text style={s.label}>
                     {backgroundScheduled
                       ? "Background delivery scheduled"
                       : "Automatic delivery when the app is open"}
                   </Text>
-                  {overview && allowed("Requisitions") && (
-                    <Btn onPress={() => setPage("Requisitions")}>
-                      Open requisitions
-                    </Btn>
-                  )}
-                  {overview && allowed("Site execution") && (
-                    <Btn onPress={() => setPage("Site execution")}>
-                      Open issues & site instructions
-                    </Btn>
-                  )}
                   {visibleSaved.length === 0 && (
                     <Text style={s.text}>
                       No entries waiting on this device.
@@ -1320,9 +1824,23 @@ function FieldApp() {
                   {visibleSaved.map((r) => (
                     <View key={r.project + r.task} style={s.card}>
                       <Text style={s.text}>
-                        {draftLabel(r, overview)} · {r.state}
+                        {draftLabel(
+                          r,
+                          r.project === project?.id ? overview : null,
+                        )}{" "}
+                        · {r.state}
                       </Text>
-                      <Text style={s.label}>{r.message}</Text>
+                      <Text style={s.label}>
+                        {ws?.projects.find((p) => p.id === r.project)?.name}
+                      </Text>
+                      <Text style={s.label}>
+                        {r.message ||
+                          (r.state === "draft"
+                            ? "Saved on this phone. Open it to finish."
+                            : r.state === "queued"
+                              ? "Waiting to send when connected."
+                              : "Needs correction before sending.")}
+                      </Text>
                       {r.state === "conflict" &&
                         r.task.startsWith(store.attendancePrefix) &&
                         r.project === project?.id && (
@@ -1337,38 +1855,25 @@ function FieldApp() {
                             Review inspection conflict
                           </Btn>
                         )}
-                      {r.state === "conflict" &&
-                        !r.task.startsWith(store.attendancePrefix) &&
-                        !r.task.startsWith(store.defectPrefix) &&
-                        !r.task.startsWith(store.safetyPrefix) &&
-                        !r.task.startsWith(store.incidentPrefix) &&
-                        !r.task.startsWith(store.snagPrefix) &&
-                        !r.task.startsWith(store.inspectionPrefix) && (
+                      {(r.state === "conflict" || r.state === "draft") &&
+                        r.task.startsWith(store.sitePrefix) &&
+                        r.project === project?.id &&
+                        allowed("Site execution") && (
                           <Btn
-                            onPress={safely(async () => {
-                              const d = JSON.parse(r.body) as store.Draft;
-                              await store.transition(
-                                session.owner,
-                                r.project,
-                                r.task,
-                                "conflict",
-                                "draft",
-                              );
-                              await store.saveOutbox(
-                                session.owner,
-                                r.project,
-                                r.task,
-                                {
-                                  ...d,
-                                  operation: Crypto.randomUUID(),
-                                },
-                              );
-                              await reloadQueue(session);
-                            })}
+                            onPress={() =>
+                              openSite(
+                                r.task.startsWith("site:issues:")
+                                  ? "Issues"
+                                  : "Diary",
+                              )
+                            }
                           >
-                            Reopen as draft
+                            {r.state === "draft"
+                              ? "Open saved drafts"
+                              : "Review site entry"}
                           </Btn>
                         )}
+                      {savedAction(r)}
                       {r.state === "conflict" &&
                         r.task.startsWith(store.snagPrefix) &&
                         r.project === project?.id && (
@@ -1402,7 +1907,12 @@ function FieldApp() {
                   <Btn onPress={safely(() => sync(session))}>
                     Retry synchronization
                   </Btn>
-                  <Text style={s.sub}>Report updates</Text>
+                  {visibleSaved.length > 0 && siteTools}
+                  {!!role &&
+                    hasCapability(role, "field") &&
+                    !!overview?.reports.length && (
+                      <Text style={s.sub}>Report updates</Text>
+                    )}
                   {overview?.reports.map((r) => (
                     <View key={r.id}>
                       <Text style={s.text}>
@@ -1482,21 +1992,62 @@ function FieldApp() {
                   onQueued={safely(() => finishQueued(session))}
                 />
               )}
-              {page === "Site execution" &&
-                project &&
-                overview &&
-                (online ? (
-                  <SiteExecution
-                    key={session.owner + project.id}
-                    project={project.id}
-                    session={session}
-                    onDenied={() => void reconcileDenial(session, project?.id)}
-                  />
-                ) : (
-                  <Text style={s.notice}>
-                    Reconnect to manage site instructions and issues.
-                  </Text>
-                ))}
+              {page === "Site execution" && project && overview && (
+                <SiteExecution
+                  initialSection={siteStart}
+                  key={session.owner + project.id}
+                  project={project.id}
+                  session={session}
+                  online={syncAvailable}
+                  offlineData={overview}
+                  conflicts={visibleSaved.filter(
+                    (r) =>
+                      r.project === project.id &&
+                      r.state === "conflict" &&
+                      r.task.startsWith(store.sitePrefix),
+                  )}
+                  drafts={visibleSaved.filter(
+                    (row) =>
+                      row.project === project.id &&
+                      row.state === "draft" &&
+                      row.task.startsWith(store.sitePrefix),
+                  )}
+                  saveDraft={(path, body, replaces) =>
+                    editSiteEntries(session, project.id, () =>
+                      store.writeSiteEntry(
+                        session.owner,
+                        project.id,
+                        path,
+                        body,
+                        "draft",
+                        replaces,
+                      ),
+                    )
+                  }
+                  deleteDraft={(row) =>
+                    editSiteEntries(session, project.id, () =>
+                      store.deleteSiteEntry(session.owner, project.id, row),
+                    )
+                  }
+                  enqueue={(path, body, replaces) =>
+                    editSiteEntries(
+                      session,
+                      project.id,
+                      () =>
+                        store.writeSiteEntry(
+                          session.owner,
+                          project.id,
+                          path,
+                          body,
+                          "queued",
+                          replaces,
+                        ),
+                      true,
+                    )
+                  }
+                  onDenied={() => void reconcileDenial(session, project?.id)}
+                />
+              )}
               {page === "Notifications" &&
                 (overview?.companyId ?? project?.companyId) &&
                 (online ? (
@@ -1695,8 +2246,7 @@ function FieldApp() {
                       </Text>
                       <Text style={s.sub}>{t.name}</Text>
                       <Text style={s.text}>
-                        {Number(t.approved)} / {Number(t.planned)} {t.unit}{" "}
-                        approved
+                        {t.approved} / {t.planned} {t.unit} approved
                       </Text>
                       {overview.role === "engineer" && !overview.archived && (
                         <Btn onPress={safely(() => edit(t))}>
@@ -1718,65 +2268,82 @@ function FieldApp() {
                   <Text style={s.sub}>
                     {overview?.tasks.find((t) => t.id === draft.task_id)?.name}
                   </Text>
-                  <View style={[s.card, { padding: 10, gap: 6 }]}>
-                    <Text style={s.label}>
-                      Voice or quick note draft (offline OK)
-                    </Text>
-                    <View style={{ flexDirection: "row", gap: 8 }}>
-                      <View style={{ flex: 1 }}>
+                  <Btn
+                    expanded={voiceOpen}
+                    onPress={() => setVoiceOpen(!voiceOpen)}
+                  >
+                    {voiceOpen
+                      ? "Hide voice tools"
+                      : "Use voice or a quick note"}
+                  </Btn>
+                  {voiceOpen && (
+                    <View style={[s.card, { padding: 10, gap: 6 }]}>
+                      <Text style={s.label}>
+                        Voice or quick note draft (offline OK)
+                      </Text>
+                      <View style={{ flexDirection: "row", gap: 8 }}>
+                        <View style={{ flex: 1 }}>
+                          <Btn
+                            onPress={() => {
+                              const nextIdx =
+                                (SPEECH_LANG_ORDER.indexOf(speechLang) + 1) %
+                                SPEECH_LANG_ORDER.length;
+                              setSpeechLang(SPEECH_LANG_ORDER[nextIdx]);
+                            }}
+                          >
+                            {"Speech language: " +
+                              SUPPORTED_TRANSCRIPT_LANGUAGES[speechLang].label}
+                          </Btn>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Btn onPress={safely(dictateWorkNote)}>
+                            Dictate work note
+                          </Btn>
+                        </View>
+                      </View>
+                      {missingModel && (
                         <Btn
-                          onPress={() => {
-                            const nextIdx =
-                              (SPEECH_LANG_ORDER.indexOf(speechLang) + 1) %
-                              SPEECH_LANG_ORDER.length;
-                            setSpeechLang(SPEECH_LANG_ORDER[nextIdx]);
-                          }}
+                          disabled={modelBusy || !online}
+                          onPress={safely(async () => {
+                            setModelBusy(true);
+                            try {
+                              setSpeechStatus(
+                                await requestSpeechModel(speechLang),
+                              );
+                            } finally {
+                              setModelBusy(false);
+                            }
+                          })}
                         >
-                          {"Speech language: " +
-                            SUPPORTED_TRANSCRIPT_LANGUAGES[speechLang].label}
+                          Download offline language pack
                         </Btn>
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Btn onPress={safely(dictateWorkNote)}>
-                          Dictate work note
-                        </Btn>
-                      </View>
-                    </View>
-                    {missingModel && (
-                      <Btn
-                        disabled={modelBusy || !online}
-                        onPress={safely(async () => {
-                          setModelBusy(true);
-                          try {
-                            setSpeechStatus(
-                              await requestSpeechModel(speechLang),
-                            );
-                          } finally {
-                            setModelBusy(false);
-                          }
-                        })}
-                      >
-                        Download offline language pack
+                      )}
+                      <Input
+                        label="Transcript or quick note"
+                        value={speechNote}
+                        change={setSpeechNote}
+                      />
+                      <Btn onPress={() => applyTranscriptText(speechNote)}>
+                        Analyze transcript draft
                       </Btn>
-                    )}
-                    <Input
-                      label="Transcript or quick note"
-                      value={speechNote}
-                      change={setSpeechNote}
-                    />
-                    <Btn onPress={() => applyTranscriptText(speechNote)}>
-                      Analyze transcript draft
-                    </Btn>
-                    {speechStatus !==
-                      "On-device voice/text draft ready; manual entry always works offline." && (
-                      <Text style={s.text}>{speechStatus}</Text>
-                    )}
-                  </View>
+                      {speechStatus !==
+                        "On-device voice/text draft ready; manual entry always works offline." && (
+                        <Text style={s.text}>{speechStatus}</Text>
+                      )}
+                    </View>
+                  )}
+                  {!overview?.reportingTimezone && (
+                    <Text style={s.label}>
+                      Check the date at your site. This device has no saved
+                      project time zone.
+                    </Text>
+                  )}
                   <Input
                     label="Work date (YYYY-MM-DD)"
                     value={draft.work_date}
                     change={(work_date) => update({ work_date })}
                   />
+                  {reportError("work_date")}
                   <Input
                     label={
                       "Quantity (" +
@@ -1787,12 +2354,14 @@ function FieldApp() {
                     value={draft.quantity}
                     change={(quantity) => update({ quantity })}
                   />
+                  {reportError("quantity")}
                   <Input
                     multiline
                     label="Site notes"
                     value={draft.notes}
                     change={(notes) => update({ notes })}
                   />
+                  {reportError("notes")}
                   <Btn onPress={safely(photo)}>
                     {draft.photo ? "Retake photograph" : "Capture photograph"}
                   </Btn>
@@ -1803,7 +2372,17 @@ function FieldApp() {
                       source={{ uri: "data:image/jpeg;base64," + draft.photo }}
                     />
                   )}
-                  <Btn onPress={safely(queue)}>Submit daily report</Btn>
+                  {reportError("photo")}
+                  {reportError("report")}
+                  {Object.keys(reportErrors).length > 0 && (
+                    <Text style={s.notice}>
+                      Check the highlighted fields. This report has not been
+                      sent.
+                    </Text>
+                  )}
+                  <Btn tone="primary" onPress={safely(queue)}>
+                    Submit daily report
+                  </Btn>
                 </>
               )}
               {page === "Certificates" && project && overview && (
@@ -1900,16 +2479,25 @@ function FieldApp() {
                 s.tab,
                 {
                   borderTopWidth: 2,
-                  borderTopColor: x === page ? "#89e1c2" : "transparent",
+                  borderTopColor: x === page ? "#a6caff" : "transparent",
                 },
               ]}
             >
+              <Text
+                accessible={false}
+                style={{
+                  fontSize: 17,
+                  color: x === page ? "#a6caff" : "#94A3B8",
+                }}
+              >
+                {tabIcons[x]}
+              </Text>
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.7}
                 style={{
-                  color: x === page ? "#89e1c2" : "#c0ccd0",
+                  color: x === page ? "#a6caff" : "#c0ccd0",
                   fontWeight: "600",
                 }}
               >

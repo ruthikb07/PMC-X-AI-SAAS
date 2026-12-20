@@ -51,7 +51,7 @@ export async function checkPhase15Browser(page) {
     .click();
   await page
     .getByRole("heading", {
-      name: "Project issues, site instructions, daily work logs & collaboration",
+      name: "Site diary and issues",
       exact: true,
     })
     .waitFor();
@@ -90,6 +90,12 @@ export async function checkPhase15Browser(page) {
     .getByText("Site instruction acknowledged.", { exact: true })
     .waitFor();
 
+  await page
+    .getByRole("combobox", { name: "Shift", exact: true })
+    .selectOption("day");
+  await page.getByLabel("Weather condition").fill("Dry");
+  await page.getByLabel("Crew count", { exact: true }).fill("8");
+  await page.getByLabel("Equipment count", { exact: true }).fill("0");
   await page
     .getByLabel("Work summary", { exact: true })
     .fill("Placed podium falsework bays 1-4; dry site.");

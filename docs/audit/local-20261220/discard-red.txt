@@ -1,0 +1,54 @@
+﻿2026-12-20T15:16:32.8292585+05:30
+D:\PMC software XAI
+feat/android-release-candidate
+31953394085741b801bfbc53f965a330435b434d
+Dirty baseline per initial.txt. Scoped outbox regression red.
+v26.14.0
+node --import tsx --test tests/outbox.test.ts
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (126.4563ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (16.331ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (6.1243ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (8.7197ms)
+✔ defect observations retain the device civil day and offset through queued delivery (4.7364ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (7.3178ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.7392ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (171.5516ms)
+✖ discarding a reviewed draft cannot delete a later autosave with the same operation (6.9486ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.8893ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (26.2611ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (3.4102ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (49.958ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (0.8368ms)
+✔ queuing a site photo only changes the exact active draft once (0.8938ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4602.592
+
+✖ failing tests:
+
+test at tests\outbox.test.ts:1:14109
+✖ discarding a reviewed draft cannot delete a later autosave with the same operation (6.9486ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\outbox.test.ts:610:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit code: 1

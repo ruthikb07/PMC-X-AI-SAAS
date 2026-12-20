@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { randomBytes, generateKeyPairSync } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
 
 const web = "https://field.cos-qa.in";
 const extra = "https://mobile.cos-qa.in";
@@ -159,7 +159,11 @@ test("owner deployment preflight rejects unset release settings without printing
 test("Mumbai runbook matches the current migration, ingress, worker and overwritten client address", () => {
   const doc = readFileSync("docs/CLOUD_DEPLOY.md", "utf8");
   for (const value of [
-    "100_granular_project_roles.sql",
+    readdirSync("packages/database/migrations")
+      .filter((n) => n.endsWith(".sql"))
+      .sort()
+      .at(-1)!,
+    "COS_PLAN_PUBLIC_KEY=$COS_PLAN_PUBLIC_KEY",
     "X-GCP-Connecting-IP:{client_ip_address}",
     "TRUSTED_IP_HEADERS=x-gcp-connecting-ip",
     "--ingress=internal-and-cloud-load-balancing",
@@ -193,6 +197,9 @@ test("preflight exercises role separation, deployment origin and recovery sender
     ),
     EMAIL_FROM: "QA <qa@cos-qa.in>",
     RESEND_API_KEY: "qa-fixture",
+    COS_PLAN_PUBLIC_KEY: generateKeyPairSync("ed25519")
+      .publicKey.export({ type: "spki", format: "der" })
+      .toString("base64"),
   };
   const run = (changes: Record<string, string>) =>
     spawnSync(
@@ -221,6 +228,8 @@ test("preflight exercises role separation, deployment origin and recovery sender
         ),
       },
     ],
+    ["COS_PLAN_PUBLIC_KEY", { COS_PLAN_PUBLIC_KEY: "" }],
+    ["COS_PLAN_PUBLIC_KEY", { COS_PLAN_PUBLIC_KEY: "invalid" }],
     ["EMAIL_FROM", { EMAIL_FROM: "undeliverable" }],
     ["SUPPORT_EMAIL", { SUPPORT_EMAIL: "example@placeholder.invalid" }],
     ["PROJECT_RETENTION_DAYS", { PROJECT_RETENTION_DAYS: "pending" }],

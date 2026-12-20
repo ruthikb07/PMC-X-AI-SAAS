@@ -1,0 +1,71 @@
+2026-12-20T15:49:45.6236192+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs rfi
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:19:46.068Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:19:51.831Z node --import tsx docs/audit/local-20261220/rfi.mjs
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   files: 1,
++   permit: 201,
++   permitOptions: 1,
++   recipients: 1,
++   records: 1,
++   stream: 200,
++   submittal: 201,
++   submittalOptions: 1
+-   files: 0,
+-   permit: 404,
+-   permitOptions: 0,
+-   recipients: 0,
+-   records: 0,
+-   stream: 404,
+-   submittal: 404,
+-   submittalOptions: 0
+  }
+
+    at checkInformationRequests (D:\PMC software XAI\tests\information-requests.ts:262:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///D:/PMC%20software%20XAI/docs/audit/local-20261220/rfi.mjs:24:2 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    permitOptions: 1,
+    submittalOptions: 1,
+    records: 1,
+    recipients: 1,
+    files: 1,
+    stream: 200,
+    submittal: 201,
+    permit: 201
+  },
+  expected: {
+    permitOptions: 0,
+    submittalOptions: 0,
+    records: 0,
+    recipients: 0,
+    files: 0,
+    stream: 404,
+    submittal: 404,
+    permit: 404
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+exit 1
+Temporary QA database removed
+exit 1
+2026-12-20T15:49:54.9934465+05:30

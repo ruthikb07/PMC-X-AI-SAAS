@@ -1,0 +1,20 @@
+import {execFileSync,spawnSync} from "node:child_process"
+import {readFileSync,existsSync,statSync} from "node:fs"
+import path from 'node:path'
+const java=path.join(process.env.JAVA_HOME,"bin","java.exe"),jar=path.join(process.env.JAVA_HOME,"bin","jar.exe")
+const d=path.resolve('.local/pdf29')
+const runtime=process.env.COS_PDF_RUNTIME
+const jars=JSON.parse(readFileSync("tools/pdf-renderer/components.json")).map(c=>path.join(runtime,c.name+"-"+c.version+".jar"))
+const fixture=readFileSync("tests/fixtures/coordination-sheets.pdf")
+const flags=["-XX:+UseSerialGC","-XX:TieredStopAtLevel=1","-XX:ActiveProcessorCount=1","-Xmx96m","-XX:MaxDirectMemorySize=32m","-Djava.awt.headless=true","-Duser.home="+runtime]
+const main=path.join(d,"inspect.jar")
+const archive=path.join(d,"inspect.jsa")
+const start=(a,c=main)=>[...flags,...a,"-cp",[c,...jars].join(path.delimiter),"RenderPdf","inspect"]
+const run=(args)=>{
+ let t=performance.now()
+ const {status,stdout,stderr}=spawnSync(java,args,{cwd:runtime,windowsHide:true,input:fixture,env:{SystemRoot:process.env.SystemRoot,WINDIR:process.env.WINDIR}})
+ if(status!==0||stdout.toString().trim()!=='2')console.log('exception',status,stderr.toString().slice(0,360),stdout.toString().slice(0,240))
+ return Math.round(performance.now()-t)
+}
+const {stdout,stderr}=spawnSync(java,start(["-Xshare:on","-XX:SharedArchiveFile="+archive,"-Xlog:cds=info:stderr"]),{input:fixture,cwd:runtime,windowsHide:true,env:{SystemRoot:process.env.SystemRoot,WINDIR:process.env.WINDIR}})
+console.log(stdout.toString().slice(0,200),stderr.toString().slice(-1750))

@@ -7,6 +7,7 @@ export type Project = Named & {
 };
 export type Workspace = {
   user: Named & { email: string };
+  managedPlans?: boolean;
   companies: Named[];
   projects: Project[];
 };
@@ -21,6 +22,7 @@ export type Task = Named & {
   package: string;
 };
 export type Report = {
+  own?: boolean;
   id: string;
   task_id: string;
   task: string;
@@ -34,6 +36,8 @@ export type Report = {
   photo_hash: string;
 };
 export type Overview = {
+  projectDate?: string;
+  reportingTimezone?: string;
   role: "manager" | "engineer";
   companyOwner: boolean;
   companyId?: string;

@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   SnagRegister,
@@ -401,6 +402,7 @@ export default function SnagLists({
                           <p>
                             Issue the repair evidence in Drawings before
                             submitting.
+                            <NextStep to="Drawings" />
                           </p>
                         ))}
                       {i.can_review && (

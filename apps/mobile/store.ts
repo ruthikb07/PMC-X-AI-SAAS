@@ -79,7 +79,63 @@ export const defectPrefix = "defect:";
 export const snagPrefix = "snag-repair:";
 export const safetyPrefix = "safety-observation:";
 export const incidentPrefix = "safety-incident:";
+export const sitePrefix = "site:";
+export type SiteEntry = Record<string, unknown> & { operation: string };
+export type SitePath = "work-logs" | "issues";
+export async function writeSiteEntry(
+  owner: string,
+  project: string,
+  path: SitePath,
+  body: SiteEntry,
+  state: "draft" | "queued",
+  replaces?: Saved,
+) {
+  const database = await db();
+  const key = sitePrefix + path + ":" + body.operation;
+  if (replaces && replaces.project !== project)
+    throw Error("Project changed. Open this project again.");
+  const result = replaces
+    ? await database.runAsync(
+        sql.replaceSiteEntry,
+        key,
+        JSON.stringify(body),
+        state,
+        owner,
+        project,
+        replaces.task,
+        replaces.body,
+        replaces.state,
+        sitePrefix + path + ":%",
+      )
+    : await database.runAsync(
+        "INSERT INTO drafts VALUES(?,?,?,?,?,'')",
+        owner,
+        project,
+        key,
+        state,
+        JSON.stringify(body),
+      );
+  if (result.changes !== 1)
+    throw Error("The saved entry changed. Check Today and try again.");
+}
+export async function deleteSiteEntry(
+  owner: string,
+  project: string,
+  row: Saved,
+) {
+  if (row.project !== project || row.state !== "draft")
+    throw Error("Only an unfinished draft can be deleted.");
+  const result = await (
+    await db()
+  ).runAsync(sql.deleteSiteDraft, owner, project, row.task, row.body);
+  if (result.changes !== 1)
+    throw Error("The saved entry changed. Check Today and try again.");
+}
 export function queuedWorkflow(key: string) {
+  if (key.startsWith(sitePrefix + "issues:"))
+    return { path: "/execution/issues", label: "Field issue" };
+  if (key.startsWith(sitePrefix + "work-logs:"))
+    return { path: "/execution/work-logs", label: "Daily work log" };
   if (key.startsWith(incidentPrefix))
     return { path: "/safety-incidents", label: "Incident report" };
   if (key.startsWith(safetyPrefix))
@@ -120,32 +176,27 @@ export async function discardObservation(
   project: string,
   task: string,
   operation: string,
-  state: "draft" | "conflict",
+  reviewed: Saved,
 ) {
+  if (
+    reviewed.project !== project ||
+    reviewed.task !== task ||
+    reviewed.state === "queued"
+  )
+    throw Error("Choose the original draft or conflict to discard.");
   const result = await (
-    await db()
-  ).runAsync(sql.discardReviewedEdit, owner, project, task, operation, state);
-  if (result.changes !== 1)
-    throw Error("The local entry changed. Refresh to see its current status.");
-}
-export async function discardAttendanceEdit(
-  owner: string,
-  project: string,
-  day: string,
-  worker: string,
-  operation: string,
-  state: "conflict" | "draft",
-) {
-  await (
     await db()
   ).runAsync(
     sql.discardReviewedEdit,
     owner,
     project,
-    attendanceKey(day, worker),
+    task,
     operation,
-    state,
+    reviewed.state,
+    reviewed.body,
   );
+  if (result.changes !== 1)
+    throw Error("The local entry changed. Refresh to see its current status.");
 }
 export type MeasurementDraft = {
   operation: string;
@@ -161,9 +212,13 @@ export async function saveOutbox(
   key: string,
   payload: Draft | WorkflowDraft,
 ) {
-  await (
+  const result = await (
     await db()
   ).runAsync(sql.saveDraft, owner, project, key, JSON.stringify(payload));
+  if (result.changes !== 1)
+    throw Error(
+      "This entry is no longer editable. Check Today before retrying.",
+    );
 }
 export async function drafts(owner: string) {
   return (await db()).getAllAsync<Saved>(sql.listDrafts, owner);
@@ -176,6 +231,23 @@ export async function nextQueued(owner: string, project: string, task: string) {
     task,
   );
 }
+export async function queueReport(
+  owner: string,
+  project: string,
+  draft: Draft,
+) {
+  const result = await (
+    await db()
+  ).runAsync(
+    sql.queueReport,
+    owner,
+    project,
+    draft.task_id,
+    JSON.stringify(draft),
+  );
+  if (result.changes !== 1)
+    throw Error("The saved report changed. Open it again from Today.");
+}
 export async function transition(
   owner: string,
   project: string,
@@ -187,6 +259,27 @@ export async function transition(
   await (
     await db()
   ).runAsync(sql.changeState, to, message, owner, project, task, from);
+}
+export async function reopenConflict(
+  owner: string,
+  project: string,
+  row: Saved,
+) {
+  if (row.state !== "conflict" || row.project !== project)
+    throw Error("Choose the project that owns this entry.");
+  const next = { ...JSON.parse(row.body), operation: Crypto.randomUUID() };
+  const result = await (
+    await db()
+  ).runAsync(
+    sql.reopenConflict,
+    JSON.stringify(next),
+    owner,
+    project,
+    row.task,
+    row.body,
+  );
+  if (result.changes !== 1)
+    throw Error("This entry changed. Check Today and try again.");
 }
 export async function delivered(owner: string, row: Saved) {
   const connection = await db();
@@ -219,7 +312,11 @@ export async function otherOwners(owner: string) {
   );
   return rows.map((row) => row.owner);
 }
-export async function purge(owner: string, project?: string) {
+export async function purge(
+  owner: string,
+  project?: string,
+  forgetWorkspace = false,
+) {
   await db();
   const key = await SecureStore.getItemAsync("field-db-key");
   if (!key || !/^[0-9a-f]{64}$/.test(key))
@@ -233,6 +330,11 @@ export async function purge(owner: string, project?: string) {
     await c.execAsync("PRAGMA key = \"x'" + key + "'\";");
     await c.withTransactionAsync(async () => {
       if (project) {
+        if (forgetWorkspace)
+          await c.runAsync(
+            "DELETE FROM snapshots WHERE owner=? AND key='workspace'",
+            owner,
+          );
         await c.runAsync(
           sql.purgeProjectSnapshots,
           owner,

@@ -241,13 +241,15 @@ export class ProjectExecutionController {
     return transaction(async (db) => {
       const ac = await projectAccess(db, p, user.id);
       const isManager = ac.role === "manager";
-      const archived =
-        (
-          await db.query(
-            `SELECT action FROM project_archive_events WHERE project_id=$1 ORDER BY revision DESC LIMIT 1`,
-            [p],
-          )
-        ).rows[0]?.action === "archived";
+      const { archived, project_date } = (
+        await db.query(
+          `SELECT coalesce(a.archived,false) AS archived,
+            (CURRENT_TIMESTAMP AT TIME ZONE p.reporting_timezone)::date::text AS project_date
+           FROM projects p LEFT JOIN current_project_archive_state a ON a.project_id=p.id
+           WHERE p.id=$1`,
+          [p],
+        )
+      ).rows[0];
 
       const wbsNodes = (
         await db.query(
@@ -358,7 +360,7 @@ export class ProjectExecutionController {
 
       const workLogs = (
         await db.query(
-          `SELECT w.*, l.name AS location_name, pk.name AS package_name, u.name AS actor_name
+          `SELECT w.*, w.log_date::text AS log_date, l.name AS location_name, pk.name AS package_name, u.name AS actor_name
            FROM daily_work_logs w
            JOIN locations l ON (l.project_id,l.id)=(w.project_id,w.location_id)
            JOIN packages pk ON (pk.project_id,pk.id)=(w.project_id,w.package_id)
@@ -421,6 +423,7 @@ export class ProjectExecutionController {
       return {
         role: ac.role,
         archived,
+        projectDate: project_date,
         wbsNodes,
         tasks,
         subtasks,

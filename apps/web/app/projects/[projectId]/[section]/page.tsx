@@ -15,7 +15,7 @@ export default async function Section({
   ]);
   const route = findSection(section);
   if (!route) notFound();
-  const { filter, order, candidate, defect } = query;
+  const { filter, order, candidate, defect, source } = query;
   return (
     <WorkspaceShell
       key={projectId}
@@ -27,6 +27,10 @@ export default async function Section({
         order: typeof order === "string" ? order : undefined,
         candidate: typeof candidate === "string" ? candidate : undefined,
         defect: typeof defect === "string" ? defect : undefined,
+        source:
+          route.label === "RFIs" && typeof source === "string"
+            ? source
+            : undefined,
       }}
     />
   );

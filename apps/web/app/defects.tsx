@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import type { DefectRegister } from "../../../packages/contracts/defects";
 import type { Request } from "./rfqs";
@@ -109,6 +110,7 @@ export default function Defects({
             <p>
               Add a project location and work package in Project setup to report
               a defect.
+              <NextStep to="Project setup" />
             </p>
           )}
           {editing && (

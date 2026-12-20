@@ -1,0 +1,24 @@
+from pathlib import Path
+import json, hashlib, re
+root=Path('.local/host27')
+def compare(path):
+ data=next((root/path).rglob('*.hbc')).read_bytes()
+ buf=bytearray(data)
+ assert int.from_bytes(buf[32:36],'little')==len(data)
+ assert hashlib.sha1(data[:-20]).digest()==data[-20:]
+ match=re.search(rb'[A-Z]:\\[^:\0]+\\expo-bundler-[0-9.-]+\\index\.js',data)
+ assert match
+ n=match.end()-match.start()
+ for pos in [match.start()-20,match.start()-4]:
+  assert int.from_bytes(buf[pos:pos+4],'little')==n
+  buf[pos:pos+4]=bytes(4)
+ print(path, len(data), 'bytes. Verified footer and Expo temporary path length', n)
+ buf[32:36]=bytes(4)
+ return buf[:match.start()]+buf[match.end():-20]
+assert compare('ios-current')==compare('check/Mac/.local/ios')
+print('All bytes match outside the temporary path, length fields and footer.')
+manifest=json.loads((root/'tree.json').read_text())
+for path,sha in manifest.items():
+ for p in [Path(path),root/'release'/path]:
+  assert hashlib.sha256(p.read_bytes()).hexdigest()==sha,p
+print(len(manifest),'manifest entries match the workspace and the local server snapshot.')

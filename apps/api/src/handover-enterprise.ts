@@ -36,6 +36,12 @@ import {
 import { pool } from "./config.ts";
 import { qualityOperation } from "./quality-operation.ts";
 
+import {
+  entitlementSchema,
+  managedPlans,
+  authorizedPlan,
+  verifiedRevision,
+} from "./plan-grant.ts";
 const id = z.uuid();
 const currencies = z.enum(["AED", "EUR", "GBP", "INR", "USD"]);
 const packageCode = z
@@ -81,31 +87,6 @@ const orgSettingsSchema = z.strictObject({
   exportWatermark: z.string().trim().max(120).optional(),
   allowExternalExports: z.boolean().optional(),
   expectedRevision: z.number().int().nonnegative().optional(),
-  reason: z.string().trim().min(1).max(1000),
-});
-
-const entitlementSchema = z.strictObject({
-  operation: id,
-  planName: z.string().trim().min(1).max(80),
-  status: z.enum(["active", "suspended", "expired"]),
-  effectiveFrom: z.iso.date(),
-  expiresOn: z.iso.date(),
-  enabledModules: z
-    .array(
-      z.enum([
-        "core",
-        "commercial",
-        "procurement",
-        "scheduling",
-        "quality",
-        "documents",
-        "handover",
-        "intelligence",
-        "integrations",
-      ]),
-    )
-    .min(1),
-  maxActiveProjects: z.number().int().positive().max(10000),
   reason: z.string().trim().min(1).max(1000),
 });
 
@@ -270,6 +251,42 @@ async function verifyStoredManifest(db: PoolClient, pkg: StoredManifest) {
   };
 }
 
+// Serialize all changes to active capacity. Count in a subsequent statement
+// so READ COMMITTED sees any transaction that finished while we waited.
+export async function lockProjectCapacity(db: PoolClient, company: string) {
+  await db.query("SELECT id FROM companies WHERE id=$1 FOR NO KEY UPDATE", [
+    company,
+  ]);
+}
+
+export async function checkProjectCapacity(
+  db: PoolClient,
+  company: string,
+  proposedLimit?: number,
+) {
+  const { active, capacity } = (
+    await db.query(
+      `SELECT count(*)::int AS active,
+      coalesce($2::integer,(SELECT max_active_projects FROM current_organization_entitlements WHERE company_id=$1)) AS capacity
+     FROM projects p LEFT JOIN current_project_archive_state a ON a.project_id=p.id
+     WHERE p.company_id=$1 AND NOT coalesce(a.archived,false)`,
+      [company, proposedLimit ?? null],
+    )
+  ).rows[0];
+  if (proposedLimit !== undefined) {
+    if (active > proposedLimit)
+      throw new ConflictException(
+        `There are ${active} active projects. Archive projects before reducing the limit to ${proposedLimit}.`,
+      );
+    return;
+  }
+  await assertCompanyEntitlement(db, company, "core");
+  if (capacity !== null && active >= capacity)
+    throw new ForbiddenException(
+      `Active project quota (${capacity}) reached. Archive a project or increase the plan limit first.`,
+    );
+}
+
 export async function assertCompanyEntitlement(
   db: PoolClient,
   companyId: string,
@@ -278,11 +295,16 @@ export async function assertCompanyEntitlement(
   const row = (
     await db.query(
       `SELECT plan_name,status,effective_from::text,expires_on::text,enabled_modules,
+              ${verifiedRevision} AS verified,
               (expires_on < CURRENT_DATE OR effective_from > CURRENT_DATE) AS out_of_window
        FROM current_organization_entitlements WHERE company_id=$1`,
       [companyId],
     )
   ).rows[0];
+  if (managedPlans() && !row?.verified)
+    throw new ForbiddenException(
+      "An approved plan is required. Contact the subscription team.",
+    );
   if (!row) return;
   if (row.status !== "active" || row.out_of_window) {
     throw new ForbiddenException(
@@ -979,7 +1001,13 @@ export class HandoverPackagesController {
         v.operation,
         v,
       );
-      if (op.existing) return op.existing;
+      if (op.existing)
+        return (
+          await db.query(
+            "SELECT * FROM project_archive_events WHERE project_id=$1 AND id=$2 AND actor=$3",
+            [p, op.existing.id, user.id],
+          )
+        ).rows[0];
 
       const prev = (
         await db.query(
@@ -987,6 +1015,7 @@ export class HandoverPackagesController {
           [p],
         )
       ).rows[0];
+      await lockProjectCapacity(db, ac.company_id);
       const currentArchived = prev?.action === "archived";
       if (v.action === "archived" && currentArchived) {
         throw new ConflictException("Project is already archived.");
@@ -994,6 +1023,8 @@ export class HandoverPackagesController {
       if (v.action === "restored_active" && !currentArchived) {
         throw new ConflictException("Project is already active.");
       }
+      if (v.action === "restored_active")
+        await checkProjectCapacity(db, ac.company_id);
       if (v.handoverPackageId) {
         const pkgOk = (
           await db.query(
@@ -1108,7 +1139,7 @@ export class EnterpriseController {
       const entitlement =
         (
           await db.query(
-            `SELECT *, (expires_on < CURRENT_DATE OR effective_from > CURRENT_DATE OR status <> 'active') AS is_expired
+            `SELECT *, ${verifiedRevision} AS verified, (expires_on < CURRENT_DATE OR effective_from > CURRENT_DATE OR status <> 'active') AS is_expired
            FROM current_organization_entitlements WHERE company_id=$1`,
             [c],
           )
@@ -1180,6 +1211,7 @@ export class EnterpriseController {
         isOwner,
         settings,
         entitlement,
+        needsPlanApproval: managedPlans() && !entitlement?.verified,
         masterData,
         notifications,
         notifPreference,
@@ -1271,9 +1303,15 @@ export class EnterpriseController {
     @Body() raw: unknown,
   ) {
     const user = await identity(req);
-    const v = entitlementSchema.parse(raw);
+    const { vendorGrant, ...v } = entitlementSchema.parse(raw);
     return transaction(async (db) => {
       await this.companyAccess(db, c, user.id, true);
+      const managed = managedPlans();
+      if (managed && !authorizedPlan(c, v, vendorGrant))
+        throw new ForbiddenException(
+          "A valid vendor approval is required for this plan.",
+        );
+      await lockProjectCapacity(db, c);
       const fp = sha256Hex(JSON.stringify(v));
       const existing = (
         await db.query(
@@ -1286,12 +1324,30 @@ export class EnterpriseController {
           throw new ConflictException("Conflicting operation replay.");
         return existing;
       }
+      // The latest revision replaces the current grant immediately.
+      // Do not inadvertently suspend access by installing a future or
+      // already lapsed renewal. Keep exact replay above this date check.
+      if (managed && v.status === "active") {
+        const { rows } = await db.query(
+          "SELECT CURRENT_DATE BETWEEN $1::date AND $2::date AS effective",
+          [v.effectiveFrom, v.expiresOn],
+        );
+        if (!rows[0].effective)
+          throw new ConflictException(
+            "This plan is outside its validity dates. Apply it on or after its start date and before it expires. Your current plan has not changed.",
+          );
+      }
+      await checkProjectCapacity(db, c, v.maxActiveProjects);
       const prev = (
         await db.query(
           "SELECT coalesce(max(revision),0)::int AS rev FROM organization_entitlement_revisions WHERE company_id=$1",
           [c],
         )
       ).rows[0];
+      if (managed && vendorGrant?.expectedRevision !== prev.rev)
+        throw new ConflictException(
+          "The plan has changed. Request an updated approval.",
+        );
       const nextRev = Number(prev.rev) + 1;
       const row = (
         await db.query(
@@ -1322,6 +1378,13 @@ export class EnterpriseController {
         "organization.entitlement.updated",
         row.id,
         nextRev,
+        managed
+          ? {
+              authority: "vendor-v1",
+              keyId: sha256Hex(process.env.COS_PLAN_PUBLIC_KEY!),
+              signature: vendorGrant!.signature,
+            }
+          : { authority: "local" },
       );
       return row;
     });

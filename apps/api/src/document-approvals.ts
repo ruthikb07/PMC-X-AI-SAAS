@@ -1,3 +1,4 @@
+import { toCents } from "../../../packages/contracts/money.ts";
 import {
   BadRequestException,
   Body,
@@ -130,7 +131,7 @@ const chainStep = z
     "Step financial limit requires both currency and maximum amount.",
   )
   .refine(
-    (s) => !s.maxAmount || Number(s.maxAmount) > 0,
+    (s) => !s.maxAmount || toCents(s.maxAmount) > 0n,
     "Step maximum amount must be greater than zero.",
   )
   .refine(
@@ -491,7 +492,7 @@ export class DocumentApprovalsController {
               return (
                 v.amount !== undefined &&
                 v.currency === s.condition_currency &&
-                Number(v.amount) >= Number(s.condition_amount)
+                toCents(v.amount) >= toCents(s.condition_amount)
               );
             }
             if (s.condition_type === "classification") {

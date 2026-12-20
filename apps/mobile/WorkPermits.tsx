@@ -227,23 +227,27 @@ export default function WorkPermits({
           </Text>
           <Text style={s.text}>{"Hazards · " + record.hazards}</Text>
           <Text style={s.text}>{"Controls · " + record.controls}</Text>
-          <Btn
-            onPress={() =>
-              void showEvidence(
-                "/v1/projects/" +
-                  project +
-                  "/documents/" +
-                  record.document_id +
-                  "/" +
-                  record.document_revision,
-              )
-            }
-          >
-            {"Request evidence · " +
-              record.document_name +
-              " R" +
-              record.document_revision}
-          </Btn>
+          {record.document_id ? (
+            <Btn
+              onPress={() =>
+                void showEvidence(
+                  "/v1/projects/" +
+                    project +
+                    "/documents/" +
+                    record.document_id +
+                    "/" +
+                    record.document_revision,
+                )
+              }
+            >
+              {"Request evidence · " +
+                record.document_name +
+                " R" +
+                record.document_revision}
+            </Btn>
+          ) : (
+            <Text style={s.text}>Request evidence restricted</Text>
+          )}
           {data.decisions
             .filter((d) => d.permit_id === record.id)
             .map((d) => (
@@ -292,6 +296,7 @@ export default function WorkPermits({
                 multiline
               />
               <Btn
+                tone={pending.action === "acknowledged" ? "approve" : "glass"}
                 disabled={busy || !pending.note.trim()}
                 onPress={() => void submit()}
               >

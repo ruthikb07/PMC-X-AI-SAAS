@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import type { Warranty } from "../../../packages/contracts/warranties";
 import type { Request } from "./rfqs";
@@ -124,7 +125,10 @@ export default function Warranties({
             Record warranty
           </button>
         ) : (
-          <p>Issue a project-team document in Drawings to record a warranty.</p>
+          <p>
+            Issue a project-team document in Drawings to record a warranty.{" "}
+            <NextStep to="Drawings" />
+          </p>
         ))}
       {manager && editor && (
         <form key={initial?.code ?? "new"} onSubmit={save}>

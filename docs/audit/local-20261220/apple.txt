@@ -1,0 +1,16 @@
+2026-12-20T15:46:59.0562733+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node scripts/check-apple.mjs .local/test-evidence/native-1220/ios
+Hermes header and declared file size verified.
+Bundle _expo/static/js/ios/index-f3a8f8f8d5b4ad7ea7a14acde0f995ca.hbc 2942625 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+maestro ENOENT
+exit 0
+2026-12-20T15:47:00.1099153+05:30

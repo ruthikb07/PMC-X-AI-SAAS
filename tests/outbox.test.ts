@@ -596,6 +596,32 @@ test("on-disk SQLite queue preserves an interrupted report and freezes its paylo
   }
 });
 
+test("discarding a reviewed draft cannot delete a later autosave with the same operation", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const key = ["engineer", "west", "attendance:2026-12-06:W-17"] as const;
+    const reviewed = { operation: "first", minutes: 455 };
+    const updated = JSON.stringify({ ...reviewed, minutes: 456 });
+    const save = db.prepare(sql.saveDraft);
+    save.run(...key, JSON.stringify(reviewed));
+    save.run(...key, updated);
+    const discard = db.prepare(sql.discardReviewedEdit);
+    assert.equal(
+      discard.run(...key, reviewed.operation, "draft", JSON.stringify(reviewed))
+        .changes,
+      0,
+    );
+    assert.equal(db.prepare(sql.listDrafts).get(key[0])?.body, updated);
+    assert.equal(
+      discard.run(...key, reviewed.operation, "draft", updated).changes,
+      1,
+    );
+  } finally {
+    db.close();
+  }
+});
+
 test("crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary", () => {
   const db = new DatabaseSync(":memory:");
   try {
@@ -612,7 +638,7 @@ test("crew-day conflicts survive acknowledgment and project cache removal respec
     });
     put.run("engineer", "west", task, body);
     change.run("queued", "", "engineer", "west", task, "draft");
-    drop.run("engineer", "west", task, "first", "conflict");
+    drop.run("engineer", "west", task, "first", "conflict", body);
     assert.equal(db.prepare(sql.listDrafts).get("engineer")?.state, "queued");
     change.run(
       "conflict",
@@ -623,14 +649,14 @@ test("crew-day conflicts survive acknowledgment and project cache removal respec
       "queued",
     );
     db.prepare(sql.acknowledge).run("engineer", "west", task, body);
-    drop.run("engineer", "west", task, "stale-operation", "conflict");
+    drop.run("engineer", "west", task, "stale-operation", "conflict", body);
     assert.equal(db.prepare(sql.listDrafts).get("engineer")?.body, body);
-    drop.run("engineer", "west", task, "first", "conflict");
+    drop.run("engineer", "west", task, "first", "conflict", body);
     assert.equal(db.prepare(sql.listDrafts).all("engineer").length, 0);
     put.run("engineer", "west", task, body);
-    drop.run("engineer", "west", task, "first", "conflict");
+    drop.run("engineer", "west", task, "first", "conflict", body);
     assert.equal(db.prepare(sql.listDrafts).get("engineer")?.state, "draft");
-    drop.run("engineer", "west", task, "first", "draft");
+    drop.run("engineer", "west", task, "first", "draft", body);
     assert.equal(db.prepare(sql.listDrafts).all("engineer").length, 0);
     for (const owner of ["engineer", "manager"]) {
       for (const key of [
@@ -700,5 +726,195 @@ test("mobile Option D release icons, splash, AAB config and WCAG contrast meet r
     );
     assert.equal(buf.readUInt32BE(16), dim);
     assert.equal(buf.readUInt32BE(20), dim);
+  }
+});
+
+test("A stalled device connection releases queued delivery on timeout, including a stalled response body", async (t) => {
+  const { api } = await import("../apps/mobile/api.ts");
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let body = false;
+  t.mock.method(globalThis, "fetch", (_path: unknown, options: RequestInit) => {
+    const hang = () =>
+      new Promise((_resolve, reject) =>
+        options.signal?.addEventListener("abort", () =>
+          reject(Error("aborted")),
+        ),
+      );
+    return body
+      ? Promise.resolve({ ok: true, status: 201, json: hang })
+      : hang();
+  });
+  for (body of [false, true]) {
+    const result = api("/v1/workspace", null);
+    await Promise.resolve();
+    await Promise.resolve();
+    t.mock.timers.tick(31000);
+    await assert.rejects(
+      Promise.race([
+        result,
+        new Promise((_, reject) =>
+          setImmediate(() =>
+            reject(Error("Connection still pending after 31 seconds")),
+          ),
+        ),
+      ]),
+      { code: "NETWORK_UNAVAILABLE" },
+    );
+  }
+});
+
+test("site drafts survive reopen and transition once from the exact user's copy", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "site-draft-"));
+  const path = join(dir, "test.db");
+  let db = new DatabaseSync(path);
+  try {
+    db.exec(sql.schema);
+    const key = "site:issues:id",
+      body = '{"operation":"id","code":""}',
+      updated = '{"operation":"next","code":"ABC"}';
+    db.prepare(sql.saveDraft).run("owner", "project", key, body);
+    db.close();
+    db = new DatabaseSync(path);
+    assert.equal(db.prepare(sql.listDrafts).all("owner").length, 1);
+    assert.equal(db.prepare(sql.listDrafts).all("another").length, 0);
+    assert.equal(db.prepare(sql.nextQueued).get("owner", "", ""), undefined);
+    const change = db.prepare(sql.replaceSiteEntry);
+    const write = (
+      owner = "owner",
+      project = "project",
+      kind = "issues",
+      expected = body,
+      prior = "draft",
+      state = "queued",
+    ) =>
+      change.run(
+        "site:issues:next",
+        updated,
+        state,
+        owner,
+        project,
+        key,
+        expected,
+        prior,
+        "site:" + kind + ":%",
+      );
+    for (const args of [
+      ["other"],
+      ["owner", "else"],
+      ["owner", "project", "work-logs"],
+      ["owner", "project", "issues", "stale"],
+      ["owner", "project", "issues", body, "conflict"],
+      ["owner", "project", "issues", body, "draft", "conflict"],
+    ])
+      assert.equal(write(...args).changes, 0);
+    assert.equal(
+      write("owner", "project", "issues", body, "draft", "draft").changes,
+      1,
+    );
+    assert.equal(write().changes, 0);
+    const queue = () =>
+      change.run(
+        "site:issues:final",
+        updated,
+        "queued",
+        "owner",
+        "project",
+        "site:issues:next",
+        updated,
+        "draft",
+        "site:issues:%",
+      );
+    assert.equal(queue().changes, 1);
+    assert.equal(queue().changes, 0);
+    assert.equal(
+      db.prepare(sql.nextQueued).get("owner", "", "")?.body,
+      updated,
+    );
+    const del = db.prepare(sql.deleteSiteDraft);
+    assert.equal(
+      del.run("owner", "project", "site:issues:final", updated).changes,
+      0,
+    );
+    db.prepare(sql.saveDraft).run("owner", "project", key, body);
+    assert.equal(del.run("owner", "project", key, "stale").changes, 0);
+    assert.equal(del.run("owner", "project", key, body).changes, 1);
+    assert.equal(db.prepare(sql.listDrafts).all("owner").length, 1);
+  } finally {
+    db.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("reopening a rejected draft never replaces a changed entry or another project", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    const body = JSON.stringify({
+      operation: "first",
+      photo: "immutable",
+      quantity: "2.250",
+    });
+    for (const project of ["east", "west"]) {
+      db.prepare(sql.saveDraft).run("user", project, "task", body);
+      db.prepare(sql.changeState).run(
+        "conflict",
+        "Denied",
+        "user",
+        project,
+        "task",
+        "draft",
+      );
+    }
+    const reopen = db.prepare(sql.reopenConflict);
+    const revised = JSON.stringify({
+      ...JSON.parse(body),
+      operation: "second",
+    });
+    const apply = (old: string) =>
+      reopen.run(revised, "user", "east", "task", old).changes;
+    assert.equal(apply("different"), 0);
+    assert.equal(apply(body), 1);
+    assert.equal(apply(body), 0);
+    assert.equal(apply(revised), 0);
+    const rows = db.prepare(sql.listDrafts).all("user");
+    assert.deepEqual(
+      rows.map((r) => [r.project, r.state, r.body, r.message]),
+      [
+        ["east", "draft", revised, ""],
+        ["west", "conflict", body, "Denied"],
+      ],
+    );
+    db.prepare(sql.changeState).run(
+      "queued",
+      "",
+      "user",
+      "east",
+      "task",
+      "draft",
+    );
+    assert.equal(apply(revised), 0);
+  } finally {
+    db.close();
+  }
+});
+
+test("queuing a site photo only changes the exact active draft once", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql.schema);
+    db.prepare(sql.saveDraft).run("a", "p", "t", "new");
+    const submit = db.prepare(sql.queueReport);
+    for (const key of [
+      ["b", "p", "t", "new"],
+      ["a", "q", "t", "new"],
+      ["a", "p", "x", "new"],
+      ["a", "p", "t", "old"],
+    ])
+      assert.equal(submit.run(...key).changes, 0);
+    assert.equal(submit.run("a", "p", "t", "new").changes, 1);
+    assert.equal(submit.run("a", "p", "t", "new").changes, 0);
+    assert.equal(db.prepare(sql.listDrafts).get("a")?.body, "new");
+  } finally {
+    db.close();
   }
 });

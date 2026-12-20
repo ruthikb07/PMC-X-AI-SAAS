@@ -1,0 +1,245 @@
+2026-12-20T16:21:33.9722212+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+git diff --stat
+warning: in the working copy of 'docs/licenses/THIRD_PARTY_NOTICES.txt', CRLF will be replaced by LF the next time Git touches it
+ .dockerignore                                      |   25 +
+ .gitignore                                         |   13 +
+ Dockerfile.api                                     |   11 +-
+ Dockerfile.web                                     |    2 +-
+ apps/api/package.json                              |    1 +
+ apps/api/src/application.ts                        |    9 +
+ apps/api/src/company-portfolio.ts                  |   58 +-
+ apps/api/src/control-tower.ts                      |  201 ++-
+ apps/api/src/controller.ts                         |  142 +-
+ apps/api/src/document-approvals.ts                 |    5 +-
+ apps/api/src/document-visibility.ts                |   20 +
+ apps/api/src/documents.ts                          |  299 +++-
+ apps/api/src/handover-enterprise.ts                |  119 +-
+ apps/api/src/information-requests.ts               |   60 +-
+ apps/api/src/main.ts                               |    6 +
+ apps/api/src/migrate.ts                            |    2 +
+ apps/api/src/pdf-worker.ts                         |  211 ++-
+ apps/api/src/project-execution.ts                  |   19 +-
+ apps/api/src/project-intelligence.ts               |  194 ++-
+ apps/api/src/quality-operation.ts                  |    1 +
+ apps/api/src/storage.ts                            |   87 +-
+ apps/api/src/submittals.ts                         |   20 +-
+ apps/api/src/transmittals.ts                       |   25 +-
+ apps/api/src/validate-image.mjs                    |   47 +-
+ apps/api/src/work-permits.ts                       |   32 +-
+ apps/mobile/App.tsx                                | 1076 +++++++++++----
+ apps/mobile/Attendance.tsx                         |    7 +-
+ apps/mobile/Defects.tsx                            |    2 +-
+ apps/mobile/DocumentPreview.tsx                    |   13 +-
+ apps/mobile/Drawings.tsx                           |   31 +-
+ apps/mobile/Incidents.tsx                          |    2 +-
+ apps/mobile/Inspections.tsx                        |    2 +-
+ apps/mobile/ReviewInbox.tsx                        |    1 +
+ apps/mobile/SafetyObservations.tsx                 |    2 +-
+ apps/mobile/SiteExecution.tsx                      |  839 ++++++++++--
+ apps/mobile/SnagRepairs.tsx                        |    4 +-
+ apps/mobile/WorkPermits.tsx                        |   39 +-
+ apps/mobile/api.ts                                 |   50 +-
+ apps/mobile/field-ui.tsx                           |  160 ++-
+ apps/mobile/package.json                           |    3 +-
+ apps/mobile/store.ts                               |  140 +-
+ apps/web/app/activity-network.tsx                  |   23 +-
+ apps/web/app/boq-import.tsx                        |    4 +-
+ apps/web/app/boq.tsx                               |  516 ++++---
+ apps/web/app/certificates.tsx                      |    6 +-
+ apps/web/app/components/auth.tsx                   |   26 +-
+ apps/web/app/components/overview.tsx               |  368 +++--
+ apps/web/app/components/project-setup.tsx          |  385 +++++-
+ apps/web/app/components/reports.tsx                |  359 ++++-
+ apps/web/app/components/sidebar.tsx                |  150 ++-
+ apps/web/app/components/workspace-context.tsx      |    3 +
+ apps/web/app/components/workspace-shell.tsx        |  151 ++-
+ apps/web/app/contractor-bills.tsx                  |  923 +++++++------
+ apps/web/app/contractor-drawings.tsx               |  104 +-
+ apps/web/app/control-tower.tsx                     |  317 ++++-
+ apps/web/app/cost-codes.tsx                        |    6 +-
+ apps/web/app/cost-forecasts.tsx                    |    7 +-
+ apps/web/app/customer-receipts.tsx                 |    2 +
+ apps/web/app/defects.tsx                           |    2 +
+ apps/web/app/delete-account/form.tsx               |    2 +-
+ apps/web/app/document-approvals.tsx                |    2 +
+ apps/web/app/drawings.tsx                          |  448 ++++--
+ apps/web/app/estimates.tsx                         |   11 +-
+ apps/web/app/expenditures.tsx                      |  183 ++-
+ apps/web/app/final-accounts.tsx                    |    6 +-
+ apps/web/app/handover-checklists.tsx               |    6 +-
+ apps/web/app/handover-enterprise.tsx               |   11 +-
+ apps/web/app/incidents.tsx                         |    2 +
+ apps/web/app/information-requests.tsx              |   41 +-
+ apps/web/app/inspections.tsx                       |    6 +-
+ apps/web/app/layout.tsx                            |   12 +-
+ apps/web/app/lib/api-client.ts                     |   36 +-
+ apps/web/app/lib/workspace-routes.ts               |    2 +
+ apps/web/app/material-tests.tsx                    |    2 +
+ apps/web/app/pdf-pages.tsx                         |    2 +-
+ apps/web/app/project-execution.tsx                 |  386 ++++--
+ apps/web/app/project-intelligence.tsx              |   87 +-
+ .../app/projects/[projectId]/[section]/page.tsx    |    6 +-
+ apps/web/app/purchase-orders.tsx                   |  735 +++++-----
+ apps/web/app/receivables.tsx                       |    2 +
+ apps/web/app/receiving.tsx                         |  532 ++++----
+ apps/web/app/rentals.tsx                           |    6 +-
+ apps/web/app/requisitions.tsx                      |  396 +++---
+ apps/web/app/retention.tsx                         |    6 +-
+ apps/web/app/rfqs.tsx                              |    3 +
+ apps/web/app/safety-observations.tsx               |    2 +
+ apps/web/app/snag-lists.tsx                        |    2 +
+ apps/web/app/stock-dispatches.tsx                  |  350 ++---
+ apps/web/app/style.css                             |   58 +-
+ apps/web/app/warranties.tsx                        |    6 +-
+ apps/web/app/work-permits.tsx                      |    6 +-
+ apps/web/app/workflow-inbox.tsx                    |  159 ++-
+ apps/web/package.json                              |    2 +-
+ apps/web/public-policy.mjs                         |   53 +-
+ docs/API.md                                        |   98 +-
+ docs/BLOCKER_REGISTER.md                           |    6 +
+ docs/CLOUD_DEPLOY.md                               |   14 +-
+ docs/NATIVE.md                                     |   73 +
+ docs/NEXT_ACTION.md                                |  160 +++
+ docs/OPERATIONS.md                                 |   42 +-
+ docs/RELEASE_READINESS.md                          |    2 +
+ docs/TEST_EVIDENCE.md                              |  341 +++++
+ docs/decisions/004-private-pdf-pages.md            |    4 +-
+ docs/design/web-activity-network.png               |  Bin 92310 -> 105008 bytes
+ docs/design/web-as-built-pack.png                  |  Bin 26325 -> 27976 bytes
+ docs/design/web-baseline-history.png               |  Bin 23955 -> 25206 bytes
+ docs/design/web-batch-history.png                  |  Bin 105094 -> 120577 bytes
+ docs/design/web-bill-reversal.png                  |  Bin 201241 -> 199813 bytes
+ docs/design/web-boq-import.png                     |  Bin 196828 -> 213821 bytes
+ docs/design/web-boq.png                            |  Bin 191627 -> 201230 bytes
+ docs/design/web-budget-variance.png                |  Bin 21966 -> 22081 bytes
+ docs/design/web-cash-flow.png                      |  Bin 266844 -> 279665 bytes
+ docs/design/web-certificate-history.png            |  Bin 40025 -> 40943 bytes
+ docs/design/web-committed-orders.png               |  Bin 16223 -> 18523 bytes
+ docs/design/web-completion-checklist.png           |  Bin 36091 -> 38787 bytes
+ docs/design/web-contractor-bill.png                |  Bin 193672 -> 191850 bytes
+ docs/design/web-contractor-valuations.png          |  Bin 28019 -> 31190 bytes
+ docs/design/web-contractor-variation.png           |  Bin 24525 -> 26490 bytes
+ docs/design/web-contractors.png                    |  Bin 179676 -> 184492 bytes
+ docs/design/web-corrective-action.png              |  Bin 50988 -> 54303 bytes
+ docs/design/web-cost-classification.png            |  Bin 33210 -> 35680 bytes
+ docs/design/web-cost-forecast.png                  |  Bin 47985 -> 48378 bytes
+ docs/design/web-crew-attendance.png                |  Bin 56464 -> 61552 bytes
+ docs/design/web-customer-receipts.png              |  Bin 45327 -> 49853 bytes
+ docs/design/web-delivery-performance.png           |  Bin 42219 -> 44794 bytes
+ docs/design/web-delivery-schedule.png              |  Bin 39743 -> 42631 bytes
+ docs/design/web-document-approval.png              |  Bin 15837 -> 17189 bytes
+ docs/design/web-document-search.png                |  Bin 30379 -> 28120 bytes
+ docs/design/web-duplicate-invoice.png              |  Bin 28940 -> 30390 bytes
+ docs/design/web-equipment-maintenance.png          |  Bin 28977 -> 30027 bytes
+ docs/design/web-equipment-rental.png               |  Bin 47375 -> 48341 bytes
+ docs/design/web-expenditure-review.png             |  Bin 29819 -> 31571 bytes
+ docs/design/web-field-defect.png                   |  Bin 20218 -> 22645 bytes
+ docs/design/web-field-history.png                  |  Bin 50786 -> 55185 bytes
+ docs/design/web-final-inspection.png               |  Bin 12971 -> 13483 bytes
+ docs/design/web-gantt-narrow.png                   |  Bin 25707 -> 27554 bytes
+ docs/design/web-gantt.png                          |  Bin 28363 -> 28011 bytes
+ docs/design/web-handover-warranty.png              |  Bin 41882 -> 43625 bytes
+ docs/design/web-incident-investigation.png         |  Bin 61912 -> 65662 bytes
+ docs/design/web-machine-utilization.png            |  Bin 7455 -> 7879 bytes
+ docs/design/web-material-register.png              |  Bin 180741 -> 183313 bytes
+ docs/design/web-material-return.png                |  Bin 73734 -> 77378 bytes
+ docs/design/web-material-risk.png                  |  Bin 48191 -> 52248 bytes
+ docs/design/web-material-tests.png                 |  Bin 32597 -> 35069 bytes
+ docs/design/web-material-use.png                   |  Bin 63853 -> 66007 bytes
+ docs/design/web-measurement.png                    |  Bin 166325 -> 163295 bytes
+ docs/design/web-meeting-minutes.png                |  Bin 55784 -> 59546 bytes
+ docs/design/web-narrow.png                         |  Bin 56590 -> 138170 bytes
+ docs/design/web-nonconformance.png                 |  Bin 46699 -> 49402 bytes
+ docs/design/web-overview.png                       |  Bin 187325 -> 211443 bytes
+ docs/design/web-payment-certificate.png            |  Bin 243781 -> 258265 bytes
+ docs/design/web-payment-disbursement.png           |  Bin 251576 -> 265267 bytes
+ docs/design/web-pdf-pages.png                      |  Bin 33290 -> 32377 bytes
+ docs/design/web-project-budget.png                 |  Bin 64750 -> 71518 bytes
+ docs/design/web-project-calendar.png               |  Bin 39685 -> 46047 bytes
+ docs/design/web-purchase-order.png                 |  Bin 195565 -> 223368 bytes
+ docs/design/web-purchase-reconciliation.png        |  Bin 23989 -> 23833 bytes
+ docs/design/web-quality-inspections.png            |  Bin 67842 -> 76561 bytes
+ docs/design/web-quotation-request.png              |  Bin 197339 -> 207362 bytes
+ docs/design/web-rate-analysis.png                  |  Bin 31034 -> 32388 bytes
+ docs/design/web-receivables.png                    |  Bin 56251 -> 62317 bytes
+ docs/design/web-receiving.png                      |  Bin 184516 -> 193177 bytes
+ docs/design/web-recovery-plan.png                  |  Bin 28365 -> 28901 bytes
+ docs/design/web-reorder-alerts.png                 |  Bin 42331 -> 47578 bytes
+ docs/design/web-requisition.png                    |  Bin 184873 -> 159748 bytes
+ docs/design/web-resource-availability.png          |  Bin 14913 -> 17158 bytes
+ docs/design/web-retention-release.png              |  Bin 218251 -> 201989 bytes
+ docs/design/web-rfi-history.png                    |  Bin 45322 -> 48833 bytes
+ docs/design/web-safety-observation.png             |  Bin 37615 -> 40549 bytes
+ docs/design/web-schedule-baseline.png              |  Bin 41557 -> 42697 bytes
+ docs/design/web-schedule-delay.png                 |  Bin 35055 -> 36523 bytes
+ docs/design/web-schedule-exchange.png              |  Bin 82216 -> 92592 bytes
+ docs/design/web-schedule-scenario.png              |  Bin 39468 -> 41405 bytes
+ docs/design/web-scheduled-field-progress.png       |  Bin 56212 -> 59662 bytes
+ docs/design/web-snag-walkdown.png                  |  Bin 52183 -> 54788 bytes
+ docs/design/web-stock-count.png                    |  Bin 34070 -> 35192 bytes
+ docs/design/web-stock-dispatches.png               |  Bin 226857 -> 245298 bytes
+ docs/design/web-submittal-review.png               |  Bin 42527 -> 45427 bytes
+ docs/design/web-supplier-invoice.png               |  Bin 20388 -> 20680 bytes
+ docs/design/web-supplier-offers.png                |  Bin 80610 -> 171273 bytes
+ docs/design/web-suppliers.png                      |  Bin 180559 -> 182156 bytes
+ docs/design/web-transmittal.png                    |  Bin 30952 -> 32400 bytes
+ docs/design/web-work-order.png                     |  Bin 182722 -> 182340 bytes
+ docs/design/web-work-permit.png                    |  Bin 37756 -> 39859 bytes
+ docs/design/web-workforce-productivity.png         |  Bin 25206 -> 28093 bytes
+ docs/licenses/THIRD_PARTY_NOTICES.txt              | 1423 +++++++++++++-------
+ docs/licenses/register.json                        |  136 +-
+ docs/licenses/sbom.cdx.json                        |  400 +++++-
+ package.json                                       |   21 +-
+ packages/contracts/input.ts                        |    5 +-
+ packages/contracts/views.ts                        |    4 +
+ packages/contracts/work-permits.ts                 |    6 +-
+ packages/sync/outbox.ts                            |   17 +-
+ packages/sync/use-document-search.ts               |   15 +-
+ pnpm-lock.yaml                                     |  318 ++++-
+ scripts/benchmark-phase13.mjs                      |  363 ++++-
+ scripts/deployment-preflight.mjs                   |  240 +++-
+ scripts/firebase-local.mjs                         |    6 +
+ scripts/postgres.mjs                               |   32 +-
+ scripts/setup-pdf.mjs                              |    2 +-
+ scripts/start-local.mjs                            |   20 +-
+ tests/android-inbox-office.mjs                     |   10 +-
+ tests/android-release.test.ts                      |  448 +++++-
+ tests/android-review.mjs                           |    7 +-
+ tests/android_16kb.py                              |   20 +-
+ tests/android_batch_history.py                     |    6 +-
+ tests/android_field.py                             |   85 +-
+ tests/android_site_execution.py                    |   24 +-
+ tests/android_snags.py                             |   14 +-
+ tests/android_voice_draft.py                       |    2 +
+ tests/cloud-publishing.ts                          |    7 +-
+ tests/contractor-attribution-browser.mjs           |    1 +
+ tests/contractor-copy-browser.mjs                  |    3 +
+ tests/control-tower-budget-browser.mjs             |   29 +
+ tests/direct-expense-browser.mjs                   |    1 +
+ tests/document-chain-browser.mjs                   |    6 +
+ tests/document-search-browser.mjs                  |    6 +-
+ tests/firebase.test.ts                             |   21 +
+ tests/information-requests.ts                      |  227 ++++
+ tests/mfa-browser.mjs                              |    1 +
+ tests/outbox.test.ts                               |  226 +++-
+ tests/pdf-browser.mjs                              |    4 +-
+ tests/pdf-documents.ts                             |   31 +
+ tests/phase10-browser.mjs                          |   15 +-
+ tests/phase10-control-tower.ts                     |   81 +-
+ tests/phase11-browser.mjs                          |    3 +
+ tests/phase12-handover-enterprise.ts               |   25 +-
+ tests/phase15-browser.mjs                          |    8 +-
+ tests/phase5-procurement.ts                        |   14 +
+ tests/portfolio-browser.mjs                        |    1 +
+ tests/rbac-roles.ts                                |   41 +-
+ tests/rfi-browser.mjs                              |   30 +-
+ tests/staging.test.ts                              |   15 +-
+ tests/web.mjs                                      |   17 +-
+ tests/workflow.test.ts                             |   56 +-
+ tests/workspace-navigation-browser.mjs             |  306 +++++
+ tools/pdf-renderer/RenderPdf.java                  |   55 +-
+ 237 files changed, 12753 insertions(+), 3742 deletions(-)
+exit 0
+2026-12-20T16:21:34.1306867+05:30

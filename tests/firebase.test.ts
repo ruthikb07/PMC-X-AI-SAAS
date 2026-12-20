@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 import { imageFixture } from "./image.mjs";
+import { DocumentUpload } from "../packages/contracts/upload-retry.ts";
 const base =
   "http://127.0.0.1:5001/demo-construction-os/us-central1/construction";
 const storage = "http://127.0.0.1:9199/v0/b/demo-construction-os.appspot.com/o";
@@ -56,6 +57,9 @@ test("an interrupted Firebase upload response can replay the identical private o
   assert.ok(address && typeof address !== "string");
   const directory = await mkdtemp(join(tmpdir(), "cos-evidence-retry-"));
   const localEnv = {
+    // emulators:exec sets both aliases. The SDK prefers STORAGE_EMULATOR_HOST
+    // and would otherwise write directly to storage, bypassing the test proxy.
+    STORAGE_EMULATOR_HOST: "http://127.0.0.1:" + address.port,
     FIREBASE_STORAGE_EMULATOR_HOST: "127.0.0.1:" + address.port,
     COS_FIREBASE_BUCKET: "demo-construction-os.appspot.com",
     GCLOUD_PROJECT: "demo-construction-os",
@@ -181,6 +185,23 @@ test("Firebase HTTP function persists a revision and serves its exact bytes only
       manager,
     )
   ).json();
+  const envelope = new DocumentUpload(
+    "Test drawing",
+    0,
+    "image",
+    new Blob([Buffer.from(input, "base64")]),
+  );
+  const replay = await fetch(base + docs, {
+    method: "POST",
+    headers: {
+      Origin: "http://127.0.0.1:3210",
+      "Content-Type": envelope.body.type,
+      Authorization: "Bearer " + manager,
+    },
+    body: envelope.body,
+  });
+  assert.equal(replay.status, 201);
+  assert.deepEqual(await replay.json(), issued);
   const route = docs + "/" + issued.id + "/1";
   const read = await json(route, undefined, manager);
   assert.equal(Buffer.from(await read.arrayBuffer()).toString("base64"), input);

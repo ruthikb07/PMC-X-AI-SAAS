@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 
@@ -177,6 +178,7 @@ export default function Receivables({
             <p>
               Issue the supporting invoice document in Drawings to record an
               invoice.
+              <NextStep to="Drawings" />
             </p>
           )}
           {!!data.customers.length && (

@@ -1,0 +1,9 @@
+import {readFileSync,readdirSync} from "node:fs"
+import {resolve} from "node:path"
+import {pdfWorker} from "../../apps/api/src/pdf-worker.ts"
+const root=resolve('.local/pdf29/old-files')
+const file=readFileSync(resolve(root,readdirSync(root,{recursive:true}).find(f=>f.endsWith('.pdf'))))
+for (const b of [readFileSync("tests/fixtures/coordination-sheets.pdf"),file,file]){const since=performance.now()
+console.log('input',file.length)
+const timings=await Promise.allSettled(Array.from({length:12},async()=>{const count=await pdfWorker(b); if(!['1','2'].includes(count.toString())) throw Error('Unexpected pages');return Math.round(performance.now()-since)}))
+console.log('12 inspections, isolated worker completion ms',b.length,timings.map(t=>t.value||'failed').join(' '))}

@@ -193,6 +193,7 @@ test("self-service password recovery from Edge sign-in screen revokes prior sess
     await p3
       .getByRole("heading", { name: "Project setup", exact: true })
       .waitFor();
+    await p3.getByRole("button", { name: "All tools", exact: true }).click();
     await p3
       .getByRole("button", { name: "AI intelligence", exact: true })
       .click();

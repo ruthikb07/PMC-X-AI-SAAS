@@ -2,7 +2,14 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useWorkspace } from "./workspace-context";
+import PageGuide, { Appearance } from "./page-guide";
+import { canAsk } from "../../../../packages/contracts/project-assistant";
+import { ProjectAssistant, type AssistantHandle } from "./project-assistant";
+import WorkFinder from "./work-finder";
 import Sidebar from "./sidebar";
+import { PageAccess } from "./next-step";
+
+import { workspaceHubs } from "../lib/workspace-hubs";
 import {
   canOpen,
   routes,
@@ -40,13 +47,23 @@ export default function WorkspaceShell({
   options?: RouteOptions;
 }) {
   const { ws, navigate, request, removeProject, notice } = useWorkspace();
-  const [data, setData] = useState<ProjectOverview | null>(null);
+  const [loaded, setData] = useState<{
+    id: string;
+    overview: ProjectOverview;
+  } | null>(null);
+  const assistant = useRef<AssistantHandle>(null);
   const [error, setError] = useState("");
   const active = ws.projects.find((p) => p.id === projectId);
   const project = active?.id ?? "";
+  const data = loaded?.id === project ? loaded.overview : null;
   const base = "/v1/projects/" + project;
   const role = data?.role ?? active?.role ?? "engineer";
   const manager = role === "manager";
+  const hubs = workspaceHubs(role);
+  const hub = hubs.find((group) =>
+    group.items.some((item) => item.label === tab),
+  );
+
   const route = routes.find((r) => r.label === tab)!;
   const allowed = canOpen(role, route);
   const first = useRef(ws.projects[0]);
@@ -73,7 +90,7 @@ export default function WorkspaceShell({
       try {
         const next = await request<ProjectOverview>(base, undefined, signal);
         if (attempt === version.current) {
-          setData(next);
+          setData({ id: project, overview: next });
           setError("");
         }
       } catch (e) {
@@ -118,12 +135,22 @@ export default function WorkspaceShell({
         : screens.get(tab)!;
   return (
     <div className="shell">
-      <Sidebar project={project} role={role} tab={tab} setError={setError} />
+      <Sidebar
+        key={project}
+        role={role}
+        project={project}
+        hubs={hubs}
+        tab={tab}
+        setError={setError}
+      />
       <div className="stage">
         <header>
-          <span>
-            Workspace <em>/</em> {active?.company ?? "Administration"}
-          </span>
+          <div className="context-label">
+            <span>
+              {active?.company ?? "Workspace"} <em>/</em>{" "}
+              <strong>{project ? hub?.name : "Administration"}</strong>
+            </span>
+          </div>
           {ws.projects.length > 0 && (
             <label className="switch">
               Project
@@ -140,16 +167,68 @@ export default function WorkspaceShell({
               </select>
             </label>
           )}
+          {project &&
+            tab !== "Project setup" &&
+            ws.companies.length > 0 &&
+            hubs.some((group) =>
+              group.items.some((item) => item.label === "Project setup"),
+            ) && (
+              <button
+                className="quiet manage"
+                onClick={() => navigate(project, "Project setup")}
+              >
+                Manage project
+              </button>
+            )}
+          <div className="top-tools">
+            <Appearance />
+            {active && data && (
+              <ProjectAssistant
+                composeRef={assistant}
+                key={project + ":" + role}
+                data={data}
+                name={active.name}
+                project={project}
+                tab={tab}
+              />
+            )}
+          </div>
         </header>
         <main>
-          <div className="heading">
+          <div className={project ? "heading work-title" : "heading"}>
             <p className="kicker">
               {tab === "Company portfolio" || tab === "Control tower"
                 ? active?.company
                 : (active?.name ?? "Company administration")}
             </p>
-            <h1>{tab === "Overview" ? "Project overview" : tab}</h1>
+            <h1>
+              {!project
+                ? "Get started"
+                : tab === "Overview"
+                  ? "Project overview"
+                  : tab}
+            </h1>
+            {project && (
+              <WorkFinder
+                ask={
+                  data && !data.archived && canAsk(role)
+                    ? (q) => assistant.current?.compose(q)
+                    : undefined
+                }
+                key={project + role}
+                hubs={hubs}
+                open={(label) => navigate(project, label)}
+              />
+            )}
           </div>
+          {project && data && tab !== "Overview" && (
+            <PageGuide
+              key={project + tab}
+              role={role}
+              tab={tab}
+              project={project}
+            />
+          )}
           {data?.archived && (
             <p role="status">
               <strong>Project archived (read-only):</strong>{" "}
@@ -157,12 +236,6 @@ export default function WorkspaceShell({
             </p>
           )}
           {(error || notice) && <p role="alert">{error || notice}</p>}
-          {!project && (
-            <p>
-              Create a company and project, or join a project with an
-              invitation.
-            </p>
-          )}
           {!project && (
             <Setup
               overview={null}
@@ -174,29 +247,33 @@ export default function WorkspaceShell({
             />
           )}
           {data && active && (
-            <Screen
-              key={project}
-              project={project}
-              manager={manager}
-              projectName={active.name}
-              companyId={data.companyId ?? active.companyId ?? ""}
-              overview={data}
-              members={data.members}
-              packages={data.packages}
-              locations={data.locations}
-              tasks={data.tasks}
-              request={request}
-              refresh={refresh}
-              post={post}
-              setError={setError}
-              navigate={(label, { project: id = project, ...settings } = {}) =>
-                navigate(id, label, settings)
-              }
-              initialFilter={options.filter ?? "all"}
-              valuationOrder={options.order ?? ""}
-              selectedCandidate={options.candidate ?? null}
-              initialDefect={options.defect}
-            />
+            <PageAccess.Provider value={{ project, role }}>
+              <Screen
+                key={project}
+                project={project}
+                manager={manager}
+                projectName={active.name}
+                companyId={data.companyId ?? active.companyId ?? ""}
+                overview={data}
+                members={data.members}
+                packages={data.packages}
+                locations={data.locations}
+                tasks={data.tasks}
+                request={request}
+                refresh={refresh}
+                post={post}
+                setError={setError}
+                navigate={(
+                  label,
+                  { project: id = project, ...settings } = {},
+                ) => navigate(id, label, settings)}
+                initialFilter={options.filter ?? "all"}
+                valuationOrder={options.order ?? ""}
+                selectedCandidate={options.candidate ?? null}
+                initialDefect={options.defect}
+                initialSource={options.source}
+              />
+            </PageAccess.Provider>
           )}
           {project && !data && !error && (
             <p aria-live="polite">Loading project…</p>

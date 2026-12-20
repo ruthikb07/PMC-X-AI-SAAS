@@ -1,0 +1,18 @@
+2026-12-20T15:46:48.2825101+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/test-evidence/native-1220/ios --max-workers 1
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 8707ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-f3a8f8f8d5b4ad7ea7a14acde0f995ca.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/test-evidence/native-1220/ios
+exit 0
+2026-12-20T15:46:59.0419971+05:30

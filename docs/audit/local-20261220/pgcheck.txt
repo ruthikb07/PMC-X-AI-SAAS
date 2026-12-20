@@ -1,0 +1,7 @@
+2026-12-20T15:26:53.8169371+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pg_isready -h 127.0.0.1 -p 55438
+127.0.0.1:55438 - no response
+exit 2
+2026-12-20T15:26:56.0412413+05:30

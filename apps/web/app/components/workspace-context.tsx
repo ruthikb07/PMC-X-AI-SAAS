@@ -18,6 +18,7 @@ import {
   type Tab,
   type RouteOptions,
 } from "../lib/workspace-routes";
+import { forgetLocalItems } from "../lib/recovery";
 import { AuthGate } from "./auth";
 
 type Memberships = Omit<Workspace, "projects"> & {
@@ -85,6 +86,7 @@ function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
   const clear = useCallback((challenge = false) => {
     ++generation.current;
     ++session.current;
+    forgetLocalItems();
     setWs(null);
     setError("");
     setMfa(challenge);
@@ -183,6 +185,7 @@ function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
         request: authenticated,
         notice,
         removeProject(id, message) {
+          forgetLocalItems(id);
           ++generation.current;
           ++navigation.current;
           setNotice(message);

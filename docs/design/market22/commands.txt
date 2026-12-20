@@ -1,0 +1,856 @@
+Construction OS — local console captures
+PowerShell in D:\PMC software XAI
+Commands follow the local toolchain prelude below. Each block records the actual invocation, exit code and captured stdout/stderr. Line endings normalized.
+$env:PATH="$pwd\.local\ui-tools;$pwd\node_modules\.bin;"+$env:PATH;$env:NEXT_TELEMETRY_DISABLED='1';$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";
+The migration child processes used a disposable database URL. Device and local service helpers under .local are session-specific. Private API traffic and service-process debug logs were excluded. The example.test account is a synthetic test identity.
+
+--- db ---
+PS> pnpm db:local
+Exit code: 0
+
+> construction-os@0.1.0 db:local D:\PMC software XAI
+> node scripts/postgres.mjs
+
+pg_ctl: no server running
+
+--- core ---
+PS> $env:NODE_COMPILE_CACHE="$pwd\.local\market22\node-cache";pnpm test
+Exit code: 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/find-work.test.mjs tests/project-loss.test.mjs tests/dashboard-pressure.test.mjs tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts tests/dashboard-read.test.ts tests/trial-connect.test.mjs tests/site-entry.test.mjs tests/upload-retry.test.mjs
+
+✔ iOS simulator uses the host loopback and release still needs remote origins (14.1177ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (125.0941ms)
+✔ Ticket 10 release requires a separately validated web origin (18.8295ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (33.6512ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.4706ms)
+✔ local Gradle release validates both origins before packaging (385.1932ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (25.7655ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (53.4367ms)
+✔ background authentication failure pauses later worker executions for that credential (13.9296ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (10.1065ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (320.8753ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.8544ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (19.5256ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (19.7334ms)
+✔ gaining manager access preserves existing engineer drafts (18.9841ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (18.3937ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (24.5785ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (2.0059ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (12.3601ms)
+✔ sign-out checks draft work across projects before clearing device data (20.449ms)
+✔ sign-out checks queued work across projects before clearing device data (19.2582ms)
+✔ sign-out checks conflict work across projects before clearing device data (19.748ms)
+✔ sign-out checks unreadable work across projects before clearing device data (20.7504ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (19.9198ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.2862ms)
+✔ Ticket 9 self deletion available from Account and public web route (19.5097ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (42.6841ms)
+✔ the site action opens a single plain-language heading instead of the internal route (16.9539ms)
+✔ A field worker finds site work without knowing menu names (16.8018ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (17.1647ms)
+✔ Today reopens an unsent progress report with the saved photo, notes and quantity (18.0356ms)
+✔ a stale Continue report never opens an empty editor or overwrites newer work (16.3377ms)
+✔ Today switches projects before offering actions for another site's unsent work (16.7708ms)
+✔ another project's rejected report cannot be changed in the active project (17.7082ms)
+✔ Today never offers to edit queued, unassigned, archived or read-only reports (98.1649ms)
+✔ procurement and commercial drafts keep their own role checks during recovery (165.6298ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (3.4332ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (0.9848ms)
+✔ release constraints, leap days and invalid networks (1.0484ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.6266ms)
+✔ a single manager cannot saturate the connection pool with overlapping snapshots (5.0605ms)
+✔ private dashboard reads share only the same authorized scope before the snapshot begins (34.5291ms)
+✔ requests after a snapshot starts cannot reuse a stale permission decision (183.3626ms)
+✔ How do I add a new worker? (4.3391ms)
+✔ I want to see what is overdue (0.7283ms)
+✔ where do I upload a drawing? (1.3514ms)
+✔ record a delivery of cement (0.4538ms)
+✔ how much money is left? (0.4304ms)
+✔ Who owes me money? (0.4565ms)
+✔ report a problem on site (0.3667ms)
+✔ where are the latest plans? (0.4864ms)
+✔ show my project health (0.7898ms)
+✔ I need to pay a supplier (0.9499ms)
+✔ Log today's site progress (0.7401ms)
+✔ each authorized task is discoverable, without revealing tools for another role (38.2779ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (43.4365ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (8.2093ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (4.1654ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (5.0244ms)
+✔ defect observations retain the device civil day and offset through queued delivery (3.5046ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (3.6715ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.7926ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (85.6805ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.7044ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (7.6445ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.7339ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (67.9787ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (1.0991ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (403) (79.3589ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (404) (25.5867ms)
+✔ a failed permission cleanup rolls back, then restarts safely without deleting a second account or site (157.8439ms)
+✔ Linux CI builds both amd64 images without publishing (5.4502ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (1.0239ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (0.764ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (0.7491ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (0.9937ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.0799ms)
+  ✔ test processes refuse a real Resend destination (0.4392ms)
+  ✔ queued email keeps its transport when a webhook gains priority (21.729ms)
+  ✔ production worker refuses a pending development mailbox delivery (10.8446ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (130.4496ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (32.7465ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2567.604ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (19557.3815ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (141.0381ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (51.1686ms)
+✔ a lost diary response reuses the operation only for unchanged facts (37.9129ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (33.1869ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (66.5473ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (32.4381ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (50.4082ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (29.9557ms)
+✔ offline diary rejects impossible dates and excessive notes before queueing (28.3414ms)
+✔ offline issues cannot exceed API field limits (21.1054ms)
+✔ two taps before the next render start only one save and lock fields until the response (32.0354ms)
+✔ a refresh after midnight cannot silently change the project date on an unfinished diary (26.6341ms)
+✔ a partial site diary can be saved, resumed after restart and queued once without posting a draft (63.3229ms)
+✔ an issue without a code stays an issue and failure to update it preserves edits (29.9051ms)
+✔ a saved draft cannot hide active typing and deletion requires confirmation (26.9535ms)
+✔ offline site editor leaves room for the draft and prioritizes continue over delete (28.7969ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (5374.6511ms)
+✔ Cloud SQL sockets reject SSL options (7576.9721ms)
+✔ remote TCP requires verified TLS (11964.6976ms)
+✔ proxy limiters never default or fall back to client forwarding chains (3563.3537ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (5147.8297ms)
+✔ origin list rejects wildcards paths and plaintext (7243.9754ms)
+✔ production web startup rejects missing support and retention approval (65.0686ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1007.3118ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (3.2541ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (9346.8598ms)
+✔ EAS preflight preserves the local iOS simulator profile (124.3003ms)
+✔ transcript quantities require a single explicit measurement (49.7397ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (3.4223ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (0.4991ms)
+✔ check only the active Android profile even when another profile has the trial installed (2.7996ms)
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (0.8163ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (0.297ms)
+✔ another app's Metro mapping is left untouched (0.2049ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (37.5735ms)
+✔ a different project or an unavailable Android bundle cannot pass (7.699ms)
+✔ the trial can load the Android entry file on the local server (2.065ms)
+✔ a cached Android bundle older than the field screens is rejected before connecting USB (2.8446ms)
+✔ a nonempty but stale Android script cannot stand in for the offline editor (0.6033ms)
+✔ web retries the same frozen upload on a full worker pool (408.1643ms)
+✔ web never retries other errors or writes without a revision or operation (2.9353ms)
+✔ web abort while waiting prevents another upload (477.9584ms)
+✔ mobile retries the same frozen upload on a full worker pool (543.4462ms)
+✔ mobile never retries other errors or writes without a revision or operation (1.3817ms)
+✔ mobile abort while waiting prevents another upload (488.9472ms)
+✔ a persistently busy decoder stops after the initial upload and three retries (2346.9878ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (3889.0189ms)
+  ✔ appointment and cancellation authority covers every PMC role (512.4094ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (54.3719ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (208.1979ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (341.5541ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (220.4956ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (98.3205ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (763.0092ms)
+  ✔ read-only project membership rejects writes before input validation (21.4893ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (18.6029ms)
+  ✔ manager can revoke a specialist grant immediately (25.6867ms)
+✔ PMC project authorization on an upgraded database (21077.722ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (6438.2543ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (5417.2357ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (3.4609ms)
+    ✔ auth requests persist separate proxy client counters (19.2622ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (7044.6091ms)
+    ✔ Cloud Run PORT and HOST select the listener (5078.3073ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (821.0123ms)
+    ✔ project creation persists optional and inherited zones (1317.0072ms)
+    ✔ all four reports follow project midnight across the DST change (428.9294ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (2.0178ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (2.5829ms)
+    ✔ .dockerignore meets the Cloud Run build contract (3.3245ms)
+  ✔ Stage 1 cloud publishing (14723.7091ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (3605.103ms)
+    ✔ pool bounds and idle disconnect listener (0.1931ms)
+    ✔ evicts client on failed BEGIN (0.4156ms)
+    ✔ evicts client on failed ROLLBACK (0.1621ms)
+    ✔ exact signed decimal cents (0.9417ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (96.1514ms)
+    ✔ commitments retains the latest approved budget in each currency (9.7923ms)
+    ✔ variance retains the latest approved budget in each currency (8.6719ms)
+    ✔ cash flow retains the latest approved budget in each currency (77.5531ms)
+    ✔ same-day tranches conserve rounded order value (20.3884ms)
+    ✔ tower queries leave no session prepared statements (218.5104ms)
+    ✔ forecast rejects its preparer before inserting a review (61.8911ms)
+    ✔ forecast review waits for the submission currency lock (209.9607ms)
+  ✔ Stage 1 financial and pool regressions (4384.7188ms)
+  ✔ tenant and project isolation, invitations and replay (125.973ms)
+  ✔ company portfolio follows current manager grants and approved project facts (2769.6851ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1337.1724ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (889.1113ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (422.8047ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (306.5186ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (274.5603ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (746.6963ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1267.1411ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (1002.1065ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (891.0647ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (267.7625ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2646.7034ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (325.1531ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (181.8221ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (391.2073ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (562.2655ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (387.4769ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (275.0138ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (375.2932ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (7700.73ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (10650.4025ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (268.3145ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (132.2445ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1049.2172ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (1878.8551ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2354.5855ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (1720.4829ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1361.5303ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (3876.0394ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1646.0568ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (676.1818ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (803.7252ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (168.5599ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (956.5506ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (464.0117ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (269.861ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (199.8071ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (33.1752ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1030.3048ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (99.8565ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (158.0769ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (533.345ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (931.2604ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1891.5266ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (2864.1186ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (3048.4495ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (4505.8652ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4796.3714ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2424.3421ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (3146.0604ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (2804.6089ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (816.3768ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1044.9326ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (2627.2083ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1157.3446ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (1178.1612ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (1896.7512ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (1652.8865ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (3024.3409ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (2255.3845ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (2299.8678ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (3343.868ms)
+  ✔ completion checks retain evidence and require independent review before closure (2409.4334ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1927.4836ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (517.4263ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1875.0729ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (600.5853ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (2179.812ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (3062.4066ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (983.9029ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (681.144ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (257.0565ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (595.8426ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (1029.7675ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (729.3664ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (1118.8782ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (324.5348ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (1060.1433ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (4829.9603ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (157.8076ms)
+  ✔ atomic import, retry, export and membership revocation (111.7075ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (165.1472ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (784.4049ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (5002.7814ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (10990.0994ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (15457.9836ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (10545.1891ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (16322.8556ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (19836.7097ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (18846.0392ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (14497.8203ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (19734.0089ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (21532.2319ms)
+  ✔ session revocation denies subsequent requests (18.9807ms)
+✔ field submission, project authorization, immutable review and isolation (291225.7638ms)
+ℹ tests 265
+ℹ suites 0
+ℹ pass 265
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 329101.8285
+
+--- lint ---
+PS> pnpm lint
+Exit code: 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+--- typecheck ---
+PS> pnpm typecheck
+Exit code: 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+--- avd ---
+PS> . ./scripts/android-env.ps1;$process=Start-Process -FilePath "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList @('-avd','ConstructionOS_API36','-read-only','-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-port','5582','-memory','3072','-cores','3') -WindowStyle Hidden -RedirectStandardOutput "$pwd\.local\market22\boot-today-stdout.log" -RedirectStandardError "$pwd\.local\market22\boot-today-stderr.log" -PassThru;Write-Output "Emulator PID $($process.Id)"; $serial='127.0.0.1:5583';for($i=0;$i -lt 70;$i++){Start-Sleep -Seconds 3;if ($process.HasExited){throw 'Emulator exited'};adb connect $serial|Out-Null; if((adb -s $serial shell getprop sys.boot_completed 2>$null) -eq '1'){break}};if((adb -s $serial shell getprop ro.boot.qemu.avd_name) -ne 'ConstructionOS_API36'){throw 'Incorrect AVD'};Write-Output "Verified ConstructionOS_API36";adb -s $serial shell pm path com.constructionos.field; adb -s $serial shell getprop ro.build.version.sdk;while (!$process.HasExited -and !(Test-Path .local/market22/avd-today.stop)){Start-Sleep 3};if(!$process.HasExited){$name=adb -s emulator-5582 emu avd name; if($name[0] -ne 'ConstructionOS_API36'){throw 'Unexpected emulator name'};adb -s emulator-5582 emu kill}
+Exit code: 0
+Emulator PID 32284
+Verified ConstructionOS_API36
+package:/data/app/~~4gl6VEfGh3LW1MwBO5-dDA==/com.constructionos.field-BWJqbNfpYyhW2yY5nnTT3A==/base.apk
+36
+OK: killing emulator, bye bye
+
+OK
+
+
+--- preflight ---
+PS> pnpm deploy:preflight
+Exit code: 1
+
+> construction-os@0.1.0 deploy:preflight D:\PMC software XAI
+> node --import tsx scripts/deployment-preflight.mjs
+
+Preflight failed: SUPPORT_EMAIL requires a monitored, deliverable support address.
+ ELIFECYCLE  Command failed with exit code 1.
+
+--- mobile ---
+PS> pnpm deploy:preflight mobile
+Exit code: 1
+
+> construction-os@0.1.0 deploy:preflight D:\PMC software XAI
+> node --import tsx scripts/deployment-preflight.mjs "mobile"
+
+Preflight failed: EXPO_PUBLIC_API_ORIGIN must be a public HTTPS API origin.
+ ELIFECYCLE  Command failed with exit code 1.
+
+--- metro ---
+PS> node .local/market22/fresh.cjs
+Exit code: 0
+Offline Metro 39336
+Metro stopped null SIGTERM
+
+--- ios-tools ---
+PS> pnpm test:ios-simulators
+Exit code: 2
+
+> construction-os@0.1.0 test:ios-simulators D:\PMC software XAI
+> node scripts/verify-ios-simulators.mjs
+
+Native verification unavailable. Use macOS with Xcode, iOS runtimes, Maestro and a simulator .app.
+ ELIFECYCLE  Command failed with exit code 2.
+
+--- web-build ---
+PS> node -e "const fs=require('node:fs'),p=require('node:path'),dir='.local/market22/build2';fs.mkdirSync(dir);for(const f of ['package.json','pnpm-lock.yaml','pnpm-workspace.yaml','tsconfig.json','apps/web','packages/contracts','packages/sync'])fs.cpSync(f,dir+'/'+f,{recursive:true,filter:s=>!/^([.]next|[.]env.*|node_modules|.*[.]tsbuildinfo)$/.test(p.basename(s))})"; if($LASTEXITCODE -ne 0){throw 'Workspace copy failed'};$env:API_INTERNAL_ORIGIN='http://127.0.0.1:4673';Push-Location .local/market22/build2;try {pnpm --filter @cos/web build} finally {Pop-Location}
+Exit code: 0
+
+> @cos/web@ build D:\PMC software XAI\.local\market22\build2\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 69ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 9.3s
+  Running TypeScript ...
+  Finished TypeScript in 14.9s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 1314ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+--- native-api ---
+PS> node --env-file=.env .local/market22/qa.cjs backend22
+Exit code: 0
+migrate 0
+Ready backend22
+Temporary QA database removed
+
+--- backend22-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+--- ready ---
+PS> . ./scripts/android-env.ps1; $a='127.0.0.1:5583'; if((adb -s $a shell getprop ro.boot.qemu.avd_name) -ne 'ConstructionOS_API36'){throw 'Unexpected emulator'};adb -s $a shell getprop sys.boot_completed;adb -s $a shell getprop ro.product.cpu.abi;adb -s $a shell getconf PAGESIZE;adb -s $a shell pm list packages --user current com.constructionos.field; adb -s $a shell cmd package resolve-activity --brief com.constructionos.field;node -e "const a=require('node:assert/strict');(async()=>{for(const u of ['http://127.0.0.1:4673/v1/health','http://127.0.0.1:18097/status']){let r=await fetch(u);a.ok(r.ok);console.log(u,r.status,u.endsWith('health')?(await r.json()).status:await r.text())}})()"
+Exit code: 1
+1
+x86_64
+4096
+package:com.constructionos.field
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+com.constructionos.field/.MainActivity
+node:internal/process/promises:324
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+TypeError: fetch failed
+    at Object.processResponse (node:internal/deps/undici/undici:14396:20)
+    at node:internal/deps/undici/undici:14781:23
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at node:internal/deps/undici/undici:19427:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async [eval]:1:140 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4673
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2084:16) {
+    errno: -4078,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4673
+  }
+}
+
+Node.js v26.14.0
+
+--- switch ---
+PS> . ./scripts/android-env.ps1;python -X utf8 -u .local/market22/native.py offline_switch
+Exit code: 1
+API36 read-only emulator, isolated API 4673, Metro 18097
+The report reopened from Today after switching sites, with quantity, note and photograph.
+Cancelling sign-out preserved the queued offline photo through a cold restart.
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\market22\native.py", line 45, in <module>
+    importlib.import_module('android_'+sys.argv[1]).run()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\tests\android_offline_switch.py", line 101, in run
+    find("No entries waiting on this device.", allow_scroll=True)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\tests\android_field.py", line 105, in find
+    raise AssertionError(f"{label!r} unavailable; visible labels: {[x for x in labels if x][:35]}")
+AssertionError: 'No entries waiting on this device.' unavailable; visible labels: ['CONSTRUCTION OS', 'Online · 0 queued', 'Account', 'Select a project', 'field0c150ff3698b@example.test', 'Contractor drawings', 'Contractor drawings', 'To start your own project, sign in to the web app with this email and create a project. Then refresh your projects here.', 'Refresh projects', 'Refresh projects', 'Joining someone else’s project? Ask its manager to create an invitation for the email shown above.', 'Invitation code', 'Invitation code', 'Join project', 'Join project', 'Privacy policy', 'Privacy policy', 'Delete account', 'Delete account', 'Sign out and clear device data', 'Sign out and clear device data', 'Today', '▦', 'Today', 'Account', '•••', 'Account']
+
+--- ready-again ---
+PS> . ./scripts/android-env.ps1; $a='127.0.0.1:5583'; if((adb -s $a shell getprop ro.boot.qemu.avd_name) -ne 'ConstructionOS_API36'){throw 'Unexpected emulator'};adb -s $a shell getprop sys.boot_completed;adb -s $a shell getprop ro.product.cpu.abi;adb -s $a shell getconf PAGESIZE;adb -s $a shell pm list packages --user current com.constructionos.field; adb -s $a shell cmd package resolve-activity --brief com.constructionos.field;node -e "const a=require('node:assert/strict');(async()=>{for(const u of ['http://127.0.0.1:4673/v1/health','http://127.0.0.1:18097/status']){let r=await fetch(u);a.ok(r.ok);console.log(u,r.status,u.endsWith('health')?(await r.json()).status:await r.text())}})()"
+Exit code: 0
+1
+x86_64
+4096
+package:com.constructionos.field
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+com.constructionos.field/.MainActivity
+http://127.0.0.1:4673/v1/health 200 ready
+http://127.0.0.1:18097/status 200 packager-status:running
+
+--- environment ---
+PS> node --env-file=.env -e "const e=process.env; for(const n of 'SUPPORT_EMAIL PRIVACY_OPERATOR PROJECT_RETENTION_DAYS BACKUP_RETENTION_DAYS PRIVACY_APPROVED EXPO_PUBLIC_API_ORIGIN EXPO_PUBLIC_WEB_ORIGIN API_INTERNAL_ORIGIN TRUSTED_IP_HEADERS MIGRATION_DATABASE_URL COS_FIREBASE_BUCKET RESEND_API_KEY EMAIL_FROM CONSTRUCTION_ANDROID_KEYSTORE CONSTRUCTION_ANDROID_STORE_PASSWORD CONSTRUCTION_ANDROID_KEY_ALIAS CONSTRUCTION_ANDROID_KEY_PASSWORD'.split(' ')){console.log(n, e[n]?'set, value not displayed':'absent')} console.log('Local WEB_ORIGIN HTTPS?',!!e.WEB_ORIGIN?.startsWith('https://'));console.log('Node version',process.version)"
+Exit code: 0
+SUPPORT_EMAIL absent
+PRIVACY_OPERATOR absent
+PROJECT_RETENTION_DAYS absent
+BACKUP_RETENTION_DAYS absent
+PRIVACY_APPROVED absent
+EXPO_PUBLIC_API_ORIGIN absent
+EXPO_PUBLIC_WEB_ORIGIN absent
+API_INTERNAL_ORIGIN absent
+TRUSTED_IP_HEADERS absent
+MIGRATION_DATABASE_URL absent
+COS_FIREBASE_BUCKET absent
+RESEND_API_KEY absent
+EMAIL_FROM absent
+CONSTRUCTION_ANDROID_KEYSTORE absent
+CONSTRUCTION_ANDROID_STORE_PASSWORD absent
+CONSTRUCTION_ANDROID_KEY_ALIAS absent
+CONSTRUCTION_ANDROID_KEY_PASSWORD absent
+Local WEB_ORIGIN HTTPS? false
+Node version v26.14.0
+
+--- preflight-env ---
+PS> node --env-file=.env --import tsx scripts/deployment-preflight.mjs
+Exit code: 1
+Preflight failed: SUPPORT_EMAIL requires a monitored, deliverable support address.
+
+--- mobile-env ---
+PS> node --env-file=.env --import tsx scripts/deployment-preflight.mjs mobile
+Exit code: 1
+Preflight failed: EXPO_PUBLIC_API_ORIGIN must be a public HTTPS API origin.
+
+--- diff ---
+PS> git diff --check
+Exit code: 0
+
+
+--- parse ---
+PS> node .local/market22/readcode.cjs
+Exit code: 0
+Parsed files 458 parse diagnostics 0 HTTP decorators 330
+
+--- inventory ---
+PS> python -X utf8 .local/market22/review.py
+Exit code: 0
+C:\Users\ruthi\AppData\Roaming\Python\Python314\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Launch snapshot 31953394085741b801bfbc53f965a330435b434d 932 paths 67674820 bytes
+area {'Root': 31, '.github': 2, 'apps/api': 106, 'apps/mobile': 51, 'apps/web': 129, 'docs': 274, 'infra': 2, 'output': 2, 'packages/contracts': 31, 'packages/database': 101, 'packages/sync': 3, 'scripts': 23, 'tests': 175, 'tools': 2}
+git {'Tracked': 662, 'Modified': 103, 'Untracked': 167}
+method {'Full text scan': 36, 'YAML text scan': 8, 'Document structure and status scan': 71, 'JSON parsed': 17, 'TypeScript AST': 350, 'JavaScript AST': 108, 'PNG decoded': 194, 'Tabular rows': 3, 'Video stream metadata': 1, 'PDF pages and text': 5, 'DDL and constraint scan': 101, 'Python AST': 38}
+Distinct hashes 929
+Nonblank file signals are review prompts. Counts are not tested behavior.
+
+--- audit-prod ---
+PS> pnpm audit --prod --fetch-retries=0
+Exit code: 1
+ ERROR  Unknown option: 'fetch-retries'
+For help, run: pnpm help audit
+
+--- copy-browser ---
+PS> node -e "const fs=require('node:fs'),p=require('node:path'),dir='.local/market22/suite';fs.mkdirSync(dir);for(const f of ['package.json','pnpm-lock.yaml','tsconfig.json','tests','apps/web','packages/contracts','packages/sync'])fs.cpSync(f,dir+'/'+f,{recursive:true,filter:s=>!/^([.]next|[.]env.*|node_modules|.*[.]tsbuildinfo)$/.test(p.basename(s))});console.log('Isolated browser suite and screenshot destination ready.')"
+Exit code: 0
+Isolated browser suite and screenshot destination ready.
+
+--- deps ---
+PS> $env:npm_config_fetch_retries='0'; pnpm audit --prod
+Exit code: 1
+(node:7376) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ EACCES  request to https://registry.npmjs.org/-/npm/v1/security/audits failed, reason: 
+
+FetchError: request to https://registry.npmjs.org/-/npm/v1/security/audits failed, reason: 
+    at ClientRequest.<anonymous> (C:\Users\ruthi\AppData\Local\node\corepack\v1\pnpm\9.7.0\dist\pnpm.cjs:66490:18)
+    at ClientRequest.emit (node:events:514:20)
+    at emitErrorEvent (node:internal/http/client:115:11)
+    at TLSSocket.socketErrorListener (node:internal/http/client:794:5)
+    at TLSSocket.emit (node:events:526:24)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+--- advisories ---
+PS> pnpm audit --prod
+Exit code: 1
+(node:11388) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ unzipper: Zip Slip Arbitrary File Write via            │
+│                     │ Sibling-Prefix Path Validation Bypass                  │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ unzipper                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ <=0.12.4                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=0.12.5                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ . > unzipper@0.12.4                                    │
+│                     │                                                        │
+│                     │ apps\api > exceljs@4.4.0 > unzipper@0.12.4             │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-2756-j7rr-9464      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+1 vulnerabilities found
+Severity: 1 high
+
+--- switch-again ---
+PS> . ./scripts/android-env.ps1;python -X utf8 -u .local/market22/native.py verify_switch
+Exit code: 0
+API36 read-only emulator, isolated API 4673, Metro 18097
+The report reopened from Today after switching sites, with quantity, note and photograph.
+Cancelling sign-out preserved the queued offline photo through a cold restart.
+Confirmed offline discard persisted. A second user and the returning worker saw no pending work. The manager received no report.
+
+--- build-browser ---
+PS> node -e "const fs=require('node:fs'),p=require('node:path'),dir='.local/market22/build3';fs.mkdirSync(dir);for(const f of ['package.json','pnpm-lock.yaml','pnpm-workspace.yaml','tsconfig.json','apps/web','packages/contracts','packages/sync'])fs.cpSync(f,dir+'/'+f,{recursive:true,filter:s=>!/^([.]next|[.]env.*|node_modules|.*[.]tsbuildinfo)$/.test(p.basename(s))})"; if($LASTEXITCODE -ne 0){throw 'Workspace copy failed'};$env:API_INTERNAL_ORIGIN='http://127.0.0.1:4675';Push-Location .local/market22/build3;try {pnpm --filter @cos/web build} finally {Pop-Location}
+Exit code: 0
+
+> @cos/web@ build D:\PMC software XAI\.local\market22\build3\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 34ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 7.1s
+  Running TypeScript ...
+  Finished TypeScript in 11.8s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 537ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+--- server ---
+PS> if((Get-Content .local/market22/build-browser.exit) -ne 0){throw 'Build not ready'};node --env-file=.env .local/market22/webqa.cjs browser22
+Exit code: 0
+migrate 0
+Ready browser22
+Temporary QA database removed
+
+--- browser22-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+--- report-check ---
+PS> node --import tsx .local/market22/report-check.mjs
+Exit code: 1
+control device queued true server schema accepts true
+zero device queued false server schema accepts false
+4 fractional digits device queued true server schema accepts false
+decimal comma device queued false server schema accepts false
+scientific notation device queued true server schema accepts false
+impossible date device queued true server schema accepts false
+2001 characters device queued true server schema accepts false
+leading zero device queued true server schema accepts false
+Incompatible queued cases 5
+
+--- web ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3673';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";& {Push-Location .local/market22/suite;try {pnpm test:web} finally {Pop-Location}}
+Exit code: 0
+
+> construction-os@0.1.0 test:web D:\PMC software XAI\.local\market22\suite
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (168.7501ms)
+✔ public Construction OS links /delete-account (20.487ms)
+✔ public Construction OS links / (18.411ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.1243
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (216.8447ms)
+  ✔ Foundation slab task (271.2773ms)
+  ✔ Roof parapet task (327.4501ms)
+  ✔ Unspecified task requires clarification (143.8501ms)
+  ✔ Distinguish two approved reports on the same task (793.2095ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (1128.1395ms)
+  ✔ Legacy unpinned report states register limitation honestly (286.8896ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (5162.2077ms)
+✔ Historical drawing answers in Edge (13240.1234ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (4573.0903ms)
+✔ self-service password recovery from Edge sign-in screen revokes prior sessions and resumes workspace (7564.3765ms)
+✔ simple home starts with a small menu and a searchable full directory (3982.7069ms)
+✔ project invites include specialists and a client sees only authorized work (4295.7745ms)
+✔ daily log records the chosen site, shift, counts and project day through reload (5252.6719ms)
+✔ exact-cent approval boundary selects the correct independent reviewers (3017.7623ms)
+✔ workspace hubs and module search open authorized project routes (3043.9157ms)
+✔ project overview links to common work and finds drawings by site terminology (2565.3746ms)
+✔ App Router sidebar opens a real module path (2981.9696ms)
+✔ App Router direct BOQ link survives reload (3592.6251ms)
+✔ App Router Back and Forward restore project and module (3757.7486ms)
+✔ App Router resolves legacy project and tab links (2846.5824ms)
+✔ App Router navigation and active module fit 390x844 (3829.1607ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (4822.915ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (4104.1055ms)
+✔ PMC specialists see domain routes and the client opens only published views (6832.396ms)
+✔ revoked project membership removes the module and explains denied access (4018.6257ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85883.0152
+
+--- find-edge ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3673';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:WORK_ENGINE='edge';$env:WORK_SHOTS="$pwd\.local\market22\finder";node tests/find-work-browser.mjs
+Exit code: 0
+Everyday question opened receivables. Direct link survived reload.
+chromium 320 px, search, empty result, keyboard, dashboard and close
+chromium 390 px, search, empty result, keyboard, dashboard and close
+chromium 820 px, search, empty result, keyboard, dashboard and close
+chromium 1180 px, search, empty result, keyboard, dashboard and close
+chromium 1440 px, search, empty result, keyboard, dashboard and close
+Sign-out survived reload.
+
+--- find-webkit ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3673';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:WORK_ENGINE='webkit';$env:WORK_SHOTS="$pwd\.local\market22\webkit";node tests/find-work-browser.mjs
+Exit code: 0
+Everyday question opened receivables. Direct link survived reload.
+webkit 320 px, search, empty result, keyboard, dashboard and close
+webkit 390 px, search, empty result, keyboard, dashboard and close
+webkit 820 px, search, empty result, keyboard, dashboard and close
+webkit 1180 px, search, empty result, keyboard, dashboard and close
+webkit 1440 px, search, empty result, keyboard, dashboard and close
+Sign-out survived reload.
+
+--- llm ---
+PS> node .local/market22/run-local.mjs
+Exit code: 0
+Verified Qwen3-1.7B-Q8_0.gguf 061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a
+Verified llama-b13171-bin-win-cpu-x64.zip 5d91f747a77f5418ba825ec7f6b7a51c31fdbada720a51ad6ba3c3982525fbef
+Local Qwen3 ready on 127.0.0.1:18382. Keep this process running while using the assistant.
+
+--- ai ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3673';pnpm test:conversation
+Exit code: 0
+
+> construction-os@0.1.0 test:conversation D:\PMC software XAI
+> node --import tsx --test tests/conversation-guard.test.mjs tests/conversation-live.mjs
+
+✔ An approved quantity of zero must never become a statement of approval (3.1981ms)
+✔ two simultaneous site questions keep distinct citations and a bounded model queue (1.6469ms)
+Concurrent due date and remainder requests use cited records. The remainder replays once.
+local-qwen3-1.7b.v1 For Podium concrete, the approved quantity is 0 m³ out of 80.000 m³ planned. The due date is 2027-01-01. [1] Podium concrete is due on 2027-01-01. [1]
+✔ Real model answers a cited question and follow-up, repeats exactly once and rechecks access (13815.7411ms)
+12.375 m³ planned. Pending 2.125 did not change the answer. Independent review reduced the cited remainder to 10.250 m³.
+✔ An explicit new task replaces the previous subject even in a due-date follow-up (28508.2253ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42676.327
+
+--- emu-close-check ---
+PS> . ./scripts/android-env.ps1;$a='127.0.0.1:5583';if((adb -s $a shell getprop ro.boot.qemu.avd_name) -ne 'ConstructionOS_API36'){throw 'Incorrect emulator'}; adb -s $a logcat -b crash -d -t 50|Select-String -Pattern 'FATAL EXCEPTION|Process: com.constructionos.field'
+Exit code: 0
+
+
+--- ios-export ---
+PS> $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/market22/ios-audit --max-workers 1
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 25852ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-0f6e6cbf674a7ea1a56a43e2a8d7355f.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/market22/ios-audit
+
+--- ios-check ---
+PS> pnpm test:apple .local/market22/ios-audit
+Exit code: 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI
+> node scripts/check-apple.mjs ".local/market22/ios-audit"
+
+Bundle _expo/static/js/ios/index-0f6e6cbf674a7ea1a56a43e2a8d7355f.hbc 2932259 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+
+--- android-export ---
+PS> $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform android --output-dir ../../.local/market22/android-audit --max-workers 1
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android Bundled 23809ms apps\mobile\index.js (826 modules)
+
+› android bundles (1):
+_expo/static/js/android/index-4f03d6b523c542e56cb40af65cf678a2.hbc (3MB)
+
+› Files (1):
+metadata.json (150B)
+
+Exported: ../../.local/market22/android-audit
+
+--- review-ui ---
+PS> node .local/market22/viewcheck.mjs
+Exit code: 0
+390 px. Search, filters, pagination, details and overflow checked.
+1280 px. Search, filters, pagination, details and overflow checked.
+
+--- verify-review ---
+PS> python -X utf8 .local/market22/checkfiles.py
+Exit code: 0
+932 snapshot files, differences since initial review: ['docs/NEXT_ACTION.md', 'docs/TEST_EVIDENCE.md']
+Missing local report links: []
+CSV rows excluding header: 932
+
+--- diff-docs ---
+PS> git diff --check -- docs/NEXT_ACTION.md docs/TEST_EVIDENCE.md
+Exit code: 0
+

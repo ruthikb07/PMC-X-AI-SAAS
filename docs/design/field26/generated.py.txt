@@ -1,0 +1,11 @@
+from pathlib import Path
+import hashlib,json
+p=Path(".local/field26")
+tree=json.loads((p/"tree.json").read_text())
+for d,expected in [(Path("."),[]),(p/"release",["apps/web/next-env.d.ts"])]:
+ drift=[f for f,h in tree.items() if hashlib.sha256((d/f).read_bytes()).hexdigest()!=h]
+ print("Differences from pre-build manifest",str(d),drift)
+ assert drift==expected
+rel="apps/web/next-env.d.ts"
+assert (p/"release"/rel).read_text().replace(".next/types/",".next/dev/types/")==Path(rel).read_text()
+print("The generated declaration switches dev types to production types. Every source and test file in the workspace still matches the pre-build manifest.")

@@ -24,6 +24,10 @@ import {
   transaction,
 } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
+import {
+  checkFilingAccess,
+  fieldReadableDocument,
+} from "./document-visibility.ts";
 
 const visible = `w.project_id=$1 AND ($3 OR $2 IN (w.actor,w.holder,w.issuer)
  OR EXISTS(SELECT 1 FROM current_permit_issuers a WHERE a.project_id=w.project_id AND a.member_id=$2 AND a.permit_type=w.permit_type))`;
@@ -35,6 +39,7 @@ async function record(
     db: PoolClient,
     actor: string,
     company: string,
+    quality: boolean,
     manager: boolean,
   ) => Promise<unknown>,
 ) {
@@ -47,6 +52,7 @@ async function record(
       user.id,
       access.company_id,
       hasCapability(access.role, "quality"),
+      access.role === "manager",
     );
   });
 }
@@ -58,24 +64,29 @@ export class WorkPermitsController {
     return transaction(async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       const access = await projectCapability(db, p, user.id, "quality", true),
-        scope = [p, user.id, hasCapability(access.role, "quality")];
+        scope = [
+          p,
+          user.id,
+          hasCapability(access.role, "quality"),
+          access.role === "manager",
+        ];
       const options = async (sql: string) => (await db.query(sql, [p])).rows;
       const permits = (
         await db.query(
           `SELECT w.id,w.reference,w.permit_type,w.work,w.hazards,w.controls,w.valid_from,w.valid_until,
-    w.status,w.revision,w.document_id,w.document_revision,d.name document_name,l.name location,k.name work_package,
+    w.status,w.revision,d.id document_id,CASE WHEN d.id IS NOT NULL THEN w.document_revision END document_revision,d.name document_name,l.name location,k.name work_package,
     requester.name requester,holder.name holder,issuer.name issuer,permit_actions(w,$2) actions
     FROM work_permit_register w JOIN "user" requester ON requester.id=w.actor JOIN "user" holder ON holder.id=w.holder
     LEFT JOIN "user" issuer ON issuer.id=w.issuer JOIN locations l ON l.id=w.location_id JOIN packages k ON k.id=w.package_id
-    JOIN documents d ON d.id=w.document_id WHERE ${visible} ORDER BY w.recorded_at DESC,w.id`,
+    LEFT JOIN documents d ON d.id=w.document_id AND ($4 OR ${fieldReadableDocument}) WHERE ${visible} ORDER BY w.recorded_at DESC,w.id`,
           scope,
         )
       ).rows;
       const decisions = (
         await db.query(
           `SELECT e.permit_id,e.revision,e.action,e.finding,e.recorded_at,u.name author,
-    e.document_id,e.document_revision,d.name document_name,a.revision appointment_revision FROM permit_decisions e
-    JOIN work_permit_register w ON w.id=e.permit_id JOIN "user" u ON u.id=e.actor LEFT JOIN documents d ON d.id=e.document_id
+    d.id document_id,CASE WHEN d.id IS NOT NULL THEN e.document_revision END document_revision,d.name document_name,a.revision appointment_revision FROM permit_decisions e
+    JOIN work_permit_register w ON w.id=e.permit_id JOIN "user" u ON u.id=e.actor LEFT JOIN documents d ON d.id=e.document_id AND ($4 OR ${fieldReadableDocument})
     LEFT JOIN permit_appointments a ON a.id=e.appointment_id WHERE ${visible} ORDER BY e.permit_id,e.revision`,
           scope,
         )
@@ -102,7 +113,7 @@ export class WorkPermitsController {
         ),
         documents:
           await options(`SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id
-      WHERE d.project_id=$1 AND d.audience='project' GROUP BY d.id ORDER BY d.name,d.id`),
+      WHERE d.project_id=$1 AND ${access.role === "manager" ? "d.audience='project'" : fieldReadableDocument} GROUP BY d.id ORDER BY d.name,d.id`),
       };
     });
   }
@@ -157,7 +168,8 @@ export class WorkPermitsController {
     @Body() raw: unknown,
   ) {
     const v = permitRequest.parse(raw);
-    return record(req, p, async (db, actor, company) => {
+    return record(req, p, async (db, actor, company, _quality, manager) => {
+      await checkFilingAccess(db, p, manager, [v.document]);
       const op = await qualityOperation(
         db,
         "work_permits",
@@ -203,12 +215,14 @@ export class WorkPermitsController {
   ) {
     const v = permitDecision.parse(raw);
     id.parse(permit);
-    return record(req, p, async (db, actor, company, manager) => {
+    return record(req, p, async (db, actor, company, quality, manager) => {
       const scoped = await db.query(
         `SELECT w.id FROM work_permit_register w WHERE ${visible} AND w.id=$4`,
-        [p, actor, manager, permit],
+        [p, actor, quality, permit],
       );
       if (!scoped.rowCount) throw new NotFoundException("Permit unavailable.");
+      if (v.action === "issued")
+        await checkFilingAccess(db, p, manager, [v.document]);
       const op = await qualityOperation(
         db,
         "permit_decisions",

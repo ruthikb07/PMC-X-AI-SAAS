@@ -1,0 +1,19 @@
+from pathlib import Path
+from zipfile import ZipFile
+import re,hashlib,json
+d=Path('.local/host27')
+report=Path('docs/audit/2026-12-19-host27.md')
+doc=report.read_text(encoding='utf-8')
+names=[key for line in (d/'settings.log').read_text(encoding='utf-8').splitlines() if ' — ' in line for key in line.split(' — ')[1].split(', ')]
+rows=re.findall(r'^\| (\d+) \| `([A-Z_]+)`',doc,re.M)
+assert len(rows)==len(names)==19 and [int(i) for i,k in rows]==list(range(1,20))
+assert sorted(names)==sorted(k for i,k in rows)
+for link in re.findall(r'\]\(([^)]+)\)',doc):
+ if '://' not in link:assert (report.parent/link.split('#')[0]).is_file(),link
+print('All 19 checklist entries match the numbered guide and its local file links exist.')
+for archive in sorted(Path('.local/verification-kits').glob('Construction-OS-*.zip')):
+ with ZipFile(archive) as z:
+  files=z.namelist()
+  assert len(files)==len(set(files))
+  assert not any(re.search(r'(?:^|/)(?:\.env(?:\..+)?|\.aws|\.git|node_modules|\.local|\.expo)(?:/|$)|\.(?:keystore|pem|jks|p12|key|p8)$',n,re.I) for n in files)
+  print(archive.name,len(files),'unique entries. No environment files, local state or signing file names.')

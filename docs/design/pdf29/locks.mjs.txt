@@ -1,0 +1,40 @@
+import {readFileSync} from "node:fs"
+import {Pool} from "pg"
+import {request,user,origin} from "../../tests/drawing-load-fixtures.mjs"
+import assert from "node:assert/strict"
+import {randomUUID} from "node:crypto"
+const mode=process.argv[2]
+const db=readFileSync('.local/pdf29/'+mode+'-db-name','utf8')
+const local=new URL(process.env.DATABASE_URL)
+assert.match(db,/^cos_pilot_[0-9a-f]{16}$/)
+assert.equal(local.hostname,'127.0.0.1')
+assert.equal(local.port,'55438')
+local.pathname='/'+db
+const pool=new Pool({connectionString:local.href})
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const owner=await user()
+const post=(url,body,status=201)=>request(url,owner.token,body,status)
+const co=await post("/v1/companies",{name:"Release tests"})
+const project=await post("/v1/companies/"+co.id+"/projects",{name:"Lock check",operation:randomUUID()})
+const bytes=readFileSync('tests/fixtures/coordination-sheets.pdf')
+const body={name:'Coordinated sheets',expectedRevision:0,pdf:bytes.toString('base64')}
+const base='/v1/projects/'+project.id+'/documents'
+let done=false
+const op=post(base,body).finally(()=>{done=true})
+let peak=0
+try{
+ while(!done){
+ const {rows:[r]}=await pool.query("SELECT COALESCE(max(extract(epoch from (clock_timestamp()-state_change))*1000)::int,0) AS held FROM pg_stat_activity WHERE datname=current_database() AND state='idle in transaction' AND query LIKE 'SELECT revision,digest,media_type FROM document_revisions%'")
+ peak=Math.max(r.held,peak)
+ await wait(10)
+ }
+ const result=await op
+ assert.equal(result.revision,1)
+ assert.deepEqual(await post(base,body),result)
+ const again={...body,pdf:readFileSync('tests/fixtures/coordination-sheets-r2.pdf').toString('base64')}
+ await post(base,again,409)
+ const {rows:[row]}=await pool.query("SELECT COUNT(*)::int AS revisions,min(page_count)::int AS pages FROM document_revisions WHERE document_id=$1",[result.id])
+ assert.deepEqual(row,{revisions:1,pages:2})
+ console.log('Maximum sampled idle time after the revision lookup',peak,'ms. Replay, conflicting replacement and one two-page record verified.')
+ assert.ok(peak<150,'Inspection must not hold a database connection and revision lock while waiting on Java.')
+}finally{await pool.end()}

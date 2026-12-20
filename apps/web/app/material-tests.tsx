@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { MaterialTestRegister } from "../../../packages/contracts/material-tests";
 import type { Request } from "./rfqs";
@@ -280,6 +281,7 @@ export default function MaterialTests({
                     <p>
                       Issue the original report in Drawings before entering the
                       result.
+                      <NextStep to="Drawings" />
                     </p>
                   ))}
                 {editor === s.id && (

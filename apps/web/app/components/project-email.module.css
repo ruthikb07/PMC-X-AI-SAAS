@@ -1,0 +1,88 @@
+.sheet {
+  box-sizing: border-box;
+  width: min(36rem, 95vw);
+  max-height: 92dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0 1rem 1rem;
+  margin: auto;
+}
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.sheet fieldset,
+.sheet label,
+.choices {
+  display: grid;
+  min-width: 0;
+  gap: 0.6rem;
+  border: 0;
+  padding: 0;
+  margin: 0.6rem 0;
+}
+.sheet :is(input, textarea, button) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+}
+.sheet :is(input, textarea) {
+  width: 100%;
+}
+.sheet img {
+  object-fit: cover;
+  border-radius: 6px;
+}
+.choices {
+  max-height: 10rem;
+  overflow: auto;
+}
+.row,
+.top,
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.row span {
+  flex: 1;
+  min-width: 5rem;
+}
+.sheet .row button,
+.sheet .top button,
+.sheet .actions button {
+  width: auto;
+  min-height: 44px;
+}
+.actions,
+.top {
+  position: sticky;
+  background: var(--bg);
+  z-index: 1;
+  padding: 0.75rem 0;
+}
+.actions {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  margin-top: 0.8rem;
+}
+.actions p {
+  flex-basis: 100%;
+  margin: 0;
+  max-height: 20dvh;
+  overflow: auto;
+}
+.top {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.top h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
