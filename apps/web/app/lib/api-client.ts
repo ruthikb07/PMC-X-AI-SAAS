@@ -1,3 +1,7 @@
+import {
+  fetchWithUploadRetry,
+  DocumentUpload,
+} from "../../../../packages/contracts/upload-retry";
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -20,15 +24,29 @@ export async function request<T>(
   let response: Response;
   let text: string;
   try {
-    response = await fetch(url, {
-      method: body === undefined ? "GET" : "POST",
-      credentials: "include",
-      cache: "no-store",
-      signal,
-      headers:
-        body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    response = await fetchWithUploadRetry(
+      url,
+      {
+        method: body === undefined ? "GET" : "POST",
+        credentials: "include",
+        cache: "no-store",
+        signal,
+        headers:
+          body === undefined
+            ? undefined
+            : {
+                "Content-Type": DocumentUpload.is(body)
+                  ? body.body.type
+                  : "application/json",
+              },
+        body: DocumentUpload.is(body)
+          ? body.body
+          : body === undefined
+            ? undefined
+            : JSON.stringify(body),
+      },
+      body,
+    );
     text = await response.text();
   } catch (error) {
     if (signal?.aborted) throw signal.reason;

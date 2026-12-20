@@ -1,0 +1,27 @@
+const {spawnSync,spawn}=require("node:child_process"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),{once}=require("node:events");
+const work=path.resolve(".local/field26/cds");
+fs.mkdirSync(work,{recursive:true});
+const prefix=path.join(process.env.JAVA_HOME,"bin");
+const pdf=fs.readFileSync("tests/fixtures/coordination-sheets.pdf");
+const bin=path.join(prefix,"java.exe");
+const jar=path.join(prefix,"jar.exe");
+const runtime=process.env.COS_PDF_RUNTIME;
+const r=spawnSync(jar,["--create","--file",path.join(work,"render.jar"),"-C",runtime,"RenderPdf.class"],{windowsHide:true});
+assert.equal(r.status,0);
+const args=["-XX:+UseSerialGC","-XX:TieredStopAtLevel=1","-XX:ActiveProcessorCount=1","-Xmx96m","-XX:MaxDirectMemorySize=32m","-Djava.awt.headless=true","-cp",["render.jar",...fs.readdirSync(runtime).filter(f=>f.endsWith(".jar")).map(f=>path.join(runtime,f))].join(";"),"RenderPdf","inspect"];
+const result=spawnSync(bin,["-XX:ArchiveClassesAtExit=sample.jsa",...args],{cwd:work,input:pdf,encoding:"utf8",windowsHide:true});
+console.log(result.status,result.stderr,result.stdout);
+assert.ok(fs.existsSync(path.join(work,"sample.jsa")));
+(async()=>{
+for(const mode of [false,true,true,false]){
+ const start=performance.now();
+ for(let i=0;i<3;i++){
+ await Promise.all(Array.from({length:4},async()=>{
+ const proc=spawn(bin,[...(mode?["-Xshare:on","-XX:SharedArchiveFile=sample.jsa"]:[]),...args],{cwd:work,windowsHide:true});
+ proc.stdin.end(pdf);proc.stdout.resume();
+ assert.deepEqual(await once(proc,"close"),[0,null]);
+ }));
+ }
+ console.log("12 inspections, CDS",mode,Math.round(performance.now()-start));
+}
+})()

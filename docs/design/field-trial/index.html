@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Construction OS · First-use field trial</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f5ef;
+        color: #182e38;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      header {
+        width: min(960px, 94%);
+        margin: auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 1.4rem 0;
+        font-size: 0.82rem;
+        font-weight: 750;
+        letter-spacing: 0.09em;
+      }
+      header span {
+        border-radius: 0.6rem;
+        background: #123853;
+        color: white;
+        padding: 0.6rem 0.9rem;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 0.8rem;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 5vw, 3.2rem);
+        letter-spacing: -0.045em;
+        line-height: 1.09;
+      }
+      h2 {
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+      }
+      .intro {
+        max-width: 70ch;
+        margin-bottom: 1.8rem;
+      }
+      .group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.1rem;
+        margin: 1rem 0;
+      }
+      section,
+      aside {
+        border-radius: 1.3rem;
+        padding: clamp(1rem, 3vw, 2rem);
+        background: white;
+        border: 1px solid #d8dee0;
+        min-width: 0;
+      }
+      aside {
+        background: #163951;
+        color: #fff;
+        border: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      label {
+        font-weight: 650;
+        display: block;
+      }
+      select,
+      button,
+      input {
+        font: inherit;
+        min-height: 46px;
+        border-radius: 0.8rem;
+        padding: 0.72rem 0.9rem;
+        max-width: 100%;
+      }
+      select {
+        margin: 0.45rem 0 1.25rem;
+        width: 100%;
+        border: 1px solid #69818c;
+        background: white;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: #fff;
+        border: 0;
+        font-weight: 660;
+        background: #2855b5;
+      }
+      button:hover:enabled {
+        filter: brightness(0.89);
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #ed892e;
+        outline-offset: 4px;
+      }
+      .row {
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #start {
+        background: #ffd184;
+        color: #18354a;
+      }
+      #time {
+        font-size: 3.1rem;
+        line-height: 1.3;
+        letter-spacing: -0.05em;
+        font-variant-numeric: tabular-nums;
+      }
+      #goal {
+        font-size: 1.17rem;
+        color: #f0f8ff;
+        margin: 0.3rem 0 1.5rem;
+      }
+      #record {
+        padding: 0;
+        margin: 0;
+        border: 0;
+      }
+      #record label {
+        margin: 0.6rem 0;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      input[type="checkbox"] {
+        width: 1.5rem;
+        margin: 0;
+        flex-shrink: 0;
+        accent-color: #215dac;
+      }
+      #log {
+        margin: 1.1rem 0 2rem;
+      }
+      #log p {
+        color: #465f6b;
+      }
+      .secondary {
+        border: 1px solid #a3b7c0;
+        background: #fff;
+        color: #203d50;
+      }
+      #rows {
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.8rem 0;
+        border-top: 1px solid #e2e9ec;
+        flex-wrap: wrap;
+      }
+      details {
+        padding: 0.6rem 0.4rem;
+        margin: 0.6rem 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 630;
+        min-height: 38px;
+      }
+      #notice {
+        color: #864d14;
+      }
+      small {
+        font-size: 0.88rem;
+      }
+      @media (max-width: 710px) {
+        .group {
+          grid-template-columns: 1fr;
+        }
+        main,
+        header {
+          width: 92%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><span>CO</span> CONSTRUCTION OS / FIELD TRIAL</header>
+    <main>
+      <h1>Can they do it on their own?</h1>
+      <p class="intro">
+        Give one new participant a test account and read the task aloud. Start
+        the timer, watch silently and record the result. Use sample records
+        only. Keep names, photos and site details out of this log.
+      </p>
+      <details>
+        <summary>Prepare the trial</summary>
+        <p>
+          Use a separate test project. Set up an assigned task and a returned
+          report, a second manager, an approved order for 10 bags, a delivery of
+          6, a bill for 8 and an overdue task. Give each participant just the
+          access their role needs. Keep the original quantities and dates for
+          comparison.
+        </p>
+        <p>
+          For each trial use a new person or record that they have already used
+          the app. If you have to show them where to go, choose “Needed help”.
+          Stop if the result is unsafe, a record goes missing or the wrong
+          person can see it. Use the same task on each device you compare.
+        </p>
+      </details>
+      <div class="group">
+        <aside>
+          <label for="role">Participant</label>
+          <select id="role" style="color: #193342"></select>
+          <label
+            id="photoChoice"
+            style="display: flex; align-items: center; gap: 0.6rem"
+            ><input type="checkbox" id="timedPhoto" />Time a repeat photo
+            report</label
+          >
+          <h2>Read this task aloud</h2>
+          <p id="goal"></p>
+          <div class="row" style="margin-top: auto">
+            <button id="start">Start trial</button
+            ><strong id="time" aria-label="Elapsed time">0:00</strong>
+          </div>
+        </aside>
+        <section>
+          <h2>Observer’s notes</h2>
+          <label for="device">Device</label
+          ><select id="device">
+            <option>Android phone</option>
+            <option>iPhone</option>
+            <option>iPad</option>
+            <option>MacBook</option>
+            <option>Windows laptop</option>
+          </select>
+          <fieldset id="record" disabled>
+            <label for="outcome">Outcome</label
+            ><select id="outcome" required>
+              <option value="">Choose the result</option>
+              <option>Completed alone</option>
+              <option>Needed help</option>
+              <option>Could not finish</option>
+            </select>
+            <label
+              ><input type="checkbox" id="repeat" />Used the app before</label
+            >
+            <label
+              ><input type="checkbox" id="error" />Missing, duplicate, incorrect
+              or unauthorized record</label
+            >
+            <div class="row">
+              <button id="save">Save result</button
+              ><button id="cancel" class="secondary">Cancel trial</button>
+            </div>
+          </fieldset>
+        </section>
+      </div>
+      <section id="log">
+        <h2 id="score" aria-live="polite">No trials recorded</h2>
+        <p
+          id="threshold"
+          aria-live="polite"
+          style="
+            border-left: 4px solid #2855b5;
+            padding: 0.65rem 1rem;
+            background: #f3f7ff;
+          "
+        ></p>
+        <p id="notice" role="status"></p>
+        <ul id="rows"></ul>
+        <div class="row">
+          <button id="export" disabled>Download results</button
+          ><button id="undo" class="secondary" disabled>
+            Undo last result
+          </button>
+        </div>
+        <p style="margin-top: 1rem">
+          <small
+            >Stored in this tab only. Download the results before closing. Only
+            first-time participants with a correct result count toward
+            unassisted completion.</small
+          >
+        </p>
+      </section>
+    </main>
+    <script>
+      const tasks = [
+        [
+          "Site engineer",
+          "Your manager returned a report. Correct it. Then record the night shift while disconnected and make sure it reaches the office once you reconnect.",
+        ],
+        [
+          "Project manager",
+          "Find the corrected report, check its original photograph and decide whether to accept it. Prepare an update for the last seven days.",
+        ],
+        [
+          "Storekeeper",
+          "The order is for ten bags. Six arrived today. Record the delivery and tell me how many are still due.",
+        ],
+        [
+          "Commercial reviewer",
+          "Check a bill for eight bags against today’s delivery. Tell me what is unsupported and show me how you know.",
+        ],
+        [
+          "Owner",
+          "Which task is late? Find its due date and show me what progress has been accepted.",
+        ],
+      ];
+      const el = (id) => document.getElementById(id),
+        value = (id) => el(id).value;
+      const key = "cos:observed-trials-v1";
+      let log = [],
+        start = null,
+        timer;
+      try {
+        log = JSON.parse(sessionStorage.getItem(key) || "[]");
+        if (!Array.isArray(log)) log = [];
+      } catch {}
+      for (const [i, [label]] of tasks.entries())
+        el("role").add(new Option(label, String(i)));
+      function role() {
+        const engineer = value("role") === "0";
+        el("photoChoice").style.display = engineer ? "flex" : "none";
+        if (!engineer) el("timedPhoto").checked = false;
+        el("goal").textContent = el("timedPhoto").checked
+          ? "Record today's work with a photo and make sure the office receives it once. Stop when you can confirm delivery."
+          : tasks[Number(value("role"))][1];
+      }
+      el("timedPhoto").onchange = role;
+      el("role").onchange = role;
+      role();
+      function display() {
+        const first = log.filter((t) => !t.repeat);
+        const success = first.filter(
+          (t) => t.outcome === "Completed alone" && !t.error,
+        ).length;
+        el("score").textContent = !log.length
+          ? "No trials recorded"
+          : success +
+            " of " +
+            first.length +
+            " first-time users completed without help";
+        const missing = [];
+        const independent = (t) => t.outcome === "Completed alone" && !t.error;
+        for (const [name] of tasks) {
+          const users = first.filter((t) => t.role === name);
+          if (users.length < 3)
+            missing.push(
+              name +
+                " needs " +
+                (3 - users.length) +
+                " more new participant(s)",
+            );
+          else if (users.filter(independent).length * 3 < users.length * 2)
+            missing.push(name + " needs at least two in three unaided");
+        }
+        if (first.length && success * 15 < first.length * 14)
+          missing.push(
+            success +
+              " of " +
+              first.length +
+              " unaided. Aim for 14 of every 15",
+          );
+        const attempts = log.filter(
+          (t) => t.timedPhoto && t.repeat && t.role === tasks[0][0],
+        );
+        const times = attempts
+          .filter(independent)
+          .map((t) => t.seconds)
+          .sort((a, b) => a - b);
+        const mid = Math.floor(times.length / 2);
+        const median =
+          times.length % 2
+            ? times[mid]
+            : times.length
+              ? (times[mid - 1] + times[mid]) / 2
+              : null;
+        if (median === null)
+          missing.push(
+            "Time a repeat photo report with a returning site engineer",
+          );
+        else if (median >= 90)
+          missing.push("Repeat photo reports need a median under 90 s");
+        if (attempts.length !== times.length)
+          missing.push("Review failed or assisted repeat photo reports");
+        el("threshold").textContent =
+          (log.some((t) => t.error)
+            ? "Stop and review the incorrect record. "
+            : missing.length
+              ? missing.join(". ") + ". "
+              : "Observed thresholds met. Confirm distinct participants and review the results. ") +
+          (median === null
+            ? ""
+            : "Repeat photo median " +
+              median +
+              " s across " +
+              times.length +
+              " completed.");
+        el("notice").textContent = log.some((t) => t.error)
+          ? "Stop the pilot and reconcile every data or permission error before expanding."
+          : "";
+        el("rows").replaceChildren();
+        for (const item of log) {
+          const row = document.createElement("li");
+          row.textContent =
+            item.role +
+            " · " +
+            item.device +
+            (item.timedPhoto
+              ? " · Repeat photo"
+              : item.repeat
+                ? " · Returning user"
+                : "");
+          const result = document.createElement("strong");
+          result.textContent =
+            item.outcome +
+            " · " +
+            item.seconds +
+            " s" +
+            (item.error ? " · Check record" : "");
+          row.append(result);
+          el("rows").append(row);
+        }
+        for (const id of ["undo", "export"])
+          el(id).disabled = !log.length || start !== null;
+        try {
+          sessionStorage.setItem(key, JSON.stringify(log));
+        } catch {
+          el("notice").textContent +=
+            " This browser cannot save results on reload. Download a copy.";
+        }
+      }
+      function active(on) {
+        for (const id of ["role", "device", "start", "timedPhoto"])
+          el(id).disabled = on;
+        el("record").disabled = !on;
+        el("repeat").disabled = on && el("timedPhoto").checked;
+        if (on && el("timedPhoto").checked) el("repeat").checked = true;
+        if (!on) {
+          start = null;
+          clearInterval(timer);
+          el("time").textContent = "0:00";
+          el("outcome").selectedIndex = 0;
+          el("repeat").checked = el("error").checked = false;
+        }
+        display();
+      }
+      const seconds = () =>
+        Math.max(0, Math.round((Date.now() - start) / 1000));
+      el("start").onclick = () => {
+        start = Date.now();
+        active(true);
+        el("outcome").focus();
+        timer = setInterval(() => {
+          const n = seconds();
+          el("time").textContent =
+            Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+        }, 250);
+      };
+      el("save").onclick = () => {
+        if (!el("outcome").reportValidity()) return;
+        log.push({
+          role: tasks[Number(value("role"))][0],
+          device: value("device"),
+          seconds: seconds(),
+          outcome: value("outcome"),
+          repeat: el("repeat").checked,
+          timedPhoto: el("timedPhoto").checked,
+          error: el("error").checked,
+        });
+        active(false);
+        el("start").focus();
+      };
+      el("cancel").onclick = () => active(false);
+      el("undo").onclick = () => {
+        log.pop();
+        display();
+      };
+      el("export").onclick = () => {
+        const a = document.createElement("a");
+        a.download = "construction-trial.json";
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(log, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      display();
+    </script>
+  </body>
+</html>

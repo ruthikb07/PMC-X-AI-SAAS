@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 type Request = <T>(url: string, body?: unknown) => Promise<T>;
 type Ledger = {
@@ -139,7 +140,10 @@ export default function Retention({
   function form(bill: string, restores?: string) {
     if (!ledger?.documents.length)
       return (
-        <p>Issue the supporting document in Drawings to record a request.</p>
+        <p>
+          Issue the supporting document in Drawings to record a request.{" "}
+          <NextStep to="Drawings" />
+        </p>
       );
     const title = restores
       ? "Request restoration"

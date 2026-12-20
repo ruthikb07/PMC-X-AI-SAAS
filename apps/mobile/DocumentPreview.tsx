@@ -1,3 +1,4 @@
+import { s as shared } from "./field-ui";
 import React, { useEffect, useState } from "react";
 import {
   Image,
@@ -109,13 +110,7 @@ export default function DocumentPreview({
 }
 const s = StyleSheet.create({
   row: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
-  control: {
-    minHeight: 48,
-    justifyContent: "center",
-    padding: 8,
-    backgroundColor: "#192a30",
-    borderRadius: 6,
-  },
-  label: { color: "#cde7df" },
-  error: { color: "#ffbf9e" },
+  control: { ...shared.btn, ...shared.glass },
+  label: shared.label,
+  error: shared.notice,
 });

@@ -1,0 +1,1522 @@
+Construction OS | Hosting and Apple verification | 19 December 2026
+Windows PowerShell from D:\PMC software XAI. Environment before each batch
+$env:PATH="$pwd\.local\ui-tools;$pwd\node_modules\.bin;"+$env:PATH;$env:NEXT_TELEMETRY_DISABLED='1';$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";$env:NODE_COMPILE_CACHE="$pwd\.local\repair23\cache";
+
+Each section shows the exact saved command, native exit code and captured command output. The migration entries are child pnpm migrate invocations from disposable QA servers with their own database environment. Newlines normalized for the text file. The servers direct child service logs to private local files. Private service and process logs, credentials, object data, models and binary packages are excluded. Empty output means that the command printed nothing. The failed runs are kept. See the hosting report for the scope of each result.
+
+--- inventory ---
+PS> node --version;pnpm --version;foreach($tool in 'docker','podman','gcloud','wsl','xcrun','xcodebuild','maestro','pod','eas','gh','psql','openssl','pwsh','tar'){Write-Output "$tool available $( [bool](Get-Command $tool -ErrorAction SilentlyContinue) )"};foreach($item in 'C:\Program Files\Docker\Docker\resources\bin\docker.exe',"$env:LOCALAPPDATA\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd",'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd',"$env:APPDATA\gcloud\configurations","$env:USERPROFILE\.expo\state.json"){Write-Output "Local install or profile $([IO.Path]::GetFileName($item)) present $(Test-Path -LiteralPath $item)"}; "Git remote count $(@(git remote).Count)";Get-ChildItem Env:|Where-Object {$_.Name -match '^(GOOGLE_CLOUD_PROJECT|CLOUDSDK_CORE_PROJECT|STAGING_PROJECT|STAGING_DOMAIN|EXPO_TOKEN|PILOT_WEB_ORIGIN|PILOT_API_ORIGIN)$'}|Select-Object Name; node -e "console.log('Host',process.platform,process.arch)"
+Exit code: 0
+v26.14.0
+9.7.0
+docker available False
+podman available False
+gcloud available False
+wsl available True
+xcrun available False
+xcodebuild available False
+maestro available False
+pod available False
+eas available False
+gh available False
+psql available True
+openssl available False
+pwsh available True
+tar available True
+Local install or profile docker.exe present False
+Test-Path: 
+Line |
+   2 |  … ]::GetFileName($item)) present $(Test-Path -LiteralPath $item)"}; "Gi …
+     |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Access to the path 'C:\Users\ruthi\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd' is denied.
+Local install or profile gcloud.cmd present False
+Local install or profile gcloud.cmd present False
+Local install or profile configurations present True
+Local install or profile state.json present True
+Git remote count 1
+Host win32 x64
+
+
+--- before ---
+PS> pnpm release:checklist
+Exit code: 1
+
+> construction-os@0.1.0 release:checklist D:\PMC software XAI
+> node --env-file-if-exists=.env --import tsx scripts/deployment-preflight.mjs checklist
+
+TRUSTED_IP_HEADERS uses the production default. Ingress overwrite remains unverified.
+Operator and retention — SUPPORT_EMAIL, PRIVACY_OPERATOR, PRIVACY_APPROVED, PROJECT_RETENTION_DAYS, BACKUP_RETENTION_DAYS
+HTTPS applications — WEB_ORIGIN, EXPO_PUBLIC_WEB_ORIGIN, EXPO_PUBLIC_API_ORIGIN, API_INTERNAL_ORIGIN
+Storage and access — DATABASE_URL, MIGRATION_DATABASE_URL, COS_FIREBASE_BUCKET, COS_PLAN_PUBLIC_KEY
+Recovery mail — RESEND_API_KEY, EMAIL_FROM
+Local Android signing — CONSTRUCTION_ANDROID_KEYSTORE, CONSTRUCTION_ANDROID_KEY_ALIAS, CONSTRUCTION_ANDROID_STORE_PASSWORD, CONSTRUCTION_ANDROID_KEY_PASSWORD
+deployment validation failed. Run its preflight separately for details.
+mobile validation failed. Run its preflight separately for details.
+19 missing or unsuitable settings. Values suppressed. No connectivity, signing or release approval checked.
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- apple-host ---
+PS> pnpm test:ios-simulators
+Exit code: 2
+
+> construction-os@0.1.0 test:ios-simulators D:\PMC software XAI
+> node scripts/verify-ios-simulators.mjs
+
+Native verification unavailable. Use macOS with Xcode, iOS runtimes, Maestro and a simulator .app.
+ ELIFECYCLE  Command failed with exit code 2.
+
+
+--- host-tools ---
+PS> node --version;pnpm --version;foreach($tool in 'docker','podman','gcloud','wsl','xcrun','xcodebuild','maestro','pod','eas','gh','psql','openssl','pwsh','tar'){Write-Output "$tool available $( [bool](Get-Command $tool -ErrorAction SilentlyContinue) )"};foreach($item in 'C:\Program Files\Docker\Docker\resources\bin\docker.exe',"$env:LOCALAPPDATA\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd",'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd',"$env:APPDATA\gcloud\configurations","$env:USERPROFILE\.expo\state.json"){Write-Output "Local install or profile $([IO.Path]::GetFileName($item)) present $(Test-Path -LiteralPath $item)"}; "Git remote count $(@(git remote).Count)";Get-ChildItem Env:|Where-Object {$_.Name -match '^(GOOGLE_CLOUD_PROJECT|CLOUDSDK_CORE_PROJECT|STAGING_PROJECT|STAGING_DOMAIN|EXPO_TOKEN|PILOT_WEB_ORIGIN|PILOT_API_ORIGIN)$'}|Select-Object Name; node -e "console.log('Host',process.platform,process.arch)"
+Exit code: 0
+v26.14.0
+9.7.0
+docker available False
+podman available False
+gcloud available True
+wsl available True
+xcrun available False
+xcodebuild available False
+maestro available False
+pod available False
+eas available True
+gh available False
+psql available True
+openssl available False
+pwsh available True
+tar available True
+Local install or profile docker.exe present False
+Local install or profile gcloud.cmd present True
+Local install or profile gcloud.cmd present False
+Local install or profile configurations present True
+Local install or profile state.json present True
+Git remote count 1
+Host win32 x64
+
+
+--- profiles ---
+PS> $env:CLOUDSDK_CORE_DISABLE_PROMPTS='1';$env:CLOUDSDK_CORE_DISABLE_USAGE_REPORTING='true';$env:CI='1';$configured=(& gcloud config get-value project 2>$null|Out-String).Trim(); "Cloud project configured $([bool]($configured -and $configured -ne '(unset)'))"; if($configured -match '(construction|cos-|pmc|sitework)'){"Construction-related project $configured"}; $accounts=@(gcloud auth list --filter=status:ACTIVE --format="value(account)" 2>$null);"Active cloud identities $($accounts.Count)"; $dist=@(wsl --list --quiet 2>$null); "WSL command exit $LASTEXITCODE"; Push-Location apps/mobile;try{$data=(& eas project:info --json 2>$null|Out-String); $rc=$LASTEXITCODE; "Expo project read exit $rc"; if($rc -eq 0){$project=$data|ConvertFrom-Json; "Matches app identity $($project.id -eq (Get-Content app.json -Raw|ConvertFrom-Json).expo.extra.eas.projectId)"} }finally{Pop-Location}
+Exit code: 1
+Cloud project configured False
+Active cloud identities 1
+WSL command exit 0
+Expo project read exit 1
+
+
+--- cloud-list ---
+PS> $env:CLOUDSDK_CORE_DISABLE_PROMPTS='1';$env:CLOUDSDK_CORE_DISABLE_USAGE_REPORTING='true';$env:CLOUDSDK_COMPONENT_MANAGER_DISABLE_UPDATE_CHECK='true';$list=(& gcloud projects list --filter="lifecycleState=ACTIVE AND (projectId~'construction|pmc|^cos-' OR name~'(?i)construction|pmc')" --format="json(projectId,name)" 2>&1|Out-String);$code=$LASTEXITCODE; "Cloud listing exit $code"; if($code -eq 0){$items= @($list|ConvertFrom-Json | Where-Object {($_.projectId+' '+$_.name) -match 'construction|pmc|^cos-'});Write-Output "Matching projects $($items.Count)";$items |ForEach-Object {Write-Output $_.projectId}} else {if($list -match 'reauth|login|credentials|refresh|invalid_grant'){'Authentication needs attention'}elseif($list -match 'denied|PERMISSION_DENIED'){'Access unavailable'}elseif($list -match 'connection|SSL|network'){'Network unavailable'}else{'Failed to read project inventory'}};node -e "process.exit($code)"
+Exit code: 0
+Cloud listing exit 0
+Matching projects 1
+pmc-x-ai
+
+
+--- cloud-services ---
+PS> $env:CLOUDSDK_CORE_DISABLE_PROMPTS='1';$env:CLOUDSDK_CORE_DISABLE_USAGE_REPORTING='true';$env:CLOUDSDK_COMPONENT_MANAGER_DISABLE_UPDATE_CHECK='true';gcloud services list --enabled --project=pmc-x-ai --format="value(config.name)" --quiet
+Exit code: 0
+analyticshub.googleapis.com
+apptopology.googleapis.com
+bigquery.googleapis.com
+bigqueryconnection.googleapis.com
+bigquerydatapolicy.googleapis.com
+bigquerydatatransfer.googleapis.com
+bigquerymigration.googleapis.com
+bigqueryreservation.googleapis.com
+bigquerystorage.googleapis.com
+cloudapis.googleapis.com
+cloudtrace.googleapis.com
+dataform.googleapis.com
+dataplex.googleapis.com
+datastore.googleapis.com
+generativelanguage.googleapis.com
+logging.googleapis.com
+monitoring.googleapis.com
+servicemanagement.googleapis.com
+serviceusage.googleapis.com
+sql-component.googleapis.com
+storage-api.googleapis.com
+storage-component.googleapis.com
+storage.googleapis.com
+telemetry.googleapis.com
+
+
+--- billing ---
+PS> $env:CLOUDSDK_CORE_DISABLE_PROMPTS='1';$env:CLOUDSDK_CORE_DISABLE_USAGE_REPORTING='true';$env:CLOUDSDK_COMPONENT_MANAGER_DISABLE_UPDATE_CHECK='true';gcloud billing projects describe pmc-x-ai --format="value(billingEnabled)" --quiet
+Exit code: 0
+False
+
+
+--- expo-tools ---
+PS> $env:CI='1';$env:EXPO_NO_TELEMETRY='1'; Push-Location apps/mobile; try {eas --version;eas project:info --help;eas build:list --help }finally{Pop-Location}
+Exit code: 0
+★ eas-cli@28.5.0 is now available.
+To upgrade, run:
+npm install -g eas-cli
+Proceeding with outdated version.
+
+eas-cli/28.2.0 win32-x64 node-v26.14.0
+★ eas-cli@28.5.0 is now available.
+To upgrade, run:
+npm install -g eas-cli
+Proceeding with outdated version.
+
+information about the current project
+
+USAGE
+  $ eas project:info
+
+DESCRIPTION
+  information about the current project
+
+★ eas-cli@28.5.0 is now available.
+To upgrade, run:
+npm install -g eas-cli
+Proceeding with outdated version.
+
+list all builds for your project
+
+USAGE
+  $ eas build:list [-p android|ios|all] [--status
+    new|in-queue|in-progress|pending-cancel|errored|finished|canceled]
+    [--distribution store|internal|simulator] [--channel <value>] [--app-version
+    <value>] [--app-build-version <value>] [--sdk-version <value>]
+    [--runtime-version <value>] [--app-identifier <value>] [-e <value>]
+    [--git-commit-hash <value>] [--fingerprint-hash <value>] [--offset <value>]
+    [--limit <value>] [--json] [--non-interactive] [--simulator]
+
+FLAGS
+  -e, --build-profile=<value>      Filter only builds created with the specified
+                                   build profile
+  -p, --platform=<option>          <options: android|ios|all>
+      --app-build-version=<value>  Filter only builds created with the specified
+                                   app build version
+      --app-identifier=<value>     Filter only builds created with the specified
+                                   app identifier
+      --app-version=<value>        Filter only builds created with the specified
+                                   main app version
+  --channel=<value>
+      --distribution=<option>      Filter only builds with the specified
+                                   distribution type
+                                   <options: store|internal|simulator>
+      --fingerprint-hash=<value>   Filter only builds with the specified
+                                   fingerprint hash
+      --git-commit-hash=<value>    Filter only builds created with the specified
+                                   git commit hash
+      --json                       Enable JSON output, non-JSON messages will be
+                                   printed to stderr. Implies --non-interactive.
+      --limit=<value>              The number of items to fetch each query.
+                                   Defaults to 10 and is capped at 50.
+      --non-interactive            Run the command in non-interactive mode.
+      --offset=<value>             Start queries from specified index. Use for
+                                   paginating results. Defaults to 0.
+      --runtime-version=<value>    Filter only builds created with the specified
+                                   runtime version
+      --sdk-version=<value>        Filter only builds created with the specified
+                                   Expo SDK version
+      --simulator                  Filter only iOS simulator builds. Can only be
+                                   used with --platform flag set to "ios"
+      --status=<option>            Filter only builds with the specified status
+                                   <options: new|in-queue|in-progress|pending-ca
+                                   ncel|errored|finished|canceled>
+
+DESCRIPTION
+  list all builds for your project
+
+
+
+--- ios-history ---
+PS> $env:CI='1';$env:EXPO_NO_TELEMETRY='1'; Push-Location apps/mobile; try {$read=(& eas build:list --platform ios --limit 10 --non-interactive --json 2>&1|Out-String);$code=$LASTEXITCODE;if($code -eq 0){$ios=@($read|ConvertFrom-Json|ForEach-Object {$_});"Recent linked iOS builds $($ios.Count)"; $ios|Group-Object status|Select-Object Name,Count}else{if($read -match 'login|session|logged|authentication|sign in|access token'){'Expo sign in required'}elseif($read -match 'permission|authoriz'){'Expo project access unavailable'}else{$read -split "`n"|Where-Object {$_ -match 'Error|failed|unexpected|argument|connect|version'}|ForEach-Object {$_ -replace 'https?://\S+', '[url]' -replace '\S+@\S+','[user]'}|Select-Object -First 4}}; node -e "process.exit($code)" } finally{Pop-Location}
+Exit code: 1
+Expo sign in required
+
+
+--- expo-who ---
+PS> $env:CI='1';$env:EXPO_NO_TELEMETRY='1'; Push-Location apps/mobile; try {$env:EAS_NO_UPDATE_NOTIFIER="1";$read=(& eas whoami 2>&1|Out-String);$code=$LASTEXITCODE; if($code -eq 0){"Signed in to Expo $([bool]($read -notmatch 'not logged in'))"} else { $read -split "`n" | Where-Object {$_ -match "error|failed|not auth|not logged|login|token|credentials|version|not permitted|invalid|access denied|account required|expired|Unexpected"}|ForEach-Object {($_ -replace "https?://\S+","[link]" -replace "\S+@\S+","[email]" -replace "[A-Za-z0-9_=-]{24,}","[redacted]")}|Select-Object -First 6 };node -e "process.exit($code)" }finally{Pop-Location}
+Exit code: 1
+Proceeding with outdated version.
+
+Not logged in
+
+
+
+--- expo-link ---
+PS> $env:CI='1';$env:EXPO_NO_TELEMETRY='1'; Push-Location apps/mobile; try {$env:EAS_NO_UPDATE_NOTIFIER="1";$read=(& eas project:info 2>&1|Out-String);$code=$LASTEXITCODE; if($code -eq 0){"Matches linked Expo project $($read.Contains((Get-Content app.json -Raw|ConvertFrom-Json).expo.extra.eas.projectId))"} else { $read -split "`n" | Where-Object {$_ -match "error|failed|not auth|not logged|login|token|credentials|version|not permitted|invalid|access denied|account required|expired|Unexpected"}|ForEach-Object {($_ -replace "https?://\S+","[link]" -replace "\S+@\S+","[email]" -replace "[A-Za-z0-9_=-]{24,}","[redacted]")}|Select-Object -First 6 };node -e "process.exit($code)" }finally{Pop-Location}
+Exit code: 1
+Proceeding with outdated version.
+
+Either log in with eas login or set the EXPO_TOKEN environment variable if you're using EAS CLI on CI (Learn more: [link]
+
+    Error: project:info command failed.
+
+
+
+--- bucket ---
+PS> $env:CLOUDSDK_CORE_DISABLE_PROMPTS='1';$env:CLOUDSDK_CORE_DISABLE_USAGE_REPORTING='true';$env:CLOUDSDK_COMPONENT_MANAGER_DISABLE_UPDATE_CHECK='true';$r=(& gcloud storage buckets list --project=pmc-x-ai --filter="name=pmc-x-ai-construction-evidence" --format="value(name)" --quiet 2>$null |Out-String);$code=$LASTEXITCODE;"Exact runbook bucket present $($r.Trim() -eq 'pmc-x-ai-construction-evidence')"; node -e "process.exit($code)"
+Exit code: 0
+Exact runbook bucket present False
+
+
+--- linux ---
+PS> $dist=(@(wsl --list --quiet) -join ' ').Replace([char]0,' ').Trim(); "WSL lists a Linux environment $([bool]$dist)";"Docker Desktop distribution present $($dist.Replace(' ','') -match 'docker-desktop')";node -e "process.exit($LASTEXITCODE)"
+Exit code: 0
+WSL lists a Linux environment False
+Docker Desktop distribution present False
+
+
+--- expo-ios ---
+PS> $env:CI='1';$env:EXPO_NO_TELEMETRY='1'; Push-Location apps/mobile; try {$env:EAS_NO_UPDATE_NOTIFIER="1";$read=(& eas build:list --platform ios --non-interactive --json --limit 5 2>&1|Out-String);$code=$LASTEXITCODE; if($code -eq 0){"iOS build history available";"Recent count $( @($read|ConvertFrom-Json|ForEach-Object {$_}).Count )"} else { $read -split "`n" | Where-Object {$_ -match "error|failed|not auth|not logged|login|token|credentials|version|not permitted|invalid|access denied|account required|expired|Unexpected"}|ForEach-Object {($_ -replace "https?://\S+","[link]" -replace "\S+@\S+","[email]" -replace "[A-Za-z0-9_=-]{24,}","[redacted]")}|Select-Object -First 6 };node -e "process.exit($code)" }finally{Pop-Location}
+Exit code: 1
+Proceeding with outdated version.
+
+Either log in with eas login or set the EXPO_TOKEN environment variable if you're using EAS CLI on CI (Learn more: [link]
+
+    Error: build:list command failed.
+
+
+
+--- guard-red ---
+PS> node --import tsx --test tests/release-checklist.test.mjs tests/apple-targets.test.mjs
+Exit code: 1
+✔ select the newest available iOS runtime supporting BOTH device families (10.9741ms)
+✖ Apple bundle verification rejects truncated files even if the file name is correct (864.9869ms)
+✔ release checklist identifies all missing groups in one run without printing values (532.2753ms)
+✔ release checks flag a development database and short secret, and report the configured production header default separately (588.4004ms)
+✔ staging preparation maps approved public inputs only, never prints private configuration or invents approval (1141.1514ms)
+✖ the operator checklist flags unsuitable contact, duplicate database roles and a missing signing file without printing any values (680.9166ms)
+✖ staging preparation excludes IP addresses as domain names (136.9659ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3238.8784
+
+✖ failing tests:
+
+test at tests\apple-targets.test.mjs:24:1
+✖ Apple bundle verification rejects truncated files even if the file name is correct (864.9869ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\apple-targets.test.mjs:36:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release-checklist.test.mjs:118:1
+✖ the operator checklist flags unsuitable contact, duplicate database roles and a missing signing file without printing any values (680.9166ms)
+  AssertionError [ERR_ASSERTION]: SUPPORT_EMAIL
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/release-checklist.test.mjs:128:144)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\release-checklist.test.mjs:131:1
+✖ staging preparation excludes IP addresses as domain names (136.9659ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/release-checklist.test.mjs:133:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- ios-export ---
+PS> $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/host27/ios-current --max-workers 1
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 8246ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-c550b32005b2d6cf39110d6de4bcf639.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/host27/ios-current
+
+
+--- ios-settings ---
+PS> pnpm test:apple .local/host27/ios-current
+Exit code: 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI
+> node scripts/check-apple.mjs ".local/host27/ios-current"
+
+Hermes header and declared file size verified.
+Bundle _expo/static/js/ios/index-c550b32005b2d6cf39110d6de4bcf639.hbc 2943448 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+maestro ENOENT
+
+
+--- guards ---
+PS> node --import tsx --test tests/release-checklist.test.mjs tests/apple-targets.test.mjs tests/public-policy.mjs tests/staging.test.ts
+Exit code: 1
+✔ select the newest available iOS runtime supporting BOTH device families (11.1225ms)
+✔ Apple bundle verification rejects truncated files even if the file name is correct (79.4833ms)
+✖ public Construction OS links /privacy (31.8971ms)
+✖ public Construction OS links /delete-account (3.8066ms)
+✖ public Construction OS links / (1.9202ms)
+✔ release checklist identifies all missing groups in one run without printing values (594.5782ms)
+✔ release checks flag a development database and short secret, and report the configured production header default separately (619.5981ms)
+✔ staging preparation maps approved public inputs only, never prints private configuration or invents approval (919.9665ms)
+✔ the operator checklist flags unsuitable contact, duplicate database roles and a missing signing file without printing any values (562.716ms)
+✔ staging preparation excludes IP addresses as domain names (118.0645ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (3000.393ms)
+✔ Cloud SQL sockets reject SSL options (5535.498ms)
+✔ remote TCP requires verified TLS (9866.5583ms)
+✔ proxy limiters never default or fall back to client forwarding chains (2776.2714ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (4600.8007ms)
+✔ origin list rejects wildcards paths and plaintext (6348.3449ms)
+✔ production web startup rejects missing support and retention approval (106.1692ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1006.3681ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (0.8523ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (9871.6048ms)
+✔ EAS preflight preserves the local iOS simulator profile (147.9542ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 18
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43521.0531
+
+✖ failing tests:
+
+test at tests\public-policy.mjs:6:3
+✖ public Construction OS links /privacy (31.8971ms)
+  [TypeError [Error]: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:3210
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2084:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3210
+    }
+  }
+
+test at tests\public-policy.mjs:6:3
+✖ public Construction OS links /delete-account (3.8066ms)
+  [TypeError [Error]: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:3210
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2084:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3210
+    }
+  }
+
+test at tests\public-policy.mjs:6:3
+✖ public Construction OS links / (1.9202ms)
+  [TypeError [Error]: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:3210
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2084:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3210
+    }
+  }
+
+
+--- settings ---
+PS> pnpm release:checklist
+Exit code: 1
+
+> construction-os@0.1.0 release:checklist D:\PMC software XAI
+> node --env-file-if-exists=.env --import tsx scripts/deployment-preflight.mjs checklist
+
+TRUSTED_IP_HEADERS uses the production default. Ingress overwrite remains unverified.
+Operator and retention — SUPPORT_EMAIL, PRIVACY_OPERATOR, PRIVACY_APPROVED, PROJECT_RETENTION_DAYS, BACKUP_RETENTION_DAYS
+HTTPS applications — WEB_ORIGIN, EXPO_PUBLIC_WEB_ORIGIN, EXPO_PUBLIC_API_ORIGIN, API_INTERNAL_ORIGIN
+Storage and access — DATABASE_URL, MIGRATION_DATABASE_URL, COS_FIREBASE_BUCKET, COS_PLAN_PUBLIC_KEY
+Recovery mail — RESEND_API_KEY, EMAIL_FROM
+Local Android signing — CONSTRUCTION_ANDROID_KEYSTORE, CONSTRUCTION_ANDROID_KEY_ALIAS, CONSTRUCTION_ANDROID_STORE_PASSWORD, CONSTRUCTION_ANDROID_KEY_PASSWORD
+deployment validation failed. Run its preflight separately for details.
+mobile validation failed. Run its preflight separately for details.
+19 missing or unsuitable settings. Values suppressed. No connectivity, signing or release approval checked.
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- preflight ---
+PS> pnpm deploy:preflight
+Exit code: 1
+
+> construction-os@0.1.0 deploy:preflight D:\PMC software XAI
+> node --import tsx scripts/deployment-preflight.mjs
+
+Preflight failed: SUPPORT_EMAIL requires a monitored, deliverable support address.
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- mobile ---
+PS> node --env-file=.env --import tsx scripts/deployment-preflight.mjs mobile
+Exit code: 1
+Preflight failed: EXPO_PUBLIC_API_ORIGIN must be a public HTTPS API origin.
+
+
+--- extra-red ---
+PS> node --import tsx --test --test-name-pattern="Apple families|cloud build and source" tests/release-checklist.test.mjs tests/apple-targets.test.mjs
+Exit code: 1
+✖ both Apple families are attempted and recorded if one simulator fails (4.3286ms)
+✖ cloud build and source control exclusions include signing materials and local operator settings (4.1837ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.0227
+
+✖ failing tests:
+
+test at tests\apple-targets.test.mjs:53:1
+✖ both Apple families are attempted and recorded if one simulator fails (4.3286ms)
+  TypeError [Error]: verifyFamilies is not a function
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\apple-targets.test.mjs:57:23)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at tests\release-checklist.test.mjs:169:1
+✖ cloud build and source control exclusions include signing materials and local operator settings (4.1837ms)
+  AssertionError [ERR_ASSERTION]: .dockerignore missing *.keystore
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\release-checklist.test.mjs:174:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+
+--- guard-green ---
+PS> node --import tsx --test tests/release-checklist.test.mjs tests/apple-targets.test.mjs
+Exit code: 0
+✔ select the newest available iOS runtime supporting BOTH device families (12.9955ms)
+✔ Apple bundle verification rejects truncated files even if the file name is correct (94.6815ms)
+✔ both Apple families are attempted and recorded if one simulator fails (0.6146ms)
+✔ release checklist identifies all missing groups in one run without printing values (559.6649ms)
+✔ release checks flag a development database and short secret, and report the configured production header default separately (792.6942ms)
+✔ staging preparation maps approved public inputs only, never prints private configuration or invents approval (1109.3396ms)
+✔ the operator checklist flags unsuitable contact, duplicate database roles and a missing signing file without printing any values (643.878ms)
+✔ staging preparation excludes IP addresses as domain names (158.2793ms)
+✔ cloud build and source control exclusions include signing materials and local operator settings (1.8814ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3438.2546
+
+
+--- mac-entry ---
+PS> pnpm test:apple-mac
+Exit code: 2
+
+> construction-os@0.1.0 test:apple-mac D:\PMC software XAI
+> node scripts/verify-apple-mac.mjs
+
+Use a Mac with Xcode, iPhone and iPad simulators, CocoaPods and Maestro. No native test ran.
+ ELIFECYCLE  Command failed with exit code 2.
+
+
+--- snapshot ---
+PS> python -X utf8 .local/host27/snapshot3.py
+Exit code: 0
+655 source and test files including 101 migrations verified. Source tree SHA256 3118d22ff19e3d6d29591be971232d85b3bbf2f19d6bf5d5ec1c93d2ca61af46
+
+
+--- install ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --version;Push-Location .local/host27/release;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;pnpm install --store-dir D:\.pnpm-store --frozen-lockfile --ignore-scripts --offline --reporter=append-only } finally {Pop-Location}
+Exit code: 0
+v24.24.0
+Scope: all 4 workspace projects
+(node:4076) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Packages: +1193
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 538, downloaded 0, added 0
+Progress: resolved 0, reused 1123, downloaded 0, added 48
+Progress: resolved 0, reused 1123, downloaded 0, added 123
+Progress: resolved 0, reused 1123, downloaded 0, added 241
+Progress: resolved 0, reused 1123, downloaded 0, added 379
+Progress: resolved 0, reused 1123, downloaded 0, added 457
+Progress: resolved 0, reused 1123, downloaded 0, added 569
+Progress: resolved 0, reused 1123, downloaded 0, added 683
+Progress: resolved 0, reused 1123, downloaded 0, added 820
+Progress: resolved 0, reused 1123, downloaded 0, added 973
+Progress: resolved 0, reused 1123, downloaded 0, added 1076
+Progress: resolved 0, reused 1123, downloaded 0, added 1184
+Progress: resolved 0, reused 1123, downloaded 0, added 1185
+Progress: resolved 0, reused 1123, downloaded 0, added 1191
+Progress: resolved 0, reused 1123, downloaded 0, added 1192
+Progress: resolved 0, reused 1123, downloaded 0, added 1193, done
+
+Done in 17.8s
+
+
+--- kits ---
+PS> python -X utf8 scripts/prepare-check-kits.py
+Exit code: 0
+Construction-OS-Mac-898eb9f5f329.zip 100 files verified. ZIP SHA256 a512b6596d6b98c9561bbbc76327a88153666f6c63cbaf2211f0f933fc7c1c12
+Construction-OS-Cloud-9c7d810b0a95.zip 386 files verified. ZIP SHA256 c7328f493cebe804a12b71c5ff5854f3f342efd18fcf0cdf826860d7ff8dba87
+
+
+--- kit-red ---
+PS> python -X utf8 tests/verify-kit.py .local/verification-kits/Construction-OS-Mac-898eb9f5f329.zip .local/verification-kits/Construction-OS-Cloud-9c7d810b0a95.zip
+Exit code: 1
+Mac 85 required source files present and all manifest bytes matched
+Traceback (most recent call last):
+  File "D:\PMC software XAI\tests\verify-kit.py", line 22, in <module>
+    assert not missing, missing
+           ^^^^^^^^^^^
+AssertionError: ['apps/web/app/projects/[projectId]/[section]/page.tsx', 'apps/web/app/projects/[projectId]/page.tsx']
+
+
+--- kits-fixed ---
+PS> python -X utf8 scripts/prepare-check-kits.py
+Exit code: 0
+Construction-OS-Mac-898eb9f5f329.zip 100 files verified. ZIP SHA256 a512b6596d6b98c9561bbbc76327a88153666f6c63cbaf2211f0f933fc7c1c12
+Construction-OS-Cloud-7c497dfb8528.zip 388 files verified. ZIP SHA256 572c7574fc07142d753b5efc8b84567bf24e5e4ecda5af7ae7c74f328c7d048e
+
+
+--- kit-green ---
+PS> python -X utf8 tests/verify-kit.py .local/verification-kits/Construction-OS-Mac-898eb9f5f329.zip .local/verification-kits/Construction-OS-Cloud-7c497dfb8528.zip
+Exit code: 0
+Mac 85 required source files present and all manifest bytes matched
+Cloud 366 required source files present and all manifest bytes matched
+
+
+--- unpack-mac ---
+PS> python -m zipfile -e .local/verification-kits/Construction-OS-Mac-898eb9f5f329.zip .local/host27/check
+Exit code: 0
+
+
+--- kit-install ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;Push-Location .local/host27/check/Mac;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;pnpm install --store-dir D:\.pnpm-store --frozen-lockfile --ignore-scripts --offline --reporter=append-only } finally {Pop-Location}
+Exit code: 0
+Scope: all 4 workspace projects
+(node:21904) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Packages: +1193
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 1123, downloaded 0, added 77
+Progress: resolved 0, reused 1123, downloaded 0, added 140
+Progress: resolved 0, reused 1123, downloaded 0, added 279
+Progress: resolved 0, reused 1123, downloaded 0, added 391
+Progress: resolved 0, reused 1123, downloaded 0, added 482
+Progress: resolved 0, reused 1123, downloaded 0, added 595
+Progress: resolved 0, reused 1123, downloaded 0, added 730
+Progress: resolved 0, reused 1123, downloaded 0, added 952
+Progress: resolved 0, reused 1123, downloaded 0, added 1050
+Progress: resolved 0, reused 1123, downloaded 0, added 1180
+Progress: resolved 0, reused 1123, downloaded 0, added 1184
+Progress: resolved 0, reused 1123, downloaded 0, added 1185
+Progress: resolved 0, reused 1123, downloaded 0, added 1191
+Progress: resolved 0, reused 1123, downloaded 0, added 1192
+Progress: resolved 0, reused 1123, downloaded 0, added 1193, done
+
+Done in 16.7s
+
+
+--- build ---
+PS> Push-Location .local/host27/release;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;$env:API_INTERNAL_ORIGIN='http://127.0.0.1:4680';pnpm --filter @cos/web build } finally {Pop-Location}
+Exit code: 0
+
+> @cos/web@ build D:\PMC software XAI\.local\host27\release\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 172ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 27.8s
+  Running TypeScript ...
+  Finished TypeScript in 26.2s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 400ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- browser-ui-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- public ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;Push-Location .local/host27/release;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;node --test tests/public-policy.mjs } finally {Pop-Location}
+Exit code: 0
+✔ public Construction OS links /privacy (144.6732ms)
+✔ public Construction OS links /delete-account (21.0053ms)
+✔ public Construction OS links / (23.7347ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 331.3424
+
+
+--- kit-export ---
+PS> Push-Location .local/host27/check/Mac;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;$env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/ios --max-workers 1 } finally {Pop-Location}
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 36260ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-c550b32005b2d6cf39110d6de4bcf639.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/ios
+
+
+--- kit-ios ---
+PS> Push-Location .local/host27/check/Mac;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;pnpm test:apple .local/ios } finally {Pop-Location}
+Exit code: 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI\.local\host27\check\Mac
+> node scripts/check-apple.mjs ".local/ios"
+
+Hermes header and declared file size verified.
+Bundle _expo/static/js/ios/index-c550b32005b2d6cf39110d6de4bcf639.hbc 2943449 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+maestro ENOENT
+
+
+--- kit-native ---
+PS> Push-Location .local/host27/check/Mac;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;node scripts/verify-apple-mac.mjs } finally {Pop-Location}
+Exit code: 2
+Use a Mac with Xcode, iPhone and iPad simulators, CocoaPods and Maestro. No native test ran.
+
+
+--- cloud-unzip ---
+PS> python -m zipfile -e .local/verification-kits/Construction-OS-Cloud-7c497dfb8528.zip .local/host27/check
+Exit code: 0
+
+
+--- cloud-install ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;Push-Location .local/host27/check/Cloud;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;pnpm install --store-dir D:\.pnpm-store --frozen-lockfile --ignore-scripts --offline --reporter=append-only } finally {Pop-Location}
+Exit code: 0
+Scope: all 3 workspace projects
+(node:47260) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Packages: +1193
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 1123, downloaded 0, added 82
+Progress: resolved 0, reused 1123, downloaded 0, added 124
+Progress: resolved 0, reused 1123, downloaded 0, added 253
+Progress: resolved 0, reused 1123, downloaded 0, added 381
+Progress: resolved 0, reused 1123, downloaded 0, added 446
+Progress: resolved 0, reused 1123, downloaded 0, added 571
+Progress: resolved 0, reused 1123, downloaded 0, added 685
+Progress: resolved 0, reused 1123, downloaded 0, added 736
+Progress: resolved 0, reused 1123, downloaded 0, added 958
+Progress: resolved 0, reused 1123, downloaded 0, added 1034
+Progress: resolved 0, reused 1123, downloaded 0, added 1184
+Progress: resolved 0, reused 1123, downloaded 0, added 1185
+Progress: resolved 0, reused 1123, downloaded 0, added 1191
+Progress: resolved 0, reused 1123, downloaded 0, added 1192
+Progress: resolved 0, reused 1123, downloaded 0, added 1193
+Progress: resolved 0, reused 1123, downloaded 0, added 1193, done
+
+Done in 27.7s
+
+
+--- guided ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;Push-Location .local/host27/release;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;pnpm test:guided } finally {Pop-Location}
+Exit code: 0
+
+> construction-os@0.1.0 test:guided D:\PMC software XAI\.local\host27\release
+> node --import tsx --test --test-concurrency=1 tests/assistant.test.mjs tests/guided-browser.mjs
+
+✔ Every page has a task name and offers only accessible next steps (4.3147ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (2.0907ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (6.0154ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (1.3063ms)
+✔ ambiguous tasks show names without inventing a follow-up subject (1.3562ms)
+✔ the model-selected task shows only the source it actually cites (0.7115ms)
+✔ A new user can ask about real work, check its source, retry a lost reply and switch projects (4839.9802ms)
+✔ The shorter menu offers task directions and a keyboard-friendly way to find a section (4203.7559ms)
+✔ Client gets a local guide and no AI or financial records (5372.7646ms)
+✔ Apple web app includes a local standalone manifest and touch icon (2056.737ms)
+MacBook cited task remainder opened from the follow-up button
+iPad cited task remainder opened from the follow-up button
+iPhone cited task remainder opened from the follow-up button
+iPhoneSE cited task remainder opened from the follow-up button
+✔ WebKit phone, tablet and laptop can ask for evidence and recover the project after reload (13329.6038ms)
+✔ The schedule leads to its calendar and guided supplier entry moves without submitting (7218.1548ms)
+✔ AI tools start with questions and keep the other tasks one tap away (3600.5055ms)
+✔ Guidance keeps separate tasks apart and compact mobile tabs keep the selected tool in view (10608.057ms)
+✔ Everyday questions lead to the right task without searching private records (4253.721ms)
+✔ Adjacent controls have a gap and a phone user can see the first diary task without scrolling (6514.3807ms)
+iPhoneSE 375 667 saved, reopened and independently checked
+iPhone 390 844 saved, reopened and independently checked
+iPad 820 1180 saved, reopened and independently checked
+MacBook 1440 900 saved, reopened and independently checked
+✔ WebKit saves one diary per device size and a second user reads each audited entry (11794.343ms)
+✔ WebKit asks which concrete task is due, then follows the chosen task (3466.5785ms)
+✔ On small phones suggested questions leave space for the answer, with the final suggestion reachable (2961.6208ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84964.6406
+
+
+--- core ---
+PS> pnpm test
+Exit code: 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/find-work.test.mjs tests/project-loss.test.mjs tests/dashboard-pressure.test.mjs tests/workflow.test.ts tests/staging.test.ts tests/managed-plans.test.mjs tests/release-checklist.test.mjs tests/apple-targets.test.mjs tests/local-database.test.mjs tests/local-launcher.test.mjs tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts tests/dashboard-read.test.ts tests/trial-connect.test.mjs tests/site-entry.test.mjs tests/upload-retry.test.mjs
+
+✔ iOS simulator uses the host loopback and release still needs remote origins (86.9385ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (110.3878ms)
+✔ Ticket 10 release requires a separately validated web origin (16.7688ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (38.149ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.668ms)
+✔ local Gradle release validates both origins before packaging (382.0084ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (32.5662ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (43.7268ms)
+✔ background authentication failure pauses later worker executions for that credential (12.1135ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (11.0246ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (366.4431ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.3426ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (19.4283ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (17.5053ms)
+✔ gaining manager access preserves existing engineer drafts (17.5659ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (16.005ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (15.5681ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (0.81ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (9.7367ms)
+✔ sign-out checks draft work across projects before clearing device data (17.0294ms)
+✔ sign-out checks queued work across projects before clearing device data (16.5597ms)
+✔ sign-out checks conflict work across projects before clearing device data (17.0075ms)
+✔ sign-out checks unreadable work across projects before clearing device data (18.6717ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (27.2034ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (0.4366ms)
+✔ Ticket 9 self deletion available from Account and public web route (17.9675ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (40.8418ms)
+✔ the site action opens a single plain-language heading instead of the internal route (25.6571ms)
+✔ A field worker finds site work without knowing menu names (19.8303ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (18.2464ms)
+✔ Today reopens an unsent progress report with the saved photo, notes and quantity (18.9141ms)
+✔ a stale Continue report never opens an empty editor or overwrites newer work (17.7241ms)
+✔ Today switches projects before offering actions for another site's unsent work (24.0652ms)
+✔ another project's rejected report cannot be changed in the active project (16.0435ms)
+✔ Today never offers to edit queued, unassigned, archived or read-only reports (100.185ms)
+✔ procurement and commercial drafts keep their own role checks during recovery (155.1615ms)
+✔ offline report validation matches the API and keeps invalid drafts: valid (38.1563ms)
+✔ offline report validation matches the API and keeps invalid drafts: precision (18.6383ms)
+✔ offline report validation matches the API and keeps invalid drafts: scientific (16.4967ms)
+✔ offline report validation matches the API and keeps invalid drafts: leading zero (17.2283ms)
+✔ offline report validation matches the API and keeps invalid drafts: invalid date (17.2577ms)
+✔ offline report validation matches the API and keeps invalid drafts: long note (21.4222ms)
+✔ offline report validation matches the API and keeps invalid drafts: zero (19.2823ms)
+✔ offline report validation matches the API and keeps invalid drafts: comma (18.4481ms)
+✔ offline report validation matches the API and keeps invalid drafts: lost image (18.7255ms)
+✔ offline report validation matches the API and keeps invalid drafts: empty notes (23.5365ms)
+✔ offline report validation matches the API and keeps invalid drafts: leap day and boundaries (17.1185ms)
+✔ mobile progress keeps database decimal text and the task unit (14.1434ms)
+✔ report submission never overwrites a newer saved photo or queues it from an older screen (15.2739ms)
+✔ the report editor defaults to manual fields and keeps optional speech out of the next report (23.2474ms)
+✔ a new field report uses today's project day even when the cached server snapshot is old (16.5065ms)
+✔ the same instant uses the correct calendar day across project time zones and daylight saving (10.412ms)
+✔ select the newest available iOS runtime supporting BOTH device families (20.3282ms)
+✔ Apple bundle verification rejects truncated files even if the file name is correct (125.0613ms)
+✔ both Apple families are attempted and recorded if one simulator fails (0.925ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (4.5889ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.4578ms)
+✔ release constraints, leap days and invalid networks (1.3495ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.9332ms)
+✔ a single manager cannot saturate the connection pool with overlapping snapshots (5.4134ms)
+✔ private dashboard reads share only the same authorized scope before the snapshot begins (27.7917ms)
+✔ requests after a snapshot starts cannot reuse a stale permission decision (188.3756ms)
+✔ How do I add a new worker? (6.2091ms)
+✔ I want to see what is overdue (0.9809ms)
+✔ where do I upload a drawing? (2.2551ms)
+✔ record a delivery of cement (0.6774ms)
+✔ how much money is left? (0.8631ms)
+✔ Who owes me money? (0.8352ms)
+✔ report a problem on site (0.7528ms)
+✔ where are the latest plans? (0.8427ms)
+✔ show my project health (0.8123ms)
+✔ I need to pay a supplier (0.8205ms)
+✔ Log today's site progress (0.6779ms)
+✔ each authorized task is discoverable, without revealing tools for another role (61.5115ms)
+✔ invisible local database process: running (265.4305ms)
+✔ invisible local database process: different (220.1961ms)
+✔ invisible local database process: refused (275.941ms)
+✔ invisible local database process: unauthorized (179.6897ms)
+Construction OS is ready at http://127.0.0.1:3210
+✔ local startup waits for one cold function instead of spawning more workers (5032.2067ms)
+✔ both production web launchers leave room to prepare a full-size photo on an idle connection (0.8443ms)
+✔ dependency readiness preserves database precision (5.0991ms)
+✔ managed plans reject owner self-grants and preserve approval, quota, replay and audit history (17311.2979ms)
+✔ a demo Functions emulator can use local fixtures while hosted and signed environments stay managed (155.9294ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (50.7585ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (11.4318ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (6.4522ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (5.0363ms)
+✔ defect observations retain the device civil day and offset through queued delivery (3.8145ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (4.5401ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.677ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (157.9977ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.5507ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (2.166ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.9426ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (78.9956ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (1.3635ms)
+✔ queuing a site photo only changes the exact active draft once (0.6694ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (403) (98.6656ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (404) (21.6135ms)
+✔ a failed permission cleanup rolls back, then restarts safely without deleting a second account or site (239.5532ms)
+✔ Linux CI builds both amd64 images without publishing (4.9782ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (1.4747ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (1.016ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (1.1259ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (0.5215ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.4945ms)
+  ✔ test processes refuse a real Resend destination (0.4545ms)
+  ✔ queued email keeps its transport when a webhook gains priority (27.9733ms)
+  ✔ production worker refuses a pending development mailbox delivery (14.1341ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (130.4953ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (42.8462ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2555.9085ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (16157.8878ms)
+✔ release checklist identifies all missing groups in one run without printing values (825.9254ms)
+✔ release checks flag a development database and short secret, and report the configured production header default separately (733.2003ms)
+✔ staging preparation maps approved public inputs only, never prints private configuration or invents approval (1088.1918ms)
+✔ the operator checklist flags unsuitable contact, duplicate database roles and a missing signing file without printing any values (624.927ms)
+✔ staging preparation excludes IP addresses as domain names (126.3543ms)
+✔ cloud build and source control exclusions include signing materials and local operator settings (1.6431ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (159.2706ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (54.7072ms)
+✔ a lost diary response reuses the operation only for unchanged facts (42.1967ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (34.3762ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (75.4636ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (34.7044ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (38.6252ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (33.0478ms)
+✔ offline diary rejects impossible dates and excessive notes before queueing (33.5982ms)
+✔ offline issues cannot exceed API field limits (25.5561ms)
+✔ two taps before the next render start only one save and lock fields until the response (24.8512ms)
+✔ a refresh after midnight cannot silently change the project date on an unfinished diary (26.4411ms)
+✔ a partial site diary can be saved, resumed after restart and queued once without posting a draft (72.5727ms)
+✔ an issue without a code stays an issue and failure to update it preserves edits (31.737ms)
+✔ a saved draft cannot hide active typing and deletion requires confirmation (27.4999ms)
+✔ offline site editor leaves room for the draft and prioritizes continue over delete (31.4181ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (3755.5577ms)
+✔ Cloud SQL sockets reject SSL options (6001.474ms)
+✔ remote TCP requires verified TLS (10663.3009ms)
+✔ proxy limiters never default or fall back to client forwarding chains (3372.8751ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (4642.6613ms)
+✔ origin list rejects wildcards paths and plaintext (9908.0478ms)
+✔ production web startup rejects missing support and retention approval (94.1748ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1628.3425ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (1.4046ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (12282.0481ms)
+✔ EAS preflight preserves the local iOS simulator profile (237.6302ms)
+✔ transcript quantities require a single explicit measurement (51.6304ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (7.251ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (0.5181ms)
+✔ check only the active Android profile even when another profile has the trial installed (2.5441ms)
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (0.8212ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (0.2731ms)
+✔ another app's Metro mapping is left untouched (0.1826ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (31.1818ms)
+✔ a different project or an unavailable Android bundle cannot pass (7.1361ms)
+✔ the trial can load the Android entry file on the local server (2.4038ms)
+✔ a cached Android bundle older than the field screens is rejected before connecting USB (3.944ms)
+✔ a nonempty but stale Android script cannot stand in for the offline editor (0.7003ms)
+✔ web retries the same frozen upload on a full worker pool (368.5665ms)
+✔ web never retries other errors or writes without a revision or operation (3.4937ms)
+✔ web abort while waiting prevents another upload (479.2548ms)
+✔ mobile retries the same frozen upload on a full worker pool (402.8103ms)
+✔ mobile never retries other errors or writes without a revision or operation (1.4965ms)
+✔ mobile abort while waiting prevents another upload (489.1918ms)
+✔ a persistently busy decoder stops after the initial upload and three retries (2385.7765ms)
+✔ twelve concurrent site images finish without a busy response and overflow is bounded (1533.814ms)
+✔ a rejected file does not strand waiting photos (142.9525ms)
+✔ expired waiters never run and new arrivals cannot take a reserved permit (55.8603ms)
+✔ a socket that closes after receiving a drawing gets one identical replay (33.3492ms)
+✔ mobile retries a reset once with the frozen request, even if the caller edits the draft (0.7109ms)
+✔ web retries a reset once with the frozen request, even if the caller edits the draft (0.3593ms)
+✔ ambiguous failures, aborts and unrelated posts do not qualify for automatic reset recovery (0.3473ms)
+✔ full pixel validation rejects truncated JPEG pixels, oversized frames and corrupted PNGs (105.7774ms)
+✔ checking a large drawing after a reset respects receipt status 200 (5.2665ms)
+✔ checking a large drawing after a reset respects receipt status 404 (1.4025ms)
+✔ checking a large drawing after a reset respects receipt status 403 (1.3358ms)
+✔ a missing receipt on an opaque failure never causes a second write (1.0339ms)
+✔ a binary PDF keeps the file and revision across a missing receipt while using JSON for the lookup (2.1654ms)
+✔ PDFs keep their revision when document slots are busy (966.8763ms)
+✔ The standalone load benchmark can import the upload contract with plain Node (71.2094ms)
+✔ simultaneous PDF inspections wait for isolated readers and release them after invalid input (502.9071ms)
+✔ PDF previews reserve two inspection slots atomically and later inspections cannot bypass them (0.7137ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (3394.7448ms)
+  ✔ appointment and cancellation authority covers every PMC role (494.2805ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (67.5837ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (214.3811ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (486.0304ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (207.2245ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (99.5537ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (635.4778ms)
+  ✔ read-only project membership rejects writes before input validation (40.8872ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (28.2471ms)
+  ✔ manager can revoke a specialist grant immediately (26.1389ms)
+✔ PMC project authorization on an upgraded database (16328.0301ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (6003.4095ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (7241.671ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (19.5551ms)
+    ✔ auth requests persist separate proxy client counters (33.7405ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (7031.4087ms)
+    ✔ Cloud Run PORT and HOST select the listener (4953.9547ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (803.7469ms)
+    ✔ project creation persists optional and inherited zones (1193.7531ms)
+    ✔ all four reports follow project midnight across the DST change (357.0856ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (0.7843ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (0.8685ms)
+    ✔ .dockerignore meets the Cloud Run build contract (0.5919ms)
+  ✔ Stage 1 cloud publishing (14401.1884ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (3031.8353ms)
+    ✔ pool bounds and idle disconnect listener (0.1585ms)
+    ✔ evicts client on failed BEGIN (0.3479ms)
+    ✔ evicts client on failed ROLLBACK (0.109ms)
+    ✔ exact signed decimal cents (0.7152ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (105.1981ms)
+    ✔ commitments retains the latest approved budget in each currency (9.535ms)
+    ✔ variance retains the latest approved budget in each currency (7.483ms)
+    ✔ cash flow retains the latest approved budget in each currency (89.4802ms)
+    ✔ same-day tranches conserve rounded order value (24.4678ms)
+    ✔ tower queries leave no session prepared statements (228.2705ms)
+    ✔ forecast rejects its preparer before inserting a review (179.4069ms)
+    ✔ forecast review waits for the submission currency lock (209.3199ms)
+  ✔ Stage 1 financial and pool regressions (3958.0126ms)
+  ✔ tenant and project isolation, invitations and replay (113.8118ms)
+  ✔ company portfolio follows current manager grants and approved project facts (4245.8792ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1666.2477ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (1205.0182ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (512.01ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (433.1645ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (187.8168ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (1001.6346ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1667.8488ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (1134.481ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1187.1363ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (339.646ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (3555.9993ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (663.6911ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (193.8986ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (430.3448ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (705.781ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (538.3596ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (391.0137ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (439.7208ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (10063.9475ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (13245.3191ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (205.9797ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (129.2056ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1868.6379ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (2657.828ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2902.4931ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (2374.7836ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1276.0252ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (3973.2874ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (3828.8047ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (974.0544ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (850.2271ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (269.5166ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1537.3595ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (410.5999ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (194.0726ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (421.1238ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (167.3817ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1266.7758ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (168.2975ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (203.7828ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (560.9017ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (616.0652ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1807.9313ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3247.1226ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (2614.2486ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (3132.4549ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4488.6211ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2374.7663ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (2523.9172ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (4962.5756ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (1308.5341ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1090.1793ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (5788.7379ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1372.0888ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (1237.0131ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (2514.5736ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (1775.5009ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2287.8227ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1670.008ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (1327.1792ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (2174.7268ms)
+  ✔ completion checks retain evidence and require independent review before closure (1651.9312ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1860.6529ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (366.1221ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1322.3334ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (592.8989ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (2812.3607ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (2447.9095ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (933.9299ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (813.6005ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (223.6123ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (584.835ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (245.6373ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (578.8184ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (688.5679ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (327.7456ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (991.6069ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (3696.3208ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (186.6179ms)
+  ✔ atomic import, retry, export and membership revocation (137.8973ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (201.7254ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (1011.1401ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (16414.3051ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (4359.5577ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (22009.0696ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (3094.1751ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (16149.6376ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (10864.8465ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (9254.9356ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (13552.3767ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (17613.1972ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (12794.1905ms)
+  ✔ session revocation denies subsequent requests (18.5723ms)
+✔ field submission, project authorization, immutable review and isolation (281462.4656ms)
+ℹ tests 317
+ℹ suites 0
+ℹ pass 317
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308695.1915
+
+
+--- lint ---
+PS> pnpm lint
+Exit code: 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- types ---
+PS> pnpm typecheck
+Exit code: 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- cloud-build ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;Push-Location .local/host27/check/Cloud;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;$env:API_INTERNAL_ORIGIN='http://127.0.0.1:4680';pnpm --filter @cos/web build } finally {Pop-Location}
+Exit code: 0
+
+> @cos/web@ build D:\PMC software XAI\.local\host27\check\Cloud\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 163ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 26.4s
+  Running TypeScript ...
+  Finished TypeScript in 28.5s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 399ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- guide ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node .local/host27/setup-test.mjs
+Exit code: 0
+Edge 1366 6 pages, 19 real setting names, optional domain and 10 invalid inputs, 4 draft origins, checklist downloads, draft removal, zero network requests or overflow
+Edge 320 6 pages, 19 real setting names, optional domain and 10 invalid inputs, 4 draft origins, checklist downloads, draft removal, zero network requests or overflow
+WebKit 390 6 pages, 19 real setting names, optional domain and 10 invalid inputs, 4 draft origins, checklist downloads, draft removal, zero network requests or overflow
+WebKit 820 6 pages, 19 real setting names, optional domain and 10 invalid inputs, 4 draft origins, checklist downloads, draft removal, zero network requests or overflow
+
+
+--- guard-all ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";node --import tsx --test tests/release-checklist.test.mjs tests/apple-targets.test.mjs tests/public-policy.mjs tests/staging.test.ts
+Exit code: 0
+✔ select the newest available iOS runtime supporting BOTH device families (11.0231ms)
+✔ Apple bundle verification rejects truncated files even if the file name is correct (69.7946ms)
+✔ both Apple families are attempted and recorded if one simulator fails (0.7094ms)
+✔ public Construction OS links /privacy (46.5684ms)
+✔ public Construction OS links /delete-account (7.4709ms)
+✔ public Construction OS links / (6.6123ms)
+✔ release checklist identifies all missing groups in one run without printing values (608.875ms)
+✔ release checks flag a development database and short secret, and report the configured production header default separately (509.3997ms)
+✔ staging preparation maps approved public inputs only, never prints private configuration or invents approval (1023.7485ms)
+✔ the operator checklist flags unsuitable contact, duplicate database roles and a missing signing file without printing any values (636.5354ms)
+✔ staging preparation excludes IP addresses as domain names (143.7175ms)
+✔ cloud build and source control exclusions include signing materials and local operator settings (0.6519ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (3180.0128ms)
+✔ Cloud SQL sockets reject SSL options (6406.1683ms)
+✔ remote TCP requires verified TLS (11172.795ms)
+✔ proxy limiters never default or fall back to client forwarding chains (2894.7121ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (4871.2711ms)
+✔ origin list rejects wildcards paths and plaintext (5917.5934ms)
+✔ production web startup rejects missing support and retention approval (76.0417ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (827.515ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (1.6996ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (10837.0974ms)
+✔ EAS preflight preserves the local iOS simulator profile (232.0901ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46655.3266
+
+
+--- compare ---
+PS> python -X utf8 .local/host27/compare.py
+Exit code: 1
+ios-current 2943448 bytes. Verified footer and Expo temporary path length 88
+check/Mac/.local/ios 2943449 bytes. Verified footer and Expo temporary path length 89
+All bytes match outside the temporary path, length fields and footer.
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\host27\compare.py", line 23, in <module>
+    assert hashlib.sha256(p.read_bytes()).hexdigest()==sha,p
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: .local\host27\release\apps\web\next-env.d.ts
+
+
+--- compare-build ---
+PS> python -X utf8 .local/host27/compare-build.py
+Exit code: 0
+ios-current 2943448 bytes. Verified footer and Expo temporary path length 88
+check/Mac/.local/ios 2943449 bytes. Verified footer and Expo temporary path length 89
+All bytes match outside the temporary path, length fields and footer.
+Generated Next type imports refer to production routes and root parameters in the build folder.
+655 initial files checked. All source hashes match the workspace. Only Next-generated type imports changed in the production snapshot.
+
+
+--- kit-final ---
+PS> python -X utf8 tests/verify-kit.py .local/verification-kits/Construction-OS-Mac-898eb9f5f329.zip .local/verification-kits/Construction-OS-Cloud-7c497dfb8528.zip
+Exit code: 0
+Mac 85 required source files present and all manifest bytes matched
+Cloud 366 required source files present and all manifest bytes matched
+
+
+--- doc-check ---
+PS> python -X utf8 .local/host27/guide-audit.py
+Exit code: 0
+All 19 checklist entries match the numbered guide and its local file links exist.
+Construction-OS-Cloud-7c497dfb8528.zip 388 unique entries. No environment files, local state or signing file names.
+Construction-OS-Mac-898eb9f5f329.zip 100 unique entries. No environment files, local state or signing file names.
+
+
+--- whitespace ---
+PS> git diff --check -- .gitignore .dockerignore package.json apps/web/public-policy.mjs scripts/deployment-preflight.mjs docs/NATIVE.md docs/NEXT_ACTION.md docs/TEST_EVIDENCE.md
+Exit code: 0
+
+
+--- web ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;Push-Location .local/host27/release;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;pnpm test:web } finally {Pop-Location}
+Exit code: 0
+
+> construction-os@0.1.0 test:web D:\PMC software XAI\.local\host27\release
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (87.2887ms)
+✔ public Construction OS links /delete-account (23.5424ms)
+✔ public Construction OS links / (14.6209ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264.3792
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (212.7499ms)
+  ✔ Foundation slab task (255.8865ms)
+  ✔ Roof parapet task (367.9321ms)
+  ✔ Unspecified task requires clarification (174.8068ms)
+  ✔ Distinguish two approved reports on the same task (1038.745ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (1071.1708ms)
+  ✔ Legacy unpinned report states register limitation honestly (336.2941ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (4846.0187ms)
+✔ Historical drawing answers in Edge (12472.433ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (4077.7871ms)
+✔ self-service password recovery from Edge sign-in screen revokes prior sessions and resumes workspace (8004.5416ms)
+✔ simple home starts with a small menu and a searchable full directory (3664.4441ms)
+✔ project invites include specialists and a client sees only authorized work (5997.7771ms)
+✔ daily log records the chosen site, shift, counts and project day through reload (4450.9214ms)
+✔ exact-cent approval boundary selects the correct independent reviewers (2667.8375ms)
+✔ workspace hubs and module search open authorized project routes (2786.4983ms)
+✔ project overview links to common work and finds drawings by site terminology (3114.9351ms)
+✔ App Router sidebar opens a real module path (3377.0783ms)
+✔ App Router direct BOQ link survives reload (3073.3169ms)
+✔ App Router Back and Forward restore project and module (4378.8951ms)
+✔ App Router resolves legacy project and tab links (3171.5848ms)
+✔ App Router navigation and active module fit 390x844 (3457.527ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (4649.1371ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (5246.1115ms)
+✔ PMC specialists see domain routes and the client opens only published views (7213.9856ms)
+✔ revoked project membership removes the module and explains denied access (3524.0594ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86503.7076
+
+
+--- host ---
+PS> node --env-file=.env .local/host27/ui-host.cjs browser-ui
+Exit code: 0
+migrate 0
+Ready browser-ui
+Temporary QA database removed
+
+
+--- managed-kit-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- trial-cloud ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/host27/trial.cjs managed-kit
+Exit code: 1
+migrate 0
+timeout http://127.0.0.1:4680/v1/health
+Temporary QA database removed
+
+
+--- managed-retry-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- import26 ---
+PS> Push-Location .local/host27/check/Cloud;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;$env:BETTER_AUTH_SECRET=(node -p "require('crypto').randomBytes(32).toString('hex')");$env:DATABASE_URL='postgres:'+'//127.0.0.1:1/unused';node --import tsx --input-type=module -e "console.log(process.version);for(const item of ['@nestjs/common','@nestjs/core','better-auth','firebase-admin','./apps/api/src/application.ts']){const t=Date.now();await import(item);console.log(item, Date.now()-t, 'ms')}" } finally {Pop-Location}
+Exit code: 0
+v26.14.0
+@nestjs/common 533 ms
+@nestjs/core 251 ms
+better-auth 610 ms
+firebase-admin 227 ms
+./apps/api/src/application.ts 2982 ms
+
+
+--- import24 ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;Push-Location .local/host27/check/Cloud;try { $env:PATH="$pwd\node_modules\.bin;"+$env:PATH;$env:BETTER_AUTH_SECRET=(node -p "require('crypto').randomBytes(32).toString('hex')");$env:DATABASE_URL='postgres:'+'//127.0.0.1:1/unused';node --import tsx --input-type=module -e "console.log(process.version);for(const item of ['@nestjs/common','@nestjs/core','better-auth','firebase-admin','./apps/api/src/application.ts']){const t=Date.now();await import(item);console.log(item, Date.now()-t, 'ms')}" } finally {Pop-Location}
+Exit code: 0
+v24.24.0
+@nestjs/common 419 ms
+@nestjs/core 333 ms
+better-auth 1140 ms
+firebase-admin 184 ms
+./apps/api/src/application.ts 3604 ms
+
+
+--- trial-retry ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/host27/retry.cjs managed-retry
+Exit code: 0
+migrate 0
+api startup ms 43344
+web startup ms 2283
+Ready managed-retry
+390 px: wrong company, preview, cancel, tampered quota denial, signed activation, reload and project creation verified.
+Temporary QA database removed
+
+
+--- managed-normal-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- trial-normal ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/host27/normal.cjs managed-normal
+Exit code: 0
+migrate 0
+api startup ms 3664
+web startup ms 761
+Ready managed-normal
+390 px: wrong company, preview, cancel, tampered quota denial, signed activation, reload and project creation verified.
+Temporary QA database removed
+
+
+--- guide-final ---
+PS> python -X utf8 .local/host27/guide-audit.py
+Exit code: 0
+All 19 checklist entries match the numbered guide and its local file links exist.
+Construction-OS-Cloud-7c497dfb8528.zip 388 unique entries. No environment files, local state or signing file names.
+Construction-OS-Mac-898eb9f5f329.zip 100 unique entries. No environment files, local state or signing file names.
+
+
+--- final-diff ---
+PS> git diff --check -- .gitignore .dockerignore package.json apps/web/public-policy.mjs scripts/deployment-preflight.mjs docs/NATIVE.md docs/NEXT_ACTION.md docs/TEST_EVIDENCE.md
+Exit code: 0
+

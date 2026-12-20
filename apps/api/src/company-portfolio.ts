@@ -9,12 +9,28 @@ export async function companyPortfolio(
   companyId: string,
   userId: string,
 ) {
-  const records = (
-    await db.query(
-      `WITH visible AS MATERIALIZED (
+  const visible = `WITH visible AS MATERIALIZED (
           SELECT p.id,p.name,p.reporting_timezone FROM projects p JOIN members m ON m.project_id=p.id
           WHERE p.company_id=$1 AND m.user_id=$2 AND m.role='manager' AND m.revoked_at IS NULL
-        ), approved AS (
+        )`;
+  // Resolve optional registers inside the same grant snapshot as the report.
+  // Direct callers using READ COMMITTED still get the original single-query plan.
+  const [{ stock, deliveries, valuations }] = (
+    await db.query(
+      `${visible}
+        SELECT current_setting('transaction_isolation') NOT IN ('repeatable read','serializable') OR
+            EXISTS(SELECT FROM warehouse_reorder_levels w JOIN visible v ON v.id=w.project_id) AS stock,
+          current_setting('transaction_isolation') NOT IN ('repeatable read','serializable') OR
+            EXISTS(SELECT FROM purchase_orders o JOIN visible v ON v.id=o.project_id) AS deliveries,
+          current_setting('transaction_isolation') NOT IN ('repeatable read','serializable') OR
+            EXISTS(SELECT FROM contractor_bills b JOIN visible v ON v.id=b.project_id) AS valuations`,
+      [companyId, userId],
+    )
+  ).rows;
+
+  const records = (
+    await db.query(
+      `${visible}, approved AS (
           SELECT r.project_id,r.task_id,sum(r.quantity) AS quantity
           FROM effective_field_reports r JOIN visible v ON v.id=r.project_id GROUP BY r.project_id,r.task_id
         ), due_work AS (
@@ -25,15 +41,27 @@ export async function companyPortfolio(
           SELECT r.project_id,count(*)::int AS pending FROM reports r JOIN visible v ON v.id=r.project_id
           WHERE NOT EXISTS(SELECT 1 FROM reviews d WHERE d.report_id=r.id)
           AND NOT EXISTS(SELECT 1 FROM replacements x WHERE x.previous_id=r.id) GROUP BY r.project_id
-        ), low_stock AS (
+        )${
+          stock
+            ? `, low_stock AS (
           SELECT s.project_id,count(*)::int AS shortages FROM warehouse_reorder_status s
           JOIN visible v ON v.id=s.project_id WHERE s.alert GROUP BY s.project_id
-        ), delivery_performance AS (
+        )`
+            : ""
+        }
+        ${
+          deliveries
+            ? `, delivery_performance AS (
           SELECT d.project_id,
             count(DISTINCT (d.order_id,d.material_id)) FILTER (WHERE d.line_performance='overdue')::int AS overdue_lines,
             count(DISTINCT (d.order_id,d.material_id)) FILTER (WHERE d.line_performance='completed_late')::int AS completed_late_lines
           FROM purchase_delivery_performance d JOIN visible v ON v.id=d.project_id GROUP BY d.project_id
-        ), valued_orders AS (
+        )`
+            : ""
+        }
+        ${
+          valuations
+            ? `, valued_orders AS (
           SELECT o.project_id,o.contractor_id,c.code,q.currency,o.id,o.reference,p.name,o.contractor_revision,
             count(*) FILTER (WHERE x.bill_id IS NULL)::int AS accepted_count,
             coalesce(sum(b.current_gross) FILTER (WHERE x.bill_id IS NULL),0.00) AS accepted_gross,
@@ -58,7 +86,9 @@ export async function companyPortfolio(
         ), valuations AS (
           SELECT project_id,jsonb_agg(to_jsonb(c)-'project_id' ORDER BY code,currency) AS contractors
           FROM contractor_currency c GROUP BY project_id
-        ), activities AS MATERIALIZED (
+        )`
+            : ""
+        }, activities AS MATERIALIZED (
           SELECT a.project_id,a.code,a.earliest_start,a.duration,a.predecessors,a.dependency_links,a.calendar_code,a.calendar_revision
           FROM current_activities a JOIN visible v ON v.id=a.project_id
         ), networks AS (
@@ -77,14 +107,14 @@ export async function companyPortfolio(
           WHERE r.decision='approved' ORDER BY b.project_id,b.version DESC
         )
         SELECT v.id,v.name,coalesce(d.overdue,0) AS overdue,coalesce(r.pending,0) AS pending,
-          coalesce(s.shortages,0) AS shortages,statement_timestamp() AS measured_at,
+          ${stock ? "coalesce(s.shortages,0)" : "0"} AS shortages,statement_timestamp() AS measured_at,
           n.activities,c.calendars,b.version AS baseline_version,b.finish AS baseline_finish,
-          coalesce(cv.contractors,'[]'::jsonb) AS contractor_valuations,
-          coalesce(dp.overdue_lines,0) AS overdue_lines,coalesce(dp.completed_late_lines,0) AS completed_late_lines
+          ${valuations ? "coalesce(cv.contractors,'[]'::jsonb)" : "'[]'::jsonb"} AS contractor_valuations,
+          ${deliveries ? "coalesce(dp.overdue_lines,0) AS overdue_lines,coalesce(dp.completed_late_lines,0) AS completed_late_lines" : "0 AS overdue_lines,0 AS completed_late_lines"}
         FROM visible v LEFT JOIN due_work d ON d.project_id=v.id LEFT JOIN reports_waiting r ON r.project_id=v.id
-        LEFT JOIN delivery_performance dp ON dp.project_id=v.id
-        LEFT JOIN valuations cv ON cv.project_id=v.id
-        LEFT JOIN low_stock s ON s.project_id=v.id LEFT JOIN networks n ON n.project_id=v.id
+        ${deliveries ? "LEFT JOIN delivery_performance dp ON dp.project_id=v.id" : ""}
+        ${valuations ? "LEFT JOIN valuations cv ON cv.project_id=v.id" : ""}
+        ${stock ? "LEFT JOIN low_stock s ON s.project_id=v.id" : ""} LEFT JOIN networks n ON n.project_id=v.id
         LEFT JOIN calendars c ON c.project_id=v.id LEFT JOIN baselines b ON b.project_id=v.id ORDER BY v.name,v.id`,
       [companyId, userId],
     )

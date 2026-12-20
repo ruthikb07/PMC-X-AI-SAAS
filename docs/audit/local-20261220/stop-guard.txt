@@ -1,0 +1,7 @@
+2026-12-20T16:21:01.4383722+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env --input-type=module -e "import pg from 'pg'; import {readFileSync} from 'node:fs'; import assert from 'node:assert/strict'; const u=new URL(process.env.DATABASE_URL); assert.ok(u.host==='127.0.0.1:55438'&&!u.search); const pid=readFileSync('.local/postgres/postmaster.pid','utf8').split(/\r?\n/)[0]; assert.equal(pid,'29852'); const c=new pg.Client({connectionString:u.href}); await c.connect();const path=(await c.query('SHOW data_directory')).rows[0].data_directory;assert.equal(path,'D:/PMC software XAI/.local/postgres');const other=(await c.query(`"select count(*)::int as n from pg_stat_activity where pid<>pg_backend_pid() and datname is not null and backend_type = `$1`",['client backend'])).rows[0].n; console.log({path,pid,other}); await c.end();assert.equal(other,0)"
+{ path: 'D:/PMC software XAI/.local/postgres', pid: '29852', other: 0 }
+exit 0
+2026-12-20T16:21:01.7561806+05:30

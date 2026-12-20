@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 type Option = { id: string; name: string };
@@ -130,7 +131,10 @@ export default function Certificates({
             Record certificate
           </button>
         ) : (
-          <p>Issue the certificate document in Drawings to record it here.</p>
+          <p>
+            Issue the certificate document in Drawings to record it here.{" "}
+            <NextStep to="Drawings" />
+          </p>
         ))}
       {editor && (
         <form onSubmit={save}>

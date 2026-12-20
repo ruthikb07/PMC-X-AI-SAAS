@@ -1,0 +1,177 @@
+Construction OS — local console captures
+PowerShell in D:\PMC software XAI
+Commands follow the local toolchain prelude below. Each block records the actual invocation, exit code and captured stdout/stderr. Line endings normalized.
+$env:PATH="$pwd\.local\ui-tools;$pwd\node_modules\.bin;"+$env:PATH;$env:NEXT_TELEMETRY_DISABLED='1';$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";
+The migration child processes used a disposable database URL. Device and local service helpers under .local are session-specific. Private API traffic and service-process debug logs were excluded. The example.test account is a synthetic test identity.
+
+--- ready ---
+PS> . ./scripts/android-env.ps1; $a='127.0.0.1:5583'; if((adb -s $a shell getprop ro.boot.qemu.avd_name) -ne 'ConstructionOS_API36'){throw 'Unexpected emulator'};adb -s $a shell getprop sys.boot_completed;adb -s $a shell getprop ro.product.cpu.abi;adb -s $a shell getconf PAGESIZE;adb -s $a shell pm list packages --user current com.constructionos.field; adb -s $a shell cmd package resolve-activity --brief com.constructionos.field;node -e "const a=require('node:assert/strict');(async()=>{for(const u of ['http://127.0.0.1:4673/v1/health','http://127.0.0.1:18097/status']){let r=await fetch(u);a.ok(r.ok);console.log(u,r.status,u.endsWith('health')?(await r.json()).status:await r.text())}})()"
+Exit code: 0
+1
+x86_64
+4096
+package:com.constructionos.field
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+com.constructionos.field/.MainActivity
+http://127.0.0.1:4673/v1/health 200 ready
+http://127.0.0.1:18097/status 200 packager-status:running
+
+--- project-access ---
+PS> . ./scripts/android-env.ps1;python -X utf8 -u .local/recovery21/native.py project_access
+Exit code: 0
+API36 read-only emulator, isolated API 4673, Metro 18097
+A stale project selection forced sign-in after a separate manager revoked access.
+Only the permitted project remained. Reopened the exact unsent draft after restart and signed out.
+
+--- photo-job ---
+PS> . ./scripts/android-env.ps1;python -X utf8 -u .local/recovery21/native.py photo_job
+Exit code: 0
+API36 read-only emulator, isolated API 4673, Metro 18097
+PASS: Android JobScheduler delivered the offline photo report while Home remained foreground. One report persisted after relaunch.
+PASS: Read receipts persisted and the queued photograph synchronized after returning to the app on ConstructionOS_API36.
+
+--- mobile-spec ---
+PS> pnpm exec tsx --env-file=.env --test tests/android-release.test.ts tests/outbox.test.ts tests/project-loss.test.mjs tests/site-entry.test.mjs
+Exit code: 0
+✔ iOS simulator uses the host loopback and release still needs remote origins (81.129ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (95.0749ms)
+✔ Ticket 10 release requires a separately validated web origin (16.3414ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (38.0228ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.8572ms)
+✔ local Gradle release validates both origins before packaging (244.1461ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (24.7823ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (43.1974ms)
+✔ background authentication failure pauses later worker executions for that credential (13.2218ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (12.3825ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (350.7437ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (1.3637ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (26.0451ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (24.0664ms)
+✔ gaining manager access preserves existing engineer drafts (23.769ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (27.1527ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (22.1026ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (2.5006ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (14.4495ms)
+✔ sign-out checks draft work across projects before clearing device data (22.1183ms)
+✔ sign-out checks queued work across projects before clearing device data (24.1725ms)
+✔ sign-out checks conflict work across projects before clearing device data (23.2368ms)
+✔ sign-out checks unreadable work across projects before clearing device data (21.848ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (22.848ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.9222ms)
+✔ Ticket 9 self deletion available from Account and public web route (24.2488ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (62.8119ms)
+✔ the site action opens a single plain-language heading instead of the internal route (27.3505ms)
+✔ A field worker finds site work without knowing menu names (22.7282ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (21.6595ms)
+✔ Today reopens an unsent progress report with the saved photo, notes and quantity (22.403ms)
+✔ a stale Continue report never opens an empty editor or overwrites newer work (23.5085ms)
+✔ Today switches projects before offering actions for another site's unsent work (23.7394ms)
+✔ another project's rejected report cannot be changed in the active project (34.3948ms)
+✔ Today never offers to edit queued, unassigned, archived or read-only reports (176.887ms)
+✔ procurement and commercial drafts keep their own role checks during recovery (194.8809ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (44.7875ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (9.4585ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (4.7641ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (5.1614ms)
+✔ defect observations retain the device civil day and offset through queued delivery (4.0382ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (4.3043ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.7357ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (88.107ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.4676ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (4.9265ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.6613ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (66.2242ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (1.3407ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (403) (108.7525ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (404) (22.3227ms)
+✔ a failed permission cleanup rolls back, then restarts safely without deleting a second account or site (159.1262ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (174.593ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (63.8683ms)
+✔ a lost diary response reuses the operation only for unchanged facts (43.0092ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (43.0957ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (80.0092ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (63.8022ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (50.9183ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (49.4715ms)
+✔ offline diary rejects impossible dates and excessive notes before queueing (69.1831ms)
+✔ offline issues cannot exceed API field limits (51.4723ms)
+✔ two taps before the next render start only one save and lock fields until the response (48.6646ms)
+✔ a refresh after midnight cannot silently change the project date on an unfinished diary (41.7575ms)
+✔ a partial site diary can be saved, resumed after restart and queued once without posting a draft (78.9306ms)
+✔ an issue without a code stays an issue and failure to update it preserves edits (31.1091ms)
+✔ a saved draft cannot hide active typing and deletion requires confirmation (29.8291ms)
+✔ offline site editor leaves room for the draft and prioritizes continue over delete (35.3234ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2069.0608
+
+--- type-mobile ---
+PS> pnpm --filter @cos/mobile typecheck
+Exit code: 0
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+--- roles-red ---
+PS> pnpm exec tsx --env-file=.env --test --test-name-pattern="procurement and commercial|Today|Continue report|another project|reopening a rejected" tests/android-release.test.ts tests/outbox.test.ts
+Exit code: 1
+✔ Today keeps specialist tools closed until selected and filters by permitted action (357.7562ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (96.0428ms)
+✔ Today reopens an unsent progress report with the saved photo, notes and quantity (81.8525ms)
+✔ a stale Continue report never opens an empty editor or overwrites newer work (80.1163ms)
+✔ Today switches projects before offering actions for another site's unsent work (68.1804ms)
+✔ another project's rejected report cannot be changed in the active project (137.3827ms)
+✔ Today never offers to edit queued, unassigned, archived or read-only reports (387.2416ms)
+✖ procurement and commercial drafts keep their own role checks during recovery (44.3018ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (3.8201ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2677.5389
+
+✖ failing tests:
+
+test at tests\android-release.test.ts:896:1
+✖ procurement and commercial drafts keep their own role checks during recovery (44.3018ms)
+  AssertionError [ERR_ASSERTION]: goods-receipt
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:903:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+--- roles-green ---
+PS> pnpm exec tsx --env-file=.env --test --test-name-pattern="procurement and commercial|Today|Continue report|another project|reopening a rejected" tests/android-release.test.ts tests/outbox.test.ts
+Exit code: 0
+✔ Today keeps specialist tools closed until selected and filters by permitted action (60.8617ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (23.0838ms)
+✔ Today reopens an unsent progress report with the saved photo, notes and quantity (21.8544ms)
+✔ a stale Continue report never opens an empty editor or overwrites newer work (20.336ms)
+✔ Today switches projects before offering actions for another site's unsent work (22.9676ms)
+✔ another project's rejected report cannot be changed in the active project (23.7406ms)
+✔ Today never offers to edit queued, unassigned, archived or read-only reports (99.9883ms)
+✔ procurement and commercial drafts keep their own role checks during recovery (192.3269ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (3.1491ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 961.0902

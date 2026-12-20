@@ -16,6 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 ADB = ROOT / ".local/toolchains/android-sdk/platform-tools/adb.exe"
 SERIAL = os.environ.get("CONSTRUCTION_TEST_SERIAL", "emulator-5582")
 ORIGIN = "http://127.0.0.1:3210"
+
+def test_api_port():
+    from urllib.parse import urlparse
+    target = urlparse(ORIGIN)
+    assert target.hostname in ("127.0.0.1", "localhost") and target.port
+    return f"tcp:{target.port}"
+
+def reconnect_test_api():
+    adb("reverse",test_api_port(),test_api_port())
+
 APP = "com.constructionos.field"
 ART = ROOT / ".local/android-acceptance"
 ART.mkdir(exist_ok=True)
@@ -46,18 +56,35 @@ def screen():
     # Accessibility hierarchy is used for real native interactions. Never persist password fields.
     for attempt in range(6):
         try:
-            adb("shell","uiautomator","dump","/data/local/tmp/construction-ui.xml")
-            raw=adb("exec-out","cat","/data/local/tmp/construction-ui.xml")
-            return ET.fromstring(raw)
-        except (subprocess.SubprocessError, ET.ParseError):
+            raw=adb("exec-out","uiautomator","dump","/dev/tty")
+            # An unsuccessful dump may exit zero. Parse this invocation only.
+            start=raw.index("<hierarchy")
+            return ET.fromstring(raw[start:raw.index("</hierarchy>", start)+len("</hierarchy>")])
+        except (subprocess.SubprocessError, ET.ParseError, ValueError):
             if attempt == 5:
                 raise
             time.sleep(1.5)
 
+# Specialist actions live behind the same role-filtered group used in the app.
+TOOL_GROUPS = {
+    "People and progress": ("Open attendance","Open measurements"),
+    "Quality and safety": ("Open inspections","Open field defects","Open snag repairs",
+                           "Open work permits","Open safety observations","Open incident reports"),
+    "Materials and deliveries": ("Open materials","Open requisitions","Open receiving","Open batch history"),
+}
+
 def find(label, *, timeout=22, by_id=False, allow_scroll=False, editable=False):
     until=time.monotonic()+timeout
+    group=next((name for name,items in TOOL_GROUPS.items() if label in items),None)
     while time.monotonic()<until:
         xml=screen()
+        if group:
+            labels={n.get("text") or n.get("content-desc") for n in xml.iter("node")}
+            if group in labels and not labels.intersection(TOOL_GROUPS[group]):
+                tap(group,timeout=8)
+                group=None
+                continue
+        above = False
         for n in xml.iter("node"):
             if editable and n.get("class") != "android.widget.EditText":
                 continue
@@ -66,7 +93,13 @@ def find(label, *, timeout=22, by_id=False, allow_scroll=False, editable=False):
                 b=list(map(int,re.findall(r"\d+",n.attrib["bounds"])))
                 if len(b)==4 and b[0]<b[2] and b[1]<b[3]:
                     return (b[0]+b[2])//2,(b[1]+b[3])//2
-        if allow_scroll:adb("shell","input","swipe","450","1500","450","650","350")
+                # Accessibility can still list a row clipped above the viewport.
+                # Scroll toward it instead of pushing it farther off screen.
+                if len(b) == 4 and b[1] == b[3] and b[1] < 300:
+                    above = True
+        if allow_scroll:
+            start, end = ("650", "1500") if above else ("1500", "650")
+            adb("shell","input","swipe","450",start,"450",end,"350")
         time.sleep(.4)
     labels=[n.get("text") or n.get("content-desc") for n in xml.iter("node") if n.get("password")!="true"]
     raise AssertionError(f"{label!r} unavailable; visible labels: {[x for x in labels if x][:35]}")
@@ -81,7 +114,10 @@ def enter(label,value):
         adb("shell","input","text",value.replace(" ","%s"))
     except subprocess.SubprocessError:
         raise AssertionError(f"Device input failed for {label}") from None
-    adb("shell","input","keyevent","4")
+    # Some emulator keyboards close after autofill or a layout change.
+    # Back would leave the application in that case.
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method", "|", "grep", "mInputShown"):
+        adb("shell","input","keyevent","4")
 
 def launch():
     adb("shell","am","start","-n",APP+"/.MainActivity")
@@ -107,7 +143,9 @@ def fixture():
     return email,password,base,mt,manager_credentials
 
 def ensure_test_sign_in():
-    assert adb("emu","avd","name").splitlines()[0]=="ConstructionOS_API36"
+    names = adb("emu", "avd", "name").splitlines()
+    avd = names[0] if names else adb("shell", "getprop", "ro.boot.qemu.avd_name")
+    assert avd == "ConstructionOS_API36", f"Unexpected test device {avd!r}"
     assert adb("shell","getprop","sys.boot_completed")=="1"
     assert adb("shell","pm","path",APP).startswith("package:")
     # The caller explicitly selects this disposable AVD. Do not clear existing signed-in field data.
@@ -115,17 +153,26 @@ def ensure_test_sign_in():
     # A cold Metro bundle can precede the first native screen. Wait for a known
     # state instead of treating an empty accessibility tree as a signed-in user.
     deadline=time.monotonic()+120
+    previous = None
     while time.monotonic()<deadline:
         labels={n.get(k,"") for n in screen().iter("node") for k in ("text","content-desc")}
-        if "Field sign in" in labels:
-            return
-        if "Account" in labels:
+        state = "session" if "Account" in labels else "login" if "Field sign in" in labels else None
+        if state and state == previous:
+            if state == "login":
+                return
             break
+        previous = state
         time.sleep(.5)
     else:
         raise AssertionError("The emulator did not reach sign-in or the account tab.")
-    tap("Account")
-    find("Refresh projects",timeout=15)
+    # An expired session can disappear while the app refreshes membership.
+    # Continue only if the replacement screen is the sign-in screen.
+    try:
+        tap("Account",timeout=6)
+        find("Refresh projects",timeout=15)
+    except AssertionError:
+        find("Field sign in",timeout=10)
+        return
     nodes=screen().iter("node")
     if not any(re.fullmatch(r"(field|manager)[0-9a-f]{12}@example\.test",n.get("text","")) for n in nodes):
         raise AssertionError("An unrelated account is open on the test emulator.")
@@ -136,6 +183,8 @@ def run():
     ensure_test_sign_in()
     email,password,base,manager,manager_credentials=fixture()
     enter("Email",email);enter("Password",password);tap("Sign in")
+    find("Online · 0 queued", timeout=30)
+    screenshot("android-today.png")
     tap("Open tasks");tap("Record progress")
     enter("Quantity (m³)","1.375");enter("Site notes","North bay formwork checked")
     tap("Capture photograph",allow_scroll=True)
@@ -153,12 +202,12 @@ def run():
     screenshot("android-draft.png")
     adb("shell","am","force-stop",APP);launch();tap("Open tasks",timeout=60);tap("Record progress")
     find("North bay formwork checked");find("Retake photograph",allow_scroll=True)
-    adb("reverse","--remove","tcp:3210")
+    adb("reverse","--remove",test_api_port())
     try:
         tap("Submit daily report",allow_scroll=True)
         find("Inspect footing pour · queued",allow_scroll=True,timeout=20)
     finally:
-        adb("reverse","tcp:3210","tcp:3210")
+        reconnect_test_api()
     tap("Retry synchronization",allow_scroll=True)
     until=time.monotonic()+45
     while time.monotonic()<until:
@@ -186,7 +235,7 @@ def run():
     # Close pooled HTTP sockets before disconnecting. Removing the ADB route
     # prevents new connections but an existing keep-alive can still deliver work.
     adb("shell","am","force-stop",APP)
-    adb("reverse","--remove","tcp:3210")
+    adb("reverse","--remove",test_api_port())
     try:
         launch();tap("Open measurements",allow_scroll=True,timeout=60)
         find("Bay N1 measured against approved pour",allow_scroll=True)
@@ -195,7 +244,7 @@ def run():
         ledger,_=request(base+"/measurements",token=manager)
         assert not ledger["records"]
     finally:
-        adb("reverse","tcp:3210","tcp:3210")
+        reconnect_test_api()
     tap("Retry synchronization",allow_scroll=True)
     until=time.monotonic()+45
     while time.monotonic()<until:
@@ -223,8 +272,8 @@ def run():
     tap("Today");tap("Open measurements",allow_scroll=True)
     find("CON-01 · 1.125 m³ · approved",allow_scroll=True)
     request(base+"/members/"+member["id"]+"/revoke",{},manager)
-    tap("Today");tap("Retry synchronization",allow_scroll=True)
-    find("Field sign in")
+    # The foreground sync checks membership every 30 seconds on every screen.
+    find("Field sign in", timeout=60)
     adb("shell","am","force-stop",APP);launch();find("Field sign in",timeout=50)
     print("PASS: Android camera, offline encrypted report and measurement drafts, exactly-once retry, web and native approval, owner manager invitation, live revocation and signed-out relaunch.")
 if __name__=="__main__":run()

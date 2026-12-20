@@ -4,8 +4,10 @@ import { readFile } from "node:fs/promises";
 const parts = [];
 for await (const piece of process.stdin) parts.push(piece);
 const { email, password } = JSON.parse(Buffer.concat(parts).toString("utf8"));
-const origin = "http://127.0.0.1:3210",
-  browser = await chromium.launch({ channel: "msedge", headless: true });
+const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
+if (!["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
+  throw Error("Local test origin required.");
+const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
   const context = await browser.newContext();
   assert.ok(
@@ -18,6 +20,10 @@ try {
   );
   const page = await context.newPage();
   await page.goto(origin);
+  const tools = page.getByRole("button", { name: /^(All tools|Simple menu)$/ });
+  await tools.waitFor();
+  if ((await tools.getAttribute("aria-expanded")) === "false")
+    await tools.click();
   await page
     .getByRole("button", { name: "Workflow inbox", exact: true })
     .click();

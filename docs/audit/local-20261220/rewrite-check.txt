@@ -1,0 +1,7 @@
+2026-12-20T16:21:12.7154516+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node -e "const routes=require('./apps/web/.next/routes-manifest.json');const r=JSON.stringify(routes.rewrites);const api=process.env.API_INTERNAL_ORIGIN??'http://127.0.0.1:5001/demo-construction-os/us-central1/construction';require('node:assert').ok(!r.includes('127.0.0.1:4429')&&['/v1/:path*','/api/auth/:path*'].every(p=>r.includes(api+p)));console.log('Both rewrites use the ordinary build origin.')" 
+Both rewrites use the ordinary build origin.
+exit 0
+2026-12-20T16:21:12.7701207+05:30

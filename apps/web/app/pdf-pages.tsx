@@ -60,7 +60,7 @@ export default function PdfPages({
               Page unavailable. Refresh the register to check access.
             </p>
           )}
-          <div style={{ maxWidth: "100%", overflow: "auto" }}>
+          <div className="drawing-sheet">
             <img
               key={source}
               src={source}

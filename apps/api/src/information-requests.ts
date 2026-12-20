@@ -8,6 +8,7 @@ import {
   Req,
 } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
+import type { PoolClient } from "pg";
 import { id } from "../../../packages/contracts/input.ts";
 import {
   informationRequest,
@@ -21,8 +22,26 @@ import {
   transaction,
 } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
+import { fieldReadableDocument } from "./document-visibility.ts";
 
 const visible = "r.project_id=$1 AND ($3 OR $2 IN (r.actor,r.responsible))";
+
+// Filing changes take the same membership lock. Validate access before
+// returning a replay receipt as well as before opening a new revision.
+async function requireAttachmentAccess(
+  db: PoolClient,
+  project: string,
+  manager: boolean,
+  document?: string,
+) {
+  if (!document || manager) return;
+  const result = await db.query(
+    `SELECT 1 FROM documents d WHERE d.project_id=$1 AND d.id=$2 AND ${fieldReadableDocument}`,
+    [project, document],
+  );
+  if (!result.rowCount) throw new NotFoundException("Drawing unavailable.");
+}
+
 @Controller("v1/projects/:p/rfis")
 export class InformationRequestsController {
   @Get() async register(@Req() req: IncomingMessage, @Param("p") p: string) {
@@ -34,23 +53,23 @@ export class InformationRequestsController {
       const records = (
         await db.query(
           `SELECT r.id,r.reference,r.subject,r.question,r.cost_impact,r.schedule_impact,
-    r.document_id,r.document_revision,d.name document_name,r.due_on::text,r.recorded_at,r.revision,r.status,
+    d.id document_id,CASE WHEN d.id IS NOT NULL THEN r.document_revision END document_revision,d.name document_name,r.due_on::text,r.recorded_at,r.revision,r.status,
     l.name location,k.name work_package,r.actor requester_id,u.name requester,a.name respondent,original.name original_respondent,r.response_due::text original_due,
     r.status NOT IN ('answered','closed') AND r.responsible=$2 can_answer,
     r.status NOT IN ('answered','closed') AND $3 can_assign,
     r.status='answered' AND r.last_actor<>$2 AND ($3 OR r.actor=$2) can_review
     FROM information_request_register r JOIN locations l ON l.id=r.location_id JOIN packages k ON k.id=r.package_id
     JOIN "user" u ON u.id=r.actor JOIN "user" a ON a.id=r.responsible JOIN "user" original ON original.id=r.respondent
-    LEFT JOIN documents d ON d.id=r.document_id WHERE ${visible} ORDER BY r.due_on,r.reference`,
+    LEFT JOIN documents d ON d.project_id=r.project_id AND d.id=r.document_id AND ($3 OR ${fieldReadableDocument}) WHERE ${visible} ORDER BY r.due_on,r.reference`,
           scope,
         )
       ).rows;
       const events = (
         await db.query(
           `SELECT e.request_id,e.revision,e.action,e.note,e.response_due::text,e.recorded_at,u.name author,
-    a.name respondent,e.document_id,e.document_revision,d.name document_name FROM information_request_events e
+    a.name respondent,d.id document_id,CASE WHEN d.id IS NOT NULL THEN e.document_revision END document_revision,d.name document_name FROM information_request_events e
     JOIN information_request_register r ON r.id=e.request_id JOIN "user" u ON u.id=e.actor
-    LEFT JOIN "user" a ON a.id=e.respondent LEFT JOIN documents d ON d.id=e.document_id WHERE ${visible} ORDER BY e.request_id,e.revision`,
+    LEFT JOIN "user" a ON a.id=e.respondent LEFT JOIN documents d ON d.project_id=r.project_id AND d.id=e.document_id AND ($3 OR ${fieldReadableDocument}) WHERE ${visible} ORDER BY e.request_id,e.revision`,
           scope,
         )
       ).rows;
@@ -70,7 +89,7 @@ export class InformationRequestsController {
         ),
         documents:
           await options(`SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id
-    WHERE d.project_id=$1 AND d.audience='project' GROUP BY d.id ORDER BY d.name,d.id`),
+    WHERE d.project_id=$1 AND ${access.role === "manager" ? "d.audience='project'" : fieldReadableDocument} GROUP BY d.id ORDER BY d.name,d.id`),
       };
     });
   }
@@ -83,15 +102,21 @@ export class InformationRequestsController {
       v = informationRequest.parse(raw);
     return transaction(async (db) => {
       await lockMembership(db, p);
-      const ac = await projectAccess(db, p, user.id),
-        op = await qualityOperation(
-          db,
-          "information_requests",
-          p,
-          user.id,
-          v.operation,
-          v,
-        );
+      const ac = await projectAccess(db, p, user.id);
+      await requireAttachmentAccess(
+        db,
+        p,
+        ac.role === "manager",
+        v.source?.document,
+      );
+      const op = await qualityOperation(
+        db,
+        "information_requests",
+        p,
+        user.id,
+        v.operation,
+        v,
+      );
       if (op.existing) return op.existing;
       const row = (
         await db.query(
@@ -142,6 +167,13 @@ export class InformationRequestsController {
         ).rowCount
       )
         throw new NotFoundException("RFI unavailable.");
+      if (v.action === "answered")
+        await requireAttachmentAccess(
+          db,
+          p,
+          ac.role === "manager",
+          v.evidence?.document,
+        );
       const op = await qualityOperation(
         db,
         "information_request_events",

@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   Checklist,
@@ -217,7 +218,10 @@ export default function Inspections({
             </article>
           ))}
           {!data.packages.length && (
-            <p>Create a work package in Project setup to record inspections.</p>
+            <p>
+              Create a work package in Project setup to record inspections.{" "}
+              <NextStep to="Project setup" />
+            </p>
           )}
           {editor && (
             <form onSubmit={publish}>

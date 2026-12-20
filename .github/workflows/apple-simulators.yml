@@ -1,0 +1,69 @@
+name: Apple simulator checks
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: construction-os-apple
+  cancel-in-progress: false
+
+jobs:
+  apple:
+    if: github.event.repository.private == true
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_NO_DOTENV: "1"
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      COCOAPODS_DISABLE_STATS: "true"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /.npmrc
+            /tsconfig.json
+            /apps/api/package.json
+            /apps/web/package.json
+            /apps/mobile/
+            /packages/contracts/
+            /packages/sync/
+            /scripts/apple-targets.mjs
+            /scripts/verify-apple-mac.mjs
+            /scripts/verify-ios-simulators.mjs
+            /tests/apple-entry.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check the hosted Mac and install test tools
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          pod --version
+          npm install --global pnpm@9.7.0 --ignore-scripts
+          brew install mobile-dev-inc/tap/maestro
+          maestro --version
+      - name: Build an unsigned simulator app and exercise both device families
+        run: node scripts/verify-apple-mac.mjs
+      - name: Keep only entry screen reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: apple-entry-screens
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            .local/apple-evidence/*/iPhone.json
+            .local/apple-evidence/*/iPhone.png
+            .local/apple-evidence/*/iPad.json
+            .local/apple-evidence/*/iPad.png

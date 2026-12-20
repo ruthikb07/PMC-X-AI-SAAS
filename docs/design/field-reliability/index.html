@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction OS · Field trial</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#173047;font:17px/1.53 "Segoe UI",Arial,sans-serif}
+header,main{max-width:1100px;margin:auto;padding-inline:clamp(16px,4vw,55px)}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-block:24px 16px;border-bottom:1px solid #ced8df}
+header strong,.label{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:750}
+header span{font-size:14px;color:#496276}a{color:#174bac;text-underline-offset:.24em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:clamp(28px,6vw,88px);padding-block:38px;align-items:center}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(32px,4.25vw,56px);line-height:1.06;letter-spacing:-.045em;text-wrap:balance;margin:14px 0 18px}
+h2{font-size:24px;letter-spacing:-.02em;line-height:1.2;margin:14px 0 8px}p{max-width:62ch;color:#425768}
+.label{color:#8c480b}.group{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 8px}
+button{cursor:pointer;background:#fff;border:1px solid #a4b5c5;border-radius:9px;color:inherit;min-height:46px;padding:8px 15px;font:600 15px "Segoe UI",Arial,sans-serif}
+button:hover{background:#dae9fc}button[aria-pressed=true]{background:#163e70;color:#fff;border-color:#163e70}
+:focus-visible{outline:3px solid #b84f05;outline-offset:4px}
+#explanation{min-height:9.3em}
+figure{max-width:321px;margin:auto}img{display:block;width:100%;height:auto;border-radius:23px;border:5px solid #13233c;box-shadow:0 16px 34px #18354b20}
+figcaption{color:#43596b;text-align:center;font-size:13px;padding-top:14px}
+.score{display:flex;gap:26px;flex-wrap:wrap;border-block:1px solid #cbd7e0;padding:16px 0;margin-top:22px}
+.score strong{display:block;font-size:26px;color:#173047}.score div{font-size:14px}
+.links{display:flex;gap:22px;flex-wrap:wrap;padding-block:14px}.links a{padding:10px 0;font-weight:600;font-size:15px}
+details{border-top:1px solid #cbd7e0;padding:14px 0}summary{font-weight:650;cursor:pointer;padding:11px 0}details p{padding-block:6px}
+footer{padding:26px 0 58px;color:#496276;font-size:14px}
+@media(max-width:760px){.hero{display:block;padding-block:24px}.group{gap:5px}button{flex:1;padding-inline:8px}#explanation{min-height:0}figure{margin-top:20px;width:86%}.score{gap:18px}.links{gap:16px}.links a{min-height:44px}header{padding-top:15px}}
+.latency label{font-weight:600;font-size:15px;display:block;margin:14px 0 5px}
+select{min-height:48px;width:min(100%,410px);padding:8px;border:1px solid #536d90;border-radius:8px;background:white;color:inherit;font:inherit}
+.plot{max-width:840px;margin:18px 0 10px}
+.sample{display:grid;grid-template-columns:202px 1fr 105px 80px;align-items:center;gap:14px;min-height:44px;border-top:1px solid #d5dfe7;font-size:15px}
+.track{background:#dce4ee;border-radius:4px;height:12px;position:relative}
+.track:after{content:"";position:absolute;top:-3px;height:18px;left:var(--target);width:2px;background:#102842}
+.fill{display:block;height:100%;width:var(--p);background:#146c69;border-radius:4px}
+.sample.low .fill{background:#b34816}.sample b{font-variant-numeric:tabular-nums;text-align:right}
+.sample span:last-child{color:#10605a;font-weight:600}.sample.low span:last-child{color:#953609}
+@media(max-width:710px){.sample{grid-template-columns:1fr auto auto;font-size:14px;gap:7px;padding:9px 0}.track{grid-row:2;grid-column:1/-1}select{font-size:15px}}
+</style>
+<header><strong>Construction OS</strong><span>Field trial · 14 December 2026</span></header>
+<main>
+<div class="hero"><section>
+<span class="label">Supervised pilot only</span>
+<h1>Keep working when the site goes offline.</h1>
+<p>Save an unfinished diary or issue, reopen it from Today and decide when to send it. The office saw one completed issue after the app restarted and retried the upload.</p>
+<div class="score"><div><strong>8/10</strong>Supervised use</div><div><strong>5/10</strong>Public release</div></div>
+<div class="group" role="group" aria-label="Compare Android screens">
+<button type="button" aria-pressed="true">Updated</button>
+<button type="button" aria-pressed="false">Earlier</button>
+<button type="button" aria-pressed="false">Ask AI</button>
+</div>
+<div id="explanation" aria-live="polite">
+<h2 id="subject">Finish this issue later</h2>
+<p id="note">Choose Save for later. Only on this phone means the office cannot see it yet. Continue issue takes priority over Delete draft, which asks for confirmation.</p>
+</div>
+<div class="links"><a href="commands.txt">Raw results</a><a href="../../audit/2026-12-14-field-reliability.md">Full assessment</a><a href="../field-trial/index.html">First-use trial</a></div>
+</section>
+<figure><a id="enlarge" href="issue-draft.png"><img id="example" width="1080" height="2400" alt="Offline issue with Continue issue as the primary action" src="issue-draft.png"></a><figcaption>Android emulator · Select image for full size</figcaption></figure>
+</div>
+<details open><summary>What did the tests prove?</summary>
+<p>Six Android emulator workflows covered cited answers, attendance, site work, conflicting issues, a text and photo report, and an unfinished issue. The final automated suite recorded 235 passes with no skips. The browser trial also checked a diary at four screen sizes against a second account.</p>
+<p>The offline trial interrupted access to the API. Speech was supplied as text and the emulator provided the image. All records were test records.</p></details>
+<details open class="latency">
+<summary>How fast was the dashboard?</summary>
+<p>Choose a workload. Each bar shows the time within which 95% of requests finished. The target is below 300 milliseconds. Shorter is better.</p>
+<label for="work">Workload</label>
+<select id="work">
+<option value="analytics">50 dashboard requests at once</option>
+<option value="portfolio">50 portfolio requests at once</option>
+<option value="paced">50 dashboard requests per second</option>
+</select>
+<div class="plot" aria-live="polite"></div>
+<p id="scope"></p>
+<p>The initial 3-project run used the earlier code. The six later runs use the updated version. See <a href="commands.txt">all attempts</a> for intermediate changes. Project counts describe light test data. This is a local benchmark.</p>
+</details>
+<details><summary>What still blocks release?</summary>
+<p>Two of six updated runs missed the 300 ms burst target. The latest build needs physical Android testing, iPhone and iPad builds, Mac Safari checks and observation of new users without coaching. The Windows WebKit screens only cover browser behavior. A busy commercial project and a signed build independent of the laptop still need testing.</p></details>
+<footer>Ratings are engineering judgments. No first-use success rate has been measured. Screens use synthetic project data.</footer>
+</main>
+<script>
+const screens = [
+['issue-draft.png',document.querySelector('#example').alt,document.querySelector('#subject').textContent,document.querySelector('#note').textContent],
+['initial.png','Earlier field issue screen with two headings and a disabled refresh control','Why the screen changed','The earlier layout repeated the offline message and gave Continue and Delete the same emphasis. The second heading and inactive refresh button pushed the form down.'],
+['android-assistant.png','Cited answer to a follow-up about the due date of a footing inspection','Ask a follow-up','“When is it due?” kept the selected task in context. The local model displayed the due date with its source. Check that record before acting. The assistant cannot approve work.']
+];
+const buttons=[...document.querySelectorAll('button')];
+buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+const [src,alt,title,copy]=screens[i];
+Object.assign(document.querySelector('#example'),{src,alt});
+document.querySelector('#enlarge').href=src;
+document.querySelector('#subject').textContent=title;
+document.querySelector('#note').textContent=copy;
+}));
+const measurements=[{"label":"Initial · 3 projects","key":"load-red","portfolio":746.53,"analytics":980.39,"paced":175.74,"count":250,"errors":0,"exit":1},{"label":"First · 3 projects","key":"opt3","portfolio":193.85,"analytics":240.15,"paced":94.09,"count":500,"errors":0,"exit":0},{"label":"Repeat · 3 projects","key":"repeat3","portfolio":196.61,"analytics":481.45,"paced":125.39,"count":500,"errors":0,"exit":1},{"label":"Isolated · 3 projects","key":"isolated3","portfolio":362.99,"analytics":314.66,"paced":94.39,"count":500,"errors":0,"exit":1},{"label":"First · 25 projects","key":"opt25","portfolio":185.65,"analytics":289.67,"paced":86.71,"count":500,"errors":0,"exit":0},{"label":"Repeat · 25 projects","key":"repeat25","portfolio":291.69,"analytics":274.67,"paced":90.72,"count":500,"errors":0,"exit":0},{"label":"Isolated · 25 projects","key":"isolated25","portfolio":228.52,"analytics":280.41,"paced":87.22,"count":500,"errors":0,"exit":0}];
+const work=document.querySelector('#work');
+function showPerformance(){
+ const key=work.value;
+ const max=Math.max(350,...measurements.map(x=>x[key]))*1.05;
+ const plot=document.querySelector('.plot');
+ plot.style.setProperty('--target',(300/max*100)+'%');
+ plot.replaceChildren();
+ for(const row of measurements){
+ const ms=row[key];
+ const sample=document.createElement('div');
+ sample.className='sample'+(ms>=300?' low':'');
+ sample.style.setProperty('--p',(ms/max*100)+'%');
+ sample.innerHTML='<span>'+row.label+'</span><div class="track" aria-hidden="true"><i class="fill"></i></div><b>'+ms.toFixed(2)+' ms</b><span>'+(ms>=300?'Missed':'Met')+'</span>';
+ plot.append(sample);
+ }
+ document.querySelector('#scope').textContent=key==='paced'?'Paced traffic alternated two users with different permissions. The initial run lasted five seconds. Later runs each lasted ten seconds.':'One manager sent 50 simultaneous requests. Independent human users may see different results.';
+}
+work.addEventListener('change',showPerformance);
+showPerformance();
+</script>
+</html>

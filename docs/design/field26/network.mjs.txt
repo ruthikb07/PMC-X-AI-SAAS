@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { randomUUID, randomBytes } from "node:crypto";
+const origin = process.env.WEB_TEST_ORIGIN;
+assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+async function request(path, token, body, status = 201, retry = true) {
+  const r = await fetch(origin + path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Origin: origin,
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (retry && path === "/api/auth/sign-up/email" && r.status === 429) {
+    const wait = Number(
+      r.headers.get("Retry-After") ?? r.headers.get("X-Retry-After"),
+    );
+    if (Number.isInteger(wait) && wait > 0 && wait <= 60) {
+      console.log(
+        "Local sign-up limit. Waiting",
+        wait,
+        "seconds before retry.",
+      );
+      await r.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000 + 300));
+      return request(path, token, body, status, false);
+    }
+  }
+  assert.equal(r.status, status, path + " HTTP " + r.status);
+  const value = await r.json();
+  if (path.includes("sign-up"))
+    return { token: r.headers.get("set-auth-token"), user: value.user };
+  return value;
+}
+async function user() {
+  return request(
+    "/api/auth/sign-up/email",
+    null,
+    {
+      name: "Pilot tester",
+      email: randomUUID() + "@example.test",
+      password: randomBytes(20).toString("hex"),
+    },
+    200,
+  );
+}
+
+import jpeg from "jpeg-js";
+import {DocumentUpload,fetchWithUploadRetry} from "../../packages/contracts/upload-retry.ts";
+import {createHash} from "node:crypto";
+const genStart=performance.now(); const images=[];
+const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
+let state=501;
+const width=1920,height=1490, data=Buffer.alloc(width*height*4);
+for(let i=0;i<12;i++){
+ for(let j=0;j<data.length;j+=4){
+   state=(Math.imul(state,1664525)+1013904223)>>>0;
+   data[j]=state>>>24;data[j+1]=state>>>16;data[j+2]=state>>>8;data[j+3]=255;
+ }
+ const bytes=jpeg.encode({width,height,data},83).data;
+ assert.ok(bytes.length>1000000&&bytes.length<4500000);
+ images.push({name:"Progress "+i,hash:digest(bytes),size:bytes.length,image:new Blob([bytes])});
+}
+console.log('Created 12 local images before starting network requests.');
+const owner=await user(),outsider=await user();
+const post=(path,body)=>request(path,owner.token,body);
+const co=await post("/v1/companies",{name:"Synthetic photo QA"});
+const project=await post("/v1/companies/"+co.id+"/projects",{name:"Disconnect test"});
+const base="/v1/projects/"+project.id+"/documents";
+console.log("Fixture generation ms",Math.round(performance.now()-genStart));const headers={Origin:origin,Authorization:"Bearer "+owner.token,"content-type":"application/json"};
+import {createServer} from "node:http";
+import {once} from "node:events";
+let delivered=0,lookups=0,dropped=0;
+const proxy=createServer(async(req,res)=>{
+ assert.equal(req.method,"POST");
+ assert.ok(req.url===base||req.url===base+"/receipt");
+ const chunks=[];
+ for await(const c of req) chunks.push(c);
+ const data=Buffer.concat(chunks);
+ const isRead=req.url.endsWith("/receipt");
+ if(isRead) {
+   lookups++;
+   assert.ok(data.length<1024);
+ }else {
+   assert.ok(data.length>4000000);
+   const info=JSON.parse(data.subarray(0,data.indexOf(10)).toString());
+   if(info.name==="Progress 0" && dropped===0){
+     dropped++;
+     req.socket.destroy();return;
+   }
+ }
+ const r=await fetch(origin+req.url,{method:"POST",headers:{...headers,"content-type":req.headers["content-type"]},body:data});
+ const answer=Buffer.from(await r.arrayBuffer());
+ if(!isRead){
+   assert.equal(r.status,201);
+   delivered++;
+   if(JSON.parse(data.subarray(0,data.indexOf(10)).toString()).name!=="Progress 0"){
+     dropped++;
+     req.socket.destroy();
+     return;
+   }
+ }
+ res.writeHead(r.status,{"Content-Type":"application/json"});
+ res.end(answer);
+});
+proxy.listen(0,"127.0.0.1");await once(proxy,"listening");
+const endpoint="http://127.0.0.1:"+proxy.address().port+base;
+try{
+ let resets=0;
+ const results=await Promise.all(images.map(async({name,image,hash})=>{
+   const envelope=new DocumentUpload(name,0,"image",image);
+   const r=await fetchWithUploadRetry(endpoint,{method:"POST",headers:{...headers,"content-type":envelope.body.type},body:envelope.body},envelope,async(...args)=>{
+     try{return await fetch(...args)}catch(e){console.log(name,e.cause?.code);resets++;throw e;}
+   });
+   assert.equal(r.status,name==="Progress 0"?201:200);
+   const {id,revision}=await r.json();
+   assert.equal(revision,1);
+   const url=origin+base+"/"+id+"/1";
+   const check=await fetch(url,{headers});
+   assert.equal(check.status,200);
+   assert.equal(digest(Buffer.from(await check.arrayBuffer())),hash);
+   const denied=await fetch(url,{headers:{Authorization:"Bearer "+outsider.token,Origin:origin}});
+   assert.ok([403,404].includes(denied.status));
+   return id;
+ }));
+ assert.equal(new Set(results).size,12);
+ assert.deepEqual({resets,dropped,delivered,lookups},{resets:12,dropped:12,delivered:12,lookups:12});
+ console.log("Actual socket closures, 1 before persistence and 11 after. Twelve receipts checked, one replay, 12 server writes, byte comparison and outsider denial verified for all.");
+}finally{proxy.closeAllConnections();proxy.close()}

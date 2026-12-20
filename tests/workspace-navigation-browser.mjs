@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import test from "node:test";
 import { chromium } from "playwright-core";
+import { imageFixture } from "./image.mjs";
 
 const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
@@ -45,6 +46,290 @@ const moduleButton = (page, name) =>
   page
     .getByRole("navigation", { name: "Workspace modules" })
     .getByRole("button", { name, exact: true });
+
+test("simple home starts with a small menu and a searchable full directory", async (t) => {
+  const { existing, page } = await workspace(t);
+  await page.goto(`/projects/${existing.id}/overview`);
+  await page.getByRole("region", { name: "Common tasks" }).waitFor();
+  const menu = page.getByRole("navigation", { name: "Workspace modules" });
+  assert.ok(
+    (await menu.getByRole("button").count()) <= 5,
+    "Limit the default menu",
+  );
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
+  assert.equal(await menu.getByRole("button").count(), 72);
+  await moduleButton(page, "Reconciliation").click();
+  await expectRoute(page, existing.id, "reconciliation", "Reconciliation");
+  await page.getByRole("button", { name: "Simple menu" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const launch = page.getByRole("button", { name: "Find work", exact: true });
+  await launch.click();
+  const search = page.getByRole("searchbox", {
+    name: "Search tasks and tools",
+  });
+  await search.fill("site diary");
+  await search.press("Enter");
+  await expectRoute(page, existing.id, "issues-site-log", "Issues & site log");
+  await launch.click();
+  await search.fill("nonsense");
+  await page
+    .getByRole("status")
+    .filter({ hasText: /No matching tasks/ })
+    .waitFor();
+  await search.press("Escape");
+  if (!(await search.isVisible())) await launch.click();
+  assert.equal(await search.inputValue(), "");
+  await page.getByRole("button", { name: "Close search" }).click();
+  await moduleButton(page, "Overview").click();
+  await expectRoute(page, existing.id, "overview", "Overview");
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+  );
+});
+
+test("project invites include specialists and a client sees only authorized work", async (t) => {
+  const { page, existing } = await workspace(t);
+  const base = "/v1/projects/" + existing.id;
+  await page.goto(`/projects/${existing.id}/project-setup`);
+  const roles = page.getByLabel("Project role", { exact: true });
+  await roles.waitFor();
+  assert.deepEqual(
+    (
+      await roles
+        .locator("option")
+        .evaluateAll((nodes) => nodes.map((n) => n.value))
+    ).sort(),
+    [
+      "client_viewer",
+      "commercial_manager",
+      "engineer",
+      "manager",
+      "planner",
+      "procurement_store",
+      "qa_hse",
+    ],
+  );
+  const client = await newUserContext(page.context().browser());
+  const email = randomUUID() + "@example.test";
+  await page.getByLabel("Invitee email").fill(email);
+  await roles.selectOption("client_viewer");
+  await page.getByRole("button", { name: "Create invitation" }).click();
+  const code = await page.locator("code").innerText();
+  const post = (path, data) =>
+    client.request.post(path, { headers: { Origin: origin }, data });
+  assert.ok(
+    (
+      await post("/api/auth/sign-up/email", {
+        name: "Site client",
+        email,
+        password: randomBytes(24).toString("hex"),
+      })
+    ).ok(),
+  );
+  assert.ok((await post("/v1/join", { code })).ok());
+  const view = await client.newPage();
+  await view.goto(`/projects/${existing.id}/overview`);
+  await view.getByRole("button", { name: "Find a drawing" }).waitFor();
+  assert.doesNotMatch(
+    await view.locator("main").innerText(),
+    /Awaiting review|All caught up|Overdue tasks|Open site reports/,
+  );
+  await view.getByRole("button", { name: "Find work", exact: true }).click();
+  await view
+    .getByRole("searchbox", { name: "Search tasks and tools" })
+    .fill("invoices");
+  await view
+    .getByRole("status")
+    .filter({ hasText: /No matching tasks/ })
+    .waitFor();
+  assert.equal(
+    await view.getByRole("button", { name: /invoices|receivables/i }).count(),
+    0,
+  );
+  assert.equal(
+    await view.getByRole("button", { name: "Ask AI about this" }).count(),
+    0,
+  );
+  await view.getByRole("button", { name: "Close search" }).click();
+  assert.equal((await client.request.get(base + "/execution")).status(), 403);
+  await page.reload();
+  await page
+    .getByText("Site client · Client viewer", { exact: true })
+    .waitFor();
+});
+
+test("daily log records the chosen site, shift, counts and project day through reload", async (t) => {
+  const { page, company, post } = await workspace(t);
+  const { id } = await post("/v1/companies/" + company.id + "/projects", {
+    name: "Night shift",
+    reportingTimezone: "Asia/Kolkata",
+  });
+  const base = "/v1/projects/" + id;
+  for (const [kind, name] of [
+    ["locations", "A"],
+    ["locations", "B"],
+    ["packages", "Concrete"],
+    ["packages", "Steel"],
+  ])
+    await post(base + "/dimensions/" + kind, { name });
+  await page.goto(`/projects/${id}/issues-site-log`);
+  const field = (name) =>
+    ["Shift", "Log location", "Log package"].includes(name)
+      ? page.getByRole("combobox", { name, exact: true })
+      : page.getByLabel(name, { exact: true });
+  await field("Work summary").waitFor();
+  assert.equal(await field("Crew count").inputValue(), "");
+  assert.equal(await field("Equipment count").inputValue(), "");
+  assert.equal(await field("Weather condition").inputValue(), "");
+  assert.equal(await field("Log location").inputValue(), "");
+  assert.equal(await field("Log package").inputValue(), "");
+  const state = async () =>
+    (await page.request.get(base + "/execution")).json();
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+  assert.equal((await state()).projectDate, today);
+  assert.equal(await field("Log date").inputValue(), today);
+  await field("Log date").fill("2026-12-11");
+  await field("Shift").selectOption("night");
+  await field("Log location").selectOption({ label: "B" });
+  await field("Log package").selectOption({ label: "Steel" });
+  await field("Crew count").fill("2");
+  await field("Equipment count").fill("0");
+  await field("Weather condition").fill("Rain");
+  await field("Work summary").fill("Installed stair rails");
+  const save = page.getByRole("button", { name: "Record work log" });
+  await save.click();
+  await page.getByText("Daily work log saved.").waitFor();
+  await page.reload();
+  await page.getByText("Installed stair rails", { exact: false }).waitFor();
+  const [entry] = (await state()).workLogs;
+  assert.deepEqual(
+    [
+      entry.log_date,
+      entry.shift,
+      entry.location_name,
+      entry.package_name,
+      entry.weather,
+      entry.crew_count,
+      entry.equipment_count,
+    ],
+    ["2026-12-11", "night", "B", "Steel", "Rain", 2, 0],
+  );
+  const data = await (await page.request.get(base)).json();
+  assert.equal(
+    data.audit.filter((a) => a.action === "work_log.created").length,
+    1,
+  );
+});
+
+test("exact-cent approval boundary selects the correct independent reviewers", async (t) => {
+  const { page, existing, post } = await workspace(t);
+  const base = "/v1/projects/" + existing.id;
+  const context = page.context();
+  const owner = (await (await context.request.get("/v1/workspace")).json())
+    .user;
+  async function addManager(name) {
+    const member = await newUserContext(context.browser());
+    const email = randomUUID() + "@example.test";
+    const create = async (path, data) => {
+      const result = await member.request.post(path, {
+        headers: { Origin: origin },
+        data,
+      });
+      assert.ok(result.ok(), path + " " + result.status());
+      return result.json();
+    };
+    const { user } = await create("/api/auth/sign-up/email", {
+      name,
+      email,
+      password: randomBytes(24).toString("hex"),
+    });
+    const { code } = await post(base + "/invitations", {
+      email,
+      role: "manager",
+    });
+    await create("/v1/join", { code });
+    return { member, create, user };
+  }
+  const preparer = await addManager("Preparer"),
+    first = await addManager("First reviewer");
+  const policy = await post(base + "/document-approvals/policies", {
+    operation: randomUUID(),
+    audience: "project",
+    expectedRevision: 0,
+    workflowName: "Precise signoff",
+    steps: [
+      { stepLabel: "First check", reviewerId: first.user.id },
+      {
+        stepLabel: "Owner signoff",
+        reviewerId: owner.id,
+        requiredRole: "owner",
+        conditionType: "min_amount",
+        conditionCurrency: "INR",
+        conditionAmount: "1000000000000000.01",
+      },
+    ],
+    reason: "Review authority boundary",
+  });
+  for (const [amount, count] of [
+    ["1000000000000000.00", 1],
+    ["1000000000000000.01", 2],
+    ["1000000000000000.02", 2],
+  ]) {
+    const candidate = await preparer.create(base + "/document-approvals", {
+      operation: randomUUID(),
+      name: "SUB-" + count + amount.slice(-1),
+      audience: "project",
+      classification: "drawing",
+      amount,
+      currency: "INR",
+      expectedRevision: 0,
+      expectedAttempt: 0,
+      chain: policy.id,
+      note: "Verify exact threshold",
+      image: imageFixture("png", 211),
+    });
+    const detail = await first.member.request.get(
+      base + "/document-approvals/" + candidate.id + "/detail",
+    );
+    assert.ok(detail.ok());
+    assert.equal((await detail.json()).steps.length, count, amount);
+  }
+});
+
+test("workspace hubs and module search open authorized project routes", async (t) => {
+  const { existing, page } = await workspace(t);
+  await page.goto("/");
+  await moduleButton(page, "Overview").waitFor();
+  const hubs = page.getByRole("navigation", { name: "Workspace hubs" });
+  await hubs.getByRole("link", { name: "Planning", exact: true }).click();
+  await expectRoute(page, existing.id, "schedule", "Schedule");
+  await page.getByRole("button", { name: "Find work", exact: true }).click();
+  const finder = page.getByRole("dialog", { name: "What do you want to do?" });
+  await finder.getByRole("searchbox").fill("drawing");
+  await finder.getByRole("button", { name: /Find the right plan/ }).click();
+  await expectRoute(page, existing.id, "drawings", "Drawings");
+  await page.reload();
+  await expectRoute(page, existing.id, "drawings", "Drawings");
+});
+
+test("project overview links to common work and finds drawings by site terminology", async (t) => {
+  const { existing, page } = await workspace(t);
+  await page.goto(`/projects/${existing.id}/overview`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const actions = page.getByRole("region", { name: "Common tasks" });
+  await actions.getByRole("button", { name: "Open site reports" }).click();
+  await expectRoute(page, existing.id, "reports", "Reports");
+  await page.getByRole("button", { name: "Find work", exact: true }).click();
+  const finder = page.getByRole("dialog", { name: "What do you want to do?" });
+  await finder.getByRole("searchbox").fill("latest plans");
+  await finder.getByRole("button", { name: /Find the right plan/ }).click();
+  await expectRoute(page, existing.id, "drawings", "Drawings");
+});
 
 async function expectRoute(page, id, slug, label) {
   await page
@@ -118,6 +403,7 @@ test("App Router navigation and active module fit 390x844", async (t) => {
   const { existing, page } = await workspace(t);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
   await moduleButton(page, "Commercial").click();
   await page.getByRole("button", { name: "Save BOQ revision" }).waitFor();
   const widths = await page.evaluate(() => ({
@@ -126,6 +412,22 @@ test("App Router navigation and active module fit 390x844", async (t) => {
   }));
   assert.ok(widths.document <= widths.viewport, JSON.stringify(widths));
   await expectRoute(page, existing.id, "boq", "Commercial");
+  await page.setViewportSize({ width: 1440, height: 920 });
+  await page.getByRole("button", { name: "Simple menu", exact: true }).click();
+  await page.getByRole("link", { name: "Control Tower", exact: true }).click();
+  await expectRoute(page, existing.id, "control-tower", "Control tower");
+  await page.reload();
+  await moduleButton(page, "Control tower").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const strip = await page
+    .getByRole("navigation", { name: "Workspace modules" })
+    .boundingBox();
+  const selected = await moduleButton(page, "Control tower").boundingBox();
+  assert.ok(
+    selected.x >= strip.x &&
+      selected.x + selected.width <= strip.x + strip.width,
+    "The entire selected module must be visible",
+  );
 });
 
 test("a late workspace refresh preserves the manager's newer project and tab selection", async (t) => {
@@ -134,6 +436,7 @@ test("a late workspace refresh preserves the manager's newer project and tab sel
   const name = "New project from setup";
   await page.getByLabel("Company", { exact: true }).selectOption(company.id);
   await page.getByLabel("Project name", { exact: true }).fill(name);
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
   const resume = Promise.withResolvers();
   await page.route("**/v1/workspace", async (route) => {
     const response = await route.fetch();
@@ -279,6 +582,9 @@ test("PMC specialists see domain routes and the client opens only published view
       const member = await context.newPage();
       await member.goto("/projects/" + existing.id + "/" + slug);
       await expectRoute(member, existing.id, slug, label);
+      await member
+        .getByRole("button", { name: "All tools", exact: true })
+        .click();
       assert.equal(await moduleButton(member, denied).count(), 0);
       if (role === "client_viewer") {
         await member

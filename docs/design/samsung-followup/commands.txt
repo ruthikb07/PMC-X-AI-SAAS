@@ -1,0 +1,3055 @@
+Construction OS / Samsung follow-up / 14 December 2026 / Windows working tree on 3195339
+PowerShell commands, exit codes and captured process output. Includes failed attempts and
+intermediate revisions. Streams combined in text mode with normalized newlines. Ordered by
+completion. The same command can refer to different source revisions over the course of work.
+
+Default working directory D:\PMC software XAI, PATH prepended .local\ui-tools and node_modules\.bin,
+WEB_TEST_ORIGIN default http://127.0.0.1:3323 overridden as indicated. Next telemetry disabled.
+Node QA launchers in ignored local directories invoke the subcommands listed below using
+separate synthetic databases on PostgreSQL port 55438 and loopback-only servers.
+qa-busy used 3499 web and 4499 API for the initial upload burst. qa-site ran a new isolated
+build there for the browser suite. qa-before used the API on 4571. qa-current used 3571/4571.
+qa-office and qa-verify ran separate builds on 3671/4671. Each launcher closes its temporary
+processes and database on exit. The build/migration commands are separately recorded.
+The web, controlled-copy, contractor-copy, control-tower-budget, contractor-attribution,
+direct-expense, portfolio, document-chain, routes, day and night tests ran in a temporary copy
+at .local\samsung16\suite to preserve existing screenshots. WEB_TEST_ORIGIN=http://127.0.0.1:3499,
+JAVA_HOME=.local\toolchains\jdk-21, COS_PDF_RUNTIME=.local\pdf-renderer under the repo root.
+Later guided, commercial recovery, pilot, upload burst and live model checks ran from the root
+on the final fixture. The root web build ran independently of the copied fixture builds.
+The JavaScript mobile tests simulate platform dependencies. The Android Python check is syntax
+only. No emulator or physical-device actions are inferred from those tests. Android host-only
+transport listings are not connected phones. Serial identifiers are filtered by the USB probe.
+Apple web runs use Playwright WebKit on Windows. Expo export uses example origins only. No
+native iOS launches, production services, deployments, store publication or signing.
+The long-running normal workspace, Metro and local model are services without exit codes.
+Local QA helper source and sensitive configuration are excluded from the transcript.
+
+
+--- usb-host ---
+$ . ./scripts/android-env.ps1; $list=adb devices -l;$list|ForEach-Object {$_ -replace '^\S+\s+(?=(device|unauthorized|offline)\b)','[serial] '}; $samsung=Get-PnpDevice -PresentOnly -ErrorAction Stop|Where-Object {$_.InstanceId -like 'USB\VID_04E8*'}; Write-Output "Present Samsung USB interfaces $($samsung.Count)";$samsung | Select-Object FriendlyName,Status,Class
+Exit code 0
+List of devices attached
+emulator-5566          host transport_id:4
+
+Present Samsung USB interfaces 0
+
+
+--- red-retry ---
+$ node --import tsx --test tests/upload-retry.test.mjs tests/web-routes.test.ts
+Exit code 1
+✖ web retries the same frozen upload on a full worker pool (30.9848ms)
+✔ web never retries other errors or writes without a revision or operation (2.6759ms)
+✔ web abort while waiting prevents another upload (462.8664ms)
+✖ mobile retries the same frozen upload on a full worker pool (1.5749ms)
+✔ mobile never retries other errors or writes without a revision or operation (2.4345ms)
+✔ mobile abort while waiting prevents another upload (461.6328ms)
+✔ API client includes cookies, serializes a body and forwards cancellation (32.543ms)
+✔ API errors retain server and proxy details, including MFA (1.7409ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1217.0294
+
+✖ failing tests:
+
+test at tests\upload-retry.test.mjs:12:2
+✖ web retries the same frozen upload on a full worker pool (30.9848ms)
+  Error [ApiError]: Upload processing is busy. Retry shortly.
+      at request (D:\PMC software XAI\apps\web\app\lib\api-client.ts:55:11)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\upload-retry.test.mjs:20:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    status: 503,
+    code: 'HTTP_503'
+  }
+
+test at tests\upload-retry.test.mjs:12:2
+✖ mobile retries the same frozen upload on a full worker pool (1.5749ms)
+  Error: Upload processing is busy. Retry shortly.
+      at api (D:\PMC software XAI\apps\mobile\api.ts:88:7)
+      at async TestContext.<anonymous> (D:\PMC software XAI\tests\upload-retry.test.mjs:20:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    status: 503,
+    code: undefined
+  }
+
+
+--- red-burst ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:COS_TEST_API='http://127.0.0.1:4499';node --import tsx --test tests/upload-burst-live.mjs
+Exit code 1
+Server responses { '201': 4, '503': 8 } distinct payloads 12 stored documents 4
+✖ twelve simultaneous document submissions persist as exactly twelve first revisions (2793.282ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3137.5377
+
+✖ failing tests:
+
+test at tests\upload-burst-live.mjs:7:1
+✖ twelve simultaneous document submissions persist as exactly twelve first revisions (2793.282ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  4 !== 12
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/upload-burst-live.mjs:36:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 12,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- green-retry ---
+$ node --import tsx --test tests/upload-retry.test.mjs tests/web-routes.test.ts
+Exit code 0
+✔ web retries the same frozen upload on a full worker pool (507.17ms)
+✔ web never retries other errors or writes without a revision or operation (2.7854ms)
+✔ web abort while waiting prevents another upload (476.9151ms)
+✔ mobile retries the same frozen upload on a full worker pool (518.4062ms)
+✔ mobile never retries other errors or writes without a revision or operation (3.3101ms)
+✔ mobile abort while waiting prevents another upload (478.9829ms)
+✔ API client includes cookies, serializes a body and forwards cancellation (25.9711ms)
+✔ API errors retain server and proxy details, including MFA (2.3198ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2539.6378
+
+
+--- green-burst ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:COS_TEST_API='http://127.0.0.1:4499';node --import tsx --test tests/upload-burst-live.mjs
+Exit code 0
+Server responses { '201': 12, '503': 10 } distinct payloads 12 stored documents 12
+✔ twelve simultaneous document submissions persist as exactly twelve first revisions (2474.631ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2721.5874
+
+
+--- native-first ---
+$ node --import tsx --test tests/android-release.test.ts tests/outbox.test.ts tests/site-entry.test.mjs
+Exit code 1
+✔ iOS simulator uses the host loopback and release still needs remote origins (69.5065ms)
+✖ release requests require a configured remote HTTPS origin and development keeps emulator routing (55.8102ms)
+✔ Ticket 10 release requires a separately validated web origin (11.9689ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (24.1499ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.477ms)
+✔ local Gradle release validates both origins before packaging (312.3087ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (13.3056ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (22.4125ms)
+✔ background authentication failure pauses later worker executions for that credential (11.0386ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (7.0031ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (281.6255ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (1.1496ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (12.9875ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (13.4496ms)
+✔ gaining manager access preserves existing engineer drafts (11.0681ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (12.8865ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (12.2073ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.4267ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (8.3606ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (11.6379ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.3587ms)
+✔ Ticket 9 self deletion available from Account and public web route (15.8417ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (37.9145ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (6.2608ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (3.5364ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (3.4659ms)
+✔ defect observations retain the device civil day and offset through queued delivery (2.8712ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (2.9325ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.5602ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (47.5186ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.2362ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (6.6137ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.3699ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (128.1871ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (35.1574ms)
+✔ a lost diary response reuses the operation only for unchanged facts (29.6246ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (23.7027ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (38.1659ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (19.5435ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (46.6915ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 39
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1154.1564
+
+✖ failing tests:
+
+test at tests\android-release.test.ts:1:1295
+✖ release requests require a configured remote HTTPS origin and development keeps emulator routing (55.8102ms)
+  Error: Construction OS is unreachable. Reconnect and refresh to get the latest data.
+      at api (eval at mobileModule (file:///D:/PMC%20software%20XAI/tests/android-release.test.ts:1:801), <anonymous>:78:25)
+      at request (D:\PMC software XAI\tests\android-release.test.ts:70:11)
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:101:11)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'NETWORK_UNAVAILABLE'
+  }
+
+
+--- usb-host2 ---
+$ . ./scripts/android-env.ps1; $list=adb devices -l;$list|ForEach-Object {$_ -replace '^\S+\s+(?=(device|unauthorized|offline)\b)','[serial] '}; $samsung=Get-PnpDevice -PresentOnly -ErrorAction Stop|Where-Object {$_.InstanceId -like 'USB\VID_04E8*'}; Write-Output "Present Samsung USB interfaces $($samsung.Count)";$samsung | Select-Object FriendlyName,Status,Class; Get-PnpDevice -PresentOnly |Where-Object {$_.FriendlyName -match 'SAMSUNG|Android|ADB Interface|Unknown USB Device|SM-S938'} |Group-Object Status,Class |Select-Object Name,Count
+Exit code 0
+List of devices attached
+emulator-5566          host transport_id:4
+
+Present Samsung USB interfaces 0
+
+
+--- red-design ---
+$ node --import tsx --test tests/assistant.test.mjs tests/android-release.test.ts tests/site-entry.test.mjs
+Exit code 1
+✔ iOS simulator uses the host loopback and release still needs remote origins (7.9372ms)
+✖ release requests require a configured remote HTTPS origin and development keeps emulator routing (53.8969ms)
+✔ Ticket 10 release requires a separately validated web origin (16.2833ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (22.5514ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.4259ms)
+✔ local Gradle release validates both origins before packaging (184.6088ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (15.6077ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (22.9182ms)
+✔ background authentication failure pauses later worker executions for that credential (13.9653ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (6.9066ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (279.4115ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (1.073ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (16.1783ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (16.5752ms)
+✔ gaining manager access preserves existing engineer drafts (13.4649ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (12.1488ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (15.9815ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.5382ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (8.1308ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (13.8338ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.2806ms)
+✔ Ticket 9 self deletion available from Account and public web route (13.4727ms)
+✖ Today keeps specialist tools closed until selected and filters by permitted action (24.5801ms)
+✔ Every page has a task name and offers only accessible next steps (2.5081ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (0.899ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (2.2749ms)
+✖ a task follow-up offers a different question and no actions for unverified evidence (0.4273ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (124.5956ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (39.6546ms)
+✔ a lost diary response reuses the operation only for unchanged facts (29.2226ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (18.1213ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (35.2693ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (17.3746ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (44.3093ms)
+✖ Diary and issue forms never share an invisible location or discard each other's text (17.4908ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 31
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1171.3138
+
+✖ failing tests:
+
+test at tests\android-release.test.ts:1:1295
+✖ release requests require a configured remote HTTPS origin and development keeps emulator routing (53.8969ms)
+  Error: Construction OS is unreachable. Reconnect and refresh to get the latest data.
+      at api (eval at mobileModule (file:///D:/PMC%20software%20XAI/tests/android-release.test.ts:1:801), <anonymous>:78:25)
+      at request (D:\PMC software XAI\tests\android-release.test.ts:70:11)
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:101:11)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'NETWORK_UNAVAILABLE'
+  }
+
+test at tests\android-release.test.ts:1:17638
+✖ Today keeps specialist tools closed until selected and filters by permitted action (24.5801ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!buttons().includes("Open inspections"))
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:659:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\assistant.test.mjs:95:1
+✖ a task follow-up offers a different question and no actions for unverified evidence (0.4273ms)
+  TypeError [Error]: taskPrompt is not a function
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\assistant.test.mjs:98:15)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests\site-entry.test.mjs:352:1
+✖ Diary and issue forms never share an invisible location or discard each other's text (17.4908ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/site-entry.test.mjs:356:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- format ---
+$ pnpm exec prettier --write apps/mobile/App.tsx apps/mobile/field-ui.tsx apps/mobile/FieldHelp.tsx apps/mobile/SiteExecution.tsx apps/mobile/api.ts apps/web/app/components/project-assistant.tsx apps/web/app/lib/api-client.ts packages/contracts/project-assistant.ts packages/contracts/upload-retry.ts tests/android-release.test.ts tests/site-entry.test.mjs tests/assistant.test.mjs tests/upload-retry.test.mjs tests/upload-burst-live.mjs
+Exit code 0
+apps/mobile/App.tsx 314ms
+apps/mobile/field-ui.tsx 14ms
+apps/mobile/FieldHelp.tsx 16ms
+apps/mobile/SiteExecution.tsx 44ms
+apps/mobile/api.ts 12ms
+apps/web/app/components/project-assistant.tsx 29ms
+apps/web/app/lib/api-client.ts 8ms
+packages/contracts/project-assistant.ts 15ms
+packages/contracts/upload-retry.ts 6ms
+tests/android-release.test.ts 52ms
+tests/site-entry.test.mjs 43ms
+tests/assistant.test.mjs 9ms
+tests/upload-retry.test.mjs 7ms
+tests/upload-burst-live.mjs 9ms
+
+
+--- design ---
+$ node --import tsx --test tests/assistant.test.mjs tests/android-release.test.ts tests/site-entry.test.mjs
+Exit code 0
+✔ iOS simulator uses the host loopback and release still needs remote origins (10.2345ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (86.8079ms)
+✔ Ticket 10 release requires a separately validated web origin (16.4889ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (21.7608ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.4528ms)
+✔ local Gradle release validates both origins before packaging (216.3937ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (18.3054ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (31.4478ms)
+✔ background authentication failure pauses later worker executions for that credential (12.4288ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (7.9598ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (331.3139ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (1.193ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (17.7975ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (14.5382ms)
+✔ gaining manager access preserves existing engineer drafts (13.5958ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (15.3138ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (13.0357ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (2.2358ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (11.0749ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (16.1315ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.1368ms)
+✔ Ticket 9 self deletion available from Account and public web route (22.2103ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (28.6872ms)
+✔ Every page has a task name and offers only accessible next steps (1.9519ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (0.8652ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (2.3093ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (0.4074ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (136.5595ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (37.8031ms)
+✔ a lost diary response reuses the operation only for unchanged facts (30.8174ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (24.2518ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (42.6984ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (20.8566ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (47.4925ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (26.3823ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1320.5471
+
+
+--- native ---
+$ node --import tsx --test tests/android-release.test.ts tests/outbox.test.ts tests/site-entry.test.mjs
+Exit code 0
+✔ iOS simulator uses the host loopback and release still needs remote origins (62.1205ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (82.8813ms)
+✔ Ticket 10 release requires a separately validated web origin (13.8607ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (19.4844ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.4929ms)
+✔ local Gradle release validates both origins before packaging (147.5397ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (15.4771ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (27.5513ms)
+✔ background authentication failure pauses later worker executions for that credential (10.9719ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (7.5881ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (261.8876ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.9192ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (14.5926ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (12.4235ms)
+✔ gaining manager access preserves existing engineer drafts (11.8229ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (12.4321ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (12.3153ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (2.1899ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (17.4028ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (19.8844ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.4062ms)
+✔ Ticket 9 self deletion available from Account and public web route (17.378ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (25.6596ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (87.4765ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (6.5592ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (3.8849ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (3.6842ms)
+✔ defect observations retain the device civil day and offset through queued delivery (2.7588ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (2.8546ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.5195ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (50.3604ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.058ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (6.5857ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.2312ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (114.8748ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (33.419ms)
+✔ a lost diary response reuses the operation only for unchanged facts (34.3273ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (23.2272ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (39.4516ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (17.8226ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (43.7861ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (22.9479ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1117.3006
+
+
+--- type ---
+$ pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- qa-busy ---
+$ node --env-file=.env .local/pilot15/reuse.cjs backlog
+Exit code 0
+migrate 0
+Ready backlog
+Temporary QA database removed
+
+
+--- ios-export ---
+$ $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/samsung16/ios --max-workers 1
+Exit code 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 12184ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-69d07889854a9aa8076a638ce8437bc6.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/samsung16/ios
+
+
+--- apple ---
+$ pnpm test:apple .local/samsung16/ios
+Exit code 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI
+> node scripts/check-apple.mjs ".local/samsung16/ios"
+
+Bundle _expo/static/js/ios/index-69d07889854a9aa8076a638ce8437bc6.hbc 2905396 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+
+
+--- sim ---
+$ pnpm test:ios-simulators
+Exit code 2
+
+> construction-os@0.1.0 test:ios-simulators D:\PMC software XAI
+> node scripts/verify-ios-simulators.mjs
+
+Native verification unavailable. Use macOS with Xcode, iOS runtimes, Maestro and a simulator .app.
+ ELIFECYCLE  Command failed with exit code 2.
+
+
+--- samsung-migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- android-export ---
+$ $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform android --output-dir ../../.local/samsung16/android --max-workers 1
+Exit code 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android Bundled 23259ms apps\mobile\index.js (826 modules)
+
+› android bundles (1):
+_expo/static/js/android/index-8d08ca8d0a1a2611e0b743c51d4756b1.hbc (2.9MB)
+
+› Files (1):
+metadata.json (150B)
+
+Exported: ../../.local/samsung16/android
+
+
+--- samsung-build ---
+$ pnpm --dir .local/pilot15/work/apps/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\.local\pilot15\work\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 90ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.5s
+  Running TypeScript ...
+  Finished TypeScript in 11.1s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 802ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- ai ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test:conversation
+Exit code 1
+
+> construction-os@0.1.0 test:conversation D:\PMC software XAI
+> node --import tsx --test tests/conversation-guard.test.mjs tests/conversation-live.mjs
+
+✔ An approved quantity of zero must never become a statement of approval (2.0685ms)
+local-qwen3-1.7b.v1 For Podium concrete, the approved quantity is 0 m³ out of 80.000 m³ planned. The due date is 2027-01-01. [1] Podium concrete is due on 2027-01-01. [1]
+✔ Real model answers a cited question and follow-up, repeats exactly once and rechecks access (6999.2304ms)
+✖ An explicit new task replaces the previous subject even in a due-date follow-up (811.9208ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8020.6676
+
+✖ failing tests:
+
+test at tests\conversation-live.mjs:107:1
+✖ An explicit new task replaces the previous subject even in a due-date follow-up (811.9208ms)
+  AssertionError [ERR_ASSERTION]: /api/auth/sign-up/email HTTP 429
+  
+  429 !== 200
+  
+      at request (file:///D:/PMC%20software%20XAI/tests/conversation-live.mjs:16:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/conversation-live.mjs:117:17)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 429,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- backend-before-migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- red-tasks ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:4571';node --import tsx --test --test-name-pattern="explicit new task" tests/conversation-live.mjs
+Exit code 1
+✖ An explicit new task replaces the previous subject even in a due-date follow-up (17072.1707ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17231.7836
+
+✖ failing tests:
+
+test at tests\conversation-live.mjs:107:1
+✖ An explicit new task replaces the previous subject even in a due-date follow-up (17072.1707ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/conversation-live.mjs:152:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- guided ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";$env:UX_SCREENSHOTS=".local/samsung16/guided";pnpm test:guided
+Exit code 0
+
+> construction-os@0.1.0 test:guided D:\PMC software XAI
+> node --import tsx --test --test-concurrency=1 tests/assistant.test.mjs tests/guided-browser.mjs
+
+✔ Every page has a task name and offers only accessible next steps (1.9576ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (0.8229ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (2.4399ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (0.5119ms)
+✔ A new user can ask about real work, check its source, retry a lost reply and switch projects (13439.2121ms)
+✔ The shorter menu offers task directions and a keyboard-friendly way to find a section (4198.1022ms)
+✔ Client gets a local guide and no AI or financial records (3114.4364ms)
+✔ Apple web app includes a local standalone manifest and touch icon (3147.2951ms)
+✔ WebKit phone, tablet and laptop can ask for evidence and recover the project after reload (52194.3ms)
+✔ The schedule leads to its calendar and guided supplier entry moves without submitting (4589.6246ms)
+✔ AI tools start with questions and keep the other tasks one tap away (3516.383ms)
+✔ Guidance keeps separate tasks apart and compact mobile tabs keep the selected tool in view (3855.4176ms)
+✔ Everyday questions lead to the right task without searching private records (3543.8037ms)
+✔ Adjacent controls have a gap and a phone user can see the first diary task without scrolling (4260.5161ms)
+iPhoneSE 375 667 saved, reopened and independently checked
+iPhone 390 844 saved, reopened and independently checked
+iPad 820 1180 saved, reopened and independently checked
+MacBook 1440 900 saved, reopened and independently checked
+✔ WebKit saves one diary per device size and a second user reads each audited entry (11382.6243ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108115.5928
+
+
+--- qa-before ---
+$ node --env-file=.env .local/samsung16/brain.cjs backend-before
+Exit code 0
+migrate 0
+Ready backend-before
+Temporary QA database removed
+
+
+--- format2 ---
+$ pnpm exec prettier --write apps/mobile/App.tsx apps/mobile/field-ui.tsx apps/mobile/FieldHelp.tsx apps/mobile/SiteExecution.tsx apps/mobile/api.ts apps/web/app/components/project-assistant.tsx apps/web/app/lib/api-client.ts packages/contracts/project-assistant.ts packages/contracts/upload-retry.ts tests/android-release.test.ts tests/site-entry.test.mjs tests/assistant.test.mjs tests/upload-retry.test.mjs tests/upload-burst-live.mjs apps/api/src/project-intelligence.ts tests/guided-browser.mjs tests/conversation-live.mjs
+Exit code 0
+apps/mobile/App.tsx 338ms (unchanged)
+apps/mobile/field-ui.tsx 20ms (unchanged)
+apps/mobile/FieldHelp.tsx 25ms
+apps/mobile/SiteExecution.tsx 51ms (unchanged)
+apps/mobile/api.ts 12ms (unchanged)
+apps/web/app/components/project-assistant.tsx 44ms
+apps/web/app/lib/api-client.ts 10ms (unchanged)
+packages/contracts/project-assistant.ts 19ms
+packages/contracts/upload-retry.ts 8ms (unchanged)
+tests/android-release.test.ts 78ms (unchanged)
+tests/site-entry.test.mjs 70ms (unchanged)
+tests/assistant.test.mjs 13ms
+tests/upload-retry.test.mjs 5ms (unchanged)
+tests/upload-burst-live.mjs 5ms (unchanged)
+apps/api/src/project-intelligence.ts 105ms
+tests/guided-browser.mjs 29ms
+tests/conversation-live.mjs 12ms
+
+
+--- design2 ---
+$ node --import tsx --test tests/assistant.test.mjs tests/android-release.test.ts tests/site-entry.test.mjs
+Exit code 0
+✔ iOS simulator uses the host loopback and release still needs remote origins (68.6814ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (103.9725ms)
+✔ Ticket 10 release requires a separately validated web origin (19.9127ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (24.5187ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.5482ms)
+✔ local Gradle release validates both origins before packaging (202.8442ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (18.0896ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (33.0925ms)
+✔ background authentication failure pauses later worker executions for that credential (13.0125ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (9.6191ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (330.5633ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.8935ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (14.8686ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (16.1608ms)
+✔ gaining manager access preserves existing engineer drafts (17.1389ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (18.6099ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (17.7411ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.7447ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (9.7405ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (15.107ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.3328ms)
+✔ Ticket 9 self deletion available from Account and public web route (14.8822ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (29.9244ms)
+✔ Every page has a task name and offers only accessible next steps (3.0186ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (0.953ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (2.6388ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (0.5044ms)
+✔ ambiguous tasks show names without inventing a follow-up subject (0.3586ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (152.2677ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (46.9688ms)
+✔ a lost diary response reuses the operation only for unchanged facts (40.2476ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (29.3445ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (48.8531ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (28.2857ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (48.6318ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (35.6121ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1329.3867
+
+
+--- pilot ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test:pilot
+Exit code 0
+
+> construction-os@0.1.0 test:pilot D:\PMC software XAI
+> node --import tsx --test --test-concurrency=1 tests/task-help.test.mjs tests/setup-reliability.mjs tests/pilot-browser.mjs tests/site-entry.test.mjs
+
+✔ guided setup recovers a lost response across reload and leads to the next task (5239.9474ms)
+✔ engineer submits a photo, corrects a returned report, manager approves in one inbox (9032.9154ms)
+✔ six specialist screens offer focused tasks and preserve the BOQ draft (9113.9809ms)
+✔ changing a reporter to manager cannot authorize their own work (2823.5673ms)
+✔ a new user can find collections by ordinary words and learn what to do (2614.4214ms)
+✔ purchasing inbox shows a partial load, links to the right request and clears the decision after reload (5773.569ms)
+✔ legacy duplicate company and project submits resolve to one identity (1071.3723ms)
+✔ setup retries survive quota, reject changed facts and isolate users (820.1138ms)
+✔ parallel requests cannot claim the last project slot twice (948.2026ms)
+✔ restoring a project obeys limits and the current entitlement (1773.6745ms)
+✔ a smaller plan cannot strand active projects (1500.9601ms)
+✔ restore and create share a single available place (1362.6977ms)
+✔ new creation cannot race a plan reduction below current usage (1501.6363ms)
+✔ failed setup rolls back its receipt and explicit new operations permit identical names (1108.6516ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (188.0304ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (49.7417ms)
+✔ a lost diary response reuses the operation only for unchanged facts (25.0209ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (20.2056ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (41.481ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (21.5455ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (48.8353ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (38.7665ms)
+✔ plain-language search finds customer collections for managers and hides it for clients (2.3782ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47751.9313
+
+
+--- type2 ---
+$ pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- drafts ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";node --test tests/commercial-recovery.mjs
+Exit code 0
+✔ Unsubmitted quantities survive reload, exact rate text is preserved and saving clears the recovery copy (6215.9633ms)
+✔ A new server revision does not get overwritten by an older tab (6694.4719ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13325.7816
+
+
+--- current-migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- lint ---
+$ pnpm lint
+Exit code 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- fbbuild ---
+$ pnpm firebase:build
+Exit code 0
+
+> construction-os@0.1.0 firebase:build D:\PMC software XAI
+> node scripts/build-functions.mjs
+
+
+
+--- current-build ---
+$ pnpm --dir .local/samsung16/work/apps/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\.local\samsung16\work\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 40ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 9.4s
+  Running TypeScript ...
+  Finished TypeScript in 13.0s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 932ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- core ---
+$ $env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test
+Exit code 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts
+
+✔ iOS simulator uses the host loopback and release still needs remote origins (82.9823ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (106.286ms)
+✔ Ticket 10 release requires a separately validated web origin (18.4364ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (26.429ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.6578ms)
+✔ local Gradle release validates both origins before packaging (225.7854ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (17.1705ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (33.4843ms)
+✔ background authentication failure pauses later worker executions for that credential (12.0674ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (9.6523ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (363.8922ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.9229ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (15.1625ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (16.7501ms)
+✔ gaining manager access preserves existing engineer drafts (15.3972ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (15.7542ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (14.1305ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (2.057ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (10.8941ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (21.344ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (0.8658ms)
+✔ Ticket 9 self deletion available from Account and public web route (14.7083ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (33.6832ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (4.4212ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.3776ms)
+✔ release constraints, leap days and invalid networks (1.1501ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.9621ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (41.9798ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (8.4718ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (4.5881ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (5.8726ms)
+✔ defect observations retain the device civil day and offset through queued delivery (3.4609ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (3.2619ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.543ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (52.9307ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.0352ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (6.6543ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.4127ms)
+✔ Linux CI builds both amd64 images without publishing (5.782ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (1.8947ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (2.2176ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (0.9853ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (1.4471ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.3961ms)
+  ✔ test processes refuse a real Resend destination (0.6072ms)
+  ✔ queued email keeps its transport when a webhook gains priority (28.9902ms)
+  ✔ production worker refuses a pending development mailbox delivery (14.5541ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (125.8487ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (42.5842ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2538.3173ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (17239.9155ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (4268.495ms)
+✔ Cloud SQL sockets reject SSL options (8212.9353ms)
+✔ remote TCP requires verified TLS (12780.5739ms)
+✔ proxy limiters never default or fall back to client forwarding chains (4237.4035ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (5835.9929ms)
+✔ origin list rejects wildcards paths and plaintext (8025.855ms)
+✔ production web startup rejects missing support and retention approval (73.1069ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1242.6452ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (2.7503ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (9895.5844ms)
+✔ EAS preflight preserves the local iOS simulator profile (145.4906ms)
+✔ transcript quantities require a single explicit measurement (41.4081ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (4.2902ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (0.6865ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (4655.9608ms)
+  ✔ appointment and cancellation authority covers every PMC role (513.5182ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (60.5217ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (202.5771ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (341.9453ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (237.0001ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (113.5202ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (834.6098ms)
+  ✔ read-only project membership rejects writes before input validation (23.6759ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (18.1711ms)
+  ✔ manager can revoke a specialist grant immediately (27.0128ms)
+✔ PMC project authorization on an upgraded database (19387.5481ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (7993.0259ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (7127.8909ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (4.3933ms)
+    ✔ auth requests persist separate proxy client counters (20.8308ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (7281.2224ms)
+    ✔ Cloud Run PORT and HOST select the listener (4996.6617ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (806.6626ms)
+    ✔ project creation persists optional and inherited zones (1189.8021ms)
+    ✔ all four reports follow project midnight across the DST change (1000.5422ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (1.0118ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (2.6482ms)
+    ✔ .dockerignore meets the Cloud Run build contract (1.3394ms)
+  ✔ Stage 1 cloud publishing (15308.2555ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (3211.9583ms)
+    ✔ pool bounds and idle disconnect listener (0.1362ms)
+    ✔ evicts client on failed BEGIN (0.2732ms)
+    ✔ evicts client on failed ROLLBACK (0.0979ms)
+    ✔ exact signed decimal cents (0.8811ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (91.7406ms)
+    ✔ commitments retains the latest approved budget in each currency (9.7688ms)
+    ✔ variance retains the latest approved budget in each currency (7.3631ms)
+    ✔ cash flow retains the latest approved budget in each currency (73.4949ms)
+    ✔ same-day tranches conserve rounded order value (20.0454ms)
+    ✔ tower queries leave no session prepared statements (226.6967ms)
+    ✔ forecast rejects its preparer before inserting a review (65.548ms)
+    ✔ forecast review waits for the submission currency lock (217.7582ms)
+  ✔ Stage 1 financial and pool regressions (4092.8349ms)
+  ✔ tenant and project isolation, invitations and replay (101.5491ms)
+  ✔ company portfolio follows current manager grants and approved project facts (3669.09ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1893.7102ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (1278.2167ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (448.3929ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (203.2527ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (468.0579ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (860.0357ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1299.3196ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (1190.2105ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1403.0279ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (335.7876ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2997.8066ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (616.4382ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (220.8915ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (492.7833ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (799.248ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (545.2347ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (326.8792ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (530.1723ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (10265.7288ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (13537.4819ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (227.6886ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (153.9808ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1402.9687ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (1998.6374ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2438.9936ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (2108.1946ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1462.8201ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (4036.9426ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1659.3141ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (802.6618ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (798.0271ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (240.7381ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1629.6655ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (418.7631ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (380.42ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (230.3757ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (147.3914ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1158.2952ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (136.3855ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (191.348ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (647.488ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (880.7638ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1932.2158ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3636.4287ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (3179.7529ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (4207.5887ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4721.9033ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2583.3444ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (2515.2674ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (2903.8333ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (989.789ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1333.4039ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (2826.537ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1445.9805ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (1407.8085ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (2385.8517ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (2139.5475ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2267.5151ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1786.1767ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (1857.5615ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (2454.4936ms)
+  ✔ completion checks retain evidence and require independent review before closure (1761.6823ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1852.2156ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (518.2075ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1716.4057ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (623.2252ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (3108.3127ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (3600.4452ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (1429.7574ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (696.6013ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (415.5631ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (638.2589ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (779.9715ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (544.5092ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (1026.9352ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (453.5894ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (1020.479ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (4256.859ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (182.8087ms)
+  ✔ atomic import, retry, export and membership revocation (158.1044ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (202.542ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (875.6146ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (5362.1395ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (9349.4882ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (14211.3405ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (10864.5179ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (15171.2283ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (16929.3783ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (16938.8388ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (12914.8845ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (16171.1045ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (12615.9227ms)
+  ✔ session revocation denies subsequent requests (15.7736ms)
+✔ field submission, project authorization, immutable review and isolation (283113.2731ms)
+ℹ tests 200
+ℹ suites 0
+ℹ pass 200
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315540.7017
+
+
+--- firebase ---
+$ pnpm test:firebase
+Exit code 0
+
+> construction-os@0.1.0 test:firebase D:\PMC software XAI
+> tsx --test tests/firebase.test.ts
+
+✔ an interrupted Firebase upload response can replay the identical private object (3024.5577ms)
+✔ Firebase HTTP function persists a revision and serves its exact bytes only after project authorization (4035.8978ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13017.9877
+
+
+--- ai-updated ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3571';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test:conversation
+Exit code 1
+
+> construction-os@0.1.0 test:conversation D:\PMC software XAI
+> node --import tsx --test tests/conversation-guard.test.mjs tests/conversation-live.mjs
+
+✔ An approved quantity of zero must never become a statement of approval (2.1478ms)
+local-qwen3-1.7b.v1 For Podium concrete, the approved quantity is 0 m³ out of 80.000 m³ planned. The due date is 2027-01-01. [1] Podium concrete is due on 2027-01-01. [1]
+✔ Real model answers a cited question and follow-up, repeats exactly once and rechecks access (7880.4812ms)
+✖ An explicit new task replaces the previous subject even in a due-date follow-up (815.7573ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8930.7108
+
+✖ failing tests:
+
+test at tests\conversation-live.mjs:107:1
+✖ An explicit new task replaces the previous subject even in a due-date follow-up (815.7573ms)
+  AssertionError [ERR_ASSERTION]: /api/auth/sign-up/email HTTP 429
+  
+  429 !== 200
+  
+      at request (file:///D:/PMC%20software%20XAI/tests/conversation-live.mjs:16:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/conversation-live.mjs:117:17)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 429,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- red-expenses ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";node --test --test-name-pattern=expense tests/commercial-recovery.mjs
+Exit code 1
+✖ Direct expense reload preserves exact text and an interrupted submission cannot duplicate the cost (9794.0759ms)
+✖ Changing a cost code revision requires explicit reselection before recovered expense submission (9422.0114ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19990.2528
+
+✖ failing tests:
+
+test at tests\commercial-recovery.mjs:114:1
+✖ Direct expense reload preserves exact text and an interrupted submission cannot duplicate the cost (9794.0759ms)
+  locator.waitFor: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('region', { name: 'Actual expenditure' }).getByText(/Expense draft restored/) to be visible[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\commercial-recovery.mjs:117:51) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('region', { name: 'Actual expenditure' }).getByText(/Expense draft restored/) to be visible" ]
+  }
+
+test at tests\commercial-recovery.mjs:148:1
+✖ Changing a cost code revision requires explicit reselection before recovered expense submission (9422.0114ms)
+  locator.waitFor: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('region', { name: 'Actual expenditure' }).getByText(/Select the cost code again/) to be visible[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\commercial-recovery.mjs:152:55) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('region', { name: 'Actual expenditure' }).getByText(/Select the cost code again/) to be visible" ]
+  }
+
+
+--- expense-format ---
+$ pnpm exec prettier --write apps/web/app/expenditures.tsx tests/commercial-recovery.mjs tests/conversation-live.mjs
+Exit code 0
+apps/web/app/expenditures.tsx 180ms
+tests/commercial-recovery.mjs 55ms
+tests/conversation-live.mjs 24ms
+
+
+--- office-migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- ios-current ---
+$ $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/samsung16/ios-current --max-workers 1
+Exit code 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 10558ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-366adff17cb5ab6d709115235eaf3ea8.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/samsung16/ios-current
+
+
+--- apple-current ---
+$ pnpm test:apple .local/samsung16/ios-current
+Exit code 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI
+> node scripts/check-apple.mjs ".local/samsung16/ios-current"
+
+Bundle _expo/static/js/ios/index-366adff17cb5ab6d709115235eaf3ea8.hbc 2906212 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+
+
+--- android-current ---
+$ $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform android --output-dir ../../.local/samsung16/android-current --max-workers 1
+Exit code 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android Bundled 11357ms apps\mobile\index.js (826 modules)
+
+› android bundles (1):
+_expo/static/js/android/index-aa28703e770e1186c25a7e6d74ede567.hbc (2.9MB)
+
+› Files (1):
+metadata.json (150B)
+
+Exported: ../../.local/samsung16/android-current
+
+
+--- android-check ---
+$ python -m py_compile tests/android_field.py tests/android_site_execution.py tests/android_site_conflict.py tests/android_assistant.py
+Exit code 0
+
+
+--- web ---
+$ pnpm test:web
+Exit code 0
+
+> construction-os@0.1.0 test:web D:\PMC software XAI\.local\samsung16\suite
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (134.4067ms)
+✔ public Construction OS links /delete-account (24.6909ms)
+✔ public Construction OS links / (32.3045ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 344.134
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (200.5365ms)
+  ✔ Foundation slab task (392.4663ms)
+  ✔ Roof parapet task (244.4721ms)
+  ✔ Unspecified task requires clarification (107.2385ms)
+  ✔ Distinguish two approved reports on the same task (875.9376ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (935.7292ms)
+  ✔ Legacy unpinned report states register limitation honestly (291.1405ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (5319.7114ms)
+✔ Historical drawing answers in Edge (14114.4468ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (4783.3232ms)
+✔ self-service password recovery from Edge sign-in screen revokes prior sessions and resumes workspace (7692.7379ms)
+✔ simple home starts with a small menu and a searchable full directory (2832.6315ms)
+✔ project invites include specialists and a client sees only authorized work (5319.1216ms)
+✔ daily log records the chosen site, shift, counts and project day through reload (4403.4985ms)
+✔ exact-cent approval boundary selects the correct independent reviewers (2528.2129ms)
+✔ workspace hubs and module search open authorized project routes (2659.7252ms)
+✔ project overview links to common work and finds drawings by site terminology (2532.6391ms)
+✔ App Router sidebar opens a real module path (3252.9554ms)
+✔ App Router direct BOQ link survives reload (3136.549ms)
+✔ App Router Back and Forward restore project and module (4251.5966ms)
+✔ App Router resolves legacy project and tab links (2715.7095ms)
+✔ App Router navigation and active module fit 390x844 (3293.7847ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (5805.4575ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (9884.4853ms)
+✔ PMC specialists see domain routes and the client opens only published views (17151.8007ms)
+✔ revoked project membership removes the module and explains denied access (9446.7754ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107045.4889
+
+
+--- office-build ---
+$ pnpm --dir .local/samsung16/office/apps/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\.local\samsung16\office\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 34ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 9.2s
+  Running TypeScript ...
+  Finished TypeScript in 15.2s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 1364ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- red-prompts ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3499';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";node --import tsx --test --test-name-pattern="On small phones" tests/guided-browser.mjs
+Exit code 1
+✖ On small phones suggested questions leave space for the answer, with the final suggestion reachable (2659.8508ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3322.9606
+
+✖ failing tests:
+
+test at tests\guided-browser.mjs:490:1
+✖ On small phones suggested questions leave space for the answer, with the final suggestion reachable (2659.8508ms)
+  AssertionError [ERR_ASSERTION]: Suggested questions use 144px vertically on a 667px screen
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/guided-browser.mjs:499:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+
+--- guided-updated ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3571';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";$env:UX_SCREENSHOTS=".local/samsung16/current-ui";pnpm test:guided
+Exit code 0
+
+> construction-os@0.1.0 test:guided D:\PMC software XAI
+> node --import tsx --test --test-concurrency=1 tests/assistant.test.mjs tests/guided-browser.mjs
+
+✔ Every page has a task name and offers only accessible next steps (2.8539ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (1.0472ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (3.0756ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (0.6007ms)
+✔ ambiguous tasks show names without inventing a follow-up subject (0.6617ms)
+✔ A new user can ask about real work, check its source, retry a lost reply and switch projects (9270.5058ms)
+✔ The shorter menu offers task directions and a keyboard-friendly way to find a section (4296.003ms)
+✔ Client gets a local guide and no AI or financial records (4329.6607ms)
+✔ Apple web app includes a local standalone manifest and touch icon (2769.3318ms)
+✔ WebKit phone, tablet and laptop can ask for evidence and recover the project after reload (43799.2087ms)
+✔ The schedule leads to its calendar and guided supplier entry moves without submitting (8721.4787ms)
+✔ AI tools start with questions and keep the other tasks one tap away (5807.2383ms)
+✔ Guidance keeps separate tasks apart and compact mobile tabs keep the selected tool in view (6728.0995ms)
+✔ Everyday questions lead to the right task without searching private records (10283.268ms)
+✔ Adjacent controls have a gap and a phone user can see the first diary task without scrolling (9190.9768ms)
+iPhoneSE 375 667 saved, reopened and independently checked
+iPhone 390 844 saved, reopened and independently checked
+iPad 820 1180 saved, reopened and independently checked
+MacBook 1440 900 saved, reopened and independently checked
+✔ WebKit saves one diary per device size and a second user reads each audited entry (12121.941ms)
+✔ WebKit asks which concrete task is due, then follows the chosen task (6702.8565ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124968.8804
+
+
+--- controlled-copy ---
+$ node tests/controlled-copy-browser.mjs
+Exit code 0
+PASS: named field download, exact receipt digest, withdrawal, denial of subsequent controlled delivery and authorized archival read.
+
+
+--- contractor-copy ---
+$ node tests/contractor-copy-browser.mjs
+Exit code 0
+PASS: contractor PDF delivery and receipt on Edge with zero project memberships, exact retries, per-account claim, recall, export policy, filing, supersession, contractor changes and separate project membership removal.
+
+
+--- control-tower-budget ---
+$ node tests/control-tower-budget-browser.mjs
+Exit code 0
+Edge after reload, Excel cell values and PDF report text passed.
+
+
+--- usb-host3 ---
+$ . ./scripts/android-env.ps1; $list=adb devices -l;$list|ForEach-Object {$_ -replace '^\S+\s+(?=(device|unauthorized|offline)\b)','[serial] '}; $samsung=Get-PnpDevice -PresentOnly -ErrorAction Stop|Where-Object {$_.InstanceId -like 'USB\VID_04E8*'}; Write-Output "Present Samsung USB interfaces $($samsung.Count)";$samsung | Select-Object FriendlyName,Status,Class
+Exit code 0
+List of devices attached
+emulator-5566          host transport_id:4
+
+Present Samsung USB interfaces 0
+
+
+--- contractor-attribution ---
+$ node tests/contractor-attribution-browser.mjs
+Exit code 0
+Edge verified shared contractor assignment, persisted reload, correction and score ownership.
+
+
+--- expenses ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3671';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";node --test tests/commercial-recovery.mjs
+Exit code 0
+✔ Unsubmitted quantities survive reload, exact rate text is preserved and saving clears the recovery copy (9800.6663ms)
+✔ A new server revision does not get overwritten by an older tab (7284.8539ms)
+✔ Direct expense reload preserves exact text and an interrupted submission cannot duplicate the cost (9732.727ms)
+✔ Changing a cost code revision requires explicit reselection before recovered expense submission (6182.2017ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33560.8242
+
+
+--- direct-expense ---
+$ node tests/direct-expense-browser.mjs
+Exit code 0
+Direct expense browser acceptance passed: two managers, partial bank settlement, evidence, date and persisted balance.
+
+
+--- portfolio ---
+$ node tests/portfolio-browser.mjs
+Exit code 0
+PASS: portfolio isolation, office drill-down, earlier and later finishes, matched baseline, missing evidence and access revocation.
+
+
+--- qa-office ---
+$ node --env-file=.env .local/samsung16/office.cjs office
+Exit code 0
+migrate 0
+build 0
+Ready office
+Temporary QA database removed
+
+
+--- red-citation ---
+$ node --import tsx --test tests/assistant.test.mjs
+Exit code 1
+✔ Every page has a task name and offers only accessible next steps (3.0581ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (0.8731ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (2.5807ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (0.4707ms)
+✔ ambiguous tasks show names without inventing a follow-up subject (0.3673ms)
+✖ the model-selected task shows only the source it actually cites (4.0336ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.7536
+
+✖ failing tests:
+
+test at tests\assistant.test.mjs:132:1
+✖ the model-selected task shows only the source it actually cites (4.0336ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        kind: 'task',
+        title: 'Roof concrete'
+      },
+  +   {
+  +     kind: 'task',
+  +     title: 'Podium concrete'
+  +   }
+    ]
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\assistant.test.mjs:135:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { title: 'Roof concrete', kind: 'task' }, { title: 'Podium concrete', kind: 'task' } ],
+    expected: [ { title: 'Roof concrete', kind: 'task' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+
+--- ai-confirm ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3571';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test:conversation
+Exit code 0
+
+> construction-os@0.1.0 test:conversation D:\PMC software XAI
+> node --import tsx --test tests/conversation-guard.test.mjs tests/conversation-live.mjs
+
+✔ An approved quantity of zero must never become a statement of approval (2.168ms)
+local-qwen3-1.7b.v1 For Podium concrete, the approved quantity is 0 m³ out of 80.000 m³ planned. The due date is 2027-01-01. [1] Podium concrete is due on 2027-01-01. [1]
+✔ Real model answers a cited question and follow-up, repeats exactly once and rechecks access (6947.0749ms)
+Local sign-up limit. Waiting 10 seconds before retry.
+✔ An explicit new task replaces the previous subject even in a due-date follow-up (23341.0927ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30465.3257
+
+
+--- compact-format ---
+$ pnpm exec prettier --write packages/contracts/project-assistant.ts tests/assistant.test.mjs tests/guided-browser.mjs tests/upload-retry.test.mjs
+Exit code 0
+packages/contracts/project-assistant.ts 94ms
+tests/assistant.test.mjs 29ms
+tests/guided-browser.mjs 63ms
+tests/upload-retry.test.mjs 8ms
+
+
+--- design-final ---
+$ node --import tsx --test tests/assistant.test.mjs tests/android-release.test.ts tests/site-entry.test.mjs
+Exit code 0
+✔ iOS simulator uses the host loopback and release still needs remote origins (75.1077ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (104.5686ms)
+✔ Ticket 10 release requires a separately validated web origin (16.7598ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (20.7071ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.4829ms)
+✔ local Gradle release validates both origins before packaging (214.4649ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (16.0149ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (29.6481ms)
+✔ background authentication failure pauses later worker executions for that credential (12.8563ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (8.6783ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (343.8554ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.9128ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (15.2453ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (13.7435ms)
+✔ gaining manager access preserves existing engineer drafts (13.4601ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (15.3531ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (16.9824ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.8195ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (20.0338ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (15.6558ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (0.9926ms)
+✔ Ticket 9 self deletion available from Account and public web route (15.5786ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (27.771ms)
+✔ Every page has a task name and offers only accessible next steps (2.3566ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (1.2188ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (3.8697ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (0.6438ms)
+✔ ambiguous tasks show names without inventing a follow-up subject (0.3988ms)
+✔ the model-selected task shows only the source it actually cites (0.3105ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (137.4881ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (40.4599ms)
+✔ a lost diary response reuses the operation only for unchanged facts (27.8131ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (31.7145ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (59.1107ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (24.824ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (38.7352ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (26.7862ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1287.6316
+
+
+--- verify-migrate ---
+$ pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- retry-final ---
+$ node --import tsx --test tests/upload-retry.test.mjs tests/web-routes.test.ts
+Exit code 0
+✔ web retries the same frozen upload on a full worker pool (532.175ms)
+✔ web never retries other errors or writes without a revision or operation (1.7516ms)
+✔ web abort while waiting prevents another upload (477.7397ms)
+✔ mobile retries the same frozen upload on a full worker pool (439.3383ms)
+✔ mobile never retries other errors or writes without a revision or operation (1.0855ms)
+✔ mobile abort while waiting prevents another upload (483.5375ms)
+✔ a persistently busy decoder stops after the initial upload and three retries (2326.9002ms)
+✔ API client includes cookies, serializes a body and forwards cancellation (22.1966ms)
+✔ API errors retain server and proxy details, including MFA (1.443ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4525.4467
+
+
+--- qa-current ---
+$ node --env-file=.env .local/samsung16/current.cjs current
+Exit code 0
+migrate 0
+build 0
+Ready current
+Temporary QA database removed
+
+
+--- lint-final ---
+$ pnpm lint
+Exit code 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- verify-build ---
+$ pnpm --dir .local/samsung16/office/apps/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\.local\samsung16\office\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 83ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.6s
+  Running TypeScript ...
+  Finished TypeScript in 3.3s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 393ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- type-final ---
+$ pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- document-chain ---
+$ node tests/document-chain-browser.mjs
+Exit code 0
+PASS: three manager sessions, ordered issuance, deadlines, first issue and subsequent revision routes.
+
+
+--- build ---
+$ pnpm --filter @cos/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 41ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.0s
+  Running TypeScript ...
+  Finished TypeScript in 11.1s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 332ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+--- ios-final ---
+$ $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/samsung16/ios-final --max-workers 1
+Exit code 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 10331ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-081660b9491072693ccd2326502cf9e5.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/samsung16/ios-final
+
+
+--- apple-final ---
+$ pnpm test:apple .local/samsung16/ios-final
+Exit code 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI
+> node scripts/check-apple.mjs ".local/samsung16/ios-final"
+
+Bundle _expo/static/js/ios/index-081660b9491072693ccd2326502cf9e5.hbc 2906283 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+
+
+--- sim-final ---
+$ pnpm test:ios-simulators
+Exit code 2
+
+> construction-os@0.1.0 test:ios-simulators D:\PMC software XAI
+> node scripts/verify-ios-simulators.mjs
+
+Native verification unavailable. Use macOS with Xcode, iOS runtimes, Maestro and a simulator .app.
+ ELIFECYCLE  Command failed with exit code 2.
+
+
+--- health ---
+$ node -e "Promise.all(['/','/v1/health','/manifest.webmanifest','http://127.0.0.1:18382/v1/models','http://127.0.0.1:18092/status'].map(async path=>{const r=await fetch(new URL(path,'http://127.0.0.1:3210'),{signal:AbortSignal.timeout(50000)});console.log(path,r.status,path==='/v1/health'?(await r.json()).status:path.endsWith('/models')?(await r.json()).data.map(x=>x.id):path.endsWith('/status')?await r.text():r.headers.get('content-type'));if(!r.ok)process.exitCode=1}))"
+Exit code 0
+http://127.0.0.1:18382/v1/models 200 [ 'cos-qwen3' ]
+http://127.0.0.1:18092/status 200 packager-status:running
+/manifest.webmanifest 200 application/manifest+json
+/v1/health 200 ready
+/ 200 text/html; charset=utf-8
+
+
+--- usb-host4 ---
+$ . ./scripts/android-env.ps1; $list=adb devices -l;$list|ForEach-Object {$_ -replace '^\S+\s+(?=(device|unauthorized|offline)\b)','[serial] '}; $samsung=Get-PnpDevice -PresentOnly -ErrorAction Stop|Where-Object {$_.InstanceId -like 'USB\VID_04E8*'}; Write-Output "Present Samsung USB interfaces $($samsung.Count)";$samsung | Select-Object FriendlyName,Status,Class
+Exit code 0
+List of devices attached
+emulator-5566          host transport_id:4
+
+Present Samsung USB interfaces 0
+
+
+--- android-final ---
+$ $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform android --output-dir ../../.local/samsung16/android-final --max-workers 1
+Exit code 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android Bundled 10807ms apps\mobile\index.js (826 modules)
+
+› android bundles (1):
+_expo/static/js/android/index-ac00896528b546afe76232fcd6693c40.hbc (2.9MB)
+
+› Files (1):
+metadata.json (150B)
+
+Exported: ../../.local/samsung16/android-final
+
+
+--- routes ---
+$ pnpm test:routes
+Exit code 0
+
+> construction-os@0.1.0 test:routes D:\PMC software XAI\.local\samsung16\suite
+> node --import tsx tests/pilot-routes.mjs
+
+manager 72 permitted pages checked
+engineer 38 permitted pages checked
+commercial_manager 25 permitted pages checked
+planner 4 permitted pages checked
+qa_hse 11 permitted pages checked
+procurement_store 12 permitted pages checked
+client_viewer 3 permitted pages checked
+165 role and page visits. 0 require review.
+
+
+--- trial ---
+$ pnpm trial:connect
+Exit code 1
+
+> construction-os@0.1.0 trial:connect D:\PMC software XAI
+> node scripts/trial-connect.mjs
+
+Connect exactly one authorized SM-S938B by USB.
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- unit-final ---
+$ $env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test
+Exit code 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts
+
+✔ iOS simulator uses the host loopback and release still needs remote origins (95.983ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (151.5745ms)
+✔ Ticket 10 release requires a separately validated web origin (21.7197ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (27.0022ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.6685ms)
+✔ local Gradle release validates both origins before packaging (303.4927ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (19.9572ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (35.2632ms)
+✔ background authentication failure pauses later worker executions for that credential (18.9395ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (10.6647ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (732.7443ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (1.2044ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (21.5779ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (25.9423ms)
+✔ gaining manager access preserves existing engineer drafts (18.4484ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (16.5773ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (15.4678ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.1649ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (9.9931ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (14.4305ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.1152ms)
+✔ Ticket 9 self deletion available from Account and public web route (18.2111ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (31.3738ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (4.9133ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.4023ms)
+✔ release constraints, leap days and invalid networks (1.2457ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (1.7794ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (56.7131ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (10.4626ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (6.0741ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (8.2483ms)
+✔ defect observations retain the device civil day and offset through queued delivery (4.5207ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (4.4724ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.9377ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (86.7446ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.5369ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (6.3107ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.8039ms)
+✔ Linux CI builds both amd64 images without publishing (12.794ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (1.6932ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (2.1305ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (1.0544ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (2.3247ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.2171ms)
+  ✔ test processes refuse a real Resend destination (0.5212ms)
+  ✔ queued email keeps its transport when a webhook gains priority (26.3165ms)
+  ✔ production worker refuses a pending development mailbox delivery (10.6311ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (128.4245ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (42.0054ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2533.4192ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (29091.4761ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (4891.768ms)
+✔ Cloud SQL sockets reject SSL options (9897.3122ms)
+✔ remote TCP requires verified TLS (14969.3078ms)
+✔ proxy limiters never default or fall back to client forwarding chains (4437.0739ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (6204.5566ms)
+✔ origin list rejects wildcards paths and plaintext (9179.7079ms)
+✔ production web startup rejects missing support and retention approval (80.443ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1266.9781ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (1.9009ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (10477.3749ms)
+✔ EAS preflight preserves the local iOS simulator profile (155.0111ms)
+✔ transcript quantities require a single explicit measurement (55.761ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (5.8862ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (1.095ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (4691.658ms)
+  ✔ appointment and cancellation authority covers every PMC role (665.0218ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (78.2521ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (242.025ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (778.7048ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (311.3871ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (127.9219ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (842.861ms)
+  ✔ read-only project membership rejects writes before input validation (32.4805ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (24.7346ms)
+  ✔ manager can revoke a specialist grant immediately (39.3446ms)
+✔ PMC project authorization on an upgraded database (24982.828ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (7807.009ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (8162.4563ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (4.8966ms)
+    ✔ auth requests persist separate proxy client counters (23.0402ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (7933.4744ms)
+    ✔ Cloud Run PORT and HOST select the listener (5966ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (1256.7838ms)
+    ✔ project creation persists optional and inherited zones (1337.093ms)
+    ✔ all four reports follow project midnight across the DST change (1124.51ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (2.4303ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (1.3406ms)
+    ✔ .dockerignore meets the Cloud Run build contract (3.7633ms)
+  ✔ Stage 1 cloud publishing (17657.9095ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (4270.037ms)
+    ✔ pool bounds and idle disconnect listener (0.1436ms)
+    ✔ evicts client on failed BEGIN (0.3392ms)
+    ✔ evicts client on failed ROLLBACK (0.1074ms)
+    ✔ exact signed decimal cents (0.784ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (132.755ms)
+    ✔ commitments retains the latest approved budget in each currency (15.2491ms)
+    ✔ variance retains the latest approved budget in each currency (10.9523ms)
+    ✔ cash flow retains the latest approved budget in each currency (97.0681ms)
+    ✔ same-day tranches conserve rounded order value (21.4815ms)
+    ✔ tower queries leave no session prepared statements (211.5636ms)
+    ✔ forecast rejects its preparer before inserting a review (146.7185ms)
+    ✔ forecast review waits for the submission currency lock (208.7406ms)
+  ✔ Stage 1 financial and pool regressions (5193.1239ms)
+  ✔ tenant and project isolation, invitations and replay (85.4369ms)
+  ✔ company portfolio follows current manager grants and approved project facts (3844.3241ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1719.0944ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (1148.5497ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (420.3339ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (206.9171ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (188.9969ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (820.5238ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1122.2126ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (1008.9941ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1172.1123ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (397.4942ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2912.8609ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (580.7301ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (223.8382ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (483.6724ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (691.4385ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (451.1786ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (261.1333ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (473.5974ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (9406.4011ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (12724.0632ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (298.8891ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (122.4359ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1015.535ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (1720.7069ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2120.6148ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (1939.5539ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1496.6378ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (4236.3659ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1936.8604ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (598.6967ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (653.5689ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (347.0062ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1209.2064ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (586.8409ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (404.4257ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (271.3373ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (37.5589ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1208.0228ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (145.8566ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (183.9428ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (663.4394ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (793.9404ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1714.8196ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3381.4911ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (3015.4813ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (3338.6205ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (5414.2292ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2600.6137ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (3062.6258ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (2416.1232ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (1048.084ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1137.1099ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (2621.2495ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1380.1256ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (1371.1287ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (2243.4228ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (1925.8567ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2111.5774ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1704.6881ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (1555.7849ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (2398.0058ms)
+  ✔ completion checks retain evidence and require independent review before closure (1577.4052ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1666.5324ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (345.107ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1380.6352ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (423.111ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (1795.7128ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (2657.3181ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (1189.0514ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (692.4712ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (316.6946ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (561.2227ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (841.2218ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (631.939ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (894.3543ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (550.6852ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (920.4408ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (4314.2755ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (157.2823ms)
+  ✔ atomic import, retry, export and membership revocation (125.6916ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (161.4041ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (936.6555ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (16728.9229ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (3997.9016ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (21729.6138ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (3497.6587ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (11561.1669ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (11463.8302ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (11997.337ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (12976.5528ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (16068.8735ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (12979.7015ms)
+  ✔ session revocation denies subsequent requests (17.1522ms)
+✔ field submission, project authorization, immutable review and isolation (269871.9013ms)
+ℹ tests 200
+ℹ suites 0
+ℹ pass 200
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308391.5085
+
+
+--- firebase-final ---
+$ pnpm test:firebase
+Exit code 0
+
+> construction-os@0.1.0 test:firebase D:\PMC software XAI
+> tsx --test tests/firebase.test.ts
+
+✔ an interrupted Firebase upload response can replay the identical private object (1851.4762ms)
+✔ Firebase HTTP function persists a revision and serves its exact bytes only after project authorization (3187.88ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11004.9153
+
+
+--- metro ---
+$ node -e "const local='http://127.0.0.1:18092';(async()=>{const manifest=await fetch(local,{headers:{accept:'application/expo+json','expo-platform':'android'}});console.log('Metro Android manifest',manifest.status);const uri=new URL((await manifest.json()).launchAsset.url);if(!['127.0.0.1','localhost'].includes(uri.hostname)||uri.port!=='18092')throw Error('Unexpected origin');uri.searchParams.set('transform.bytecode','0');const response=await fetch(local+uri.pathname+uri.search,{signal:AbortSignal.timeout(120000)});const body=await response.text();console.log('Android development bundle',response.status,body.length);for(const label of ['Record site conditions','Report an issue','Find a tool','http://127.0.0.1:3210']){console.log(label,body.includes(label));if(!body.includes(label))process.exitCode=1}if(!response.ok)process.exitCode=1})()"
+Exit code 1
+Metro Android manifest 500
+[eval]:1
+const local='http://127.0.0.1:18092';(async()=>{const manifest=await fetch(local,{headers:{accept:'application/expo+json','expo-platform':'android'}});console.log('Metro Android manifest',manifest.status);const uri=new URL((await manifest.json()).launchAsset.url);if(!['127.0.0.1','localhost'].includes(uri.hostname)||uri.port!=='18092')throw Error('Unexpected origin');uri.searchParams.set('transform.bytecode','0');const response=await fetch(local+uri.pathname+uri.search,{signal:AbortSignal.timeout(120000)});const body=await response.text();console.log('Android development bundle',response.status,body.length);for(const label of ['Record site conditions','Report an issue','Find a tool','http://127.0.0.1:3210']){console.log(label,body.includes(label));if(!body.includes(label))process.exitCode=1}if(!response.ok)process.exitCode=1})()
+                                                                                                                                                                                                                                                                   ^
+
+TypeError: Cannot read properties of undefined (reading 'url')
+    at [eval]:1:260
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v26.14.0
+
+
+--- guided-final ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3671';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";$env:UX_SCREENSHOTS=".local/samsung16/verified";pnpm test:guided
+Exit code 0
+
+> construction-os@0.1.0 test:guided D:\PMC software XAI
+> node --import tsx --test --test-concurrency=1 tests/assistant.test.mjs tests/guided-browser.mjs
+
+✔ Every page has a task name and offers only accessible next steps (2.1769ms)
+✔ Assistant respects financial boundaries and empty or disputed evidence (1.0717ms)
+✔ Weekly updates pin seven project days and keep approval, pending and returned entries distinct (3.1754ms)
+✔ a task follow-up offers a different question and no actions for unverified evidence (0.6096ms)
+✔ ambiguous tasks show names without inventing a follow-up subject (0.5694ms)
+✔ the model-selected task shows only the source it actually cites (0.2795ms)
+✔ A new user can ask about real work, check its source, retry a lost reply and switch projects (10531.1892ms)
+✔ The shorter menu offers task directions and a keyboard-friendly way to find a section (4289.0534ms)
+✔ Client gets a local guide and no AI or financial records (3275.5735ms)
+✔ Apple web app includes a local standalone manifest and touch icon (2700.736ms)
+✔ WebKit phone, tablet and laptop can ask for evidence and recover the project after reload (44821.3586ms)
+✔ The schedule leads to its calendar and guided supplier entry moves without submitting (4985.8771ms)
+✔ AI tools start with questions and keep the other tasks one tap away (5888.4547ms)
+✔ Guidance keeps separate tasks apart and compact mobile tabs keep the selected tool in view (4013.3158ms)
+✔ Everyday questions lead to the right task without searching private records (4056.0576ms)
+✔ Adjacent controls have a gap and a phone user can see the first diary task without scrolling (4515.6242ms)
+iPhoneSE 375 667 saved, reopened and independently checked
+iPhone 390 844 saved, reopened and independently checked
+iPad 820 1180 saved, reopened and independently checked
+MacBook 1440 900 saved, reopened and independently checked
+✔ WebKit saves one diary per device size and a second user reads each audited entry (11897.9579ms)
+✔ WebKit asks which concrete task is due, then follows the chosen task (8894.7921ms)
+✔ On small phones suggested questions leave space for the answer, with the final suggestion reachable (3043.7435ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114038.3708
+
+
+--- metro-host ---
+$ node -e "const local='http://127.0.0.1:18092';(async()=>{const manifest=await fetch(local,{headers:{accept:'application/expo+json','expo-platform':'android'}});console.log('Metro Android manifest',manifest.status);const uri=new URL((await manifest.json()).launchAsset.url);if(!['127.0.0.1','localhost'].includes(uri.hostname)||uri.port!=='18092')throw Error('Unexpected origin');uri.searchParams.set('transform.bytecode','0');const response=await fetch(local+uri.pathname+uri.search,{signal:AbortSignal.timeout(120000)});const body=await response.text();console.log('Android development bundle',response.status,body.length);for(const label of ['Record site conditions','Report an issue','Find a tool','http://127.0.0.1:3210']){console.log(label,body.includes(label));if(!body.includes(label))process.exitCode=1}if(!response.ok)process.exitCode=1})()"
+Exit code 1
+Metro Android manifest 500
+[eval]:1
+const local='http://127.0.0.1:18092';(async()=>{const manifest=await fetch(local,{headers:{accept:'application/expo+json','expo-platform':'android'}});console.log('Metro Android manifest',manifest.status);const uri=new URL((await manifest.json()).launchAsset.url);if(!['127.0.0.1','localhost'].includes(uri.hostname)||uri.port!=='18092')throw Error('Unexpected origin');uri.searchParams.set('transform.bytecode','0');const response=await fetch(local+uri.pathname+uri.search,{signal:AbortSignal.timeout(120000)});const body=await response.text();console.log('Android development bundle',response.status,body.length);for(const label of ['Record site conditions','Report an issue','Find a tool','http://127.0.0.1:3210']){console.log(label,body.includes(label));if(!body.includes(label))process.exitCode=1}if(!response.ok)process.exitCode=1})()
+                                                                                                                                                                                                                                                                   ^
+
+TypeError: Cannot read properties of undefined (reading 'url')
+    at [eval]:1:260
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v26.14.0
+
+
+--- day ---
+$ $env:UX_SCREENSHOTS="../day";pnpm test:daylight
+Exit code 0
+
+> construction-os@0.1.0 test:daylight D:\PMC software XAI\.local\samsung16\suite
+> node --import tsx tests/daylight-browser.mjs
+
+Appearance day
+overview 0 forms 0 contrast issues
+company-portfolio 0 forms 0 contrast issues
+control-tower 1 forms 0 contrast issues
+ai-intelligence 5 forms 0 contrast issues
+enterprise-webhooks 3 forms 0 contrast issues
+material-supply-risk 0 forms 0 contrast issues
+project-time-machine 1 forms 0 contrast issues
+activity 0 forms 0 contrast issues
+project-setup 8 forms 0 contrast issues
+reports 0 forms 0 contrast issues
+wbs-kanban 2 forms 0 contrast issues
+issues-site-log 4 forms 0 contrast issues
+calendars 1 forms 0 contrast issues
+schedule 0 forms 0 contrast issues
+attendance 0 forms 0 contrast issues
+productivity 0 forms 0 contrast issues
+equipment 0 forms 0 contrast issues
+maintenance 0 forms 0 contrast issues
+rentals 1 forms 0 contrast issues
+boq 1 forms 0 contrast issues
+estimates 0 forms 0 contrast issues
+cost-codes 0 forms 0 contrast issues
+budgets 0 forms 0 contrast issues
+expenditure 0 forms 0 contrast issues
+cost-forecasts 0 forms 0 contrast issues
+contractors 1 forms 0 contrast issues
+contracts 0 forms 0 contrast issues
+work-orders 0 forms 0 contrast issues
+variation-orders 1 forms 0 contrast issues
+measurements 0 forms 0 contrast issues
+contractor-bills 0 forms 0 contrast issues
+payment-certification 1 forms 0 contrast issues
+payment-tracking 0 forms 0 contrast issues
+final-accounts 0 forms 0 contrast issues
+supplier-payments 0 forms 0 contrast issues
+cash-flow 1 forms 0 contrast issues
+profitability 0 forms 0 contrast issues
+reconciliation 0 forms 0 contrast issues
+contractor-performance 0 forms 0 contrast issues
+receivables 0 forms 0 contrast issues
+customer-receipts 0 forms 0 contrast issues
+retention 0 forms 0 contrast issues
+suppliers 1 forms 0 contrast issues
+materials 0 forms 0 contrast issues
+requisitions 0 forms 0 contrast issues
+enquiries 0 forms 0 contrast issues
+purchase-orders 2 forms 0 contrast issues
+delivery-schedule 0 forms 0 contrast issues
+receiving 1 forms 0 contrast issues
+stock 0 forms 0 contrast issues
+reorder-levels 0 forms 0 contrast issues
+supplier-invoices 0 forms 0 contrast issues
+inspections 0 forms 0 contrast issues
+material-tests 0 forms 0 contrast issues
+non-conformances 0 forms 0 contrast issues
+corrective-actions 0 forms 0 contrast issues
+field-defects 0 forms 0 contrast issues
+snag-lists 0 forms 0 contrast issues
+safety-observations 0 forms 0 contrast issues
+incident-reports 0 forms 0 contrast issues
+work-permits 0 forms 0 contrast issues
+drawings 3 forms 0 contrast issues
+workflow-inbox 0 forms 0 contrast issues
+document-approvals 2 forms 0 contrast issues
+rfis 0 forms 0 contrast issues
+submittals 0 forms 0 contrast issues
+transmittals 0 forms 0 contrast issues
+meetings 0 forms 0 contrast issues
+completion-checks 0 forms 0 contrast issues
+warranties 0 forms 0 contrast issues
+certificates 0 forms 0 contrast issues
+handover-packages 2 forms 0 contrast issues
+Desktop pages 72 failures []
+Contrast pairs 0 []
+
+
+--- expenses-final ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3671';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";node --test tests/commercial-recovery.mjs
+Exit code 0
+✔ Unsubmitted quantities survive reload, exact rate text is preserved and saving clears the recovery copy (6495.1103ms)
+✔ A new server revision does not get overwritten by an older tab (5960.0577ms)
+✔ Direct expense reload preserves exact text and an interrupted submission cannot duplicate the cost (8748.4682ms)
+✔ Changing a cost code revision requires explicit reselection before recovered expense submission (6274.2075ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27907.464
+
+
+--- metro-new ---
+$ node -e "const local='http://127.0.0.1:18092';(async()=>{const manifest=await fetch(local,{headers:{accept:'application/expo+json','expo-platform':'android'}});console.log('Metro Android manifest',manifest.status);const uri=new URL((await manifest.json()).launchAsset.url);if(!['127.0.0.1','localhost'].includes(uri.hostname)||uri.port!=='18092')throw Error('Unexpected origin');uri.searchParams.set('transform.bytecode','0');const response=await fetch(local+uri.pathname+uri.search,{signal:AbortSignal.timeout(120000)});const body=await response.text();console.log('Android development bundle',response.status,body.length);for(const label of ['Record site conditions','Report an issue','Find a tool','http://127.0.0.1:3210']){console.log(label,body.includes(label));if(!body.includes(label))process.exitCode=1}if(!response.ok)process.exitCode=1})()"
+Exit code 0
+Metro Android manifest 200
+Android development bundle 200 5601132
+Record site conditions true
+Report an issue true
+Find a tool true
+http://127.0.0.1:3210 true
+
+
+--- pilot-final ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3671';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test:pilot
+Exit code 0
+
+> construction-os@0.1.0 test:pilot D:\PMC software XAI
+> node --import tsx --test --test-concurrency=1 tests/task-help.test.mjs tests/setup-reliability.mjs tests/pilot-browser.mjs tests/site-entry.test.mjs
+
+✔ guided setup recovers a lost response across reload and leads to the next task (6404.6389ms)
+✔ engineer submits a photo, corrects a returned report, manager approves in one inbox (8799.3864ms)
+✔ six specialist screens offer focused tasks and preserve the BOQ draft (7823.4071ms)
+✔ changing a reporter to manager cannot authorize their own work (2758.224ms)
+✔ a new user can find collections by ordinary words and learn what to do (2624.7132ms)
+✔ purchasing inbox shows a partial load, links to the right request and clears the decision after reload (5458.808ms)
+✔ legacy duplicate company and project submits resolve to one identity (907.8344ms)
+✔ setup retries survive quota, reject changed facts and isolate users (611.3817ms)
+✔ parallel requests cannot claim the last project slot twice (832.3581ms)
+✔ restoring a project obeys limits and the current entitlement (1451.527ms)
+✔ a smaller plan cannot strand active projects (1772.0319ms)
+✔ restore and create share a single available place (1403.0597ms)
+✔ new creation cannot race a plan reduction below current usage (1298.0947ms)
+✔ failed setup rolls back its receipt and explicit new operations permit identical names (1279.1699ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (111.8936ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (31.6249ms)
+✔ a lost diary response reuses the operation only for unchanged facts (25.5576ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (38.6417ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (55.1054ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (20.8962ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (41.5825ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (41.0455ms)
+✔ plain-language search finds customer collections for managers and hides it for clients (1.746ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46810.4091
+
+
+--- burst-final ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3671';$env:COS_TEST_API='http://127.0.0.1:4671';node --import tsx --test tests/upload-burst-live.mjs
+Exit code 0
+Server responses { '201': 12, '503': 11 } distinct payloads 12 stored documents 12
+✔ twelve simultaneous document submissions persist as exactly twelve first revisions (2604.9588ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2933.9151
+
+
+--- night ---
+$ $env:UX_SCREENSHOTS="../night";$env:COS_THEME="night";pnpm test:daylight
+Exit code 0
+
+> construction-os@0.1.0 test:daylight D:\PMC software XAI\.local\samsung16\suite
+> node --import tsx tests/daylight-browser.mjs
+
+Appearance night
+overview 0 forms 0 contrast issues
+company-portfolio 0 forms 0 contrast issues
+control-tower 1 forms 0 contrast issues
+ai-intelligence 5 forms 0 contrast issues
+enterprise-webhooks 3 forms 0 contrast issues
+material-supply-risk 0 forms 0 contrast issues
+project-time-machine 1 forms 0 contrast issues
+activity 0 forms 0 contrast issues
+project-setup 8 forms 0 contrast issues
+reports 0 forms 0 contrast issues
+wbs-kanban 2 forms 0 contrast issues
+issues-site-log 4 forms 0 contrast issues
+calendars 1 forms 0 contrast issues
+schedule 0 forms 0 contrast issues
+attendance 0 forms 0 contrast issues
+productivity 0 forms 0 contrast issues
+equipment 0 forms 0 contrast issues
+maintenance 0 forms 0 contrast issues
+rentals 1 forms 0 contrast issues
+boq 1 forms 0 contrast issues
+estimates 0 forms 0 contrast issues
+cost-codes 0 forms 0 contrast issues
+budgets 0 forms 0 contrast issues
+expenditure 0 forms 0 contrast issues
+cost-forecasts 0 forms 0 contrast issues
+contractors 1 forms 0 contrast issues
+contracts 0 forms 0 contrast issues
+work-orders 0 forms 0 contrast issues
+variation-orders 1 forms 0 contrast issues
+measurements 0 forms 0 contrast issues
+contractor-bills 0 forms 0 contrast issues
+payment-certification 1 forms 0 contrast issues
+payment-tracking 0 forms 0 contrast issues
+final-accounts 0 forms 0 contrast issues
+supplier-payments 0 forms 0 contrast issues
+cash-flow 1 forms 0 contrast issues
+profitability 0 forms 0 contrast issues
+reconciliation 0 forms 0 contrast issues
+contractor-performance 0 forms 0 contrast issues
+receivables 0 forms 0 contrast issues
+customer-receipts 0 forms 0 contrast issues
+retention 0 forms 0 contrast issues
+suppliers 1 forms 0 contrast issues
+materials 0 forms 0 contrast issues
+requisitions 0 forms 0 contrast issues
+enquiries 0 forms 0 contrast issues
+purchase-orders 2 forms 0 contrast issues
+delivery-schedule 0 forms 0 contrast issues
+receiving 1 forms 0 contrast issues
+stock 0 forms 0 contrast issues
+reorder-levels 0 forms 0 contrast issues
+supplier-invoices 0 forms 0 contrast issues
+inspections 0 forms 0 contrast issues
+material-tests 0 forms 0 contrast issues
+non-conformances 0 forms 0 contrast issues
+corrective-actions 0 forms 0 contrast issues
+field-defects 0 forms 0 contrast issues
+snag-lists 0 forms 0 contrast issues
+safety-observations 0 forms 0 contrast issues
+incident-reports 0 forms 0 contrast issues
+work-permits 0 forms 0 contrast issues
+drawings 3 forms 0 contrast issues
+workflow-inbox 0 forms 0 contrast issues
+document-approvals 2 forms 0 contrast issues
+rfis 0 forms 0 contrast issues
+submittals 0 forms 0 contrast issues
+transmittals 0 forms 0 contrast issues
+meetings 0 forms 0 contrast issues
+completion-checks 0 forms 0 contrast issues
+warranties 0 forms 0 contrast issues
+certificates 0 forms 0 contrast issues
+handover-packages 2 forms 0 contrast issues
+Desktop pages 72 failures []
+Contrast pairs 0 []
+
+
+--- qa-site ---
+$ node --env-file=.env .local/samsung16/web.cjs samsung
+Exit code 0
+migrate 0
+build 0
+Ready samsung
+Overdue document notifications delivered 1
+Temporary QA database removed
+
+
+--- ai-final ---
+$ $env:WEB_TEST_ORIGIN='http://127.0.0.1:3671';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";pnpm test:conversation
+Exit code 0
+
+> construction-os@0.1.0 test:conversation D:\PMC software XAI
+> node --import tsx --test tests/conversation-guard.test.mjs tests/conversation-live.mjs
+
+✔ An approved quantity of zero must never become a statement of approval (2.0435ms)
+local-qwen3-1.7b.v1 For Podium concrete, the approved quantity is 0 m³ out of 80.000 m³ planned. The due date is 2027-01-01. [1] Podium concrete is due on 2027-01-01. [1]
+✔ Real model answers a cited question and follow-up, repeats exactly once and rechecks access (6546.4364ms)
+Local sign-up limit. Waiting 4 seconds before retry.
+✔ An explicit new task replaces the previous subject even in a due-date follow-up (15882.5748ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22618.5869
+
+
+--- red-trial ---
+$ node --test tests/trial-connect.test.mjs
+Exit code 1
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (1.9679ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (0.5243ms)
+✔ another app's Metro mapping is left untouched (0.1655ms)
+✖ Metro running with a broken app manifest cannot pass the trial check (28.5688ms)
+✖ a different project or an unavailable Android bundle cannot pass (0.6004ms)
+✔ the trial can load the Android entry file on the local server (0.2675ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.7633
+
+✖ failing tests:
+
+test at tests\trial-connect.test.mjs:62:1
+✖ Metro running with a broken app manifest cannot pass the trial check (28.5688ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/trial-connect.test.mjs:63:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /manifest/i,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\trial-connect.test.mjs:65:1
+✖ a different project or an unavailable Android bundle cannot pass (0.6004ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/trial-connect.test.mjs:66:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Construction OS/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+
+--- trial-format ---
+$ pnpm exec prettier --write scripts/trial-connect.mjs tests/trial-connect.test.mjs
+Exit code 0
+scripts/trial-connect.mjs 61ms
+tests/trial-connect.test.mjs 11ms
+
+
+--- trial-green ---
+$ node --test tests/trial-connect.test.mjs
+Exit code 0
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (1.8418ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (0.5706ms)
+✔ another app's Metro mapping is left untouched (0.2058ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (30.2879ms)
+✔ a different project or an unavailable Android bundle cannot pass (1.9425ms)
+✔ the trial can load the Android entry file on the local server (0.4888ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221.0147
+
+
+--- trial-retest ---
+$ pnpm trial:connect
+Exit code 1
+
+> construction-os@0.1.0 trial:connect D:\PMC software XAI
+> node scripts/trial-connect.mjs
+
+Connect exactly one authorized SM-S938B by USB.
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- lint-verified ---
+$ pnpm lint
+Exit code 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- type-verified ---
+$ pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- schema ---
+$ $env:__UNSAFE_EXPO_HOME_DIRECTORY="$pwd\.local\samsung16\offline-expo";$env:EXPO_NO_DOTENV='1';$env:EXPO_NO_TELEMETRY='1';node -e "require('./node_modules/@expo/cli/build/src/api/getExpoSchema.js').getAssetSchemasAsync('58.0.0').then(fields=>{console.log('SDK 58 asset schema fields',fields.length);if(!fields.includes('icon'))process.exitCode=1}).catch(e=>{console.error(e.message,e.cause?.code);process.exitCode=1})"
+Exit code 0
+SDK 58 asset schema fields 6
+
+
+--- assets ---
+$ node -e "const origin='http://127.0.0.1:18092';(async()=>{for(const platform of ['android','ios']){const m=await fetch(origin,{headers:{accept:'application/expo+json','expo-platform':platform}});const d=await m.json(),e=d.extra.expoClient;console.log(platform,'manifest',m.status,e.slug,e.sdkVersion);for(const [label,uri] of Object.entries({icon:e.iconUrl,splash:e.splash?.imageUrl,entry:d.launchAsset.url})){if(!uri){console.log(label,'missing URL');process.exitCode=1;continue}const u=new URL(uri);if(!['127.0.0.1','localhost'].includes(u.hostname)||u.port!=='18092')throw Error('Unexpected host');const r=await fetch(origin+u.pathname+u.search,{signal:AbortSignal.timeout(120000),redirect:'error'});const bytes=(await r.arrayBuffer()).byteLength;console.log(label,r.status,bytes);if(!r.ok||!bytes)process.exitCode=1}}})()"
+Exit code 1
+android manifest 200 construction-os 58.0.0
+icon 200 10361
+splash missing URL
+entry 200 5630318
+ios manifest 200 construction-os 58.0.0
+icon 200 10361
+splash missing URL
+entry 200 5623439
+
+
+--- asset-schema ---
+$ $env:__UNSAFE_EXPO_HOME_DIRECTORY="$pwd\.local\samsung16\offline-expo";$env:EXPO_OFFLINE='1';node -e "require('./node_modules/@expo/cli/build/src/api/getExpoSchema.js').getAssetSchemasAsync('58.0.0').then(fields=>console.log(fields))"
+Exit code 0
+[
+  'icon',
+  'android.icon',
+  'android.adaptiveIcon.foregroundImage',
+  'android.adaptiveIcon.monochromeImage',
+  'android.adaptiveIcon.backgroundImage',
+  'web.splash.image'
+]
+
+
+--- assets-verified ---
+$ node -e "const origin='http://127.0.0.1:18092';(async()=>{for(const platform of ['android','ios']){const m=await fetch(origin,{headers:{accept:'application/expo+json','expo-platform':platform}});const d=await m.json(),e=d.extra.expoClient;console.log(platform,'manifest',m.status,e.slug,e.sdkVersion);for(const [label,uri] of Object.entries({icon:e.iconUrl,splash:new URL(e.splash.image.split('/').pop(),e.iconUrl).href,adaptive:e.android.adaptiveIcon.foregroundImageUrl,entry:d.launchAsset.url})){if(!uri){console.log(label,'missing URL');process.exitCode=1;continue}const u=new URL(uri);if(!['127.0.0.1','localhost'].includes(u.hostname)||u.port!=='18092')throw Error('Unexpected host');const r=await fetch(origin+u.pathname+u.search,{signal:AbortSignal.timeout(120000),redirect:'error'});const body=Buffer.from(await r.arrayBuffer()),bytes=body.length;if(label!=='entry'){const file=label==='icon'?e.icon:label==='splash'?e.splash.image:e.android.adaptiveIcon.foregroundImage;if(!body.equals(require('node:fs').readFileSync('apps/mobile/'+file))) throw Error('Asset mismatch '+label)}console.log(label,r.status,bytes);if(!r.ok||!bytes)process.exitCode=1}}})()"
+Exit code 0
+android manifest 200 construction-os 58.0.0
+icon 200 10361
+splash 200 10361
+adaptive 200 10360
+entry 200 5630318
+ios manifest 200 construction-os 58.0.0
+icon 200 10361
+splash 200 10361
+adaptive 200 10360
+entry 200 5623439
+
+
+--- usb-final ---
+$ . ./scripts/android-env.ps1; $list=adb devices -l;$list|ForEach-Object {$_ -replace '^\S+\s+(?=(device|unauthorized|offline)\b)','[serial] '}; $samsung=Get-PnpDevice -PresentOnly -ErrorAction Stop|Where-Object {$_.InstanceId -like 'USB\VID_04E8*'}; Write-Output "Present Samsung USB interfaces $($samsung.Count)";$samsung | Select-Object FriendlyName,Status,Class; $android=@(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object {$_.InstanceId -like 'USB\*' -and ($_.FriendlyName -match 'Samsung|Android|SM-S938|ADB Interface|Galaxy S25|Unknown USB Device')}); Write-Output "Matching Android or unknown USB interfaces $($android.Count)";$android|Select-Object FriendlyName,Status,Class
+Exit code 0
+List of devices attached
+emulator-5566          host transport_id:4
+
+Present Samsung USB interfaces 0
+Matching Android or unknown USB interfaces 0
+
+
+--- load25 ---
+$ $env:HOST='127.0.0.1';$env:BENCH_PROJECTS='24';$env:BENCH_READ_SECONDS='10';node --env-file=.env scripts/benchmark-phase13.mjs --enforce-read-slo
+Exit code 0
+{
+  "hardware": {
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 16,
+    "cpuModel": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "totalMemGb": 23.71
+  },
+  "volume": {
+    "projects": 25,
+    "projectsWithPostedExpenses": 24,
+    "seeded": {
+      "reports": 12,
+      "documents": 12
+    },
+    "afterBurst": {
+      "reports": 12,
+      "documents": 16
+    }
+  },
+  "measurements": [
+    {
+      "operation": "Concurrent field report submissions (worker cap 4)",
+      "concurrency": 4,
+      "statuses": {
+        "201": 4
+      },
+      "accepted": 4,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 230.38,
+      "p50Ms": 212.67,
+      "p95Ms": 229.83,
+      "p99Ms": 229.83
+    },
+    {
+      "operation": "Concurrent document uploads (worker cap 4)",
+      "concurrency": 4,
+      "statuses": {
+        "201": 4
+      },
+      "accepted": 4,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 149.72,
+      "p50Ms": 144.79,
+      "p95Ms": 149.33,
+      "p99Ms": 149.33
+    },
+    {
+      "operation": "Upload burst backpressure check (12 simultaneous)",
+      "concurrency": 12,
+      "statuses": {
+        "201": 4,
+        "503": 8
+      },
+      "accepted": 4,
+      "busy": 8,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 214.91,
+      "p50Ms": 132.76,
+      "p95Ms": 214.48,
+      "p99Ms": 214.48
+    },
+    {
+      "operation": "Concurrent document searches",
+      "concurrency": 20,
+      "statuses": {
+        "200": 20
+      },
+      "accepted": 20,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 46.61,
+      "p50Ms": 40.26,
+      "p95Ms": 44.78,
+      "p99Ms": 44.99
+    },
+    {
+      "operation": "Concurrent portfolio reads",
+      "concurrency": 50,
+      "statuses": {
+        "200": 50
+      },
+      "accepted": 50,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 557.99,
+      "p50Ms": 371.2,
+      "p95Ms": 545.44,
+      "p99Ms": 555.04
+    },
+    {
+      "operation": "Concurrent control tower analytics reads",
+      "concurrency": 50,
+      "statuses": {
+        "200": 50
+      },
+      "accepted": 50,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 1007.6,
+      "p50Ms": 711.76,
+      "p95Ms": 998.71,
+      "p99Ms": 1005.9
+    }
+  ],
+  "pacedReads": {
+    "scheduledRequestsPerSecond": 50,
+    "scheduledSeconds": 10,
+    "requests": 500,
+    "errors": 0,
+    "wallMs": 10088,
+    "maxDispatchDelayMs": 16,
+    "p50Ms": 113.06,
+    "p95Ms": 131.11,
+    "p99Ms": 144.03,
+    "meetsReadTarget": true
+  },
+  "proposedProductionSloTargets": {
+    "readEndpointsP95Ms": "< 300ms at p95 under 50 req/s",
+    "writeTransactionsP95Ms": "< 600ms at p95 under 25 req/s",
+    "fileUploadsP95Ms": "< 1200ms at p95 for <= 4.5MB raster/PDF"
+  }
+}
+
+
+--- load3 ---
+$ $env:HOST='127.0.0.1';$env:BENCH_PROJECTS='2';$env:BENCH_READ_SECONDS='10';node --env-file=.env scripts/benchmark-phase13.mjs --enforce-read-slo
+Exit code 0
+{
+  "hardware": {
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 16,
+    "cpuModel": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "totalMemGb": 23.71
+  },
+  "volume": {
+    "projects": 3,
+    "projectsWithPostedExpenses": 2,
+    "seeded": {
+      "reports": 12,
+      "documents": 12
+    },
+    "afterBurst": {
+      "reports": 12,
+      "documents": 16
+    }
+  },
+  "measurements": [
+    {
+      "operation": "Concurrent field report submissions (worker cap 4)",
+      "concurrency": 4,
+      "statuses": {
+        "201": 4
+      },
+      "accepted": 4,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 351.67,
+      "p50Ms": 232.43,
+      "p95Ms": 351.12,
+      "p99Ms": 351.12
+    },
+    {
+      "operation": "Concurrent document uploads (worker cap 4)",
+      "concurrency": 4,
+      "statuses": {
+        "201": 4
+      },
+      "accepted": 4,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 164.99,
+      "p50Ms": 160.01,
+      "p95Ms": 164.64,
+      "p99Ms": 164.64
+    },
+    {
+      "operation": "Upload burst backpressure check (12 simultaneous)",
+      "concurrency": 12,
+      "statuses": {
+        "201": 4,
+        "503": 8
+      },
+      "accepted": 4,
+      "busy": 8,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 238.2,
+      "p50Ms": 155.33,
+      "p95Ms": 238.18,
+      "p99Ms": 238.18
+    },
+    {
+      "operation": "Concurrent document searches",
+      "concurrency": 20,
+      "statuses": {
+        "200": 20
+      },
+      "accepted": 20,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 49.54,
+      "p50Ms": 44.55,
+      "p95Ms": 48.15,
+      "p99Ms": 48.66
+    },
+    {
+      "operation": "Concurrent portfolio reads",
+      "concurrency": 50,
+      "statuses": {
+        "200": 50
+      },
+      "accepted": 50,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 543.84,
+      "p50Ms": 359.39,
+      "p95Ms": 532.58,
+      "p99Ms": 540.75
+    },
+    {
+      "operation": "Concurrent control tower analytics reads",
+      "concurrency": 50,
+      "statuses": {
+        "200": 50
+      },
+      "accepted": 50,
+      "busy": 0,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "wallMs": 897.83,
+      "p50Ms": 621.74,
+      "p95Ms": 893.95,
+      "p99Ms": 896.36
+    }
+  ],
+  "pacedReads": {
+    "scheduledRequestsPerSecond": 50,
+    "scheduledSeconds": 10,
+    "requests": 500,
+    "errors": 0,
+    "wallMs": 10081,
+    "maxDispatchDelayMs": 16,
+    "p50Ms": 110.79,
+    "p95Ms": 132.61,
+    "p99Ms": 139.81,
+    "meetsReadTarget": true
+  },
+  "proposedProductionSloTargets": {
+    "readEndpointsP95Ms": "< 300ms at p95 under 50 req/s",
+    "writeTransactionsP95Ms": "< 600ms at p95 under 25 req/s",
+    "fileUploadsP95Ms": "< 1200ms at p95 for <= 4.5MB raster/PDF"
+  }
+}
+
+
+--- workspace ---
+$ pnpm local
+Exit code 0
+
+> construction-os@0.1.0 local D:\PMC software XAI
+> node scripts/start-local.mjs
+
+pg_ctl: server is running (PID: 17372)
+D:/PMC software XAI/node_modules/@embedded-postgres/windows-x64/native/bin/postgres.exe "-D" "D:/PMC software XAI/.local/postgres" "-p" "55438" "-h" "127.0.0.1"
+Identity and project migrations are current.
+Construction OS is ready at http://127.0.0.1:3210
+
+
+--- qa-verify ---
+$ node --env-file=.env .local/samsung16/office.cjs verify
+Exit code 0
+migrate 0
+build 0
+Ready verify
+Temporary QA database removed
+
+
+--- trial-last ---
+$ pnpm trial:connect
+Exit code 1
+
+> construction-os@0.1.0 trial:connect D:\PMC software XAI
+> node scripts/trial-connect.mjs
+
+Connect exactly one authorized SM-S938B by USB.
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- health-last ---
+$ node -e "Promise.all(['/','/v1/health','/manifest.webmanifest','http://127.0.0.1:18382/v1/models','http://127.0.0.1:18092/status'].map(async path=>{const r=await fetch(new URL(path,'http://127.0.0.1:3210'),{signal:AbortSignal.timeout(50000)});console.log(path,r.status,path==='/v1/health'?(await r.json()).status:path.endsWith('/models')?(await r.json()).data.map(x=>x.id):path.endsWith('/status')?await r.text():r.headers.get('content-type'));if(!r.ok)process.exitCode=1}))"
+Exit code 0
+http://127.0.0.1:18382/v1/models 200 [ 'cos-qwen3' ]
+http://127.0.0.1:18092/status 200 packager-status:running
+/manifest.webmanifest 200 application/manifest+json
+/v1/health 200 ready
+/ 200 text/html; charset=utf-8
+
+
+--- changes ---
+$ git diff --check -- apps/api/src/project-intelligence.ts apps/mobile/App.tsx apps/mobile/field-ui.tsx apps/mobile/FieldHelp.tsx apps/mobile/SiteExecution.tsx apps/mobile/api.ts apps/web/app/components/project-assistant.tsx apps/web/app/daylight.css apps/web/app/lib/api-client.ts apps/web/app/expenditures.tsx packages/contracts/project-assistant.ts packages/contracts/upload-retry.ts scripts/trial-connect.mjs tests docs/API.md docs/NATIVE.md docs/NEXT_ACTION.md docs/TEST_EVIDENCE.md
+Exit code 0

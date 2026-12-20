@@ -1,0 +1,36 @@
+2026-12-20T16:08:35.1251738+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs rfi
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:38:35.404Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:38:40.744Z node --import tsx docs/audit/local-20261220/rfi.mjs
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: /v1/projects/51bed65a-757c-4921-90a1-88e1242577a4/transmittals HTTP 201
+
+201 !== 409
+
+    at call (file:///D:/PMC%20software%20XAI/docs/audit/local-20261220/rfi.mjs:13:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async checkInformationRequests (D:\PMC software XAI\tests\information-requests.ts:370:3)
+    at async file:///D:/PMC%20software%20XAI/docs/audit/local-20261220/rfi.mjs:24:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 201,
+  expected: 409,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+exit 1
+Temporary QA database removed
+exit 1
+2026-12-20T16:08:43.4864468+05:30

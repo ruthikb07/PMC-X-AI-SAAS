@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 
@@ -273,10 +274,16 @@ export default function Estimates({
               </p>
             )}
             {!data.boqBaselines.length && (
-              <p>Approve a BOQ baseline before preparing a project estimate.</p>
+              <p>
+                Approve a BOQ baseline before preparing a project estimate.{" "}
+                <NextStep to="Commercial" />
+              </p>
             )}
             {!data.documents.length && (
-              <p>Issue a supporting basis document in Drawings first.</p>
+              <p>
+                Issue a supporting basis document in Drawings first.{" "}
+                <NextStep to="Drawings" />
+              </p>
             )}
             {hasPending && (
               <p>

@@ -1,3 +1,4 @@
+import { dashboardReader } from "./dashboard-read.ts";
 import { toCents, fromCents } from "../../../packages/contracts/money.ts";
 import { requireExternalExports } from "./export-policy.ts";
 import {
@@ -199,6 +200,35 @@ async function computeControlTower(
   const fromDate = filters.from ?? null;
   const toDate = filters.to ?? null;
 
+  // A register with no source rows cannot affect this snapshot. Check only the
+  // authorized project IDs. Every caller uses REPEATABLE READ, including exports.
+  const availability = (
+    await db.query(
+      `SELECT
+        (EXISTS (SELECT FROM quality_inspections WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM nonconformances WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM field_defects WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM safety_incidents WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM work_permits WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM information_requests WHERE project_id=ANY($1::uuid[]))) AS site,
+        EXISTS (SELECT FROM warehouse_reorder_levels WHERE project_id=ANY($1::uuid[])) AS stock,
+        EXISTS (SELECT FROM contractors WHERE project_id=ANY($1::uuid[])) AS contractors,
+        EXISTS (SELECT FROM payment_disbursements WHERE project_id=ANY($1::uuid[])) AS payments,
+        (EXISTS (SELECT FROM purchase_orders WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM supplier_invoices WHERE project_id=ANY($1::uuid[]))) AS procurement,
+        (EXISTS (SELECT FROM project_estimates WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM work_orders WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM payment_certificates WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM customer_invoices WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM customer_receipts WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM cost_forecasts WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM supplier_payments WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM retention_payouts WHERE project_id=ANY($1::uuid[]))
+          OR EXISTS (SELECT FROM direct_expense_payments WHERE project_id=ANY($1::uuid[]))) AS commercial`,
+      [projectIds],
+    )
+  ).rows[0];
+
   // Schedule, Operational & Health Signals per authorized project
   const opsRows = (
     await db.query({
@@ -223,7 +253,9 @@ async function computeControlTower(
           AND NOT EXISTS (SELECT 1 FROM reviews d WHERE d.report_id = r.id)
           AND NOT EXISTS (SELECT 1 FROM replacements x WHERE x.previous_id = r.id)
         GROUP BY r.project_id
-      ), insp_stats AS (
+      )${
+        availability.site
+          ? `, insp_stats AS (
         SELECT qi.project_id,
           count(*) FILTER (
             WHERE NOT EXISTS (
@@ -253,11 +285,17 @@ async function computeControlTower(
         SELECT project_id, count(*) FILTER (WHERE status <> 'closed')::int AS open_rfis
         FROM information_request_register WHERE project_id = ANY($1::uuid[])
         GROUP BY project_id
-      ), stock_stats AS (
+      )`
+          : ""
+      }${
+        availability.stock
+          ? `, stock_stats AS (
         SELECT project_id, count(*) FILTER (WHERE alert)::int AS shortages
         FROM warehouse_reorder_status WHERE project_id = ANY($1::uuid[])
         GROUP BY project_id
-      ), past_due_disp AS (
+      )`
+          : ""
+      }, past_due_disp AS (
         SELECT d.project_id, count(*) FILTER (WHERE d.status = 'recorded' AND d.due_date < (CURRENT_TIMESTAMP AT TIME ZONE p.reporting_timezone)::date)::int AS past_due_disbursements
         FROM payment_disbursement_register d JOIN scope p ON p.id = d.project_id
         GROUP BY d.project_id
@@ -287,13 +325,18 @@ async function computeControlTower(
         coalesce(ts.tasks_total, 0) AS tasks_total,
         coalesce(ts.overdue_tasks, 0) AS overdue_tasks,
         coalesce(pr.reports_pending, 0) AS reports_pending,
-        coalesce(ins.inspections_open, 0) AS inspections_open,
+        ${
+          availability.site
+            ? `coalesce(ins.inspections_open, 0) AS inspections_open,
         coalesce(nc.ncrs_open, 0) AS ncrs_open,
         coalesce(df.defects_open, 0) AS defects_open,
         coalesce(ic.incidents_open, 0) AS incidents_open,
         coalesce(pm.active_permits, 0) AS active_permits,
-        coalesce(rf.open_rfis, 0) AS open_rfis,
-        coalesce(st.shortages, 0) AS shortages,
+        coalesce(rf.open_rfis, 0) AS open_rfis,`
+            : `0 AS inspections_open, 0 AS ncrs_open, 0 AS defects_open, 0 AS incidents_open,
+         0 AS active_permits, 0 AS open_rfis,`
+        }
+        ${availability.stock ? "coalesce(st.shortages, 0)" : "0"} AS shortages,
         coalesce(pd.past_due_disbursements, 0) AS past_due_disbursements,
         coalesce(aa.activity_count, 0) AS activity_count,
         aa.activities, ca.calendars,
@@ -301,13 +344,17 @@ async function computeControlTower(
       FROM scope s
       LEFT JOIN task_stats ts ON ts.project_id = s.id
       LEFT JOIN pending_rep pr ON pr.project_id = s.id
-      LEFT JOIN insp_stats ins ON ins.project_id = s.id
+      ${
+        availability.site
+          ? `LEFT JOIN insp_stats ins ON ins.project_id = s.id
       LEFT JOIN ncr_stats nc ON nc.project_id = s.id
       LEFT JOIN defect_stats df ON df.project_id = s.id
       LEFT JOIN inc_stats ic ON ic.project_id = s.id
       LEFT JOIN permit_stats pm ON pm.project_id = s.id
-      LEFT JOIN rfi_stats rf ON rf.project_id = s.id
-      LEFT JOIN stock_stats st ON st.project_id = s.id
+      LEFT JOIN rfi_stats rf ON rf.project_id = s.id`
+          : ""
+      }
+      ${availability.stock ? "LEFT JOIN stock_stats st ON st.project_id = s.id" : ""}
       LEFT JOIN past_due_disp pd ON pd.project_id = s.id
       LEFT JOIN act_agg aa ON aa.project_id = s.id
       LEFT JOIN cal_agg ca ON ca.project_id = s.id
@@ -318,13 +365,12 @@ async function computeControlTower(
   ).rows;
 
   // Financial & Forecast Rows (Phase 4 exact definitions + optional [from, to] transaction window)
-  const finRows = (
-    await db.query({
-      text: `WITH base_prof AS (
-        SELECT * FROM project_profitability_by_currency
-        WHERE project_id = ANY($1::uuid[])
-          AND ($2::text = 'all' OR currency = $2)
-      ), win_exp AS (
+  // The all-time view already supplies these four totals. Only build
+  // the ledger scans and joins when the caller requested a date range.
+  // All SQL fragments are constants. Bind user filters as parameters.
+  const windowed = fromDate !== null || toDate !== null;
+  const windowTotals = windowed
+    ? `win_exp AS (
         SELECT project_id, currency, coalesce(sum(amount),0)::numeric(32,2) AS amt
         FROM expenditure_register
         WHERE project_id = ANY($1::uuid[]) AND status IN ('posted','reversal_requested')
@@ -365,7 +411,65 @@ async function computeControlTower(
             AND ($3::date IS NULL OR settled_on >= $3) AND ($4::date IS NULL OR settled_on <= $4)
         ) x
         GROUP BY project_id, currency
-      ), po_stats AS (
+      ),`
+    : "";
+  const windowJoins = windowed
+    ? `
+      LEFT JOIN win_exp we USING (project_id, currency)
+      LEFT JOIN win_rev wr USING (project_id, currency)
+      LEFT JOIN win_in wi USING (project_id, currency)
+      LEFT JOIN win_out wo USING (project_id, currency)`
+    : "";
+  const actual = windowed ? "coalesce(we.amt,0)" : "bp.actual_cost";
+  const revenue = windowed ? "coalesce(wr.net_amt,0)" : "bp.billed_revenue_net";
+  const collected = windowed ? "coalesce(wi.amt,0)" : "bp.collected_cash";
+  const outflows = windowed ? "coalesce(wo.amt,0)" : "bp.cleared_cash_outflows";
+
+  // Early projects may have only budgets and direct costs. Mirror the two
+  // source CTEs in project_profitability_by_currency (094). The latest
+  // approved budget is per project, so currency filtering must come last.
+  // Any other ledger or a date window uses the full accounting view.
+  const basicLedger =
+    !windowed &&
+    !availability.procurement &&
+    !availability.payments &&
+    !availability.commercial;
+  const finRows = basicLedger
+    ? (
+        await db.query(
+          `WITH budgets AS (
+            SELECT DISTINCT ON (b.project_id) b.project_id, b.currency,
+              b.revision AS budget_revision, b.total AS budget_total
+            FROM project_budget_proposals b
+            JOIN project_budget_reviews r ON (r.project_id,r.proposal_id)=(b.project_id,b.id)
+            WHERE b.project_id=ANY($1::uuid[]) AND r.decision='approved'
+            ORDER BY b.project_id,b.revision DESC
+          ), expenses AS (
+            SELECT project_id, currency, sum(amount)::numeric(32,2) AS actual_cost
+            FROM expenditure_register
+            WHERE project_id=ANY($1::uuid[]) AND status IN ('posted','reversal_requested')
+            GROUP BY project_id, currency
+          )
+          SELECT project_id, currency, budget_revision, budget_total::text,
+            coalesce(actual_cost,0)::numeric(32,2)::text AS actual_cost,
+            (budget_total - coalesce(actual_cost,0))::numeric(32,2)::text AS budget_variance,
+            NULL AS estimate_revision, NULL AS estimate_total, NULL AS forecast_revision,
+            NULL AS forecast_eac, NULL AS forecast_etc, NULL AS forecast_variance,
+            '0.00' AS committed_cost, '0.00' AS billed_revenue_net, '0.00' AS collected_cash,
+            '0.00' AS cleared_outflows, '0.00' AS po_committed, '0.00' AS matched_invoices,
+            '0.00' AS supplier_outstanding
+          FROM budgets FULL JOIN expenses USING (project_id, currency)
+          WHERE $2::text='all' OR currency=$2 ORDER BY project_id, currency`,
+          [projectIds, filters.currency],
+        )
+      ).rows
+    : (
+        await db.query({
+          text: `WITH base_prof AS (
+        SELECT * FROM project_profitability_by_currency
+        WHERE project_id = ANY($1::uuid[])
+          AND ($2::text = 'all' OR currency = $2)
+      ), ${windowTotals} po_stats AS (
         SELECT p.project_id, o.currency,
           coalesce(sum(o.total),0)::numeric(32,2) AS po_committed
         FROM purchase_orders p
@@ -385,34 +489,35 @@ async function computeControlTower(
         bp.estimate_revision, bp.estimate_total::text,
         bp.budget_revision, bp.budget_total::text,
         bp.committed_cost::text,
-        CASE WHEN $3::date IS NULL AND $4::date IS NULL THEN bp.actual_cost::text ELSE coalesce(we.amt,0)::numeric(32,2)::text END AS actual_cost,
-        (bp.budget_total - CASE WHEN $3::date IS NULL AND $4::date IS NULL THEN bp.actual_cost ELSE coalesce(we.amt,0) END)::numeric(32,2)::text AS budget_variance,
+        ${actual}::numeric(32,2)::text AS actual_cost,
+        (bp.budget_total - ${actual})::numeric(32,2)::text AS budget_variance,
         bp.forecast_revision,
         bp.forecast_eac::text,
         bp.forecast_etc::text,
         CASE WHEN bp.forecast_eac IS NOT NULL THEN (bp.budget_total - bp.forecast_eac)::numeric(32,2)::text ELSE NULL END AS forecast_variance,
-        CASE WHEN $3::date IS NULL AND $4::date IS NULL THEN bp.billed_revenue_net::text ELSE coalesce(wr.net_amt,0)::numeric(32,2)::text END AS billed_revenue_net,
-        CASE WHEN $3::date IS NULL AND $4::date IS NULL THEN bp.collected_cash::text ELSE coalesce(wi.amt,0)::numeric(32,2)::text END AS collected_cash,
-        CASE WHEN $3::date IS NULL AND $4::date IS NULL THEN bp.cleared_cash_outflows::text ELSE coalesce(wo.amt,0)::numeric(32,2)::text END AS cleared_outflows,
+        ${revenue}::numeric(32,2)::text AS billed_revenue_net,
+        ${collected}::numeric(32,2)::text AS collected_cash,
+        ${outflows}::numeric(32,2)::text AS cleared_outflows,
         coalesce(ps.po_committed,0)::numeric(32,2)::text AS po_committed,
         coalesce(sb.matched_invoices,0)::numeric(32,2)::text AS matched_invoices,
         coalesce(sb.supplier_outstanding,0)::numeric(32,2)::text AS supplier_outstanding
       FROM base_prof bp
-      LEFT JOIN win_exp we USING (project_id, currency)
-      LEFT JOIN win_rev wr USING (project_id, currency)
-      LEFT JOIN win_in wi USING (project_id, currency)
-      LEFT JOIN win_out wo USING (project_id, currency)
+      ${windowJoins}
       LEFT JOIN po_stats ps USING (project_id, currency)
       LEFT JOIN sup_bal sb USING (project_id, currency)
       ORDER BY bp.project_id, bp.currency`,
-      values: [projectIds, filters.currency, fromDate, toDate],
-    })
-  ).rows;
+          values: windowed
+            ? [projectIds, filters.currency, fromDate, toDate]
+            : [projectIds, filters.currency],
+        })
+      ).rows;
 
   // Procurement Analytics per project/currency
-  const procRows = (
-    await db.query({
-      text: `WITH req_counts AS (
+  const procRows = !availability.procurement
+    ? []
+    : (
+        await db.query({
+          text: `WITH req_counts AS (
         SELECT mr.project_id, count(DISTINCT mr.id)::int AS req_count
         FROM material_requisitions mr WHERE mr.project_id = ANY($1::uuid[])
         GROUP BY mr.project_id
@@ -471,14 +576,16 @@ async function computeControlTower(
       LEFT JOIN sup sp ON sp.project_id = k.project_id AND sp.currency = k.currency
       LEFT JOIN reord rd ON rd.project_id = k.project_id
       ORDER BY k.project_id, k.currency`,
-      values: [projectIds, filters.currency, fromDate, toDate],
-    })
-  ).rows;
+          values: [projectIds, filters.currency, fromDate, toDate],
+        })
+      ).rows;
 
   // Contractor Performance across authorized projects (from contractor_performance_metrics)
-  const contRows = (
-    await db.query({
-      text: `SELECT f.project_id,f.contractor_id,c.code,cr.name,cr.trade,cr.active,f.currency,
+  const contRows = !availability.contractors
+    ? []
+    : (
+        await db.query({
+          text: `SELECT f.project_id,f.contractor_id,c.code,cr.name,cr.trade,cr.active,f.currency,
           f.effective_order_value::text,f.approved_variations_count,f.reversed_bills_count,
           f.certified_net_payable::text,f.cleared_paid::text,s.tasks_overdue,s.ncr_open,s.defects_total,
           s.schedule_score::text,s.quality_score::text,s.commercial_score::text,s.composite_score::text
@@ -488,9 +595,9 @@ async function computeControlTower(
         CROSS JOIN LATERAL contractor_period_metrics(f.project_id,f.contractor_id,$3::date,$4::date) s
         WHERE f.project_id=ANY($1::uuid[]) AND ($2::text='all' OR f.currency=$2)
         ORDER BY f.project_id,c.code,f.contractor_id,f.currency`,
-      values: [projectIds, filters.currency, fromDate, toDate],
-    })
-  ).rows;
+          values: [projectIds, filters.currency, fromDate, toDate],
+        })
+      ).rows;
 
   // Build project cards with schedule variance + health indicators
   const projectsAll = opsRows.map((row) => {
@@ -820,6 +927,13 @@ async function computeControlTower(
 
 @Controller("v1/projects/:p/control-tower")
 export class ControlTowerController {
+  private readonly readDashboard = dashboardReader(
+    (userId, project, filters: z.infer<typeof filterSchema>) =>
+      transaction(async (db) => {
+        await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+        return computeControlTower(db, project, userId, filters);
+      }),
+  );
   @Get()
   @Header("Cache-Control", "private, no-store")
   async overview(
@@ -828,10 +942,7 @@ export class ControlTowerController {
     @Query() query: unknown,
   ) {
     const user = await identity(req);
-    return transaction(async (db) => {
-      await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      return computeControlTower(db, p, user.id, query);
-    });
+    return this.readDashboard(user.id, p, filterSchema.parse(query));
   }
 
   @Get("export.xlsx")

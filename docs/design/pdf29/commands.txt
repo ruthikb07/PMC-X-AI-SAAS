@@ -1,0 +1,1853 @@
+Construction OS | Heavy PDF uploads and Apple verification | 19–20 December 2026
+Windows PowerShell from D:\PMC software XAI. Environment before each batch
+$env:PATH="$pwd\.local\ui-tools;$pwd\node_modules\.bin;"+$env:PATH;$env:NEXT_TELEMETRY_DISABLED='1';$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";$env:NODE_COMPILE_CACHE="$pwd\.local\repair23\cache";
+
+Each section shows the exact saved command, native exit code and captured command output. The migration entries are child pnpm migrate invocations from disposable QA servers with their own database environment. Newlines normalized for the text file. The servers direct child service logs to private local files. Private service and process logs, credentials, object data, models and binary packages are excluded. Empty output means that the command printed nothing. The failed runs are kept. See the PDF and Apple report for the scope of each result.
+
+--- old-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- before ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 2186, ok: true },
+  { codes: [ 503, 201 ], ms: 7393, ok: true },
+  { codes: [ 503, 201 ], ms: 6883, ok: true },
+  { codes: [ 201 ], ms: 2715, ok: true },
+  { codes: [ 201 ], ms: 3827, ok: true },
+  { codes: [ 503, 201 ], ms: 7861, ok: true },
+  { codes: [ 201 ], ms: 5522, ok: true },
+  { codes: [ 201 ], ms: 4303, ok: true },
+  { codes: [ 201 ], ms: 4816, ok: true },
+  { codes: [ 201 ], ms: 3299, ok: true },
+  { codes: [ 201 ], ms: 5904, ok: true },
+  { codes: [ 503, 201 ], ms: 8465, ok: true }
+]
+Complete 12 p95 8465
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- remote ---
+PS> $env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';git ls-remote --symref origin HEAD
+Exit code: 0
+ref: refs/heads/main	HEAD
+879a8828a11222eaf48306bfd28b4277aa9a9005	HEAD
+
+
+--- gh-present ---
+PS> "GitHub CLI installed $([bool](Get-Command gh -ErrorAction SilentlyContinue))"; "GitHub CLI session folder present $(Test-Path -LiteralPath "$env:APPDATA\GitHub CLI")";git remote
+Exit code: 0
+GitHub CLI installed False
+GitHub CLI session folder present False
+origin
+
+
+--- before-repeat ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 2364, ok: true },
+  { codes: [ 201 ], ms: 2568, ok: true },
+  { codes: [ 201 ], ms: 2568, ok: true },
+  { codes: [ 201 ], ms: 6349, ok: true },
+  { codes: [ 201 ], ms: 6591, ok: true },
+  { codes: [ 503, 201 ], ms: 8825, ok: true },
+  { codes: [ 503, 201 ], ms: 8434, ok: true },
+  { codes: [ 201 ], ms: 4356, ok: true },
+  { codes: [ 503, 201 ], ms: 7179, ok: true },
+  { codes: [ 201 ], ms: 4555, ok: true },
+  { codes: [ 503, 201 ], ms: 8177, ok: true },
+  { codes: [ 201 ], ms: 4688, ok: true }
+]
+Complete 12 p95 8825
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- read-apple ---
+PS> $env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';git clone --bare --depth 1 --filter=blob:none --single-branch --branch main --no-tags https://github.com/ruthikb07/PMC-X-AI-SAAS.git .local/pdf29/main-read
+Exit code: 0
+Cloning into bare repository '.local/pdf29/main-read'...
+
+
+--- workflow-list ---
+PS> git -C .local/pdf29/main-read rev-parse HEAD;git -C .local/pdf29/main-read ls-tree -r HEAD -- .github/workflows scripts/verify-apple-mac.mjs scripts/apple-targets.mjs scripts/verify-ios-simulators.mjs tests/apple-entry.yaml apps/mobile/app.json
+Exit code: 0
+879a8828a11222eaf48306bfd28b4277aa9a9005
+100644 blob c959068ccb38ce820c423eb8b65647ba32acf932	.github/workflows/ci.yml
+100644 blob ed2780b18d2ca835a2fe723844d47c96a9cece91	.github/workflows/pilot.yml
+100644 blob 78e4483803009bccab7ccd0e871b3c381d24eb5e	apps/mobile/app.json
+
+
+--- apple-remote ---
+PS> $env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';foreach($w in 'ci','pilot'){$src=git -C .local/pdf29/main-read show "HEAD:.github/workflows/$w.yml";if($LASTEXITCODE -ne 0){exit 1};"$w -- manual trigger $([bool]($src -match 'workflow_dispatch')) -- macOS runner $([bool]($src -match 'macos-|xcode-')) -- ios export $([bool]($src -match 'platform ios'))"}
+Exit code: 0
+ci -- manual trigger False -- macOS runner False -- ios export False
+pilot -- manual trigger False -- macOS runner False -- ios export True
+
+
+--- bench ---
+PS> node .local/pdf29/bench.mjs
+Exit code: 0
+first 380
+exception 0  2[0.323s][warning][cds] Preload Warning: Verification failed for org.apache.commons.logging.impl.Log4jApiLogFactory
+[0.327s][warning][cds] Skipping org/apache/commons/logging/impl/Slf4jLogFactory: In error state
+[0.327s][warning][cds] Skipp
+build 443
+archive 2424832
+old 287 cold CDS 287 JVM only 276
+old 211 cold CDS 211 JVM only 217
+old 242 cold CDS 239 JVM only 324
+old 235 cold CDS 248 JVM only 242
+old 225 cold CDS 282 JVM only 249
+old 359 cold CDS 256 JVM only 231
+
+
+--- cds ---
+PS> node .local/pdf29/class-log.mjs
+Exit code: 0
+2 bled because archive was created without full module graph
+[0.014s][info][cds] ArchiveRelocationMode == 1: always map archive(s) at an alternative address
+[0.014s][info][cds] Try to map archive(s) at an alternative address
+[0.015s][info][cds] Reserved archive_space_rs [0x0000029c9e000000 - 0x0000029c9f000000] (16777216) bytes
+[0.015s][info][cds] Reserved class_space_rs   [0x0000029c9f000000 - 0x0000029cdf000000] (1073741824) bytes
+[0.015s][info][cds] Commit static  region #0 at base 0x0000029c9e000000 top 0x0000029c9e480000 (ReadWrite)
+[0.019s][info][cds] Mapped static  region #0 at base 0x0000029c9e000000 top 0x0000029c9e480000 (ReadWrite)
+[0.019s][info][cds] Commit static  region #1 at base 0x0000029c9e480000 top 0x0000029c9ec80000 (ReadOnly)
+[0.024s][info][cds] Mapped static  region #1 at base 0x0000029c9e480000 top 0x0000029c9ec80000 (ReadOnly)
+[0.024s][info][cds] Mapped static  region #2 at base 0x0000029c8f870000 top 0x0000029c8f8b0000 (Bitmap)
+[0.028s][info][cds] Commit dynamic region #0 at base 0x0000029c9ec80000 top 0x0000029c9ed50000 (ReadWrite)
+[0.028s][info][cds] Mapped dynamic region #0 at base 0x0000029c9ec80000 top 0x0000029c9ed50000 (ReadWrite)
+[0.028s][info][cds] Commit dynamic region #1 at base 0x0000029c9ed50000 top 0x0000029c9eeb0000 (ReadOnly)
+[0.029s][info][cds] Mapped dynamic region #1 at base 0x0000029c9ed50000 top 0x0000029c9eeb0000 (ReadOnly)
+[0.029s][info][cds] Mapped dynamic region #2 at base 0x0000029c8f8b0000 top 0x0000029c8f8c0000 (Bitmap)
+[0.030s][info][cds] optimized module handling: enabled
+[0.030s][info][cds] full module graph: disabled
+[0.030s][info][cds] Unmapping region #2 at base 0x0000029c8f870000 (Bitmap)
+[0.030s][info][cds] Unmapping region #2 at base 0x0000029c8f8b0000 (Bitmap)
+
+
+
+--- baseline3 ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 413, ok: true },
+  { codes: [ 201 ], ms: 513, ok: true },
+  { codes: [ 201 ], ms: 512, ok: true },
+  { codes: [ 201 ], ms: 726, ok: true },
+  { codes: [ 201 ], ms: 1370, ok: true },
+  { codes: [ 201 ], ms: 1016, ok: true },
+  { codes: [ 201 ], ms: 800, ok: true },
+  { codes: [ 201 ], ms: 1300, ok: true },
+  { codes: [ 201 ], ms: 813, ok: true },
+  { codes: [ 201 ], ms: 1107, ok: true },
+  { codes: [ 201 ], ms: 1068, ok: true },
+  { codes: [ 201 ], ms: 1398, ok: true }
+]
+Complete 12 p95 1398
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- baseline4 ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+Local sign-up limit. Waiting 10 seconds before retry.
+[
+  { codes: [ 201 ], ms: 1422, ok: true },
+  { codes: [ 201 ], ms: 414, ok: true },
+  { codes: [ 201 ], ms: 844, ok: true },
+  { codes: [ 201 ], ms: 682, ok: true },
+  { codes: [ 201 ], ms: 573, ok: true },
+  { codes: [ 201 ], ms: 1128, ok: true },
+  { codes: [ 201 ], ms: 953, ok: true },
+  { codes: [ 201 ], ms: 837, ok: true },
+  { codes: [ 201 ], ms: 1125, ok: true },
+  { codes: [ 201 ], ms: 1392, ok: true },
+  { codes: [ 201 ], ms: 545, ok: true },
+  { codes: [ 201 ], ms: 1259, ok: true }
+]
+Complete 12 p95 1422
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- reader-time ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --import tsx .local/pdf29/queue.mjs
+Exit code: 1
+input 4303921
+D:\PMC software XAI\apps\api\src\image-slots.ts:4
+  return new ServiceUnavailableException(
+         ^
+
+ServiceUnavailableException: Upload processing is busy. Retry shortly.
+    at busy (D:\PMC software XAI\apps\api\src\image-slots.ts:4:10)
+    at Timeout._onTimeout (D:\PMC software XAI\apps\api\src\image-slots.ts:36:18)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7) {
+  response: {
+    message: 'Upload processing is busy. Retry shortly.',
+    error: 'Service Unavailable',
+    statusCode: 503
+  },
+  status: 503,
+  options: {},
+  cause: undefined,
+  errorCode: undefined
+}
+
+Node.js v24.24.0
+
+
+--- reader-time2 ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --import tsx .local/pdf29/queue2.mjs
+Exit code: 0
+input 4303921
+12 inspections, isolated worker completion ms 2433 1393 1422 1452 1480 2539 2563 2573 2584 2973 2973 2994 2988
+input 4303921
+12 inspections, isolated worker completion ms 4303921 412 429 445 464 874 884 864 896 1329 1421 1445 1478
+input 4303921
+12 inspections, isolated worker completion ms 4303921 1369 1402 1475 1524 3033 3031 3077 3107 failed failed failed failed
+
+
+--- group-red ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --import tsx --test --test-name-pattern="overlapping PDF burst" tests/upload-retry.test.mjs
+Exit code: 1
+✖ an overlapping PDF burst shares one inspector per manager, project and audience only (778.7163ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1011.4897
+
+✖ failing tests:
+
+test at tests\upload-retry.test.mjs:455:1
+✖ an overlapping PDF burst shares one inspector per manager, project and audience only (778.7163ms)
+  AssertionError [ERR_ASSERTION]: twelve documents in four isolated groups should only launch four JVMs
+  
+  0 !== 4
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\upload-retry.test.mjs:473:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- group-red-real ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --import tsx --test --test-name-pattern="overlapping PDF burst" tests/upload-retry.test.mjs
+Exit code: 1
+✖ an overlapping PDF burst shares one inspector per manager, project and audience only (5124.23ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5815.8371
+
+✖ failing tests:
+
+test at tests\upload-retry.test.mjs:455:1
+✖ an overlapping PDF burst shares one inspector per manager, project and audience only (5124.23ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  503 !== 400
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\upload-retry.test.mjs:469:57)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 503,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- group-fail ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --import tsx --test --test-name-pattern="overlapping PDF burst" tests/upload-retry.test.mjs
+Exit code: 1
+✖ an overlapping PDF burst shares one inspector per manager, project and audience only (4778.7904ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5441.8183
+
+✖ failing tests:
+
+test at tests\upload-retry.test.mjs:455:1
+✖ an overlapping PDF burst shares one inspector per manager, project and audience only (4778.7904ms)
+  AssertionError [ERR_ASSERTION]: twelve documents in four isolated groups should only launch four JVMs
+  
+  8 !== 4
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\upload-retry.test.mjs:468:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- old-host ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/pdf29/control.cjs old
+Exit code: 0
+migrate 0
+api startup ms 1574
+web startup ms 771
+Ready old
+Temporary QA database removed
+
+
+--- format ---
+PS> pnpm exec prettier --write apps/api/src/pdf-worker.ts apps/api/src/documents.ts tests/upload-retry.test.mjs scripts/setup-pdf.mjs
+Exit code: 0
+apps/api/src/pdf-worker.ts 380ms
+apps/api/src/documents.ts 313ms
+tests/upload-retry.test.mjs 267ms
+scripts/setup-pdf.mjs 30ms (unchanged)
+
+
+--- java ---
+PS> node scripts/setup-pdf.mjs .local/pdf-renderer
+Exit code: 0
+Verified five rendering libraries and compiled the local PDF worker.
+
+
+--- group ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --import tsx --test --test-name-pattern="overlapping PDF burst" tests/upload-retry.test.mjs
+Exit code: 0
+✔ an overlapping PDF burst shares one inspector per manager, project and audience only (4434.5369ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5266.8217
+
+
+--- api ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm build:api
+Exit code: 0
+
+> construction-os@0.1.0 build:api D:\PMC software XAI
+> node scripts/build-api.mjs
+
+Built the API entry point and its image worker.
+
+
+--- burst-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- burst-pdf ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 2343, ok: true },
+  { codes: [ 201 ], ms: 2400, ok: true },
+  { codes: [ 503, 201 ], ms: 6163, ok: true },
+  { codes: [ 503, 201 ], ms: 6186, ok: true },
+  { codes: [ 201 ], ms: 2376, ok: true },
+  { codes: [ 201 ], ms: 3522, ok: true },
+  { codes: [ 503, 201 ], ms: 6123, ok: true },
+  { codes: [ 201 ], ms: 3626, ok: true },
+  { codes: [ 201 ], ms: 3588, ok: true },
+  { codes: [ 201 ], ms: 4755, ok: true },
+  { codes: [ 201 ], ms: 4739, ok: true },
+  { codes: [ 201 ], ms: 4770, ok: true }
+]
+Complete 12 p95 6186
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- burst-repeat ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 4301, ok: true },
+  { codes: [ 201 ], ms: 3004, ok: true },
+  { codes: [ 503, 201 ], ms: 5754, ok: true },
+  { codes: [ 201 ], ms: 1845, ok: true },
+  { codes: [ 201 ], ms: 1896, ok: true },
+  { codes: [ 201 ], ms: 1912, ok: true },
+  { codes: [ 201 ], ms: 5713, ok: true },
+  { codes: [ 201 ], ms: 3087, ok: true },
+  { codes: [ 201 ], ms: 3007, ok: true },
+  { codes: [ 201 ], ms: 4557, ok: true },
+  { codes: [ 201 ], ms: 4399, ok: true },
+  { codes: [ 201 ], ms: 4303, ok: true }
+]
+Complete 12 p95 5754
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- locks-red ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/pdf29/locks.mjs burst
+Exit code: 1
+Maximum sampled idle time after the revision lookup 715 ms. Replay, conflicting replacement and one two-page record verified.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Inspection must not hold a database connection and revision lock while waiting on Java.
+    at file:///D:/PMC%20software%20XAI/.local/pdf29/locks.mjs:39:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+
+
+--- burst-host ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/pdf29/test.cjs burst
+Exit code: 0
+migrate 0
+api startup ms 4113
+web startup ms 2229
+Ready burst
+Temporary QA database removed
+
+
+--- format2 ---
+PS> pnpm exec prettier --write apps/api/src/documents.ts
+Exit code: 0
+apps/api/src/documents.ts 590ms
+
+
+--- api2 ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node scripts/build-api.mjs
+Exit code: 0
+Built the API entry point and its image worker.
+
+
+--- split-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- split-pdf ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 2803, ok: true },
+  { codes: [ 201 ], ms: 2813, ok: true },
+  { codes: [ 201 ], ms: 2737, ok: true },
+  { codes: [ 201 ], ms: 2866, ok: true },
+  { codes: [ 201 ], ms: 3238, ok: true },
+  { codes: [ 201 ], ms: 3193, ok: true },
+  { codes: [ 201 ], ms: 3000, ok: true },
+  { codes: [ 201 ], ms: 3512, ok: true },
+  { codes: [ 201 ], ms: 3415, ok: true },
+  { codes: [ 201 ], ms: 3206, ok: true },
+  { codes: [ 201 ], ms: 2985, ok: true },
+  { codes: [ 201 ], ms: 3506, ok: true }
+]
+Complete 12 p95 3512
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- apple-tree ---
+PS> $env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';git -C .local/pdf29/main-read show HEAD:apps/mobile/app.json |node -e "let x=JSON.parse(require('fs').readFileSync(0,'utf8')).expo;console.log('Public target',x.ios.bundleIdentifier,'tablet enabled',x.ios.supportsTablet);";git -C .local/pdf29/main-read show HEAD:apps/mobile/package.json |node -e "let x=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('Expo',x.dependencies.expo);";git -C .local/pdf29/main-read show HEAD:apps/mobile/App.tsx|Select-String 'Field sign in|Register account|Forgot password|Back to sign in|Send recovery token|Create account|Use existing account'|ForEach-Object {$_.Line.Trim()};git -C .local/pdf29/main-read ls-tree HEAD .npmrc pnpm-workspace.yaml tsconfig.json pnpm-lock.yaml package.json; git -C .local/pdf29/main-read rev-parse HEAD
+Exit code: 0
+Public target com.constructionos.field tablet enabled true
+Expo 58.1.1
+? "Create account"
+: "Field sign in"}
+Send recovery token
+Back to sign in
+{register ? "Create account" : "Sign in"}
+{register ? "Use existing account" : "Register account"}
+Forgot password
+100644 blob 4bc729bf33f05fe59b6e7fdfc87ca75ad70947de	.npmrc
+100644 blob 8f55b64138a1d9b794855e3a9601e3c4235c33f8	package.json
+100644 blob 0c4b96dce87d7e2030c2fb29a3268d79314cd27f	pnpm-lock.yaml
+100644 blob cc61e60464cbff21363a43a8aa84c66c4d5f52c6	pnpm-workspace.yaml
+100644 blob 27d27c305671ba525b5208d7c23e34fb3acae587	tsconfig.json
+879a8828a11222eaf48306bfd28b4277aa9a9005
+
+
+--- split-repeat ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 1487, ok: true },
+  { codes: [ 201 ], ms: 1942, ok: true },
+  { codes: [ 201 ], ms: 1577, ok: true },
+  { codes: [ 201 ], ms: 1747, ok: true },
+  { codes: [ 201 ], ms: 1462, ok: true },
+  { codes: [ 201 ], ms: 1955, ok: true },
+  { codes: [ 201 ], ms: 1416, ok: true },
+  { codes: [ 201 ], ms: 1897, ok: true },
+  { codes: [ 201 ], ms: 1891, ok: true },
+  { codes: [ 201 ], ms: 1943, ok: true },
+  { codes: [ 201 ], ms: 1891, ok: true },
+  { codes: [ 201 ], ms: 1717, ok: true }
+]
+Complete 12 p95 1955
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- locks-green ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/pdf29/locks.mjs split
+Exit code: 0
+Maximum sampled idle time after the revision lookup 0 ms. Replay, conflicting replacement and one two-page record verified.
+
+
+--- pdf-3 ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 1875, ok: true },
+  { codes: [ 201 ], ms: 1904, ok: true },
+  { codes: [ 201 ], ms: 2440, ok: true },
+  { codes: [ 201 ], ms: 1947, ok: true },
+  { codes: [ 201 ], ms: 1975, ok: true },
+  { codes: [ 201 ], ms: 2290, ok: true },
+  { codes: [ 201 ], ms: 2291, ok: true },
+  { codes: [ 201 ], ms: 2411, ok: true },
+  { codes: [ 201 ], ms: 2176, ok: true },
+  { codes: [ 201 ], ms: 2415, ok: true },
+  { codes: [ 201 ], ms: 2409, ok: true },
+  { codes: [ 201 ], ms: 2408, ok: true }
+]
+Complete 12 p95 2440
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- pdf-4 ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 1
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 2621, ok: true },
+  { codes: [ 201 ], ms: 1496, ok: true },
+  { codes: [ 201 ], ms: 2163, ok: true },
+  { codes: [ 201 ], ms: 2023, ok: true },
+  { codes: [ 201 ], ms: 2213, ok: true },
+  { codes: [ 201 ], ms: 1595, ok: true },
+  { codes: [ 201 ], ms: 2148, ok: true },
+  { codes: [ 201 ], ms: 1916, ok: true },
+  { codes: [ 201 ], ms: 1791, ok: true },
+  { codes: [ 201 ], ms: 1595, ok: true },
+  { codes: [ 201 ], ms: 1476, ok: true },
+  { codes: [ 201 ], ms: 1901, ok: true }
+]
+Complete 12 p95 2621
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: PDF p95 below 1200 ms
+    at file:///D:/PMC%20software%20XAI/tests/drawing-pdf-load.mjs:107:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- public-setup ---
+PS> $env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';$r='.local/pdf29/main-read';git -C $r show HEAD:.npmrc | Select-String 'linker|hoist|lockfile';git -C $r ls-tree --name-only HEAD:apps/mobile;git -C $r show HEAD:package.json | ConvertFrom-Json | Select-Object packageManager;git -C $r show HEAD:apps/mobile/package.json | ConvertFrom-Json | Select-Object name,main;git -C $r ls-remote origin refs/heads/main refs/heads/codex/apple-verification-20261220;git ls-remote https://github.com/actions/checkout.git refs/tags/v7;git ls-remote https://github.com/actions/setup-node.git refs/tags/v7
+Exit code: 0
+
+node-linker=hoisted
+App.tsx
+Attendance.tsx
+BatchHistory.tsx
+Certificates.tsx
+ContractorInbox.tsx
+Defects.tsx
+DeleteAccount.tsx
+DocumentPreview.tsx
+Drawings.tsx
+Incidents.tsx
+Inspections.tsx
+Materials.tsx
+Measurements.tsx
+Notifications.tsx
+Receiving.tsx
+Requisitions.tsx
+ReviewInbox.tsx
+SafetyObservations.tsx
+SiteExecution.tsx
+SnagRepairs.tsx
+Warranties.tsx
+WorkPermits.tsx
+api.ts
+app.json
+assets
+background-delivery.ts
+document-back.ts
+eas.json
+field-photo.ts
+field-ui.tsx
+incident-draft.ts
+index.js
+inspection-draft.ts
+original-photo.ts
+package.json
+plugins
+queued-delivery.ts
+safety-draft.ts
+snag-repair.ts
+speech-dictation.ts
+store.ts
+tsconfig.json
+use-field-draft.ts
+
+packageManager : pnpm@9.7.0
+
+
+name : @cos/mobile
+main : index.js
+
+879a8828a11222eaf48306bfd28b4277aa9a9005	refs/heads/main
+3d3c42e5aac5ba805825da76410c181273ba90b1	refs/tags/v7
+8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce	refs/tags/v7
+
+
+
+--- photo ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:upload-load
+Exit code: 1
+
+> construction-os@0.1.0 test:upload-load D:\PMC software XAI
+> node --import tsx tests/drawing-load.mjs
+
+Created 12 local images before starting network requests.
+Fixture generation ms 28670
+{"name":"Progress 0","size":4302387,"codes":[201,200],"ms":4692}
+{"name":"Progress 1","size":4302241,"codes":[201,200],"ms":5246}
+{"name":"Progress 2","size":4302436,"codes":[201,200],"ms":4679}
+{"name":"Progress 3","size":4303597,"codes":[201,200],"ms":5242}
+{"name":"Progress 4","size":4304263,"codes":[201,200],"ms":4841}
+{"name":"Progress 5","size":4303996,"codes":[201,200],"ms":4462}
+{"name":"Progress 6","size":4303226,"codes":[201,200],"ms":3835}
+{"name":"Progress 7","size":4302973,"codes":[201,200],"ms":3928}
+{"name":"Progress 8","size":4302872,"codes":[201,200],"ms":4086}
+{"name":"Progress 9","size":4303389,"codes":[201,200],"ms":3809}
+{"name":"Progress 10","size":4303170,"codes":[201,200],"ms":4022}
+{"name":"Progress 11","size":4303779,"codes":[201,200],"ms":4184}
+1920x1490 images, total bytes 51638329 verified downloads + denial 12 wall 5729
+12 forced post-commit resets, 12 file POSTs + 12 metadata checks under 1KB, same receipts, p95 including retries 5246 ms
+200 dashboard reads at 50/s { reads: 200, errors: 0, p95: 2254, wall: 4825 } upload wire body bytes 51641201
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Target below 1,200 ms with every initial response lost
+    at file:///D:/PMC%20software%20XAI/tests/drawing-load.mjs:142:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+--- typecheck ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm typecheck
+Exit code: 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- tree-retry ---
+PS> $ErrorActionPreference='Stop';$env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';$r='.local/pdf29/main-read';$ref='refs/heads/codex/apple-verification-20261220';$base='879a8828a11222eaf48306bfd28b4277aa9a9005';$file='.github/workflows/apple-public-check.yml';if((git -C $r rev-parse HEAD) -ne $base){throw "Wrong baseline"};node -e "const wf=require('js-yaml').load(require('fs').readFileSync('.local/pdf29/apple-public.yml','utf8'));require('node:assert/strict').deepEqual(wf.on,{push:{branches:['codex/apple-verification-20261220']}});console.log(wf.jobs.simulator.steps.length,'Apple steps')";if($LASTEXITCODE){throw 'Invalid workflow'};$blob=git -C $r hash-object -w ../apple-public.yml;git -C $r read-tree HEAD;if($LASTEXITCODE){throw 'read-tree failed'};git -C $r update-index --add --cacheinfo "100644,$blob,$file";$tree=git -C $r write-tree;if((git -C $r diff-tree -r --name-only HEAD $tree | Out-String).Trim() -ne $file){throw 'Unexpected branch diff'};$sha=git -C $r -c user.name='Apple simulator checks' -c user.email='noreply@users.noreply.github.com' commit-tree $tree -p HEAD -m "ci: build and test the public app on iPhone and iPad simulators";if($LASTEXITCODE){throw 'commit failed'};git -C $r update-ref $ref $sha 0000000000000000000000000000000000000000;if($LASTEXITCODE){throw 'Existing ref'};git -C $r diff-tree -r --name-status HEAD $ref;git -C $r rev-parse $ref
+Exit code: 0
+7 Apple steps
+warning: in the working copy of '../apple-public.yml', LF will be replaced by CRLF the next time Git touches it
+A	.github/workflows/apple-public-check.yml
+3d01938d2bdaae169db313fb351ecef8745416c9
+
+
+--- load-profile ---
+PS> Get-CimInstance Win32_Processor|Select-Object Name,LoadPercentage,CurrentClockSpeed,MaxClockSpeed|Format-List;Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation | Where-Object Name -EQ '_Total' | Select-Object PercentofMaximumFrequency,PercentProcessorPerformance,PercentProcessorUtility,PercentProcessorTime | Format-List;Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Sort-Object PercentProcessorTime -Descending | Select-Object -First 8 Name,PercentProcessorTime | Format-Table;powercfg /getactivescheme
+Exit code: 0
+
+Name              : 13th Gen Intel(R) Core(TM) i5-13450HX
+LoadPercentage    : 37
+CurrentClockSpeed : 2400
+MaxClockSpeed     : 2400
+
+
+PercentofMaximumFrequency   : 68
+PercentProcessorPerformance : 67
+PercentProcessorUtility     : 18
+PercentProcessorTime        : 31
+
+
+Name       PercentProcessorTime
+----       --------------------
+_Total                     1574
+Idle                        962
+node#8                      134
+brave#14                     95
+pwsh#2                       81
+MsMpEng                      74
+brave#2                      67
+WmiPrvSE#2                   38
+
+Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+
+
+--- lint ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm lint
+Exit code: 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- apple-push ---
+PS> $ErrorActionPreference='Stop';$env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';$r='.local/pdf29/main-read';$ref='refs/heads/codex/apple-verification-20261220';$base='879a8828a11222eaf48306bfd28b4277aa9a9005';$file='.github/workflows/apple-public-check.yml';if((git -C $r remote get-url origin) -ne 'https://github.com/ruthikb07/PMC-X-AI-SAAS.git' -or (git -C $r rev-parse $ref) -ne '3d01938d2bdaae169db313fb351ecef8745416c9' -or (git -C $r rev-parse "$ref^") -ne $base -or (git -C $r diff-tree -r --name-only HEAD $ref | Out-String).Trim() -ne $file){throw 'Unexpected verification content or remote'};git -C $r push origin "${ref}:${ref}"
+Exit code: 0
+remote: 
+remote: Create a pull request for 'codex/apple-verification-20261220' on GitHub by visiting:        
+remote:      https://github.com/ruthikb07/PMC-X-AI-SAAS/pull/new/codex/apple-verification-20261220        
+remote: 
+To https://github.com/ruthikb07/PMC-X-AI-SAAS.git
+ * [new branch]      codex/apple-verification-20261220 -> codex/apple-verification-20261220
+
+
+--- actions-1 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='3d01938d2bdaae169db313fb351ecef8745416c9';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111557 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680/job/155895726100
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 in_progress 
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Check iPhone and iPad availability pending 
+Prepare Expo and native dependencies pending 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- actions-2 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='3d01938d2bdaae169db313fb351ecef8745416c9';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}};Get-Date -Format T;Get-Content .local/pdf29/actions-1.log -Head 4
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111557 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680/job/155895726100
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 in_progress 
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Check iPhone and iPad availability pending 
+Prepare Expo and native dependencies pending 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+12.02.48 AM
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111557 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680/job/155895726100
+Set up job completed success
+
+
+--- actions-3 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='3d01938d2bdaae169db313fb351ecef8745416c9';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680/job/155895726100
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies in_progress 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111557 in_progress 
+
+
+--- split-host ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --env-file=.env .local/pdf29/test.cjs split
+Exit code: 0
+migrate 0
+api startup ms 4750
+web startup ms 2085
+Ready split
+Temporary QA database removed
+
+
+--- timed-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+--- actions-4 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='3d01938d2bdaae169db313fb351ecef8745416c9';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680/job/155895726100
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies in_progress 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111557 in_progress 
+
+
+--- timed-pdf ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 0
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 460, ok: true },
+  { codes: [ 201 ], ms: 488, ok: true },
+  { codes: [ 201 ], ms: 373, ok: true },
+  { codes: [ 201 ], ms: 489, ok: true },
+  { codes: [ 201 ], ms: 383, ok: true },
+  { codes: [ 201 ], ms: 407, ok: true },
+  { codes: [ 201 ], ms: 410, ok: true },
+  { codes: [ 201 ], ms: 445, ok: true },
+  { codes: [ 201 ], ms: 478, ok: true },
+  { codes: [ 201 ], ms: 403, ok: true },
+  { codes: [ 201 ], ms: 442, ok: true },
+  { codes: [ 201 ], ms: 364, ok: true }
+]
+Complete 12 p95 489
+
+
+--- timed-repeat ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:pdf-load
+Exit code: 0
+
+> construction-os@0.1.0 test:pdf-load D:\PMC software XAI
+> node --import tsx tests/drawing-pdf-load.mjs
+
+Twelve PDFs with embedded site photos. Total bytes 51647058
+Local sign-up limit. Waiting 10 seconds before retry.
+[
+  { codes: [ 201 ], ms: 342, ok: true },
+  { codes: [ 201 ], ms: 436, ok: true },
+  { codes: [ 201 ], ms: 471, ok: true },
+  { codes: [ 201 ], ms: 348, ok: true },
+  { codes: [ 201 ], ms: 467, ok: true },
+  { codes: [ 201 ], ms: 387, ok: true },
+  { codes: [ 201 ], ms: 424, ok: true },
+  { codes: [ 201 ], ms: 370, ok: true },
+  { codes: [ 201 ], ms: 437, ok: true },
+  { codes: [ 201 ], ms: 344, ok: true },
+  { codes: [ 201 ], ms: 424, ok: true },
+  { codes: [ 201 ], ms: 385, ok: true }
+]
+Complete 12 p95 471
+
+
+--- actions-5 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='3d01938d2bdaae169db313fb351ecef8745416c9';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111557 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680 completed failure
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524111680/job/155895726100
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies completed failure
+Build unsigned iOS simulator app completed skipped
+Install and launch on both simulators completed skipped
+Check sign in, registration and recovery on iPhone and iPad completed skipped
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed skipped
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Complete job completed success
+
+
+--- photo-timed ---
+PS> $env:WEB_TEST_ORIGIN='http://127.0.0.1:3680';$env:PLAYWRIGHT_BROWSERS_PATH="$pwd\.local\ux14\pw";$env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:upload-load
+Exit code: 0
+
+> construction-os@0.1.0 test:upload-load D:\PMC software XAI
+> node --import tsx tests/drawing-load.mjs
+
+Created 12 local images before starting network requests.
+Fixture generation ms 9729
+{"name":"Progress 0","size":4302387,"codes":[201,200],"ms":444}
+{"name":"Progress 1","size":4302241,"codes":[201,200],"ms":541}
+{"name":"Progress 2","size":4302436,"codes":[201,200],"ms":333}
+{"name":"Progress 3","size":4303597,"codes":[201,200],"ms":435}
+{"name":"Progress 4","size":4304263,"codes":[201,200],"ms":311}
+{"name":"Progress 5","size":4303996,"codes":[201,200],"ms":541}
+{"name":"Progress 6","size":4303226,"codes":[201,200],"ms":431}
+{"name":"Progress 7","size":4302973,"codes":[201,200],"ms":313}
+{"name":"Progress 8","size":4302872,"codes":[201,200],"ms":533}
+{"name":"Progress 9","size":4303389,"codes":[201,200],"ms":626}
+{"name":"Progress 10","size":4303170,"codes":[201,200],"ms":627}
+{"name":"Progress 11","size":4303779,"codes":[201,200],"ms":625}
+1920x1490 images, total bytes 51638329 verified downloads + denial 12 wall 687
+12 forced post-commit resets, 12 file POSTs + 12 metadata checks under 1KB, same receipts, p95 including retries 627 ms
+200 dashboard reads at 50/s { reads: 200, errors: 0, p95: 136, wall: 4028 } upload wire body bytes 51641201
+
+
+--- annotations-1 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='3d01938d2bdaae169db313fb351ecef8745416c9';(Invoke-RestMethod "$api/check-runs/155895726100/annotations") | ForEach-Object { "$($_.annotation_level) $($_.message)" }
+Exit code: 0
+failure Process completed with exit code 254.
+notice Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+
+
+--- client-tests ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --import tsx --test tests/upload-retry.test.mjs
+Exit code: 0
+✔ web retries the same frozen upload on a full worker pool (554.2553ms)
+✔ web never retries other errors or writes without a revision or operation (1.9329ms)
+✔ web abort while waiting prevents another upload (478.1618ms)
+✔ mobile retries the same frozen upload on a full worker pool (531.8282ms)
+✔ mobile never retries other errors or writes without a revision or operation (1.1386ms)
+✔ mobile abort while waiting prevents another upload (481.7076ms)
+✔ a persistently busy decoder stops after the initial upload and three retries (2397.7772ms)
+✔ twelve concurrent site images finish without a busy response and overflow is bounded (868.8946ms)
+✔ a rejected file does not strand waiting photos (127.0753ms)
+✔ expired waiters never run and new arrivals cannot take a reserved permit (54.4082ms)
+✔ a socket that closes after receiving a drawing gets one identical replay (34.7446ms)
+✔ mobile retries a reset once with the frozen request, even if the caller edits the draft (0.849ms)
+✔ web retries a reset once with the frozen request, even if the caller edits the draft (0.3896ms)
+✔ ambiguous failures, aborts and unrelated posts do not qualify for automatic reset recovery (0.4199ms)
+✔ full pixel validation rejects truncated JPEG pixels, oversized frames and corrupted PNGs (105.0509ms)
+✔ checking a large drawing after a reset respects receipt status 200 (12.077ms)
+✔ checking a large drawing after a reset respects receipt status 404 (9.1148ms)
+✔ checking a large drawing after a reset respects receipt status 403 (16.7103ms)
+✔ a missing receipt on an opaque failure never causes a second write (7.9897ms)
+✔ a binary PDF keeps the file and revision across a missing receipt while using JSON for the lookup (2.5125ms)
+✔ PDFs keep their revision when document slots are busy (946.1031ms)
+✔ The standalone load benchmark can import the upload contract with plain Node (141.2655ms)
+✔ simultaneous PDF inspections wait for isolated readers and release them after invalid input (449.2618ms)
+✔ PDF previews reserve two inspection slots atomically and later inspections cannot bypass them (0.6949ms)
+✔ an overlapping PDF burst shares one inspector per manager, project and audience only (298.6565ms)
+✔ a reader retires at 12 inputs and a later upload gets a fresh reader (477.5166ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8296.6571
+
+
+--- cli-red ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --test tests/apple-targets.test.mjs
+Exit code: 1
+✔ select the newest available iOS runtime supporting BOTH device families (16.1923ms)
+✔ Apple bundle verification rejects truncated files even if the file name is correct (128.2838ms)
+✔ both Apple families are attempted and recorded if one simulator fails (0.8459ms)
+✔ remote Apple check is private, manual, read-only and keeps separate device evidence (14.5304ms)
+✖ Mac prebuild uses the workspace Expo CLI even without a pnpm executable shim (4.1145ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 332.7804
+
+✖ failing tests:
+
+test at tests\apple-targets.test.mjs:114:1
+✖ Mac prebuild uses the workspace Expo CLI even without a pnpm executable shim (4.1145ms)
+  AssertionError [ERR_ASSERTION]: resolve Expo from mobile before prebuild
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/apple-targets.test.mjs:121:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+--- apple-format ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm exec prettier --write tests/apple-targets.test.mjs scripts/verify-apple-mac.mjs
+Exit code: 0
+tests/apple-targets.test.mjs 58ms
+scripts/verify-apple-mac.mjs 23ms (unchanged)
+
+
+--- cli-green ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;node --test tests/apple-targets.test.mjs
+Exit code: 0
+✔ select the newest available iOS runtime supporting BOTH device families (12.6682ms)
+✔ Apple bundle verification rejects truncated files even if the file name is correct (89.8853ms)
+✔ both Apple families are attempted and recorded if one simulator fails (0.631ms)
+✔ remote Apple check is private, manual, read-only and keeps separate device evidence (7.5005ms)
+✔ Mac prebuild uses the workspace Expo CLI even without a pnpm executable shim (844.5403ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1076.8031
+
+
+--- apple-retry ---
+PS> $ErrorActionPreference='Stop';$env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';$r='.local/pdf29/main-read';$ref='refs/heads/codex/apple-verification-20261220';$base='879a8828a11222eaf48306bfd28b4277aa9a9005';$file='.github/workflows/apple-public-check.yml';$old='3d01938d2bdaae169db313fb351ecef8745416c9';if((git -C $r remote get-url origin) -ne 'https://github.com/ruthikb07/PMC-X-AI-SAAS.git' -or (git -C $r rev-parse $ref) -ne $old){throw 'branch changed'};node -e "const wf=require('js-yaml').load(require('fs').readFileSync('.local/pdf29/apple-public.yml','utf8'));require('node:assert/strict').deepEqual(wf.on,{push:{branches:['codex/apple-verification-20261220']}});console.log(wf.jobs.simulator.steps.length,'steps')";if($LASTEXITCODE){throw 'Invalid workflow'};$blob=git -C $r hash-object -w --no-filters ../apple-public.yml;git -C $r read-tree $old;if($LASTEXITCODE){throw 'Cannot read baseline'};git -C $r update-index --add --cacheinfo "100644,$blob,$file";$tree=git -C $r write-tree;if((git -C $r diff-tree -r --name-only HEAD $tree | Out-String).Trim() -ne $file){throw 'Unexpected files'};$sha=git -C $r -c user.name='Apple simulator checks' -c user.email='noreply@users.noreply.github.com' commit-tree $tree -p $old -m "ci: resolve Expo from the installed mobile workspace";if($LASTEXITCODE){throw 'commit failed'};git -C $r update-ref $ref $sha $old;if($LASTEXITCODE){throw 'branch changed'};git -C $r diff-tree -r --name-status HEAD $ref;Write-Output $sha;git -C $r push origin "${ref}:${ref}"
+Exit code: 0
+7 steps
+A	.github/workflows/apple-public-check.yml
+96ec122ddfdaaa43262b9874504edd8fdc776ce0
+To https://github.com/ruthikb07/PMC-X-AI-SAAS.git
+   3d01938..96ec122  codex/apple-verification-20261220 -> codex/apple-verification-20261220
+
+
+--- suite ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test
+Exit code: 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/find-work.test.mjs tests/project-loss.test.mjs tests/dashboard-pressure.test.mjs tests/workflow.test.ts tests/staging.test.ts tests/managed-plans.test.mjs tests/release-checklist.test.mjs tests/cloud-start.test.mjs tests/apple-targets.test.mjs tests/local-database.test.mjs tests/local-launcher.test.mjs tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts tests/dashboard-read.test.ts tests/trial-connect.test.mjs tests/site-entry.test.mjs tests/upload-retry.test.mjs
+
+✔ iOS simulator uses the host loopback and release still needs remote origins (16.2815ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (353.8643ms)
+✔ Ticket 10 release requires a separately validated web origin (19.9846ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (41.213ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.6947ms)
+✔ local Gradle release validates both origins before packaging (142.6569ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (31.3475ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (45.6382ms)
+✔ background authentication failure pauses later worker executions for that credential (13.8796ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (12.3841ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (479.0095ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.3906ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (22.2189ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (25.315ms)
+✔ gaining manager access preserves existing engineer drafts (18.9869ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (27.3489ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (20.4166ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.041ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (38.2229ms)
+✔ sign-out checks draft work across projects before clearing device data (32.639ms)
+✔ sign-out checks queued work across projects before clearing device data (20.46ms)
+✔ sign-out checks conflict work across projects before clearing device data (27.6624ms)
+✔ sign-out checks unreadable work across projects before clearing device data (32.9237ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (23.5783ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (0.5186ms)
+✔ Ticket 9 self deletion available from Account and public web route (24.3613ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (73.5918ms)
+✔ the site action opens a single plain-language heading instead of the internal route (53.7134ms)
+✔ A field worker finds site work without knowing menu names (29.2862ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (24.8705ms)
+✔ Today reopens an unsent progress report with the saved photo, notes and quantity (39.7281ms)
+✔ a stale Continue report never opens an empty editor or overwrites newer work (40.801ms)
+✔ Today switches projects before offering actions for another site's unsent work (43.1268ms)
+✔ another project's rejected report cannot be changed in the active project (25.7004ms)
+✔ Today never offers to edit queued, unassigned, archived or read-only reports (130.2676ms)
+✔ procurement and commercial drafts keep their own role checks during recovery (230.4247ms)
+✔ offline report validation matches the API and keeps invalid drafts: valid (67.7333ms)
+✔ offline report validation matches the API and keeps invalid drafts: precision (20.906ms)
+✔ offline report validation matches the API and keeps invalid drafts: scientific (19.0101ms)
+✔ offline report validation matches the API and keeps invalid drafts: leading zero (23.9677ms)
+✔ offline report validation matches the API and keeps invalid drafts: invalid date (18.6503ms)
+✔ offline report validation matches the API and keeps invalid drafts: long note (24.4965ms)
+✔ offline report validation matches the API and keeps invalid drafts: zero (20.5287ms)
+✔ offline report validation matches the API and keeps invalid drafts: comma (19.0826ms)
+✔ offline report validation matches the API and keeps invalid drafts: lost image (17.5549ms)
+✔ offline report validation matches the API and keeps invalid drafts: empty notes (19.4075ms)
+✔ offline report validation matches the API and keeps invalid drafts: leap day and boundaries (23.8401ms)
+✔ mobile progress keeps database decimal text and the task unit (20.3823ms)
+✔ report submission never overwrites a newer saved photo or queues it from an older screen (17.9104ms)
+✔ the report editor defaults to manual fields and keeps optional speech out of the next report (24.5155ms)
+✔ a new field report uses today's project day even when the cached server snapshot is old (20.0205ms)
+✔ the same instant uses the correct calendar day across project time zones and daylight saving (12.44ms)
+✔ select the newest available iOS runtime supporting BOTH device families (18.0587ms)
+✔ Apple bundle verification rejects truncated files even if the file name is correct (150.5949ms)
+✔ both Apple families are attempted and recorded if one simulator fails (1.2416ms)
+✔ remote Apple check is private, manual, read-only and keeps separate device evidence (60.7974ms)
+✔ API container starts prebuilt code and keeps the image worker adjacent (3.5914ms)
+✔ staging preview exports public settings privately without overwriting files or applying local secrets (584.7254ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (4.7031ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (2.7097ms)
+✔ release constraints, leap days and invalid networks (1.333ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.9017ms)
+✔ a single manager cannot saturate the connection pool with overlapping snapshots (10.4379ms)
+✔ private dashboard reads share only the same authorized scope before the snapshot begins (13.6597ms)
+✔ requests after a snapshot starts cannot reuse a stale permission decision (171.2878ms)
+✔ How do I add a new worker? (6.0357ms)
+✔ I want to see what is overdue (1.5964ms)
+✔ where do I upload a drawing? (1.0576ms)
+✔ record a delivery of cement (1.9216ms)
+✔ how much money is left? (0.6711ms)
+✔ Who owes me money? (1.1046ms)
+✔ report a problem on site (0.9387ms)
+✔ where are the latest plans? (1.0102ms)
+✔ show my project health (1.0229ms)
+✔ I need to pay a supplier (1.1351ms)
+✔ Log today's site progress (0.8621ms)
+✔ each authorized task is discoverable, without revealing tools for another role (58.3934ms)
+✔ invisible local database process: running (256.4018ms)
+✔ invisible local database process: different (298.6238ms)
+✔ invisible local database process: refused (225.1883ms)
+✔ invisible local database process: unauthorized (308.3857ms)
+Construction OS is ready at http://127.0.0.1:3210
+✔ local startup waits for one cold function instead of spawning more workers (5036.4743ms)
+✔ both production web launchers leave room to prepare a full-size photo on an idle connection (0.794ms)
+✔ dependency readiness preserves database precision (1.8346ms)
+✔ managed plans reject owner self-grants and preserve approval, quota, replay and audit history (18788.3226ms)
+✔ a demo Functions emulator can use local fixtures while hosted and signed environments stay managed (117.9553ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (33.941ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (8.1593ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (5.8826ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (4.7209ms)
+✔ defect observations retain the device civil day and offset through queued delivery (3.3825ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (3.652ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.7334ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (161.6518ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.929ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (16.4595ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.7156ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (60.2396ms)
+✔ reopening a rejected draft never replaces a changed entry or another project (0.8908ms)
+✔ queuing a site photo only changes the exact active draft once (0.4268ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (403) (141.2901ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (404) (27.7375ms)
+✔ a failed permission cleanup rolls back, then restarts safely without deleting a second account or site (288.205ms)
+✔ Linux CI builds both amd64 images without publishing (7.5517ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (0.8019ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (0.5539ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (20.3615ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (0.5375ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.611ms)
+  ✔ test processes refuse a real Resend destination (0.5499ms)
+  ✔ queued email keeps its transport when a webhook gains priority (28.1309ms)
+  ✔ production worker refuses a pending development mailbox delivery (12.861ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (107.3743ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (34.0787ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2528.7521ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (17823.9093ms)
+✔ release checklist identifies all missing groups in one run without printing values (1184.3783ms)
+✔ release checks flag a development database and short secret, and report the configured production header default separately (1008.8753ms)
+✔ staging preparation maps approved public inputs only, never prints private configuration or invents approval (1232.1965ms)
+✔ the operator checklist flags unsuitable contact, duplicate database roles and a missing signing file without printing any values (679.786ms)
+✔ staging preparation excludes IP addresses as domain names (155.0287ms)
+✔ cloud build and source control exclusions include signing materials and local operator settings (0.9096ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (196.4568ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (80.9531ms)
+✔ a lost diary response reuses the operation only for unchanged facts (62.763ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (53.8466ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (97.2927ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (41.1386ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (52.7795ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (50.4808ms)
+✔ offline diary rejects impossible dates and excessive notes before queueing (36.5419ms)
+✔ offline issues cannot exceed API field limits (37.1844ms)
+✔ two taps before the next render start only one save and lock fields until the response (35.2984ms)
+✔ a refresh after midnight cannot silently change the project date on an unfinished diary (38.6052ms)
+✔ a partial site diary can be saved, resumed after restart and queued once without posting a draft (66.0509ms)
+✔ an issue without a code stays an issue and failure to update it preserves edits (35.8368ms)
+✔ a saved draft cannot hide active typing and deletion requires confirmation (32.6765ms)
+✔ offline site editor leaves room for the draft and prioritizes continue over delete (24.9462ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (2746.7072ms)
+✔ Cloud SQL sockets reject SSL options (4612.1909ms)
+✔ remote TCP requires verified TLS (6744.6617ms)
+✔ proxy limiters never default or fall back to client forwarding chains (1853.4607ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (3942.004ms)
+✔ origin list rejects wildcards paths and plaintext (4503.0544ms)
+✔ production web startup rejects missing support and retention approval (191.3894ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (588.7806ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (13.2618ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (6629.037ms)
+✔ EAS preflight preserves the local iOS simulator profile (119.326ms)
+✔ transcript quantities require a single explicit measurement (42.5555ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (2.5727ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (0.7025ms)
+✔ check only the active Android profile even when another profile has the trial installed (3.598ms)
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (0.9885ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (0.3899ms)
+✔ another app's Metro mapping is left untouched (0.2639ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (40.4136ms)
+✔ a different project or an unavailable Android bundle cannot pass (8.4325ms)
+✔ the trial can load the Android entry file on the local server (2.8751ms)
+✔ a cached Android bundle older than the field screens is rejected before connecting USB (6.1357ms)
+✔ a nonempty but stale Android script cannot stand in for the offline editor (0.7113ms)
+✔ web retries the same frozen upload on a full worker pool (325.8732ms)
+✔ web never retries other errors or writes without a revision or operation (2.7538ms)
+✔ web abort while waiting prevents another upload (479.408ms)
+✔ mobile retries the same frozen upload on a full worker pool (307.5561ms)
+✔ mobile never retries other errors or writes without a revision or operation (1.8805ms)
+✔ mobile abort while waiting prevents another upload (488.4979ms)
+✔ a persistently busy decoder stops after the initial upload and three retries (2611.8158ms)
+✔ twelve concurrent site images finish without a busy response and overflow is bounded (1143.7769ms)
+✔ a rejected file does not strand waiting photos (168.6709ms)
+✔ expired waiters never run and new arrivals cannot take a reserved permit (42.6573ms)
+✔ a socket that closes after receiving a drawing gets one identical replay (35.6483ms)
+✔ mobile retries a reset once with the frozen request, even if the caller edits the draft (0.7655ms)
+✔ web retries a reset once with the frozen request, even if the caller edits the draft (0.36ms)
+✔ ambiguous failures, aborts and unrelated posts do not qualify for automatic reset recovery (0.4031ms)
+✔ full pixel validation rejects truncated JPEG pixels, oversized frames and corrupted PNGs (129.3743ms)
+✔ checking a large drawing after a reset respects receipt status 200 (14.0564ms)
+✔ checking a large drawing after a reset respects receipt status 404 (10.9356ms)
+✔ checking a large drawing after a reset respects receipt status 403 (15.7748ms)
+✔ a missing receipt on an opaque failure never causes a second write (6.3551ms)
+✔ a binary PDF keeps the file and revision across a missing receipt while using JSON for the lookup (1.7763ms)
+✔ PDFs keep their revision when document slots are busy (687.411ms)
+✔ The standalone load benchmark can import the upload contract with plain Node (140.757ms)
+✔ simultaneous PDF inspections wait for isolated readers and release them after invalid input (636.9433ms)
+✔ PDF previews reserve two inspection slots atomically and later inspections cannot bypass them (0.9318ms)
+✔ an overlapping PDF burst shares one inspector per manager, project and audience only (365.2558ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (2490.0931ms)
+  ✔ appointment and cancellation authority covers every PMC role (576.2715ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (68.6162ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (217.5499ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (407.5801ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (211.5038ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (101.1554ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (634.088ms)
+  ✔ read-only project membership rejects writes before input validation (21.9024ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (18.4183ms)
+  ✔ manager can revoke a specialist grant immediately (29.9114ms)
+✔ PMC project authorization on an upgraded database (14438.3182ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (5718.615ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (4314.3504ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (3.4233ms)
+    ✔ auth requests persist separate proxy client counters (27.6905ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (3522.101ms)
+    ✔ Cloud Run PORT and HOST select the listener (2812.0667ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (1025.3078ms)
+    ✔ project creation persists optional and inherited zones (1631.3483ms)
+    ✔ all four reports follow project midnight across the DST change (603.8831ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (3.0194ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (2.0864ms)
+    ✔ .dockerignore meets the Cloud Run build contract (2.2695ms)
+  ✔ Stage 1 cloud publishing (9637.6299ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (2318.3711ms)
+    ✔ pool bounds and idle disconnect listener (0.1978ms)
+    ✔ evicts client on failed BEGIN (0.3866ms)
+    ✔ evicts client on failed ROLLBACK (0.2674ms)
+    ✔ exact signed decimal cents (1.0567ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (147.3639ms)
+    ✔ commitments retains the latest approved budget in each currency (18.9149ms)
+    ✔ variance retains the latest approved budget in each currency (12.6501ms)
+    ✔ cash flow retains the latest approved budget in each currency (115.9363ms)
+    ✔ same-day tranches conserve rounded order value (21.0044ms)
+    ✔ tower queries leave no session prepared statements (161.4522ms)
+    ✔ forecast rejects its preparer before inserting a review (153.7778ms)
+    ✔ forecast review waits for the submission currency lock (212.6243ms)
+  ✔ Stage 1 financial and pool regressions (3290.6037ms)
+  ✔ tenant and project isolation, invitations and replay (169.6841ms)
+  ✔ company portfolio follows current manager grants and approved project facts (4063.7119ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1383.2687ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (1623.6428ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (353.1212ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (180.402ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (173.9635ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (790.3422ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1035.9615ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (887.0444ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1095.4567ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (343.9316ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2295.885ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (439.0054ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (325.8329ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (549.3638ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (729.827ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (604.805ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (268.4121ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (484.0156ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (8348.6014ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (11518.7903ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (206.3378ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (128.589ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1313.74ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (2242.0235ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2518.2305ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (1846.7577ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (2148.7455ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (4110.6855ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1703.5011ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (644.6693ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (583.4873ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (188.6342ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1242.4665ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (216.2258ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (124.1146ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (418.969ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (51.1894ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1119.6928ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (229.6946ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (139.6773ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (533.1149ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (439.4036ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1376.5185ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3768.4259ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (2602.0933ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (3207.7924ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4320.8357ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2620.9314ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (2420.7923ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (2169.0758ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (1173.3165ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1314.1551ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (2336.479ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1579.8302ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (958.8165ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (1859.3698ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (2066.7477ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2266.3504ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1638.4ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (1535.1391ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (2485.7518ms)
+  ✔ completion checks retain evidence and require independent review before closure (1803.262ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1283.3905ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (310.2698ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1170.2152ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (448.555ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (3450.743ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (5000.1493ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (1939.8054ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (949.5119ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (623.6544ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (994.5337ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (517.9226ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (1136.2777ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (1050.6434ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (315.663ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (555.6357ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (4838.486ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (96.626ms)
+  ✔ atomic import, retry, export and membership revocation (72.8173ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (121.3341ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (377.3828ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (4325.372ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (10109.6928ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (14594.4086ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (10552.2728ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (13777.5428ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (16780.1659ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (16400.9474ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (13442.627ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (16788.2186ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (12888.4759ms)
+  ✔ session revocation denies subsequent requests (11.565ms)
+✔ field submission, project authorization, immutable review and isolation (263448.9889ms)
+ℹ tests 321
+ℹ suites 0
+ℹ pass 321
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289010.4089
+
+
+--- actions-6 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='96ec122ddfdaaa43262b9874504edd8fdc776ce0';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616264 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175/job/155897308464
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability in_progress 
+Prepare Expo and native dependencies pending 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- package ---
+PS> python -X utf8 scripts/prepare-check-kits.py
+Exit code: 0
+Construction-OS-Mac-fbd2c0749cf5.zip 101 files verified. ZIP SHA256 963c6f2df39452984f15555bbe834d288db648d53bcc11de2f988cf76a780859
+Construction-OS-Cloud-94596bbcb457.zip 389 files verified. ZIP SHA256 cfa3fabd77b78ac696234593c616273aa8c7b5a9c7f3b2bf9586d42e514aafee
+
+
+--- actions-7 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='96ec122ddfdaaa43262b9874504edd8fdc776ce0';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616264 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175/job/155897308464
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability in_progress 
+Prepare Expo and native dependencies pending 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- actions-8 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='96ec122ddfdaaa43262b9874504edd8fdc776ce0';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha&per_page=5").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs?per_page=10").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616264 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175/job/155897308464
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies in_progress 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- kit-verified ---
+PS> python -X utf8 tests/verify-kit.py .local/verification-kits/Construction-OS-Cloud-94596bbcb457.zip .local/verification-kits/Construction-OS-Mac-fbd2c0749cf5.zip
+Exit code: 0
+Cloud 366 required source files present and all manifest bytes matched
+Mac 85 required source files present and all manifest bytes matched
+
+
+--- actions-9 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='96ec122ddfdaaa43262b9874504edd8fdc776ce0';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha&per_page=9").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs?per_page=9").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616264 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175/job/155897308464
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies in_progress 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- ios-export ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;$env:EXPO_NO_TELEMETRY='1';$env:EXPO_NO_DOTENV='1';$env:EXPO_OFFLINE='1';$env:CI='1';Push-Location apps/mobile;try { node ../../node_modules/expo/bin/cli export --platform ios --output-dir ../../.local/pdf29/ios --max-workers 2 } finally {Pop-Location}
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+| (node:21636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+iOS Bundled 29150ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-708268f1f1e87229b5d80c1b7677d252.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/pdf29/ios
+
+
+--- ios-entry ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm test:apple .local/pdf29/ios
+Exit code: 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI
+> node scripts/check-apple.mjs ".local/pdf29/ios"
+
+Hermes header and declared file size verified.
+Bundle _expo/static/js/ios/index-708268f1f1e87229b5d80c1b7677d252.hbc 2943409 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+maestro ENOENT
+
+
+--- actions-10 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='96ec122ddfdaaa43262b9874504edd8fdc776ce0';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha&per_page=10").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs?per_page=10").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616264 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175/job/155897308464
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies in_progress 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- lint-final ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm lint
+Exit code: 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+--- types-final ---
+PS> $env:PATH="$pwd\.local\repair23\node24;"+$env:PATH;pnpm typecheck
+Exit code: 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+--- actions-11 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='96ec122ddfdaaa43262b9874504edd8fdc776ce0';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha&per_page=11").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs?per_page=11").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616264 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175/job/155897308464
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies in_progress 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- actions-12 ---
+PS> $ErrorActionPreference='Stop';$api='https://api.github.com/repos/ruthikb07/PMC-X-AI-SAAS';$sha='96ec122ddfdaaa43262b9874504edd8fdc776ce0';$runs=(Invoke-RestMethod "$api/actions/runs?head_sha=$sha&per_page=12").workflow_runs;foreach($run in $runs){"$($run.name) $($run.html_url) $($run.status) $($run.conclusion)";if($run.name -like 'Apple*'){foreach($job in (Invoke-RestMethod "$api/actions/runs/$($run.id)/jobs?per_page=12").jobs){"$($job.html_url)";$job.steps | ForEach-Object { "$($_.name) $($_.status) $($_.conclusion)" }}}}
+Exit code: 0
+Construction OS pilot https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616264 in_progress 
+Apple simulator checks https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175 in_progress 
+https://github.com/ruthikb07/PMC-X-AI-SAAS/actions/runs/50524616175/job/155897308464
+Set up job completed success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 completed success
+Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce completed success
+Check iPhone and iPad availability completed success
+Prepare Expo and native dependencies in_progress 
+Build unsigned iOS simulator app pending 
+Install and launch on both simulators pending 
+Check sign in, registration and recovery on iPhone and iPad pending 
+Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce pending 
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 pending 
+
+
+--- tree ---
+PS> $ErrorActionPreference='Stop';$env:GIT_TERMINAL_PROMPT='0';$env:GCM_INTERACTIVE='never';$r='.local/pdf29/main-read';$ref='refs/heads/codex/apple-verification-20261220';$base='879a8828a11222eaf48306bfd28b4277aa9a9005';$file='.github/workflows/apple-public-check.yml';if((git -C $r rev-parse HEAD) -ne $base){throw "Wrong baseline"};node -e "const wf=require('js-yaml').load(require('fs').readFileSync('.local/pdf29/apple-public.yml','utf8'));require('node:assert/strict').deepEqual(wf.on,{push:{branches:['codex/apple-verification-20261220']}});console.log(wf.jobs.simulator.steps.length,'Apple steps')";if($LASTEXITCODE){throw 'Invalid workflow'};$blob=git -C $r hash-object -w ../apple-public.yml;git -C $r read-tree HEAD;if($LASTEXITCODE){throw 'read-tree failed'};git -C $r update-index --add --cacheinfo "100644,$blob,$file";$tree=git -C $r write-tree;if((git -C $r diff-tree -r --name-only HEAD $tree | Out-String).Trim() -ne $file){throw 'Unexpected branch diff'};$sha=git -C $r -c user.name='Apple simulator checks' -c user.email='noreply@users.noreply.github.com' commit-tree $tree -p HEAD -m "ci: build and test the public app on iPhone and iPad simulators";if($LASTEXITCODE){throw 'commit failed'};git -C $r update-ref $ref $sha 0000000000000000000000000000000000000000;if($LASTEXITCODE){throw 'Existing ref'};git -C $r diff-tree -r --name-status HEAD $ref;git -C $r rev-parse $ref
+Exit code: 1
+7 Apple steps
+warning: in the working copy of '../apple-public.yml', LF will be replaced by CRLF the next time Git touches it
+fatal: unable to access 'https://github.com/ruthikb07/PMC-X-AI-SAAS.git/': Failed to connect to github.com:443 after 159 ms: Could not connect to server
+fatal: could not fetch 28ea9980dc9621c2b4f54e12a68af5becf72f199 from promisor remote
+

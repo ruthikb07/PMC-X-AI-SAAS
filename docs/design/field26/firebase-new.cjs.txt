@@ -1,0 +1,22 @@
+const {Pool}=require("pg"),{spawnSync}=require("node:child_process"),{randomBytes}=require("node:crypto"),{resolve,join}=require("node:path"),fs=require("node:fs");
+const root=process.cwd(),dir=__dirname,cwd=join(dir,"final");
+const url=new URL(process.env.DATABASE_URL);
+if(url.hostname!=="127.0.0.1"||url.port!=="55438"||url.pathname!=="/postgres")throw Error("Use local QA server");
+const admin=new Pool({connectionString:url.href}),name="cos_firetest_"+randomBytes(8).toString("hex");
+url.pathname="/"+name;
+const project="demo-construction-os";
+const env={...process.env,DATABASE_URL:url.href,WEB_ORIGIN:"http://127.0.0.1:3210",BETTER_AUTH_SECRET:randomBytes(36).toString("hex"),GCLOUD_PROJECT:project,FUNCTIONS_DISCOVERY_TIMEOUT:"75",COS_FIREBASE_BUCKET:project+".appspot.com",COS_PDF_RUNTIME:resolve(".local/pdf-renderer"),COS_LOCAL_ASSISTANT:"",FIREBASE_EMULATORS_PATH:resolve(".local/toolchains/firebase-emulators"),XDG_CONFIG_HOME:join(dir,"firebase-cli"),EVIDENCE_DIR:join(dir,"firebase-fixtures"),CI:"true",PATH:join(cwd,"node_modules/.bin")+";"+join(process.env.JAVA_HOME,"bin")+";"+process.env.PATH,NO_UPDATE_NOTIFIER:"1"};
+for(const k of ["MIGRATION_DATABASE_URL","GOOGLE_APPLICATION_CREDENTIALS","FIREBASE_TOKEN","AI_API_KEY","RESEND_API_KEY","EMAIL_FROM","S3_BUCKET","COS_RECOVERY_WEBHOOK_URL"])delete env[k];
+fs.mkdirSync(join(cwd,"infra/firebase"),{recursive:true});fs.copyFileSync("infra/firebase/storage.rules",join(cwd,"infra/firebase/storage.rules"));
+function run(args){
+ console.log("node "+args.join(" "));
+ const res=spawnSync(process.execPath,args,{cwd,env,stdio:"inherit",windowsHide:true});
+ console.log("child status",res.status);
+ if(res.status!==0)throw Error("QA process stopped");
+}
+(async()=>{await admin.query("CREATE DATABASE "+name);
+try{
+run(["--import","tsx","apps/api/src/migrate.ts"]);
+run(["scripts/build-functions.mjs"]);
+run(["node_modules/firebase-tools/lib/bin/firebase.js","emulators:exec","--only","functions,storage","--project",project,"pnpm test:firebase"]);
+}finally{await admin.query("DROP DATABASE "+name+" WITH (FORCE)");await admin.end();console.log("Temporary Firebase QA database removed")}})().catch(e=>{console.error(e.message);process.exitCode=1});

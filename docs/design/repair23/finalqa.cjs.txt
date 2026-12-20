@@ -1,0 +1,20 @@
+const fs = require('node:fs'),path = require('node:path'),{randomBytes}=require('node:crypto'),{spawn,spawnSync}=require('node:child_process'),{Pool}=require('pg');
+const root=process.cwd(),dir=__dirname,bin=process.execPath,db='cos_pilot_'+randomBytes(8).toString('hex');
+const url=new URL(process.env.DATABASE_URL);
+if(url.hostname!=='127.0.0.1'||url.port!=='55438')throw Error('Local database required');
+const admin=new Pool({connectionString:url.href}); url.pathname='/'+db;
+const env={...process.env,COS_LOCAL_ASSISTANT:'qwen3',DATABASE_URL:url.href,WEB_ORIGIN:'http://127.0.0.1:3673',WEB_TEST_ORIGIN:'http://127.0.0.1:3673',API_INTERNAL_ORIGIN:'http://127.0.0.1:4675',HOST:'127.0.0.1',PORT:'4675',API_PORT:'4675',TRUSTED_IP_HEADERS:'x-gcp-connecting-ip',BETTER_AUTH_SECRET:randomBytes(40).toString('hex'),EVIDENCE_DIR:path.join(dir,'web-files'),SUPPORT_EMAIL:'acceptance@cos-qa.in',PRIVACY_OPERATOR:'Local acceptance fixture',PROJECT_RETENTION_DAYS:'365',BACKUP_RETENTION_DAYS:'7',PRIVACY_APPROVED:'true',NEXT_TELEMETRY_DISABLED:'1',COS_RECOVERY_WEBHOOK_URL:'',RESEND_API_KEY:''};
+const keyPair=require("node:crypto").generateKeyPairSync("ed25519");
+const mode=process.argv[2],children=[];if(mode.startsWith('backend')){env.WEB_ORIGIN=env.API_INTERNAL_ORIGIN;}
+if(mode.startsWith("managed"))env.COS_PLAN_PUBLIC_KEY=keyPair.publicKey.export({type:"spki",format:"der"}).toString("base64");
+function run(args,label){const fd=fs.openSync(path.join(dir,mode+'-'+label+'.log'),'w');const r=spawnSync('cmd.exe',['/d','/c','pnpm',...args],{env,windowsHide:true,stdio:['ignore',fd,fd]});fs.closeSync(fd);fs.writeFileSync(path.join(dir,mode+'-'+label+'.exit'),String(r.status));console.log(label,r.status);if(r.status!==0)throw Error(label+' failed')}
+async function start(args,cwd,name,u){const fd=fs.openSync(path.join(dir,mode+'-'+name+'.log'),'w'),p=spawn(bin,args,{cwd,env,windowsHide:true,stdio:['ignore',fd,fd]});children.push(p);for(let i=0;i<90;i++){if(p.exitCode!==null)throw Error(name+' exited');try{if((await fetch(u)).ok)return}catch{}await new Promise(r=>setTimeout(r,700))}throw Error('timeout '+u)}
+(async()=>{await admin.query('CREATE DATABASE '+db);try{
+fs.writeFileSync(path.join(dir,'web-db-name'),db);run(['migrate'],'migrate');
+await start(['--import','tsx','apps/api/src/main.ts'],path.resolve('.local/repair23/candidate'),'api',env.API_INTERNAL_ORIGIN+'/v1/health');
+if(!mode.startsWith('backend'))await start([path.resolve('.local/repair23/candidate/node_modules/next/dist/bin/next'),'start','--hostname','127.0.0.1','--port','3673'],path.resolve('.local/repair23/candidate/apps/web'),'web',env.WEB_ORIGIN+'/v1/health');
+const worker=new AbortController();const {runReviewEscalations}=await import('../../scripts/review-escalations.mjs');const runWorker=runReviewEscalations(url.href,worker.signal);console.log('Ready',mode);
+if(mode.startsWith('managed')){
+ try{process.env.WEB_TEST_ORIGIN=env.WEB_ORIGIN; const {testPlanActivation}=await import('../../tests/managed-plan-browser.mjs');await testPlanActivation(keyPair.privateKey)}finally{worker.abort();await runWorker;}
+}else for(let i=0;i<14400 && !fs.existsSync(path.join(dir,mode+'.stop'));i++)await new Promise(r=>setTimeout(r,1000));
+worker.abort();await runWorker;}finally{for(const c of children)c.kill();await admin.query('DROP DATABASE '+db+' WITH (FORCE)');await admin.end();console.log('Temporary QA database removed')}})().catch(e=>{console.error(e.message);process.exitCode=1})

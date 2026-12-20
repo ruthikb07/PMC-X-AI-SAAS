@@ -1,0 +1,30 @@
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+from hashlib import sha256
+import json,re
+out=Path(".local/launch24")
+files=json.loads((out/"tree.json").read_text("utf-8"))
+assert len(files)>=640
+for p in ["infra/firebase/storage.rules","docs/API.md","docs/audit/2026-12-19-launch24.md","docs/NATIVE.md","docs/OPERATIONS.md","AGENTS.md","PDR.md","docs/licenses/register.json","docs/licenses/sbom.cdx.json","docs/licenses/THIRD_PARTY_NOTICES.txt","docs/licenses/android-openssl-NOTICE.txt","docs/licenses/androidx-work-LICENSE.txt","docs/licenses/pdf-renderer-NOTICES.txt"]:
+ files[p]=sha256(Path(p).read_bytes()).hexdigest()
+for p in ["docs/design/launch24/tree.json","docs/design/launch24/commands.txt","docs/design/launch24/screens-simplified.png","docs/design/launch24/screens-validation-final.png","docs/audit/2026-12-19-repairs.md"]:
+ files[p]=sha256(Path(p).read_bytes()).hexdigest()
+assert (out/"release/infra/firebase/storage.rules").read_bytes()==Path("infra/firebase/storage.rules").read_bytes()
+dest=out/'Construction-OS-2026-12-19-pilot-source.zip'
+with ZipFile(dest,'x',compression=ZIP_DEFLATED,compresslevel=6) as z:
+ for k,digest in sorted(files.items()):
+  p=Path(k)
+  assert p.resolve().is_relative_to(Path.cwd()) and not p.is_symlink() and not p.name.startswith('.env')
+  assert not set(p.parts)&{'.local','node_modules','.git','.aws'}
+  assert p.suffix not in {'.pem','.jks','.p12','.key','.keystore'}
+  data=p.read_bytes()
+  assert sha256(data).hexdigest()==digest
+  assert not re.search(rb'----BEGIN [A-Z ]*PRIVATE KEY----|(?:AKIA|ASIA)[0-9A-Z]{16}|sk-[a-zA-Z0-9]{29}',data)
+  z.writestr(k,data)
+ z.writestr('SOURCE-SHA256.json',json.dumps(files,sort_keys=True,indent=2))
+with ZipFile(dest) as z:
+ loaded=json.loads(z.read('SOURCE-SHA256.json'))
+ assert loaded==files and len(z.namelist())==len(files)+1
+ for k,v in loaded.items():assert sha256(z.read(k)).hexdigest()==v,k
+ print("Reopened",len(loaded),"source, rules, documentation and notice files. All digests matched.")
+ print(dest.name,dest.stat().st_size,"bytes. SHA256",sha256(dest.read_bytes()).hexdigest())

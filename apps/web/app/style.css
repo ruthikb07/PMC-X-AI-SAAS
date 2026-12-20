@@ -1,11 +1,16 @@
 :root {
   color-scheme: dark;
-  --bg: #0b1116;
-  --panel: #131d25;
-  --line: #2b3942;
-  --ink: #eff5f4;
-  --muted: #a5b5bc;
-  --accent: #89e1c2;
+  --bg: #0b0d10;
+  --panel: rgba(20, 24, 31, 0.72);
+  --elevated: rgba(15, 18, 24, 0.86);
+  --line: rgba(255, 255, 255, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #78e0b7;
+  --mono: "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+  --serif: "Instrument Serif", Georgia, serif;
   font-family: Inter, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--ink);
@@ -144,6 +149,20 @@
 }
 body {
   margin: 0;
+  background:
+    radial-gradient(
+      ellipse at 12% 6%,
+      rgba(255, 107, 74, 0.03),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 85% 95%,
+      rgba(52, 211, 153, 0.04),
+      transparent 45%
+    ),
+    var(--bg);
+  background-attachment: fixed;
+  line-height: 1.5;
 }
 button,
 input,
@@ -205,9 +224,8 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(32px, 4vw, 56px);
-  letter-spacing: -0.055em;
-  font-weight: 570;
+  font: 500 clamp(36px, 4vw, 64px)/1.08 var(--serif);
+  letter-spacing: -0.02em;
   line-height: 1.08;
 }
 h2 {
@@ -247,7 +265,7 @@ p[role="alert"] {
   grid-template-columns: 224px minmax(0, 1fr);
 }
 aside {
-  background: #0e171d;
+  background: var(--elevated);
   border-right: 1px solid var(--line);
   padding: 30px 18px;
   display: flex;
@@ -378,12 +396,14 @@ main {
 .metric,
 section {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 16px;
+  border-color: var(--glass-edge);
   background: var(--panel);
-  padding: 22px;
+  box-shadow: var(--highlight);
+  padding: clamp(16px, 2vw, 28px);
 }
 .metric {
-  border-top: 2px solid #53857d;
+  border-top-color: rgba(255, 255, 255, 0.17);
   display: grid;
   gap: 15px;
 }
@@ -478,7 +498,17 @@ section > p {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at 20% 0%, #19372f, transparent 55%);
+  background:
+    radial-gradient(
+      ellipse at 35% 30%,
+      rgba(255, 122, 89, 0.07),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 70% 70%,
+      rgba(52, 211, 153, 0.05),
+      transparent 45%
+    );
 }
 .access {
   width: min(430px, 90vw);

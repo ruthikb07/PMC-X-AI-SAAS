@@ -1,0 +1,1535 @@
+Navigation before hubs
+node --test --test-name-pattern="workspace hubs" tests/workspace-navigation-browser.mjs
+Exit code 1
+✖ workspace hubs and module search open authorized project routes (37044.9882ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37576.38
+
+✖ failing tests:
+
+test at tests\workspace-navigation-browser.mjs:49:1
+✖ workspace hubs and module search open authorized project routes (37044.9882ms)
+  locator.click: Timeout 30000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('navigation', { name: 'Workspace hubs' }).getByRole('link', { name: 'Planning', exact: true })[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\workspace-navigation-browser.mjs:54:67) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('navigation', { name: 'Workspace hubs' }).getByRole('link', { name: 'Planning', exact: true })" ]
+  }
+
+
+Navigation with the new shell
+node --test tests/workspace-navigation-browser.mjs
+Exit code 0
+✔ workspace hubs and module search open authorized project routes (11920.5553ms)
+✔ App Router sidebar opens a real module path (9087.9617ms)
+✔ App Router direct BOQ link survives reload (10065.9907ms)
+✔ App Router Back and Forward restore project and module (9599.0305ms)
+✔ App Router resolves legacy project and tab links (8996.1822ms)
+✔ App Router navigation and active module fit 390x844 (4854.2075ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (6674.1034ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (7945.7081ms)
+✔ PMC specialists see domain routes and the client opens only published views (37652.7797ms)
+✔ revoked project membership removes the module and explains denied access (4410.6333ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111622.2092
+
+
+Cash figure before implementation
+node tests/control-tower-budget-browser.mjs
+Exit code 1
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByRole('figure', { name: 'INR cash position' }) to be visible
+
+    at D:\PMC software XAI\tests\control-tower-budget-browser.mjs:110:14 {
+  log: [
+    "  - waiting for getByRole('figure', { name: 'INR cash position' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0
+
+
+Accrual-only fixture before correction
+node tests/control-tower-budget-browser.mjs
+Exit code 1
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Cleared outflows\s+132\.75/. Input:
+
+'INR cash position\nCleared receipts\n0.00\nCleared outflows\n0.00'
+
+    at file:///D:/PMC%20software%20XAI/tests/control-tower-budget-browser.mjs:111:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'INR cash position\nCleared receipts\n0.00\nCleared outflows\n0.00',
+  expected: /Cleared outflows\s+132\.75/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+
+
+Cash figure with independently cleared payment
+node tests/control-tower-budget-browser.mjs
+Exit code 0
+Edge after reload, Excel cell values and PDF report text passed.
+
+
+Formatting
+pnpm lint
+Exit code 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+Root, native and web types
+pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+
+Local migrations
+pnpm migrate
+Exit code 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+
+Backend suite
+pnpm test
+Exit code 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts
+
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (94.6019ms)
+✔ Ticket 10 release requires a separately validated web origin (14.6319ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (27.2334ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.6015ms)
+✔ local Gradle release validates both origins before packaging (268.571ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (15.9746ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (35.2795ms)
+✔ background authentication failure pauses later worker executions for that credential (11.8682ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (8.8114ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (353.0057ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.5226ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (15.5279ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (17.5527ms)
+✔ gaining manager access preserves existing engineer drafts (16.8245ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (14.7169ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (14.4274ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.6255ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (12.1439ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (15.9619ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (0.7189ms)
+✔ Ticket 9 self deletion available from Account and public web route (13.6848ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (3.3657ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.2728ms)
+✔ release constraints, leap days and invalid networks (1.2532ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (0.7601ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (39.5585ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (7.7864ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (5.0494ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (4.3656ms)
+✔ defect observations retain the device civil day and offset through queued delivery (4.7331ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (4.056ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.8023ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (94.024ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.5331ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (4.5688ms)
+✔ Linux CI builds both amd64 images without publishing (5.1507ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (0.7021ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (0.4614ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (0.3445ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (0.5985ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.6863ms)
+  ✔ test processes refuse a real Resend destination (0.6386ms)
+  ✔ queued email keeps its transport when a webhook gains priority (37.1511ms)
+  ✔ production worker refuses a pending development mailbox delivery (17.2722ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (150.9705ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (34.1731ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2578.2479ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (22351.5025ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (4178.2712ms)
+✔ Cloud SQL sockets reject SSL options (8937.0413ms)
+✔ remote TCP requires verified TLS (16239.61ms)
+✔ proxy limiters never default or fall back to client forwarding chains (5123.6209ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (5967.066ms)
+✔ origin list rejects wildcards paths and plaintext (8824.7644ms)
+✔ production web startup rejects missing support and retention approval (148.3914ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (2121.8804ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (1.0627ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (11803.7254ms)
+✔ EAS preflight preserves the local iOS simulator profile (215.1396ms)
+✔ transcript quantities require a single explicit measurement (43.4075ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (3.1445ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (0.5895ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migration 100 and repeat migration (4981.1867ms)
+  ✔ appointment and cancellation authority covers every PMC role (605.9757ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (72.7178ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (345.6784ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (422.8716ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (1860.9154ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (1604.0157ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (955.2043ms)
+  ✔ read-only project membership rejects writes before input validation (30.1592ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (29.1147ms)
+  ✔ manager can revoke a specialist grant immediately (38.3751ms)
+✔ PMC project authorization on an upgraded database (26280.0504ms)
+✔ fresh PostgreSQL database applies migrations 001 to 100 twice (9820.5866ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (8354.3468ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (4.717ms)
+    ✔ auth requests persist separate proxy client counters (24.5097ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (8847.695ms)
+    ✔ Cloud Run PORT and HOST select the listener (6269.8039ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (2059.8949ms)
+    ✔ project creation persists optional and inherited zones (2143.4903ms)
+    ✔ all four reports follow project midnight across the DST change (1813.2741ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (0.7327ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (0.7081ms)
+    ✔ .dockerignore meets the Cloud Run build contract (0.6046ms)
+  ✔ Stage 1 cloud publishing (21169.3913ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (6317.6559ms)
+    ✔ pool bounds and idle disconnect listener (0.2029ms)
+    ✔ evicts client on failed BEGIN (0.4464ms)
+    ✔ evicts client on failed ROLLBACK (0.3168ms)
+    ✔ exact signed decimal cents (0.8966ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (147.8006ms)
+    ✔ commitments retains the latest approved budget in each currency (15.558ms)
+    ✔ variance retains the latest approved budget in each currency (11.4492ms)
+    ✔ cash flow retains the latest approved budget in each currency (126.8249ms)
+    ✔ same-day tranches conserve rounded order value (34.5993ms)
+    ✔ tower queries leave no session prepared statements (344.3139ms)
+    ✔ forecast rejects its preparer before inserting a review (52.11ms)
+    ✔ forecast review waits for the submission currency lock (218.6583ms)
+  ✔ Stage 1 financial and pool regressions (7353.8372ms)
+  ✔ tenant and project isolation, invitations and replay (155.7547ms)
+  ✔ company portfolio follows current manager grants and approved project facts (5248.6459ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1955.5117ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (1475.3434ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (671.1042ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (288.8522ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (217.3217ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (1016.7151ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1409.9753ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (1322.3699ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1619.0944ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (459.4371ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (3429.9418ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (553.9031ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (279.5792ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (657.7991ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (933.4678ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (699.5898ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (386.8843ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (720.564ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (11561.7101ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (15098.4858ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (315.718ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (290.5963ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1602.3796ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (2205.3484ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (3067.6609ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (2581.6519ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1779.4352ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (4482.0882ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (2019.3618ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (749.0823ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (940.0171ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (282.4215ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1511.8841ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (514.1553ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (368.5133ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (272.3385ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (41.9742ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1381.7211ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (276.9823ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (203.3193ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (860.9293ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (928.0405ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1985.8415ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3862.7048ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (3688.2242ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (4205.864ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (6235.287ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (3228.9351ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (4234.8231ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (3459.6206ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (1479.9072ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1505.2625ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (3790.4426ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (2251.3611ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (2007.5416ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (4651.4583ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (3633.4151ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (4120.1369ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (3341.7658ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (2884.5482ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (4267.9235ms)
+  ✔ completion checks retain evidence and require independent review before closure (3326.1284ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (4255.95ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (557.9124ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (2768.8576ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (1040.262ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (3824.2101ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (5298.5904ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (1755.4161ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (1945.4676ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (432.0093ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (868.7238ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (1661.3377ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (946.5601ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (1265.0851ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (988.3292ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (2704.5421ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (8363.6663ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (593.508ms)
+  ✔ atomic import, retry, export and membership revocation (216.5604ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (326.1539ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (9804.6391ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (7364.7648ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (16749.3424ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (18229.255ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (14671.6434ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (20703.2464ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (9177.2324ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (9550.9158ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (14142.0604ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (17630.2113ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (12785.2141ms)
+  ✔ session revocation denies subsequent requests (16.8484ms)
+✔ field submission, project authorization, immutable review and isolation (354567.6223ms)
+ℹ tests 197
+ℹ suites 0
+ℹ pass 197
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396053.6482
+
+
+Production webpack build
+pnpm --filter @cos/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 53ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.6s
+  Running TypeScript ...
+  Finished TypeScript in 4.1s ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/5) ...
+  Generating static pages using 8 workers (1/5) 
+  Generating static pages using 8 workers (2/5) 
+  Generating static pages using 8 workers (3/5) 
+✓ Generating static pages using 8 workers (5/5) in 587ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+
+First complete Edge suite
+pnpm test:web
+Exit code 0
+
+> construction-os@0.1.0 test:web D:\PMC software XAI
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (710.2121ms)
+✔ public Construction OS links /delete-account (452.2696ms)
+✔ public Construction OS links / (39.1822ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1298.398
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (190.6273ms)
+  ✔ Foundation slab task (327.3374ms)
+  ✔ Roof parapet task (243.4285ms)
+  ✔ Unspecified task requires clarification (320.6471ms)
+  ✔ Distinguish two approved reports on the same task (1129.0189ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (948.4672ms)
+  ✔ Legacy unpinned report states register limitation honestly (459.0057ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (6433.5929ms)
+✔ Historical drawing answers in Edge (14193.1206ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (5242.8836ms)
+✔ self-service password recovery from Edge sign-in screen revokes prior sessions and resumes workspace (11164.7668ms)
+✔ workspace hubs and module search open authorized project routes (3991.0162ms)
+✔ App Router sidebar opens a real module path (4163.4088ms)
+✔ App Router direct BOQ link survives reload (5041.6545ms)
+✔ App Router Back and Forward restore project and module (5839.9869ms)
+✔ App Router resolves legacy project and tab links (5729.8005ms)
+✔ App Router navigation and active module fit 390x844 (7007.4122ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (6127.655ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (6559.2887ms)
+✔ PMC specialists see domain routes and the client opens only published views (9191.3238ms)
+✔ revoked project membership removes the module and explains denied access (4285.0175ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89920.597
+
+
+Metro refresh
+./scripts/start-android.ps1 -RefreshMetro
+Exit code 0
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.constructionos.field/.MainActivity }
+
+
+
+Default launcher attempt
+pnpm local
+Exit code 1
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+Scope: all 4 workspace projects
+[ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY] Aborted removal of modules directory due to no TTY
+
+If you are running pnpm in CI, set the CI environment variable to "true", or set "confirmModulesPurge" to "false".
+[ERROR] Command failed with exit code 1: "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt\dependencies\node\bin\node.exe" "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt\dependencies\node\node_modules\pnpm\bin\pnpm.mjs" install
+
+pnpm: Command failed with exit code 1: "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt\dependencies\node\bin\node.exe" "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt\dependencies\node\node_modules\pnpm\bin\pnpm.mjs" install
+    at getFinalError (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:89986:14)
+    at makeError (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:92293:21)
+    at getSyncResult (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:94137:10)
+    at spawnSubprocessSync (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:94097:14)
+    at execaCoreSync (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:94027:23)
+    at callBoundExeca (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:96555:23)
+    at boundExeca (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:96532:49)
+    at sync2 (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:96691:10)
+    at runPnpmCli (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:276904:5)
+    at runDepsStatusCheck (file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/pnpm/dist/pnpm.mjs:278122:7)
+
+
+Pinned launcher in the sandbox
+node "$env:LOCALAPPDATA/node/corepack/v1/pnpm/9.7.0/bin/pnpm.cjs" local
+Exit code 1
+
+> construction-os@0.1.0 local D:\PMC software XAI
+> node scripts/start-local.mjs
+
+pg_ctl: no server running
+file:///D:/PMC%20software%20XAI/scripts/postgres.mjs:24
+    throw Error(name + " failed (" + r.status + ")");
+          ^
+
+Error: pg_ctl failed (1)
+    at run (file:///D:/PMC%20software%20XAI/scripts/postgres.mjs:24:11)
+    at file:///D:/PMC%20software%20XAI/scripts/postgres.mjs:70:3
+    at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+    at node:internal/modules/esm/loader:383:11
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v26.14.0
+node:internal/errors:999
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Program Files\nodejs\node.exe scripts/postgres.mjs
+    at genericNodeError (node:internal/errors:999:15)
+    at wrappedFn (node:internal/errors:544:14)
+    at checkExecSyncError (node:child_process:999:11)
+    at execFileSync (node:child_process:1035:15)
+    at file:///D:/PMC%20software%20XAI/scripts/start-local.mjs:32:5
+    at ModuleJobSync.run (node:internal/modules/esm/module_job:679:46)
+    at node:internal/modules/run_main:199:19
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 23700,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v26.14.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+Web build before adding root node_modules/.bin to PATH
+pnpm --filter @cos/web build
+Exit code 1
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+'next' is not recognized as an internal or external command,
+operable program or batch file.
+D:\PMC software XAI\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @cos/web@ build: `next build --webpack`
+Exit status 1
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+
+Android debug build and install
+./scripts/start-android.ps1
+Exit code 0
+- Clearing android
+√ Cleared android code
+- Creating native directory (./android)
+√ Created native directory
+- Updating package.json
+√ Updated package.json | no changes
+- Running prebuild
+- Running prebuild
+» android: userInterfaceStyle: Install expo-system-ui in your project to enable this feature.
+√ Finished prebuild
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:shared:compileJava NO-SOURCE
+> Task :gradle-plugin:shared:processResources NO-SOURCE
+> Task :gradle-plugin:shared:classes UP-TO-DATE
+> Task :gradle-plugin:shared:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:settings-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-module-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:jar UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:jar UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+> Task :expo-module-gradle-plugin:classes UP-TO-DATE
+> Task :expo-module-gradle-plugin:jar UP-TO-DATE
+
+> Configure project :
+[32m[ExpoRootProject][0m The Kotlin Gradle plugin used by this build is [32m2.2.10[0m, but the version catalog declares [33m2.2.0[0m. Using the plugin version.
+[32m[ExpoRootProject][0m Using the following versions:
+  - buildTools:  [32m37.0.0[0m
+  - minSdk:      [32m24[0m
+  - compileSdk:  [32m37[0m
+  - targetSdk:   [32m36[0m
+  - ndk:         [32m27.1.12297006[0m
+  - kotlin:      [32m2.2.10[0m
+  - ksp:         [32m2.2.10-2.0.2[0m
+
+> Configure project :app
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-max-sdk-override-plugin[0m'
+  [expo-max-sdk-override-plugin] This plugin will find all permissions declared with `android:maxSdkVersion`. If there exists a declaration with the `android:maxSdkVersion` annotation and another one without, the plugin will remove the annotation from the final merged manifest. In order to see a log with the changes run a clean build of the app.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+
+> Configure project :expo
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+
+Using expo modules
+  - [32mexpo-dom-webview[0m (58.0.2)
+  - [32mexpo-log-box[0m (58.0.15)
+  - [32mexpo-constants[0m (58.0.16)
+  - [32mexpo-modules-core[0m (58.2.1)
+  - [32mexpo-sqlite[0m (58.0.18)
+  - [33m[📦][0m [32mexpo-asset[0m (58.0.21)
+  - [33m[📦][0m [32mexpo-background-task[0m (58.0.14)
+  - [33m[📦][0m [32mexpo-crypto[0m (58.0.9)
+  - [33m[📦][0m [32mexpo-file-system[0m (58.0.16)
+  - [33m[📦][0m [32mexpo-font[0m (58.0.12)
+  - [33m[📦][0m [32mexpo-image-loader[0m (58.0.3)
+  - [33m[📦][0m [32mexpo-image-picker[0m (58.0.10)
+  - [33m[📦][0m [32mexpo-keep-awake[0m (58.0.4)
+  - [33m[📦][0m [32mexpo-secure-store[0m (58.0.3)
+  - [33m[📦][0m [32mexpo-task-manager[0m (58.0.15)
+  - [33m[📦][0m [32munimodules-app-loader[0m (58.0.2)
+
+
+> Task :expo-constants:preBuild UP-TO-DATE
+> Task :expo-dom-webview:preBuild UP-TO-DATE
+> Task :expo-log-box:preBuild UP-TO-DATE
+> Task :app:generateAutolinkingNewArchitectureFiles
+> Task :app:generateAutolinkingPackageList
+> Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+> Task :app:generateCodegenArtifactsFromSchema SKIPPED
+> Task :app:generateReactNativeEntryPoint
+> Task :expo:generateInlineModules
+> Task :expo:generatePackagesList
+> Task :expo:preBuild
+> Task :expo-sqlite:preBuild UP-TO-DATE
+> Task :app:unpackSqlCipherRuntime
+> Task :expo-modules-core:decompressPrebuiltNativeLibs
+> Task :expo-modules-core:preBuild
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo:preDebugBuild
+> Task :expo:processDebugNavigationResources
+> Task :react-native-community_netinfo:generateCodegenSchemaFromJavaScript
+> Task :react-native-safe-area-context:generateCodegenSchemaFromJavaScript
+> Task :expo-constants:createDebugExpoConfig
+> Task :react-native-community_netinfo:generateCodegenArtifactsFromSchema
+> Task :react-native-community_netinfo:preBuild
+> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
+> Task :expo-dom-webview:processDebugNavigationResources
+> Task :expo-log-box:preDebugBuild UP-TO-DATE
+> Task :expo-log-box:processDebugNavigationResources
+> Task :expo-modules-core:preDebugBuild
+> Task :expo-modules-core:processDebugNavigationResources
+> Task :expo-sqlite:preDebugBuild UP-TO-DATE
+> Task :expo-sqlite:processDebugNavigationResources
+> Task :react-native-community_netinfo:preDebugBuild
+> Task :react-native-community_netinfo:processDebugNavigationResources
+> Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo:generateDebugResources
+> Task :react-native-safe-area-context:generateCodegenArtifactsFromSchema
+> Task :react-native-safe-area-context:preBuild
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
+> Task :expo:packageDebugResources
+> Task :react-native-safe-area-context:preDebugBuild
+> Task :react-native-safe-area-context:processDebugNavigationResources
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-modules-core:generateDebugBuildConfig
+> Task :expo-modules-core:generateDebugResources
+> Task :expo-modules-core:packageDebugResources
+> Task :expo:parseDebugLocalResources
+> Task :expo:generateDebugRFile
+> Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-dom-webview:generateDebugResources
+> Task :expo-modules-core:parseDebugLocalResources
+> Task :expo-modules-core:javaPreCompileDebug
+> Task :expo-modules-core:generateDebugRFile
+> Task :expo-dom-webview:packageDebugResources
+> Task :expo-dom-webview:parseDebugLocalResources
+> Task :expo-dom-webview:generateDebugRFile
+> Task :expo-dom-webview:javaPreCompileDebug
+> Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-log-box:generateDebugBuildConfig
+> Task :expo-log-box:generateDebugResources
+> Task :expo-log-box:packageDebugResources
+> Task :expo-log-box:parseDebugLocalResources
+> Task :expo-log-box:generateDebugRFile
+> Task :expo-log-box:javaPreCompileDebug
+> Task :expo-sqlite:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-sqlite:generateDebugBuildConfig
+> Task :expo-sqlite:generateDebugResources
+> Task :expo-sqlite:packageDebugResources
+> Task :expo-sqlite:parseDebugLocalResources
+> Task :expo-sqlite:generateDebugRFile
+> Task :expo-sqlite:javaPreCompileDebug
+> Task :expo:javaPreCompileDebug
+> Task :react-native-community_netinfo:generateDebugBuildConfig
+> Task :react-native-community_netinfo:generateDebugResources
+> Task :react-native-community_netinfo:packageDebugResources
+> Task :react-native-community_netinfo:parseDebugLocalResources
+> Task :react-native-community_netinfo:generateDebugRFile
+> Task :react-native-community_netinfo:javaPreCompileDebug
+> Task :expo-constants:createExpoFingerprint
+> Task :expo-constants:preDebugBuild
+> Task :expo-constants:processDebugNavigationResources
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugRFile
+> Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-constants:generateDebugResources
+> Task :expo-constants:packageDebugResources
+> Task :expo-constants:parseDebugLocalResources
+> Task :expo-constants:generateDebugRFile
+> Task :expo-constants:javaPreCompileDebug
+> Task :react-native-safe-area-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :react-native-safe-area-context:generateDebugBuildConfig
+> Task :react-native-safe-area-context:generateDebugResources
+> Task :react-native-safe-area-context:packageDebugResources
+> Task :react-native-safe-area-context:parseDebugLocalResources
+> Task :react-native-safe-area-context:generateDebugRFile
+
+> Task :react-native-community_netinfo:compileDebugJavaWithJavac
+D:\PMC software XAI\node_modules\@react-native-community\netinfo\android\src\newarch\com\reactnativecommunity\netinfo\NetInfoModule.java:43: warning: [removal] onCatalystInstanceDestroy() in NativeModule has been deprecated and marked for removal
+    public void onCatalystInstanceDestroy() {
+                ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 warning
+
+> Task :react-native-community_netinfo:bundleLibCompileToJarDebug
+> Task :react-native-safe-area-context:javaPreCompileDebug
+> Task :app:javaPreCompileDebug
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :expo:generateDebugAssets UP-TO-DATE
+> Task :expo:mergeDebugAssets
+> Task :expo-constants:generateDebugAssets UP-TO-DATE
+> Task :expo-constants:mergeDebugAssets
+> Task :expo-dom-webview:generateDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugAssets
+> Task :expo-log-box:generateDebugAssets UP-TO-DATE
+> Task :expo-log-box:mergeDebugAssets
+> Task :expo-modules-core:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:mergeDebugAssets
+> Task :expo-sqlite:generateDebugAssets UP-TO-DATE
+> Task :expo-sqlite:mergeDebugAssets
+> Task :react-native-community_netinfo:generateDebugAssets UP-TO-DATE
+> Task :react-native-community_netinfo:mergeDebugAssets
+> Task :react-native-safe-area-context:generateDebugAssets UP-TO-DATE
+> Task :react-native-safe-area-context:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:generateDebugGlobalSynthetics
+> Task :react-native-community_netinfo:processDebugJavaRes NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+
+> Task :react-native-safe-area-context:compileDebugKotlin
+w: file:///D:/PMC%20software%20XAI/node_modules/react-native-safe-area-context/android/src/main/java/com/th3rdwave/safeareacontext/SafeAreaProviderManager.kt:46:19 'fun getEventDispatcherForReactTag(context: ReactContext, reactTag: Int): EventDispatcher?' is deprecated. reactTag is no longer needed.
+w: file:///D:/PMC%20software%20XAI/node_modules/react-native-safe-area-context/android/src/main/java/com/th3rdwave/safeareacontext/SafeAreaView.kt:12:8 'class UIManagerModule : ReactContextBaseJavaModule, LifecycleEventListener, UIManager' is deprecated. This class is part of Legacy Architecture and will be removed in a future release.
+w: file:///D:/PMC%20software%20XAI/node_modules/react-native-safe-area-context/android/src/main/java/com/th3rdwave/safeareacontext/SafeAreaView.kt:55:54 'class UIManagerModule : ReactContextBaseJavaModule, LifecycleEventListener, UIManager' is deprecated. This class is part of Legacy Architecture and will be removed in a future release.
+w: file:///D:/PMC%20software%20XAI/node_modules/react-native-safe-area-context/android/src/main/java/com/th3rdwave/safeareacontext/SafeAreaViewShadowNode.kt:9:32 'class LayoutShadowNode : ReactShadowNodeImpl' is deprecated. This class is part of Legacy Architecture and will be removed in a future release.
+w: file:///D:/PMC%20software%20XAI/node_modules/react-native-safe-area-context/android/src/main/java/com/th3rdwave/safeareacontext/SafeAreaViewShadowNode.kt:110:61 'class NativeViewHierarchyOptimizer : Any' is deprecated. This class is part of Legacy Architecture and will be removed in a future release.
+
+> Task :expo-modules-core:compileDebugKotlin
+> Task :react-native-safe-area-context:compileDebugJavaWithJavac
+> Task :react-native-safe-area-context:bundleLibCompileToJarDebug
+> Task :react-native-safe-area-context:processDebugJavaRes
+> Task :app:mergeExtDexDebug
+> Task :react-native-safe-area-context:bundleLibRuntimeToDirDebug
+> Task :react-native-community_netinfo:bundleLibRuntimeToDirDebug
+> Task :expo:writeDebugAarMetadata
+> Task :expo-constants:writeDebugAarMetadata
+> Task :expo-dom-webview:writeDebugAarMetadata
+> Task :expo-log-box:writeDebugAarMetadata
+> Task :expo-modules-core:writeDebugAarMetadata
+> Task :expo-sqlite:writeDebugAarMetadata
+> Task :react-native-community_netinfo:writeDebugAarMetadata
+> Task :react-native-safe-area-context:writeDebugAarMetadata
+> Task :expo:extractDeepLinksDebug
+> Task :expo:processDebugManifest
+> Task :expo-constants:extractDeepLinksDebug
+> Task :expo-constants:processDebugManifest
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:checkDebugAarMetadata
+> Task :expo-dom-webview:extractDeepLinksDebug
+> Task :expo-dom-webview:processDebugManifest
+> Task :expo-log-box:extractDeepLinksDebug
+> Task :expo-log-box:processDebugManifest
+> Task :expo-modules-core:extractDeepLinksDebug
+
+> Task :expo-modules-core:processDebugManifest
+D:\PMC software XAI\node_modules\expo-modules-core\android\src\main\AndroidManifest.xml:8:9-11:45 Warning:
+	meta-data#com.facebook.soloader.enabled@android:value was tagged at AndroidManifest.xml:8 to replace other declarations but no other declaration present
+
+> Task :expo-sqlite:extractDeepLinksDebug
+> Task :expo-sqlite:processDebugManifest
+> Task :react-native-community_netinfo:extractDeepLinksDebug
+
+> Task :react-native-community_netinfo:processDebugManifest
+package="com.reactnativecommunity.netinfo" found in source AndroidManifest.xml: D:\PMC software XAI\node_modules\@react-native-community\netinfo\android\src\main\AndroidManifest.xml.
+Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+Recommendation: remove package="com.reactnativecommunity.netinfo" from the source AndroidManifest.xml: D:\PMC software XAI\node_modules\@react-native-community\netinfo\android\src\main\AndroidManifest.xml.
+
+> Task :react-native-safe-area-context:extractDeepLinksDebug
+
+> Task :react-native-safe-area-context:processDebugManifest
+package="com.th3rdwave.safeareacontext" found in source AndroidManifest.xml: D:\PMC software XAI\node_modules\react-native-safe-area-context\android\src\main\AndroidManifest.xml.
+Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+Recommendation: remove package="com.th3rdwave.safeareacontext" from the source AndroidManifest.xml: D:\PMC software XAI\node_modules\react-native-safe-area-context\android\src\main\AndroidManifest.xml.
+
+> Task :expo:mapDebugSourceSetPaths
+> Task :expo:compileDebugLibraryResources
+> Task :expo-constants:mapDebugSourceSetPaths
+> Task :expo-constants:compileDebugLibraryResources
+> Task :expo-dom-webview:mapDebugSourceSetPaths
+> Task :expo-dom-webview:compileDebugLibraryResources
+> Task :expo-log-box:mapDebugSourceSetPaths
+> Task :expo-log-box:compileDebugLibraryResources
+> Task :expo-modules-core:mapDebugSourceSetPaths
+> Task :expo-modules-core:compileDebugLibraryResources
+> Task :expo-sqlite:mapDebugSourceSetPaths
+> Task :expo-sqlite:compileDebugLibraryResources
+> Task :react-native-community_netinfo:mapDebugSourceSetPaths
+> Task :react-native-community_netinfo:compileDebugLibraryResources
+> Task :react-native-safe-area-context:mapDebugSourceSetPaths
+> Task :react-native-safe-area-context:compileDebugLibraryResources
+> Task :expo:mergeDebugJniLibFolders
+> Task :expo:mergeDebugNativeLibs NO-SOURCE
+> Task :expo:copyDebugJniLibsProjectOnly
+> Task :expo-constants:mergeDebugJniLibFolders
+> Task :expo-constants:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-constants:copyDebugJniLibsProjectOnly
+> Task :expo-dom-webview:mergeDebugJniLibFolders
+> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:copyDebugJniLibsProjectOnly
+> Task :expo-log-box:mergeDebugJniLibFolders
+> Task :expo-log-box:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-log-box:copyDebugJniLibsProjectOnly
+> Task :expo-modules-core:unpackExpoModulesV2Cpp
+> Task :expo-modules-core:configureCMakeDebug[x86_64]
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+
+> Task :app:processDebugMainManifest
+D:\PMC software XAI\apps\mobile\android\app\src\debug\AndroidManifest.xml:6:5-162 Warning:
+	application@android:usesCleartextTraffic was tagged at AndroidManifest.xml:6 to replace other declarations but no other declaration present
+D:\PMC software XAI\apps\mobile\android\app\src\debug\AndroidManifest.xml Warning:
+	provider#expo.modules.filesystem.FileSystemFileProvider@android:authorities was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
+D:\PMC software XAI\apps\mobile\android\app\src\debug\AndroidManifest.xml Warning:
+	activity#expo.modules.imagepicker.ExpoCropImageActivity@android:exported was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
+
+> Task :app:expoDebugOverrideMaxSdkConflicts
+[33m---------- Expo Max Sdk Override Plugin ----------[0m
+[32m>>> No 'android:maxSdkVersion' conflicts found[0m
+[33m--------------------------------------------------[0m
+
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :expo-modules-core:buildCMakeDebug[x86_64]
+> Task :expo-modules-core:mergeDebugJniLibFolders
+> Task :app:configureCMakeDebug[x86_64]
+> Task :expo-modules-core:mergeDebugNativeLibs
+> Task :expo-modules-core:copyDebugJniLibsProjectOnly
+> Task :expo-sqlite:configureCMakeDebug[x86_64]
+> Task :expo-sqlite:buildCMakeDebug[x86_64]
+> Task :expo-sqlite:mergeDebugJniLibFolders
+> Task :expo-sqlite:mergeDebugNativeLibs
+> Task :expo-sqlite:copyDebugJniLibsProjectOnly
+> Task :react-native-community_netinfo:mergeDebugJniLibFolders
+> Task :react-native-community_netinfo:mergeDebugNativeLibs NO-SOURCE
+> Task :react-native-community_netinfo:copyDebugJniLibsProjectOnly
+> Task :react-native-safe-area-context:mergeDebugJniLibFolders
+> Task :react-native-safe-area-context:mergeDebugNativeLibs NO-SOURCE
+> Task :react-native-safe-area-context:copyDebugJniLibsProjectOnly
+
+> Task :expo-modules-core:compileDebugKotlin
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/CppType.kt:42:23 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaCallback.kt:38:10 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaCallback.kt:96:45 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:49:15 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:64:30 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:66:14 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:74:39 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:75:7 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:80:37 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:86:47 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:92:23 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:92:43 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:95:41 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:105:14 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ColorCompat.kt:115:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt:7:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt:245:55 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt:247:19 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReturnType.kt:6:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReturnType.kt:45:5 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterProvider.kt:19:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterProvider.kt:254:7 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+
+> Task :expo-modules-core:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :expo-modules-core:processDebugJavaRes
+> Task :expo-modules-core:bundleLibCompileToJarDebug
+> Task :expo-constants:compileDebugKotlin
+> Task :expo-constants:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-constants:bundleLibCompileToJarDebug
+> Task :app:buildCMakeDebug[x86_64]
+> Task :expo-log-box:compileDebugKotlin
+
+> Task :expo-dom-webview:compileDebugKotlin
+w: file:///D:/PMC%20software%20XAI/node_modules/@expo/dom-webview/android/src/main/java/expo/modules/webview/DomWebView.kt:200:16 'var allowFileAccessFromFileURLs: Boolean' is deprecated. Deprecated in Java.
+w: file:///D:/PMC%20software%20XAI/node_modules/@expo/dom-webview/android/src/main/java/expo/modules/webview/DomWebView.kt:254:18 'fun executeOnJavaScriptThread(runnable: Runnable): Unit' is deprecated. Use RuntimeContext.schedule instead.
+
+> Task :expo-dom-webview:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-dom-webview:bundleLibCompileToJarDebug
+> Task :expo-log-box:compileDebugJavaWithJavac
+> Task :expo-log-box:bundleLibCompileToJarDebug
+> Task :expo-constants:processDebugJavaRes
+> Task :expo-dom-webview:processDebugJavaRes
+> Task :expo-log-box:processDebugJavaRes
+> Task :expo-log-box:bundleLibRuntimeToDirDebug
+> Task :expo-dom-webview:bundleLibRuntimeToDirDebug
+> Task :expo-constants:bundleLibRuntimeToDirDebug
+> Task :expo-sqlite:compileDebugKotlin
+> Task :expo-sqlite:compileDebugJavaWithJavac
+> Task :expo-sqlite:bundleLibCompileToJarDebug
+> Task :expo-modules-core:bundleLibRuntimeToDirDebug
+> Task :expo-sqlite:processDebugJavaRes
+> Task :expo-sqlite:bundleLibRuntimeToDirDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs
+
+> Task :expo:compileDebugKotlin
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/ExpoModulesPackage.kt:34:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:22:8 'class ReactInstanceManager : Any' is deprecated. Deprecated in Java.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:103:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:103:43 'class ReactInstanceManager : Any' is deprecated. Deprecated in Java.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:104:21 'val reactInstanceManager: ReactInstanceManager' is deprecated. Deprecated in Java.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:15:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:33:39 'constructor(reactContext: ReactContext): ForwardingCookieHandler' is deprecated. Use the default constructor.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:117:27 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:45:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///D:/PMC%20software%20XAI/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:47:11 'fun deallocate(): Unit' is deprecated. Use sharedObjectDidRelease() instead.
+
+> Task :app:stripDebugDebugSymbols
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :expo:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo:processDebugJavaRes
+> Task :expo:bundleLibCompileToJarDebug
+> Task :expo:bundleLibRuntimeToDirDebug
+
+> Task :app:compileDebugKotlin
+w: file:///D:/PMC%20software%20XAI/apps/mobile/android/app/src/main/java/com/constructionos/field/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
+w: file:///D:/PMC%20software%20XAI/apps/mobile/android/app/src/main/java/com/constructionos/field/VoiceDictationPackage.kt:7:8 'interface ReactShadowNode<T : ReactShadowNode<T>> : Any' is deprecated. This class is part of Legacy Architecture and will be removed in a future release.
+w: file:///D:/PMC%20software%20XAI/apps/mobile/android/app/src/main/java/com/constructionos/field/VoiceDictationPackage.kt:11:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///D:/PMC%20software%20XAI/apps/mobile/android/app/src/main/java/com/constructionos/field/VoiceDictationPackage.kt:16:29 'interface ReactShadowNode<T : ReactShadowNode<T>> : Any' is deprecated. This class is part of Legacy Architecture and will be removed in a future release.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:dexBuilderDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///D:/PMC%20software%20XAI/apps/mobile/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5m 37s
+242 actionable tasks: 214 executed, 28 up-to-date
+3210
+8081
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.constructionos.field/.MainActivity }
+
+
+Final full browser replay
+pnpm test:web
+Exit code unavailable after the command host restarted. The earlier full run above includes its exit code. Final stdout follows.
+
+> construction-os@0.1.0 test:web D:\PMC software XAI
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (179.975ms)
+✔ public Construction OS links /delete-account (99.8862ms)
+✔ public Construction OS links / (47.5583ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 429.9123
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (231.5584ms)
+  ✔ Foundation slab task (393.4392ms)
+  ✔ Roof parapet task (242.5844ms)
+  ✔ Unspecified task requires clarification (331.8669ms)
+  ✔ Distinguish two approved reports on the same task (980.8928ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (1319.33ms)
+  ✔ Legacy unpinned report states register limitation honestly (314.1565ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (6488.9484ms)
+✔ Historical drawing answers in Edge (14605.5521ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (4395.3368ms)
+✔ self-service password recovery from Edge sign-in screen revokes prior sessions and resumes workspace (9355.25ms)
+✔ workspace hubs and module search open authorized project routes (3567.9504ms)
+✔ App Router sidebar opens a real module path (3862.8579ms)
+✔ App Router direct BOQ link survives reload (3905.6243ms)
+✔ App Router Back and Forward restore project and module (4610.828ms)
+✔ App Router resolves legacy project and tab links (3319.0352ms)
+✔ App Router navigation and active module fit 390x844 (3928.6303ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (5166.8097ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (5737.183ms)
+✔ PMC specialists see domain routes and the client opens only published views (8575.2348ms)
+✔ revoked project membership removes the module and explains denied access (4133.2258ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76760.9899
+
+
+Current native drawing viewer
+python tests/android_pdf_pages.py
+Exit code 0
+PASS: Native Android displayed both original PDF pages and the changed first page of R2. Access revocation blocked the next page.
+
+Local API readiness
+curl.exe --max-time 15 -sS -w ' HTTP %{http_code}' http://127.0.0.1:3210/v1/health
+Exit code 0
+{"status":"ready"} HTTP 200
+
+Active module after viewport resize, before correction
+node --test --test-name-pattern=390x844 tests/workspace-navigation-browser.mjs
+Exit code 1
+✖ App Router navigation and active module fit 390x844 (5184.5828ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5702.5586
+
+✖ failing tests:
+
+test at tests\workspace-navigation-browser.mjs:131:1
+✖ App Router navigation and active module fit 390x844 (5184.5828ms)
+  AssertionError [ERR_ASSERTION]: The entire selected module must be visible
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/workspace-navigation-browser.mjs:151:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+
+Active module after observing strip width changes
+node --test --test-name-pattern=390x844 tests/workspace-navigation-browser.mjs
+Exit code 0
+✔ App Router navigation and active module fit 390x844 (15836.3749ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16346.3827
+
+
+Network connection with an unreachable local API, before correction
+python tests/android_voice_draft.py
+Exit code 1
+Traceback (most recent call last):
+  File "D:\PMC software XAI\tests\android_voice_draft.py", line 203, in <module>
+    run()
+    ~~~^^
+  File "D:\PMC software XAI\tests\android_voice_draft.py", line 121, in run
+    find("Offline � 0 queued", timeout=45)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\tests\android_field.py", line 72, in find
+    raise AssertionError(f"{label!r} unavailable; visible labels: {[x for x in labels if x][:35]}")
+AssertionError: 'Offline � 0 queued' unavailable; visible labels: ['CONSTRUCTION OS', 'Online � 0 queued', 'Capture', 'Construction OS is unreachable. Reconnect and refresh to get the latest data.', 'Android field acceptance', 'Inspect footing pour', 'Voice or quick note draft (offline OK)', 'Speech language: English', 'Speech language: English', 'Dictate work note', 'Dictate work note', 'Transcript or quick note', 'Placed 3.25 m3 concrete slab', 'Analyze transcript draft', 'Analyze transcript draft', 'Suggested 3.25 m� prefilled from on-device transcript. Verify notes, photo, and quantity before saving.', 'Work date (YYYY-MM-DD)', '2026-12-12', 'Quantity (m�)', '3.25', 'Site notes', 'Between 5 and 8 m3 � Placed 14.5 m3 tomorrow � Placed 3.25 m3 concrete slab', 'Capture photograph', 'Capture photograph', 'Today', '\u25a6', 'Today', 'Tasks', '\u2637', 'Tasks', 'Capture', '\u2299', 'Capture', 'Documents', '\u25a4']
+
+
+Native acceptance replay reached sign-in before the harness could trigger a manual retry
+python tests/android_field.py
+Exit code 1
+Traceback (most recent call last):
+  File "D:\PMC software XAI\tests\android_field.py", line 232, in <module>
+    if __name__=="__main__":run()
+                            ~~~^^
+  File "D:\PMC software XAI\tests\android_field.py", line 228, in run
+    tap("Today");tap("Retry synchronization",allow_scroll=True)
+                 ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\tests\android_field.py", line 75, in tap
+    x,y=find(label,**options);adb("shell","input","tap",str(x),str(y))
+        ~~~~^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\tests\android_field.py", line 72, in find
+    raise AssertionError(f"{label!r} unavailable; visible labels: {[x for x in labels if x][:35]}")
+AssertionError: 'Retry synchronization' unavailable; visible labels: ['CONSTRUCTION OS', 'Field sign in', 'Access changed. Sign in again.', 'Email', 'Email', 'Password', 'Sign in', 'Sign in', 'Register account', 'Register account', 'Forgot password', 'Forgot password']
+
+
+Concurrent web replay timed out while the new project was loading
+pnpm test:web
+Exit code 1
+
+> construction-os@0.1.0 test:web D:\PMC software XAI
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (267.489ms)
+✔ public Construction OS links /delete-account (155.4442ms)
+✔ public Construction OS links / (104.0817ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 642.4386
+CONSTRUCTION OS
+Control Tower
+Planning
+Commercial
+Procurement
+Vault & QA
+Field
+Asha Shah
+manager-2d45535cf8f3b5@example.test
+Account security
+Sign out
+Field Trial Construction / Planning
+Harbour Works
+Project
+Harbour Works
+
+HARBOUR WORKS
+
+Project setup
+⚙
+Project setup
+⊞
+WBS & Kanban
+▦
+Calendars
+⊢
+Schedule
+◫
+Overview
+◈
+Company portfolio
+⊞
+Control tower
+✧
+AI intelligence
+⚙
+Enterprise & webhooks
+▲
+Material supply risk
+◷
+Project Time Machine
+≣
+Activity
+₹
+Commercial
+≈
+Estimates
+#
+Cost codes
+◩
+Budgets
+↗
+Expenditure
+∿
+Cost forecasts
+▤
+Contractors
+§
+Contracts
+▣
+Work orders
+±
+Variation orders
+⌗
+Measurements
+◳
+Contractor bills
+☑
+Payment certification
+⇥
+Payment tracking
+✔
+Final accounts
+⇤
+Supplier payments
+⇄
+Cash flow
+◔
+Profitability
+⚖
+Reconciliation
+★
+Contractor performance
+↙
+Receivables
+↓
+Customer receipts
+◲
+Retention
+◇
+Suppliers
+◰
+Materials
+◱
+Requisitions
+?
+Enquiries
+▤
+Purchase orders
+◷
+Delivery schedule
+↙
+Receiving
+▦
+Stock
+▽
+Reorder levels
+◳
+Supplier invoices
+✓
+Inspections
+⚗
+Material tests
+!
+Non-conformances
+↻
+Corrective actions
+◆
+Field defects
+☑
+Snag lists
+⚑
+Safety observations
+⚠
+Incident reports
+⛨
+Work permits
+▧
+Drawings
+✉
+Workflow inbox
+✍
+Document approvals
+?
+RFIs
+▥
+Submittals
+⇄
+Transmittals
+◫
+Meetings
+✔
+Completion checks
+❖
+Warranties
+★
+Certificates
+▣
+Handover packages
+▤
+Reports
+⚑
+Issues & site log
+◎
+Attendance
+◔
+Productivity
+⚒
+Equipment
+✦
+Maintenance
+◪
+Rentals
+
+Loading project…
+
+Privacy policy
+Delete account
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByLabel('Invitee email', { exact: true })
+
+    at fill (D:\PMC software XAI\tests\web.mjs:66:43)
+    at D:\PMC software XAI\tests\web.mjs:89:9 {
+  log: [ "  - waiting for getByLabel('Invitee email', { exact: true })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+Latest lint
+pnpm lint
+Exit code 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+Latest typecheck
+pnpm typecheck
+Exit code 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+Rebuilt web application with the resize fix
+pnpm --filter @cos/web build
+Exit code 0
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 38ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.4s
+  Running TypeScript ...
+  Finished TypeScript in 3.9s ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/5) ...
+  Generating static pages using 8 workers (1/5) 
+  Generating static pages using 8 workers (2/5) 
+  Generating static pages using 8 workers (3/5) 
+✓ Generating static pages using 8 workers (5/5) in 555ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+Offline badge, editable voice draft and approval
+python tests/android_voice_draft.py
+Exit code 0
+PASS: Offline Android voice/text draft, conservative range/future blocking, force-stop recovery, single sync & office approval.
+
+Final full Edge replay after resize correction
+pnpm test:web
+Exit code 0
+
+> construction-os@0.1.0 test:web D:\PMC software XAI
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (96.5828ms)
+✔ public Construction OS links /delete-account (52.0255ms)
+✔ public Construction OS links / (39.0943ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 294.9068
+PASS: field reporting, BOQ import, measurements, materials, returned and approved requisition revisions, work orders, contractor billing, retention reconciliation and manager access.
+▶ Historical drawing answers in Edge
+  ✔ Foundation slab (252.4926ms)
+  ✔ Foundation slab task (395.9874ms)
+  ✔ Roof parapet task (329.963ms)
+  ✔ Unspecified task requires clarification (333.0668ms)
+  ✔ Distinguish two approved reports on the same task (1211.8552ms)
+  ✔ Shared task-name words resolve longest unambiguous task phrase (1215.0372ms)
+  ✔ Legacy unpinned report states register limitation honestly (372.1172ms)
+  ✔ Withdrawn controlled copy blocks field answer and saved-log replay while keeping manager history (6526.3966ms)
+✔ Historical drawing answers in Edge (16409.3402ms)
+✔ account enrollment, separate password session and single-use backup sign-in in Edge (4511.7318ms)
+✔ self-service password recovery from Edge sign-in screen revokes prior sessions and resumes workspace (9303.5845ms)
+✔ workspace hubs and module search open authorized project routes (3365.1395ms)
+✔ App Router sidebar opens a real module path (5129.9951ms)
+✔ App Router direct BOQ link survives reload (5052.2978ms)
+✔ App Router Back and Forward restore project and module (5803.1892ms)
+✔ App Router resolves legacy project and tab links (3759.3009ms)
+✔ App Router navigation and active module fit 390x844 (5830.0069ms)
+✔ a late workspace refresh preserves the manager's newer project and tab selection (6329.2778ms)
+✔ calendar refresh preserves draft fields and the revision the manager edited (5272.493ms)
+✔ PMC specialists see domain routes and the client opens only published views (9604.9628ms)
+✔ revoked project membership removes the module and explains denied access (5754.5411ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87613.0666
+
+Final camera, queue and automatic sign-out replay
+python tests/android_field.py
+Exit code 0
+PASS: Android camera, offline encrypted report and measurement drafts, exactly-once retry, web and native approval, owner manager invitation, live revocation and signed-out relaunch.
+

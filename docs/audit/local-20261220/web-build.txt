@@ -1,0 +1,39 @@
+2026-12-20T15:30:51.8862720+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm --filter @cos/web build
+
+> @cos/web@ build D:\PMC software XAI\apps\web
+> next build --webpack
+
+▲ Next.js 16.5.0 (webpack)
+✓ Running next.config.mjs took 197ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 18.8s
+  Running TypeScript ...
+  Finished TypeScript in 53s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/6) ...
+  Generating static pages using 9 workers (1/6) 
+  Generating static pages using 9 workers (2/6) 
+  Generating static pages using 9 workers (4/6) 
+✓ Generating static pages using 9 workers (6/6) in 2.0s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /delete-account
+├ ○ /manifest.webmanifest
+├ ƒ /privacy
+├ ƒ /projects/[projectId]
+└ ƒ /projects/[projectId]/[section]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit 0
+2026-12-20T15:32:57.1187694+05:30

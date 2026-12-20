@@ -1,0 +1,20 @@
+2026-12-20T15:40:11.7608323+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm exec prettier --write apps/api/src/information-requests.ts apps/api/src/project-email.ts apps/web/app/components/overview.tsx apps/web/app/components/project-email.tsx apps/web/app/components/project-email.module.css apps/web/app/drawings.tsx apps/web/app/information-requests.tsx apps/web/app/lib/workspace-routes.ts apps/web/app/components/workspace-shell.tsx "apps/web/app/projects/*/*/page.tsx" tests/project-email-browser.mjs tests/information-requests.ts tests/rfi-browser.mjs tests/rbac-roles.ts
+apps/api/src/information-requests.ts 75ms
+apps/api/src/project-email.ts 25ms
+apps/web/app/components/overview.tsx 31ms
+apps/web/app/components/project-email.tsx 23ms
+apps/web/app/components/project-email.module.css 20ms (unchanged)
+apps/web/app/drawings.tsx 57ms
+apps/web/app/information-requests.tsx 24ms
+apps/web/app/lib/workspace-routes.ts 22ms (unchanged)
+apps/web/app/components/workspace-shell.tsx 16ms (unchanged)
+apps/web/app/projects/[projectId]/[section]/page.tsx 3ms
+tests/project-email-browser.mjs 25ms
+tests/information-requests.ts 15ms (unchanged)
+tests/rfi-browser.mjs 10ms
+tests/rbac-roles.ts 24ms (unchanged)
+exit 0
+2026-12-20T15:40:13.1345883+05:30

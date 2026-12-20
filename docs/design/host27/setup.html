@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Construction OS • Set up a private trial</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.55 'Segoe UI',system-ui,sans-serif;color:#1a2943;background:#f4f5f9;--teal:#086750;--line:#dae0e9;--ink:#1c3273}
+body{margin:0}
+header,.layout{width:min(1100px,94%);margin:0 auto}
+header,.brand,.badge,footer,nav button,.action{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between}
+header{padding:28px 0}
+.brand{font-size:20px;font-weight:730;letter-spacing:-.7px}
+.badge{font-weight:650;font-size:14px;color:#874212;background:#ffebd9;padding:6px 14px;border-radius:20px}
+.layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:28px;padding-bottom:48px}
+aside{padding-top:24px}
+small,.overline{font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal)}
+nav{display:grid;gap:6px;margin:14px 0 24px}
+button,.action,input,select{font:inherit;min-height:46px;border-radius:10px;max-width:100%}
+button,.action,summary{font-weight:650;cursor:pointer}
+button,.action{color:var(--ink);background:white;border:1px solid var(--line);padding:10px 18px;text-align:left;width:fit-content;text-decoration:none}
+button:hover,.action:hover{background:#ecf3ff;border-color:#7187c8}
+button:active,.action:active{transform:translateY(1px)}
+nav button{width:100%;background:transparent;border-color:transparent;color:#34445e;padding:10px 12px;font-size:15px}
+nav b{display:grid;place-items:center;background:white;border:1px solid #d3dbe8;flex:none;width:29px;height:29px;border-radius:50%;font-size:14px}
+nav [aria-current]{background:#e1e8ff;color:#203b8c}
+nav [aria-current] b,.primary{background:#274fc0;color:white;border-color:#274fc0}
+.primary:hover{background:#153995}
+:focus-visible{outline:3px solid #b15709;outline-offset:4px}
+main{background:white;border:1px solid #dfe4ee;border-radius:23px;padding:clamp(20px,4vw,48px);box-shadow:0 15px 42px #22326009}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,3.5vw,40px);letter-spacing:-.04em;line-height:1.15;margin:8px 0 14px;outline:0}
+h2{font-size:19px;letter-spacing:-.02em;margin-bottom:5px}
+p,li{color:#44546b}
+article{margin:24px 0}
+article p,.action{margin-top:8px}
+a{color:#214bad;text-underline-offset:3px}
+.note,.hint{border-radius:14px;background:#edf8f4;padding:18px 20px;margin:20px 0}
+.note h2{color:var(--teal)}
+.hint{background:#f2f5fb}
+label{display:block;font-weight:650}
+input,select{display:block;background:white;padding:10px 12px;border:1px solid #9daac0;width:100%;margin:8px 0;color:#152345}
+.dim,aside p{font-size:14px;line-height:1.5;color:#536078}
+aside p{margin:10px 10px 12px 0}
+details{margin-top:24px;border-top:1px solid var(--line);padding:12px 0}
+summary{padding:10px 0;color:var(--ink)}
+dl{margin:0}
+dt,code,.path{font:600 14px/1.5 Consolas,monospace;color:#18447c;overflow-wrap:anywhere}
+dt{margin-top:14px}
+dd{margin:3px 0 0;color:#475671}
+footer{padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
+footer span{font-size:14px;color:#596479}
+output{display:block;overflow-wrap:anywhere;color:var(--teal);font-weight:650;margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:800px){.layout{display:block}aside{padding:0}aside p,aside>small,nav button span{display:none}nav{display:flex;gap:4px;margin:0 0 14px}nav button{justify-content:center;padding:4px}header{padding:16px 0}.brand{font-size:17px;gap:6px}.badge{font-size:12px;padding:5px 10px}main{border-radius:15px}.note,.hint{padding:14px}footer span{display:none}footer button{font-size:15px;padding:10px 12px}h2{font-size:18px}body{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:no-preference){button,.action{transition:background .14s,transform .14s}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#203d96"/><path fill="#fece78" d="M7 27V15l6-4v16z"/><path fill="#fff" d="M15 27V10l6-4v21z"/><path fill="#81e4cf" d="M23 27V13l6 4v10z"/></svg>Construction OS</div>
+<div class="badge">Trial offline</div>
+</header>
+<div class="layout">
+<aside><small>Private trial</small><nav aria-label="Setup topics"></nav>
+<p><strong>19 settings need attention.</strong> You can skip any question. Your draft stays in this tab until you save a copy or close it.</p>
+<p>19 December 2026<br>Local review only</p>
+</aside>
+<main>
+<div class="overline" id="step"></div>
+<section data-title="Your website">
+<h1>Where will people sign in?</h1>
+<p>One website address can serve the computer, phone and tablet. Start here even if you don’t have one yet.</p>
+<div class="note"><h2>We found a Google project</h2>
+<p><strong>pmc-x-ai</strong> is a possible home for the trial. Billing is off. Check who owns it and what already runs there. Use a separate trial project if it’s shared or you’re unsure.</p>
+<a class="action" href="https://console.cloud.google.com/home/dashboard?project=pmc-x-ai">Review project ↗</a></div>
+<label for="choice">Do you control a website address?</label>
+<select id="choice"><option value="unknown">I’m not sure</option><option value="no">No, I need one</option><option value="yes">Yes, I have one</option></select>
+<p class="dim" id="help"></p>
+<div id="domain-box" hidden>
+<label for="domain">Company domain</label>
+<input spellcheck="false" autocomplete="off" autocapitalize="none" type="text" id="domain" maxlength="247" placeholder="Your domain without https://">
+</div><output id="preview" aria-live="polite"></output>
+<article><h2>Before spending anything</h2><p>Ask for a monthly estimate for the Mumbai trial and pick who will receive alerts. Leave billing off until costs are approved. <a href="https://docs.cloud.google.com/billing/docs/how-to/budgets">Google budget alerts</a> warn you about spending. They don’t stop charges.</p></article>
+</section>
+<section data-title="Private records">
+<h1>Who looks after the records?</h1>
+<p>Give these four jobs to the person who manages your hosting. They can work from the technical list below. No passwords belong in this guide.</p>
+<article><h2>1. Set up two separate logins</h2><p>Use one private PostgreSQL database in Mumbai. Give the app everyday access. Reserve a different login for database upgrades. Ask for a demonstration that the everyday login cannot change the database structure.</p></article>
+<article><h2>2. Keep photos and drawings private</h2><p>The engineer should open a file as a permitted member and show that a person from another company cannot view it. Ask them to restore a backup and open the file again.</p></article>
+<article><h2>3. Check who can issue plans</h2><p>The software provider supplies a public verification key. Ask them to show that the service accepts a genuine plan and refuses an altered one. The private signing key stays with the provider.</p></article>
+<div class="hint"><strong>Ask for proof</strong><p>Before inviting anyone, ask for a dated test of backup recovery, private files and account separation. Use fictional records for the trial.</p></div>
+</section>
+<section data-title="Company details">
+<h1>What will customers see?</h1>
+<p>Decide these five things with whoever runs the business. Keep a record of the final wording outside this guide.</p>
+<article><h2>1. Pick a support inbox</h2><p>Use an address someone checks daily. Send a test question from another account and confirm you get a reply.</p></article>
+<article><h2>2. Name the company responsible</h2><p>Use its full public name. This is the business customers should contact about their information.</p></article>
+<article><h2>3–4. Choose two time periods</h2><p>Decide how many days to keep issued records after project closure and how many days to keep each backup from creation. Discuss obligations and exceptions with your records adviser. Ask the hosting engineer to show the actual schedules.</p></article>
+<div class="note"><h2>5. Approve only after review</h2><p>Compare the privacy and account deletion pages with those decisions and a real recovery test. Keep the approval pending if anything differs.</p></div>
+</section>
+<section data-title="Account recovery">
+<h1>Can people get back in?</h1>
+<p>Test the entire “Forgot password” journey with a trial account.</p>
+<article><h2>1. Choose the sender</h2><p>Pick an address on a domain you control. Your website administrator can follow <a href="https://resend.com/docs/dashboard/domains/introduction">Resend’s domain instructions</a> and verify the sender. Keep the support inbox available for replies.</p></article>
+<article><h2>2. Allow the app to send mail</h2><p>The hosting engineer should create a sending-only key for the trial, put it directly into <a href="https://docs.cloud.google.com/run/docs/configuring/services/secrets">Google Secret Manager</a> and grant access only to the services that send recovery messages.</p></article>
+<div class="hint"><strong>Try it twice</strong><p>Request a reset, open the email, set a new password and sign in. Reopening the same link should fail. Also check the old password no longer works.</p></div>
+</section>
+<section data-title="Android updates">
+<h1>Protect existing installs</h1>
+<p>Android checks the identity of an update before installing it. First find the person or service that signed your previous build.</p>
+<article><h2>1. Find the original signing setup</h2><p>If Expo or Google manages signing, ask the account owner to confirm the existing process and certificate. Leave the four local entries open until that route is documented. Avoid generating a replacement key.</p></article>
+<article><h2>2. When signing on a private computer</h2><p>The release owner needs the correct signing file, the name of its key and two passwords. Enter those only in the secure build environment. Never send them through chat.</p></article>
+<div class="note"><h2>3. Prove the update works</h2><p>On a test phone with the previous version installed, save a photo offline, install the signed update without uninstalling, reconnect and verify exactly one report arrives with its original photo.</p></div>
+</section>
+<section data-title="Apple & handoff">
+<h1>Test the Apple experience</h1>
+<p>The iOS bundle was checked on Windows. Native iPhone and iPad results are still missing.</p>
+<article><h2>1. Borrow a Mac or use a trusted tester</h2><p>Give the tester the private Mac ZIP. Ask them to unzip it on the Mac and open <strong>START-HERE.txt</strong>. They’ll need <a href="https://docs.expo.dev/workflow/ios-simulator/">Xcode and an iOS simulator runtime</a>, Node 24, pnpm 9.7.0, CocoaPods and Maestro.</p>
+<p>In Terminal inside the extracted Mac folder, run</p><p class="path">node scripts/verify-apple-mac.mjs</p>
+<p>Collect separate phone and tablet reports and screenshots under <code>.local/apple-evidence</code>. These only check entry screens.</p></article>
+<article><h2>2. Use real devices</h2><p>Test signed installation, sign-in, camera, loss of signal, restart, reconnect, rotation and VoiceOver on both iPhone and iPad. On a MacBook, open the hosted site in Safari and try <a href="https://support.apple.com/en-us/104996">Add to Dock</a>.</p></article>
+<div class="hint"><h2>Your 19-setting handoff</h2><p id="summary"></p><p>The text file contains the proposed public address, all setting names and the checks to request. Keep it private. Saving it changes nothing in Google, Apple or the app.</p>
+<button type="button" class="primary" id="save" style="margin-top:14px">Save checklist</button><output id="saved" aria-live="polite"></output></div>
+</section>
+<footer><button type="button" id="back">← Back</button><span>Review only · No changes applied</span><button type="button" id="next" class="primary">Next →</button></footer>
+</main></div>
+<script>
+const byId=id=>document.getElementById(id)
+const sections=[...document.querySelectorAll('section')]
+const groups=[
+[
+['WEB_ORIGIN','Website allowed to reach the API.'],
+['EXPO_PUBLIC_WEB_ORIGIN','Website opened by the mobile app.'],
+['EXPO_PUBLIC_API_ORIGIN','Address used by the mobile app to sync.'],
+['API_INTERNAL_ORIGIN','Web server destination. Verify API routes reach the API service without a loop.']
+],
+[
+['DATABASE_URL','Use the restricted app login. Store privately.'],
+['MIGRATION_DATABASE_URL','Use a separate upgrade login on the same database. Store privately.'],
+['COS_FIREBASE_BUCKET','Private evidence storage. Confirm the project and bucket ownership first.'],
+['COS_PLAN_PUBLIC_KEY','Vendor Ed25519 verification key in base64 SPKI DER format.']
+],
+[
+['SUPPORT_EMAIL','Monitored customer inbox with tested replies.'],
+['PRIVACY_OPERATOR','Full public name of the responsible business.'],
+['PROJECT_RETENTION_DAYS','Approved whole days after closure, subject to holds.'],
+['BACKUP_RETENTION_DAYS','Approved whole days from backup creation.'],
+['PRIVACY_APPROVED','Keep pending until the operator signs off on published text and actual practice.']
+],
+[
+['EMAIL_FROM','Verified sender on a controlled domain.'],
+['RESEND_API_KEY','Private sending key in Secret Manager.']
+],
+[
+['CONSTRUCTION_ANDROID_KEYSTORE','Protected path to the original signing file.'],
+['CONSTRUCTION_ANDROID_KEY_ALIAS','Original key name in that file.'],
+['CONSTRUCTION_ANDROID_STORE_PASSWORD','Signing file password in secure build storage.'],
+['CONSTRUCTION_ANDROID_KEY_PASSWORD','Key password in secure build storage.']
+]]
+let current=0,proposal=''
+const nav=document.querySelector('nav')
+const pages=sections.map((section,index)=>{
+ const btn=document.createElement('button')
+ btn.setAttribute('aria-label',(index+1)+'. '+section.dataset.title)
+ const b=document.createElement('b'),span=document.createElement('span')
+ b.textContent=index+1
+ span.textContent=section.dataset.title
+ btn.append(b,span)
+ btn.onclick=()=>show(index)
+ nav.append(btn)
+ section.querySelector('h1').tabIndex=-1
+ if(groups[index]){
+  const gap=document.createElement('details'),title=document.createElement('summary'),list=document.createElement('dl')
+  title.textContent='Technical list · '+groups[index].length+' settings'
+  gap.append(title,list)
+  groups[index].forEach(([name,info])=>{
+   const dt=document.createElement('dt'),dd=document.createElement('dd')
+   dt.textContent=name
+   dd.textContent=info
+   list.append(dt,dd)
+  })
+  if(!index){
+   const copy=document.createElement('output')
+   copy.id='origins'
+   copy.style.whiteSpace='pre-line'
+   gap.append(copy)
+  }
+  section.append(gap)
+ }
+ return btn
+})
+document.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+function show(n,focus=true){
+ current=n
+ sections.forEach((section,i)=>{
+  section.hidden=i!==n
+  if(i===n) pages[i].setAttribute('aria-current','step')
+  else pages[i].removeAttribute('aria-current')
+ })
+ byId('step').textContent='Step '+(n+1)+' of 6 · '+sections[n].dataset.title
+ byId('back').hidden=n===0
+ byId('next').textContent=n===5?'Start again ↗':'Next →'
+ if(focus){
+  sections[n].querySelector('h1').focus({preventScroll:true})
+  window.scrollTo(0,0)
+ }
+}
+function refresh(){
+ const choice=byId('choice').value,yes=choice==='yes'
+ const domain=byId('domain').value.trim().toLowerCase()
+ const valid=domain.length<=247 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain) && !/(^|\.)(localhost|test|local|lan|invalid|internal|home\.arpa|example|example\.(org|com|net))$/.test(domain)
+ byId('domain-box').hidden=!yes
+ byId('help').textContent=yes?'Use just the business domain. Leave out www, paths and passwords.':choice==='no'?'Choose a business name first. Ask a domain registrar for the yearly renewal cost and who controls the address. No purchase is needed to finish this review.':'Ask whoever looks after your company email who owns the address after the @ sign. A free personal email account does not give you ownership of its domain.'
+ proposal=yes&&valid?'https://pilot.'+domain:''
+ byId('preview').textContent=proposal?'Suggested address • '+proposal+' (ownership and availability unchecked)':yes&&domain?'Use a public domain name only. Leave out https:// and any slashes.':'Website address pending. You can continue.'
+ byId('origins').textContent=proposal?groups[0].map(([k])=>k+'='+proposal).join('\n'):'All four addresses are pending.'
+ byId('summary').textContent=proposal?'Suggested address • '+proposal:'Website address pending. The four related settings will stay open.'
+ byId('saved').textContent=''
+}
+byId('domain').oninput=refresh
+byId('choice').onchange=refresh
+byId('next').onclick=()=>show((current+1)%6)
+byId('back').onclick=()=>show(Math.max(0,current-1))
+byId('save').onclick=()=>{
+ let items=['Construction OS | Private trial review | 19 December 2026','Draft only. No approvals, purchases or changes made.','Project candidate pmc-x-ai. Check ownership, existing uses, costs and isolation.','Proposed website: '+(proposal||'pending')+' (unverified)','Keep all credentials in approved secure storage.']
+ let serial=0
+ groups.forEach((g,i)=>{
+  items.push('',sections[i].dataset.title)
+  for(const [key,meaning] of g) items.push((++serial)+'. '+key+(i===0&&proposal?' = '+proposal+' (draft)':'')+' | '+meaning)
+ })
+ items.push('','Ask for test evidence before inviting customers.','Check HTTPS routing, private downloads, database isolation, backup restore, recovery email and signed Android upgrade.','Collect iPhone and iPad simulator reports, then check real devices, offline sync and Mac Safari.','Use a new authentication secret for staging. Verify the trusted proxy header is overwritten.')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([items.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+ a.download='Construction-OS-private-trial.txt'
+ document.body.append(a)
+ a.click()
+ a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ byId('saved').textContent='Check your browser downloads for Construction-OS-private-trial.txt.'
+}
+show(0,false)
+refresh()
+</script>
+</body></html>

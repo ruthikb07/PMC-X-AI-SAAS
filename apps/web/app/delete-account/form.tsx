@@ -59,7 +59,7 @@ export default function DeletionForm() {
         <input type="checkbox" required /> I understand this permanently deletes
         my account and revokes access to my projects.
       </label>
-      <button type="submit" disabled={busy}>
+      <button className="btn-3d-danger" type="submit" disabled={busy}>
         {" "}
         {busy ? "Deleting…" : "Permanently delete my account"}{" "}
       </button>

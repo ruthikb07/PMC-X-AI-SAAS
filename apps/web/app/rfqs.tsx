@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import SupplierOffers from "./supplier-offers";
 type Supplier = { id: string; code: string; name: string; revision: number };
@@ -200,6 +201,8 @@ export default function QuotationRequests({
             <p>
               An approved requisition with current material specifications and
               an active supplier are required to issue an enquiry.
+              <NextStep to="Suppliers" />
+              <NextStep to="Requisitions" />
             </p>
           )}
           <h3>Issued enquiries</h3>

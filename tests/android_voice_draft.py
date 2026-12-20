@@ -56,6 +56,7 @@ def run():
     tap("Open tasks")
     tap("Record progress")
 
+    tap("Use voice or a quick note", allow_scroll=True)
     # Exercise language selector & native speech action (deny/cancel/unavailable must keep manual mode intact)
     find("Speech language: English")
     tap("Speech language: English")
@@ -118,6 +119,7 @@ def run():
         replace_input("Transcript or quick note", "Placed 3.25 m3 concrete slab")
         tap("Analyze transcript draft", allow_scroll=True)
         find("3.25", allow_scroll=True)
+        find("Offline · 0 queued", timeout=45)
         screenshot("android-voice-prefill.png")
 
         # Capture photograph, survive force-stop offline, then queue

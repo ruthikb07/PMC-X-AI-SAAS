@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 type Asset = {
@@ -171,7 +172,10 @@ function Booking({
           </select>
         </label>
         {!vendors.length && (
-          <p>Register or reactivate the supplier before booking.</p>
+          <p>
+            Register or reactivate the supplier before booking.{" "}
+            <NextStep to="Suppliers" />
+          </p>
         )}
         <label>
           Hire currency

@@ -36,7 +36,11 @@ def run():
     # Bring the detail header back into view if the readback scrolled the page.
     for _ in range(3):
         adb("shell", "input", "swipe", "450", "650", "450", "1600", "350")
-    tap("Refresh this batch")
+    # Automatic refresh can complete revocation while scrolling.
+    try:
+        tap("Refresh this batch", timeout=5)
+    except AssertionError:
+        find("Access changed. Sign in again.", timeout=10)
     find("Field sign in", timeout=35)
     adb("shell", "am", "force-stop", APP)
     launch()

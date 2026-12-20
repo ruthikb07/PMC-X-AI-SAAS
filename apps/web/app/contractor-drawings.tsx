@@ -361,52 +361,62 @@ export function ContractorInbox({ request }: { request: Request }) {
     });
   }
   return (
-    <section aria-label="Contractor drawing inbox">
-      <h2>Contractor drawing inbox</h2>
-      <form onSubmit={claim}>
-        <label>
-          Drawing claim code
-          <input
-            name="code"
-            required
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={64}
-          />
-        </label>
-        <button disabled={busy}>Claim drawing</button>
-      </form>
-      {(error || loadError) && <p role="alert">{error || loadError}</p>}
-      {notice && <p role="status">{notice}</p>}
-      {!rows && !loadError && <p role="status">Loading drawings…</p>}
-      {rows?.length === 0 && <p>No claimed contractor drawings.</p>}
-      {rows?.map((copy) => (
-        <article
-          className="safety-entry"
-          key={copy.id}
-          aria-label={copy.document_name + " · " + copy.contractor_name}
-        >
-          <h3>
-            {copy.document_name} · R{copy.revision}
-          </h3>
-          <p>
-            {copy.project_name} · {copy.contractor_name} ·{" "}
-            <span>{statusText[copy.status]}</span>
-          </p>
-          {(copy.status === "active" || copy.status === "acknowledged") && (
-            <div className="record-actions">
-              <a download href={base + "/" + copy.id + "/file"}>
-                Download contractor drawing
-              </a>
-              {copy.status === "active" && (
-                <button disabled={busy} onClick={() => acknowledge(copy)}>
-                  Confirm drawing receipt
-                </button>
-              )}
-            </div>
-          )}
-        </article>
-      ))}
-    </section>
+    <details
+      className="contractor-claim"
+      open={Boolean(rows?.length || loadError)}
+    >
+      <summary>
+        {rows?.length || loadError
+          ? "Your contractor drawings"
+          : "Have a contractor drawing code?"}
+      </summary>
+      <section aria-label="Contractor drawing inbox">
+        <h2>Contractor drawing inbox</h2>
+        <form onSubmit={claim}>
+          <label>
+            Drawing claim code
+            <input
+              name="code"
+              required
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={64}
+            />
+          </label>
+          <button disabled={busy}>Claim drawing</button>
+        </form>
+        {(error || loadError) && <p role="alert">{error || loadError}</p>}
+        {notice && <p role="status">{notice}</p>}
+        {!rows && !loadError && <p role="status">Loading drawings…</p>}
+        {rows?.length === 0 && <p>No claimed contractor drawings.</p>}
+        {rows?.map((copy) => (
+          <article
+            className="safety-entry"
+            key={copy.id}
+            aria-label={copy.document_name + " · " + copy.contractor_name}
+          >
+            <h3>
+              {copy.document_name} · R{copy.revision}
+            </h3>
+            <p>
+              {copy.project_name} · {copy.contractor_name} ·{" "}
+              <span>{statusText[copy.status]}</span>
+            </p>
+            {(copy.status === "active" || copy.status === "acknowledged") && (
+              <div className="record-actions">
+                <a download href={base + "/" + copy.id + "/file"}>
+                  Download contractor drawing
+                </a>
+                {copy.status === "active" && (
+                  <button disabled={busy} onClick={() => acknowledge(copy)}>
+                    Confirm drawing receipt
+                  </button>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
+      </section>
+    </details>
   );
 }

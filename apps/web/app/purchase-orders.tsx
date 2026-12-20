@@ -1,5 +1,7 @@
 "use client";
+import { useTaskChoice, useReviewTarget } from "./components/task-choice";
 import { useEffect, useState, useRef, type FormEvent } from "react";
+import MetricStrip from "./components/metric-strip";
 import type { Request } from "./rfqs";
 type Item = {
   material: string;
@@ -282,6 +284,7 @@ export default function PurchaseOrders({
         ...body,
         operation: operation("draft", body),
       });
+      mode.choose("history");
       return (
         "Submitted PO-" +
         r.number +
@@ -301,6 +304,14 @@ export default function PurchaseOrders({
       return "Purchase decision recorded.";
     });
   }
+  useReviewTarget(!!data);
+  const mode = useTaskChoice(
+    data?.orders.some(
+      (o) => !o.own && ["submitted", "step1_approved"].includes(o.status),
+    )
+      ? "history"
+      : "new",
+  );
   return (
     <section className="panel boq">
       <h2>Purchase order register</h2>
@@ -312,7 +323,92 @@ export default function PurchaseOrders({
       {!data && !error && <p role="status">Loading purchase orders…</p>}
       {data && (
         <>
-          <h3>Issued commitments</h3>
+          <details
+            className="task-totals"
+            open={(mode.show("history") && mode.show("new")) || undefined}
+          >
+            <summary>View purchase totals</summary>
+            <MetricStrip
+              label="Purchase order activity"
+              items={[
+                {
+                  label: "Purchase orders",
+                  value: data.orders.filter((o) => !o.replaced).length,
+                  detail: "Current revisions",
+                },
+                {
+                  label: "Awaiting decision",
+                  value: data.orders.filter(
+                    (o) =>
+                      !o.replaced &&
+                      ["submitted", "step1_approved"].includes(o.status),
+                  ).length,
+                },
+                {
+                  label: "Issued orders",
+                  value: data.orders.filter(
+                    (o) => !o.replaced && o.status === "issued",
+                  ).length,
+                },
+                { label: "Available offers", value: data.offers.length },
+              ]}
+            />
+          </details>
+          {mode.picker({
+            new: [
+              "Place an order",
+              "Start from a supplier offer. Check the delivery address, quantities and due date before sending for review.",
+            ],
+            history: [
+              "Order history",
+              "Check outstanding decisions, revise a returned order or download an issued order.",
+            ],
+            limits: [
+              "Approval limits",
+              "Check who can issue an order and when a second person must review it.",
+            ],
+          })}
+          <div hidden={!mode.show("history")}>
+            {data.orders.length > 0 && (
+              <div className="boq-ledger">
+                <table aria-label="Purchase order ledger">
+                  <thead>
+                    <tr>
+                      {["Order", "Supplier", "Delivery", "Value", "Status"].map(
+                        (label) => (
+                          <th key={label} scope="col">
+                            {label}
+                          </th>
+                        ),
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.orders.map((o) => (
+                      <tr key={o.id}>
+                        <th scope="row">
+                          <a href={"#purchase-" + o.id}>
+                            PO-{o.number} · R{o.revision}
+                          </a>
+                        </th>
+                        <td>{o.supplier}</td>
+                        <td>{o.delivery_on}</td>
+                        <td>
+                          {o.currency} {o.total}
+                        </td>
+                        <td>
+                          {o.replaced
+                            ? "Superseded"
+                            : o.status.replaceAll("_", " ")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <h3>Issued commitments</h3>
+          </div>
           {data.commitments.length ? (
             data.commitments.map((c) => (
               <p key={c.currency}>
@@ -322,342 +418,351 @@ export default function PurchaseOrders({
           ) : (
             <p>No issued purchase commitments.</p>
           )}
-          <details>
-            <summary>Purchasing authority</summary>
-            <p>
-              A different project manager can issue an order within the company
-              owner's per-order limit for its currency. A zero limit suspends
-              issue.
-            </p>
-            {data.owner && (
-              <form key={"limit" + formKey} onSubmit={saveLimit}>
-                <label>
-                  Approval currency
-                  <select
-                    aria-label="Approval currency"
-                    value={currency}
-                    required
-                    onChange={(e) => setCurrency(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Select currency
-                    </option>
-                    {["AED", "EUR", "GBP", "INR", "USD"].map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Per-order approval ceiling
-                  <input
-                    key={currency}
-                    name="ceiling"
-                    inputMode="decimal"
-                    required
-                    defaultValue={current?.ceiling}
-                  />
-                </label>
-                <label>
-                  Authority change reason
-                  <input name="reason" maxLength={1500} required />
-                </label>
-                <button disabled={busy}>Save purchasing limit</button>
-              </form>
-            )}
-            {data.limits.map((l) => (
-              <p key={l.currency + l.revision}>
-                {l.currency} {l.ceiling} · Revision {l.revision} · {l.author} ·{" "}
-                {l.reason}
+          <div hidden={!mode.show("limits")}>
+            <details>
+              <summary>Purchasing authority</summary>
+              <p>
+                A different project manager can issue an order within the
+                company owner's per-order limit for its currency. A zero limit
+                suspends issue.
               </p>
-            ))}
-          </details>
-          <details>
-            <summary>Multi-step approval policy</summary>
-            <p>
-              Configure currency-specific Step 1 single-step ceilings and Step 2
-              escalated ceilings. Orders above the single-step ceiling (or when
-              two-step review is required) require Step 1 manager verification
-              before an independent Step 2 approver issues the order.
-            </p>
-            {data.owner && (
-              <form key={"policy" + formKey} onSubmit={savePolicy}>
-                <label>
-                  Policy currency
-                  <select
-                    aria-label="Policy currency"
-                    value={policyCurrency}
-                    required
-                    onChange={(e) => setPolicyCurrency(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Select currency
-                    </option>
-                    {["AED", "EUR", "GBP", "INR", "USD"].map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Single-step ceiling
-                  <input
-                    key={"s1-" + policyCurrency}
-                    name="singleStepCeiling"
-                    inputMode="decimal"
-                    required
-                    defaultValue={currentPolicy?.single_step_ceiling ?? "0"}
-                  />
-                </label>
-                <label>
-                  Escalated two-step ceiling
-                  <input
-                    key={"s2-" + policyCurrency}
-                    name="escalatedCeiling"
-                    inputMode="decimal"
-                    required
-                    defaultValue={currentPolicy?.escalated_ceiling}
-                  />
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    name="requireTwoStepAlways"
-                    defaultChecked={
-                      currentPolicy?.require_two_step_always ?? false
-                    }
-                  />{" "}
-                  Require two-step approval for all orders
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    name="step2OwnerOnly"
-                    defaultChecked={currentPolicy?.step2_owner_only ?? false}
-                  />{" "}
-                  Require project owner for Step 2 issuance
-                </label>
-                <label>
-                  Policy change reason
-                  <input name="reason" maxLength={1500} required />
-                </label>
-                <button disabled={busy}>Save approval policy</button>
-              </form>
-            )}
-            {(data.policies ?? []).map((p) => (
-              <p key={p.id}>
-                {p.currency} · Single-step {p.single_step_ceiling} · Escalated{" "}
-                {p.escalated_ceiling}
-                {p.require_two_step_always ? " · Always 2-step" : ""}
-                {p.step2_owner_only ? " · Owner Step 2" : ""} · Revision{" "}
-                {p.revision} · {p.author} · {p.reason}
-              </p>
-            ))}
-          </details>
-          {data.offers.length ? (
-            <form key={"draft" + formKey} onSubmit={submit}>
-              <h3>
-                {revising
-                  ? "Revise returned purchase order"
-                  : "Draft purchase order"}
-              </h3>
-              {revising && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setRevising(null);
-                    setOffer("");
-                  }}
-                >
-                  Cancel revision
-                </button>
-              )}
-              <label>
-                Supplier offer
-                <select
-                  aria-label="Supplier offer"
-                  required
-                  value={offer}
-                  onChange={(e) => setOffer(e.target.value)}
-                >
-                  <option value="" disabled>
-                    Select offer
-                  </option>
-                  {data.offers.map((o) => (
-                    <option key={o.offer} value={o.offer}>
-                      {o.supplier_code} · {o.reference} · Rev {o.revision} ·{" "}
-                      {o.currency} {o.total}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {selected && (
-                <>
-                  <p>
-                    RFQ-{selected.rfq_number} · MR-{selected.demand_number} ·{" "}
-                    {selected.package}
-                  </p>
-                  {lines(selected.lines, selected.currency)}
-                  <p>
-                    {selected.terms} · Offer valid until {selected.valid_until}
-                  </p>
-                  <a
-                    href={
-                      "/v1/projects/" +
-                      project +
-                      "/documents/" +
-                      selected.document_id +
-                      "/" +
-                      selected.document_revision
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View quoted evidence
-                  </a>
+              {data.owner && (
+                <form key={"limit" + formKey} onSubmit={saveLimit}>
                   <label>
-                    Delivery date
-                    <input
-                      key={offer}
-                      type="date"
-                      name="delivery"
-                      defaultValue={selected.required_by}
+                    Approval currency
+                    <select
+                      aria-label="Approval currency"
+                      value={currency}
                       required
+                      onChange={(e) => setCurrency(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        Select currency
+                      </option>
+                      {["AED", "EUR", "GBP", "INR", "USD"].map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Per-order approval ceiling
+                    <input
+                      key={currency}
+                      name="ceiling"
+                      inputMode="decimal"
+                      required
+                      defaultValue={current?.ceiling}
                     />
                   </label>
                   <label>
-                    Delivery destination
-                    <input name="destination" maxLength={1000} required />
+                    Authority change reason
+                    <input name="reason" maxLength={1500} required />
+                  </label>
+                  <button disabled={busy}>Save purchasing limit</button>
+                </form>
+              )}
+              {data.limits.map((l) => (
+                <p key={l.currency + l.revision}>
+                  {l.currency} {l.ceiling} · Revision {l.revision} · {l.author}{" "}
+                  · {l.reason}
+                </p>
+              ))}
+            </details>
+            <details>
+              <summary>Multi-step approval policy</summary>
+              <p>
+                Configure currency-specific Step 1 single-step ceilings and Step
+                2 escalated ceilings. Orders above the single-step ceiling (or
+                when two-step review is required) require Step 1 manager
+                verification before an independent Step 2 approver issues the
+                order.
+              </p>
+              {data.owner && (
+                <form key={"policy" + formKey} onSubmit={savePolicy}>
+                  <label>
+                    Policy currency
+                    <select
+                      aria-label="Policy currency"
+                      value={policyCurrency}
+                      required
+                      onChange={(e) => setPolicyCurrency(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        Select currency
+                      </option>
+                      {["AED", "EUR", "GBP", "INR", "USD"].map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
                   </label>
                   <label>
-                    Purchase basis
-                    <textarea name="basis" maxLength={1500} required />
+                    Single-step ceiling
+                    <input
+                      key={"s1-" + policyCurrency}
+                      name="singleStepCeiling"
+                      inputMode="decimal"
+                      required
+                      defaultValue={currentPolicy?.single_step_ceiling ?? "0"}
+                    />
                   </label>
-                  <button disabled={busy}>Submit purchase order</button>
-                </>
+                  <label>
+                    Escalated two-step ceiling
+                    <input
+                      key={"s2-" + policyCurrency}
+                      name="escalatedCeiling"
+                      inputMode="decimal"
+                      required
+                      defaultValue={currentPolicy?.escalated_ceiling}
+                    />
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="requireTwoStepAlways"
+                      defaultChecked={
+                        currentPolicy?.require_two_step_always ?? false
+                      }
+                    />{" "}
+                    Require two-step approval for all orders
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="step2OwnerOnly"
+                      defaultChecked={currentPolicy?.step2_owner_only ?? false}
+                    />{" "}
+                    Require project owner for Step 2 issuance
+                  </label>
+                  <label>
+                    Policy change reason
+                    <input name="reason" maxLength={1500} required />
+                  </label>
+                  <button disabled={busy}>Save approval policy</button>
+                </form>
               )}
-            </form>
-          ) : (
-            <p>
-              No current offers with remaining approved demand are available.
-            </p>
-          )}
-          <h3>Order history</h3>
-          {!data.orders.length && <p>No purchase orders recorded.</p>}
-          {data.orders.map((o) => (
-            <article key={o.id}>
-              <h4>
-                PO-{o.number}
-                {o.revision > 1 ? " rev " + o.revision : ""} · {o.status}
-              </h4>
-              <p>
-                {o.supplier} · {o.reference} revision{" "}
-                {o.offer_revision ?? o.revision} · RFQ-
-                {o.rfq_number}
-              </p>
-              {o.award_basis && (
-                <p>
-                  Recommended for award by {o.award_by}: {o.award_basis}
+              {(data.policies ?? []).map((p) => (
+                <p key={p.id}>
+                  {p.currency} · Single-step {p.single_step_ceiling} · Escalated{" "}
+                  {p.escalated_ceiling}
+                  {p.require_two_step_always ? " · Always 2-step" : ""}
+                  {p.step2_owner_only ? " · Owner Step 2" : ""} · Revision{" "}
+                  {p.revision} · {p.author} · {p.reason}
                 </p>
-              )}
-              {o.step1_done && (
-                <p>
-                  Step 1 verified by {o.step1_reviewer}: {o.step1_reason}
-                </p>
-              )}
-              <p>
-                {o.destination} · Delivery {o.delivery_on}
-              </p>
-              <p>{o.basis}</p>
-              {lines(o.lines, o.currency)}
-              <p>
-                Goods {o.currency} {o.goods} · Freight {o.freight} · Tax {o.tax}{" "}
-                · Total {o.currency} {o.total}
-              </p>
-              <p>{o.terms}</p>
-              <a
-                href={
-                  "/v1/projects/" +
-                  project +
-                  "/documents/" +
-                  o.document_id +
-                  "/" +
-                  o.document_revision
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                PO-{o.number} quotation evidence · revision{" "}
-                {o.document_revision}
-              </a>
-              {o.status === "submitted" || o.status === "step1_approved" ? (
-                o.own || (o.status === "step1_approved" && o.step1_own) ? (
-                  <p>
-                    {o.status === "step1_approved"
-                      ? "Step 1 verified. Awaiting an independent Step 2 approver."
-                      : "Awaiting a different project manager."}
-                  </p>
-                ) : (
-                  <form onSubmit={(e) => review(e, o.id)}>
+              ))}
+            </details>
+          </div>
+          <div hidden={!mode.show("new")}>
+            {data.offers.length ? (
+              <form key={"draft" + formKey} onSubmit={submit}>
+                <h3>
+                  {revising
+                    ? "Revise returned purchase order"
+                    : "Draft purchase order"}
+                </h3>
+                {revising && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setRevising(null);
+                      setOffer("");
+                    }}
+                  >
+                    Cancel revision
+                  </button>
+                )}
+                <label>
+                  Supplier offer
+                  <select
+                    aria-label="Supplier offer"
+                    required
+                    value={offer}
+                    onChange={(e) => setOffer(e.target.value)}
+                  >
+                    <option value="" disabled>
+                      Select offer
+                    </option>
+                    {data.offers.map((o) => (
+                      <option key={o.offer} value={o.offer}>
+                        {o.supplier_code} · {o.reference} · Rev {o.revision} ·{" "}
+                        {o.currency} {o.total}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {selected && (
+                  <>
+                    <p>
+                      RFQ-{selected.rfq_number} · MR-{selected.demand_number} ·{" "}
+                      {selected.package}
+                    </p>
+                    {lines(selected.lines, selected.currency)}
+                    <p>
+                      {selected.terms} · Offer valid until{" "}
+                      {selected.valid_until}
+                    </p>
+                    <a
+                      href={
+                        "/v1/projects/" +
+                        project +
+                        "/documents/" +
+                        selected.document_id +
+                        "/" +
+                        selected.document_revision
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View quoted evidence
+                    </a>
                     <label>
-                      Purchase decision
-                      <select
-                        aria-label={"Purchase decision for PO-" + o.number}
-                        name="decision"
-                        defaultValue=""
+                      Delivery date
+                      <input
+                        key={offer}
+                        type="date"
+                        name="delivery"
+                        defaultValue={selected.required_by}
                         required
-                      >
-                        <option value="" disabled>
-                          Select decision
-                        </option>
-                        {o.status === "submitted" && (
-                          <option value="step1_approved">
-                            Verify Step 1 (recommend)
-                          </option>
-                        )}
-                        <option value="issued">Issue order</option>
-                        <option value="returned">Return draft</option>
-                      </select>
+                      />
                     </label>
                     <label>
-                      Review reason for PO-{o.number}
-                      <textarea name="reason" required maxLength={1500} />
+                      Delivery destination
+                      <input name="destination" maxLength={1000} required />
                     </label>
-                    <button disabled={busy}>
-                      Record decision for PO-{o.number}
-                    </button>
-                  </form>
-                )
-              ) : (
+                    <label>
+                      Purchase basis
+                      <textarea name="basis" maxLength={1500} required />
+                    </label>
+                    <button disabled={busy}>Submit purchase order</button>
+                  </>
+                )}
+              </form>
+            ) : (
+              <p>
+                No current offers with remaining approved demand are available.
+              </p>
+            )}
+          </div>
+          <div hidden={!mode.show("history")}>
+            <h3>Order history</h3>
+            {!data.orders.length && <p>No purchase orders recorded.</p>}
+            {data.orders.map((o) => (
+              <article key={o.id} id={"purchase-" + o.id}>
+                <h4>
+                  PO-{o.number}
+                  {o.revision > 1 ? " rev " + o.revision : ""} · {o.status}
+                </h4>
                 <p>
-                  {o.reviewer} · {o.reason}
-                  {o.limit_revision &&
-                    " · Authority revision " +
-                      o.limit_revision +
-                      " · " +
-                      o.currency +
-                      " " +
-                      o.approval_ceiling}
+                  {o.supplier} · {o.reference} revision{" "}
+                  {o.offer_revision ?? o.revision} · RFQ-
+                  {o.rfq_number}
                 </p>
-              )}
-              {o.status === "returned" && o.own && !o.replaced && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setRevising(o.id);
-                    setOffer(o.offer);
-                  }}
+                {o.award_basis && (
+                  <p>
+                    Recommended for award by {o.award_by}: {o.award_basis}
+                  </p>
+                )}
+                {o.step1_done && (
+                  <p>
+                    Step 1 verified by {o.step1_reviewer}: {o.step1_reason}
+                  </p>
+                )}
+                <p>
+                  {o.destination} · Delivery {o.delivery_on}
+                </p>
+                <p>{o.basis}</p>
+                {lines(o.lines, o.currency)}
+                <p>
+                  Goods {o.currency} {o.goods} · Freight {o.freight} · Tax{" "}
+                  {o.tax} · Total {o.currency} {o.total}
+                </p>
+                <p>{o.terms}</p>
+                <a
+                  href={
+                    "/v1/projects/" +
+                    project +
+                    "/documents/" +
+                    o.document_id +
+                    "/" +
+                    o.document_revision
+                  }
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  Revise PO-{o.number}
-                </button>
-              )}
-              {o.status === "issued" && (
-                <button onClick={() => download(o, projectName)}>
-                  Download PO-{o.number}
-                </button>
-              )}
-            </article>
-          ))}
+                  PO-{o.number} quotation evidence · revision{" "}
+                  {o.document_revision}
+                </a>
+                {o.status === "submitted" || o.status === "step1_approved" ? (
+                  o.own || (o.status === "step1_approved" && o.step1_own) ? (
+                    <p>
+                      {o.status === "step1_approved"
+                        ? "Step 1 verified. Awaiting an independent Step 2 approver."
+                        : "Awaiting a different project manager."}
+                    </p>
+                  ) : (
+                    <form onSubmit={(e) => review(e, o.id)}>
+                      <label>
+                        Purchase decision
+                        <select
+                          aria-label={"Purchase decision for PO-" + o.number}
+                          name="decision"
+                          defaultValue=""
+                          required
+                        >
+                          <option value="" disabled>
+                            Select decision
+                          </option>
+                          {o.status === "submitted" && (
+                            <option value="step1_approved">
+                              Verify Step 1 (recommend)
+                            </option>
+                          )}
+                          <option value="issued">Issue order</option>
+                          <option value="returned">Return draft</option>
+                        </select>
+                      </label>
+                      <label>
+                        Review reason for PO-{o.number}
+                        <textarea name="reason" required maxLength={1500} />
+                      </label>
+                      <button disabled={busy}>
+                        Record decision for PO-{o.number}
+                      </button>
+                    </form>
+                  )
+                ) : (
+                  <p>
+                    {o.reviewer} · {o.reason}
+                    {o.limit_revision &&
+                      " · Authority revision " +
+                        o.limit_revision +
+                        " · " +
+                        o.currency +
+                        " " +
+                        o.approval_ceiling}
+                  </p>
+                )}
+                {o.status === "returned" && o.own && !o.replaced && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setRevising(o.id);
+                      mode.choose("new");
+                      setOffer(o.offer);
+                    }}
+                  >
+                    Revise PO-{o.number}
+                  </button>
+                )}
+                {o.status === "issued" && (
+                  <button onClick={() => download(o, projectName)}>
+                    Download PO-{o.number}
+                  </button>
+                )}
+              </article>
+            ))}
+          </div>
         </>
       )}
     </section>

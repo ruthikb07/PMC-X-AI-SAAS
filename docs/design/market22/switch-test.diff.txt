@@ -1,0 +1,25 @@
+--- a/tests/android_offline_switch.py
++++ b/tests/android_offline_switch.py
+@@ -50,6 +50,7 @@
+     request("/api/auth/sign-up/email", {"name": "Second worker", **other})
+ 
+     sign_in(email, password)
++    top()
+     tap("Open tasks", allow_scroll=True)
+     tap("Record progress")
+     enter("Quantity (m³)", "2.250")
+@@ -98,12 +99,14 @@
+ 
+     sign_in(other["email"], other["password"])
+     find("Select a project")
++    tap("Today")
+     find("No entries waiting on this device.", allow_scroll=True)
+     assert not request(base, token=manager)[0]["reports"]
+     tap("Account")
+     tap("Sign out and clear device data", allow_scroll=True)
+     sign_in(email, password)
+     find("No entries waiting on this device.", allow_scroll=True)
++    top()
+     tap("Open tasks", allow_scroll=True)
+     tap("Record progress")
+     find("Capture photograph", allow_scroll=True)

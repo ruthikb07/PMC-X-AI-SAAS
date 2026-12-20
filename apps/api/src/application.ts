@@ -262,6 +262,15 @@ export async function createApplication() {
       next();
     },
   );
+  app.useBodyParser("raw", {
+    type: (req: IncomingMessage) =>
+      req.method === "POST" &&
+      /^\/v1\/projects\/[^/?]+\/documents\/?(?:\?|$)/.test(req.url ?? "") &&
+      req.headers["content-type"]?.split(";")[0].trim().toLowerCase() ===
+        "application/octet-stream",
+    inflate: false,
+    limit: 4_502_049,
+  });
   app.useBodyParser("json", { limit: "6mb" });
   app.useGlobalFilters(new InvalidInput());
   await app.init();

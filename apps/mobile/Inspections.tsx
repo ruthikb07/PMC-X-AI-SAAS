@@ -393,7 +393,7 @@ function InspectionEditor({
                     project,
                     store.inspectionPrefix + draft.operation,
                     draft.operation,
-                    row.state as "draft" | "conflict",
+                    row,
                   );
                   back();
                 });

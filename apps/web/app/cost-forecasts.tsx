@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 
@@ -253,9 +254,13 @@ export default function CostForecasts({
             ) : !register.documents.length ? (
               <p>
                 Issue a supporting project document before preparing a forecast.
+                <NextStep to="Drawings" />
               </p>
             ) : !basis.lines.length && !register.codes.length ? (
-              <p>Create a project cost code before preparing a forecast.</p>
+              <p>
+                Create a project cost code before preparing a forecast.{" "}
+                <NextStep to="Cost codes" />
+              </p>
             ) : (
               <button disabled={busy} onClick={prepare}>
                 Prepare forecast

@@ -1,0 +1,54 @@
+import sys,time,re
+sys.path.insert(0,"tests")
+import android_field as f
+from pathlib import Path
+f.SERIAL="127.0.0.1:5585"
+assert f.adb("shell","getprop","ro.boot.qemu.avd_name")=="ConstructionOS_API36_16KB"
+assert f.adb("shell","getconf","PAGE_SIZE")=="16384"
+f.ART=Path(".local/repair23/screens")
+f.ORIGIN="http://127.0.0.1:4673"
+from android_attendance import relaunch,top
+from android_offline_switch import sign_in,add_photo
+f.tap("Account",timeout=15)
+assert any(re.fullmatch(r"field[0-9a-f]{12}@example\.test",node.get("text","")) for node in f.screen().iter("node"))
+f.tap("Sign out and clear device data",allow_scroll=True)
+f.find("Field sign in")
+email,password,base,manager,_=f.fixture()
+sign_in(email,password)
+top()
+f.tap("Open tasks",allow_scroll=True)
+f.tap("Record progress")
+f.enter("Quantity (m³)","2.2501")
+f.enter("Site notes","Verify on site")
+add_photo()
+f.adb("reverse","--remove","tcp:4673")
+try:
+ relaunch()
+ f.find("Offline · 0 queued",timeout=50)
+ f.tap("Continue report",allow_scroll=True)
+ f.find("2.2501",editable=True,allow_scroll=True)
+ f.find("Draft site photograph",allow_scroll=True)
+ f.tap("Submit daily report",allow_scroll=True)
+ f.find("Check the highlighted fields. This report has not been sent.",allow_scroll=True)
+ assert not f.request(base,token=manager)[0]["reports"]
+ top()
+ f.find("Enter a quantity above zero, with up to 12 digits and 3 decimal places. Use 2.25, for example.",allow_scroll=True)
+ f.screenshot("validation.png")
+ print("Offline submission refused locally with field guidance. Original photo and quantity survived restart.",flush=True)
+ f.tap("Quantity (m³)",editable=True,allow_scroll=True)
+ f.adb("shell","input","keyevent","123")
+ f.adb("shell","input","keyevent","67")
+ if "mInputShown=true" in f.adb("shell","dumpsys","input_method","|","grep","mInputShown"): f.adb("shell","input","keyevent","4")
+ f.find("2.250",editable=True,allow_scroll=True)
+ f.tap("Submit daily report",allow_scroll=True)
+ f.find("Offline · 1 queued",allow_scroll=True)
+ assert not f.request(base,token=manager)[0]["reports"]
+finally:
+ f.adb("reverse","tcp:4673","tcp:4673")
+f.tap("Retry synchronization",allow_scroll=True)
+for i in range(40):
+ rows=f.request(base,token=manager)[0]["reports"]
+ if rows:break
+ time.sleep(1)
+assert len(rows)==1 and rows[0]["quantity"]=="2.250" and rows[0]["notes"]=="Verify on site" and rows[0]["photo_hash"]
+print("Corrected quantity, note and photo received once after reconnect.",flush=True)

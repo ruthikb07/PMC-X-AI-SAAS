@@ -33,6 +33,7 @@ export async function qualityOperation(
     | "document_filings"
     | "controlled_distributions"
     | "contractor_drawing_copies"
+    | "project_email_captures"
     | "controlled_distribution_events"
     | "workflow_actor_authorities"
     | "ai_project_memory_notes"

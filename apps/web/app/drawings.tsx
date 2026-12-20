@@ -6,7 +6,10 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { useDocumentSearch } from "../../../packages/sync/use-document-search";
+import {
+  initialDocumentFilters,
+  useDocumentSearch,
+} from "../../../packages/sync/use-document-search";
 import type {
   RevisionScope,
   DocumentAudience,
@@ -14,6 +17,7 @@ import type {
 } from "../../../packages/contracts/document-search";
 import PdfPages from "./pdf-pages";
 import { ContractorDeliveries } from "./contractor-drawings";
+import { DocumentUpload } from "../../../packages/contracts/upload-retry";
 import { readImage } from "./read-image";
 import { verifiedCopyDigest } from "../../../packages/sync/controlled-copy";
 import type { Drawing } from "../../../packages/contracts/views";
@@ -89,10 +93,12 @@ export default function Drawings({
   project,
   manager,
   request,
+  navigate,
 }: {
   project: string;
   manager: boolean;
   request: typeof import("./lib/api-client").request;
+  navigate: import("./lib/workspace-routes").ScreenProps["navigate"];
 }) {
   const base = "/v1/projects/" + project + "/documents";
   const search = useDocumentSearch(base);
@@ -102,7 +108,66 @@ export default function Drawings({
     [issued, setIssued] = useState(""),
     [repoStatus, setRepoStatus] = useState(""),
     [busy, setBusy] = useState(false);
+  type Upload =
+    | DocumentUpload
+    | {
+        name: string;
+        expectedRevision: number;
+        image?: string;
+        pdf?: string;
+      };
+  const [unconfirmed, setUnconfirmed] = useState<{
+    project: string;
+    body: Upload;
+  } | null>(null);
+  const retry = unconfirmed?.project === project ? unconfirmed.body : null;
+  const sending = useRef(false);
   const requestNumber = useRef(0);
+  const drawingInput = useRef<HTMLInputElement>(null);
+  const [drawingName, setDrawingName] = useState("");
+  const [fileProblem, setFileProblem] = useState("");
+  const suggestedName = useRef("");
+  function resetDrawing() {
+    suggestedName.current = "";
+    setDrawingName("");
+    setFileProblem("");
+  }
+  function chooseDrawing(file?: File) {
+    const problem = !file
+      ? ""
+      : !file.size
+        ? "This file is empty. Choose another file."
+        : file.size > 4_500_000
+          ? "This file is too large. Choose a file up to 4.5 MB."
+          : !/^(image\/(?:jpeg|png)|application\/pdf)$/i.test(file.type) &&
+              !/\.(pdf|jpe?g|png)$/i.test(file.name)
+            ? "Choose a PDF, JPEG or PNG file."
+            : "";
+    setFileProblem(problem);
+    if (drawingName && drawingName !== suggestedName.current) return;
+    // Never select a revision of an existing drawing on the user's behalf.
+    const title = file?.name.replace(/\.(pdf|jpe?g|png)$/i, "").trim() ?? "";
+    const suggestion =
+      !problem && rows && title.length <= 140 && !lastRevision(title)
+        ? title
+        : "";
+    suggestedName.current = suggestion;
+    setDrawingName(suggestion);
+  }
+  const [filterCount, setFilterCount] = useState(0);
+  const [hasSearch, setHasSearch] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const lastRevision = (name: string) =>
+    rows?.find((r) => r.name === name.trim())?.revision ?? 0;
+  const canIssue = manager && !search.denied;
+  useEffect(() => {
+    if (search.denied) {
+      setUnconfirmed(null);
+      setRows(null);
+      setRepo(null);
+      setIssued("");
+    }
+  }, [search.denied]);
   const reload = useCallback(async () => {
     const version = ++requestNumber.current;
     try {
@@ -126,6 +191,14 @@ export default function Drawings({
       throw error;
     }
   }, [base, request]);
+  useEffect(() => {
+    setUnconfirmed(null);
+    resetDrawing();
+    setFilterCount(0);
+    setHasSearch(false);
+    setIssued("");
+    setError("");
+  }, [project, manager]);
   useEffect(() => {
     if (navigator.onLine) {
       void reload().catch((e) => setError((e as Error).message));
@@ -155,34 +228,74 @@ export default function Drawings({
   }, [reload]);
   async function issue(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!rows || busy) return;
+    if (!manager || fileProblem || (!rows && !retry) || busy || sending.current)
+      return;
+    sending.current = true;
+    setUploading(true);
     setBusy(true);
     setIssued("");
     setError("");
     const form = e.currentTarget;
+    let body = retry;
+    let confirmed = false;
     try {
-      const fields = new FormData(form),
-        file = fields.get("file") as File,
-        name = String(fields.get("name")).trim();
-      const isPdf =
-        file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-      const bytes = await readImage(
-        file,
-        isPdf ? "Choose a PDF up to 4.5 MB." : undefined,
-      );
-      const expectedRevision = rows.find((r) => r.name === name)?.revision ?? 0;
-      const result = await request<{ revision: number }>(base, {
-        name,
-        [isPdf ? "pdf" : "image"]: bytes,
-        expectedRevision,
-      });
-      setIssued(name + " · Revision " + result.revision + " issued.");
+      if (!body) {
+        const fields = new FormData(form);
+        const file = fields.get("file") as File;
+        const name = String(fields.get("name")).trim();
+        const isPdf =
+          file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+        const expectedRevision = lastRevision(name);
+        if (file.size >= 49152) {
+          body = new DocumentUpload(
+            name,
+            expectedRevision,
+            isPdf ? "pdf" : "image",
+            file,
+          );
+        } else {
+          const bytes = await readImage(
+            file,
+            isPdf ? "Choose a PDF up to 4.5 MB." : undefined,
+          );
+          body = { name, [isPdf ? "pdf" : "image"]: bytes, expectedRevision };
+        }
+      }
+      if (!form.isConnected) return;
+      const result = await request<{ revision: number }>(base, body);
+      confirmed = true;
+      if (!form.isConnected) return;
+      setUnconfirmed(null);
+      setIssued(body.name + " · Revision " + result.revision + " issued.");
       form.reset();
       await Promise.all([reload(), search.refresh()]);
     } catch (e) {
-      setError((e as Error).message);
+      if (!form.isConnected) return;
+      const failure = e as { status?: number; code?: string; message?: string };
+      if (
+        body &&
+        !confirmed &&
+        (!failure.status ||
+          failure.status >= 500 ||
+          failure.code === "INVALID_RESPONSE")
+      ) {
+        // A refresh can already show the just-issued revision. Preserve the
+        // original compare-and-set request across every retry in this form.
+        setUnconfirmed({ project, body });
+      } else {
+        if (failure.status === 409) {
+          setUnconfirmed(null);
+          form.reset();
+        }
+        setError(
+          failure.message ??
+            "Unable to load the drawing. Check the issued revisions.",
+        );
+      }
       await reload().catch(() => {});
     } finally {
+      sending.current = false;
+      setUploading(false);
       setBusy(false);
     }
   }
@@ -227,15 +340,43 @@ export default function Drawings({
     }
   }
   return (
-    <div className="columns">
+    <div className="columns vault-layout">
       <section>
-        <h2>Drawing &amp; document repository</h2>
+        <div className="vault-top">
+          <h2>Find drawings</h2>
+          {canIssue && (
+            <button
+              type="button"
+              className="vault-jump"
+              onClick={() => {
+                const target = drawingInput.current;
+                if (target?.disabled)
+                  target.form?.querySelector("button")?.focus();
+                else target?.focus();
+              }}
+            >
+              Upload a drawing
+            </button>
+          )}
+        </div>
         <form
+          key={project}
+          className="vault-filters"
+          onChange={() => setHasSearch(true)}
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             const folderId = String(f.get("folderId") ?? "").trim();
             const classification = String(f.get("classification") ?? "").trim();
+            setHasSearch(true);
+            setFilterCount(
+              [
+                f.get("status") !== "all",
+                (f.get("audience") ?? "project") !== "project",
+                !!folderId,
+                !!classification,
+              ].filter(Boolean).length,
+            );
             void search.search({
               text: String(f.get("query") ?? ""),
               status: f.get("status") as RevisionScope,
@@ -246,71 +387,105 @@ export default function Drawings({
           }}
         >
           <label>
-            Document name, issuer or SHA-256 digest
-            <input type="search" name="query" maxLength={140} />
+            Name or issuer
+            <input
+              type="search"
+              name="query"
+              placeholder="Try Lift core or Ravi"
+              maxLength={140}
+            />
           </label>
-          <label>
-            Revision status
-            <select
-              aria-label="Revision status"
-              name="status"
-              defaultValue="all"
-            >
-              <option value="all">All revisions</option>
-              <option value="current">Current revisions</option>
-              <option value="historical">Superseded revisions</option>
-            </select>
-          </label>
-          {manager && (
-            <label>
-              Document access
-              <select
-                aria-label="Document access"
-                name="audience"
-                defaultValue="project"
+          <details className="vault-extra">
+            <summary>
+              More filters{filterCount > 0 && " · " + filterCount + " active"}
+            </summary>
+            <div>
+              <label>
+                Revision status
+                <select
+                  aria-label="Revision status"
+                  name="status"
+                  defaultValue="all"
+                >
+                  <option value="all">All revisions</option>
+                  <option value="current">Current revisions</option>
+                  <option value="historical">Superseded revisions</option>
+                </select>
+              </label>
+              {manager && (
+                <label>
+                  Document access
+                  <select
+                    aria-label="Document access"
+                    name="audience"
+                    defaultValue="project"
+                  >
+                    <option value="project">Project documents</option>
+                    <option value="procurement">Procurement documents</option>
+                    <option value="all">All authorized documents</option>
+                  </select>
+                </label>
+              )}
+              <label>
+                Folder
+                <select
+                  aria-label="Repository folder filter"
+                  name="folderId"
+                  defaultValue=""
+                >
+                  <option value="">All folders</option>
+                  {(repo?.folders ?? []).map((fld) => (
+                    <option key={fld.id} value={fld.id}>
+                      {fld.code} · {fld.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Type
+                <select
+                  aria-label="Document classification filter"
+                  name="classification"
+                  defaultValue=""
+                >
+                  <option value="">All types</option>
+                  {Object.entries(classificationLabels).map(([val, label]) => (
+                    <option key={val} value={val}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
+          <div className="vault-actions">
+            <button type="submit" disabled={search.loading}>
+              Search documents
+            </button>
+            {hasSearch && (
+              <button
+                type="button"
+                className="vault-clear"
+                onClick={(e) => {
+                  const form = e.currentTarget.form!;
+                  form.reset();
+                  setFilterCount(0);
+                  setHasSearch(false);
+                  void search.search(initialDocumentFilters);
+                  form.querySelector("input")?.focus();
+                }}
               >
-                <option value="project">Project documents</option>
-                <option value="procurement">Procurement documents</option>
-                <option value="all">All authorized documents</option>
-              </select>
-            </label>
-          )}
-          <label>
-            Repository folder filter
-            <select
-              aria-label="Repository folder filter"
-              name="folderId"
-              defaultValue=""
-            >
-              <option value="">All folders</option>
-              {(repo?.folders ?? []).map((fld) => (
-                <option key={fld.id} value={fld.id}>
-                  {fld.code} · {fld.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Document classification filter
-            <select
-              aria-label="Document classification filter"
-              name="classification"
-              defaultValue=""
-            >
-              <option value="">All types</option>
-              {Object.entries(classificationLabels).map(([val, label]) => (
-                <option key={val} value={val}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button disabled={search.loading}>Search documents</button>
+                Clear search
+              </button>
+            )}
+          </div>
         </form>
         {search.loading && <p role="status">Searching documents…</p>}
         {search.error && <p role="alert">{search.error}</p>}
         {search.page && !search.page.results.length && (
-          <p>No matching documents.</p>
+          <p>
+            {hasSearch ? "No matching documents." : "No drawings here yet."}
+          </p>
         )}
         {search.page?.results.map((r) => (
           <article
@@ -339,9 +514,7 @@ export default function Drawings({
             </p>
             {r.revision < r.current_revision && (
               <p role="note">
-                Superseded protection active: Revision {r.revision} cannot be
-                issued for active site instructions (Current: R
-                {r.current_revision}).
+                Do not use this copy on site. Use Revision {r.current_revision}.
               </p>
             )}
             {r.media_type === "application/pdf" && r.page_count ? (
@@ -359,6 +532,18 @@ export default function Drawings({
                 Open drawing ↗
               </a>
             )}
+            {r.audience === "project" &&
+              !r.managers_only &&
+              r.revision === r.current_revision && (
+                <button
+                  className="quiet"
+                  onClick={() =>
+                    navigate("RFIs", { source: r.id + "/" + r.revision })
+                  }
+                >
+                  Start RFI
+                </button>
+              )}
           </article>
         ))}
         {search.page?.next && (
@@ -367,9 +552,18 @@ export default function Drawings({
           </button>
         )}
       </section>
-      {manager && !!search.page && (
+      {canIssue && (
         <section>
-          <form onSubmit={issue}>
+          <form
+            key={project}
+            className="drawing-issue"
+            onSubmit={issue}
+            onReset={resetDrawing}
+            onChange={() => {
+              setIssued("");
+              setError("");
+            }}
+          >
             <h2>Issue drawing</h2>
             <label>
               Drawing name
@@ -377,7 +571,15 @@ export default function Drawings({
                 required
                 name="name"
                 maxLength={140}
+                disabled={busy || !!retry}
                 list="drawing-names"
+                ref={drawingInput}
+                value={drawingName}
+                placeholder="e.g. Ground floor plan"
+                onChange={(e) => {
+                  suggestedName.current = "";
+                  setDrawingName(e.currentTarget.value);
+                }}
               />
             </label>
             <datalist id="drawing-names">
@@ -388,14 +590,73 @@ export default function Drawings({
             <label>
               PDF, JPEG or PNG file
               <input
+                aria-describedby={
+                  fileProblem ? "drawing-file-problem" : "drawing-file-size"
+                }
+                aria-invalid={!!fileProblem}
+                onChange={(e) => chooseDrawing(e.currentTarget.files?.[0])}
                 required
                 type="file"
                 name="file"
+                disabled={busy || !!retry}
                 accept="application/pdf,image/jpeg,image/png"
               />
             </label>
-            <p>Use an existing drawing name to issue its next revision.</p>
-            <button disabled={busy || rows === null}>Issue revision</button>
+            {fileProblem ? (
+              <p id="drawing-file-problem" role="alert">
+                {fileProblem}
+              </p>
+            ) : (
+              <small id="drawing-file-size">Maximum file size 4.5 MB</small>
+            )}
+            {uploading && (
+              <p className="vault-status" role="status">
+                {retry ? "Checking the same revision…" : "Uploading drawing…"}{" "}
+                Keep this page open.
+              </p>
+            )}
+            {retry ? (
+              <>
+                <p role="alert">
+                  We could not confirm {retry.name} · Revision{" "}
+                  {retry.expectedRevision + 1}. Retry here to check the same
+                  file without creating another revision. Leaving this page
+                  clears the retry.
+                </p>
+                <button disabled={busy}>
+                  {busy ? "Checking revision…" : "Retry same revision"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={(e) => {
+                    e.currentTarget.form?.reset();
+                    setUnconfirmed(null);
+                    setError("");
+                    setIssued(
+                      "Check the issued revisions before starting another upload.",
+                    );
+                  }}
+                >
+                  Clear this form
+                </button>
+              </>
+            ) : (
+              <>
+                {!uploading &&
+                  rows &&
+                  (drawingName.trim() ? (
+                    <p className="vault-status" role="status">
+                      Next issue · Revision {lastRevision(drawingName) + 1}
+                    </p>
+                  ) : (
+                    <small>Choose an existing name to update a drawing.</small>
+                  ))}
+                <button disabled={busy || rows === null || !!fileProblem}>
+                  Issue revision
+                </button>
+              </>
+            )}
             {rows === null && !error && (
               <p role="status">Loading issued revisions…</p>
             )}
@@ -410,18 +671,23 @@ export default function Drawings({
                 Reload issued revisions
               </button>
             )}
-            {issued && <p role="status">{issued}</p>}
+            {issued && (
+              <p role="status" className="vault-status">
+                {issued}
+              </p>
+            )}
+            {error && <p role="alert">{error}</p>}
           </form>
         </section>
       )}
-      {repo?.manager && (
+      {!search.denied && repo?.manager && (
         <ContractorDeliveries
           project={project}
           documents={repo.documents}
           request={request}
         />
       )}
-      {repo && (
+      {!search.denied && repo && (
         <section aria-label="Document repository filing and controlled distribution">
           <h2>Repository folders &amp; controlled distribution</h2>
           {repoStatus && <p role="status">{repoStatus}</p>}
@@ -776,7 +1042,7 @@ export default function Drawings({
           ))}
         </section>
       )}
-      {error && <p role="alert">{error}</p>}
+      {!canIssue && error && <p role="alert">{error}</p>}
     </div>
   );
 }

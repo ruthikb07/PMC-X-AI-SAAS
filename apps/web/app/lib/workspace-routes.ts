@@ -14,6 +14,7 @@ export type RouteOptions = {
   order?: string;
   candidate?: string;
   defect?: string;
+  source?: string;
 };
 export interface ScreenProps {
   project: string;
@@ -34,6 +35,7 @@ export interface ScreenProps {
   valuationOrder: string;
   selectedCandidate: string | null;
   initialDefect?: string;
+  initialSource?: string;
 }
 
 type Loader = () => Promise<{ default: ComponentType<ScreenProps> }>;

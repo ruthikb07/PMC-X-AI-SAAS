@@ -1,0 +1,7 @@
+const {spawnSync}=require("node:child_process"),{readFileSync}=require("node:fs"),{join}=require("node:path"),assert=require("node:assert/strict");
+const p=spawnSync(join(process.env.JAVA_HOME,"bin","java.exe"),["-Xlog:class+init=info:stderr","-Djava.awt.headless=true","-cp",".;*","RenderPdf","inspect"],{cwd:process.env.COS_PDF_RUNTIME,encoding:"utf8",input:readFileSync("tests/fixtures/coordination-sheets.pdf"),windowsHide:true,timeout:10000,maxBuffer:5e6});
+assert.equal(p.status,0);
+assert.equal(p.stdout,"2");
+const classes=p.stderr.split("\n").filter(x=>x.includes("Initializing 'javax/imageio/ImageIO'"));
+console.log("Page metadata read for two sheets. Image renderer initializations",classes.length);
+assert.equal(classes.length,0,"Metadata inspection does not require loading the ImageIO renderer");

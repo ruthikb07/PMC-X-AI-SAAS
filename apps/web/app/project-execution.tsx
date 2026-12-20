@@ -1,8 +1,17 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { NextStep } from "./components/next-step";
+import { useTaskChoice } from "./components/task-choice";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import type { Request } from "./rfqs";
 
 type ExecutionState = {
+  projectDate: string;
   role: string;
   archived?: boolean;
   wbsNodes: {
@@ -160,6 +169,7 @@ export function ProjectExecutionWorkspace({
   manager: boolean;
   request: Request;
 }) {
+  const steps = useTaskChoice("log");
   const base = `/v1/projects/${project}/execution`;
   const [data, setData] = useState<ExecutionState | null>(null);
   const [graph, setGraph] = useState<GraphData | null>(null);
@@ -200,9 +210,12 @@ export function ProjectExecutionWorkspace({
   const [siPkg, setSiPkg] = useState("");
   const [siDoc, setSiDoc] = useState("");
 
-  const [logWeather, setLogWeather] = useState("Clear / Dry");
-  const [logCrew, setLogCrew] = useState("12");
-  const [logEquip, setLogEquip] = useState("3");
+  const [logDate, setLogDate] = useState<string | null>(null);
+  const [shift, setShift] = useState("");
+  const logAttempt = useRef<{ key: string; operation: string } | null>(null);
+  const [logWeather, setLogWeather] = useState("");
+  const [logCrew, setLogCrew] = useState("");
+  const [logEquip, setLogEquip] = useState("");
   const [logSummary, setLogSummary] = useState("");
   const [logLoc, setLogLoc] = useState("");
   const [logPkg, setLogPkg] = useState("");
@@ -218,12 +231,12 @@ export function ProjectExecutionWorkspace({
     if (!wbsLocation && state.locations[0])
       setWbsLocation(state.locations[0].id);
     if (!wbsPackage && state.packages[0]) setWbsPackage(state.packages[0].id);
-    if (!issueLoc && state.locations[0]) setIssueLoc(state.locations[0].id);
-    if (!issuePkg && state.packages[0]) setIssuePkg(state.packages[0].id);
-    if (!siLoc && state.locations[0]) setSiLoc(state.locations[0].id);
-    if (!siPkg && state.packages[0]) setSiPkg(state.packages[0].id);
-    if (!logLoc && state.locations[0]) setLogLoc(state.locations[0].id);
-    if (!logPkg && state.packages[0]) setLogPkg(state.packages[0].id);
+    if (state.locations.length === 1) setIssueLoc(state.locations[0].id);
+    if (state.packages.length === 1) setIssuePkg(state.packages[0].id);
+    if (state.locations.length === 1) setSiLoc(state.locations[0].id);
+    if (state.packages.length === 1) setSiPkg(state.packages[0].id);
+    if (state.locations.length === 1) setLogLoc(state.locations[0].id);
+    if (state.packages.length === 1) setLogPkg(state.packages[0].id);
     if (!subTaskId && state.tasks[0]) setSubTaskId(state.tasks[0].id);
     if (!siRecipient && state.members[0]) setSiRecipient(state.members[0].id);
     if (!commentEntity && state.tasks[0])
@@ -233,12 +246,6 @@ export function ProjectExecutionWorkspace({
     request,
     wbsLocation,
     wbsPackage,
-    issueLoc,
-    issuePkg,
-    siLoc,
-    siPkg,
-    logLoc,
-    logPkg,
     subTaskId,
     siRecipient,
     commentEntity,
@@ -362,7 +369,7 @@ export function ProjectExecutionWorkspace({
         code: siCode,
         title: siTitle,
         body: siBody,
-        issuedOn: new Date().toISOString().slice(0, 10),
+        issuedOn: data?.projectDate,
         locationId: siLoc,
         packageId: siPkg,
         wbsNodeId: null,
@@ -390,10 +397,9 @@ export function ProjectExecutionWorkspace({
   async function onCreateWorkLog(e: FormEvent) {
     e.preventDefault();
     await runAction(async () => {
-      await request(`${base}/work-logs`, {
-        operation: crypto.randomUUID(),
-        logDate: new Date().toISOString().slice(0, 10),
-        shift: "day",
+      const entry = {
+        logDate: logDate ?? data?.projectDate,
+        shift,
         locationId: logLoc,
         packageId: logPkg,
         wbsNodeId: null,
@@ -403,7 +409,20 @@ export function ProjectExecutionWorkspace({
         summary: logSummary,
         hindranceNotes: "",
         reportId: null,
+      };
+      const key = JSON.stringify(entry);
+      if (logAttempt.current?.key !== key)
+        logAttempt.current = { key, operation: crypto.randomUUID() };
+      await request(`${base}/work-logs`, {
+        ...entry,
+        operation: logAttempt.current.operation,
       });
+      logAttempt.current = null;
+      setLogDate(null);
+      setShift("");
+      setLogCrew("");
+      setLogEquip("");
+      setLogWeather("");
       setLogSummary("");
       setNotice("Daily work log saved.");
     });
@@ -461,51 +480,65 @@ export function ProjectExecutionWorkspace({
     })) ?? []),
   ];
 
+  const graphButton = (
+    <button
+      type="button"
+      className="quiet"
+      disabled={busy}
+      onClick={() => void onLoadGraph()}
+    >
+      {mode === "wbs-kanban"
+        ? "Inspect relationship graph"
+        : "Show linked records"}
+    </button>
+  );
+  const connections = showGraph && graph && (
+    <div className="card">
+      <h3>Unified project relationship graph</h3>
+      <p>
+        Nodes: {graph.summary.nodeCount} · Edges: {graph.summary.edgeCount}
+      </p>
+      <div className="action-row">
+        {Object.entries(graph.summary.byKind).map(([kind, count]) => (
+          <span key={kind} className="badge">
+            {kind}: {count}
+          </span>
+        ))}
+      </div>
+      <ul>
+        {graph.edges.slice(0, 20).map((e, idx) => (
+          <li key={idx}>
+            {e.from} —[{e.relation}]→ {e.to}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
   return (
     <section className="panel boq safety-register">
       <div className="action-row">
         <div>
-          <h2>
+          <h2 className={mode === "issues-log" ? "diary-title" : undefined}>
             {mode === "wbs-kanban"
               ? "WBS hierarchy, Kanban board & relationship graph"
-              : "Project issues, site instructions, daily work logs & collaboration"}
+              : "Site diary and issues"}
           </h2>
         </div>
-        <button
-          type="button"
-          className="quiet"
-          disabled={busy}
-          onClick={() => void onLoadGraph()}
-        >
-          Inspect relationship graph
-        </button>
+        {mode === "wbs-kanban" && graphButton}
       </div>
-      {error && <p className="notice">{error}</p>}
-      {notice && <p className="ok">{notice}</p>}
+      {error && (
+        <p role="alert" className="notice">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="ok">
+          {notice}
+        </p>
+      )}
       {locked && <p className="notice">Project is archived read-only.</p>}
 
-      {showGraph && graph && (
-        <div className="card">
-          <h3>Unified project relationship graph</h3>
-          <p>
-            Nodes: {graph.summary.nodeCount} · Edges: {graph.summary.edgeCount}
-          </p>
-          <div className="action-row">
-            {Object.entries(graph.summary.byKind).map(([kind, count]) => (
-              <span key={kind} className="badge">
-                {kind}: {count}
-              </span>
-            ))}
-          </div>
-          <ul>
-            {graph.edges.slice(0, 20).map((e, idx) => (
-              <li key={idx}>
-                {e.from} —[{e.relation}]→ {e.to}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {mode === "wbs-kanban" && connections}
 
       {mode === "wbs-kanban" && data && (
         <>
@@ -682,9 +715,154 @@ export function ProjectExecutionWorkspace({
 
       {mode === "issues-log" && data && (
         <>
-          <div className="grid">
+          {(!data.locations.length || !data.packages.length) && !locked && (
+            <p role="status">
+              A manager needs to add a site location and a work package in
+              Project setup before you can save entries.
+              <NextStep to="Project setup" />
+            </p>
+          )}
+          {steps.picker({
+            log: [
+              "Site diary",
+              "Record conditions for this shift. Use Reports for quantities and photos of completed work.",
+            ],
+            issues: [
+              "Issues",
+              "Describe a problem and where it happened. Check the list below for existing issues.",
+            ],
+            instructions: [
+              "Instructions",
+              manager
+                ? "Choose a recipient and give a clear instruction. Check its acknowledgment below."
+                : "Check instructions sent to you and acknowledge them after reading.",
+            ],
+            links: [
+              "Related work",
+              "See how tasks, drawings and other records are connected.",
+            ],
+            comments: [
+              "Discussion",
+              "Choose the subject first so the team can find your note later.",
+            ],
+          })}
+          {steps.show("links") && (
+            <>
+              {graphButton}
+              {connections}
+            </>
+          )}
+          <div className="site-forms">
+            {" "}
             {!locked && (
-              <form className="card" onSubmit={(e) => void onCreateIssue(e)}>
+              <form
+                hidden={!steps.show("log")}
+                className="card"
+                onSubmit={(e) => void onCreateWorkLog(e)}
+              >
+                <h3>Daily site work log</h3>
+                <label>
+                  Log date
+                  <input
+                    type="date"
+                    required
+                    value={logDate ?? data.projectDate ?? ""}
+                    onChange={(e) => setLogDate(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Shift
+                  <select
+                    required
+                    value={shift}
+                    onChange={(e) => setShift(e.target.value)}
+                  >
+                    <option value="">Choose shift</option>
+                    <option value="day">Day</option>
+                    <option value="night">Night</option>
+                    <option value="extended">Extended</option>
+                  </select>
+                </label>
+                <label>
+                  Log location
+                  <select
+                    required
+                    value={logLoc}
+                    onChange={(e) => setLogLoc(e.target.value)}
+                  >
+                    <option value="">Choose one</option>
+                    {data.locations.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Log package
+                  <select
+                    required
+                    value={logPkg}
+                    onChange={(e) => setLogPkg(e.target.value)}
+                  >
+                    <option value="">Choose one</option>
+                    {data.packages.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Weather condition
+                  <input
+                    maxLength={80}
+                    value={logWeather}
+                    onChange={(e) => setLogWeather(e.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  Crew count
+                  <input
+                    type="number"
+                    min="0"
+                    max="50000"
+                    value={logCrew}
+                    onChange={(e) => setLogCrew(e.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  Equipment count
+                  <input
+                    type="number"
+                    min="0"
+                    max="10000"
+                    value={logEquip}
+                    onChange={(e) => setLogEquip(e.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  Work summary
+                  <textarea
+                    value={logSummary}
+                    onChange={(e) => setLogSummary(e.target.value)}
+                    required
+                  />
+                </label>
+                <button type="submit" disabled={busy}>
+                  Record work log
+                </button>
+              </form>
+            )}
+            {!locked && (
+              <form
+                hidden={!steps.show("issues")}
+                className="card"
+                onSubmit={(e) => void onCreateIssue(e)}
+              >
                 <h3>Raise project or field issue</h3>
                 <label>
                   Issue code
@@ -741,7 +919,9 @@ export function ProjectExecutionWorkspace({
                   <select
                     value={issueLoc}
                     onChange={(e) => setIssueLoc(e.target.value)}
+                    required
                   >
+                    <option value="">Choose one</option>
                     {data.locations.map((l) => (
                       <option key={l.id} value={l.id}>
                         {l.name}
@@ -754,7 +934,9 @@ export function ProjectExecutionWorkspace({
                   <select
                     value={issuePkg}
                     onChange={(e) => setIssuePkg(e.target.value)}
+                    required
                   >
+                    <option value="">Choose one</option>
                     {data.packages.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
@@ -795,13 +977,43 @@ export function ProjectExecutionWorkspace({
                 </button>
               </form>
             )}
-
             {manager && !locked && (
               <form
                 className="card"
+                hidden={!steps.show("instructions")}
                 onSubmit={(e) => void onCreateInstruction(e)}
               >
                 <h3>Issue formal site instruction</h3>
+                <label>
+                  Instruction location
+                  <select
+                    required
+                    value={siLoc}
+                    onChange={(e) => setSiLoc(e.target.value)}
+                  >
+                    <option value="">Choose one</option>
+                    {data.locations.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Instruction package
+                  <select
+                    required
+                    value={siPkg}
+                    onChange={(e) => setSiPkg(e.target.value)}
+                  >
+                    <option value="">Choose one</option>
+                    {data.packages.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label>
                   Instruction code
                   <input
@@ -858,54 +1070,9 @@ export function ProjectExecutionWorkspace({
                 </button>
               </form>
             )}
-
-            {!locked && (
-              <form className="card" onSubmit={(e) => void onCreateWorkLog(e)}>
-                <h3>Daily site work log</h3>
-                <label>
-                  Weather condition
-                  <input
-                    value={logWeather}
-                    onChange={(e) => setLogWeather(e.target.value)}
-                    required
-                  />
-                </label>
-                <label>
-                  Crew count
-                  <input
-                    type="number"
-                    min="0"
-                    value={logCrew}
-                    onChange={(e) => setLogCrew(e.target.value)}
-                    required
-                  />
-                </label>
-                <label>
-                  Equipment count
-                  <input
-                    type="number"
-                    min="0"
-                    value={logEquip}
-                    onChange={(e) => setLogEquip(e.target.value)}
-                    required
-                  />
-                </label>
-                <label>
-                  Work summary
-                  <textarea
-                    value={logSummary}
-                    onChange={(e) => setLogSummary(e.target.value)}
-                    required
-                  />
-                </label>
-                <button type="submit" disabled={busy}>
-                  Record work log
-                </button>
-              </form>
-            )}
           </div>
 
-          <div className="card">
+          <div hidden={!steps.show("issues")} className="card">
             <h3>Project issues ({data.issues.length})</h3>
             {data.issues.map((i) => (
               <article key={i.id} className="card">
@@ -950,7 +1117,7 @@ export function ProjectExecutionWorkspace({
             ))}
           </div>
 
-          <div className="card">
+          <div hidden={!steps.show("instructions")} className="card">
             <h3>Site instructions ({data.siteInstructions.length})</h3>
             {data.siteInstructions.map((si) => (
               <article key={si.id} className="card">
@@ -983,17 +1150,20 @@ export function ProjectExecutionWorkspace({
             ))}
           </div>
 
-          <div className="card">
+          <div hidden={!steps.show("log")} className="card">
             <h3>Daily site work logs ({data.workLogs.length})</h3>
             {data.workLogs.map((w) => (
               <div key={w.id}>
-                <strong>{w.log_date}</strong> · {w.weather} · Crew{" "}
+                <strong>
+                  {w.log_date} · {w.shift}
+                </strong>{" "}
+                · {w.location_name} · {w.package_name} · {w.weather} · Crew{" "}
                 {w.crew_count} · Equipment {w.equipment_count} — {w.summary}
               </div>
             ))}
           </div>
 
-          <div className="card">
+          <div hidden={!steps.show("comments")} className="card">
             <h3>Collaboration & @mentions ({data.comments.length})</h3>
             {!locked && (
               <form onSubmit={(e) => void onPostComment(e)}>

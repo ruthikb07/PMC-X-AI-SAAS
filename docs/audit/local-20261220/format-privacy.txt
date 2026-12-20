@@ -1,0 +1,15 @@
+2026-12-20T15:51:48.9224276+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm exec prettier --write apps/api/src/document-visibility.ts apps/api/src/work-permits.ts apps/api/src/submittals.ts apps/api/src/transmittals.ts packages/contracts/work-permits.ts apps/web/app/work-permits.tsx apps/mobile/WorkPermits.tsx tests/information-requests.ts tests/rfi-browser.mjs
+apps/api/src/document-visibility.ts 184ms (unchanged)
+apps/api/src/work-permits.ts 240ms
+apps/api/src/submittals.ts 164ms
+apps/api/src/transmittals.ts 121ms (unchanged)
+packages/contracts/work-permits.ts 73ms (unchanged)
+apps/web/app/work-permits.tsx 257ms
+apps/mobile/WorkPermits.tsx 151ms
+tests/information-requests.ts 140ms
+tests/rfi-browser.mjs 233ms
+exit 0
+2026-12-20T15:51:53.2960249+05:30

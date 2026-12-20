@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { request } from "../lib/api-client";
+import { Appearance } from "./page-guide";
 import { Entry, Field } from "./forms";
 export function AccountAuthenticator() {
   const [open, setOpen] = useState(false),
@@ -88,7 +89,20 @@ export function AccountAuthenticator() {
 }
 export const badge = (
   <div className="brand">
-    <b aria-hidden="true">▰</b>Construction <strong>OS</strong>
+    <svg
+      aria-hidden="true"
+      width="34"
+      height="38"
+      viewBox="0 0 34 38"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d="M2 12V9L17 1l15 8v3M2 26v3l15 8 15-8v-3" />
+      <circle cx="23" cy="19" r="5" />
+      <path d="M13 15a5 5 0 1 0 0 8" />
+    </svg>
+    <span>Construction OS</span>
   </div>
 );
 export function AuthGate({
@@ -111,7 +125,10 @@ export function AuthGate({
     return (
       <main className="entry">
         <section className="access">
-          {badge}
+          <div className="brand-line">
+            {badge}
+            <Appearance />
+          </div>
           <h1>Verify your sign-in</h1>
           <Entry
             label="Verify sign-in"
@@ -146,7 +163,10 @@ export function AuthGate({
   return (
     <main className="entry">
       <section className="access">
-        {badge}
+        <div className="brand-line">
+          {badge}
+          <Appearance />
+        </div>
         <p className="kicker">Field operations</p>
         {recoverMode ? (
           <>

@@ -326,13 +326,12 @@ function DayForm({
               onPress={async () => {
                 setBusy(true);
                 try {
-                  await store.discardAttendanceEdit(
+                  await store.discardObservation(
                     session.owner,
                     project,
-                    data.day,
-                    worker,
+                    store.attendanceKey(data.day, worker),
                     draft.operation,
-                    row.state as "conflict" | "draft",
+                    row,
                   );
                   if (live.current) reload();
                 } catch (e) {

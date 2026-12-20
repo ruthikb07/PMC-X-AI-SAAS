@@ -1,0 +1,22 @@
+from pathlib import Path
+import subprocess,hashlib,sys,json
+out=Path(".local/field26/release")
+files=subprocess.check_output(["git","ls-files","-z","--cached","--others","--exclude-standard","--","Dockerfile.web","Dockerfile.api","apps","packages","scripts","tools","tests","package.json","pnpm-workspace.yaml","pnpm-lock.yaml","tsconfig.json",".npmrc","firebase.json","docs/CLOUD_DEPLOY.md","docs/design/field-trial/index.html"]).decode().strip("\0").split("\0")
+assert len(set(files))==len(files)
+def digest(data):return hashlib.sha256(data).hexdigest()
+assert "packages/database/migrations/101_setup_receipts.sql" in files
+assert "apps/api/src/plan-grant.ts" in files
+manifest={}
+for f in sorted(files):
+ p=Path(f)
+ if not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(Path.cwd()) or p.name.startswith(".env") or p.suffix in {".p12",".key",".pem",".jks",".keystore"}:raise RuntimeError("Check source path "+f)
+ data=p.read_bytes()
+ manifest[f]=digest(data)
+ if "--verify" not in sys.argv:
+  (out/p).parent.mkdir(parents=True,exist_ok=True)
+  if not (out/p).exists() or (out/p).read_bytes()!=data: (out/p).write_bytes(data)
+ assert digest((out/p).read_bytes())==manifest[f],f
+assert len(list((out/"packages/database/migrations").glob("*.sql")))==101
+print(len(files),"source and test files including 101 migrations verified. Source tree SHA256",digest(json.dumps(manifest,sort_keys=True).encode()))
+if "--verify" not in sys.argv:Path(".local/field26/tree.json").write_text(json.dumps(manifest,indent=2)+"\n")
+else:assert manifest==json.loads(Path(".local/field26/tree.json").read_text())

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Construction OS • Mumbai hosting planner</title>
+<style>
+:root{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1b2941;background:#f2f5f9;--line:#d8e0ed}
+*{box-sizing:border-box}
+body{margin:auto;padding:26px 18px 50px;max-width:1080px}
+header,.row,nav{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{margin-bottom:22px}header b{font-size:20px;letter-spacing:-.8px}
+header span,.tag{font-weight:700;color:#075e53;background:#d9f2e9;font-size:13px;padding:4px 11px;border-radius:20px}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start}
+article{padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:20px;background:white;min-width:0}
+h1,h2,p{margin:0 0 10px}h1,h2{line-height:1.17;letter-spacing:-.04em}h1{font-size:32px}h2{font-size:25px}
+p,.hint{color:#475971}a{color:#214bb8;text-underline-offset:3px}
+small{display:block;color:#58687f;font-size:14px}
+label,.label{font-weight:620;display:block;margin-top:18px}
+select,input,button{font:inherit;color:inherit;background:white;width:100%;min-height:46px;border:1px solid #a5b0c1;border-radius:9px;padding:9px 11px;margin-top:6px}
+input[type=range]{padding:0;margin:0;accent-color:#2149ba}
+input[type=checkbox]{min-height:20px;width:20px;height:20px;margin:0;vertical-align:middle;accent-color:#2149ba}
+:focus-visible{outline:3px solid #ae4f0b;outline-offset:3px}
+button{background:#2149ba;color:white;border-color:transparent;font-weight:670;cursor:pointer}
+button:hover{background:#17378b}button:active{transform:translateY(1px)}
+button:disabled{background:#e9edf5;color:#4d617b;cursor:default}
+.total{background:#193569;color:#fff;padding:21px 24px;border-radius:14px;margin:20px 0}
+.total b{font-size:42px;display:block;line-height:1.25;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.total small{color:#d4e1ff}
+.row{padding:9px 0;border-bottom:1px solid #ebeff5;font-size:15px}
+.row b{white-space:nowrap}
+.bar{height:14px;display:flex;overflow:hidden;border-radius:12px;margin-bottom:9px}
+i{display:inline-block;flex:none;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.bar i{height:100%;border-radius:0;margin:0}
+details{margin:18px 0}
+summary{color:#204898;cursor:pointer;font-weight:650;padding:8px 0}
+#state{background:#e8f7f1;color:#145947;padding:14px;border-radius:12px;margin:17px 0 9px;font-size:15px;overflow-wrap:anywhere}
+#state.error{background:#fff1de;color:#813800}
+pre{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+#saved{display:block;color:#075e53;font-size:14px}nav{margin-top:20px;flex-wrap:wrap}
+@media(max-width:760px){main{display:block}article+article{margin-top:18px}body{padding:16px 10px}header b{font-size:18px}h1{font-size:26px}.total b{font-size:36px}.row{font-size:14px}}
+</style></head><body>
+<header><b>Construction OS</b><span>Offline planner</span></header>
+<main><article>
+<h1>What will hosting cost?</h1>
+<p>Estimate one month in Mumbai. Changing the numbers here won’t create services or charge your account.</p>
+<label for="preset">Starting point</label>
+<select id="preset"><option value="private">Private test • single database</option><option value="pilot">Company pilot • standby database</option><option value="full">One API instance running all month</option></select>
+<div class="total" aria-live="polite">Monthly estimate <b id="bill"></b><small id="taxes"></small></div>
+<div id="bar" class="bar" aria-hidden="true"></div>
+<div id="rows"></div>
+<label for="hours">API instance hours <span id="count"></span></label>
+<input type="range" min="0" max="2190" step="1" value="100" id="hours">
+<small>Include idle time while an instance is running. Two instances running for one hour count as two hours.</small>
+<label for="extras">Other cloud costs per month in ₹</label>
+<select id="extras"><option value="750">750</option><option selected value="1500">1,500</option><option value="2500">2,500</option><option value="5000">5,000</option><option value="10000">10,000</option></select>
+<small>Allowance for web traffic, files, database disks, backups, networking, logs, builds and other services. Replace with measured costs after the pilot.</small>
+<label><input id="ha" type="checkbox"> Keep a standby database</label>
+<label><input id="gst" type="checkbox" checked> Include 18% GST if applicable</label>
+<div id="recommend" style="margin:14px 0"></div>
+<details><summary>How this estimate works</summary><p>730 hours, one database CPU with 3.75 GiB RAM, two API CPUs with 2 GiB RAM per instance, one recovery job every five minutes and one public load balancer. Uses ₹92.3659 per US dollar. No free credits assumed.</p>
+<p>Actual billing varies. Add paid AI, email plans, domain registration, Apple access and staff time separately. This estimate sets no spending limit.</p></details>
+</article>
+<article><h2>Prepare your trial settings</h2>
+<p>Fill in only what you know. This makes a draft for your engineer. Leave unknown items empty. No passwords, keys or private connection details.</p>
+<label for="domain">Trial website name</label>
+<input id="domain" autocomplete="off" spellcheck="false" maxlength="253" placeholder="Your full pilot hostname">
+<small>Use the address starting with pilot. on your own domain, without https://. This fills four settings.</small>
+<label for="project">Google project ID</label><input id="project" maxlength="30" autocomplete="off" placeholder="Leave blank if unsure">
+<small>We found pmc-x-ai. Confirm who uses it before choosing it. This suggests a storage name only.</small>
+<details id="choices"><summary>Company, email and retention</summary>
+<label for="operator">Public business name</label><input id="operator" maxlength="160" autocomplete="off">
+<label for="support">Monitored support email</label><input id="support" type="email" autocomplete="off" maxlength="254">
+<label for="sender">Verified recovery sender email</label><input id="sender" type="email" autocomplete="off" maxlength="254">
+<label for="records">Days to keep records after project closure</label><input id="records" inputmode="numeric" maxlength="5">
+<label for="backups">Days to keep each backup from creation</label><input id="backups" inputmode="numeric" maxlength="5">
+<small>Use periods agreed with the records owner. Privacy approval stays separate.</small></details>
+<div id="state" aria-live="polite"></div>
+<details><summary>Preview technical values</summary><pre id="preview"></pre></details>
+<button id="download" disabled>Save private draft</button>
+<output id="saved" aria-live="polite"></output>
+<small>Data stays in this tab until you save a copy. Keep the text file private. No entry applies a setting or proves that it works.</small>
+<nav><a href="../host27/setup.html">Walk through all 19 settings</a></nav>
+</article></main>
+<nav><small>Planning rates reviewed 19 December 2026</small><a href="../../audit/2026-12-19-launch28.md">Rates, assumptions and test results</a></nav>
+<script>
+const el=id=>document.getElementById(id)
+const fmt=rupees=>'₹'+rupees.toLocaleString('en-IN')
+const scale=10000000000n,fx=923659n
+const round=x=>(x+scale/2n)/scale
+function estimate(){
+ const hours=BigInt(el('hours').value),ha=el('ha').checked,gst=el('gst').checked
+ el('count').textContent='· '+hours
+ const entries=[
+ ['PostgreSQL',81100n*730n*fx*(ha?2n:1n),'#244cf0'],
+ ['Public load balancer',25000n*730n*fx,'#02a890'],
+ ['API service',hours*144000n*fx,'#e09929'],
+ ['Recovery checks',8760n*60n*19n*fx,'#8858c6'],
+ ['Other costs',BigInt(el('extras').value)*scale,'#596f87']]
+ const subtotal=entries.reduce((a,e)=>a+e[1],0n)
+ const tax=gst?(subtotal*18n+50n)/100n:0n,total=subtotal+tax
+ if(gst)entries.push(['GST estimate',tax,'#bb526b'])
+ el('bill').textContent=fmt(round(total))
+ el('taxes').textContent=gst?fmt(round(subtotal))+' before tax · includes GST above':'Before tax'
+ el('bar').replaceChildren()
+ el('rows').replaceChildren()
+ for(const [title,value,color] of entries){
+  const icon=document.createElement('i')
+  icon.style.background=color
+  const fill=icon.cloneNode()
+  fill.style.width=String(value*10000n/total/100n)+'.'+String(value*10000n/total%100n).padStart(2,'0')+'%'
+  el('bar').append(fill)
+  const row=document.createElement('div'),label=document.createElement('span'),number=document.createElement('b')
+  label.append(icon,title)
+  number.textContent=fmt(round(value))
+  row.className='row'
+  row.append(label,number)
+  el('rows').append(row)
+ }
+ el('recommend').textContent=ha?'Standby included. A backup and a tested restore are still required.':'Single database. Use this for a private test with fictional data. The documented company pilot uses a standby.'
+}
+el('preset').onchange=()=>{
+ const [hours,ha,extra]={private:[100,false,1500],pilot:[300,true,2500],full:[730,true,2500]}[el('preset').value]
+ el('hours').value=hours
+ el('ha').checked=ha
+ el('extras').value=extra
+ estimate()
+}
+for(const id of ['hours','ha','extras','gst'])el(id).oninput=estimate
+const publicHost=x=>/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(x)&&!/(^|\.)(localhost|test|local|lan|example|invalid|home\.arpa|internal|example\.(com|net|org))$/.test(x)
+const read=id=>el(id).value.trim()
+function preview(){
+ const entries=[],errors=[]
+ const host=read('domain').toLowerCase(),project=read('project')
+ if(host){
+  if(publicHost(host))for(const name of ['WEB_ORIGIN','EXPO_PUBLIC_WEB_ORIGIN','EXPO_PUBLIC_API_ORIGIN','API_INTERNAL_ORIGIN'])entries.push(name+'=https://'+host)
+  else errors.push('Enter a public website name without https:// or a path.')
+ }
+ if(project){
+  if(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project))entries.push('COS_FIREBASE_BUCKET='+project+'-construction-evidence')
+  else errors.push('Check the Google project ID.')
+ }
+ const operator=read('operator')
+ if(operator){
+  if(operator.length>=2&&!/[<>\r\n]|\b(?:placeholder|todo|tbd|example|your company)\b/i.test(operator))entries.push('PRIVACY_OPERATOR='+operator)
+  else errors.push('Check the business name.')
+ }
+ for(const [field,key] of [['support','SUPPORT_EMAIL'],['sender','EMAIL_FROM']]){
+  const x=read(field)
+  if(!x)continue
+  if(/^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*@[^@]+$/i.test(x)&&publicHost(x.split('@')[1].toLowerCase()))entries.push(key+'='+x)
+  else errors.push('Check the '+field+' email.')
+ }
+ for(const [field,key] of [['records','PROJECT_RETENTION_DAYS'],['backups','BACKUP_RETENTION_DAYS']]){
+  const x=read(field)
+  if(!x)continue
+  if(/^[1-9]\d{0,4}$/.test(x))entries.push(key+'='+x)
+  else errors.push('Use positive whole days for '+field+'.')
+ }
+ el('state').className=errors.length?'error':''
+ el('state').textContent=errors.join(' ')||entries.length+' of 19 drafted. Up to ten values can be prepared here. Your engineer and signing owner handle private credentials, key management and approval.'
+ el('preview').textContent=entries.join('\n')||'No values yet.'
+ el('download').disabled=!entries.length||errors.length>0
+ el('saved').textContent=''
+}
+for(const field of document.querySelectorAll('article:last-child input'))field.oninput=preview
+el('download').onclick=()=>{
+ preview()
+ if(el('download').disabled)return
+ const a=document.createElement('a')
+ a.download='Construction-OS-review-only.txt'
+ a.href=URL.createObjectURL(new Blob(['PRIVATE DRAFT ONLY. No approvals or checks completed.\r\nReview each value before use. Never use this file as a live environment.\r\n\r\n',el('preview').textContent],{type:'text/plain;charset=utf-8'}))
+ document.body.append(a)
+ a.click()
+ a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ el('saved').textContent='Check Downloads for the private draft.'
+}
+preview()
+estimate()
+</script></body></html>

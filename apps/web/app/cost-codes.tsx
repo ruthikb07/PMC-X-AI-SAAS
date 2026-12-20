@@ -142,7 +142,11 @@ export default function CostCodes({
   return (
     <section className="panel">
       <h2>Project cost codes</h2>
-      <button disabled={busy} onClick={() => reload((n) => n + 1)}>
+      <button
+        className="quiet"
+        disabled={busy}
+        onClick={() => reload((n) => n + 1)}
+      >
         Refresh cost codes
       </button>
       {error && <p role="alert">{error}</p>}

@@ -1,6 +1,14 @@
 # Deploy Construction OS to Mumbai
 
+## Check startup before requesting a trial
+
+Review the [current cost scenarios and deployment checks](audit/2026-12-19-launch28.md). The image now compiles the API with `node scripts/build-api.mjs` before starting `node apps/api/dist/main.mjs`. Keep the PNG worker adjacent to that entry point. Check it from the repository root with `pnpm build:api` and `node --env-file=.env --test tests/cloud-ready.mjs` on a development machine with local PostgreSQL. Verify actual Cloud Run cold startup separately. The local planner does not ship in the image. For an optional draft of the public settings below, `pnpm --silent release:prepare --out .local/trial-draft.env` accepts only an unused target file.
+
 Run these steps from the repository root in Bash on an authorized release workstation with the Google Cloud CLI, PostgreSQL 18 client tools and access to DNS. Docker Buildx is optional if you use Cloud Build in Step 4. The two Cloud Run services share one HTTPS origin. The load balancer sends API paths directly to the API service and all other paths to Next.js. Both services, the database, the evidence bucket and the image repository use Mumbai. The global HTTPS frontend terminates TLS at Google's edge.
+
+### Prepare the public settings
+
+For the single-domain Mumbai configuration, set `STAGING_DOMAIN` to the approved public hostname only and `STAGING_PROJECT` to the approved project ID. Run `pnpm --silent release:prepare` from the repository root. The output contains the four HTTPS origins, the proposed private bucket name and the trusted header used by the documented load balancer. Compare these six values with the provisioned infrastructure. Transfer the approved values to the appropriate staging environments. Keep the local development file unchanged. This command creates no services and proves no ownership. Run `pnpm release:checklist` in the configured release environment. Its default trusted header still needs real ingress verification, including proof that supplied headers are overwritten. Localhost database URLs are unsuitable for the documented hosted deployment.
 
 ### Owner inputs and local preflight
 
@@ -13,6 +21,8 @@ Before provisioning, load the following into the release shell from owner-contro
 | API and worker | `WEB_ORIGIN`, private `COS_FIREBASE_BUCKET`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `EMAIL_FROM`, `RESEND_API_KEY`. The migration job maps its separate `MIGRATION_DATABASE_URL` to `DATABASE_URL`. |
 | Web | `API_INTERNAL_ORIGIN` at build and runtime, `PRIVACY_OPERATOR`, `SUPPORT_EMAIL`, `PROJECT_RETENTION_DAYS`, `BACKUP_RETENTION_DAYS`, `PRIVACY_APPROVED=true` at runtime. Use a delimiter absent from the values for the CLI env-list below. |
 | Mobile | `EXPO_PUBLIC_API_ORIGIN` and `EXPO_PUBLIC_WEB_ORIGIN` for each profile. Both can use the same canonical hosted origin. They are public bundle inputs. |
+
+Set COS_PLAN_PUBLIC_KEY to the vendor Ed25519 public key (base64 SPKI DER) in the release checks and the API service. Keep the matching private key offline with the vendor. Existing self-assigned plans need a signed revision before moving to managed hosting. [Grant issuance and activation](API.md#company-plan-approval) describes the procedure.
 
 Run `pnpm deploy:preflight` from the root with these environment variables exported. It validates the deployment inputs and both EAS profiles locally. It does not contact cloud providers, verify ownership or issue credentials. For a mobile-only input check run `node --import tsx scripts/deployment-preflight.mjs mobile`. Check the actual Cloud SQL connection name again after provisioning.
 
@@ -162,7 +172,7 @@ SELECT name FROM schema_migrations ORDER BY name DESC LIMIT 1;
 SELECT to_regclass('public."rateLimit"');
 ```
 
-Expect `100_granular_project_roles.sql` and `"rateLimit"`. Keep the runtime role outside the migration role and table ownership. The example caps the API at three instances with five connections each. Reserve database capacity for revision overlap, migration jobs and administrators. The web service needs no database, storage or secret grants.
+Expect `102_project_email.sql` after `101_setup_receipts.sql` and verify `"rateLimit"`. Migration 102 only creates the local capture tables. The capture endpoints are disabled in production and have no outbound delivery path. Keep the runtime role outside the migration role and table ownership. The example caps the API at three instances with five connections each. Reserve database capacity for revision overlap, migration jobs and administrators. The web service needs no database, storage or secret grants.
 
 ```bash
 EMAIL_FROM="Construction OS <no-reply@$DOMAIN>"
@@ -170,7 +180,7 @@ gcloud run deploy cos-api --region="$REGION" --image="$REGISTRY/api:$RELEASE" --
   --service-account="$API_SA" --set-cloudsql-instances="$INSTANCE" --port=8080 \
   --min=0 --max=3 --concurrency=16 --cpu=2 --memory=2Gi --timeout=120 --no-cpu-throttling \
   --ingress=internal-and-cloud-load-balancing --no-default-url --allow-unauthenticated \
-  --set-env-vars="^|^WEB_ORIGIN=$ORIGIN|ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-$ORIGIN}|COS_FIREBASE_BUCKET=$BUCKET|PG_POOL_MAX=5|TRUSTED_IP_HEADERS=x-gcp-connecting-ip|EMAIL_FROM=$EMAIL_FROM" \
+  --set-env-vars="^|^WEB_ORIGIN=$ORIGIN|ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-$ORIGIN}|COS_FIREBASE_BUCKET=$BUCKET|COS_PLAN_PUBLIC_KEY=$COS_PLAN_PUBLIC_KEY|PG_POOL_MAX=5|TRUSTED_IP_HEADERS=x-gcp-connecting-ip|EMAIL_FROM=$EMAIL_FROM" \
   --set-secrets=DATABASE_URL=DATABASE_URL:1,BETTER_AUTH_SECRET=BETTER_AUTH_SECRET:1,RESEND_API_KEY=RESEND_API_KEY:1
 gcloud run deploy cos-web --region="$REGION" --image="$REGISTRY/web:$RELEASE" \
   --service-account="$WEB_SA" --port=8080 --min=0 --max=3 --concurrency=40 --memory=512Mi \

@@ -1,0 +1,45 @@
+const fs=require('node:fs'),ts=require('typescript'),cp=require('node:child_process');
+const root=__dirname, git=(...args)=>cp.execFileSync('git',args,{encoding:'utf8'}).split('\0').filter(Boolean);
+const paths=git('ls-files','-co','--exclude-standard','-z').sort();
+const result={};const refs={}; let totalRoutes=0,files=0;
+for(const file of paths){
+ if(!/\.[cm]?[jt]sx?$/.test(file)) continue;
+ const raw=fs.readFileSync(file,'utf8');
+ const src=ts.createSourceFile(file,raw,ts.ScriptTarget.Latest,true);
+ let exports=[],deps=[],tests=[],forms=0,buttons=0,textbox=0,fn=0,flags=[],guard=0,api=0,lines=0,urls=new Set,route=0;
+ const lineno=n=>src.getLineAndCharacterOfPosition(n.getStart(src)).line+1;
+ function flag(n,label){flags.push([lineno(n),label])}
+ function walk(n){
+   if(ts.isFunctionLike(n))fn++;
+   if(ts.isImportDeclaration(n)&&n.moduleSpecifier)deps.push(n.moduleSpecifier.text);
+   if(ts.isStringLiteralLike(n)&&/^\/(v1|api)\//.test(n.text))urls.add(n.text.split('?')[0].slice(0,90));
+   if(n.modifiers?.some(x=>x.kind===ts.SyntaxKind.ExportKeyword)) {
+    if(n.name?.text)exports.push(n.name.text);
+    if(n.declarationList)for (let a of n.declarationList.declarations)if(a.name.text)exports.push(a.name.text);
+   }
+   if(ts.isCallExpression(n)){
+    const name=n.expression.getText(src).slice(0,92);
+    if(/^(it|test|describe|t.test)$/.test(name)&&n.arguments[0]?.text)tests.push(n.arguments[0].text);
+    if(/(?:^|\.)(?:identity|projectAccess|hasCapability|allowed|requireRole)$/.test(name))guard++;
+    if(/^(?:api|fetch|request|post|sendQueuedRow)$/.test(name))api++;
+    if(/^(?:Get|Post|Put|Patch|Delete|Head)$/.test(name)&&ts.isDecorator(n.parent))route++;
+    if(/^(?:Number|parseFloat|Math.round|.*\.toFixed)$/.test(name)&&/amount|cost|price|payment|rate\b|approved|planned|balance|quantity|currency|money|received|balance|tax\b|billed/i.test(n.getText(src).slice(0,160)))flag(n,'decimal conversion');
+    if(/^(?:alert|confirm|prompt|window\.alert|window\.confirm|window\.prompt)$/.test(name))flag(n,'browser dialog');
+    if(/^localStorage\./.test(name))flag(n,'local persistence');
+    if(/^console\.(?:warn|log|error)$/.test(name))flag(n,'logging');
+   }
+   if(ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n)){
+     const tag=n.tagName.getText(src);
+     if(['button','Btn','Pressable'].includes(tag))buttons++;
+     if(['input','textarea','Input','TextInput','select'].includes(tag))textbox++;
+     if(tag==='form')forms++;
+     if(n.attributes.properties.some(a=>a.name?.text==='dangerouslySetInnerHTML'))flag(n,'HTML sink');
+   }
+   if(ts.isCatchClause(n)&&!n.block.statements.length)flag(n,'empty catch');
+   ts.forEachChild(n,walk)
+ }
+ walk(src);files++;totalRoutes+=route;
+ result[file]={exports,deps,tests,forms,buttons,textbox,fn,flags,guard,api,route,urls:[...urls],errors:src.parseDiagnostics.map(x=>x.code)}
+}
+fs.writeFileSync(root+'/ast.json',JSON.stringify(result));
+console.log('Parsed files',files,'parse diagnostics',Object.values(result).flatMap(x=>x.errors).length,'HTTP decorators',totalRoutes);

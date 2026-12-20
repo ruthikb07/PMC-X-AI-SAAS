@@ -1,3 +1,4 @@
+import { s as shared } from "./field-ui";
 import { useDocumentBack } from "./document-back";
 import DocumentPreview from "./DocumentPreview";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -311,28 +312,12 @@ export default function Drawings({
   );
 }
 const s = StyleSheet.create({
-  title: { color: "#edf4f2", fontSize: 20 },
-  label: { color: "#c3d2d1" },
-  error: { color: "#ffbf9e" },
-  action: { color: "#97ead1" },
+  title: shared.sub,
+  label: shared.label,
+  error: shared.notice,
+  action: shared.btnText,
   options: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
-  button: {
-    minHeight: 48,
-    padding: 12,
-    justifyContent: "center",
-    backgroundColor: "#17232b",
-    borderWidth: 1,
-    borderColor: "#34474d",
-    borderRadius: 6,
-  },
-  selected: { borderColor: "#89e1c2" },
-  input: {
-    minHeight: 48,
-    color: "#edf4f2",
-    backgroundColor: "#17232b",
-    borderColor: "#547071",
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 12,
-  },
+  button: { ...shared.btn, ...shared.glass, alignItems: "flex-start" },
+  selected: { borderColor: "#78e0b7", backgroundColor: "#18352b" },
+  input: shared.input,
 });

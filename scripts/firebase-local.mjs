@@ -13,6 +13,12 @@ const java = join(root, ".local", "toolchains", "jdk-21");
 const env = {
   ...process.env,
   GCLOUD_PROJECT: project,
+  // The launcher waits for this cold worker before it retries a health check.
+  FUNCTIONS_DISCOVERY_TIMEOUT: process.env.FUNCTIONS_DISCOVERY_TIMEOUT ?? "60",
+  // Only enable inference after an explicit local installation.
+  COS_LOCAL_ASSISTANT:
+    process.env.COS_LOCAL_ASSISTANT ??
+    (existsSync(resolve(".local/assistant/installed")) ? "qwen3" : ""),
   COS_PDF_RUNTIME: resolve(".local/pdf-renderer"),
   COS_FIREBASE_BUCKET: project + ".appspot.com",
   EVIDENCE_DIR: resolve(".local/evidence"),

@@ -1,3 +1,6 @@
+import type { PoolClient } from "pg";
+import { pool } from "./config.ts";
+import { ImageSlots } from "./image-slots.ts";
 import { fieldReadableDocument } from "./document-visibility.ts";
 import {
   BadRequestException,
@@ -8,6 +11,7 @@ import {
   Param,
   Query,
   Header,
+  HttpCode,
   Req,
   StreamableFile,
   ConflictException,
@@ -26,9 +30,27 @@ import {
 } from "./access.ts";
 import { pdfWorker } from "./pdf-worker.ts";
 import { qualityOperation } from "./quality-operation.ts";
-import { saveDrawing, readPhoto, writeDocumentBytes } from "./storage.ts";
+import {
+  inspectDrawing,
+  saveDrawing,
+  readPhoto,
+  writeDocumentBytes,
+} from "./storage.ts";
 import { id } from "../../../packages/contracts/input.ts";
 import { searchDocuments } from "./document-search.ts";
+// A document can wait for a revision lock, a decoder and remote storage.
+// Queue before connecting so dashboard and receipt reads can still run.
+// Recheck membership in the transaction after the wait.
+const writers = Math.max(1, Math.min(6, (pool.options.max ?? 10) - 2));
+const documentSlots = new ImageSlots(writers, 12 - writers, 3000);
+async function documentTransaction<T>(run: (db: PoolClient) => Promise<T>) {
+  await documentSlots.acquire();
+  try {
+    return await transaction(run);
+  } finally {
+    documentSlots.release();
+  }
+}
 const revisionNumber = z.coerce.number().int().positive().max(2147483647);
 const classifications = z.enum([
   "general",
@@ -96,21 +118,132 @@ export const encodedDocument = z
   .min(12)
   .max(6000000)
   .regex(/^[A-Za-z0-9+/]+={0,2}$/);
+const receipt = z.strictObject({
+  ...documentFields,
+  kind: z.enum(["image", "pdf"]),
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+});
 const issue = z.union([
   z.strictObject({ ...documentFields, image: encodedDocument }),
   z.strictObject({ ...documentFields, pdf: encodedDocument }),
 ]);
+const fileHeader = z.strictObject({
+  ...documentFields,
+  v: z.literal(1),
+  kind: z.enum(["pdf", "image"]),
+});
+function parseUpload(req: IncomingMessage, b: unknown) {
+  if (!Buffer.isBuffer(b)) return issue.parse(b);
+  if (
+    req.headers["content-type"]?.split(";")[0].trim().toLowerCase() !==
+    "application/octet-stream"
+  )
+    throw new BadRequestException("Invalid document type.");
+  const end = b.subarray(0, 2049).indexOf(10);
+  if (end < 1 || b.length - end - 1 > 4_500_000 || b.length === end + 1)
+    throw new BadRequestException("Choose a PDF, JPEG or PNG up to 4.5 MB.");
+  let header: unknown;
+  try {
+    header = JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(b.subarray(0, end)),
+    );
+  } catch {
+    throw new BadRequestException("Invalid document details.");
+  }
+  const { name, expectedRevision, audience, kind } = fileHeader.parse(header);
+  const bytes = b.subarray(end + 1);
+  const fields = { name, expectedRevision, audience };
+  return kind === "pdf"
+    ? { ...fields, pdf: bytes }
+    : { ...fields, image: bytes };
+}
+
+async function inspectPdf(
+  project: string,
+  pdf: string | Buffer,
+  grant?: { actor: string; audience: string },
+) {
+  const bytes = typeof pdf === "string" ? Buffer.from(pdf, "base64") : pdf;
+  const pages = Number(
+    (
+      await pdfWorker(
+        bytes,
+        undefined,
+        grant ? { ...grant, project } : undefined,
+      )
+    ).toString("ascii"),
+  );
+  if (!Number.isInteger(pages) || pages < 1 || pages > 500)
+    throw new BadRequestException("Invalid PDF page count.");
+  return { bytes, pages };
+}
+async function savePdf(
+  project: string,
+  checked: Awaited<ReturnType<typeof inspectPdf>>,
+) {
+  return {
+    ...(await writeDocumentBytes(project, checked.bytes, "pdf")),
+    pages: checked.pages,
+  };
+}
 export async function storeDocument(
   project: string,
-  input: { pdf: string } | { image: string },
+  input: { pdf: string | Buffer } | { image: string | Buffer },
 ) {
   if ("image" in input)
     return { ...(await saveDrawing(project, input.image)), pages: null };
-  const bytes = Buffer.from(input.pdf, "base64");
-  const pages = Number((await pdfWorker(bytes)).toString("ascii"));
-  if (!Number.isInteger(pages) || pages < 1 || pages > 500)
-    throw new BadRequestException("Invalid PDF page count.");
-  return { ...(await writeDocumentBytes(project, bytes, "pdf")), pages };
+  return savePdf(project, await inspectPdf(project, input.pdf));
+}
+
+// Release the read transaction before waiting on the PDF reader or image
+// decoder. Cap retained inputs even if the database or evidence store stalls.
+const issuePdfs = new ImageSlots(12, 0, 0);
+async function saveCheckedImage(
+  project: string,
+  checked: Awaited<ReturnType<typeof inspectDrawing>>,
+) {
+  return {
+    ...(await writeDocumentBytes(project, checked.bytes, checked.format)),
+    pages: null,
+  };
+}
+async function inspectBeforeIssue(
+  project: string,
+  actor: string,
+  v: {
+    name: string;
+    audience: string;
+    expectedRevision: number;
+  } & ({ pdf: string | Buffer } | { image: string | Buffer }),
+) {
+  const isPdf = "pdf" in v;
+  const eligible = await documentTransaction(async (db) => {
+    await projectAccess(db, project, actor, true);
+    // A previously issued upload can replay without calling a decoder.
+    const last = (
+      await db.query(
+        "SELECT r.revision,r.media_type FROM documents d JOIN document_revisions r ON r.document_id=d.id AND r.project_id=d.project_id WHERE d.project_id=$1 AND d.name=$2 AND d.audience=$3 ORDER BY r.revision DESC LIMIT 1",
+        [project, v.name, v.audience],
+      )
+    ).rows[0];
+    return (
+      (last?.revision ?? 0) === v.expectedRevision &&
+      (!last || (last.media_type === "application/pdf") === isPdf)
+    );
+  });
+  if (!eligible) return undefined;
+  return isPdf
+    ? {
+        kind: "pdf" as const,
+        value: await inspectPdf(project, v.pdf, {
+          actor,
+          audience: v.audience,
+        }),
+      }
+    : {
+        kind: "image" as const,
+        value: await inspectDrawing(v.image),
+      };
 }
 @Controller("v1/projects/:p/documents")
 export class DocumentsController {
@@ -623,70 +756,118 @@ export class DocumentsController {
       };
     });
   }
+  // A lost response can be confirmed without uploading private bytes again.
+  // Only the original issuer, still a manager, may recover this receipt.
+  @Post("receipt")
+  @HttpCode(200)
+  async receipt(
+    @Req() req: IncomingMessage,
+    @Param("p") p: string,
+    @Body() body: unknown,
+  ) {
+    const user = await identity(req);
+    const v = receipt.parse(body);
+    return transaction(async (db) => {
+      await projectAccess(db, p, user.id, true);
+      const result = await db.query(
+        `SELECT d.id,r.revision FROM documents d
+         JOIN document_revisions r ON r.document_id=d.id AND r.project_id=d.project_id
+         WHERE d.project_id=$1 AND d.name=$2 AND d.audience=$3 AND r.revision=$4
+         AND r.actor=$5 AND r.digest=$6 AND (r.media_type='application/pdf')=$7`,
+        [
+          p,
+          v.name,
+          v.audience,
+          v.expectedRevision + 1,
+          user.id,
+          v.digest,
+          v.kind === "pdf",
+        ],
+      );
+      if (!result.rows.length) throw new NotFoundException();
+      return result.rows[0];
+    });
+  }
   @Post() async add(
     @Req() req: IncomingMessage,
     @Param("p") p: string,
     @Body() b: unknown,
   ) {
     const u = await identity(req),
-      v = issue.parse(b);
-    return transaction(async (db) => {
-      const ac = await projectAccess(db, p, u.id, true);
-      await db.query(
-        "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2,1))",
-        [p, v.name],
-      );
-      const d = (
+      v = parseUpload(req, b);
+    const isPdf = "pdf" in v;
+    if (isPdf) await issuePdfs.acquire();
+    try {
+      const checked = await inspectBeforeIssue(p, u.id, v);
+      // Nothing has been stored yet. Recheck membership and revision inside
+      // the write transaction, including after revocation or competing edits.
+      return await documentTransaction(async (db) => {
+        const ac = await projectAccess(db, p, u.id, true);
         await db.query(
-          "INSERT INTO documents(project_id,name,audience) VALUES($1,$2,$3) ON CONFLICT(project_id,name,audience) DO UPDATE SET name=excluded.name RETURNING id",
-          [p, v.name, v.audience],
-        )
-      ).rows[0];
-      const latest = (
-        await db.query(
-          "SELECT revision,digest,media_type FROM document_revisions WHERE document_id=$1 ORDER BY revision DESC LIMIT 1",
-          [d.id],
-        )
-      ).rows[0];
-      const revision = v.expectedRevision + 1;
-      if ((latest?.revision ?? 0) !== v.expectedRevision) {
-        const prior = (
+          "SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text || $2,1))",
+          [p, v.name],
+        );
+        const d = (
           await db.query(
-            "SELECT digest,media_type FROM document_revisions WHERE document_id=$1 AND revision=$2",
-            [d.id, revision],
+            "INSERT INTO documents(project_id,name,audience) VALUES($1,$2,$3) ON CONFLICT(project_id,name,audience) DO UPDATE SET name=excluded.name RETURNING id",
+            [p, v.name, v.audience],
           )
         ).rows[0];
-        const bytes = Buffer.from("pdf" in v ? v.pdf : v.image, "base64");
-        if (
-          prior &&
-          (prior.media_type === "application/pdf") === "pdf" in v &&
-          prior.digest === createHash("sha256").update(bytes).digest("hex")
-        )
-          return { id: d.id, revision };
-        throw new ConflictException(
-          "Drawing has a newer issued revision. Refresh before issuing.",
+        const latest = (
+          await db.query(
+            "SELECT revision,digest,media_type FROM document_revisions WHERE document_id=$1 ORDER BY revision DESC LIMIT 1",
+            [d.id],
+          )
+        ).rows[0];
+        const revision = v.expectedRevision + 1;
+        if ((latest?.revision ?? 0) !== v.expectedRevision) {
+          const prior = (
+            await db.query(
+              "SELECT digest,media_type FROM document_revisions WHERE document_id=$1 AND revision=$2",
+              [d.id, revision],
+            )
+          ).rows[0];
+          const raw = "pdf" in v ? v.pdf : v.image;
+          const bytes =
+            typeof raw === "string" ? Buffer.from(raw, "base64") : raw;
+          if (
+            prior &&
+            (prior.media_type === "application/pdf") === "pdf" in v &&
+            prior.digest === createHash("sha256").update(bytes).digest("hex")
+          )
+            return { id: d.id, revision };
+          throw new ConflictException(
+            "Drawing has a newer issued revision. Refresh before issuing.",
+          );
+        }
+        if (latest && (latest.media_type === "application/pdf") !== "pdf" in v)
+          throw new ConflictException(
+            "Use a new document name when changing between a PDF and a raster drawing.",
+          );
+        const file =
+          checked?.kind === "pdf"
+            ? await savePdf(p, checked.value)
+            : checked?.kind === "image"
+              ? await saveCheckedImage(p, checked.value)
+              : await storeDocument(p, v);
+        await db.query(
+          "INSERT INTO document_revisions(project_id,document_id,revision,digest,object_key,media_type,actor,page_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
+          [p, d.id, revision, file.hash, file.key, file.type, u.id, file.pages],
         );
-      }
-      if (latest && (latest.media_type === "application/pdf") !== "pdf" in v)
-        throw new ConflictException(
-          "Use a new document name when changing between a PDF and a raster drawing.",
+        await audit(
+          db,
+          ac.company_id,
+          p,
+          u.id,
+          "document.issued",
+          d.id,
+          revision,
         );
-      const file = await storeDocument(p, v);
-      await db.query(
-        "INSERT INTO document_revisions(project_id,document_id,revision,digest,object_key,media_type,actor,page_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
-        [p, d.id, revision, file.hash, file.key, file.type, u.id, file.pages],
-      );
-      await audit(
-        db,
-        ac.company_id,
-        p,
-        u.id,
-        "document.issued",
-        d.id,
-        revision,
-      );
-      return { id: d.id, revision };
-    });
+        return { id: d.id, revision };
+      });
+    } finally {
+      if (isPdf) issuePdfs.release();
+    }
   }
   private async authorizedRevision(
     req: IncomingMessage,

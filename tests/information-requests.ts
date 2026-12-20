@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
+import type { InformationRegister } from "../packages/contracts/information-requests.ts";
 import { imageFixture } from "./image.mjs";
 
 type Account = { id: string; token: string; email: string };
@@ -178,6 +179,232 @@ export async function checkInformationRequests(
   const exported = await call(base + "/export", owner.token);
   assert.equal(exported.information_requests.length, 1);
   assert.equal(exported.information_request_events.length, 5);
+
+  // Current filing governs disclosure, even for a previously visible closed RFI.
+  const folder = await call(base + "/documents/folders", owner.token, {
+    operation: randomUUID(),
+    code: "RFI",
+    name: "Clarification drawings",
+    classification: "drawing",
+  });
+  const file = (managersOnly: boolean) =>
+    call(base + "/documents/filing", owner.token, {
+      operation: randomUUID(),
+      documentId: doc.id,
+      folderId: folder.id,
+      classification: "drawing",
+      discipline: "Civil",
+      managersOnly,
+      note: "Review drawing access",
+    });
+  const transmittals = base + "/transmittals",
+    permits = base + "/work-permits",
+    submittals = base + "/submittals";
+  const distribution = {
+    operation: randomUUID(),
+    reference: "TR-08",
+    purpose: "coordination",
+    subject: "North pier section",
+    instruction: "Check the section before responding.",
+    acknowledgeBy: form.responseDue,
+    source: { kind: "documents", files: [answer.evidence] },
+    recipients: [field.id],
+  };
+  const sent = await call(transmittals, owner.token, distribution);
+  const distributed = await call(transmittals, field.token);
+  assert.equal(distributed.records[0].id, sent.id);
+  assert.equal(distributed.files[0].document_id, doc.id);
+  const now = Date.now();
+  const summary = {
+    operation: randomUUID(),
+    reference: "SUB-08",
+    title: "Review north pier section",
+    category: "shop_drawing",
+    package: workPackage,
+    reviewer: owner.id,
+    due: form.responseDue,
+    particulars: "Review issued detail.",
+    files: [answer.evidence],
+  };
+  await call(submittals, field.token, summary);
+  const request = {
+    operation: randomUUID(),
+    reference: "WP-08",
+    permitType: "Site Access",
+    location,
+    package: workPackage,
+    holder: field.id,
+    work: "Check the north pier",
+    hazards: "Restricted access",
+    controls: "Supervisor escort",
+    validFrom: new Date(now - 60000).toISOString(),
+    validUntil: new Date(now + 86400000).toISOString(),
+    document: doc.id,
+    documentRevision: 2,
+  };
+  await call(permits, field.token, request);
+  await file(true);
+  await call(base + "/documents/" + doc.id + "/2", field.token, undefined, 404);
+  const checkPins = async (account: Account, visible: boolean) => {
+    const view: InformationRegister = await call(url, account.token);
+    const record = view.records.find((r) => r.id === created.id);
+    assert.equal(record?.status, "closed");
+    const events = view.events.filter((e) => e.request_id === created.id);
+    assert.equal(events.length, 5);
+    const pins = [record, ...events.filter((e) => e.action === "answered")];
+    assert.deepEqual(
+      {
+        options: view.documents,
+        pins: pins.map((r) => [
+          r?.document_id,
+          r?.document_name,
+          r?.document_revision,
+        ]),
+      },
+      {
+        options: visible
+          ? [{ id: doc.id, name: drawing.name, revision: 2 }]
+          : [],
+        pins: [1, 2, 2].map((rev) =>
+          visible ? [doc.id, drawing.name, rev] : [null, null, null],
+        ),
+      },
+    );
+  };
+  await checkPins(owner, true);
+  await checkPins(field, false);
+  await checkPins(other, false);
+
+  // Report all disclosure paths together. Preserve unexpected HTTP statuses
+  // without including the bytes of a mistakenly accessible file in logs.
+  const deniedStatus = async (path: string, body?: unknown) => {
+    try {
+      await call(path, field.token, body, 404);
+      return 404;
+    } catch (error) {
+      if (error instanceof assert.AssertionError && error.expected === 404)
+        return error.actual;
+      throw error;
+    }
+  };
+  const restricted = await call(transmittals, field.token);
+  const permitHistory = (await call(permits, field.token)).permits[0];
+  assert.deepEqual(
+    {
+      permitPin: [
+        permitHistory.document_id,
+        permitHistory.document_name,
+        permitHistory.document_revision,
+      ],
+      submittedFiles: (await call(submittals, field.token)).files.length,
+      acknowledge: await deniedStatus(
+        transmittals + "/" + sent.id + "/acknowledgments",
+        { operation: randomUUID(), note: "Received the section." },
+      ),
+      permitOptions: (await call(permits, field.token)).documents.length,
+      submittalOptions: (await call(submittals, field.token)).documents.length,
+      records: restricted.records.length,
+      recipients: restricted.recipients.length,
+      files: restricted.files.length,
+      stream: await deniedStatus(
+        transmittals + "/" + sent.id + "/files/" + doc.id,
+      ),
+      submittal: await deniedStatus(submittals, {
+        ...summary,
+        reference: "summary09",
+        operation: randomUUID(),
+      }),
+      permit: await deniedStatus(permits, {
+        ...request,
+        reference: "request09",
+        operation: randomUUID(),
+      }),
+    },
+    {
+      permitPin: [null, null, null],
+      submittedFiles: 0,
+      acknowledge: 404,
+      permitOptions: 0,
+      submittalOptions: 0,
+      records: 0,
+      recipients: 0,
+      files: 0,
+      stream: 404,
+      submittal: 404,
+      permit: 404,
+    },
+  );
+  assert.equal(
+    (await call(transmittals, owner.token)).files[0].document_id,
+    doc.id,
+  );
+
+  // Knowing the UUID and current revision does not grant attachment rights.
+  const followUp = {
+    ...form,
+    operation: randomUUID(),
+    reference: "RFI-08",
+    source: answer.evidence,
+  };
+  const assigned = await call(url, owner.token, {
+    ...form,
+    operation: randomUUID(),
+    reference: "RFI-09",
+    respondent: field.id,
+    source: undefined,
+  });
+  const respond = url + "/" + assigned.id + "/events";
+  const reply = { ...answer, operation: randomUUID(), expectedRevision: 0 };
+  await call(url, field.token, followUp, 404);
+  await call(respond, field.token, reply, 404);
+  const afterDenial = await call(url, owner.token);
+  assert.equal(afterDenial.records.length, 2);
+  assert.equal(afterDenial.events.length, 5);
+
+  // Do not issue an immutable packet that its intended recipient cannot open.
+  const privatePacket = {
+    ...distribution,
+    operation: randomUUID(),
+    reference: "TR-09",
+  };
+  await call(transmittals, owner.token, privatePacket, 409);
+  assert.equal((await call(transmittals, owner.token)).records.length, 1);
+
+  const promotion = await call(base + "/invitations", owner.token, {
+    email: other.email,
+    role: "manager",
+  });
+  await call("/v1/join", other.token, { code: promotion.code });
+  await call(
+    transmittals,
+    owner.token,
+    { ...privatePacket, recipients: [other.id, field.id] },
+    409,
+  );
+  assert.equal((await call(transmittals, owner.token)).records.length, 1);
+  const management = await call(transmittals, owner.token, {
+    ...privatePacket,
+    recipients: [other.id],
+  });
+  assert.ok(
+    (await call(transmittals, other.token)).files.some(
+      (f: { transmittal_id: string; document_id: string }) =>
+        f.transmittal_id === management.id && f.document_id === doc.id,
+    ),
+  );
+  await file(false);
+  assert.equal(
+    (await call(permits, field.token)).permits[0].document_id,
+    doc.id,
+  );
+  assert.equal(
+    (await call(submittals, field.token)).files[0].document_id,
+    doc.id,
+  );
+  assert.deepEqual(await call(transmittals, field.token), distributed);
+  await checkPins(field, true);
+  await call(url, field.token, followUp);
+  await call(respond, field.token, reply);
   await call(base + "/members/" + field.id + "/revoke", owner.token, {});
   await call(url, field.token, undefined, 404);
 }

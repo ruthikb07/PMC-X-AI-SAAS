@@ -20,6 +20,7 @@ export const initialDocumentFilters: DocumentFilters = {
 export function useDocumentSearch(base: string, token?: string) {
   const [page, setPage] = useState<DocumentSearchPage | null>(null),
     [loading, setLoading] = useState(true),
+    [denied, setDenied] = useState(false),
     [error, setError] = useState("");
   const generation = useRef(0),
     applied = useRef(initialDocumentFilters),
@@ -61,21 +62,24 @@ export function useDocumentSearch(base: string, token?: string) {
                 ...(controller ? { signal: controller.signal } : {}),
               },
         );
-        if (!response.ok)
+        if (!response.ok) {
+          const unavailable = [401, 403, 404].includes(response.status);
+          if (unavailable && seq === generation.current) setDenied(true);
           throw Error(
-            response.status === 403 ||
-              response.status === 404 ||
-              response.status === 401
+            unavailable
               ? "Document access unavailable."
               : "Document search failed. Try again.",
           );
+        }
         const next: DocumentSearchPage = await response.json();
-        if (seq === generation.current)
+        if (seq === generation.current) {
+          setDenied(false);
           setPage((prev) =>
             cursor && prev
               ? { ...next, results: [...prev.results, ...next.results] }
               : next,
           );
+        }
       } catch (e) {
         if (controller?.signal.aborted) return;
         if (seq === generation.current) {
@@ -98,6 +102,7 @@ export function useDocumentSearch(base: string, token?: string) {
   }, [run]);
   return {
     page,
+    denied,
     loading,
     error,
     search: (filters: DocumentFilters) => run(filters),

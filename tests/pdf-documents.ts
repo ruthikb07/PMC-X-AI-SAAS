@@ -107,4 +107,35 @@ export async function checkPdf(
   );
   await call(base + "/members/" + field.id + "/revoke", manager.token, {});
   await call(root + "/" + issue.id + "/1/pages/1", field.token, undefined, 404);
+  // Both readers can inspect the same expected revision. Only the winning
+  // bytes may become revision one. A lost reply must replay that same issue.
+  const concurrent = { ...body, name: "Competing sheets" };
+  const choices = [pdf, second];
+  const replies = await Promise.all(
+    choices.map((file) =>
+      fetch(origin + root, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + manager.token,
+          "Content-Type": "application/json",
+          Origin: origin,
+        },
+        body: JSON.stringify({ ...concurrent, pdf: file.toString("base64") }),
+      }),
+    ),
+  );
+  assert.deepEqual(replies.map((r) => r.status).sort(), [201, 409]);
+  const winner = replies.findIndex((r) => r.status === 201);
+  const saved = await replies[winner].json();
+  await replies[1 - winner].body?.cancel();
+  assert.equal(saved.revision, 1);
+  const retry = { ...concurrent, pdf: choices[winner].toString("base64") };
+  assert.deepEqual(await call(root, manager.token, retry), saved);
+  const bytes = await read(root + "/" + saved.id + "/1", manager.token);
+  assert.equal(bytes.status, 200);
+  assert.deepEqual(Buffer.from(await bytes.arrayBuffer()), choices[winner]);
+  assert.equal(
+    (await call(base + "/export", manager.token)).document_revisions.length,
+    4,
+  );
 }

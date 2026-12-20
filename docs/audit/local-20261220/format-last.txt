@@ -1,0 +1,12 @@
+2026-12-20T16:08:54.9784853+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm exec prettier --write apps/api/src/transmittals.ts apps/api/src/project-email.ts apps/web/app/components/project-email.tsx tests/information-requests.ts tests/project-email-browser.mjs tests/project-email-isolation.test.ts
+apps/api/src/transmittals.ts 133ms (unchanged)
+apps/api/src/project-email.ts 26ms (unchanged)
+apps/web/app/components/project-email.tsx 42ms (unchanged)
+tests/information-requests.ts 32ms (unchanged)
+tests/project-email-browser.mjs 51ms (unchanged)
+tests/project-email-isolation.test.ts 2ms
+exit 0
+2026-12-20T16:08:55.9845347+05:30

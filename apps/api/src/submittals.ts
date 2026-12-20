@@ -27,6 +27,10 @@ import {
   transaction,
 } from "./access.ts";
 import { qualityOperation } from "./quality-operation.ts";
+import {
+  checkFilingAccess,
+  fieldReadableDocument,
+} from "./document-visibility.ts";
 
 type Submission = z.infer<typeof submittalPackage>;
 const visible =
@@ -102,7 +106,7 @@ export class SubmittalsController {
      EXISTS(SELECT 1 FROM document_revisions n WHERE n.document_id=d.id AND n.revision>r.revision) superseded
      FROM submittal_register s JOIN submittal_revisions v ON v.submittal_id=s.id JOIN submittal_files f ON f.revision_id=v.id
      JOIN documents d ON d.id=f.document_id JOIN document_revisions r ON (r.document_id,r.revision)=(f.document_id,f.document_revision)
-     WHERE ${visible} ORDER BY s.id,v.revision,d.name,d.id`,
+     WHERE ${visible} AND ($3 OR ${fieldReadableDocument}) ORDER BY s.id,v.revision,d.name,d.id`,
           scope,
         )
       ).rows;
@@ -119,7 +123,7 @@ export class SubmittalsController {
           "SELECT u.id,u.name FROM members m JOIN \"user\" u ON u.id=m.user_id WHERE m.project_id=$1 AND m.revoked_at IS NULL AND m.role='manager' ORDER BY u.name,u.id",
         ),
         documents: await options(
-          `SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND d.audience='project' GROUP BY d.id ORDER BY d.name,d.id`,
+          `SELECT d.id,d.name,max(r.revision) revision FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.project_id=$1 AND ${ac.role === "manager" ? "d.audience='project'" : fieldReadableDocument} GROUP BY d.id ORDER BY d.name,d.id`,
         ),
       };
     });
@@ -134,6 +138,12 @@ export class SubmittalsController {
     return transaction(async (db) => {
       await lockMembership(db, p);
       const ac = await projectAccess(db, p, u.id);
+      await checkFilingAccess(
+        db,
+        p,
+        ac.role === "manager",
+        v.files.map((f) => f.document),
+      );
       const op = await qualityOperation(
         db,
         "submittals",
@@ -183,6 +193,12 @@ export class SubmittalsController {
       if (!accessible.rowCount) throw new NotFoundException();
       if (accessible.rows[0].actor !== u.id && ac.role !== "manager")
         throw new ForbiddenException();
+      await checkFilingAccess(
+        db,
+        p,
+        ac.role === "manager",
+        v.files.map((f) => f.document),
+      );
       const op = await qualityOperation(
         db,
         "submittal_revisions",

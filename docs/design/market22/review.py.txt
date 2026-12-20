@@ -1,0 +1,85 @@
+from pathlib import Path
+import subprocess as sp,json,ast,hashlib,re,collections,csv,sys
+from PIL import Image
+import fitz
+out=Path(__file__).parent
+def cmd(*args):return sp.check_output(args).decode('utf8')
+def ls(*args):return set(cmd('git',*args,'-z').rstrip('\0').split('\0'))-{''}
+tracked=ls('ls-files')
+pending=ls('ls-files','-o','--exclude-standard')
+modified=ls('diff','--name-only','HEAD')
+paths=sorted(tracked|pending)
+ts=json.loads((out/'ast.json').read_text())
+files=[]
+for file in paths:
+ p=Path(file);ext=p.suffix.lower()
+ if p.name=='.env' or p.is_symlink():raise ValueError(file)
+ data=p.read_bytes()
+ h=hashlib.sha256(data).hexdigest()
+ status='Untracked' if file in pending else ('Modified' if file in modified else 'Tracked')
+ area=next((k for k in ['apps/api','apps/web','apps/mobile','packages/database','packages/contracts','packages/sync','tests','scripts','docs','infra','tools','output','.github'] if file.startswith(k+'/')),'Root')
+ attention=[];lines='';detail='';method=''
+ try:
+  if ext=='.png':
+   with Image.open(p) as img:
+    img.load(); detail='%s × %s / %s'%(*img.size,img.mode)
+   method='PNG decoded'
+  elif ext=='.pdf':
+   with fitz.open(p) as d:
+    texts=[page.get_text() for page in d]
+    detail=f'{len(texts)} pages / {sum(map(len,texts))} text characters'
+   method='PDF pages and text'
+  elif ext=='.mp4':
+   streams=json.loads(cmd('ffprobe','-v','error','-show_entries','stream=codec_name,width,height,duration','-of','json',file))['streams']
+   detail=' / '.join(str(x.get('codec_name',''))+' '+str(x.get('duration','?'))+'s' for x in streams)
+   method='Video stream metadata'
+  else:
+   s=data.decode('utf-8-sig')
+   lines=len(s.splitlines())
+   if file in ts:
+    v=ts[file];method='TypeScript AST' if 'ts' in ext else 'JavaScript AST'
+    if v['errors']:attention.append('Syntax diagnostic')
+    if v['route']:detail+=str(v['route'])+' HTTP decorators / '
+    if v['tests']:detail+=str(len(v['tests']))+' named tests / '
+    if v['buttons'] or v['textbox']:detail+=f"{v['buttons']} action sites, {v['textbox']} input sites / "
+    detail+=str(v['fn'])+' functions'
+    if v['exports']:detail+=' / '+', '.join(v['exports'][:4])
+    if area.startswith('apps'):
+     for label in sorted(set(k for line,k in v['flags'])):
+      nums=sorted(set(str(line) for line,k in v['flags'] if k==label))
+      attention.append(label+' L'+','.join(nums[:6]))
+     if lines>1000:attention.append('Over 1,000 lines')
+   elif ext=='.py':
+    body=ast.parse(s);functions=[a.name for a in ast.walk(body) if isinstance(a,ast.FunctionDef)]
+    detail=str(len(functions))+' functions / '+', '.join(functions[:4]);method='Python AST'
+   elif ext=='.sql':
+    method='DDL and constraint scan'
+    matches=re.findall(r'(?i)\bCREATE\s+(?:OR REPLACE\s+)?(?:TABLE|VIEW|FUNCTION|TRIGGER)\s+(?:IF NOT EXISTS\s+)?("?\w+"?)',s)
+    detail=str(len(matches))+' objects / '+', '.join(matches[:4])
+    if re.search(r'(?i)\b(?:REAL|FLOAT[48]?|DOUBLE PRECISION)\b',s):attention.append('Review column type')
+   elif ext=='.json':
+    o=json.loads(s);method='JSON parsed';detail=f'{len(o)} top-level entries'
+   elif ext=='.md':
+    method='Document structure and status scan'
+    title=re.search(r'(?m)^# (.+)$',s)
+    detail=(title.group(1)[:104] if title else 'Markdown')+' / '+str(len(re.findall(r'(?m)^## ',s)))+' sections'
+    if re.search(r'(?i)\b(pending|blocked|unverified|not tested|unresolved)\b',s):attention.append('Contains open or historical status')
+   elif ext in ('.csv','.tsv'):
+    grid=list(csv.reader(s.splitlines(),delimiter='\t' if ext=='.tsv' else ','))
+    method='Tabular rows';detail=str(len(grid))+' rows'
+   elif ext in ('.yaml','.yml'):
+    method='YAML text scan';detail=str(len(re.findall(r'(?m)^\S[^:]*:',s)))+' outer keys'
+   else:
+    method='Full text scan';detail=f'{len(s)} characters'
+   if re.search(r'(?i)\b(TODO|FIXME|HACK)\b',s) and area.startswith('apps'):attention.append('Review marker in text')
+ except Exception as err:
+  method='Inspection error';detail=type(err).__name__;print('ERROR',file,detail)
+ files.append(dict(file=file,area=area,git=status,bytes=len(data),lines=lines,method=method,review=detail,signals='; '.join(attention) or '',sha256=h))
+with (out/'register.csv').open('w',encoding='utf-8-sig',newline='') as fd:
+ w=csv.DictWriter(fd,fieldnames=list(files[0]));w.writeheader();w.writerows(files)
+(out/'register.json').write_text(json.dumps(files,ensure_ascii=False),encoding='utf8')
+print('Launch snapshot',cmd('git','rev-parse','HEAD').strip(),len(files),'paths',sum(r['bytes'] for r in files),'bytes')
+for field in ('area','git','method'):print(field,dict(collections.Counter(r[field] for r in files)))
+print('Distinct hashes',len(set(r['sha256'] for r in files)))
+print('Nonblank file signals are review prompts. Counts are not tested behavior.')
+if any(r['method']=='Inspection error' for r in files):sys.exit(1)

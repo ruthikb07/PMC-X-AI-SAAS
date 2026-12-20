@@ -1,4 +1,5 @@
 "use client";
+import { useTaskChoice } from "./components/task-choice";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import MaterialUse from "./material-use";
@@ -125,32 +126,57 @@ export default function StockDispatches({
       }
     });
   }
+  const mode = useTaskChoice("lots");
   return (
     <>
       <section className="panel boq">
         <h2>Warehouse stock</h2>
-        <button
-          aria-expanded={showHistory}
-          onClick={() => setShowHistory((v) => !v)}
-        >
-          {showHistory ? "Close batch history" : "Open batch history"}
-        </button>
-        {showHistory && data && (
-          <BatchHistory project={project} request={request} />
-        )}
-        <button
-          aria-expanded={showCounts}
-          onClick={() => setShowCounts((v) => !v)}
-        >
-          {showCounts ? "Close physical counts" : "Open physical counts"}
-        </button>
-        {showCounts && data && (
-          <StockCounts
-            project={project}
-            request={request}
-            onStockChange={refresh}
-          />
-        )}
+        {mode.picker({
+          lots: [
+            "Available stock",
+            "Check the quantity available in each warehouse and batch.",
+          ],
+          movement: [
+            "Move stock",
+            "Choose a batch and the receiving warehouse or work package.",
+          ],
+          use: [
+            "Material use",
+            "Record material used on a work package or return the balance.",
+          ],
+          history: [
+            "Stock history",
+            "Check previous issues and transfers, including who recorded each one.",
+          ],
+          check: [
+            "Verify stock",
+            "Trace a batch or compare a physical count with the recorded quantity.",
+          ],
+        })}
+        <div hidden={!mode.show("check")}>
+          <button
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((v) => !v)}
+          >
+            {showHistory ? "Close batch history" : "Open batch history"}
+          </button>
+          {showHistory && data && (
+            <BatchHistory project={project} request={request} />
+          )}
+          <button
+            aria-expanded={showCounts}
+            onClick={() => setShowCounts((v) => !v)}
+          >
+            {showCounts ? "Close physical counts" : "Open physical counts"}
+          </button>
+          {showCounts && data && (
+            <StockCounts
+              project={project}
+              request={request}
+              onStockChange={refresh}
+            />
+          )}
+        </div>
         <button disabled={busy} onClick={() => void run(refresh)}>
           Refresh stock
         </button>
@@ -159,156 +185,170 @@ export default function StockDispatches({
         {busy && !data && <p>Loading stock…</p>}
         {data && (
           <>
-            <h3>Available lots</h3>
-            {data.lots.length ? (
-              <table aria-label="Warehouse lot balances">
-                <thead>
-                  <tr>
-                    {["Warehouse", "Material", "Batch", "On hand"].map((h) => (
-                      <th key={h}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.lots.map((l) => (
-                    <tr
-                      key={JSON.stringify([
-                        l.warehouse_code,
-                        l.material_id,
-                        l.batch,
-                      ])}
-                    >
-                      <td>{l.warehouse_code}</td>
-                      <td>{l.code}</td>
-                      <td>{l.batch || "Unspecified"}</td>
-                      <td>
-                        {l.balance} {l.unit}
-                      </td>
+            <div hidden={!mode.show("lots")}>
+              <h3>Available lots</h3>
+              {data.lots.length ? (
+                <table aria-label="Warehouse lot balances">
+                  <thead>
+                    <tr>
+                      {["Warehouse", "Material", "Batch", "On hand"].map(
+                        (h) => (
+                          <th key={h}>{h}</th>
+                        ),
+                      )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p>Receive a delivery to open a stock lot.</p>
-            )}
-            {available.length > 0 && (
-              <form onSubmit={post}>
-                <h3>Post stock movement</h3>
-                <label>
-                  Movement type
-                  <select
-                    aria-label="Movement type"
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value)}
-                  >
-                    <option value="issue">Issue to work package</option>
-                    <option value="transfer">Transfer to warehouse</option>
-                  </select>
-                </label>
-                <label>
-                  Source lot
-                  <select
-                    aria-label="Source lot"
-                    required
-                    value={lotIndex}
-                    onChange={(e) => setLotIndex(e.target.value)}
-                  >
-                    <option value="">Select warehouse and batch</option>
-                    {available.map((l, i) => (
-                      <option value={i} key={i}>
-                        {l.warehouse_code} · {l.code} ·{" "}
-                        {l.batch || "Unspecified"} · {l.balance} {l.unit}
-                      </option>
+                  </thead>
+                  <tbody>
+                    {data.lots.map((l) => (
+                      <tr
+                        key={JSON.stringify([
+                          l.warehouse_code,
+                          l.material_id,
+                          l.batch,
+                        ])}
+                      >
+                        <td>{l.warehouse_code}</td>
+                        <td>{l.code}</td>
+                        <td>{l.batch || "Unspecified"}</td>
+                        <td>
+                          {l.balance} {l.unit}
+                        </td>
+                      </tr>
                     ))}
-                  </select>
-                </label>
-                {kind === "issue" ? (
+                  </tbody>
+                </table>
+              ) : (
+                <p>Receive a delivery to open a stock lot.</p>
+              )}
+            </div>
+            <div hidden={!mode.show("movement")}>
+              {!available.length && (
+                <p>Receive stock before making a transfer or issue.</p>
+              )}
+              {available.length > 0 && (
+                <form onSubmit={post}>
+                  <h3>Post stock movement</h3>
                   <label>
-                    Receiving work package
+                    Movement type
                     <select
-                      aria-label="Receiving work package"
-                      name="package"
-                      required
-                      defaultValue=""
+                      aria-label="Movement type"
+                      value={kind}
+                      onChange={(e) => setKind(e.target.value)}
                     >
-                      <option value="">Select work package</option>
-                      {data.packages.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
+                      <option value="issue">Issue to work package</option>
+                      <option value="transfer">Transfer to warehouse</option>
+                    </select>
+                  </label>
+                  <label>
+                    Source lot
+                    <select
+                      aria-label="Source lot"
+                      required
+                      value={lotIndex}
+                      onChange={(e) => setLotIndex(e.target.value)}
+                    >
+                      <option value="">Select warehouse and batch</option>
+                      {available.map((l, i) => (
+                        <option value={i} key={i}>
+                          {l.warehouse_code} · {l.code} ·{" "}
+                          {l.batch || "Unspecified"} · {l.balance} {l.unit}
                         </option>
                       ))}
                     </select>
                   </label>
-                ) : (
-                  <label>
-                    Destination warehouse
-                    <select
-                      aria-label="Destination warehouse"
-                      name="destination"
-                      required
-                      defaultValue=""
-                      key={selected?.warehouse_code}
-                    >
-                      <option value="">Select warehouse</option>
-                      {data.stores
-                        .filter((s) => s.code !== selected?.warehouse_code)
-                        .map((s) => (
-                          <option key={s.code} value={s.code}>
-                            {s.code} · {s.name}
+                  {kind === "issue" ? (
+                    <label>
+                      Receiving work package
+                      <select
+                        aria-label="Receiving work package"
+                        name="package"
+                        required
+                        defaultValue=""
+                      >
+                        <option value="">Select work package</option>
+                        {data.packages.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
                           </option>
                         ))}
-                    </select>
+                      </select>
+                    </label>
+                  ) : (
+                    <label>
+                      Destination warehouse
+                      <select
+                        aria-label="Destination warehouse"
+                        name="destination"
+                        required
+                        defaultValue=""
+                        key={selected?.warehouse_code}
+                      >
+                        <option value="">Select warehouse</option>
+                        {data.stores
+                          .filter((s) => s.code !== selected?.warehouse_code)
+                          .map((s) => (
+                            <option key={s.code} value={s.code}>
+                              {s.code} · {s.name}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  )}
+                  <label>
+                    Dispatch quantity
+                    <input
+                      name="quantity"
+                      type="number"
+                      min="0.001"
+                      max={selected?.balance}
+                      step="0.001"
+                      required
+                    />
                   </label>
-                )}
-                <label>
-                  Dispatch quantity
-                  <input
-                    name="quantity"
-                    type="number"
-                    min="0.001"
-                    max={selected?.balance}
-                    step="0.001"
-                    required
-                  />
-                </label>
-                <label>
-                  Dispatch reference
-                  <input name="reference" required maxLength={140} />
-                </label>
-                <button disabled={!selected || busy}>Post movement</button>
-              </form>
-            )}
-            <h3>Movement history</h3>
-            {!data.postings.length && (
-              <p>No stock issues or transfers posted.</p>
-            )}
-            {data.postings.map((p) => (
-              <article key={p.number}>
-                <h4>{p.reference}</h4>
-                <p>
-                  {p.kind === "issue" ? "Issue" : "Transfer"} {p.number} ·{" "}
-                  {p.source_code} → {p.package_name ?? p.destination_code}
-                </p>
-                <p>
-                  {p.code} · {p.batch || "Unspecified"} · {p.quantity} {p.unit}
-                </p>
-                <small>
-                  {p.actor} · {new Date(p.posted_at).toLocaleString()}
-                </small>
-              </article>
-            ))}
+                  <label>
+                    Dispatch reference
+                    <input name="reference" required maxLength={140} />
+                  </label>
+                  <button disabled={!selected || busy}>Post movement</button>
+                </form>
+              )}
+            </div>
+            <div hidden={!mode.show("history")}>
+              <h3>Movement history</h3>
+              {!data.postings.length && (
+                <p>No stock issues or transfers posted.</p>
+              )}
+              {data.postings.map((p) => (
+                <article key={p.number}>
+                  <h4>{p.reference}</h4>
+                  <p>
+                    {p.kind === "issue" ? "Issue" : "Transfer"} {p.number} ·{" "}
+                    {p.source_code} → {p.package_name ?? p.destination_code}
+                  </p>
+                  <p>
+                    {p.code} · {p.batch || "Unspecified"} · {p.quantity}{" "}
+                    {p.unit}
+                  </p>
+                  <small>
+                    {p.actor} · {new Date(p.posted_at).toLocaleString()}
+                  </small>
+                </article>
+              ))}
+            </div>{" "}
           </>
         )}
       </section>
-      {data && (
-        <MaterialUse
-          key={JSON.stringify([project, data.postings.length])}
-          stores={data.stores}
-          onStockChange={refresh}
-          project={project}
-          request={request}
-        />
-      )}
+      <div hidden={!mode.show("use")}>
+        {data && (
+          <MaterialUse
+            key={JSON.stringify([project, data.postings.length])}
+            stores={data.stores}
+            onStockChange={refresh}
+            project={project}
+            request={request}
+          />
+        )}
+      </div>
     </>
   );
 }

@@ -1,0 +1,58 @@
+import {chromium,webkit} from 'playwright-core'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {readFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const start=pathToFileURL(resolve('docs/design/host27/setup.html')).href
+const needed=(await readFile('.local/host27/settings.log','utf8')).split(/\r?\n/).filter(l=>l.includes(' — ')).flatMap(l=>l.split(' — ')[1].split(', '))
+assert.equal(needed.length,19)
+for(const [name,engine,sizes] of [['Edge',chromium,[1366,320]],['WebKit',webkit,[390,820]]]){
+ const browser=await engine.launch(name==='Edge'?{channel:'msedge'}:{})
+ try{
+ for(const width of sizes){
+ const page=await browser.newPage({viewport:{width,height:850},acceptDownloads:true})
+ let issues=[]
+ page.on('pageerror',e=>issues.push(e.message))
+ page.on('request',r=>{if(/^https?:/.test(r.url()))issues.push(r.url())})
+ const get=id=>page.locator('#'+id)
+ const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow at '+width)
+ await page.goto(start)
+ assert.equal(await page.locator('nav button').count(),6)
+ assert.deepEqual((await page.locator('dt').allTextContents()).sort(),[...needed].sort())
+ await fits()
+ await page.screenshot({path:'.local/host27/setup-'+width+'.png',fullPage:true})
+ await get('choice').selectOption('no')
+ assert.match(await get('help').textContent(),/registrar/)
+ await get('choice').selectOption('yes')
+ for(const input of ['http://localhost','127.0.0.1','demo.test','a..in','myco.in/path','some@myco.in','myco.in:443','a'.repeat(64)+'.co.in','<x>','example.org']){
+  await get('domain').fill(input)
+  assert.ok(!(await get('preview').textContent()).includes('Suggested'),input)
+ }
+ await get('domain').fill('MYCO.IN')
+ assert.match(await get('preview').textContent(),/https:\/\/pilot.myco.in/)
+ assert.equal((await get('origins').textContent()).split('https://pilot.myco.in').length,5)
+ for(let n=0;n<6;n++){
+  assert.equal(await page.locator('section:visible').count(),1)
+  assert.match(await get('step').textContent(),new RegExp('Step '+(n+1)))
+  if(n<5) await page.locator('summary:visible').click()
+  await fits()
+  if(n<5) await get('next').click()
+ }
+ async function save(){
+  const [file]=await Promise.all([page.waitForEvent('download',{timeout:6000}),get('save').click()])
+  return readFile(await file.path(),'utf8')
+ }
+ const txt=await save()
+ assert.ok(needed.every(k=>txt.includes('. '+k+' ')),txt)
+ assert.equal(txt.split(' = https://pilot.myco.in').length,5)
+ await get('back').click()
+ await page.locator('nav button').first().click()
+ await get('choice').selectOption('no')
+ await page.locator('nav button').last().click()
+ assert.ok(!(await save()).includes('myco.in'))
+ assert.deepEqual(issues,[])
+ console.log(name,width,'6 pages, 19 real setting names, optional domain and 10 invalid inputs, 4 draft origins, checklist downloads, draft removal, zero network requests or overflow')
+ await page.close()
+ }
+ }finally{await browser.close()}
+}

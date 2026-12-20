@@ -89,6 +89,7 @@ try {
   const page = owner.page;
   page.setDefaultTimeout(30000);
   await page.goto(origin, { timeout: 120000 });
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
   const show = async () => {
     await page
       .getByRole("button", { name: "Contractor performance", exact: true })

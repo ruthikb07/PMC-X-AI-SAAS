@@ -1,0 +1,25 @@
+2026-12-20T15:32:58.8281046+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs email
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:03:01.196Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:03:27.450Z node --test tests/project-email-browser.mjs
+✔ project email captures only for the sender, once across a lost reply (18530.1063ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18889.1495
+exit 0
+[ { captures: '2', audits: '2' } ]
+Temporary QA database removed
+exit 0
+2026-12-20T15:33:46.5404507+05:30

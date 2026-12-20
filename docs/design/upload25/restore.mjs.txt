@@ -1,0 +1,69 @@
+// Local-only drill on the disposable Android QA database created for this run.
+import {Client} from "pg";
+import {randomBytes,createHash} from "node:crypto";
+import {readFileSync,mkdtempSync,cpSync,readdirSync,unlinkSync} from "node:fs";
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {resolve} from "node:path";
+const dir=resolve(".local/upload25");
+const src=readFileSync(dir+"/android-name","utf8").trim();
+assert.match(src,/^cos_pilot_[a-f0-9]{16}$/);
+const url=new URL(process.env.DATABASE_URL);
+assert.equal(url.hostname,"127.0.0.1");
+assert.equal(url.port,"55438");
+assert.equal(url.pathname,"/postgres");
+const target="cos_recovery_"+randomBytes(8).toString("hex");
+const root=mkdtempSync(dir+"/drill-");
+const env={...process.env,PGHOST:url.hostname,PGPORT:url.port,PGUSER:decodeURIComponent(url.username),PGPASSWORD:decodeURIComponent(url.password),PGSSLMODE:"disable"};
+const ctl=new Client({connectionString:url.href});
+const sha=b=>createHash("sha256").update(b).digest("hex");
+async function snapshot(database,storage){
+ const u=new URL(url);u.pathname="/"+database;
+ const db=new Client({connectionString:u.href});
+ await db.connect();
+ try{
+ await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+ const tables=(await db.query("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1")).rows;
+ const content={};
+ let n=0;
+ for(const {tablename} of tables){
+  assert.match(tablename,/^[a-zA-Z_0-9]+$/);
+  const values=(await db.query('SELECT to_jsonb(t)::text AS value FROM public."'+tablename+'" t ORDER BY 1')).rows;
+  content[tablename]=sha(JSON.stringify(values));n+=values.length;
+ }
+ const photos=(await db.query("SELECT photo_key,photo_hash FROM reports ORDER BY photo_key")).rows;
+ assert.ok(photos.length>=2);
+ for(const r of photos){
+ assert.match(r.photo_key,/^[a-f0-9-]+\/[a-f0-9]{64}\.(jpg|png)$/);
+ assert.equal(sha(readFileSync(storage+"/"+r.photo_key)),r.photo_hash);
+ }
+ const files=readdirSync(storage,{recursive:true,withFileTypes:true}).filter(x=>x.isFile()).map(x=>[x.parentPath.slice(storage.length),x.name,sha(readFileSync(resolve(x.parentPath,x.name)))]).sort();
+ const audit=(await db.query("SELECT count(*)::int AS count FROM audit")).rows[0].count;
+ const quantities=(await db.query("SELECT sum(quantity)::text AS units FROM reports")).rows[0].units;
+ const seq=(await db.query("SELECT sequencename,last_value FROM pg_sequences WHERE schemaname='public' ORDER BY 1")).rows;
+ assert.ok(audit>0&&files.length>0);
+ return {tables:tables.length,rows:n,audit,photos:photos.length,files:files.length,quantitySum:quantities,digest:sha(JSON.stringify({content,files,seq}))};
+ }finally{await db.end()}
+}
+await ctl.connect();
+let created=false;
+const archive=root+"/backup.dump";
+try{
+ const start=Date.now();
+ const before=await snapshot(src,dir+"/android-files");
+ execFileSync("pg_dump",["--no-password","--format=custom","--file",archive,"--dbname",src],{env,windowsHide:true});
+ cpSync(dir+"/android-files",root+"/files",{recursive:true,errorOnExist:true,force:false});
+ await ctl.query("CREATE DATABASE "+target+" TEMPLATE template0");
+ created=true;
+ const begin=Date.now();
+ execFileSync("pg_restore",["--no-password","--single-transaction","--exit-on-error","--no-owner","--no-privileges","--dbname",target,archive],{env,windowsHide:true});
+ const end=Date.now();
+ const after=await snapshot(target,root+"/files");
+ assert.deepEqual(after,before);
+ console.log("Disposable PostgreSQL and private evidence restore matched",JSON.stringify(after));
+ console.log("Restore time ms",end-begin,"Total with backup and comparison ms",Date.now()-start);
+ unlinkSync(archive);
+}finally{
+ if(created)await ctl.query("DROP DATABASE "+target);
+ await ctl.end();
+}

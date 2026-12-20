@@ -5,9 +5,10 @@ const name = z.string().trim().min(1).max(140);
 const amount = z
   .string()
   .regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,3})?$/)
-  .refine((v) => Number(v) > 0);
+  .refine((v) => /[1-9]/.test(v));
 export const named = z.strictObject({ name });
-export const projectCreation = named.extend({
+export const companyCreation = named.extend({ operation: id.optional() });
+export const projectCreation = companyCreation.extend({
   reportingTimezone: z.string().trim().min(1).max(255).optional(),
 });
 export const invite = z.strictObject({

@@ -1,6 +1,8 @@
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -9,7 +11,7 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 
-/** One request per process. Document bytes enter through stdin, reports and PNGs leave on stdout. */
+/** One preview or one bounded inspection burst per process. Document bytes enter through stdin, reports and PNGs leave on stdout. */
 public final class RenderPdf {
     private static final int MAX_INPUT = 4_500_000;
     private static final int MAX_PAGES = 500;
@@ -18,19 +20,23 @@ public final class RenderPdf {
     public static void main(String[] args) {
         try {
             if (args.length != 1) throw new IOException("Choose inspect or a page number.");
+            if (args[0].equals("inspect-stream")) {
+                Frames.run();
+                return;
+            }
             byte[] input = new BufferedInputStream(System.in).readNBytes(MAX_INPUT + 1);
             if (input.length > MAX_INPUT) throw new IOException("File exceeds the upload limit.");
-            ImageIO.setUseCache(false);
             try (PDDocument document = Loader.loadPDF(input)) {
+                if (args[0].equals("inspect")) {
+                    System.out.print(inspect(document));
+                    return;
+                }
                 int pages = document.getNumberOfPages();
                 if (document.isEncrypted() || pages < 1 || pages > MAX_PAGES) {
                     throw new IOException("Use an unencrypted PDF with 1 to 500 pages.");
                 }
-                if (args[0].equals("inspect")) {
-                    for (PDPage page : document.getPages()) checkedBounds(page);
-                    System.out.print(pages);
-                    return;
-                }
+                // Page count and bounds inspection need no image codecs.
+                ImageIO.setUseCache(false);
                 int index = Integer.parseInt(args[0]) - 1;
                 if (index < 0 || index >= pages) throw new IOException("Page out of range.");
                 PDRectangle box = checkedBounds(document.getPage(index));
@@ -52,6 +58,41 @@ public final class RenderPdf {
             System.err.println("Unable to process the selected PDF or page.");
             System.exit(2);
         }
+    }
+
+
+    // A new document and a new byte array for each bounded frame. No filenames,
+    // credentials, or project identifiers enter this process.
+    private static final class Frames {
+        static void run() throws IOException {
+            DataInputStream in = new DataInputStream(new BufferedInputStream(System.in));
+            DataOutputStream out = new DataOutputStream(System.out);
+            for (int n = 0; n < 12; n++) {
+                int first = in.read();
+                if (first < 0) return;
+                int length = (first << 24) | (in.readUnsignedByte() << 16) | in.readUnsignedShort();
+                if (length < 5 || length > MAX_INPUT) throw new IOException("Bad length.");
+                byte[] bytes = new byte[length];
+                in.readFully(bytes);
+                int count;
+                try (PDDocument document = Loader.loadPDF(bytes)) {
+                    count = inspect(document);
+                } catch (IOException | IllegalArgumentException | IllegalStateException ex) {
+                    count = 0;
+                }
+                out.writeShort(count);
+                out.flush();
+            }
+        }
+    }
+
+    private static int inspect(PDDocument document) throws IOException {
+        int pages = document.getNumberOfPages();
+        if (document.isEncrypted() || pages < 1 || pages > MAX_PAGES) {
+            throw new IOException("Use an unencrypted PDF with 1 to 500 pages.");
+        }
+        for (PDPage page : document.getPages()) checkedBounds(page);
+        return pages;
     }
 
     private static PDRectangle checkedBounds(PDPage page) throws IOException {

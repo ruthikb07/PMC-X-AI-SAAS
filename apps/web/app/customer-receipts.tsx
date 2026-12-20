@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 
@@ -282,6 +283,7 @@ export default function CustomerReceipts({
           {!data.documents.length && (
             <p>
               Issue the bank evidence in Drawings before recording a receipt.
+              <NextStep to="Drawings" />
             </p>
           )}
           {!editing && (

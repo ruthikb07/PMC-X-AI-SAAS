@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   SafetyAction,
@@ -144,6 +145,7 @@ export default function SafetyObservations({
             <p>
               Add a location and work package in Project setup to report a
               hazard.
+              <NextStep to="Project setup" />
             </p>
           )}
           {editor?.kind === "report" && (

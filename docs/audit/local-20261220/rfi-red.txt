@@ -1,0 +1,92 @@
+2026-12-20T15:38:26.6975717+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs rfi
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:08:27.015Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:08:32.282Z node --import tsx docs/audit/local-20261220/rfi.mjs
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   options: [
++     {
++       id: 'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0',
++       name: 'Issued section',
++       revision: 2
++     }
++   ],
+-   options: [],
+    pins: [
+      [
++       'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0',
++       'Issued section',
++       1
+-       null,
+-       null,
+-       null
+      ],
+      [
++       'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0',
++       'Issued section',
++       2
+-       null,
+-       null,
+-       null
+      ],
+      [
++       'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0',
++       'Issued section',
++       2
+-       null,
+-       null,
+-       null
+      ]
+    ]
+  }
+
+    at checkPins (D:\PMC software XAI\tests\information-requests.ts:209:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async checkInformationRequests (D:\PMC software XAI\tests\information-requests.ts:229:3)
+    at async file:///D:/PMC%20software%20XAI/docs/audit/local-20261220/rfi.mjs:24:2 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    options: [
+      {
+        id: 'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0',
+        name: 'Issued section',
+        revision: 2
+      }
+    ],
+    pins: [
+      [ 'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0', 'Issued section', 1 ],
+      [ 'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0', 'Issued section', 2 ],
+      [ 'ddd78a97-e56d-4275-8dfd-6e3f4a6f8cc0', 'Issued section', 2 ]
+    ]
+  },
+  expected: {
+    options: [],
+    pins: [
+      [ null, null, null ],
+      [ null, null, null ],
+      [ null, null, null ]
+    ]
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+exit 1
+Temporary QA database removed
+exit 1
+2026-12-20T15:38:34.6781562+05:30

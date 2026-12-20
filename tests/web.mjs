@@ -165,7 +165,9 @@ try {
     "North pier · pour record 01",
   );
   await page.reload();
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
   await button("Reports").click();
+  await page.getByLabel("Decision", { exact: true }).selectOption("approved");
   await button("Record decision").click();
   await page.getByText("approved", { exact: true }).waitFor();
   await page.reload();
@@ -280,6 +282,9 @@ try {
     await post(boqApprover.context, "/v1/join", { code: invitation.code });
     await boqApprover.page.goto(origin);
     await boqApprover.page
+      .getByRole("button", { name: "All tools", exact: true })
+      .click();
+    await boqApprover.page
       .getByRole("button", { name: "Commercial", exact: true })
       .click();
     await boqApprover.page
@@ -373,6 +378,9 @@ try {
       .fill(engineerPassword);
     await engineerPage
       .getByRole("button", { name: "Sign in", exact: true })
+      .click();
+    await engineerPage
+      .getByRole("button", { name: "All tools", exact: true })
       .click();
     await inspectWork(page, engineerPage);
     await checkFieldDefect(page, engineerPage);
@@ -601,6 +609,9 @@ try {
       .fill(engineerPassword);
     await reviewer
       .getByRole("button", { name: "Sign in", exact: true })
+      .click();
+    await reviewer
+      .getByRole("button", { name: "All tools", exact: true })
       .click();
     await reviewer
       .getByRole("button", { name: "Project setup", exact: true })
@@ -2750,7 +2761,9 @@ try {
       throw err;
     }
     await button("Refresh members").click();
-    await page.getByText("Ravi Kumar · manager", { exact: true }).waitFor();
+    await page
+      .getByText("Ravi Kumar · Project manager", { exact: true })
+      .waitFor();
     const access = page.locator("details").filter({
       has: page.getByText("Manage access for Ravi Kumar", { exact: true }),
     });
@@ -2759,7 +2772,7 @@ try {
       .getByRole("button", { name: "Revoke project access", exact: true })
       .click();
     await page
-      .getByText("Ravi Kumar · manager", { exact: true })
+      .getByText("Ravi Kumar · Project manager", { exact: true })
       .waitFor({ state: "detached" });
     const searchControl = drawingSession.getByRole("button", {
       name: "Search documents",

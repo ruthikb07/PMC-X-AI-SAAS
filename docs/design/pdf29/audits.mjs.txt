@@ -1,0 +1,19 @@
+import {readFileSync} from "node:fs"
+import {Pool} from "pg"
+import {request,user,origin} from "../../tests/drawing-load-fixtures.mjs"
+import assert from "node:assert/strict"
+import {randomUUID} from "node:crypto"
+const mode=process.argv[2]
+const db=readFileSync('.local/pdf29/'+mode+'-db-name','utf8')
+const local=new URL(process.env.DATABASE_URL)
+assert.match(db,/^cos_pilot_[0-9a-f]{16}$/)
+assert.equal(local.hostname,'127.0.0.1')
+assert.equal(local.port,'55438')
+local.pathname='/'+db
+const pool=new Pool({connectionString:local.href})
+try{
+const {rows}=await pool.query("SELECT d.id, count(*)::int AS revisions, (SELECT count(*)::int FROM audit a WHERE a.entity=d.id AND a.action='document.issued') AS events FROM documents d JOIN document_revisions r ON r.document_id=d.id WHERE d.name LIKE 'Drawing %' AND r.media_type='application/pdf' GROUP BY d.id")
+console.log("Checked",rows.length,"PDFs, revisions",rows.reduce((n,r)=>n+r.revisions,0),"issue events",rows.reduce((n,r)=>n+r.events,0));
+assert.equal(rows.length,Number(process.argv[3]))
+assert.ok(rows.every(r=>r.events===1&&r.revisions===1))
+}finally{await pool.end()}

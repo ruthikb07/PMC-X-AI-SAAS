@@ -322,7 +322,7 @@ function IncidentEditor({
                       project,
                       row.task,
                       d.operation,
-                      "conflict",
+                      row,
                     );
                     back();
                   })

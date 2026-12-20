@@ -169,6 +169,9 @@ export async function checkVoiceDraftQuantities(page, taskId) {
 
 export async function checkEngineerVoicePersistence(fieldPage, taskId) {
   await fieldPage
+    .getByRole("button", { name: "Draft a report", exact: true })
+    .click();
+  await fieldPage
     .getByLabel("Voice target task", { exact: true })
     .selectOption(taskId);
   await fieldPage

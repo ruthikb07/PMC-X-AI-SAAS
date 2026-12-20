@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Request } from "./rfqs";
 import { readImage } from "./read-image";
@@ -206,6 +207,7 @@ export default function DocumentApprovals({
             <p>
               A second project manager is required. The organization owner can
               invite one in Project setup.
+              <NextStep to="Project setup" />
             </p>
           ) : (
             <form onSubmit={(e) => void act(e)}>

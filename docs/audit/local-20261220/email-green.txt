@@ -1,0 +1,29 @@
+2026-12-20T15:40:51.6192922+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs email
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:10:52.018Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:10:56.757Z node --test tests/project-email-browser.mjs
+▶ project email captures only for the sender, once across a lost reply
+  ✔ another manager's session cannot capture a stale draft (1283.9853ms)
+  ✔ same-name photos have distinct removal controls (3.4356ms)
+  ✔ rate limiting cannot unlock an unconfirmed capture (2.5285ms)
+✔ project email captures only for the sender, once across a lost reply (6467.1809ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6825.1391
+exit 0
+[ { captures: '2', audits: '2' } ]
+Temporary QA database removed
+exit 0
+2026-12-20T15:41:03.7890740+05:30

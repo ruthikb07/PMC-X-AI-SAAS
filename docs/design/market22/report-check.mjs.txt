@@ -1,0 +1,25 @@
+// Run the exact mobile entry function with a simulated device and the real API input contract.
+import {readFileSync} from "node:fs";
+import {randomUUID} from "node:crypto";
+import {report} from "../../packages/contracts/input.ts";
+import {strict as assert} from "node:assert";
+import {runInNewContext} from "node:vm";
+const src=readFileSync("apps/mobile/App.tsx","utf8");
+const fn=src.slice(src.indexOf("  async function queue()"),src.indexOf("  const visibleSaved ="));
+assert(fn.includes("await store.transition("));
+const good={operation:randomUUID(), task_id:randomUUID(),work_date:"2026-12-19",quantity:"2.250",notes:"North column",photo:"AQIDBAUGBwgJ"};
+let mismatch=0;
+for(const [label,patch] of [["control",{}],["zero",{quantity:"0"}],["4 fractional digits",{quantity:"2.2501"}],["decimal comma",{quantity:"2,25"}],["scientific notation",{quantity:"2e3"}],["impossible date",{work_date:"2026-02-30"}],["2001 characters",{notes:"a".repeat(2001)}],["leading zero",{quantity:"02.25"}]]){
+ const draft={...good,...patch};
+ let saved=null,queued=false;
+ const noop=()=>{};
+ const ctx={session:{owner:"test"},draft,project:{id:"site"},allowed:()=>true,valid:()=>true,writes:{current:Promise.resolve()},store:{save:async(_u,_p,doc)=>{saved=doc},transition:async(_u,_p,_t,_from,to)=>{queued=to==="queued"}},setDraft:noop,setPage:noop,setMessage:noop,reloadQueue:noop,online:false};
+ try{await runInNewContext(fn+"\nqueue()",ctx)}catch(err){if(!err.message.includes("positive quantity"))throw err}
+ const api=report.safeParse(saved??draft).success;
+ if(label==="control")assert.ok(api&&queued);
+ if(label==="zero")assert.ok(!api&&!queued);
+ console.log(label, "device queued",queued,"server schema accepts", api);
+ if(queued&&!api)mismatch++
+}
+console.log("Incompatible queued cases",mismatch);
+if(mismatch)process.exitCode=1;

@@ -1,0 +1,78 @@
+2026-12-20T15:38:34.7103290+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs profile
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:08:34.987Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:08:39.927Z node --import tsx tests/drawing-pdf-load.mjs
+Twelve PDFs with embedded site photos. Total bytes 51647058
+[
+  { codes: [ 201 ], ms: 811, ok: true },
+  { codes: [ 201 ], ms: 892, ok: true },
+  { codes: [ 201 ], ms: 885, ok: true },
+  { codes: [ 201 ], ms: 872, ok: true },
+  { codes: [ 201 ], ms: 844, ok: true },
+  { codes: [ 201 ], ms: 885, ok: true },
+  { codes: [ 201 ], ms: 881, ok: true },
+  { codes: [ 201 ], ms: 884, ok: true },
+  { codes: [ 201 ], ms: 802, ok: true },
+  { codes: [ 201 ], ms: 809, ok: true },
+  { codes: [ 201 ], ms: 822, ok: true },
+  { codes: [ 201 ], ms: 830, ok: true }
+]
+Complete 12 p95 892
+exit 0
+TRACE {"n":1,"begin":0,"body":30,"sql":23,"fs":8,"api":792}
+TRACE {"n":9,"begin":37,"body":72,"sql":16,"fs":7,"api":757}
+TRACE {"n":10,"begin":37,"body":91,"sql":23,"fs":6,"api":765}
+TRACE {"n":11,"begin":37,"body":94,"sql":10,"fs":15,"api":779}
+TRACE {"n":12,"begin":37,"body":74,"sql":28,"fs":11,"api":786}
+TRACE {"n":5,"begin":36,"body":60,"sql":41,"fs":8,"api":792}
+TRACE reader {"start":78,"frames":[687,693,699,704,709,712,716,722,727,732,739,743]}
+TRACE {"n":4,"begin":21,"body":119,"sql":15,"fs":17,"api":826}
+TRACE {"n":3,"begin":14,"body":20,"sql":22,"fs":9,"api":839}
+TRACE {"n":7,"begin":36,"body":101,"sql":20,"fs":13,"api":817}
+TRACE {"n":6,"begin":36,"body":66,"sql":16,"fs":10,"api":831}
+TRACE {"n":8,"begin":37,"body":68,"sql":17,"fs":8,"api":833}
+TRACE {"n":2,"begin":7,"body":25,"sql":18,"fs":10,"api":863}
+[ { docs: '12', revisions: '12', audits: '12' } ]
+2026-12-20T10:08:42.481Z node --import tsx tests/drawing-load.mjs
+Created 12 local images before starting network requests.
+Local sign-up limit. Waiting 10 seconds before retry.
+Fixture generation ms 17217
+{"name":"Progress 0","size":4302387,"codes":[201,200],"ms":433}
+{"name":"Progress 1","size":4302241,"codes":[201,200],"ms":226}
+{"name":"Progress 2","size":4302436,"codes":[201,200],"ms":434}
+{"name":"Progress 3","size":4303597,"codes":[201,200],"ms":433}
+{"name":"Progress 4","size":4304263,"codes":[201,200],"ms":456}
+{"name":"Progress 5","size":4303996,"codes":[201,200],"ms":298}
+{"name":"Progress 6","size":4303226,"codes":[201,200],"ms":386}
+{"name":"Progress 7","size":4302973,"codes":[201,200],"ms":322}
+{"name":"Progress 8","size":4302872,"codes":[201,200],"ms":450}
+{"name":"Progress 9","size":4303389,"codes":[201,200],"ms":405}
+{"name":"Progress 10","size":4303170,"codes":[201,200],"ms":383}
+{"name":"Progress 11","size":4303779,"codes":[201,200],"ms":291}
+1920x1490 images, total bytes 51638329 verified downloads + denial 12 wall 533
+12 forced post-commit resets, 12 file POSTs + 12 metadata checks under 1KB, same receipts, p95 including retries 456 ms
+200 dashboard reads at 50/s { reads: 200, errors: 0, p95: 127, wall: 4001 } upload wire body bytes 51641201
+exit 0
+TRACE {"n":14,"begin":1,"body":52,"sql":49,"fs":8,"api":194}
+TRACE {"n":24,"begin":17,"body":104,"sql":21,"fs":10,"api":246}
+TRACE {"n":18,"begin":6,"body":131,"sql":23,"fs":8,"api":262}
+TRACE {"n":20,"begin":15,"body":117,"sql":40,"fs":9,"api":267}
+TRACE {"n":23,"begin":17,"body":102,"sql":18,"fs":16,"api":299}
+TRACE {"n":19,"begin":10,"body":133,"sql":17,"fs":12,"api":309}
+TRACE {"n":22,"begin":17,"body":100,"sql":24,"fs":10,"api":310}
+TRACE {"n":13,"begin":0,"body":145,"sql":20,"fs":12,"api":381}
+TRACE {"n":15,"begin":2,"body":158,"sql":23,"fs":12,"api":384}
+TRACE {"n":16,"begin":2,"body":139,"sql":30,"fs":28,"api":386}
+TRACE {"n":21,"begin":16,"body":136,"sql":7,"fs":11,"api":397}
+TRACE {"n":17,"begin":3,"body":154,"sql":8,"fs":10,"api":419}
+[ { docs: '24', revisions: '24', audits: '24' } ]
+Temporary QA database removed
+exit 0
+2026-12-20T15:39:04.0090834+05:30

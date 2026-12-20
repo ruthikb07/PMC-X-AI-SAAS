@@ -1,5 +1,76 @@
 # Pilot API v1
 
+## Company plan approval
+
+A managed active plan takes effect immediately. The database date must fall within the inclusive effective and expiry dates, otherwise a new activation returns HTTP 409 and keeps the current term unchanged. Reapplying an identical successful operation returns its receipt. Reapply a future renewal on the start date. Plan suspension and expiry block new projects. The existing membership rules continue to govern project export.
+
+An authenticated company owner applies an approved plan at POST /v1/companies/{companyId}/enterprise/entitlements. The normal session, MFA, tenant checks and capacity lock still apply. Production, hosted and public-origin deployments require a vendor grant. A loopback developer server uses the historical fixture behavior only without a configured public key. Set COS_PLAN_PUBLIC_KEY to test managed behavior locally. Prior unsigned grants do not enable new projects, handover compilation or protected integration operations in managed mode. The company’s existing records remain intact. This feature does not collect payments or apply new billing restrictions to existing workflows.
+
+1. The company owner shares the company ID from **Project setup → Activate or renew a company plan** and the latest revision from company administration. For a new company use revision 0.
+2. On the vendor's offline workstation, prepare an object with company (UUID), expectedRevision (integer) and plan. Include all plan terms in the order shown in [the schema](../apps/api/src/plan-grant.ts). Use a fresh UUID operation per decision. Check status, effective date, expiry, enabled modules, cap and reason. Ensure the cap covers existing active projects.
+3. Run the offline issuer from the source directory with a JSON request path. Provide the vendor Ed25519 private key as PEM on standard input from a protected source. Keep private material outside the source tree, application server and client devices. Save only the resulting signed JSON for the customer.
+
+~~~sh
+node --import tsx scripts/issue-plan.mjs request.json < "$PRIVATE_KEY_PATH" > approval.json
+~~~
+
+4. The owner selects the signed file, previews the company, status, limits and dates, then chooses **Verify and apply plan**. The API verifies normalized terms, company and expected revision, then writes an immutable revision and audit entry in one transaction. Replaying the same approved operation returns the original record. A different payload for that operation or a stale revision produces a conflict. The screen reads the current record again after submission. Request a replacement if the company or revision changed.
+5. For renewals, expiry, suspensions and corrections, issue a new signed revision. A new revision takes effect as the latest immediately. A future effective date blocks covered operations until that date. Do not submit future renewals prematurely. For key rotation update the public key, reissue any pending approvals and retain the original audit records. A hosted cutover requires an approved grant for each migrated organization.
+
+## Dashboard and portfolio reads
+
+Both the portfolio and control tower first verify project access. They read the permitted projects and report inputs within a repeatable-read transaction. A record added or revoked after the snapshot is reflected by a later request. Each handler groups identical GET requests for 12 ms using authenticated user ID, project ID and validated filters as its key. A group closes before database work begins. Writes and exports do not share these reads. These endpoints return `Cache-Control: private, no-store`.
+
+The portfolio omits delivery, warehouse and contractor queries only where the source registers are absent. The control tower checks for operational and commercial inputs only within the selected, authorized projects. It can calculate approved budgets and posted expenses directly when there are no other financial records and no date constraints. It takes the latest approved budget per project before filtering currency. A missing budget stays null, and actual expenses remain recognized while a reversal is pending. Date filters and additional commercial registers select the full ledger. If a new source is added to `project_profitability_by_currency`, update both the source checks and the parity tests in `tests/phase10-control-tower.ts`.
+
+[Performance and verification](audit/2026-12-16-dashboard.md) · [Earlier measurements](audit/2026-12-14-field-reliability.md)
+
+## Cited follow-up questions
+
+`POST /v1/projects/:p/intelligence/ask` accepts the existing question, assistant role and operation UUID, with optional `conversation: true` and `previous` (prior answer UUID). Existing search clients may omit both. A referential question loads a prior answer only for the same project and actor with current source access. Explicitly named records take precedence. The previous answer text is never used as evidence. Retrying a successful operation returns its saved snapshot after checking current access. Reusing it with changed inputs conflicts.
+
+For conversational site and planning questions, tied task matches can return `needsSelection: true`. A client presents distinct authorized task names and asks the user to choose. It must not treat this reply as a verified subject for a pronoun or present a date from an arbitrary match. A subsequent explicit full task name takes precedence over a prior subject. The local model sees one source. The UI shows its single citation while the server retains the retrieval record.
+
+The optional Qwen processor receives the question, a prior sanitized question for follow-ups and one authorized source's kind, title and excerpt. It runs outside the database transaction. Before saving, the API checks membership, operation and fresh evidence again. If the evidence changes, the model output is discarded. The server constrains the answer to exact alternatives derived from the record, validates the returned choice, and supplies citation [1]. The model has no tools or write authority. It cannot grant permissions, release money, certify quantities or issue permits. Provider kind `local-language-model` is saved only for an accepted inference. Otherwise the existing rules and search provider handles the request, including refusals, insufficient evidence and conflicts. Reviewers must check the original record.
+
+The manager's weekly draft uses a fresh authorized project overview and the seven work dates ending on the project date. It lists current report states separately, excludes superseded entries and does not sum quantities, include private notes, submit decisions or send messages. It is a deterministic editable draft.
+
+Mobile offline diary and issue submissions replay the original operation UUID and unchanged payload to `/execution/work-logs` and `/execution/issues`. An explicit correction replaces only the exact rejected encrypted row and uses a new operation. Denials do not become new offline writes. Acknowledging a site instruction still requires a connection.
+
+### Drawing uploads
+
+The web form sends PDFs and images of 49,152 bytes or more to the existing project documents POST endpoint using `application/octet-stream`. Its first line is a UTF-8 JSON object of up to 2,048 bytes. Send a single LF byte and the original file bytes, between 1 and 4,500,000 bytes. The metadata requires `v` equal to `1`, `name`, `expectedRevision` and `kind` (`image` or `pdf`). `audience` defaults to `project`. The JSON endpoint with base64 image or PDF remains available. The two formats share access checks, file validation, revision history and audit records. The receipt query uses JSON in both cases.
+
+### Busy uploads
+
+Authenticated drawing uploads wait for a write slot before opening a database transaction. The write queue admits at most 12 active and waiting database operations combined. With the default ten connections, six can write concurrently and six can wait up to three seconds. A smaller pool allows at most its capacity less two writers, with a minimum of one. Leave enough connections for other operations. Transactional authorization runs when the writer obtains a connection. The same pre-write 503 applies on queue overflow or expiry.
+
+To exercise the mixed test, set `WEB_TEST_ORIGIN` to a disposable local HTTP site on 127.0.0.1 and run `pnpm test:upload-load`. This creates two accounts, a project and 12 drawings. The test discards all 12 initial successful replies, verifies the original receipts and private file contents, and checks 200 dashboard reads. Its p95 limits are 1,200 ms for uploads with recovery and 300 ms for reads. The site must support ordinary sign-up. Do not run this against a shared customer database.
+
+The API permits four concurrent image decoders per process. Up to eight additional requests can wait in arrival order for at most three seconds each. A timed-out waiter or a full queue gets the existing 503 busy message before evidence storage. A slot is returned only after the native JPEG decode completes or the PNG worker exits. This short in-process wait is separate from durable offline drafts. The sender remains responsible for recovery if the server restarts. PDF processing uses a separate four-unit queue with at most ten waiting jobs and a three-second wait. A metadata reader uses one unit and a short-lived JVM with at most 96 MiB heap and 32 MiB direct memory. A page render reserves two units together and retains 192 MiB heap and 64 MiB direct memory. The total JVM overhead is additional. Use `pnpm test:pdf-load` against the disposable site to issue twelve distinct large PDFs and check the original bytes and outsider denial. The upload target is p95 below 1,200 ms.
+
+Direct PDF issue accepts at most 12 in-flight PDF requests per process, including the inspection and write phases. The initial check verifies the authenticated manager and the expected revision. The API releases that database connection before inspecting a new file. Only overlapping requests from the same person in the same project and audience can share a reader. Each reader processes up to 12 length-prefixed inputs, in order, within one 30-second deadline. It closes when its queue empties. Each file has its own parser and returns its own page count. An invalid file gets 400. If the reader stops, unfinished requests get 503. Every writer must still pass the final transactional access and revision checks. Identical content can replay its original result. Competing content gets 409. Page previews and other workflows use separate processes.
+
+Web and mobile retry the original project image, PDF or photo request up to three times with increasing delays and jitter only for HTTP 503 with the exact pre-write message `Upload processing is busy. Retry shortly.`. A nonempty operation or an integer expected revision for a document is required. Cancellation ends the wait. A separate single replay is permitted for explicit socket resets (ECONNRESET, EPIPE or UND_ERR_SOCKET) on a serialized POST to the project documents or reports collection. The exact request must contain a named document with a nonnegative expected revision and image or PDF, or a report photo with an operation UUID. The API checks identity and project access on every attempt. An identical retry must resolve to the original receipt and changed content must conflict. Cancellation, unrelated writes and 409 conflicts stay with the original workflow.
+
+On an explicit socket reset or an opaque fetch TypeError, binary uploads and JSON documents with at least 65,536 base64 characters first check for a receipt on platforms with Web Crypto. A matching receipt completes the original request. If the server replies 404, only an explicit socket reset permits an automatic replay. An opaque network failure never triggers a second automatic write. In the browser, a drawing whose submission cannot be confirmed retains its original request for a manual retry while the form is open. Searching and clearing filters preserve a selected file. Leaving the page clears the retry.
+
+The standalone API adds five seconds of socket grace beyond its advertised idle interval. The production web launcher and container use a 15-second idle timeout. Development mode, hosted functions and upstream proxies may have different lifetimes. Measure the complete hosted path with realistic uploads and align the proxy timeouts before release.
+
+## Company and project setup · 14 December 2026
+
+Authenticated callers can send a stable UUID in `operation` when creating a company or a project. Use a new UUID for each intentional creation, including two projects with the same name. Reuse the UUID with identical facts when a response is lost. The web form keeps only the request digest and ID for pending retries in the current tab. A successful save clears that key. The legacy fallback treats the same normalized creation payload without an operation as the same request within the same scope. It cannot distinguish two intentional, identical creates. No receipts were inferred for records predating migration 101.
+
+| Request | Checks and response |
+|---|---|
+| `POST /v1/companies` | Send `name` and optional `operation`. Scoped to the current user. A replay returns the same company ID and name. |
+| `POST /v1/companies/:c/projects` | Owner only. Send `name`, optional `reportingTimezone` and optional `operation`. Scope includes the company. Reusing an operation with different facts returns 409. A saved request can be recovered even after the plan fills. New work must satisfy the current entitlement and active project count. |
+| `POST /v1/projects/:p/handover-packages/archive` | A restore requires the owner, core access and an available slot. Create, restore, archive and plan changes serialize on the company. Replays return the original event. |
+| `POST /v1/companies/:c/enterprise/entitlements` | A new limit below actual active usage returns 409, with no new plan revision. Archive projects first. No automatic archive or deletion occurs. |
+| `GET /v1/projects/:p` | Field and manager views include the local calendar date in `projectDate` and a per-report `own` flag. Review rejects the original reporter with 403 even after a role change. Corrections retain the original task and report reference. |
+
+The approval inbox combines the existing authorized workflow notifications, submitted site reports, material requests, purchase orders and contractor bills. Each decision still goes through its own permission and evidence checks. An unavailable register is reported separately. The inbox is not a substitute for checking specialty review queues.
+
 ## Project contractor directory
 
 Project managers list the current directory at `GET /v1/projects/{p}/contractors`. Read a contractor's earlier names, trade, contact email and active status at `GET /v1/projects/{p}/contractors/{id}/history`. The newest revision appears first.
@@ -26,13 +97,14 @@ Web uses same-origin HTTP-only session cookies via the Next.js proxy. Native sen
 | GET /v1/projects/{p}/reports/{r}/photo | Manager or submitter. Checks active membership on every request, streams image bytes |
 | POST /v1/projects/{p}/reports/{r}/review | Manager. Supply decision (approved/returned), reason, version (1). Returns require a reason. A different second decision returns 409 |
 | GET /v1/projects/{p}/documents | Active member. Register with current and previous numbered revisions |
+| POST /v1/projects/{p}/documents/receipt | Read-only lookup by the issuing manager. Send name, expectedRevision, audience (default project), kind (image or pdf) and the SHA-256 digest of the original decoded file as 64 lowercase hex characters. Returns 200 with the recorded id and revision for that exact issue, even after supersession. Returns 404 on no match or another issuer. Never creates a revision. |
 | POST /v1/projects/{p}/documents | Manager. Supply name, expectedRevision (0 for a new drawing), image (base64). Matching retry returns the recorded revision. Stale base returns 409 |
 | GET /v1/projects/{p}/documents/{d}/{revision} | Active member. Streams the original issued bytes |
 | GET /v1/projects/{p}/export | Manager. JSON snapshot of core project records with evidence digests and audit history |
 
 Units are m, m², m³, kg, t and each. Amounts use PostgreSQL numeric(15,3). A report records an incremental quantity. An approved correction replaces its named report with a full replacement quantity. Submitted, returned and superseded reports contribute zero to the dashboard. Overdue counts compare a task’s due date with the database current date when its approved quantity is below its plan. The task bar caps visual fill at 100% and keeps the numerical total visible.
 
-Image ingress accepts at most 6,000,000 base64 characters and 20 megapixels. PNG must be non-interlaced. The decoder runs in bounded workers. Original image metadata and byte hashes are retained in restricted storage. Photo location metadata may be present. HTTP 400 indicates input validation, 401 expired/absent identity, 403 unauthorized action, 404 unavailable resource, 409 conflict, and 503 temporary decoding capacity. Stable submission IDs allow a client to repeat a timed-out POST. Each response must be checked before removing a queued entry.
+Image ingress accepts at most 6,000,000 base64 characters and 20 megapixels. PNG must be non-interlaced. JPEG validation uses a bounded asynchronous native decode of the entire image at the original dimensions. Decoding fails on warnings and is limited to 20 million input pixels with an eight-second processing timeout. PNG validation runs in an isolated worker with checksum and animation checks. Original image metadata and byte hashes are retained in restricted storage. Photo location metadata may be present. HTTP 400 indicates input validation, 401 expired/absent identity, 403 unauthorized action, 404 unavailable resource, 409 conflict, and 503 temporary decoding capacity. Stable submission IDs allow a client to repeat a timed-out POST. Each response must be checked before removing a queued entry.
 
 See the executable workflow tests for complete requests. Schema and application authorization jointly enforce project associations. The pilot exposes two project roles. Actions, exports and file reads are scoped on the server. Project lists and history still need production pagination and data-retention controls.
 
@@ -416,7 +488,7 @@ Pass `next` as the next request's `cursor` with the same text and filters. Pages
 
 ### PDF revisions
 
-Use `POST /v1/projects/:p/documents` with `name`, `expectedRevision`, optional `audience`, and a base64 `pdf` field. The existing `image` input continues to issue JPEG/PNG. Changing between the PDF and raster formats requires a new document identity. An identical retry for an earlier issued revision returns the original identity and revision. A different file using a stale base returns 409.
+For the JSON version of the drawing upload, use `POST /v1/projects/:p/documents` with `name`, `expectedRevision`, optional `audience`, and a base64 `pdf` field. The existing `image` input continues to issue JPEG/PNG. Changing between the PDF and raster formats requires a new document identity. An identical retry for an earlier issued revision returns the original identity and revision. A different file using a stale base returns 409.
 
 The revision search includes `media_type` and nullable `page_count`. For backward compatibility, the original list endpoint returns raster project drawings by default. Pass `?includePdf=true` for all project formats. `GET /v1/projects/:p/documents/:id/:revision/pages/:page` returns the authorized PNG preview, numbered from 1. `GET /v1/projects/:p/documents/:id/:revision` downloads the original PDF as an attachment. A missing or unauthorized page returns 404. Both private routes send no-store cache headers.
 
@@ -661,3 +733,25 @@ A project manager can issue one current, field-readable drawing to the current c
 | Record the digest of the downloaded bytes | `POST /v1/contractor-inbox/:id/receipt` |
 
 Originals, PDF pages and receipts require the claimed account and an eligible current delivery. Revision supersession, an intervening contractor retirement or contact replacement, and withdrawal invalidate an earlier copy. Archive, organization export policy, restricted filing and revoked membership are checked against current records. Previously saved files remain in the recipient's possession.
+
+## Project email capture · 20 December 2026
+
+On a loopback development instance without `RESEND_API_KEY` or `EMAIL_FROM`, open **Overview → Common tasks → Email** as a project manager. The dialog holds an unfinished message in memory until navigation or reload. Review recipients and photos before choosing **Capture locally**. Retry an unconfirmed capture with the original operation. If a retry reports invalid input or lost recipient access, use **Edit** and **Refresh members**. Corrections keep the original operation so a previous commit prevents duplicate capture. No delivery worker consumes these records. There is no provider fallback, address input, notification or external delivery.
+
+| Route under `/v1/projects/:p/email` | Contract |
+|---|---|
+| `GET /recipients` | Other active members of this project. Returns IDs and display names only. |
+| `POST` | Strict JSON with `operation` UUID, `expectedSender` equal to the signed-in ID, 1–30 unique `recipientIds`, single-line `subject` up to 160 characters, `message` up to 5,000 characters, and `photos` array. Each photo contains only `name`, `type` (image/jpeg or image/png), and canonical base64 `data`. Up to six distinct photos, 4,000,000 decoded bytes combined. |
+| `GET /:id` | Only the original sender with current manager access can read back the capture including the original bytes and ordered recipient IDs. |
+
+The server derives the sender from `identity()`. The expected sender protects against account changes. The API rechecks access after decoding and locks membership for the write. It stores a single immutable snapshot, its recipients and a `project_email.captured` audit entry atomically. Success returns HTTP 201 with `id` and `status` equal to `captured`. Exact retries return the same receipt while still authorized. Changed reuse or account mismatch returns 409. Invalid input returns 400. Ineligible recipients and insufficient roles return 403. Inaccessible projects, other senders’ captures and disabled local routes return 404. Archive controls still apply.
+
+## Drawing to RFI · 20 December 2026
+
+**Start RFI** links the selected current project drawing to the existing RFI form using a document ID and revision. The register checks this pair against authorized current options. An outdated link warns the user and leaves the form closed. The original RFI and individual answers keep separate revision references. A manager-only filing hides its document choice, ID, name and revision from field users, including in historical answers. Field requests and answers cannot attach a restricted document by ID. Restoring access reveals the original references without rewriting history.
+
+## Current filing restrictions · 20 December 2026
+
+For non-managers a restricted project document is absent from submittal and work permit options and submittal file history. An otherwise visible permit keeps its hazards, controls and decisions. The request and decision fields `document_id`, `document_revision` and `document_name` are null when the viewer has no access. Quality permissions alone do not grant access to manager filings. Requests, issue decisions, submittals and revisions recheck the filing before accepting new evidence or returning a retry receipt.
+
+A named non-manager recipient can access a transmittal only while every pinned file is readable. The register, recipient list, downloads, as-built manifest and acknowledgement share this rule. Existing recall and export rules still apply. Issuing a new packet containing a manager-only file to any active non-manager recipient returns 409, including files selected through an accepted submittal. Changing visibility preserves the original evidence and audit records. Previously downloaded copies are outside the server's control.

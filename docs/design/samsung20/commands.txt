@@ -1,0 +1,2409 @@
+Construction OS — Samsung USB session, 16 December 2026
+PowerShell, D:\PMC software XAI. Commands below are the recorded invocations.
+Captured stdout and stderr follow each exit code. Newlines are normalized to LF.
+The prelude set the tool search path and local runtimes.
+$env:PATH="$pwd\.local\ui-tools;$pwd\node_modules\.bin;"+$env:PATH;$env:NEXT_TELEMETRY_DISABLED='1';$env:JAVA_HOME="$pwd\.local\toolchains\jdk-21";$env:COS_PDF_RUNTIME="$pwd\.local\pdf-renderer";
+
+This log includes unsuccessful attempts. Entries marked running have no exit code.
+The long-running development server is shown at the time of capture.
+Phone serial masked at the source by the usb command. Omitted the verbose battery probe,
+private service access logs, credentials, device screenshots and generated build outputs.
+The commands with .local/phone20 use this session's temporary, device-specific tools.
+Ignore the transport number on a new connection. These are records, not replay instructions.
+
+--- usb ---
+PS> . ./scripts/android-env.ps1;node -e "const a=require('child_process').spawnSync('adb.exe',['devices','-l'],{encoding:'utf8',windowsHide:true,timeout:12000}); console.log((a.stdout||'').replace(/^\S+\s+(?=(?:device|unauthorized|offline|recovery)\b)/gm,'[id] ')); if(a.error)console.log(a.error.code);if(a.stderr)console.log(a.stderr.slice(0,180));process.exitCode=a.status??1"
+Exit code: 0
+List of devices attached
+[id] device product:pa3qxins model:SM_S938B device:pa3q transport_id:18
+
+
+
+--- embed ---
+PS> $env:CI='1';$env:EXPO_NO_DOTENV='1';$env:EXPO_OFFLINE='1';$env:EXPO_NO_TELEMETRY='1';$env:EXPO_PUBLIC_API_ORIGIN='http://127.0.0.1:4673';$env:EXPO_PUBLIC_WEB_ORIGIN='http://127.0.0.1:4673';pnpm --filter @cos/mobile exec expo export:embed --entry-file index.js --platform android --dev true --minify false --bundle-output ../../.local/phone20/assets/index.android.bundle --assets-dest ../../.local/phone20/res --max-workers 2 --reset-cache
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+| (node:33256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:33256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Android Bundled 9054ms apps\mobile\index.js (946 modules)
+Writing bundle output to: ../../.local/phone20/assets/index.android.bundle
+Copying 5 asset files
+Done writing bundle output
+
+--- target ---
+PS> . ./scripts/android-env.ps1; $model=adb -t 18 shell getprop ro.product.model; if($model -ne "SM-S938B"){throw 'Samsung is unavailable'};Write-Output $model;adb -t 18 shell getprop ro.build.version.sdk;adb -t 18 shell wm size;adb -t 18 shell dumpsys window policy|Select-String 'showing='|Select-Object -First 1;adb -t 18 shell dumpsys power|Select-String '^  mWakefulness='|Select-Object -First 1; adb -t 18 shell pm list packages --user current com.constructionos.field;adb -t 18 reverse --list|ForEach-Object {($_ -split ' ')[-2..-1] -join ' '}
+Exit code: 0
+SM-S938B
+37
+Physical size: 1080x2340
+
+      showing=false
+  mWakefulness=Awake
+package:com.constructionos.field
+package:com.constructionos.field.pilot
+
+
+
+--- backend20-migrate ---
+PS> pnpm migrate
+Exit code: 0
+
+> construction-os@0.1.0 migrate D:\PMC software XAI
+> tsx --env-file=.env apps/api/src/migrate.ts
+
+Identity and project migrations are current.
+
+--- linkcheck ---
+PS> node -e "const fs=require('node:fs'),a=require('node:assert/strict'),b=fs.readFileSync('.local/phone20/assets/index.android.bundle','utf8');for(const phrase of ['http://127.0.0.1:4673','How much is left?','Find a tool','Save for later','Review and correct']){a.ok(b.includes(phrase),phrase);console.log(phrase,'present')}fetch('http://127.0.0.1:4674/v1/health').then(r=>r.json()).then(d=>{a.equal(d.status,'ready');console.log('USB test link and local API ready')})"
+Exit code: 0
+http://127.0.0.1:4673 present
+How much is left? present
+Find a tool present
+Save for later present
+Review and correct present
+USB test link and local API ready
+
+--- status1 ---
+PS> python -X utf8 .local/phone20/device.py status
+Exit code: 0
+In foreground: False test mapping []
+
+--- state ---
+PS> python -X utf8 -c "import sys;sys.path.insert(0,'.local/phone20');from flow import protect,check;check();assert protect(protect('temporary test',True),False)=='temporary test';print('Temporary fixture state round trip verified.')"
+Exit code: 1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys;sys.path.insert(0,'.local/phone20');from flow import protect,check;check();assert protect(protect('temporary test',True),False)=='temporary test';print('Temporary fixture state round trip verified.')
+                                                                                                         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local/phone20\flow.py", line 7, in protect
+    if r.returncode!=0 or not r.stdout.strip():raise Exception("Local test session unavailable")
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: Local test session unavailable
+
+--- protected-state ---
+PS> python -X utf8 -c "import sys;sys.path.insert(0,'.local/phone20');from flow import protect,check;check();assert protect(protect('temporary test',True),False)=='temporary test';print('Temporary fixture state round trip verified.')"
+Exit code: 1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys;sys.path.insert(0,'.local/phone20');from flow import protect,check;check();assert protect(protect('temporary test',True),False)=='temporary test';print('Temporary fixture state round trip verified.')
+                                                                                                         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local/phone20\flow.py", line 7, in protect
+    if r.returncode!=0 or not r.stdout.strip():raise Exception("Local test session unavailable")
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: Local test session unavailable
+
+--- arm64 ---
+PS> . ./scripts/android-env.ps1;$env:EXPO_OFFLINE='1';$env:EXPO_NO_DOTENV='1';$env:NODE_ENV='development';$env:CI='1';./apps/mobile/android/gradlew.bat -p apps/mobile/android --offline --no-daemon -I "$pwd/.local/phone20/phone.gradle" :app:assembleDebug '-PreactNativeArchitectures=arm64-v8a' --max-workers=3 --console=plain
+Exit code: 0
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:shared:compileJava NO-SOURCE
+> Task :gradle-plugin:shared:processResources NO-SOURCE
+> Task :gradle-plugin:shared:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+> Task :gradle-plugin:shared:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:settings-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-module-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:jar UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:jar UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+> Task :expo-module-gradle-plugin:classes UP-TO-DATE
+> Task :expo-module-gradle-plugin:jar UP-TO-DATE
+
+> Configure project :
+[32m[ExpoRootProject][0m The Kotlin Gradle plugin used by this build is [32m2.2.10[0m, but the version catalog declares [33m2.2.0[0m. Using the plugin version.
+[32m[ExpoRootProject][0m Using the following versions:
+  - buildTools:  [32m37.0.0[0m
+  - minSdk:      [32m24[0m
+  - compileSdk:  [32m37[0m
+  - targetSdk:   [32m36[0m
+  - ndk:         [32m27.1.12297006[0m
+  - kotlin:      [32m2.2.10[0m
+  - ksp:         [32m2.2.10-2.0.2[0m
+
+> Configure project :app
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-max-sdk-override-plugin[0m'
+  [expo-max-sdk-override-plugin] This plugin will find all permissions declared with `android:maxSdkVersion`. If there exists a declaration with the `android:maxSdkVersion` annotation and another one without, the plugin will remove the annotation from the final merged manifest. In order to see a log with the changes run a clean build of the app.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+
+> Configure project :expo
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+
+Using expo modules
+  - [32mexpo-dom-webview[0m (58.0.2)
+  - [32mexpo-log-box[0m (58.0.15)
+  - [32mexpo-constants[0m (58.0.16)
+  - [32mexpo-modules-core[0m (58.2.1)
+  - [32mexpo-sqlite[0m (58.0.18)
+  - [33m[📦][0m [32mexpo-asset[0m (58.0.21)
+  - [33m[📦][0m [32mexpo-background-task[0m (58.0.14)
+  - [33m[📦][0m [32mexpo-crypto[0m (58.0.9)
+  - [33m[📦][0m [32mexpo-file-system[0m (58.0.16)
+  - [33m[📦][0m [32mexpo-font[0m (58.0.12)
+  - [33m[📦][0m [32mexpo-image-loader[0m (58.0.3)
+  - [33m[📦][0m [32mexpo-image-picker[0m (58.0.10)
+  - [33m[📦][0m [32mexpo-keep-awake[0m (58.0.4)
+  - [33m[📦][0m [32mexpo-secure-store[0m (58.0.3)
+  - [33m[📦][0m [32mexpo-task-manager[0m (58.0.15)
+  - [33m[📦][0m [32munimodules-app-loader[0m (58.0.2)
+
+
+> Task :expo-constants:preBuild UP-TO-DATE
+> Task :expo-dom-webview:preBuild UP-TO-DATE
+> Task :expo-log-box:preBuild UP-TO-DATE
+> Task :expo-modules-core:decompressPrebuiltNativeLibs UP-TO-DATE
+> Task :expo-modules-core:preBuild UP-TO-DATE
+> Task :expo-sqlite:preBuild UP-TO-DATE
+> Task :app:generateAutolinkingNewArchitectureFiles UP-TO-DATE
+> Task :react-native-community_netinfo:generateCodegenSchemaFromJavaScript UP-TO-DATE
+> Task :react-native-community_netinfo:generateCodegenArtifactsFromSchema UP-TO-DATE
+> Task :react-native-community_netinfo:preBuild UP-TO-DATE
+> Task :react-native-safe-area-context:generateCodegenSchemaFromJavaScript UP-TO-DATE
+> Task :app:generateAutolinkingPackageList UP-TO-DATE
+> Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+> Task :app:generateCodegenArtifactsFromSchema SKIPPED
+> Task :app:generateReactNativeEntryPoint UP-TO-DATE
+> Task :react-native-safe-area-context:generateCodegenArtifactsFromSchema UP-TO-DATE
+> Task :react-native-safe-area-context:preBuild UP-TO-DATE
+> Task :app:unpackSqlCipherRuntime UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
+> Task :expo-dom-webview:processDebugNavigationResources UP-TO-DATE
+> Task :expo-log-box:preDebugBuild UP-TO-DATE
+> Task :expo-log-box:processDebugNavigationResources UP-TO-DATE
+> Task :expo-modules-core:preDebugBuild UP-TO-DATE
+> Task :expo-modules-core:processDebugNavigationResources UP-TO-DATE
+> Task :expo-sqlite:preDebugBuild UP-TO-DATE
+> Task :expo-sqlite:processDebugNavigationResources UP-TO-DATE
+> Task :react-native-community_netinfo:preDebugBuild UP-TO-DATE
+> Task :react-native-community_netinfo:processDebugNavigationResources UP-TO-DATE
+> Task :react-native-safe-area-context:preDebugBuild UP-TO-DATE
+> Task :react-native-safe-area-context:processDebugNavigationResources UP-TO-DATE
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-modules-core:generateDebugResources UP-TO-DATE
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
+> Task :expo:generateInlineModules
+> Task :expo:generatePackagesList UP-TO-DATE
+> Task :expo:preBuild
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :expo:preDebugBuild
+> Task :expo:processDebugNavigationResources UP-TO-DATE
+> Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo:generateDebugResources UP-TO-DATE
+> Task :expo:packageDebugResources UP-TO-DATE
+> Task :expo:parseDebugLocalResources UP-TO-DATE
+> Task :expo:generateDebugRFile UP-TO-DATE
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
+> Task :app:generateDebugResources
+> Task :expo-constants:createDebugExpoConfig
+> Task :app:packageDebugResources
+> Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-dom-webview:generateDebugResources UP-TO-DATE
+> Task :expo-dom-webview:packageDebugResources UP-TO-DATE
+> Task :expo-dom-webview:parseDebugLocalResources UP-TO-DATE
+> Task :expo-dom-webview:generateDebugRFile UP-TO-DATE
+> Task :expo-dom-webview:javaPreCompileDebug UP-TO-DATE
+> Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-log-box:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-log-box:generateDebugResources UP-TO-DATE
+> Task :expo-log-box:packageDebugResources UP-TO-DATE
+> Task :expo-log-box:parseDebugLocalResources UP-TO-DATE
+> Task :expo-log-box:generateDebugRFile UP-TO-DATE
+> Task :expo-log-box:javaPreCompileDebug UP-TO-DATE
+> Task :expo-sqlite:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-sqlite:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-sqlite:generateDebugResources UP-TO-DATE
+> Task :expo-sqlite:packageDebugResources UP-TO-DATE
+> Task :expo-sqlite:parseDebugLocalResources UP-TO-DATE
+> Task :expo-sqlite:generateDebugRFile UP-TO-DATE
+> Task :expo-sqlite:javaPreCompileDebug UP-TO-DATE
+> Task :expo:javaPreCompileDebug UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugBuildConfig UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugResources UP-TO-DATE
+> Task :react-native-community_netinfo:packageDebugResources UP-TO-DATE
+> Task :react-native-community_netinfo:parseDebugLocalResources UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugRFile UP-TO-DATE
+> Task :react-native-community_netinfo:javaPreCompileDebug UP-TO-DATE
+> Task :react-native-community_netinfo:compileDebugJavaWithJavac UP-TO-DATE
+> Task :react-native-community_netinfo:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :react-native-safe-area-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :react-native-safe-area-context:generateDebugBuildConfig UP-TO-DATE
+> Task :react-native-safe-area-context:generateDebugResources UP-TO-DATE
+> Task :react-native-safe-area-context:packageDebugResources UP-TO-DATE
+> Task :react-native-safe-area-context:parseDebugLocalResources UP-TO-DATE
+> Task :react-native-safe-area-context:generateDebugRFile UP-TO-DATE
+> Task :react-native-safe-area-context:compileDebugKotlin UP-TO-DATE
+> Task :react-native-safe-area-context:javaPreCompileDebug UP-TO-DATE
+> Task :react-native-safe-area-context:compileDebugJavaWithJavac UP-TO-DATE
+> Task :react-native-safe-area-context:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-modules-core:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :expo:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:javaPreCompileDebug UP-TO-DATE
+> Task :expo:mergeDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:generateDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugAssets UP-TO-DATE
+> Task :expo-log-box:generateDebugAssets UP-TO-DATE
+> Task :expo-log-box:mergeDebugAssets UP-TO-DATE
+> Task :expo-sqlite:generateDebugAssets UP-TO-DATE
+> Task :expo-sqlite:mergeDebugAssets UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugAssets UP-TO-DATE
+> Task :react-native-community_netinfo:mergeDebugAssets UP-TO-DATE
+> Task :react-native-safe-area-context:generateDebugAssets UP-TO-DATE
+> Task :react-native-safe-area-context:mergeDebugAssets UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :expo-modules-core:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-modules-core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :react-native-community_netinfo:processDebugJavaRes NO-SOURCE
+> Task :expo-log-box:compileDebugKotlin UP-TO-DATE
+> Task :expo-dom-webview:compileDebugKotlin UP-TO-DATE
+> Task :expo-dom-webview:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-dom-webview:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-log-box:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-log-box:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-modules-core:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:mergeDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:processDebugJavaRes UP-TO-DATE
+> Task :expo-log-box:processDebugJavaRes UP-TO-DATE
+> Task :expo-modules-core:processDebugJavaRes UP-TO-DATE
+> Task :react-native-safe-area-context:processDebugJavaRes UP-TO-DATE
+> Task :expo-constants:createExpoFingerprint
+> Task :expo-constants:preDebugBuild
+> Task :expo-constants:processDebugNavigationResources UP-TO-DATE
+> Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-constants:generateDebugResources UP-TO-DATE
+> Task :expo-constants:packageDebugResources UP-TO-DATE
+> Task :expo-constants:parseDebugLocalResources UP-TO-DATE
+> Task :expo-constants:generateDebugRFile UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :expo-constants:compileDebugKotlin UP-TO-DATE
+> Task :expo-constants:javaPreCompileDebug UP-TO-DATE
+> Task :expo-constants:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-constants:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-constants:generateDebugAssets UP-TO-DATE
+> Task :expo-constants:mergeDebugAssets UP-TO-DATE
+> Task :expo-constants:processDebugJavaRes UP-TO-DATE
+> Task :react-native-safe-area-context:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :react-native-community_netinfo:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-log-box:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-modules-core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-dom-webview:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-constants:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-log-box:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-modules-core:writeDebugAarMetadata UP-TO-DATE
+> Task :react-native-community_netinfo:writeDebugAarMetadata UP-TO-DATE
+> Task :react-native-safe-area-context:writeDebugAarMetadata UP-TO-DATE
+> Task :expo:extractDeepLinksDebug UP-TO-DATE
+> Task :expo:processDebugManifest UP-TO-DATE
+> Task :expo-constants:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-constants:processDebugManifest UP-TO-DATE
+> Task :expo-dom-webview:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-dom-webview:processDebugManifest UP-TO-DATE
+> Task :expo-log-box:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-log-box:processDebugManifest UP-TO-DATE
+> Task :expo-modules-core:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-modules-core:processDebugManifest UP-TO-DATE
+> Task :react-native-community_netinfo:extractDeepLinksDebug UP-TO-DATE
+> Task :react-native-community_netinfo:processDebugManifest UP-TO-DATE
+> Task :react-native-safe-area-context:extractDeepLinksDebug UP-TO-DATE
+> Task :react-native-safe-area-context:processDebugManifest UP-TO-DATE
+> Task :expo:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-constants:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-constants:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-dom-webview:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-dom-webview:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-log-box:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-log-box:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-modules-core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-modules-core:compileDebugLibraryResources UP-TO-DATE
+> Task :react-native-community_netinfo:mapDebugSourceSetPaths UP-TO-DATE
+> Task :react-native-community_netinfo:compileDebugLibraryResources UP-TO-DATE
+> Task :react-native-safe-area-context:mapDebugSourceSetPaths UP-TO-DATE
+> Task :react-native-safe-area-context:compileDebugLibraryResources UP-TO-DATE
+> Task :expo:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo:mergeDebugNativeLibs NO-SOURCE
+> Task :expo:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-constants:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-constants:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-constants:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-log-box:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-log-box:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-log-box:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-modules-core:unpackExpoModulesV2Cpp UP-TO-DATE
+> Task :expo-sqlite:compileDebugKotlin UP-TO-DATE
+> Task :expo-sqlite:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-sqlite:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:processDebugNavigationResources
+> Task :expo-modules-core:configureCMakeDebug[arm64-v8a]
+> Task :expo:compileDebugKotlin UP-TO-DATE
+> Task :expo:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo:processDebugJavaRes UP-TO-DATE
+> Task :expo-sqlite:processDebugJavaRes UP-TO-DATE
+> Task :expo:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-sqlite:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-sqlite:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-sqlite:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-sqlite:processDebugManifest UP-TO-DATE
+> Task :expo-sqlite:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-sqlite:compileDebugLibraryResources UP-TO-DATE
+> Task :app:parseDebugLocalResources
+> Task :expo-sqlite:configureCMakeDebug[arm64-v8a]
+> Task :expo-sqlite:buildCMakeDebug[arm64-v8a]
+> Task :expo-sqlite:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-sqlite:mergeDebugNativeLibs UP-TO-DATE
+> Task :expo-sqlite:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :react-native-community_netinfo:mergeDebugJniLibFolders UP-TO-DATE
+> Task :react-native-community_netinfo:mergeDebugNativeLibs NO-SOURCE
+> Task :react-native-community_netinfo:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :react-native-safe-area-context:mergeDebugJniLibFolders UP-TO-DATE
+> Task :react-native-safe-area-context:mergeDebugNativeLibs NO-SOURCE
+> Task :react-native-safe-area-context:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
+> Task :expo-modules-core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-modules-core:mergeDebugNativeLibs UP-TO-DATE
+> Task :expo-modules-core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:compressDebugAssets
+> Task :app:generateDebugRFile
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :app:compileDebugKotlin
+
+> Task :app:processDebugMainManifest
+D:\PMC software XAI\.local\phone20\AndroidManifest.xml:6:5-259 Warning:
+	application@android:usesCleartextTraffic was tagged at AndroidManifest.xml:6 to replace other declarations but no other declaration present
+D:\PMC software XAI\.local\phone20\AndroidManifest.xml Warning:
+	provider#expo.modules.filesystem.FileSystemFileProvider@android:authorities was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
+D:\PMC software XAI\.local\phone20\AndroidManifest.xml Warning:
+	activity#expo.modules.imagepicker.ExpoCropImageActivity@android:exported was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+
+> Task :app:expoDebugOverrideMaxSdkConflicts
+[33m---------- Expo Max Sdk Override Plugin ----------[0m
+[32m>>> No 'android:maxSdkVersion' conflicts found[0m
+[33m--------------------------------------------------[0m
+
+> Task :app:processDebugManifest
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a]
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///D:/PMC%20software%20XAI/apps/mobile/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 50s
+242 actionable tasks: 33 executed, 209 up-to-date
+
+--- seal ---
+PS> python -X utf8 -c "import sys;sys.path.insert(0,'.local/phone20');from flow import protect,check;check();assert protect(protect('temporary test',True),False)=='temporary test';print('Temporary fixture state round trip verified.')"
+Exit code: 0
+Temporary fixture state round trip verified.
+
+--- verify ---
+PS> . ./scripts/android-env.ps1;$bt="$env:ANDROID_HOME\build-tools\37.0.0";& "$bt\apksigner.bat" verify --verbose .local/phone20/usb.apk; if($LASTEXITCODE -ne 0){throw 'Signature invalid'}; & "$bt\aapt.exe" dump badging .local/phone20/usb.apk|Select-String '^package:|^application-label:|^native-code:|^launchable-activity:'; python -X utf8 -c "from pathlib import Path;from zipfile import ZipFile;import hashlib;p=Path('.local/phone20/usb.apk');z=ZipFile(p);assert z.read('assets/index.android.bundle')==Path('.local/phone20/assets/index.android.bundle').read_bytes();print('Embedded bundle matches source export, APK SHA256',hashlib.sha256(p.read_bytes()).hexdigest())"
+Exit code: 0
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+
+package: name='com.constructionos.field.check20' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+application-label:'COS USB Check'
+launchable-activity: name='com.constructionos.field.MainActivity'  label='' icon=''
+native-code: 'arm64-v8a'
+Embedded bundle matches source export, APK SHA256 e3ba75ffea66e3a473c745b942e7e5d39bcfb51ef806722e0bf1d4b81e46a0e5
+
+
+--- install ---
+PS> . ./scripts/android-env.ps1; $m=adb -t 18 shell getprop ro.product.model; if($m -ne 'SM-S938B'){throw 'Device changed'}; $installed=adb -t 18 shell pm list packages --user current com.constructionos.field.check20; if($LASTEXITCODE -ne 0 -or $installed){throw 'Test package state changed'};if((Get-FileHash -Algorithm SHA256 .local/phone20/usb.apk).Hash -ne 'e3ba75ffea66e3a473c745b942e7e5d39bcfb51ef806722e0bf1d4b81e46a0e5'){throw 'Unexpected package'};adb -t 18 install --user current -t .local/phone20/usb.apk
+Exit code: 0
+Performing Streamed Install
+Success
+
+--- start ---
+PS> python -X utf8 -u .local/phone20/device.py start
+Exit code: 1
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\device.py", line 117, in <module>
+    launch()
+    ~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 42, in launch
+    foreground()
+    ~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 30, in foreground
+    if not visible():raise RuntimeError("Test app is not foreground. Input suspended.")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Test app is not foreground. Input suspended.
+
+--- prompt ---
+PS> python -X utf8 -u .local/phone20/prompt.py
+Exit code: 0
+Declined optional nearby devices access for isolated QA app.
+Verified Samsung startup, sign-in visible.
+
+--- signin ---
+PS> python -X utf8 -u .local/phone20/flow.py login search assistant
+Exit code: 1
+Check login
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 173, in <module>
+    {"login":login_test,"search":search,"assistant":assistant,"draft":draft,"conflict":conflict,"logout":logout,"restart":boot_check}[action]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 17, in login_test
+    login(email,password)
+    ~~~~~^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 102, in login
+    find("Online · 0 queued",timeout=55)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 72, in find
+    rows=nodes()
+  File "D:\PMC software XAI\.local\phone20\device.py", line 45, in nodes
+    foreground()
+    ~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 30, in foreground
+    if not visible():raise RuntimeError("Test app is not foreground. Input suspended.")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Test app is not foreground. Input suspended.
+
+--- resume ---
+PS> python -X utf8 -u .local/phone20/cancel.py
+Exit code: 0
+Cancelled Samsung Pass save for the temporary account.
+Synthetic user signed in to project and reached Today.
+
+--- search-ai ---
+PS> python -X utf8 -u .local/phone20/flow.py search assistant
+Exit code: 0
+Check search
+Plain-language search opened Attendance and showed an empty roster.
+Check assistant
+Task lookup and cited due date rendered.
+Cited task follow-up returned 12.000 cubic metres remaining.
+
+--- model-log ---
+PS> node --env-file=.env -e "const u=new URL(process.env.DATABASE_URL),s=require('node:fs').readFileSync('.local/phone20/review-name','utf8').trim();if(!/^cos_pilot_[0-9a-f]{16}$/.test(s)||u.hostname!=='127.0.0.1'||u.port!=='55438')throw Error('Expected test instance');u.pathname='/'+s;const p=new (require('pg').Pool)({connectionString:u.href});p.query(`"SELECT processing_provider,query_text,answer_snapshot->>'answer' AS message FROM ai_intelligence_logs WHERE project_id IN (SELECT id FROM projects WHERE name='Android field acceptance') ORDER BY recorded_at DESC LIMIT 5`").then(res=>console.log(res.rows)).finally(()=>p.end())"
+Exit code: 0
+[
+  {
+    processing_provider: 'local-qwen3-1.7b.v1',
+    query_text: 'How much is left?',
+    message: 'Inspect footing pour has 12.000 m³ remaining, based on approved work. [1]'
+  },
+  {
+    processing_provider: 'local-qwen3-1.7b.v1',
+    query_text: 'When is it due?',
+    message: 'Inspect footing pour is due on 2027-01-01. [1]'
+  },
+  {
+    processing_provider: 'local-qwen3-1.7b.v1',
+    query_text: 'footing',
+    message: 'For Inspect footing pour, the approved quantity is 0 m³ out of 12.000 m³ planned. The due date is 2027-01-01. [1]'
+  }
+]
+
+--- recovery ---
+PS> python -X utf8 -u .local/phone20/flow.py draft
+Exit code: 1
+Check draft
+Recent test-app controls ['CONSTRUCTION OS', 'Ask AI', '✦ Ask AI', 'Online · 0 queued', 'Attendance', 'Android field acceptance', 'Attendance date (YYYY-MM-DD)', 'Refresh daily attendance', 'Refresh daily attendance', 'Updated daily register', 'Snapshot · 2026-12-15T21:35:17.678Z', 'No active workers on this date.', 'Today', '▦', 'Today', 'Tasks', '☷', 'Tasks']
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 173, in <module>
+    {"login":login_test,"search":search,"assistant":assistant,"draft":draft,"conflict":conflict,"logout":logout,"restart":boot_check}[action]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 63, in draft
+    start_issue()
+    ~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 59, in start_issue
+    tap("Report an issue",True)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 102, in tap
+    coords=find(label,scroll,edit,timeout)
+  File "D:\PMC software XAI\.local\phone20\device.py", line 100, in find
+    raise RuntimeError("Missing "+label)
+RuntimeError: Missing Report an issue
+
+--- trial-before ---
+PS> pnpm trial:connect
+Exit code: 0
+
+> construction-os@0.1.0 trial:connect D:\PMC software XAI
+> node scripts/trial-connect.mjs
+
+Error: java.lang.SecurityException: Shell does not have permission to access user 150
+ com.android.server.am.ActivityManagerService.handleIncomingUser:7 android.app.ActivityManager.handleIncomingUser:6436 com.android.server.pm.PackageManagerShellCommand.translateUserId:23 
+Trial package and USB mappings verified. Open COS Field Trial on the phone.
+
+--- profile-red ---
+PS> node --test tests/trial-connect.test.mjs
+Exit code: 1
+✖ check only the active Android profile even when another profile has the trial installed (7.367ms)
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (2.0974ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (2.7279ms)
+✔ another app's Metro mapping is left untouched (0.4899ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (63.8783ms)
+✔ a different project or an unavailable Android bundle cannot pass (9.9464ms)
+✔ the trial can load the Android entry file on the local server (2.2269ms)
+✔ a cached Android bundle older than the field screens is rejected before connecting USB (2.8411ms)
+✔ a nonempty but stale Android script cannot stand in for the offline editor (1.0192ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.281
+
+✖ failing tests:
+
+test at tests\trial-connect.test.mjs:23:1
+✖ check only the active Android profile even when another profile has the trial installed (7.367ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not installed/. Input:
+  
+  'Error: The wrong profile must not reach USB mappings'
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/trial-connect.test.mjs:37:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: The wrong profile must not reach USB mappings
+        at adb (file:///D:/PMC%20software%20XAI/tests/trial-connect.test.mjs:35:11)
+        at run (file:///D:/PMC%20software%20XAI/scripts/trial-connect.mjs:20:28)
+        at missing (file:///D:/PMC%20software%20XAI/scripts/trial-connect.mjs:36:23)
+        at connectTrial (file:///D:/PMC%20software%20XAI/scripts/trial-connect.mjs:45:28)
+        at file:///D:/PMC%20software%20XAI/tests/trial-connect.test.mjs:37:21
+        at getActual (node:assert:580:5)
+        at strict.throws (node:assert:728:24)
+        at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/trial-connect.test.mjs:37:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25),
+    expected: /not installed/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+--- draft2 ---
+PS> python -X utf8 -u .local/phone20/flow.py draft
+Exit code: 1
+Check draft
+Recent test-app controls ['CONSTRUCTION OS', 'Ask AI', '✦ Ask AI', 'Online · 0 queued', 'Attendance', 'Android field acceptance', 'Attendance date (YYYY-MM-DD)', 'Refresh daily attendance', 'Refresh daily attendance', 'Updated daily register', 'Snapshot · 2026-12-15T21:35:17.678Z', 'No active workers on this date.', 'Today', '▦', 'Today', 'Tasks', '☷', 'Tasks']
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 173, in <module>
+    {"login":login_test,"search":search,"assistant":assistant,"draft":draft,"conflict":conflict,"logout":logout,"restart":boot_check}[action]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 63, in draft
+    start_issue()
+    ~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 59, in start_issue
+    tap("Report an issue",True)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 103, in tap
+    coords=find(label,scroll,edit,timeout)
+  File "D:\PMC software XAI\.local\phone20\device.py", line 101, in find
+    raise RuntimeError("Missing "+label)
+RuntimeError: Missing Report an issue
+
+--- profile-format ---
+PS> pnpm exec prettier --write scripts/trial-connect.mjs tests/trial-connect.test.mjs
+Exit code: 0
+scripts/trial-connect.mjs 98ms (unchanged)
+tests/trial-connect.test.mjs 27ms
+
+--- profile-green ---
+PS> node --test tests/trial-connect.test.mjs
+Exit code: 0
+✔ check only the active Android profile even when another profile has the trial installed (1.9244ms)
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (0.5411ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (1.0586ms)
+✔ another app's Metro mapping is left untouched (0.2034ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (32.8504ms)
+✔ a different project or an unavailable Android bundle cannot pass (10.9445ms)
+✔ the trial can load the Android entry file on the local server (2.554ms)
+✔ a cached Android bundle older than the field screens is rejected before connecting USB (2.6921ms)
+✔ a nonempty but stale Android script cannot stand in for the offline editor (0.473ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.274
+
+--- trial-now ---
+PS> pnpm trial:connect
+Exit code: 0
+
+> construction-os@0.1.0 trial:connect D:\PMC software XAI
+> node scripts/trial-connect.mjs
+
+Trial package and USB mappings verified. Open COS Field Trial on the phone.
+
+--- trial-repeat ---
+PS> pnpm trial:connect
+Exit code: 0
+
+> construction-os@0.1.0 trial:connect D:\PMC software XAI
+> node scripts/trial-connect.mjs
+
+Trial package and USB mappings verified. Open COS Field Trial on the phone.
+
+--- foreground ---
+PS> python -X utf8 -u .local/phone20/device.py status
+Exit code: 0
+In foreground: True test mapping [['tcp:4673', 'tcp:4674']]
+Closed development-only debugger notice.
+['CONSTRUCTION OS', 'Ask AI', '✦ Ask AI', 'Online · 0 queued', 'Attendance', 'Android field acceptance', 'Attendance date (YYYY-MM-DD)', 'Refresh daily attendance', 'Refresh daily attendance', 'Updated daily register', 'Snapshot · 2026-12-15T21:35:17.678Z', 'No active workers on this date.', 'Today', '▦', 'Today', 'Tasks', '☷', 'Tasks', 'Capture', '⊙', 'Capture', 'Documents', '▤', 'Documents', 'Account']
+
+--- offline ---
+PS> python -X utf8 -u .local/phone20/flow.py draft
+Exit code: 1
+Check draft
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 173, in <module>
+    {"login":login_test,"search":search,"assistant":assistant,"draft":draft,"conflict":conflict,"logout":logout,"restart":boot_check}[action]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 66, in draft
+    relaunch()
+    ~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 56, in relaunch
+    launch(True)
+    ~~~~~~^^^^^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 57, in launch
+    optional_prompt()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 40, in optional_prompt
+    n=next(n for n in rows if n.get("resource-id","").endswith(":id/permission_deny_button"))
+StopIteration
+
+--- isolate ---
+PS> python -X utf8 -c "import sys;sys.path.insert(0,'.local/phone20');from device import *;check();before=adb('reverse','--list');assert any(r.split()[-2:]==['tcp:8081','tcp:18092'] for r in before.splitlines());adb('reverse','--remove','tcp:8081');print('Metro port absent', 'tcp:8081' not in adb('reverse','--list'));print('USB test API mapping',routes())"
+Exit code: 0
+Metro port absent True
+USB test API mapping [['tcp:4673', 'tcp:4674']]
+
+--- offline-retry ---
+PS> python -X utf8 -u .local/phone20/flow.py draft
+Exit code: 0
+Check draft
+Declined optional nearby devices access for isolated QA app.
+Closed development-only debugger notice.
+Closed development-only debugger notice.
+Offline draft saved. Independent manager sees zero issues.
+Closed development-only debugger notice.
+Cold restart without Metro retained the original draft. Queuing offline sent nothing.
+The API committed the issue. The test link discarded its response.
+Closed development-only debugger notice.
+After restart and two retries, one exact issue on the server. No entries waiting.
+
+--- conflict ---
+PS> python -X utf8 -u .local/phone20/flow.py conflict
+Exit code: 1
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 171, in <module>
+    email,password,base,manager=account()
+                                ~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 13, in account
+    return json.loads(protect(cache.read_text(),False))
+                      ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local\phone20\flow.py", line 7, in protect
+    if r.returncode!=0 or not r.stdout.strip():raise Exception("Local test session unavailable")
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: Local test session unavailable
+
+--- conflict-device ---
+PS> python -X utf8 -u .local/phone20/flow.py conflict
+Exit code: 0
+Check conflict
+Closed development-only debugger notice.
+Closed development-only debugger notice.
+A competing office issue survived. The device retained the rejected offline entry.
+Closed development-only debugger notice.
+Reopened conflict after restart. Edited and resent once. Independent manager verified both originals.
+
+--- audit ---
+PS> node --env-file=.env -e "const u=new URL(process.env.DATABASE_URL),s=require('node:fs').readFileSync('.local/phone20/review-name','utf8').trim();if(!/^cos_pilot_[0-9a-f]{16}$/.test(s)||u.hostname!=='127.0.0.1'||u.port!=='55438')throw Error('Expected test instance');u.pathname='/'+s;const p=new (require('pg').Pool)({connectionString:u.href});p.query(`"SELECT i.code,i.title, (SELECT count(*)::int FROM project_issue_events e WHERE e.project_id=i.project_id and e.issue_id=i.id and e.actor=i.actor and e.action='opened' and e.operation=i.operation) AS opened, (SELECT array_agg(a.action) FROM audit a WHERE a.project_id=i.project_id and a.actor=i.actor and a.entity=i.id) AS actions FROM project_issues i JOIN projects p ON p.id=i.project_id WHERE p.name='Android field acceptance' ORDER BY i.code`").then(({rows})=>{console.log(rows);const a=require('node:assert/strict');a.deepEqual(rows.map(r=>r.code),['DEL20','QA20','QA20B']);for(const r of rows){a.equal(r.opened,1);a.equal(r.actions.length,1)}}).finally(()=>p.end())"
+Exit code: 0
+[
+  {
+    code: 'DEL20',
+    title: 'Missing delivery',
+    opened: 1,
+    actions: [ 'issue.opened' ]
+  },
+  {
+    code: 'QA20',
+    title: 'Office note',
+    opened: 1,
+    actions: [ 'issue.opened' ]
+  },
+  {
+    code: 'QA20B',
+    title: 'Field note',
+    opened: 1,
+    actions: [ 'issue.opened' ]
+  }
+]
+
+--- hardware ---
+PS> . ./scripts/android-env.ps1; $model=adb -t 18 shell getprop ro.product.model; if($model -ne "SM-S938B"){throw 'Different phone'};Write-Output $model;adb -t 18 shell getprop ro.build.version.release;adb -t 18 shell getprop ro.build.version.sdk;adb -t 18 shell getprop ro.product.cpu.abi;adb -t 18 shell getconf PAGESIZE;adb -t 18 shell wm size;adb -t 18 shell pm list packages --user current com.constructionos.field;adb -t 18 reverse --list|ForEach-Object {($_ -split ' ')[-2..-1] -join ' '}
+Exit code: 0
+SM-S938B
+17
+37
+arm64-v8a
+4096
+Physical size: 1080x2340
+package:com.constructionos.field
+package:com.constructionos.field.pilot
+package:com.constructionos.field.check20
+tcp:4673 tcp:4674
+tcp:3210 tcp:3210
+
+
+--- lint ---
+PS> pnpm lint
+Exit code: 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+--- types ---
+PS> pnpm typecheck
+Exit code: 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+--- diary ---
+PS> python -X utf8 -u .local/phone20/diary.py
+Exit code: 0
+Closed development-only debugger notice.
+Closed development-only debugger notice.
+Night diary was saved without counts or summary. Weather recovered after offline restart.
+Offline queue holds one unsent log. The office still sees none.
+One night log on project date. Independent manager verified summary, weather, two workers and zero equipment.
+
+--- core ---
+PS> $env:NODE_COMPILE_CACHE="$pwd\.local\phone20\node-cache";pnpm test
+Exit code: 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/find-work.test.mjs tests/project-loss.test.mjs tests/dashboard-pressure.test.mjs tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts tests/dashboard-read.test.ts tests/trial-connect.test.mjs tests/site-entry.test.mjs tests/upload-retry.test.mjs
+
+✔ iOS simulator uses the host loopback and release still needs remote origins (12.667ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (137.6854ms)
+✔ Ticket 10 release requires a separately validated web origin (15.8581ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (27.7441ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.5769ms)
+✔ local Gradle release validates both origins before packaging (232.5082ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (19.6028ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (32.0352ms)
+✔ background authentication failure pauses later worker executions for that credential (12.3945ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (11.8699ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (360.0869ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.8094ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (15.1305ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (24.1454ms)
+✔ gaining manager access preserves existing engineer drafts (29.8024ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (28.8373ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (24.6051ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (1.731ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (17.8196ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (17.7123ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (1.225ms)
+✔ Ticket 9 self deletion available from Account and public web route (20.6748ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (41.01ms)
+✔ the site action opens a single plain-language heading instead of the internal route (22.7302ms)
+✔ A field worker finds site work without knowing menu names (27.6505ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (19.2977ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (4.421ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.1848ms)
+✔ release constraints, leap days and invalid networks (1.2715ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (1.7608ms)
+✔ a single manager cannot saturate the connection pool with overlapping snapshots (4.6665ms)
+✔ private dashboard reads share only the same authorized scope before the snapshot begins (32.2666ms)
+✔ requests after a snapshot starts cannot reuse a stale permission decision (186.944ms)
+✔ How do I add a new worker? (6.0786ms)
+✔ I want to see what is overdue (0.9037ms)
+✔ where do I upload a drawing? (0.7761ms)
+✔ record a delivery of cement (1.3556ms)
+✔ how much money is left? (0.6476ms)
+✔ Who owes me money? (0.7289ms)
+✔ report a problem on site (0.6437ms)
+✔ where are the latest plans? (0.8548ms)
+✔ show my project health (2.1905ms)
+✔ I need to pay a supplier (0.9457ms)
+✔ Log today's site progress (0.6669ms)
+✔ each authorized task is discoverable, without revealing tools for another role (56.2088ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (38.9957ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (10.2519ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (6.0477ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (6.2955ms)
+✔ defect observations retain the device civil day and offset through queued delivery (3.2241ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (3.5445ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.5426ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (87.5982ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.1604ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (3.9983ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.7911ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (79.5545ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (403) (82.9744ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (404) (20.6205ms)
+✔ a failed permission cleanup rolls back, then restarts safely without deleting a second account or site (176.5094ms)
+✔ Linux CI builds both amd64 images without publishing (8.4637ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (1.4036ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (1.0507ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (1.4554ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (1.4591ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.2018ms)
+  ✔ test processes refuse a real Resend destination (0.4352ms)
+  ✔ queued email keeps its transport when a webhook gains priority (24.2401ms)
+  ✔ production worker refuses a pending development mailbox delivery (11.8559ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (125.7019ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (30.0157ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2526.3837ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (20289.9218ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (147.2097ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (57.9856ms)
+✔ a lost diary response reuses the operation only for unchanged facts (52.8326ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (41.3089ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (84.2409ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (44.3305ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (49.5285ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (38.774ms)
+✔ offline diary rejects impossible dates and excessive notes before queueing (41.1512ms)
+✔ offline issues cannot exceed API field limits (31.4108ms)
+✔ two taps before the next render start only one save and lock fields until the response (36.9163ms)
+✔ a refresh after midnight cannot silently change the project date on an unfinished diary (32.5672ms)
+✔ a partial site diary can be saved, resumed after restart and queued once without posting a draft (57.5646ms)
+✔ an issue without a code stays an issue and failure to update it preserves edits (29.036ms)
+✔ a saved draft cannot hide active typing and deletion requires confirmation (23.5771ms)
+✔ offline site editor leaves room for the draft and prioritizes continue over delete (26.4172ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (5074.6338ms)
+✔ Cloud SQL sockets reject SSL options (8451.5392ms)
+✔ remote TCP requires verified TLS (15640.9213ms)
+✔ proxy limiters never default or fall back to client forwarding chains (4500.2451ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (6430.477ms)
+✔ origin list rejects wildcards paths and plaintext (9015.8996ms)
+✔ production web startup rejects missing support and retention approval (69.6482ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1363.4618ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (2.4256ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (11443.0953ms)
+✔ EAS preflight preserves the local iOS simulator profile (133.789ms)
+✔ transcript quantities require a single explicit measurement (48.04ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (3.8596ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (1.4181ms)
+✔ check only the active Android profile even when another profile has the trial installed (2.624ms)
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (0.799ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (0.2676ms)
+✔ another app's Metro mapping is left untouched (0.2011ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (42.9813ms)
+✔ a different project or an unavailable Android bundle cannot pass (11.1912ms)
+✔ the trial can load the Android entry file on the local server (3.4876ms)
+✔ a cached Android bundle older than the field screens is rejected before connecting USB (3.3145ms)
+✔ a nonempty but stale Android script cannot stand in for the offline editor (0.6085ms)
+✔ web retries the same frozen upload on a full worker pool (556.7223ms)
+✔ web never retries other errors or writes without a revision or operation (2.7521ms)
+✔ web abort while waiting prevents another upload (490.434ms)
+✔ mobile retries the same frozen upload on a full worker pool (343.4757ms)
+✔ mobile never retries other errors or writes without a revision or operation (1.6016ms)
+✔ mobile abort while waiting prevents another upload (485.0025ms)
+✔ a persistently busy decoder stops after the initial upload and three retries (2447.2739ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (4855.5689ms)
+  ✔ appointment and cancellation authority covers every PMC role (567.0504ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (61.6935ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (224.4518ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (513.3305ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (262.3768ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (113.3895ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (836.748ms)
+  ✔ read-only project membership rejects writes before input validation (25.3668ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (22.0314ms)
+  ✔ manager can revoke a specialist grant immediately (29.945ms)
+✔ PMC project authorization on an upgraded database (19836.3919ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (7209.887ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (6797.4494ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (6.2126ms)
+    ✔ auth requests persist separate proxy client counters (22.3036ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (8605.0673ms)
+    ✔ Cloud Run PORT and HOST select the listener (5764.386ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (872.7867ms)
+    ✔ project creation persists optional and inherited zones (1341.2119ms)
+    ✔ all four reports follow project midnight across the DST change (582.5515ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (1.8284ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (5.0346ms)
+    ✔ .dockerignore meets the Cloud Run build contract (3.3778ms)
+  ✔ Stage 1 cloud publishing (17209.0683ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (5146.6518ms)
+    ✔ pool bounds and idle disconnect listener (0.1538ms)
+    ✔ evicts client on failed BEGIN (1.1695ms)
+    ✔ evicts client on failed ROLLBACK (0.1706ms)
+    ✔ exact signed decimal cents (0.9278ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (104.5356ms)
+    ✔ commitments retains the latest approved budget in each currency (14.0165ms)
+    ✔ variance retains the latest approved budget in each currency (17.6035ms)
+    ✔ cash flow retains the latest approved budget in each currency (151.2246ms)
+    ✔ same-day tranches conserve rounded order value (19.2638ms)
+    ✔ tower queries leave no session prepared statements (308.4933ms)
+    ✔ forecast rejects its preparer before inserting a review (76.7405ms)
+    ✔ forecast review waits for the submission currency lock (215.1879ms)
+  ✔ Stage 1 financial and pool regressions (6190.745ms)
+  ✔ tenant and project isolation, invitations and replay (79.7657ms)
+  ✔ company portfolio follows current manager grants and approved project facts (4367.6763ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1508.6398ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (1197.2429ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (870.8927ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (470.7372ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (381.8046ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (974.4752ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1486.7272ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (1049.2806ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1323.7749ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (300.5933ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2971.4095ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (411.6285ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (313.4214ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (671.3427ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (976.217ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (488.8435ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (359.9124ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (453.7261ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (9591.8519ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (12628.7295ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (276.8058ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (312.604ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (2220.7686ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (1913.0927ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2778.7595ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (2003.1147ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1601.1562ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (4690.46ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1547.0575ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (603.6915ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (693.6896ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (222.0305ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1183.5344ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (399.1916ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (408.8372ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (386.2989ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (48.241ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1047.3241ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (138.5957ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (226.6181ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (727.9404ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (743.9222ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1640.3159ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (4054.0596ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (3515.9793ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (3644.6495ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4487.8099ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2638.2521ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (2305.3332ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (2251.0041ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (1008.9358ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1430.5774ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (3033.274ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1558.7979ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (1425.5453ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (2652.8334ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (2016.4239ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2561.6486ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1815.8443ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (2505.6082ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (3276.8648ms)
+  ✔ completion checks retain evidence and require independent review before closure (1866.8262ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1660.1799ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (330.4746ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1143.1425ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (463.4114ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (2086.4415ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (2188.5457ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (1007.4776ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (747.2526ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (247.9164ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (529.0632ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (759.2057ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (526.9047ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (815.2604ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (358.9434ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (988.5972ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (3931.6782ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (165.6937ms)
+  ✔ atomic import, retry, export and membership revocation (124.4158ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (212.0067ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (1068.0541ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (16749.5372ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (3902.7067ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (21640.8203ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (3268.545ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (11442.4379ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (12468.6063ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (12600.0642ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (12975.478ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (16090.9183ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (12539.8325ms)
+  ✔ session revocation denies subsequent requests (18.8145ms)
+✔ field submission, project authorization, immutable review and isolation (276969.6925ms)
+ℹ tests 254
+ℹ suites 0
+ℹ pass 254
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310307.532
+
+--- warn-red ---
+PS> pnpm exec tsx --env-file=.env --test --test-name-pattern="sign-out checks|offline explicit sign-out" tests/android-release.test.ts
+Exit code: 1
+✖ sign-out checks draft work across projects before clearing device data (43.9432ms)
+✖ sign-out checks queued work across projects before clearing device data (35.5688ms)
+✖ sign-out checks conflict work across projects before clearing device data (27.8658ms)
+✖ sign-out checks unreadable work across projects before clearing device data (29.1902ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (30.8317ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 514.8753
+
+✖ failing tests:
+
+test at tests\android-release.test.ts:618:3
+✖ sign-out checks draft work across projects before clearing device data (43.9432ms)
+  AssertionError [ERR_ASSERTION]: One tap must never erase unsent work
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:645:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\android-release.test.ts:618:3
+✖ sign-out checks queued work across projects before clearing device data (35.5688ms)
+  AssertionError [ERR_ASSERTION]: One tap must never erase unsent work
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:645:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\android-release.test.ts:618:3
+✖ sign-out checks conflict work across projects before clearing device data (27.8658ms)
+  AssertionError [ERR_ASSERTION]: One tap must never erase unsent work
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:645:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\android-release.test.ts:618:3
+✖ sign-out checks unreadable work across projects before clearing device data (29.1902ms)
+  AssertionError [ERR_ASSERTION]: One tap must never erase unsent work
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\android-release.test.ts:645:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- wipe-before ---
+PS> python -X utf8 -u .local/phone20/protect.py draft warn
+Exit code: 1
+Disposable draft saved on device. No server submission.
+Sign-in visible: True Warning visible: False
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\protect.py", line 38, in <module>
+    {"draft":create,"warn":open_dialog,"keep":keep,"discard":discard}[a]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\protect.py", line 20, in open_dialog
+    assert "Field sign in" not in snapshot,"A single tap erased the session with a saved draft"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: A single tap erased the session with a saved draft
+
+--- warn-format ---
+PS> pnpm exec prettier --write apps/mobile/App.tsx tests/android-release.test.ts
+Exit code: 0
+apps/mobile/App.tsx 326ms (unchanged)
+tests/android-release.test.ts 68ms
+
+--- warn-green ---
+PS> pnpm exec tsx --env-file=.env --test --test-name-pattern="sign-out checks|offline explicit sign-out" tests/android-release.test.ts
+Exit code: 0
+✔ sign-out checks draft work across projects before clearing device data (25.1606ms)
+✔ sign-out checks queued work across projects before clearing device data (15.6632ms)
+✔ sign-out checks conflict work across projects before clearing device data (33.3374ms)
+✔ sign-out checks unreadable work across projects before clearing device data (31.5094ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (20.7489ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 423.2621
+
+--- embed-guard ---
+PS> $env:CI='1';$env:EXPO_NO_DOTENV='1';$env:EXPO_OFFLINE='1';$env:EXPO_NO_TELEMETRY='1';$env:EXPO_PUBLIC_API_ORIGIN='http://127.0.0.1:4673';$env:EXPO_PUBLIC_WEB_ORIGIN='http://127.0.0.1:4673';pnpm --filter @cos/mobile exec expo export:embed --entry-file index.js --platform android --dev true --minify false --bundle-output ../../.local/phone20/guard-assets/index.android.bundle --assets-dest ../../.local/phone20/guard-res --max-workers 2 --reset-cache
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+| (node:4180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Android Bundled 1763ms apps\mobile\index.js (946 modules)
+Writing bundle output to: ../../.local/phone20/guard-assets/index.android.bundle
+Copying 5 asset files
+Done writing bundle output
+
+--- refresh ---
+PS> $server=Get-CimInstance Win32_Process -Filter "ProcessId=11944";if($server.Name -ne 'node.exe' -or $server.CommandLine -notlike '*D:\PMC software XAI\node_modules*expo\bin\cli*start*--localhost*--port*18092*--max-workers*'){throw 'Different development server'};Stop-Process -Id 11944 -ErrorAction Stop;Write-Output 'Stopped the previous Metro development process for 18092.'
+Exit code: 0
+Stopped the previous Metro development process for 18092.
+
+--- pilot-metro ---
+PS> $env:EXPO_PUBLIC_API_ORIGIN='http://127.0.0.1:3210';$env:EXPO_PUBLIC_WEB_ORIGIN='http://127.0.0.1:3210';$env:EXPO_OFFLINE='1';$env:EXPO_NO_DOTENV='1';$env:EXPO_NO_TELEMETRY='1';$env:CI='1';pnpm --filter @cos/mobile exec expo start --localhost --port 18092 --max-workers 1
+Exit code: 1
+Starting project at D:\PMC software XAI\apps\mobile
+Expo Autolinking module resolution enabled
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+
+Waiting on http://localhost:18092
+
+Logs for your project will appear below.
+Warning: Unable to resolve manifest assets. Icons and fonts might not work. This operation was aborted.
+Android Bundled 1170ms apps\mobile\index.js (946 modules)
+Warning: Unable to resolve manifest assets. Icons and fonts might not work. This operation was aborted.
+Android Bundled 25ms apps\mobile\index.js (1 module)
+Warning: Unable to resolve manifest assets. Icons and fonts might not work. This operation was aborted.
+Android Bundled 35ms apps\mobile\index.js (1 module)
+undefined
+D:\PMC software XAI\apps\mobile:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 4294967295: expo start --localhost --port 18092 --max-workers 1
+
+--- build-guard ---
+PS> if((Get-Content .local/phone20/embed-guard.exit) -ne 0){throw 'Export failed'}; . ./scripts/android-env.ps1;$env:EXPO_OFFLINE='1';$env:EXPO_NO_DOTENV='1';$env:NODE_ENV='development';$env:CI='1';./apps/mobile/android/gradlew.bat -p apps/mobile/android --offline --no-daemon -I "$pwd/.local/phone20/guard.gradle" :app:assembleDebug '-PreactNativeArchitectures=arm64-v8a' --max-workers=3 --console=plain
+Exit code: 0
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+> Task :gradle-plugin:shared:compileJava NO-SOURCE
+> Task :gradle-plugin:shared:processResources NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+> Task :gradle-plugin:shared:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+> Task :gradle-plugin:shared:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:settings-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-module-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:jar UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:jar UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+> Task :expo-module-gradle-plugin:classes UP-TO-DATE
+> Task :expo-module-gradle-plugin:jar UP-TO-DATE
+
+> Configure project :
+[32m[ExpoRootProject][0m The Kotlin Gradle plugin used by this build is [32m2.2.10[0m, but the version catalog declares [33m2.2.0[0m. Using the plugin version.
+[32m[ExpoRootProject][0m Using the following versions:
+  - buildTools:  [32m37.0.0[0m
+  - minSdk:      [32m24[0m
+  - compileSdk:  [32m37[0m
+  - targetSdk:   [32m36[0m
+  - ndk:         [32m27.1.12297006[0m
+  - kotlin:      [32m2.2.10[0m
+  - ksp:         [32m2.2.10-2.0.2[0m
+
+> Configure project :app
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-max-sdk-override-plugin[0m'
+  [expo-max-sdk-override-plugin] This plugin will find all permissions declared with `android:maxSdkVersion`. If there exists a declaration with the `android:maxSdkVersion` annotation and another one without, the plugin will remove the annotation from the final merged manifest. In order to see a log with the changes run a clean build of the app.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+
+> Configure project :expo
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+
+Using expo modules
+  - [32mexpo-dom-webview[0m (58.0.2)
+  - [32mexpo-log-box[0m (58.0.15)
+  - [32mexpo-constants[0m (58.0.16)
+  - [32mexpo-modules-core[0m (58.2.1)
+  - [32mexpo-sqlite[0m (58.0.18)
+  - [33m[📦][0m [32mexpo-asset[0m (58.0.21)
+  - [33m[📦][0m [32mexpo-background-task[0m (58.0.14)
+  - [33m[📦][0m [32mexpo-crypto[0m (58.0.9)
+  - [33m[📦][0m [32mexpo-file-system[0m (58.0.16)
+  - [33m[📦][0m [32mexpo-font[0m (58.0.12)
+  - [33m[📦][0m [32mexpo-image-loader[0m (58.0.3)
+  - [33m[📦][0m [32mexpo-image-picker[0m (58.0.10)
+  - [33m[📦][0m [32mexpo-keep-awake[0m (58.0.4)
+  - [33m[📦][0m [32mexpo-secure-store[0m (58.0.3)
+  - [33m[📦][0m [32mexpo-task-manager[0m (58.0.15)
+  - [33m[📦][0m [32munimodules-app-loader[0m (58.0.2)
+
+
+> Task :expo-constants:preBuild UP-TO-DATE
+> Task :expo-dom-webview:preBuild UP-TO-DATE
+> Task :expo-log-box:preBuild UP-TO-DATE
+> Task :expo-modules-core:decompressPrebuiltNativeLibs UP-TO-DATE
+> Task :expo-modules-core:preBuild UP-TO-DATE
+> Task :expo-sqlite:preBuild UP-TO-DATE
+> Task :app:generateAutolinkingNewArchitectureFiles UP-TO-DATE
+> Task :react-native-community_netinfo:generateCodegenSchemaFromJavaScript UP-TO-DATE
+> Task :react-native-community_netinfo:generateCodegenArtifactsFromSchema UP-TO-DATE
+> Task :react-native-community_netinfo:preBuild UP-TO-DATE
+> Task :app:generateAutolinkingPackageList UP-TO-DATE
+> Task :react-native-safe-area-context:generateCodegenSchemaFromJavaScript UP-TO-DATE
+> Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+> Task :app:generateCodegenArtifactsFromSchema SKIPPED
+> Task :app:generateReactNativeEntryPoint UP-TO-DATE
+> Task :react-native-safe-area-context:generateCodegenArtifactsFromSchema UP-TO-DATE
+> Task :react-native-safe-area-context:preBuild UP-TO-DATE
+> Task :app:unpackSqlCipherRuntime UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
+> Task :expo-dom-webview:processDebugNavigationResources UP-TO-DATE
+> Task :expo-log-box:preDebugBuild UP-TO-DATE
+> Task :expo-log-box:processDebugNavigationResources UP-TO-DATE
+> Task :expo-modules-core:preDebugBuild UP-TO-DATE
+> Task :expo-modules-core:processDebugNavigationResources UP-TO-DATE
+> Task :expo-sqlite:preDebugBuild UP-TO-DATE
+> Task :expo-sqlite:processDebugNavigationResources UP-TO-DATE
+> Task :react-native-community_netinfo:preDebugBuild UP-TO-DATE
+> Task :react-native-community_netinfo:processDebugNavigationResources UP-TO-DATE
+> Task :expo:generateInlineModules
+> Task :react-native-safe-area-context:preDebugBuild UP-TO-DATE
+> Task :expo:generatePackagesList UP-TO-DATE
+> Task :react-native-safe-area-context:processDebugNavigationResources UP-TO-DATE
+> Task :expo:preBuild
+> Task :expo:preDebugBuild
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :expo:processDebugNavigationResources UP-TO-DATE
+> Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo:generateDebugResources UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :expo:packageDebugResources UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :expo:parseDebugLocalResources UP-TO-DATE
+> Task :expo:generateDebugRFile UP-TO-DATE
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-modules-core:generateDebugResources UP-TO-DATE
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-dom-webview:generateDebugResources UP-TO-DATE
+> Task :expo-dom-webview:packageDebugResources UP-TO-DATE
+> Task :expo-dom-webview:parseDebugLocalResources UP-TO-DATE
+> Task :expo-dom-webview:generateDebugRFile UP-TO-DATE
+> Task :expo-dom-webview:javaPreCompileDebug UP-TO-DATE
+> Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-log-box:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-log-box:generateDebugResources UP-TO-DATE
+> Task :expo-log-box:packageDebugResources UP-TO-DATE
+> Task :expo-log-box:parseDebugLocalResources UP-TO-DATE
+> Task :expo-log-box:generateDebugRFile UP-TO-DATE
+> Task :expo-log-box:javaPreCompileDebug UP-TO-DATE
+> Task :expo-sqlite:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-sqlite:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-sqlite:generateDebugResources UP-TO-DATE
+> Task :expo-sqlite:packageDebugResources UP-TO-DATE
+> Task :expo-sqlite:parseDebugLocalResources UP-TO-DATE
+> Task :expo-sqlite:generateDebugRFile UP-TO-DATE
+> Task :expo-sqlite:javaPreCompileDebug UP-TO-DATE
+> Task :expo:javaPreCompileDebug UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugBuildConfig UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugResources UP-TO-DATE
+> Task :react-native-community_netinfo:packageDebugResources UP-TO-DATE
+> Task :react-native-community_netinfo:parseDebugLocalResources UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugRFile UP-TO-DATE
+> Task :react-native-community_netinfo:javaPreCompileDebug UP-TO-DATE
+> Task :expo-constants:createDebugExpoConfig
+> Task :react-native-community_netinfo:compileDebugJavaWithJavac UP-TO-DATE
+> Task :react-native-community_netinfo:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :react-native-safe-area-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :react-native-safe-area-context:generateDebugBuildConfig UP-TO-DATE
+> Task :react-native-safe-area-context:generateDebugResources UP-TO-DATE
+> Task :react-native-safe-area-context:packageDebugResources UP-TO-DATE
+> Task :react-native-safe-area-context:parseDebugLocalResources UP-TO-DATE
+> Task :react-native-safe-area-context:generateDebugRFile UP-TO-DATE
+> Task :react-native-safe-area-context:compileDebugKotlin UP-TO-DATE
+> Task :react-native-safe-area-context:javaPreCompileDebug UP-TO-DATE
+> Task :react-native-safe-area-context:compileDebugJavaWithJavac UP-TO-DATE
+> Task :react-native-safe-area-context:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :expo:generateDebugAssets UP-TO-DATE
+> Task :expo:mergeDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:generateDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugAssets UP-TO-DATE
+> Task :expo-log-box:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:compileDebugKotlin UP-TO-DATE
+> Task :expo-log-box:mergeDebugAssets UP-TO-DATE
+> Task :expo-sqlite:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:javaPreCompileDebug UP-TO-DATE
+> Task :expo-sqlite:mergeDebugAssets UP-TO-DATE
+> Task :react-native-community_netinfo:generateDebugAssets UP-TO-DATE
+> Task :react-native-community_netinfo:mergeDebugAssets UP-TO-DATE
+> Task :react-native-safe-area-context:generateDebugAssets UP-TO-DATE
+> Task :react-native-safe-area-context:mergeDebugAssets UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :react-native-community_netinfo:processDebugJavaRes NO-SOURCE
+> Task :react-native-safe-area-context:processDebugJavaRes UP-TO-DATE
+> Task :expo-modules-core:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-modules-core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :expo-dom-webview:compileDebugKotlin UP-TO-DATE
+> Task :expo-dom-webview:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-dom-webview:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-log-box:compileDebugKotlin UP-TO-DATE
+> Task :expo-log-box:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-log-box:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-modules-core:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:mergeDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:processDebugJavaRes UP-TO-DATE
+> Task :expo-log-box:processDebugJavaRes UP-TO-DATE
+> Task :expo-sqlite:compileDebugKotlin UP-TO-DATE
+> Task :expo-sqlite:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-sqlite:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-modules-core:processDebugJavaRes UP-TO-DATE
+> Task :expo-sqlite:processDebugJavaRes UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :react-native-safe-area-context:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :react-native-community_netinfo:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-log-box:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-modules-core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-dom-webview:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-sqlite:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-log-box:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-modules-core:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-sqlite:writeDebugAarMetadata UP-TO-DATE
+> Task :react-native-community_netinfo:writeDebugAarMetadata UP-TO-DATE
+> Task :react-native-safe-area-context:writeDebugAarMetadata UP-TO-DATE
+> Task :expo:extractDeepLinksDebug UP-TO-DATE
+> Task :expo:processDebugManifest UP-TO-DATE
+> Task :expo-dom-webview:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-dom-webview:processDebugManifest UP-TO-DATE
+> Task :expo-log-box:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-log-box:processDebugManifest UP-TO-DATE
+> Task :expo-modules-core:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-modules-core:processDebugManifest UP-TO-DATE
+> Task :expo-sqlite:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-sqlite:processDebugManifest UP-TO-DATE
+> Task :react-native-community_netinfo:extractDeepLinksDebug UP-TO-DATE
+> Task :react-native-community_netinfo:processDebugManifest UP-TO-DATE
+> Task :react-native-safe-area-context:extractDeepLinksDebug UP-TO-DATE
+> Task :react-native-safe-area-context:processDebugManifest UP-TO-DATE
+> Task :expo:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-dom-webview:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-dom-webview:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-log-box:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-log-box:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-modules-core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-modules-core:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-sqlite:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-sqlite:compileDebugLibraryResources UP-TO-DATE
+> Task :react-native-community_netinfo:mapDebugSourceSetPaths UP-TO-DATE
+> Task :react-native-community_netinfo:compileDebugLibraryResources UP-TO-DATE
+> Task :react-native-safe-area-context:mapDebugSourceSetPaths UP-TO-DATE
+> Task :react-native-safe-area-context:compileDebugLibraryResources UP-TO-DATE
+> Task :expo:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo:mergeDebugNativeLibs NO-SOURCE
+> Task :expo:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-log-box:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-log-box:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-log-box:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-modules-core:unpackExpoModulesV2Cpp UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :expo-modules-core:configureCMakeDebug[arm64-v8a]
+> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a]
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-modules-core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-modules-core:mergeDebugNativeLibs UP-TO-DATE
+> Task :expo-modules-core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :react-native-community_netinfo:mergeDebugJniLibFolders UP-TO-DATE
+> Task :react-native-community_netinfo:mergeDebugNativeLibs NO-SOURCE
+> Task :react-native-community_netinfo:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :react-native-safe-area-context:mergeDebugJniLibFolders UP-TO-DATE
+> Task :react-native-safe-area-context:mergeDebugNativeLibs NO-SOURCE
+> Task :react-native-safe-area-context:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :expo-sqlite:configureCMakeDebug[arm64-v8a]
+> Task :expo-sqlite:buildCMakeDebug[arm64-v8a]
+> Task :expo-sqlite:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-sqlite:mergeDebugNativeLibs UP-TO-DATE
+> Task :expo-sqlite:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-constants:createExpoFingerprint
+> Task :expo-constants:preDebugBuild
+> Task :expo-constants:processDebugNavigationResources UP-TO-DATE
+> Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-constants:generateDebugResources UP-TO-DATE
+> Task :expo-constants:packageDebugResources UP-TO-DATE
+> Task :expo-constants:parseDebugLocalResources UP-TO-DATE
+> Task :expo-constants:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :expo-constants:compileDebugKotlin UP-TO-DATE
+> Task :expo-constants:javaPreCompileDebug UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :expo-constants:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-constants:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :expo-constants:generateDebugAssets UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :expo-constants:mergeDebugAssets UP-TO-DATE
+> Task :expo-constants:processDebugJavaRes UP-TO-DATE
+> Task :expo-constants:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-constants:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-constants:processDebugManifest UP-TO-DATE
+> Task :expo-constants:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-constants:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-constants:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-constants:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-constants:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :expo:compileDebugKotlin UP-TO-DATE
+> Task :expo:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo:processDebugJavaRes UP-TO-DATE
+> Task :expo:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:expoDebugOverrideMaxSdkConflicts UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///D:/PMC%20software%20XAI/apps/mobile/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 33s
+242 actionable tasks: 12 executed, 230 up-to-date
+
+--- preserve ---
+PS> $d='apps/mobile/android/app/build/outputs/apk/debug';if((Get-Content "$d/output-metadata.json" -Raw|ConvertFrom-Json).applicationId -ne 'com.constructionos.field.check20'){throw 'Wrong APK'};Copy-Item -LiteralPath "$d/app-debug.apk" -Destination .local/phone20/guard.apk;foreach($n in 'app-debug.apk','output-metadata.json'){$prior=".local/phone20/prior-debug/$n";Copy-Item -LiteralPath $prior -Destination "$d/$n" -Force;if((Get-FileHash "$d/$n").Hash -ne (Get-FileHash $prior).Hash){throw 'Restoration failed'};Write-Output "$n restored byte for byte"};node -e "const a=require('node:assert/strict'),b=require('node:fs').readFileSync('.local/phone20/guard-assets/index.android.bundle','utf8');for(const s of ['Delete unsent work?','Keep working','Delete and sign out','http://127.0.0.1:4673']){a.ok(b.includes(s));console.log('Present',s)}"
+Exit code: 0
+app-debug.apk restored byte for byte
+output-metadata.json restored byte for byte
+Present Delete unsent work?
+Present Keep working
+Present Delete and sign out
+Present http://127.0.0.1:4673
+
+--- verify-guard ---
+PS> . ./scripts/android-env.ps1;$bt="$env:ANDROID_HOME\build-tools\37.0.0";& "$bt\apksigner.bat" verify --verbose .local/phone20/guard.apk; if($LASTEXITCODE -ne 0){throw 'Signature invalid'}; & "$bt\aapt.exe" dump badging .local/phone20/guard.apk|Select-String '^package:|^application-label:|^native-code:|^launchable-activity:'; python -X utf8 -c "from pathlib import Path;from zipfile import ZipFile;import hashlib;p=Path('.local/phone20/guard.apk');z=ZipFile(p);assert z.read('assets/index.android.bundle')==Path('.local/phone20/guard-assets/index.android.bundle').read_bytes();print('Embedded bundle matches source export, APK SHA256',hashlib.sha256(p.read_bytes()).hexdigest())"
+Exit code: 0
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+
+package: name='com.constructionos.field.check20' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+application-label:'COS USB Check'
+launchable-activity: name='com.constructionos.field.MainActivity'  label='' icon=''
+native-code: 'arm64-v8a'
+Embedded bundle matches source export, APK SHA256 5a1e03a4ae851ecb9dc367d296020e7ed60cf73f7ed6501701f8eb7d241f31ce
+
+
+--- current-qa ---
+PS> . ./scripts/android-env.ps1;if((adb -t 18 shell getprop ro.product.model) -ne 'SM-S938B'){throw 'Wrong device'}; $pkg=adb -t 18 shell pm path --user current com.constructionos.field.check20;if($pkg -notmatch '^package:(/data/app/[^ ]+/com\.constructionos\.field\.check20-[^ ]+/base\.apk)$'){throw 'Test APK missing'}; $actual=((adb -t 18 shell sha256sum $Matches[1]) -split ' ')[0];Write-Output "Installed check20 SHA256 $actual";if($actual -ne 'e3ba75ffea66e3a473c745b942e7e5d39bcfb51ef806722e0bf1d4b81e46a0e5'){throw 'Unrecognized test app'};
+Exit code: 0
+Installed check20 SHA256 e3ba75ffea66e3a473c745b942e7e5d39bcfb51ef806722e0bf1d4b81e46a0e5
+
+--- update-qa ---
+PS> . ./scripts/android-env.ps1;if((adb -t 18 shell getprop ro.product.model) -ne 'SM-S938B'){throw 'Wrong device'}; $pkg=adb -t 18 shell pm path --user current com.constructionos.field.check20;if($pkg -notmatch '^package:(/data/app/[^ ]+/com\.constructionos\.field\.check20-[^ ]+/base\.apk)$'){throw 'Test APK missing'}; $actual=((adb -t 18 shell sha256sum $Matches[1]) -split ' ')[0];Write-Output "Installed check20 SHA256 $actual";if($actual -ne 'e3ba75ffea66e3a473c745b942e7e5d39bcfb51ef806722e0bf1d4b81e46a0e5'){throw 'Unrecognized test app'};if((Get-FileHash .local/phone20/guard.apk).Hash -ne '5a1e03a4ae851ecb9dc367d296020e7ed60cf73f7ed6501701f8eb7d241f31ce'){throw 'APK changed'};adb -t 18 install --user current -r -t .local/phone20/guard.apk
+Exit code: 0
+Installed check20 SHA256 e3ba75ffea66e3a473c745b942e7e5d39bcfb51ef806722e0bf1d4b81e46a0e5
+Performing Streamed Install
+Success
+
+--- verified-qa ---
+PS> . ./scripts/android-env.ps1;if((adb -t 18 shell getprop ro.product.model) -ne 'SM-S938B'){throw 'Wrong device'}; $pkg=adb -t 18 shell pm path --user current com.constructionos.field.check20;if($pkg -notmatch '^package:(/data/app/[^ ]+/com\.constructionos\.field\.check20-[^ ]+/base\.apk)$'){throw 'Test APK missing'}; $actual=((adb -t 18 shell sha256sum $Matches[1]) -split ' ')[0];Write-Output "Installed check20 SHA256 $actual";if($actual -ne '5a1e03a4ae851ecb9dc367d296020e7ed60cf73f7ed6501701f8eb7d241f31ce'){throw 'Unrecognized test app'};
+Exit code: 0
+Installed check20 SHA256 5a1e03a4ae851ecb9dc367d296020e7ed60cf73f7ed6501701f8eb7d241f31ce
+
+--- lint-final ---
+PS> pnpm lint
+Exit code: 0
+
+> construction-os@0.1.0 lint D:\PMC software XAI
+> prettier --check apps/api/src apps/mobile/*.tsx apps/mobile/*.ts apps/web/app packages/contracts packages/sync scripts/*.mjs tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+--- types-final ---
+PS> pnpm typecheck
+Exit code: 0
+
+> construction-os@0.1.0 typecheck D:\PMC software XAI
+> tsc --noEmit && pnpm --filter @cos/mobile typecheck && pnpm --filter @cos/web typecheck
+
+
+> @cos/mobile@ typecheck D:\PMC software XAI\apps\mobile
+> tsc --noEmit
+
+
+> @cos/web@ typecheck D:\PMC software XAI\apps\web
+> tsc --noEmit
+
+
+--- ios-build ---
+PS> $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform ios --output-dir ../../.local/phone20/ios-guard --max-workers 1
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 9279ms apps\mobile\index.js (823 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-55fce991cc83a5ddee391f0444b3346f.hbc (2.9MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: ../../.local/phone20/ios-guard
+
+--- apple-check ---
+PS> pnpm test:apple .local/phone20/ios-guard
+Exit code: 0
+
+> construction-os@0.1.0 test:apple D:\PMC software XAI
+> node scripts/check-apple.mjs ".local/phone20/ios-guard"
+
+Bundle _expo/static/js/ios/index-55fce991cc83a5ddee391f0444b3346f.hbc 2927376 bytes. iPhone and iPad enabled. SQLCipher, SecureStore and simulator profile configured.
+NSCameraUsageDescription present
+NSPhotoLibraryUsageDescription present
+NSMicrophoneUsageDescription present
+Apple configuration inspected. This does not launch the app.
+xcrun ENOENT
+xcodebuild ENOENT
+pod ENOENT
+
+--- guard-login ---
+PS> python -X utf8 -u .local/phone20/guardlogin.py first
+Exit code: 0
+Closed development-only debugger notice.
+Cancelled Samsung Pass save for the temporary account.
+Synthetic user signed in to project and reached Today.
+Signed in to the synthetic workspace and found no queued work.
+No saved work on phone. Manager still sees exactly three submitted issues.
+
+--- android-build ---
+PS> $env:CI='1'; $env:EXPO_OFFLINE='1'; $env:EXPO_NO_DOTENV='1';$env:EXPO_PUBLIC_WEB_ORIGIN="https://web.cos-qa.in";$env:EXPO_PUBLIC_API_ORIGIN="https://api.cos-qa.in";pnpm --filter @cos/mobile exec expo export --platform android --output-dir ../../.local/phone20/android-guard --max-workers 1
+Exit code: 0
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android Bundled 9554ms apps\mobile\index.js (826 modules)
+
+› android bundles (1):
+_expo/static/js/android/index-10da815851ca7da89335395447d681c2.hbc (3MB)
+
+› Files (1):
+metadata.json (150B)
+
+Exported: ../../.local/phone20/android-guard
+
+--- emu-syntax ---
+PS> python -m py_compile tests/android_project_access.py
+Exit code: 0
+
+
+--- bundle-final ---
+PS> node -e "const local='http://127.0.0.1:18092';(async()=>{const manifest=await fetch(local,{headers:{accept:'application/expo+json','expo-platform':'android'}});console.log('Metro Android manifest',manifest.status);const uri=new URL((await manifest.json()).launchAsset.url);if(!['127.0.0.1','localhost'].includes(uri.hostname)||uri.port!=='18092')throw Error('Unexpected origin');uri.searchParams.set('transform.bytecode','0');const response=await fetch(local+uri.pathname+uri.search,{signal:AbortSignal.timeout(120000)});const body=await response.text();console.log('Android development bundle',response.status,body.length);for(const label of ['Record site conditions','Report an issue','Find a tool','Delete unsent work?','Keep working','Delete and sign out','http://127.0.0.1:3210']){console.log(label,body.includes(label));if(!body.includes(label))process.exitCode=1}if(!response.ok)process.exitCode=1})()"
+Exit code: 0
+Metro Android manifest 200
+Android development bundle 200 5613111
+Record site conditions true
+Report an issue true
+Find a tool true
+Delete unsent work? true
+Keep working true
+Delete and sign out true
+http://127.0.0.1:3210 true
+
+--- owner-check ---
+PS> node -e "const assert=require('node:assert/strict');(async()=>{for(const path of ['http://127.0.0.1:18382/v1/models','http://127.0.0.1:3210/v1/health','http://127.0.0.1:3210/manifest.webmanifest','http://127.0.0.1:3210/']){const res=await fetch(path,{signal:AbortSignal.timeout(90000)});console.log(path,res.status);assert.equal(res.status,200);if(path.endsWith('models'))assert.ok((await res.json()).data.some(r=>r.id==='cos-qwen3'));else if(path.endsWith('health'))assert.equal((await res.json()).status,'ready');else if(path.endsWith('webmanifest'))assert.match((await res.json()).name,/Construction OS/);else assert.match(await res.text(),/Construction OS/)}console.log('Local model, web API, install manifest and home page checked.')})()"
+Exit code: 0
+http://127.0.0.1:18382/v1/models 200
+http://127.0.0.1:3210/v1/health 200
+http://127.0.0.1:3210/manifest.webmanifest 200
+http://127.0.0.1:3210/ 200
+Local model, web API, install manifest and home page checked.
+
+--- wipe-after ---
+PS> if((Get-Content .local/phone20/guard-login.exit) -ne '0'){throw 'Sign in not completed'}; python -X utf8 -u .local/phone20/protect.py draft warn keep warn discard
+Exit code: 1
+Disposable draft saved on device. No server submission.
+Sign-in visible: False Warning visible: True
+Recent test-app controls ['Delete unsent work?', 'Signing out deletes drafts and unsent entries for all your projects on this device. Keep working to review or send them first.', 'KEEP WORKING', 'DELETE AND SIGN OUT']
+Traceback (most recent call last):
+  File "D:\PMC software XAI\.local\phone20\protect.py", line 38, in <module>
+    {"draft":create,"warn":open_dialog,"keep":keep,"discard":discard}[a]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\PMC software XAI\.local\phone20\protect.py", line 22, in open_dialog
+    find("Keep working",timeout=6)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PMC software XAI\.local\phone20\device.py", line 112, in find
+    raise RuntimeError("Missing "+label)
+RuntimeError: Missing Keep working
+
+--- choice-check ---
+PS> python -X utf8 -u .local/phone20/protect.py keep warn discard
+Exit code: 0
+Cancelled sign-out. Exact draft reopened.
+Sign-in visible: False Warning visible: True
+Confirmed discard signed out the temporary user.
+Closed development-only debugger notice.
+Sign-out persisted after the test application restarted.
+
+--- audit-final ---
+PS> node --env-file=.env -e "const u=new URL(process.env.DATABASE_URL),s=require('node:fs').readFileSync('.local/phone20/review-name','utf8').trim();if(!/^cos_pilot_[0-9a-f]{16}$/.test(s)||u.hostname!=='127.0.0.1'||u.port!=='55438')throw Error('Expected test instance');u.pathname='/'+s;const p=new (require('pg').Pool)({connectionString:u.href});p.query(`"SELECT i.code,i.title, (SELECT count(*)::int FROM project_issue_events e WHERE e.project_id=i.project_id and e.issue_id=i.id and e.actor=i.actor and e.action='opened' and e.operation=i.operation) AS opened, (SELECT array_agg(a.action) FROM audit a WHERE a.project_id=i.project_id and a.actor=i.actor and a.entity=i.id) AS actions FROM project_issues i JOIN projects p ON p.id=i.project_id WHERE p.name='Android field acceptance' ORDER BY i.code`").then(({rows})=>{console.log(rows);const a=require('node:assert/strict');a.deepEqual(rows.map(r=>r.code),['DEL20','QA20','QA20B']);for(const r of rows){a.equal(r.opened,1);a.equal(r.actions.length,1)}}).finally(()=>p.end())"
+Exit code: 0
+[
+  {
+    code: 'DEL20',
+    title: 'Missing delivery',
+    opened: 1,
+    actions: [ 'issue.opened' ]
+  },
+  {
+    code: 'QA20',
+    title: 'Office note',
+    opened: 1,
+    actions: [ 'issue.opened' ]
+  },
+  {
+    code: 'QA20B',
+    title: 'Field note',
+    opened: 1,
+    actions: [ 'issue.opened' ]
+  }
+]
+
+--- diary-final ---
+PS> python -X utf8 -c "import sys;sys.path.insert(0,'.local/phone20');from diary import verify;verify()"
+Exit code: 0
+One night log on project date. Independent manager verified summary, weather, two workers and zero equipment.
+
+--- guard-exports ---
+PS> node -e "const fs=require('node:fs'),p=require('node:path'),a=require('node:assert/strict');for(const platform of ['android','ios']){const base='.local/phone20/'+platform+'-guard/_expo/static/js/'+platform;const items=fs.readdirSync(base).filter(f=>f.endsWith('.hbc'));a.equal(items.length,1);const b=fs.readFileSync(p.join(base,items[0]));for(const t of ['Delete unsent work?','Keep working','Delete and sign out','https://api.cos-qa.in']){a.ok(b.includes(t),t);console.log(platform,t,'present')}a.ok(!b.includes('http://127.0.0.1:4673'));console.log(platform,'USB test endpoint absent')}"
+Exit code: 0
+android Delete unsent work? present
+android Keep working present
+android Delete and sign out present
+android https://api.cos-qa.in present
+android USB test endpoint absent
+ios Delete unsent work? present
+ios Keep working present
+ios Delete and sign out present
+ios https://api.cos-qa.in present
+ios USB test endpoint absent
+
+--- reentry ---
+PS> python -X utf8 -u .local/phone20/guardlogin.py
+Exit code: 0
+Cancelled Samsung Pass save for the temporary account.
+Synthetic user signed in to project and reached Today.
+Signed in to the synthetic workspace and found no queued work.
+No saved work on phone. Manager still sees exactly three submitted issues.
+
+--- core-final ---
+PS> $env:NODE_COMPILE_CACHE="$pwd\.local\phone20\node-cache";pnpm test
+Exit code: 0
+
+> construction-os@0.1.0 test D:\PMC software XAI
+> tsx --env-file=.env --test tests/find-work.test.mjs tests/project-loss.test.mjs tests/dashboard-pressure.test.mjs tests/workflow.test.ts tests/staging.test.ts tests/android-release.test.ts tests/outbox.test.ts tests/critical-path.test.ts tests/transcript-measurement.test.ts tests/recovery-adapter.test.ts tests/dashboard-read.test.ts tests/trial-connect.test.mjs tests/site-entry.test.mjs tests/upload-retry.test.mjs
+
+✔ iOS simulator uses the host loopback and release still needs remote origins (28.2884ms)
+✔ release requests require a configured remote HTTPS origin and development keeps emulator routing (169.236ms)
+✔ Ticket 10 release requires a separately validated web origin (15.2269ms)
+✔ Ticket 10 privacy link opens the canonical web page from Account (25.3828ms)
+✔ Ticket 10 distributed EAS builds run the release origin preflight (0.4524ms)
+✔ local Gradle release validates both origins before packaging (245.7108ms)
+✔ restoring a session that receives 401 locks the app and retains queued and editable work (19.0191ms)
+✔ MFA retains the previous owner across process death so a different sign-in can wipe their work (34.657ms)
+✔ background authentication failure pauses later worker executions for that credential (11.0681ms)
+✔ mobile project pages enforce role capabilities and preserve viewer status and documents (10.4418ms)
+✔ 16 KB verifier checks every PT_LOAD in stored APK and compressed AAB libraries (335.1233ms)
+✔ EAS profiles select an internal development client, staging APK and incrementing production AAB (0.8632ms)
+✔ viewer opens the issued PDF list through the endpoint authorized for all project roles (17.3725ms)
+✔ a fresh viewer overview immediately removes capture even if the workspace grant was stale (16.1443ms)
+✔ gaining manager access preserves existing engineer drafts (16.8297ms)
+✔ first sign-in after upgrading an old MFA-locked install purges the other account's orphaned drafts (11.9446ms)
+✔ a release with an invalid origin keeps restored credentials and cached UI locked (14.5655ms)
+✔ Ticket 9 portrait IME uses resize and restores single-line tabs on hide (2.1438ms)
+✔ Ticket 9 Back dismisses the visible keyboard before draft, PDF and tab navigation (13.6794ms)
+✔ sign-out checks draft work across projects before clearing device data (15.04ms)
+✔ sign-out checks queued work across projects before clearing device data (15.2419ms)
+✔ sign-out checks conflict work across projects before clearing device data (13.3023ms)
+✔ sign-out checks unreadable work across projects before clearing device data (18.6436ms)
+✔ Ticket 9 offline explicit sign-out reports completed device cleanup (17.9559ms)
+✔ Ticket 9 speech model download handles scheduled and terminal callbacks (0.8205ms)
+✔ Ticket 9 self deletion available from Account and public web route (14.3529ms)
+✔ Today keeps specialist tools closed until selected and filters by permitted action (27.6746ms)
+✔ the site action opens a single plain-language heading instead of the internal route (16.7679ms)
+✔ A field worker finds site work without knowing menu names (13.2043ms)
+✔ Today offers a task before empty sync details and puts the search result before Clear (12.9205ms)
+✔ holiday, tied finish drivers, end-of-day milestones and shorter parallel work (6.3198ms)
+✔ forward and backward dates match exhaustive feasible assignments on mixed calendars (1.5152ms)
+✔ release constraints, leap days and invalid networks (1.5081ms)
+✔ FS, SS, FF and SF relationship types with positive/negative lags match exhaustive schedules (1.6373ms)
+✔ a single manager cannot saturate the connection pool with overlapping snapshots (4.9668ms)
+✔ private dashboard reads share only the same authorized scope before the snapshot begins (38.9583ms)
+✔ requests after a snapshot starts cannot reuse a stale permission decision (181.3962ms)
+✔ How do I add a new worker? (6.1705ms)
+✔ I want to see what is overdue (1.0416ms)
+✔ where do I upload a drawing? (0.7671ms)
+✔ record a delivery of cement (0.82ms)
+✔ how much money is left? (0.632ms)
+✔ Who owes me money? (0.7316ms)
+✔ report a problem on site (0.6975ms)
+✔ where are the latest plans? (1.1265ms)
+✔ show my project health (0.9227ms)
+✔ I need to pay a supplier (0.8282ms)
+✔ Log today's site progress (0.8406ms)
+✔ each authorized task is discoverable, without revealing tools for another role (54.3868ms)
+✔ native API preserves HTTP status when an unavailable gateway returns plain text (41.5963ms)
+✔ native incident intake filters related hazards and keeps office-only data out of field storage (9.9395ms)
+✔ offline safety reporting preserves local observation time, optional evidence and restricted cache (4.7923ms)
+✔ queued snag repairs keep the assigned item, original revision and exactly one evidence source (5.847ms)
+✔ defect observations retain the device civil day and offset through queued delivery (5.4896ms)
+✔ native inspections freeze original questions offline and distinguish stale drafts from returned-work follow-ups (3.2783ms)
+✔ Android worker reads only this owner's queued submissions in stable project and task order (0.7433ms)
+✔ on-disk SQLite queue preserves an interrupted report and freezes its payload until reviewed (86.7443ms)
+✔ crew-day conflicts survive acknowledgment and project cache removal respects the account and project boundary (1.3765ms)
+✔ mobile Option D release icons, splash, AAB config and WCAG contrast meet release gates (3.2203ms)
+✔ A stalled device connection releases queued delivery on timeout, including a stalled response body (1.2605ms)
+✔ site drafts survive reopen and transition once from the exact user's copy (65.7131ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (403) (77.0761ms)
+✔ Losing a project during sync keeps the other site's drafts and photos (404) (20.8488ms)
+✔ a failed permission cleanup rolls back, then restarts safely without deleting a second account or site (172.4819ms)
+✔ Linux CI builds both amd64 images without publishing (5.8922ms)
+✔ Cloud Build publishes the api image to Mumbai Artifact Registry (0.9554ms)
+✔ Cloud Build publishes the web image to Mumbai Artifact Registry (1.3703ms)
+✔ GCS deletes only versions noncurrent for 30 days with at least 3 newer versions (0.7717ms)
+✔ API runtime image runs the PDF smoke check and includes the durable recovery worker (2.948ms)
+▶ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox
+  ✔ partial or invalid Resend settings fail closed even with a valid production webhook (1.0385ms)
+  ✔ test processes refuse a real Resend destination (0.4259ms)
+  ✔ queued email keeps its transport when a webhook gains priority (22.3329ms)
+  ✔ production worker refuses a pending development mailbox delivery (9.7899ms)
+  ✔ recovery queues uniform responses and retries the same Resend email after 503 (118.8479ms)
+  ✔ invitation keeps its response shape and emails the committed project invitation (38.6435ms)
+Project invitation email delivery failed. resend_timeout
+  ✔ invitation remains usable while a stalled Resend request times out (2529.1062ms)
+✔ recovery delivery fails closed on bad config, stays uniform on outage, and recovers via durable outbox (20152.1791ms)
+✔ native site log requires facts and saves the chosen night shift at the second site (145.2327ms)
+✔ native issue requires a site and never assumes an unrelated WBS node (48.8143ms)
+✔ a lost diary response reuses the operation only for unchanged facts (41.7415ms)
+✔ offline diary and issue keep real facts and enter the durable queue without a network request (35.0037ms)
+✔ Lost responses are queued with the same operation, and denial never enters the outbox (53.2186ms)
+✔ A conflict is corrected explicitly and keeps the original until the queue accepts the replacement (32.095ms)
+✔ A manual retry during a slow sync schedules one fresh pass after reconnect (39.9992ms)
+✔ Diary and issue forms never share an invisible location or discard each other's text (25.1548ms)
+✔ offline diary rejects impossible dates and excessive notes before queueing (28.51ms)
+✔ offline issues cannot exceed API field limits (21.5424ms)
+✔ two taps before the next render start only one save and lock fields until the response (21.5372ms)
+✔ a refresh after midnight cannot silently change the project date on an unfinished diary (21.2519ms)
+✔ a partial site diary can be saved, resumed after restart and queued once without posting a draft (63.0971ms)
+✔ an issue without a code stays an issue and failure to update it preserves edits (28.367ms)
+✔ a saved draft cannot hide active typing and deletion requires confirmation (19.9613ms)
+✔ offline site editor leaves room for the draft and prioritizes continue over delete (21.171ms)
+✔ 71-character Cloud SQL socket accepts a driver directory and rejects 72 (4364.1681ms)
+✔ Cloud SQL sockets reject SSL options (8189.1126ms)
+✔ remote TCP requires verified TLS (14194.5997ms)
+✔ proxy limiters never default or fall back to client forwarding chains (4026.9184ms)
+✔ credentialed CORS and Better Auth use the same exact HTTPS origins (5873.8254ms)
+✔ origin list rejects wildcards paths and plaintext (8477.8622ms)
+✔ production web startup rejects missing support and retention approval (75.7826ms)
+✔ owner deployment preflight rejects unset release settings without printing secrets (1488.2842ms)
+✔ Mumbai runbook matches the current migration, ingress, worker and overwritten client address (1.1527ms)
+✔ preflight exercises role separation, deployment origin and recovery sender (11845.3283ms)
+✔ EAS preflight preserves the local iOS simulator profile (149.0673ms)
+✔ transcript quantities require a single explicit measurement (53.6984ms)
+✔ field drafts distinguish measured work from bounds, dates and intended work (3.7726ms)
+✔ held-out multilingual, rate, range and negation cases behave conservatively (0.5691ms)
+✔ check only the active Android profile even when another profile has the trial installed (2.9448ms)
+✔ one matching authorized USB trial device, leaving other phones and existing mappings alone (0.8265ms)
+✔ no device selection by guessing when missing, unauthorized, wireless or ambiguous (0.2788ms)
+✔ another app's Metro mapping is left untouched (0.1984ms)
+✔ Metro running with a broken app manifest cannot pass the trial check (37.0507ms)
+✔ a different project or an unavailable Android bundle cannot pass (13.001ms)
+✔ the trial can load the Android entry file on the local server (3.7158ms)
+✔ a cached Android bundle older than the field screens is rejected before connecting USB (2.7875ms)
+✔ a nonempty but stale Android script cannot stand in for the offline editor (0.6288ms)
+✔ web retries the same frozen upload on a full worker pool (457.8106ms)
+✔ web never retries other errors or writes without a revision or operation (2.4972ms)
+✔ web abort while waiting prevents another upload (476.0815ms)
+✔ mobile retries the same frozen upload on a full worker pool (456.2087ms)
+✔ mobile never retries other errors or writes without a revision or operation (0.9714ms)
+✔ mobile abort while waiting prevents another upload (485.4663ms)
+✔ a persistently busy decoder stops after the initial upload and three retries (2354.1781ms)
+▶ PMC project authorization on an upgraded database
+  ✔ 099 membership and pending invitation survive migrations 100 and 101 and repeat migration (4421.9023ms)
+  ✔ appointment and cancellation authority covers every PMC role (495.7637ms)
+  ✔ an independent manager approves a BOQ once and the preparer is denied (57.1824ms)
+  ✔ commercial role revises BOQ and reads cash flow within commercial authority (179.2945ms)
+  ✔ planner edits calendars and activities and cannot approve bills or orders (324.3564ms)
+  ✔ QA issues checklists and opens an NCR without commercial or schedule authority (229.556ms)
+  ✔ procurement registers demand and issues an RFQ without QA or planning authority (115.8121ms)
+  ✔ client reads project progress, schedule and issued drawings with no operational access (894.8084ms)
+  ✔ read-only project membership rejects writes before input validation (26.391ms)
+  ✔ project-only specialists cannot access the organization-wide operations register (20.826ms)
+  ✔ manager can revoke a specialist grant immediately (25.9642ms)
+✔ PMC project authorization on an upgraded database (19098.8755ms)
+✔ fresh PostgreSQL database applies migrations 001 to 101 twice (6879.0678ms)
+▶ field submission, project authorization, immutable review and isolation
+  ✔ apply migrations twice to a fresh PostgreSQL database (6397.1888ms)
+  ▶ Stage 1 cloud publishing
+    ✔ credentialed origin preflight and actual response (4.332ms)
+    ✔ auth requests persist separate proxy client counters (21.975ms)
+    ✔ pool uses verified TLS unless no-verify is explicit (8844.0567ms)
+    ✔ Cloud Run PORT and HOST select the listener (5959.542ms)
+    ✔ legacy calendars, current organization zone and UTC backfill (904.8061ms)
+    ✔ project creation persists optional and inherited zones (1315.751ms)
+    ✔ all four reports follow project midnight across the DST change (357.8766ms)
+    ✔ Dockerfile.api meets the Cloud Run build contract (2.4192ms)
+    ✔ Dockerfile.web meets the Cloud Run build contract (1.2099ms)
+    ✔ .dockerignore meets the Cloud Run build contract (1.1175ms)
+  ✔ Stage 1 cloud publishing (17416.206ms)
+  ▶ Stage 1 financial and pool regressions
+    ✔ pool accepts environment overrides and rejects an unbounded connection wait (4440.3953ms)
+    ✔ pool bounds and idle disconnect listener (0.1318ms)
+    ✔ evicts client on failed BEGIN (0.2848ms)
+    ✔ evicts client on failed ROLLBACK (0.1057ms)
+    ✔ exact signed decimal cents (0.6605ms)
+    ✔ forecast snapshot adds signed actuals in exact cents (105.2188ms)
+    ✔ commitments retains the latest approved budget in each currency (10.7455ms)
+    ✔ variance retains the latest approved budget in each currency (7.3891ms)
+    ✔ cash flow retains the latest approved budget in each currency (79.0972ms)
+    ✔ same-day tranches conserve rounded order value (20.7088ms)
+    ✔ tower queries leave no session prepared statements (164.3408ms)
+    ✔ forecast rejects its preparer before inserting a review (44.4531ms)
+    ✔ forecast review waits for the submission currency lock (204.923ms)
+  ✔ Stage 1 financial and pool regressions (5157.3825ms)
+  ✔ tenant and project isolation, invitations and replay (85.2789ms)
+  ✔ company portfolio follows current manager grants and approved project facts (3054.5353ms)
+  ✔ working calendars preserve historical weeks, localized civil dates, holidays and exceptional workdays (1365.0699ms)
+  ✔ material register preserves stock units, project isolation and historical revisions (927.9505ms)
+  ✔ field requisitions freeze multiple material revisions and require independent live review (402.1981ms)
+  ✔ contractor directory revisions, project scope and concurrent retries (232.5487ms)
+  ✔ supplier directory revisions, project scope and concurrent retries (187.357ms)
+  ▶ issued quotation freezes approved demand and the selected recipient revisions
+    ✔ supplier offers protect evidence, compute comparable quantities and retain response history (782.5069ms)
+  ✔ issued quotation freezes approved demand and the selected recipient revisions (1092.7907ms)
+  ▶ purchase authority, immutable terms and remaining demand survive concurrent order review
+    ✔ dated purchase records distinguish overdue, on-time and late accepted quantities (987.1933ms)
+    ▶ warehouse receipts preserve lot balances, rejection history and outstanding deliveries
+      ✔ material tests pin a delivered specification, preserve failed lab results and require independent review (1025.3753ms)
+      ✔ split delivery schedules preserve the issued date, accepted quantities and previous revisions (673.5035ms)
+      ✔ supplier invoices compare captured charges and lots under independent concurrent review (2732.1501ms)
+      ✔ order reconciliation preserves signed rounding and prevents cumulative line overbilling (523.5273ms)
+      ▶ lot transfers conserve stock and competing package issues cannot overdraw it
+        ▶ package use conserves issued stock and authorized reversals retain batch history
+          ✔ unused material returns reconcile both sides and compete with field consumption (208.1826ms)
+        ✔ package use conserves issued stock and authorized reversals retain batch history (472.1241ms)
+      ✔ lot transfers conserve stock and competing package issues cannot overdraw it (730.7194ms)
+      ✔ independently reviewed physical counts detect intervening movements even when balances return to the same quantity (509.3401ms)
+      ✔ batch lookup traces immutable sources and current custody across project boundaries and pages (260.1807ms)
+      ✔ warehouse reorder levels respond to pooled lot balances and preserve manager revisions (418.7541ms)
+    ✔ warehouse receipts preserve lot balances, rejection history and outstanding deliveries (9002.2847ms)
+  ✔ purchase authority, immutable terms and remaining demand survive concurrent order review (11683.8375ms)
+  ✔ BOQ exact decimal totals, revision concurrency, baseline immutability and manager scope (221.8434ms)
+  ✔ BOQ CSV preview, atomic imports, source audit and safe retries (185.7908ms)
+  ✔ safety observations retain field evidence and require independent, versioned follow-up (1245.7731ms)
+  ✔ issued meeting minutes preserve attendees, decisions and assigned actions through follow-up and reassignment (1599.287ms)
+  ✔ transmittals seal exact file revisions and recipients and preserve individual acknowledgment through recall (2164.8884ms)
+  ✔ submittals freeze multi-document packages and require independent review of the current revision (1986.394ms)
+  ✔ RFIs retain original scope and evidence through reassignment and independent closure (1307.6268ms)
+  ✔ work permits require independent authority, current evidence and holder acknowledgment (3926.606ms)
+  ✔ incident intake and investigations preserve source visibility, independent review and original evidence (1446.6852ms)
+  ✔ published activity dependencies preserve calendar versions, reject races and expose driving work to project members (540.7013ms)
+  ✔ schedule baselines require independent review of an unchanged plan and preserve approved dates (563.12ms)
+  ✔ what-if schedules preserve original inputs and approvals while recalculating dates, float and drivers (235.8521ms)
+  ✔ work orders commit exact costs once, within the current BOQ and active contractor authority (1247.2043ms)
+  ✔ validation, rollback, assignment checks and concurrent idempotent photo submission (356.6372ms)
+  ✔ review permissions, decimal totals, stale decision and immutable history (294.3332ms)
+  ✔ measurement book requires approved evidence and BOQ, enforces independent review and quantity ceilings (242.7856ms)
+  ✔ contract schedules distinguish missing terms, retain precise cumulative cents and respect caps (44.9644ms)
+  ✔ RA bills value approved allocations at issued rates and require independent review (1068.4945ms)
+  ▶ correction replaces approved quantity once and keeps the previous report
+    ✔ historical field quantities follow the recorded review and replacement instants (113.9882ms)
+    ✔ scheduled progress counts each task once and uses approved replacement evidence (152.4286ms)
+  ✔ correction replaces approved quantity once and keeps the previous report (573.3037ms)
+  ▶ two-person reconciliation preserves original valuations and releases only effective billed quantities
+    ✔ retention releases and restorations use current evidence, independent review and available funds (690.5602ms)
+  ✔ two-person reconciliation preserves original valuations and releases only effective billed quantities (1736.847ms)
+  ✔ owner-defined review chains pin reviewer order and issue only after the final independent decision (3630.8226ms)
+  ✔ document approval resolves first issue and revision from issued history and pins the selected steps (4225.3244ms)
+  ✔ private candidates publish the accepted version exactly once after independent review (3620.2076ms)
+  ✔ private PDF revisions retain original bytes and render the requested page under current grants (4438.6719ms)
+  ✔ document search preserves pagination, scoped results, current status and historical bytes (2456.1873ms)
+  ✔ warranties retain original terms, enforce member access and serialize revisions (2560.1606ms)
+  ✔ handover certificate revisions preserve issuer evidence and a reasoned withdrawal (2552.91ms)
+  ✔ approved BOQ cost classifications retain precision and revisions under competing manager edits (863.2699ms)
+  ✔ unit rate analyses pin BOQ inputs and retain exact costs, concurrent revisions and project access (1097.9005ms)
+  ✔ customer invoices retain independently posted, corrected and reversed totals with original evidence (2588.5624ms)
+  ✔ project budget revisions require a current independent authority and retain original approved allowances (1486.5404ms)
+  ✔ budget variance reconciles approved revisions and recognized charges by cost code and currency (1092.0768ms)
+  ✔ contract variations preserve accepted amounts and price only remaining work at the new rate (2026.1111ms)
+  ✔ payment certificates deterministically reconcile gross, tax, statutory recoveries, holds and authority ceilings (1725.3148ms)
+  ✔ payment disbursements enforce tranche limits, mode-scoped references, certificate void blocks and dual control (2498.2025ms)
+  ✔ formatted PDF payment certificates and commercial Excel workbooks enforce RBAC, formula safety and exact database totals (1718.9846ms)
+  ✔ cost forecasts freeze sources and inclusive remaining costs across estimates, currencies, decisions and reversals (1494.5998ms)
+  ✔ recognized expenditure requires independent posting and preserves exact per-currency totals through reversal (2475.7835ms)
+  ✔ completion checks retain evidence and require independent review before closure (1965.6189ms)
+  ✔ final walkdowns preserve appointed scope and independent reinspection history (1475.8112ms)
+  ✔ drawing issue, exact original, retry, prior revision and access (406.3336ms)
+  ✔ delay revisions pin approved baseline dates and original evidence under concurrent edits (1153.5289ms)
+  ✔ recovery decisions preserve simulation assumptions and require independent review of current evidence (377.2536ms)
+  ✔ versioned schedule exchange maps project references and commits reviewed batches exactly once (1517.8066ms)
+  ✔ crew and equipment reservations conserve dated capacity under concurrency and calendar changes (2136.9139ms)
+  ✔ worker days retain exact minutes, roster and booking evidence under competing submissions and corrections (984.0748ms)
+  ✔ equipment asset shifts conserve elapsed time and retain dated machine, reservation and downtime evidence (632.5371ms)
+  ✔ machine maintenance preserves plans and original downtime through service correction and competing dispositions (228.2191ms)
+  ✔ machine hires preserve agreed rates, physical custody and estimated charges under competing bookings and returns (530.3138ms)
+  ✔ productivity counts each approved report and current worker day once and retains historical task attribution (855.3249ms)
+  ▶ inspections retain issued items, failed observations, original private photos and independent follow-up reviews
+    ✔ non-conformances retain failed items, reasoned reassignment and independently reviewed evidence (582.4224ms)
+    ✔ field defects retain original photo, project location and work package through return, reassignment and closure (990.8532ms)
+    ✔ corrective work retains the cause, rework and independently verified evidence (372.7313ms)
+    ✔ walkdowns preserve photographs, assigned repairs, independent checks and serialized closure (836.5525ms)
+  ✔ inspections retain issued items, failed observations, original private photos and independent follow-up reviews (3876.8905ms)
+  ✔ overdue review delivery survives lock contention, policy changes and worker retries (162.2983ms)
+  ✔ atomic import, retry, export and membership revocation (102.8333ms)
+  ✔ owner controls privileged invitations, cancellation and revocation on live sessions (153.4238ms)
+  ✔ uppercase and lowercase project UUIDs serialize on the same advisory lock key (855.1036ms)
+  ✔ Phase 4 commercial lifecycle: estimate, contract, settlements, retention payout, final account, profitability, reconciliation & contractor performance (16107.1062ms)
+  ✔ Pass 3 independent hand-calculated cash ledger reconciliation across API, Excel & PDF exports (3958.496ms)
+  ✔ Phase 5 procurement approvals & end-to-end requisition-to-inventory lifecycle (21547.6224ms)
+  ✔ Phase 6 planning & scheduling lifecycle: FS/SS/FF/SF dependencies, lags, calendars, resources, baseline, delays, scenarios, recovery & exchange (3423.0376ms)
+  ✔ Phase 9 document repository, controlled distribution, superseded protection & configurable workflow engine (12314.5151ms)
+  ✔ Phase 10 control tower, financial forecasts, multi-currency totals, late corrections, grant revocation & exports (11838.5897ms)
+  ✔ Phase 11 AI intelligence: role assistants, prompt-injection isolation, abstention, memory, isolated simulation, multilingual voice & photo drafts (10882.8806ms)
+  ✔ Phase 12 handover documentation package, project archival lock, org settings, entitlements, master data, notifications & signed webhooks (13267.6803ms)
+  ✔ Phase 13 security, MFA/TOTP, recovery session invalidation, legal holds, retention disposal & account anonymization (16166.6324ms)
+  ✔ Phase 15 WBS hierarchy, subtasks, Kanban, project issues, site instructions, daily work logs, collaboration & relationship graph (12741.6143ms)
+  ✔ session revocation denies subsequent requests (14.3454ms)
+✔ field submission, project authorization, immutable review and isolation (260500.5688ms)
+ℹ tests 258
+ℹ suites 0
+ℹ pass 258
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 291914.8905
+
+--- signout ---
+PS> if((Get-Content .local/phone20/reentry.exit) -ne '0'){throw 'Unexpected reentry state'}; python -X utf8 -u .local/phone20/flow.py logout restart
+Exit code: 0
+Check logout
+Signed out of synthetic field account.
+Check restart
+Closed development-only debugger notice.
+Sign-out persisted after the test application restarted.
+
+--- detach ---
+PS> python -X utf8 -u .local/phone20/device.py close
+Exit code: 0
+Remaining test link []
+
+--- link ---
+PS> node .local/phone20/link.cjs
+Exit code: 0
+Isolated device API link ready on loopback
+Issue submission status 201
+Simulated lost reply after commit
+Issue submission status 201
+Issue submission status 409
+Issue submission status 201
+Device test link closed
+
+--- qa ---
+PS> node --env-file=.env .local/phone20/qa.cjs backend20
+Exit code: 0
+migrate 0
+Ready backend20
+Temporary QA database removed
+
+--- remove-qa ---
+PS> . ./scripts/android-env.ps1;if((adb -t 18 shell getprop ro.product.model) -ne 'SM-S938B'){throw 'Wrong device'}; $pkg=adb -t 18 shell pm path --user current com.constructionos.field.check20;if($pkg -notmatch '^package:(/data/app/[^ ]+/com\.constructionos\.field\.check20-[^ ]+/base\.apk)$'){throw 'Test APK missing'}; $actual=((adb -t 18 shell sha256sum $Matches[1]) -split ' ')[0];Write-Output "Installed check20 SHA256 $actual";if($actual -ne '5a1e03a4ae851ecb9dc367d296020e7ed60cf73f7ed6501701f8eb7d241f31ce'){throw 'Unrecognized test app'};if((Get-Content .local/phone20/signout.exit) -ne '0'){throw 'Cleanup not verified'};adb -t 18 shell pm uninstall --user current com.constructionos.field.check20
+Exit code: 0
+Installed check20 SHA256 5a1e03a4ae851ecb9dc367d296020e7ed60cf73f7ed6501701f8eb7d241f31ce
+Success
+
+--- metro-final ---
+PS> $env:EXPO_PUBLIC_API_ORIGIN='http://127.0.0.1:3210';$env:EXPO_PUBLIC_WEB_ORIGIN='http://127.0.0.1:3210';$env:EXPO_OFFLINE='1';$env:EXPO_NO_DOTENV='1';$env:EXPO_NO_TELEMETRY='1';$env:CI='1';pnpm --filter @cos/mobile exec expo start --localhost --port 18092 --max-workers 1
+Exit code: running, no exit code
+Starting project at D:\PMC software XAI\apps\mobile
+Expo Autolinking module resolution enabled
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+
+Waiting on http://localhost:18092
+
+Logs for your project will appear below.
+Warning: Unable to resolve manifest assets. Icons and fonts might not work. This operation was aborted.
+Android Bundled 13907ms apps\mobile\index.js (946 modules)
+Warning: Unable to resolve manifest assets. Icons and fonts might not work. This operation was aborted.
+Android Bundled 587ms apps\mobile\index.js (946 modules)
+
+--- owner-link ---
+PS> pnpm trial:connect
+Exit code: 0
+
+> construction-os@0.1.0 trial:connect D:\PMC software XAI
+> node scripts/trial-connect.mjs
+
+Trial package and USB mappings verified. Open COS Field Trial on the phone.
+
+--- owner-ready ---
+PS> node -e "const assert=require('node:assert/strict');(async()=>{for(const path of ['http://127.0.0.1:18382/v1/models','http://127.0.0.1:3210/v1/health','http://127.0.0.1:3210/manifest.webmanifest','http://127.0.0.1:3210/']){const res=await fetch(path,{signal:AbortSignal.timeout(90000)});console.log(path,res.status);assert.equal(res.status,200);if(path.endsWith('models'))assert.ok((await res.json()).data.some(r=>r.id==='cos-qwen3'));else if(path.endsWith('health'))assert.equal((await res.json()).status,'ready');else if(path.endsWith('webmanifest'))assert.match((await res.json()).name,/Construction OS/);else assert.match(await res.text(),/Construction OS/)}console.log('Local model, web API, install manifest and home page checked.')})()"
+Exit code: 0
+http://127.0.0.1:18382/v1/models 200
+http://127.0.0.1:3210/v1/health 200
+http://127.0.0.1:3210/manifest.webmanifest 200
+http://127.0.0.1:3210/ 200
+Local model, web API, install manifest and home page checked.
+
+--- final-device ---
+PS> . ./scripts/android-env.ps1; $model=adb -t 18 shell getprop ro.product.model; if($model -ne "SM-S938B"){throw 'Different phone'};Write-Output $model;adb -t 18 shell getprop ro.build.version.release;adb -t 18 shell getprop ro.build.version.sdk;adb -t 18 shell getprop ro.product.cpu.abi;adb -t 18 shell getconf PAGESIZE;adb -t 18 shell wm size;adb -t 18 shell pm list packages --user current com.constructionos.field;adb -t 18 reverse --list|ForEach-Object {($_ -split ' ')[-2..-1] -join ' '}
+Exit code: 0
+SM-S938B
+17
+37
+arm64-v8a
+4096
+Physical size: 1080x2340
+package:com.constructionos.field
+package:com.constructionos.field.pilot
+tcp:3210 tcp:3210
+tcp:8081 tcp:18092
+
+
+--- remove-session ---
+PS> if((Get-Content .local/phone20/qa.log -Tail 1) -ne 'Temporary QA database removed'){throw 'Session still active'};Remove-Item -LiteralPath .local/phone20/qa-session.sealed -ErrorAction Stop;Write-Output "Sealed temporary login removed: $(-not(Test-Path .local/phone20/qa-session.sealed))"
+Exit code: 0
+Sealed temporary login removed: True
+
+--- diff ---
+PS> git diff --check -- apps/mobile/App.tsx tests/android-release.test.ts tests/android_project_access.py docs/NATIVE.md docs/TEST_EVIDENCE.md docs/NEXT_ACTION.md scripts/trial-connect.mjs tests/trial-connect.test.mjs
+Exit code: 0
+
+
+--- links ---
+PS> python -X utf8 -c "from pathlib import Path;import re;d=Path('docs');f=d/'audit/2026-12-16-samsung.md';s=f.read_text(encoding='utf8');log=(d/'design/samsung20/commands.txt').read_text(encoding='utf8');assert all((f.parent/file).is_file() for file in re.findall(r'\]\(([^)]+)\)',s)); assert all('2026-12-16-samsung.md' in (d/file).read_text(encoding='utf8') for file in ['TEST_EVIDENCE.md','NATIVE.md','NEXT_ACTION.md']); assert all(('--- '+k+' ---') in log for k in ['core-final','profile-red','profile-green','warn-red','warn-green','guard-exports','reentry','choice-check','signout','remove-qa','owner-link']); print('Samsung review links and evidence entries found')"
+Exit code: 0
+Samsung review links and evidence entries found

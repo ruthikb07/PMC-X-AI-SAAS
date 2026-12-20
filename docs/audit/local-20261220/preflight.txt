@@ -1,0 +1,20 @@
+﻿2026-12-20T15:15:16.1497567+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm release:checklist
+
+> construction-os@0.1.0 release:checklist D:\PMC software XAI
+> node --env-file-if-exists=.env --import tsx scripts/deployment-preflight.mjs checklist
+
+TRUSTED_IP_HEADERS uses the production default. Ingress overwrite remains unverified.
+Operator and retention — SUPPORT_EMAIL, PRIVACY_OPERATOR, PRIVACY_APPROVED, PROJECT_RETENTION_DAYS, BACKUP_RETENTION_DAYS
+HTTPS applications — WEB_ORIGIN, EXPO_PUBLIC_WEB_ORIGIN, EXPO_PUBLIC_API_ORIGIN, API_INTERNAL_ORIGIN
+Storage and access — DATABASE_URL, MIGRATION_DATABASE_URL, COS_FIREBASE_BUCKET, COS_PLAN_PUBLIC_KEY
+Recovery mail — RESEND_API_KEY, EMAIL_FROM
+Local Android signing — CONSTRUCTION_ANDROID_KEYSTORE, CONSTRUCTION_ANDROID_KEY_ALIAS, CONSTRUCTION_ANDROID_STORE_PASSWORD, CONSTRUCTION_ANDROID_KEY_PASSWORD
+deployment validation failed. Run its preflight separately for details.
+mobile validation failed. Run its preflight separately for details.
+19 missing or unsuitable settings. Values suppressed. No connectivity, signing or release approval checked.
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+2026-12-20T15:15:17.9810897+05:30

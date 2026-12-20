@@ -10,10 +10,14 @@ const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
   const page = await browser.newPage();
   const button = (name) => page.getByRole("button", { name, exact: true });
-  await page.goto("http://127.0.0.1:3210");
+  const origin = process.env.WEB_TEST_ORIGIN ?? "http://127.0.0.1:3210";
+  if (!["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
+    throw Error("Local test origin required.");
+  await page.goto(origin);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await button("Sign in").click();
+  await button("All tools").click();
   if (workflow === "incident") {
     await button("Incident reports").click();
     const incident = page.getByRole("article", {
@@ -139,6 +143,7 @@ try {
       .locator("article.report p")
       .filter({ hasText: expectedNote || "North bay formwork checked" })
       .waitFor();
+    await page.getByLabel("Decision", { exact: true }).selectOption("approved");
     await button("Record decision").click();
     await page.getByText("approved", { exact: true }).waitFor();
     await button("Overview").click();

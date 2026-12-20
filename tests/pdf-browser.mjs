@@ -6,7 +6,9 @@ export async function checkPdfPages(manager, field) {
   const article = (page, rev) =>
     page.getByRole("article", { name: name + " R" + rev, exact: true });
   const search = async (page, status) => {
-    await page.getByLabel("Document name, issuer or SHA-256 digest").fill(name);
+    await page.getByLabel("Name or issuer").fill(name);
+    if (!(await page.getByLabel("Revision status").isVisible()))
+      await page.locator(".vault-extra summary").click();
     await page.getByLabel("Revision status").selectOption(status);
     if (await page.getByLabel("Document access").count())
       await page.getByLabel("Document access").selectOption("project");

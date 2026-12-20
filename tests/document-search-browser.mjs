@@ -4,9 +4,11 @@ export async function checkDocumentSearch(manager, field, base) {
   const btn = (page, name) => page.getByRole("button", { name, exact: true });
   const origin = new URL(field.url()).origin;
   const name = "Pier access detail",
-    query = "Document name, issuer or SHA-256 digest";
+    query = "Name or issuer";
   await btn(field, "Drawings").click();
   await field.getByLabel(query).fill("PIER access");
+  if (!(await field.getByLabel("Revision status").isVisible()))
+    await field.locator(".vault-extra summary").click();
   await field.getByLabel("Revision status").selectOption("historical");
   await btn(field, "Search documents").click();
   const article = field.getByRole("article", {
@@ -55,6 +57,8 @@ export async function checkDocumentSearch(manager, field, base) {
   assert.equal(add.status(), 201);
   await btn(manager, "Drawings").click();
   await manager.getByLabel(query).fill(privateName);
+  if (!(await manager.getByLabel("Document access").isVisible()))
+    await manager.locator(".vault-extra summary").click();
   await manager.getByLabel("Document access").selectOption("procurement");
   await btn(manager, "Search documents").click();
   await manager

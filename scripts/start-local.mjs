@@ -4,11 +4,19 @@ import { resolve } from "node:path";
 const node = process.execPath;
 const functionHealth =
   "http://127.0.0.1:5001/demo-construction-os/us-central1/construction/v1/health";
-async function healthy(url) {
+// A request accepted by the emulator starts a worker. Aborting it early
+// leaves that worker loading, and the next probe can start another one.
+async function healthy(url, timeout = 75000) {
+  const signal = AbortSignal.timeout(timeout);
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(3500) });
-    return res.ok && (await res.json()).status === "ready";
+    const res = await fetch(url, { signal, redirect: "error" });
+    if (!res.ok) {
+      await res.body?.cancel();
+      return false;
+    }
+    return (await res.json()).status === "ready";
   } catch {
+    if (signal.aborted) throw Error("Local health check timed out: " + url);
     return false;
   }
 }
@@ -19,10 +27,12 @@ function start(args, cwd) {
   return proc;
 }
 async function wait(proc, url) {
-  for (let i = 0; i < 90; i++) {
+  const deadline = Date.now() + 180000;
+  while (Date.now() < deadline) {
     if (proc.exitCode !== null)
       throw Error("Local service exited: " + proc.exitCode);
-    if (await healthy(url)) return;
+    const remaining = Math.max(1, deadline - Date.now());
+    if (await healthy(url, Math.min(75000, remaining))) return;
     await delay(1000);
   }
   throw Error("Local service timed out: " + url);

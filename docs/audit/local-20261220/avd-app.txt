@@ -1,0 +1,7 @@
+2026-12-20T15:44:22.8720725+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+adb -s emulator-5582 shell pm path com.constructionos.field
+package:/data/app/~~4gl6VEfGh3LW1MwBO5-dDA==/com.constructionos.field-BWJqbNfpYyhW2yY5nnTT3A==/base.apk
+exit 0
+2026-12-20T15:44:22.9613582+05:30

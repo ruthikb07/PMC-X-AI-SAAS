@@ -1,12 +1,17 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { ImageSlots } from "./image-slots.ts";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
 } from "@aws-sdk/client-s3";
+import sharp from "sharp";
+// Cap libvips worker threads per decode so concurrent uploads do not starve
+// Node, the proxy, or PostgreSQL on multi-core hosts.
+sharp.concurrency(Math.min(2, sharp.concurrency()));
 import { Worker } from "node:worker_threads";
 import {
   BadRequestException,
@@ -33,7 +38,9 @@ const s3 = bucket
     })
   : null;
 const root = resolve(process.env.EVIDENCE_DIR ?? ".local/evidence");
-let validating = 0;
+// Leave one thread free in Node's default 4-thread libuv pool so concurrent
+// file writes and reads do not stall behind image decodes.
+const imageSlots = new ImageSlots(3, 9, 3000);
 // All calls through this helper read or write the same content-addressed object.
 export async function retryEvidenceTransport<T>(
   send: () => Promise<T>,
@@ -60,51 +67,75 @@ export async function retryEvidenceTransport<T>(
 type DecodedImage = { format: "jpeg" | "png"; width: number; height: number };
 
 export async function inspectImage(bytes: Buffer) {
-  if (validating >= 4)
-    throw new ServiceUnavailableException(
-      "Upload processing is busy. Retry shortly.",
-    );
-  validating++;
+  await imageSlots.acquire();
   try {
+    // Decode every pixel asynchronously. A single output channel caps the
+    // temporary output at 20 MB. Store the exact original bytes separately.
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+      try {
+        const { info } = await sharp(bytes, {
+          failOn: "warning",
+          limitInputPixels: 20_000_000,
+          sequentialRead: true,
+        })
+          .timeout({ seconds: 8 })
+          .greyscale()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        return {
+          format: "jpeg" as const,
+          width: info.width,
+          height: info.height,
+        };
+      } catch {
+        throw new BadRequestException("Use a valid JPEG under 20 megapixels.");
+      }
+    }
     return await new Promise<DecodedImage>((ok, fail) => {
       const worker = new Worker(
         new URL("./validate-image.mjs", import.meta.url),
         { workerData: bytes, resourceLimits: { maxOldGenerationSizeMb: 256 } },
       );
+      let timedOut = false;
       const timer = setTimeout(() => {
+        timedOut = true;
         void worker.terminate();
-        fail(new BadRequestException("Image decode timed out."));
       }, 8000);
+      let result: DecodedImage | undefined;
+      let invalid = false;
       worker.once("message", (v) => {
-        if (
-          v &&
-          (v.format === "jpeg" || v.format === "png") &&
-          v.width > 0 &&
-          v.height > 0
-        )
-          ok(v);
-        else
+        if (v && v.format === "png" && v.width > 0 && v.height > 0) result = v;
+        else invalid = true;
+      });
+      worker.once("error", () => {
+        result = undefined;
+      });
+      // Do not reuse the slot until the decoder has actually exited.
+      worker.once("exit", (code) => {
+        clearTimeout(timer);
+        if (timedOut) fail(new BadRequestException("Image decode timed out."));
+        else if (invalid)
           fail(
             new BadRequestException(
               "Use a valid JPEG or non-interlaced PNG under 20 megapixels.",
             ),
           );
-      });
-      worker.once("error", () =>
-        fail(new BadRequestException("Image could not be decoded.")),
-      );
-      worker.once("exit", () => {
-        clearTimeout(timer);
-        fail(new BadRequestException("Image could not be decoded."));
+        else if (code === 0 && result) ok(result);
+        else fail(new BadRequestException("Image could not be decoded."));
       });
     });
   } finally {
-    validating--;
+    imageSlots.release();
   }
 }
-export async function saveDrawing(project: string, encoded: string) {
-  const bytes = Buffer.from(encoded, "base64");
+export async function inspectDrawing(encoded: string | Buffer) {
+  const bytes =
+    typeof encoded === "string" ? Buffer.from(encoded, "base64") : encoded;
   const { format } = await inspectImage(bytes);
+  return { bytes, format };
+}
+export async function saveDrawing(project: string, encoded: string | Buffer) {
+  const { bytes, format } = await inspectDrawing(encoded);
   return writeDocumentBytes(project, bytes, format);
 }
 export async function writeDocumentBytes(
@@ -148,8 +179,6 @@ async function writeLocal(key: string, clean: Buffer) {
   const file = resolve(root, key);
   await mkdir(dirname(file), { recursive: true });
   // Atomic replacement lets concurrent uploads safely share content-addressed evidence.
-  const { randomUUID } = await import("node:crypto");
-  const { rename, unlink } = await import("node:fs/promises");
   const tmp = file + "." + randomUUID();
   await writeFile(tmp, clean);
   try {

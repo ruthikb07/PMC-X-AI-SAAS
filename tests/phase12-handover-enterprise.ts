@@ -164,6 +164,29 @@ export async function checkPhase12HandoverEnterprise(
   assert.equal(projOverview.reports[0].unit, "m³");
 
   // 2. Entitlement enforcement (A11): expired plan blocks handover compile & external APIs; active plan restores & enforces project quota
+  // Earlier workflows share this tenant. Test the limit independently of expiry.
+  const { active } = (
+    await db.query(
+      "SELECT count(*)::int AS active FROM projects p LEFT JOIN current_project_archive_state a ON a.project_id=p.id WHERE p.company_id=$1 AND NOT coalesce(a.archived,false)",
+      [companyId],
+    )
+  ).rows[0];
+  if (active > 1)
+    await call(
+      `/v1/companies/${companyId}/enterprise/entitlements`,
+      owner.token,
+      {
+        operation: randomUUID(),
+        planName: "Over capacity",
+        status: "active",
+        effectiveFrom: "2020-01-01",
+        expiresOn: "2099-12-31",
+        enabledModules: ["core"],
+        maxActiveProjects: active - 1,
+        reason: "Reject below current usage",
+      },
+      409,
+    );
   await call(
     `/v1/companies/${companyId}/enterprise/entitlements`,
     owner.token,
@@ -174,7 +197,7 @@ export async function checkPhase12HandoverEnterprise(
       effectiveFrom: "2020-01-01",
       expiresOn: "2020-12-31",
       enabledModules: ["core", "handover", "integrations"],
-      maxActiveProjects: 50,
+      maxActiveProjects: Math.max(50, active),
       reason: "Simulate expired subscription entitlement",
     },
   );

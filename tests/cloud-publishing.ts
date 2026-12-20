@@ -362,7 +362,8 @@ export async function checkCloudPublishing(
         /eclipse-temurin:21-jre/,
         /scripts\/setup-pdf\.mjs/,
         /USER node/,
-        /apps\/api\/src\/main\.ts/,
+        /^RUN node scripts\/build-api\.mjs$/m,
+        /^CMD \["node", "apps\/api\/dist\/main\.mjs"\]$/m,
       ],
     ],
     [
@@ -382,5 +383,9 @@ export async function checkCloudPublishing(
     await t.test(file + " meets the Cloud Run build contract", async () => {
       const source = await readFile(file, "utf8");
       for (const pattern of patterns) assert.match(source, pattern);
+      if (file === "Dockerfile.api") {
+        const build = await readFile("scripts/build-api.mjs", "utf8");
+        assert.match(build, /entryPoints: \["apps\/api\/src\/main\.ts"\]/);
+      }
     });
 }

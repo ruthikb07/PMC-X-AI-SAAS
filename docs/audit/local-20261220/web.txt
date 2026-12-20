@@ -1,0 +1,36 @@
+2026-12-20T15:46:25.4920822+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs web
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:16:26.001Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+node:internal/modules/cjs/loader:1607
+  throw err;
+  ^
+
+Error: Cannot find module 'D:PMC software XAIdocsauditlocal-20261220screens.cjs'
+Require stack:
+- internal/preload
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1370:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+    at node:internal/modules/cjs/loader:2269:12
+    at loadPreloadModules (node:internal/process/pre_execution:823:5)
+    at initializeModuleLoaders (node:internal/process/pre_execution:318:5) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [ 'internal/preload' ]
+}
+
+Node.js v26.14.0
+pnpm test:web exit 1
+Temporary QA database removed
+exit 1
+2026-12-20T15:46:31.1010127+05:30

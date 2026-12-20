@@ -1,0 +1,99 @@
+2026-12-20T15:37:48.3001772+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs email
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:07:49.804Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+2026-12-20T10:08:04.685Z node --test tests/project-email-browser.mjs
+▶ project email captures only for the sender, once across a lost reply
+  ✖ another manager's session cannot capture a stale draft (1260.8629ms)
+  ✖ same-name photos have distinct removal controls (2.4059ms)
+  ✖ rate limiting cannot unlock an unconfirmed capture (9.7098ms)
+✖ project email captures only for the sender, once across a lost reply (20082.4651ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20653.1326
+
+✖ failing tests:
+
+test at tests\project-email-browser.mjs:120:11
+✖ another manager's session cannot capture a stale draft (1260.8629ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 409
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/project-email-browser.mjs:132:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/project-email-browser.mjs:120:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\project-email-browser.mjs:169:11
+✖ same-name photos have distinct removal controls (2.4059ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/project-email-browser.mjs:170:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/project-email-browser.mjs:169:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\project-email-browser.mjs:210:11
+✖ rate limiting cannot unlock an unconfirmed capture (9.7098ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/project-email-browser.mjs:211:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///D:/PMC%20software%20XAI/tests/project-email-browser.mjs:210:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\project-email-browser.mjs:10:1
+✖ project email captures only for the sender, once across a lost reply (20082.4651ms)
+  locator.click: Timeout 15000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: 'Retry capture', exact: true })[22m
+  
+      at TestContext.<anonymous> (D:\PMC software XAI\tests\project-email-browser.mjs:213:33) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Retry capture', exact: true })" ]
+  }
+exit 1
+[ { captures: '2', audits: '2' } ]
+Temporary QA database removed
+exit 1
+2026-12-20T15:38:25.5584255+05:30

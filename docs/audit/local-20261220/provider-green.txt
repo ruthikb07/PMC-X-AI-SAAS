@@ -1,0 +1,15 @@
+2026-12-20T16:08:43.5242146+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env --import tsx --test tests/project-email-isolation.test.ts
+✔ project capture refuses a provider-enabled process before login or invitations (7.8705ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1483.2161
+exit 0
+2026-12-20T16:08:45.1191661+05:30

@@ -17,11 +17,20 @@ export async function checkPhase10Browser(page) {
   // Keyboard-focusable filters & currency filter application
   const curSelect = page.getByLabel("Filter by currency", { exact: true });
   await curSelect.focus();
+  const report = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname.endsWith("/control-tower") &&
+      url.searchParams.get("currency") === "INR" &&
+      response.status() === 200
+    );
+  });
   await curSelect.selectOption("INR");
+  assert.equal((await (await report).json()).filters.currency, "INR");
   await page
-    .getByRole("button", { name: "Apply filters", exact: true })
-    .click();
-  await page.getByText(/Currency=INR/).waitFor();
+    .getByRole("note")
+    .filter({ hasText: /· INR ·/ })
+    .waitFor();
 
   // KPI Formula Dictionary expansion
   await page

@@ -1,0 +1,246 @@
+2026-12-20T15:47:15.6098533+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+node --env-file=.env docs/audit/local-20261220/verify.mjs web
+Local data directory D:/PMC software XAI/.local/postgres
+2026-12-20T10:17:15.962Z node --import tsx apps/api/src/migrate.ts
+Identity and project migrations are current.
+exit 0
+http://127.0.0.1:4429 ready
+http://127.0.0.1:3429 ready
+
+> construction-os@0.1.0 test:web D:\PMC software XAI
+> node --test tests/public-policy.mjs && node tests/web.mjs && node --test --test-concurrency=1 tests/mfa-browser.mjs tests/workspace-navigation-browser.mjs tests/historical-drawing-browser.mjs
+
+✔ public Construction OS links /privacy (73.7817ms)
+✔ public Construction OS links /delete-account (10.579ms)
+✔ public Construction OS links / (9.1258ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.2812
+CONSTRUCTION OS
+Simple menu
+CONTROL TOWER
+◫
+Overview
+◈
+Company portfolio
+⊞
+Control tower
+✧
+AI intelligence
+⚙
+Enterprise & webhooks
+▲
+Material supply risk
+◷
+Project Time Machine
+≣
+Activity
+PLANNING
+⚙
+Project setup
+⊞
+WBS & Kanban
+▦
+Calendars
+⊢
+Schedule
+COMMERCIAL
+₹
+Commercial
+≈
+Estimates
+#
+Cost codes
+◩
+Budgets
+↗
+Expenditure
+∿
+Cost forecasts
+▤
+Contractors
+§
+Contracts
+▣
+Work orders
+±
+Variation orders
+⌗
+Measurements
+◳
+Contractor bills
+☑
+Payment certification
+⇥
+Payment tracking
+✔
+Final accounts
+⇤
+Supplier payments
+⇄
+Cash flow
+◔
+Profitability
+⚖
+Reconciliation
+★
+Contractor performance
+↙
+Receivables
+↓
+Customer receipts
+◲
+Retention
+PROCUREMENT
+◇
+Suppliers
+◰
+Materials
+◱
+Requisitions
+?
+Enquiries
+▤
+Purchase orders
+◷
+Delivery schedule
+↙
+Receiving
+▦
+Stock
+▽
+Reorder levels
+◳
+Supplier invoices
+VAULT & QA
+✓
+Inspections
+⚗
+Material tests
+!
+Non-conformances
+↻
+Corrective actions
+◆
+Field defects
+☑
+Snag lists
+⚑
+Safety observations
+⚠
+Incident reports
+⛨
+Work permits
+▧
+Drawings
+✉
+Workflow inbox
+✍
+Document approvals
+?
+RFIs
+▥
+Submittals
+⇄
+Transmittals
+◫
+Meetings
+✔
+Completion checks
+❖
+Warranties
+★
+Certificates
+▣
+Handover packages
+FIELD
+▤
+Reports
+⚑
+Issues & site log
+◎
+Attendance
+◔
+Productivity
+⚒
+Equipment
+✦
+Maintenance
+◪
+Rentals
+Asha Shah
+manager-9da3770733e6fb@example.test
+Account security
+Sign out
+Field Trial Construction / Vault & QA
+Project
+Harbour Works
+Manage project
+Ask AI
+
+HARBOUR WORKS
+
+Work permits
+Find work
+Ctrl K
+Check permission to start work
+Go to section…
+Hide menu
+How to use this page
+Work permits
+Refresh permits
+
+Permit register updated.
+
+Register checked 20/12/2026, 3:48:06 pm.
+
+Request a permit
+Issuing authorities (0 current)
+Appoint an issuer
+
+Asha Shah · access · Inactive · R2 · Issuing appointment ended Renew appointment
+
+PTW-NORTH · access
+On hold · issuing authority ended
+
+Inspect the north access gate
+
+North pier · Substructure
+
+20/12/2026, 2:48:00 pm – 21/12/2026, 3:48:00 pm
+
+Requested by Ravi Kumar · Holder Ravi Kumar · Issued by Asha Shah
+
+Hazards · See the gate inspection record
+
+Controls · Supervisor review recorded
+
+Gate crew witness record · R1
+Suspend permit
+Close permit
+Decision history (2)
+Privacy policy
+Delete account
+D:\PMC software XAI\node_modules\playwright-core\lib\coreBundle.js:64528
+          throw new Error("Please use browser.newContext()");
+                ^
+
+Error: Please use browser.newContext()
+    at _BrowserContext.newPage (D:\PMC software XAI\node_modules\playwright-core\lib\coreBundle.js:64528:17)
+    at checkRfi (file:///D:/PMC%20software%20XAI/tests/rfi-browser.mjs:61:41)
+    at async file:///D:/PMC%20software%20XAI/tests/web.mjs:391:5
+
+Node.js v26.14.0
+ ELIFECYCLE  Command failed with exit code 1.
+pnpm test:web exit 1
+Review escalation pass will retry database unavailable
+Temporary QA database removed
+exit 1
+2026-12-20T15:48:11.6129497+05:30

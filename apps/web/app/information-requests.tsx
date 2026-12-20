@@ -7,7 +7,7 @@ import type {
 import type { Request } from "./rfqs";
 import { select } from "./site-form";
 type Editor =
-  | { kind: "new" }
+  | { kind: "new"; source?: string }
   | {
       kind: InformationAction;
       id: string;
@@ -36,9 +36,11 @@ const impacts: Record<string, string> = {
 export default function InformationRequests({
   project,
   request,
+  initialSource,
 }: {
   project: string;
   request: Request;
+  initialSource?: string;
 }) {
   const base = "/v1/projects/" + project,
     url = base + "/rfis";
@@ -49,6 +51,21 @@ export default function InformationRequests({
     [busy, setBusy] = useState(false);
   const retry = useRef<{ key: string; operation: string } | null>(null),
     saving = useRef(false);
+  const [pendingSource, setPendingSource] = useState(initialSource);
+  const ready =
+    data &&
+    data.locations.length > 0 &&
+    data.packages.length > 0 &&
+    data.members.length > 1;
+  const available = data?.documents.some(
+    (d) => d.id + "/" + d.revision === pendingSource,
+  );
+  useEffect(() => {
+    if (pendingSource && available && ready && !editor) {
+      edit({ kind: "new", source: pendingSource });
+      setPendingSource(undefined);
+    }
+  }, [pendingSource, available, ready, editor]);
   useEffect(() => {
     let live = true;
     request<InformationRegister>(url)
@@ -63,6 +80,12 @@ export default function InformationRequests({
     };
   }, [url, request]);
   function open(value: Editor | null) {
+    if (initialSource) {
+      const current = new URL(window.location.href);
+      current.searchParams.delete("source");
+      window.history.replaceState(null, "", current);
+      setPendingSource(undefined);
+    }
     edit(value);
     retry.current = null;
     fail("");
@@ -150,7 +173,11 @@ export default function InformationRequests({
   const docSelect = (label: string) => (
     <label>
       {label}
-      <select aria-label={label} name="source" defaultValue="">
+      <select
+        aria-label={label}
+        name="source"
+        defaultValue={editor?.kind === "new" ? (editor.source ?? "") : ""}
+      >
         <option value="">No document attached</option>
         {data?.documents.map((d) => (
           <option value={d.id + "/" + d.revision} key={d.id}>
@@ -186,10 +213,14 @@ export default function InformationRequests({
       {!data && !error && <p role="status">Loading RFIs…</p>}
       {data && (
         <>
+          {pendingSource && !available && (
+            <p role="alert">
+              This revision is no longer available for a new RFI. Check the
+              current drawing and your access before continuing.
+            </p>
+          )}
           {!editor &&
-            (data.locations.length &&
-            data.packages.length &&
-            data.members.length > 1 ? (
+            (ready ? (
               <button onClick={() => open({ kind: "new" })}>Open RFI</button>
             ) : (
               <p>

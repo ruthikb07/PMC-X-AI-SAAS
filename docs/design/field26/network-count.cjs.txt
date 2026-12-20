@@ -1,0 +1,8 @@
+const {Client}=require("pg");const fs=require("fs");const url=new URL(process.env.DATABASE_URL);
+const name=fs.readFileSync(__dirname+"/"+process.argv[2],"utf8").trim();
+if(url.hostname!=="127.0.0.1"||!/^cos_pilot_[a-f0-9]{16}$/.test(name))throw Error("Use dedicated local QA database")
+url.pathname="/"+name;
+const db=new Client({connectionString:url.href});
+(async()=>{await db.connect();try{
+const data=(await db.query("select count(distinct d.id)::int as documents,count(r.revision)::int as revisions, count(distinct r.digest)::int as unique_content, count(a.entity)::int as issuance_events from projects p left join documents d on d.project_id=p.id left join document_revisions r on d.id=r.document_id left join audit a on a.entity=d.id and a.action='document.issued' where p.name='Disconnect test' group by p.id order by documents")).rows; console.log(data); require("node:assert/strict").ok(data.length && data.every(d=>Object.values(d).every(x=>x===12)));
+}finally{await db.end()}})()

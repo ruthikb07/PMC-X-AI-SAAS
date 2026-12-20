@@ -14,3 +14,16 @@ apps/mobile/ios/
 *-debug.log
 .firebase/
 __pycache__/
+
+# Signing materials and local operator configuration
+*.keystore
+*.p8
+*.mobileprovision
+*.pem
+*.key
+.env.*
+!.env.example
+credentials.json
+service-account*.json
+.aws
+.codex

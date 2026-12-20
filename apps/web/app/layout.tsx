@@ -1,7 +1,17 @@
 import type { ReactNode } from "react";
 import { WorkspaceProvider } from "./components/workspace-context";
 import "./style.css";
-export const metadata = { title: "Construction OS · Project control" };
+import "./workspace.css";
+import "./daylight.css";
+export const metadata = {
+  title: "Construction OS · Project control",
+  appleWebApp: {
+    capable: true,
+    title: "Construction OS",
+    statusBarStyle: "default",
+  },
+  icons: { apple: "/construction.png" },
+};
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">

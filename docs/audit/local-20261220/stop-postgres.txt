@@ -1,0 +1,12 @@
+2026-12-20T16:21:01.7870828+05:30
+D:\PMC software XAI
+feat/android-release-candidate 31953394085741b801bfbc53f965a330435b434d + working tree, Windows Node 26.14.0 pnpm 9.7.0
+pnpm db:local --stop
+
+> construction-os@0.1.0 db:local D:\PMC software XAI
+> node scripts/postgres.mjs "--stop"
+
+waiting for server to shut down.... done
+server stopped
+exit 0
+2026-12-20T16:21:02.7757602+05:30

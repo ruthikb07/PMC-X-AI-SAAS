@@ -119,6 +119,7 @@ try {
   const button = (scope, name) =>
     scope.getByRole("button", { name, exact: true });
   await page.goto(origin);
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
   await button(page, "Company portfolio").click();
   const row = (name) => page.getByRole("article", { name, exact: true });
   await button(row("Metro station"), "Overdue tasks · 1").waitFor();

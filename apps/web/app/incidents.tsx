@@ -1,4 +1,5 @@
 "use client";
+import { NextStep } from "./components/next-step";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   IncidentRegister,
@@ -175,6 +176,7 @@ export default function Incidents({
           ) : (
             <p>
               Add a project location and work package in Project setup first.
+              <NextStep to="Project setup" />
             </p>
           )}
           {editor?.kind === "report" && (

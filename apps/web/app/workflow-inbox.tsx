@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Request } from "./rfqs";
+import ApprovalQueue from "./components/approval-queue";
+import type { ScreenProps } from "./lib/workspace-routes";
 import {
   noticeTitles as titles,
   type Notice,
@@ -10,11 +11,14 @@ export default function WorkflowInbox({
   project,
   request,
   open,
-}: {
-  project: string;
-  request: Request;
+  overview,
+  post,
+  navigate,
+  refresh,
+}: ScreenProps & {
   open: (id: string) => void;
 }) {
+  const [revision, bump] = useState(0);
   const base = "/v1/projects/" + project + "/workflow-inbox";
   const [unread, setUnread] = useState(false),
     [rows, setRows] = useState<Notice[]>([]),
@@ -86,82 +90,97 @@ export default function WorkflowInbox({
     }
   }
   return (
-    <section className="panel boq safety-register">
-      <div className="record-actions">
-        <label>
-          <input
-            type="checkbox"
-            checked={unread}
-            onChange={(e) => setUnread(e.target.checked)}
-          />
-          Unread only
-        </label>
-        <button disabled={busy} onClick={() => void load()}>
+    <>
+      <div className="queue-toolbar">
+        <button
+          disabled={busy}
+          onClick={() => {
+            bump((v) => v + 1);
+            void refresh().catch((e) => setError(e.message));
+            void load();
+          }}
+        >
           Refresh inbox
         </button>
       </div>
-      {error && <p role="alert">{error}</p>}
-      {busy && <p role="status">Loading inbox…</p>}
-      {!busy && !error && rows.length === 0 && (
-        <p>
-          {unread
-            ? "No unread notifications."
-            : "No document review notifications."}
-        </p>
-      )}
-      {rows.map((n) => (
-        <article
-          className="safety-entry"
-          aria-label={titles[n.event] + " · " + n.name}
-          key={n.id}
-        >
-          <h3>
-            {titles[n.event]} · {n.name}
-          </h3>
+      <ApprovalQueue
+        {...{ overview, project, post, navigate, request, revision }}
+      />
+      <section className="panel boq safety-register">
+        <h2>Document reviews and notifications</h2>
+        <div className="record-actions">
+          <label>
+            <input
+              type="checkbox"
+              checked={unread}
+              onChange={(e) => setUnread(e.target.checked)}
+            />
+            Unread only
+          </label>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {busy && <p role="status">Loading inbox…</p>}
+        {!busy && !error && rows.length === 0 && (
           <p>
-            Submission {n.attempt} · Step {n.step} ·{" "}
-            {n.read_at ? "Read" : "Unread"}
+            {unread
+              ? "No unread notifications."
+              : "No document review notifications."}
           </p>
-          <p>
-            <time dateTime={n.delivered_at}>
-              {new Date(n.delivered_at).toLocaleString()}
-            </time>
-          </p>
-          {n.event === "assigned" && (
+        )}
+        {rows.map((n) => (
+          <article
+            className="safety-entry"
+            aria-label={titles[n.event] + " · " + n.name}
+            key={n.id}
+          >
+            <h3>
+              {titles[n.event]} · {n.name}
+            </h3>
             <p>
-              {n.actionable
-                ? "Your review is due."
-                : "This step is no longer awaiting your review."}
+              Submission {n.attempt} · Step {n.step} ·{" "}
+              {n.read_at ? "Read" : "Unread"}
             </p>
-          )}
-          {n.due_at && (
             <p>
-              Review deadline ·{" "}
-              <time dateTime={n.due_at}>
-                {new Date(n.due_at).toLocaleString()}
+              <time dateTime={n.delivered_at}>
+                {new Date(n.delivered_at).toLocaleString()}
               </time>
             </p>
-          )}
-          <div className="record-actions">
-            <button disabled={busy} onClick={() => void acknowledge(n, true)}>
-              Open submission
-            </button>
-            {!n.read_at && (
-              <button
-                disabled={busy}
-                onClick={() => void acknowledge(n, false)}
-              >
-                Mark as read
-              </button>
+            {n.event === "assigned" && (
+              <p>
+                {n.actionable
+                  ? "Your review is due."
+                  : "This step is no longer awaiting your review."}
+              </p>
             )}
-          </div>
-        </article>
-      ))}
-      {next && (
-        <button disabled={busy} onClick={() => void load(next)}>
-          Show older notifications
-        </button>
-      )}
-    </section>
+            {n.due_at && (
+              <p>
+                Review deadline ·{" "}
+                <time dateTime={n.due_at}>
+                  {new Date(n.due_at).toLocaleString()}
+                </time>
+              </p>
+            )}
+            <div className="record-actions">
+              <button disabled={busy} onClick={() => void acknowledge(n, true)}>
+                Open submission
+              </button>
+              {!n.read_at && (
+                <button
+                  disabled={busy}
+                  onClick={() => void acknowledge(n, false)}
+                >
+                  Mark as read
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+        {next && (
+          <button disabled={busy} onClick={() => void load(next)}>
+            Show older notifications
+          </button>
+        )}
+      </section>
+    </>
   );
 }

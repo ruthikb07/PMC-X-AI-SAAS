@@ -1,0 +1,39 @@
+// Synthetic local configuration only. No cloud client, distribution or publication.
+import { generateKeyPairSync,randomBytes } from "node:crypto";
+import { mkdtempSync,rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { resolve,join } from "node:path";
+import assert from "node:assert/strict";
+const work=mkdtempSync(resolve(".local/field26/rehearsal-"));
+const tool=n=>join(process.env.JAVA_HOME,"bin",n+".exe");
+const signer=join(process.env.ANDROID_HOME,"build-tools","36.0.0","lib","apksigner.jar");
+const cli=["--import","tsx","scripts/deployment-preflight.mjs"];
+const run=(command,args,env)=>execFileSync(command,args,{env,encoding:"utf8",windowsHide:true,timeout:90000});
+try{
+ console.log("Local rehearsal with synthetic settings and one temporary test identity.");
+ const scratch={PATH:process.env.PATH,SystemRoot:process.env.SystemRoot,TEMP:process.env.TEMP,TMP:process.env.TMP,STAGING_DOMAIN:"field.cos-qa.in",STAGING_PROJECT:"cos-qa-123"};
+ const preset=run(process.execPath,[...cli,"prepare"],scratch);
+ const publicValues=Object.fromEntries(preset.trim().split(/\r?\n/).map(s=>s.split("=")));
+ assert.equal(Object.keys(publicValues).length,6);
+ const db=role=>"postgresql:"+"/"+"/"+role+"@localhost/construction?host="+encodeURIComponent("/cloudsql/cos-qa-123:asia-south1:local");
+ const pw=randomBytes(28).toString("hex");
+ const alias="test-local";
+ const ks=join(work,"sample.p12");
+ const env={...scratch,...publicValues,SUPPORT_EMAIL:"qa@cos-qa.in",PRIVACY_OPERATOR:"Local QA operator",PRIVACY_APPROVED:"true",PROJECT_RETENTION_DAYS:"365",BACKUP_RETENTION_DAYS:"7",DATABASE_URL:db("runtime"),MIGRATION_DATABASE_URL:db("migrate"),BETTER_AUTH_SECRET:randomBytes(40).toString("hex"),RESEND_API_KEY:randomBytes(25).toString("hex"),EMAIL_FROM:"QA <qa@cos-qa.in>",COS_PLAN_PUBLIC_KEY:generateKeyPairSync("ed25519").publicKey.export({type:"spki",format:"der"}).toString("base64"),CONSTRUCTION_ANDROID_KEYSTORE:ks,CONSTRUCTION_ANDROID_KEY_ALIAS:alias,CONSTRUCTION_ANDROID_STORE_PASSWORD:pw,CONSTRUCTION_ANDROID_KEY_PASSWORD:pw};
+ run(tool("keytool"),["-genkeypair","-keystore",ks,"-storetype","PKCS12","-alias",alias,"-keyalg","RSA","-keysize","2048","-validity","2","-dname","CN=Local test only","-storepass:env","CONSTRUCTION_ANDROID_STORE_PASSWORD","-keypass:env","CONSTRUCTION_ANDROID_KEY_PASSWORD"],env);
+ const preflight=run(process.execPath,[...cli,"checklist"],env);
+ assert.match(preflight,/\n0 missing/);
+ assert.ok(!preflight.includes(pw));
+ console.log(preflight.trim());
+ const signed=join(work,"synthetic.apk");
+ const apk=(...args)=>run(tool("java"),["-jar",signer,...args],env);
+ apk("sign","--ks",ks,"--ks-key-alias",alias,"--ks-pass","env:CONSTRUCTION_ANDROID_STORE_PASSWORD","--key-pass","env:CONSTRUCTION_ANDROID_KEY_PASSWORD","--out",signed,resolve(".local/launch24/verified-debug.apk"));
+ const report=apk("verify","--verbose",signed);
+ assert.match(report,/Verified using v[23] scheme.*true/);
+ console.log("Signature verification of test copy of the x86_64 debug APK");
+ console.log(report.trim());
+}finally{
+ assert.ok(work.startsWith(resolve(".local/field26/rehearsal-")));
+ rmSync(work,{recursive:true,force:true});
+ console.log("Disposable local test key and APK copy removed. Release signing remains unverified.");
+}
